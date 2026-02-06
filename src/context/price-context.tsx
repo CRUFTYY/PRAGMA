@@ -1,14 +1,17 @@
 'use client'
 
 import React, { createContext, useContext, useEffect, useState, useRef } from 'react'
+import { fetchExchangeRates, DEFAULT_RATES, type ExchangeRates } from '@/lib/exchange'
 
 type PriceContextType = {
     prices: Record<string, number>
+    exchangeRates: ExchangeRates
     isConnected: boolean
 }
 
 const PriceContext = createContext<PriceContextType>({
     prices: {},
+    exchangeRates: DEFAULT_RATES,
     isConnected: false
 })
 
@@ -19,14 +22,28 @@ export function usePrices() {
 interface PriceProviderProps {
     children: React.ReactNode
     initialPrices: Record<string, number>
+    initialRates: ExchangeRates
     symbols: string[]
     apiKey: string
 }
 
-export function PriceProvider({ children, initialPrices, symbols, apiKey }: PriceProviderProps) {
+export function PriceProvider({ children, initialPrices, initialRates, symbols, apiKey }: PriceProviderProps) {
     const [prices, setPrices] = useState<Record<string, number>>(initialPrices)
+    const [exchangeRates, setExchangeRates] = useState<ExchangeRates>(initialRates)
     const [isConnected, setIsConnected] = useState(false)
     const socketRef = useRef<WebSocket | null>(null)
+
+    // Fetch exchange rates periodically
+    useEffect(() => {
+        const updateRates = async () => {
+            const rates = await fetchExchangeRates()
+            setExchangeRates(rates)
+        }
+
+        // Update every 30 minutes
+        const interval = setInterval(updateRates, 30 * 60 * 1000)
+        return () => clearInterval(interval)
+    }, [])
 
     useEffect(() => {
         if (!apiKey || symbols.length === 0) return
@@ -50,8 +67,6 @@ export function PriceProvider({ children, initialPrices, symbols, apiKey }: Pric
                 if (message.type === 'trade') {
                     const updates: Record<string, number> = {}
                     message.data.forEach((trade: any) => {
-                        // Finnhub returns 's' for symbol and 'p' for price'
-                        // We map it to our internal format
                         updates[trade.s] = trade.p
                     })
 
@@ -79,10 +94,10 @@ export function PriceProvider({ children, initialPrices, symbols, apiKey }: Pric
                 ws.close()
             }
         }
-    }, [apiKey, JSON.stringify(symbols)]) // symbols dependency needs stability
+    }, [apiKey, JSON.stringify(symbols)])
 
     return (
-        <PriceContext.Provider value={{ prices, isConnected }}>
+        <PriceContext.Provider value={{ prices, exchangeRates, isConnected }}>
             {children}
         </PriceContext.Provider>
     )

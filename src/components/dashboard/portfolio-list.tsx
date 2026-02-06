@@ -7,12 +7,14 @@ import Link from 'next/link'
 import { Database } from '@/lib/database.types'
 import { DeleteConfirmation } from '@/components/ui/delete-confirmation'
 import { useRouter } from 'next/navigation'
+import { EditPortfolioForm } from './edit-portfolio-form'
 
 type Portfolio = Database['public']['Tables']['portfolios']['Row']
 
 export function PortfolioList() {
     const [portfolios, setPortfolios] = useState<Portfolio[]>([])
     const [loading, setLoading] = useState(true)
+    const [editingPortfolio, setEditingPortfolio] = useState<Portfolio | null>(null)
     const supabase = createClient()
     const router = useRouter()
 
@@ -51,20 +53,25 @@ export function PortfolioList() {
                 </Link>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
                 {portfolios.map(portfolio => (
-                    <div key={portfolio.id} className="p-5 border border-white/5 bg-white/[0.02] hover:bg-white/[0.04] transition-colors rounded-xl flex flex-col justify-between h-32 group">
-                        <div>
+                    <div key={portfolio.id} className="p-6 border border-white/5 bg-white/[0.02] hover:bg-white/[0.04] transition-all rounded-2xl flex flex-col justify-between h-40 md:h-32 group relative overflow-hidden">
+                        <div className="absolute top-0 right-0 p-2 opacity-10 group-hover:opacity-30 transition-opacity">
+                            <div className="text-4xl font-bold font-mono uppercase">{portfolio.currency}</div>
+                        </div>
+                        <div className="relative z-10">
                             <div className="flex justify-between items-start">
-                                <h3 className="font-semibold text-white group-hover:text-blue-200 transition-colors">{portfolio.name}</h3>
-                                <span className="text-xs font-mono text-zinc-600 border border-zinc-800 px-1 rounded">{portfolio.currency}</span>
+                                <h3 className="font-bold text-white group-hover:text-blue-200 transition-colors">{portfolio.name}</h3>
                             </div>
-                            <p className="text-sm text-zinc-500 line-clamp-2 mt-1">{portfolio.description || "Sin descripción"}</p>
+                            <p className="text-xs text-zinc-500 line-clamp-2 mt-1 max-w-[80%]">{portfolio.description || "Sin descripción"}</p>
                         </div>
                         <div className="flex justify-between items-end mt-4">
-                            <span className="text-xs text-zinc-600 group-hover:text-zinc-400 transition-colors flex items-center gap-1 cursor-not-allowed">
+                            <button
+                                onClick={() => setEditingPortfolio(portfolio)}
+                                className="text-xs text-zinc-600 group-hover:text-blue-400 transition-colors flex items-center gap-1 cursor-pointer"
+                            >
                                 <Settings className="w-3 h-3" /> Configurar
-                            </span>
+                            </button>
                             <DeleteConfirmation
                                 title="¿Eliminar Portafolio?"
                                 description="Esta acción eliminará el portafolio y TODAS sus transacciones asociadas permanentemente. No se puede deshacer."
@@ -83,6 +90,15 @@ export function PortfolioList() {
                     </div>
                 )}
             </div>
+
+            {editingPortfolio && (
+                <EditPortfolioForm
+                    key={editingPortfolio.id}
+                    portfolio={editingPortfolio}
+                    isOpen={!!editingPortfolio}
+                    onClose={() => setEditingPortfolio(null)}
+                />
+            )}
         </div>
     )
 }

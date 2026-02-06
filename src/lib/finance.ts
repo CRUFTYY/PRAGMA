@@ -10,6 +10,7 @@ export type Transaction = {
     id: string;
     portfolio_id: string;
     asset_symbol: string;
+    asset_type?: string;
     type: 'BUY' | 'SELL' | 'DIVIDEND' | 'DEPOSIT' | 'WITHDRAWAL';
     transaction_type: string; // Prisma/Supabase compatibility
     quantity: number;
@@ -21,6 +22,7 @@ export type Transaction = {
 // Serialized types for Client Component transport
 export type SerializedAssetPosition = {
     symbol: string;
+    type: string;
     quantity: number;
     averageCost: number;
     totalCost: number;
@@ -31,6 +33,7 @@ export type SerializedAssetPosition = {
 
 export type AssetPosition = {
     symbol: string;
+    type: string;
     quantity: any;
     averageCost: any;
     totalCost: any;
@@ -42,6 +45,7 @@ export type AssetPosition = {
 export function serializePositions(positions: AssetPosition[]): SerializedAssetPosition[] {
     return positions.map(p => ({
         symbol: p.symbol,
+        type: p.type,
         quantity: p.quantity.toNumber(),
         averageCost: p.averageCost.toNumber(),
         totalCost: p.totalCost.toNumber(),
@@ -51,40 +55,35 @@ export function serializePositions(positions: AssetPosition[]): SerializedAssetP
     }));
 }
 
-// Simulated exchange rates to USD
-const EXCHANGE_RATES: Record<string, number> = {
-    'USD': 1.0,
-    'EUR': 1.08,
-    'ARS': 0.001
-}
-
-export function normalizeToUSD(amount: number | any, fromCurrency: string): any {
-    const rate = EXCHANGE_RATES[fromCurrency.toUpperCase()] || 1.0;
+export function normalizeToUSD(amount: number | any, fromCurrency: string, rates: Record<string, number>): any {
+    const rate = rates[fromCurrency.toUpperCase()] || 1.0;
     return new D(amount).times(rate);
 }
 
-export type EnrichedTransaction = Transaction & { symbol: string };
+export type EnrichedTransaction = Transaction & { symbol?: string };
 
-export function processPortfolio(transactions: EnrichedTransaction[]): AssetPosition[] {
+export function processPortfolio(transactions: EnrichedTransaction[], rates: Record<string, number>): AssetPosition[] {
     const sortedTx = [...transactions].sort((a, b) =>
         new Date(a.executed_at).getTime() - new Date(b.executed_at).getTime()
     );
 
-    const map = new Map<string, { qty: any, totalCost: any }>();
+    const map = new Map<string, { qty: any, totalCost: any, type: string }>();
 
     for (const tx of sortedTx) {
-        const symbol = tx.asset_symbol || (tx as any).symbol; // Fallback for safety
+        const symbol = tx.asset_symbol || (tx as any).symbol;
         if (!map.has(symbol)) {
-            map.set(symbol, { qty: new D(0), totalCost: new D(0) });
+            map.set(symbol, { qty: new D(0), totalCost: new D(0), type: tx.asset_type || 'STOCK' });
         }
 
         const position = map.get(symbol)!;
         const txQty = new D(tx.quantity);
 
-        // Normalize price to USD for consistent cost basis
-        const txPriceInUSD = normalizeToUSD(tx.price_per_unit || 0, tx.currency || 'USD');
+        // Update type if needed
+        position.type = tx.asset_type || position.type;
 
-        // Handle both 'BUY' type and 'transaction_type' column from DB
+        // Use dynamic rates
+        const txPriceInUSD = normalizeToUSD(tx.price_per_unit || 0, tx.currency || 'USD', rates);
+
         const type = tx.transaction_type || tx.type;
 
         if (type === 'BUY') {
@@ -106,6 +105,7 @@ export function processPortfolio(transactions: EnrichedTransaction[]): AssetPosi
         if (!pos.qty.isZero()) {
             results.push({
                 symbol,
+                type: pos.type,
                 quantity: pos.qty,
                 totalCost: pos.totalCost,
                 averageCost: pos.totalCost.div(pos.qty)

@@ -1,0 +1,112 @@
+'use client'
+
+import { useState } from 'react'
+import { Home, PlusCircle, History, LogOut, Menu, X } from 'lucide-react'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { motion, AnimatePresence } from 'framer-motion'
+
+interface DashboardNavProps {
+    userEmail?: string | null
+}
+
+export function DashboardNav({ userEmail }: DashboardNavProps) {
+    const [isOpen, setIsOpen] = useState(false)
+    const pathname = usePathname()
+
+    const navItems = [
+        { label: 'Panel General', href: '/dashboard', icon: Home },
+        { label: 'Registrar Operación', href: '/dashboard/transactions/add', icon: PlusCircle },
+        { label: 'Historial', href: '/dashboard/transactions', icon: History },
+        { label: 'Crear Portafolio', href: '/dashboard/portfolios/new', icon: (props: any) => <span {...props} className="w-4 h-4 flex items-center justify-center font-bold text-[10px] border border-zinc-500 rounded leading-none">P</span> },
+    ]
+
+    const NavContent = () => (
+        <div className="flex flex-col h-full bg-stone-950/40 backdrop-blur-xl border-r border-white/5">
+            <div className="p-6">
+                <h2 className="text-xl font-bold tracking-tight text-white/80">PRAGMA</h2>
+                <p className="text-[10px] text-zinc-500 uppercase tracking-widest mt-1">Capital Governance</p>
+            </div>
+
+            <nav className="flex-1 px-4 space-y-2 mt-4">
+                {navItems.map((item) => {
+                    const Icon = item.icon
+                    const isActive = pathname === item.href
+                    return (
+                        <Link
+                            key={item.href}
+                            href={item.href}
+                            onClick={() => setIsOpen(false)}
+                            className={`flex items-center gap-3 px-4 py-2 text-sm font-medium rounded-xl transition-all ${isActive
+                                    ? 'bg-white/10 text-white shadow-[0_0_15px_rgba(255,255,255,0.05)]'
+                                    : 'text-zinc-400 hover:bg-white/5 hover:text-white'
+                                }`}
+                        >
+                            <Icon className="w-4 h-4" />
+                            {item.label}
+                        </Link>
+                    )
+                })}
+            </nav>
+
+            <div className="p-4 border-t border-white/5">
+                <div className="flex items-center gap-3 px-4 py-2 text-sm text-zinc-500">
+                    <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center border border-white/10">
+                        <span className="text-xs font-bold text-white uppercase">{userEmail?.[0] || 'U'}</span>
+                    </div>
+                    <div className="flex flex-col min-w-0">
+                        <span className="truncate text-xs font-medium text-zinc-300">{userEmail}</span>
+                        <span className="text-[9px] text-zinc-600 uppercase tracking-tighter">Operador Senior</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    )
+
+    return (
+        <>
+            {/* Desktop Sidebar */}
+            <aside className="w-64 hidden md:flex flex-col">
+                <NavContent />
+            </aside>
+
+            {/* Mobile Header */}
+            <header className="md:hidden flex items-center justify-between p-4 bg-stone-950/40 border-b border-white/5 backdrop-blur-xl sticky top-0 z-40">
+                <div className="flex flex-col">
+                    <h1 className="text-lg font-bold text-white/80 leading-tight">PRAGMA</h1>
+                    <span className="text-[8px] text-zinc-600 uppercase tracking-widest font-bold">Mobile Terminal</span>
+                </div>
+                <button
+                    onClick={() => setIsOpen(!isOpen)}
+                    className="p-2 text-zinc-400 hover:text-white transition-colors border border-white/5 rounded-lg bg-white/5"
+                >
+                    {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+                </button>
+            </header>
+
+            {/* Mobile Menu Overlay */}
+            <AnimatePresence>
+                {isOpen && (
+                    <motion.div
+                        initial={{ x: '-100%' }}
+                        animate={{ x: 0 }}
+                        exit={{ x: '-100%' }}
+                        transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+                        className="fixed inset-0 z-50 md:hidden overflow-hidden flex"
+                    >
+                        <div className="w-full max-w-[280px] h-full shadow-2xl">
+                            <NavContent />
+                        </div>
+                        <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            onClick={() => setIsOpen(false)}
+                            className="flex-1 bg-black/60 backdrop-blur-sm"
+                        />
+                    </motion.div>
+                )}
+            </AnimatePresence>
+        </>
+    )
+}

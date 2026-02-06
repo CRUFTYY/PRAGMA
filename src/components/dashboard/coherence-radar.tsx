@@ -18,20 +18,37 @@ export function CoherenceRadar({ data }: CoherenceRadarProps) {
         <div className="w-full h-[300px]">
             <ResponsiveContainer width="100%" height="100%">
                 <RadarChart cx="50%" cy="50%" outerRadius="80%" data={data}>
-                    <PolarGrid stroke="#333" />
-                    <PolarAngleAxis dataKey="subject" tick={{ fill: '#999', fontSize: 12 }} />
-                    <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} axisLine={false} />
+                    <PolarGrid stroke="#ffffff10" />
+                    <PolarAngleAxis
+                        dataKey="subject"
+                        tick={{ fill: '#71717a', fontSize: 10, fontWeight: 'bold' }}
+                    />
+                    <PolarRadiusAxis
+                        angle={30}
+                        domain={[0, 100]}
+                        tick={false}
+                        axisLine={false}
+                    />
                     <Radar
-                        name="Capital Allocation"
+                        name="Composición Real"
                         dataKey="A"
-                        stroke="#fff"
+                        stroke="#3b82f6"
                         strokeWidth={2}
-                        fill="#fff"
-                        fillOpacity={0.1}
+                        fill="#3b82f6"
+                        fillOpacity={0.2}
+                        animationBegin={0}
+                        animationDuration={1500}
                     />
                     <Tooltip
-                        contentStyle={{ backgroundColor: '#111', border: '1px solid #333' }}
+                        contentStyle={{
+                            backgroundColor: '#000',
+                            border: '1px solid #ffffff10',
+                            borderRadius: '12px',
+                            fontSize: '10px',
+                            fontWeight: 'bold'
+                        }}
                         itemStyle={{ color: '#fff' }}
+                        cursor={{ stroke: '#ffffff10' }}
                     />
                 </RadarChart>
             </ResponsiveContainer>
