@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
-import { Search, Loader2, Stock, Bitcoin } from 'lucide-react'
+import { Search, Loader2, TrendingUp } from 'lucide-react'
 import { useDebounce } from '@/hooks/use-debounce'
 
 export type MarketAsset = {
