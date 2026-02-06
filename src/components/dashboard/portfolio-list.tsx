@@ -2,9 +2,11 @@
 
 import { createClient } from '@/lib/supabase'
 import { useEffect, useState } from 'react'
-import { Plus } from 'lucide-react'
+import { Plus, Settings } from 'lucide-react'
 import Link from 'next/link'
 import { Database } from '@/lib/database.types'
+import { DeleteConfirmation } from '@/components/ui/delete-confirmation'
+import { useRouter } from 'next/navigation'
 
 type Portfolio = Database['public']['Tables']['portfolios']['Row']
 
@@ -12,6 +14,17 @@ export function PortfolioList() {
     const [portfolios, setPortfolios] = useState<Portfolio[]>([])
     const [loading, setLoading] = useState(true)
     const supabase = createClient()
+    const router = useRouter()
+
+    const handleDelete = async (id: string) => {
+        const { error } = await supabase.from('portfolios').delete().eq('id', id)
+        if (error) {
+            alert('Error al eliminar: ' + error.message)
+        } else {
+            setPortfolios(prev => prev.filter(p => p.id !== id))
+            router.refresh()
+        }
+    }
 
     useEffect(() => {
         const fetchPortfolios = async () => {
@@ -48,8 +61,15 @@ export function PortfolioList() {
                             </div>
                             <p className="text-sm text-zinc-500 line-clamp-2 mt-1">{portfolio.description || "Sin descripción"}</p>
                         </div>
-                        <div className="flex justify-end">
-                            <span className="text-xs text-zinc-600 group-hover:text-zinc-400 transition-colors">Configurar →</span>
+                        <div className="flex justify-between items-end mt-4">
+                            <span className="text-xs text-zinc-600 group-hover:text-zinc-400 transition-colors flex items-center gap-1 cursor-not-allowed">
+                                <Settings className="w-3 h-3" /> Configurar
+                            </span>
+                            <DeleteConfirmation
+                                title="¿Eliminar Portafolio?"
+                                description="Esta acción eliminará el portafolio y TODAS sus transacciones asociadas permanentemente. No se puede deshacer."
+                                onConfirm={() => handleDelete(portfolio.id)}
+                            />
                         </div>
                     </div>
                 ))}

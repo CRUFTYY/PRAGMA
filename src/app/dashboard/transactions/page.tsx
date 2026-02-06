@@ -2,6 +2,8 @@ import { createClient } from '@/lib/supabase-server'
 import { formatCurrency } from '@/lib/finance'
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
+import { TransactionDeleteButton } from '@/components/dashboard/transaction-delete-button'
+
 
 export default async function TransactionsPage() {
     const supabase = await createClient()
@@ -34,6 +36,7 @@ export default async function TransactionsPage() {
                             <th className="p-5 text-right">Precio Unit.</th>
                             <th className="p-5 text-right">Total</th>
                             <th className="p-5">Portafolio</th>
+                            <th className="p-5 text-right">Acciones</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-white/5">
@@ -48,8 +51,8 @@ export default async function TransactionsPage() {
                                 </td>
                                 <td className="p-5 text-center">
                                     <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${tx.transaction_type === 'BUY' ? 'bg-green-500/10 text-green-400' :
-                                            tx.transaction_type === 'SELL' ? 'bg-red-500/10 text-red-400' :
-                                                'bg-blue-500/10 text-blue-400'
+                                        tx.transaction_type === 'SELL' ? 'bg-red-500/10 text-red-400' :
+                                            'bg-blue-500/10 text-blue-400'
                                         }`}>
                                         {tx.transaction_type}
                                     </span>
@@ -66,11 +69,14 @@ export default async function TransactionsPage() {
                                 <td className="p-5 text-zinc-500 text-xs">
                                     {(tx as any).portfolios?.name}
                                 </td>
+                                <td className="p-5 text-right">
+                                    <TransactionDeleteButton id={tx.id} />
+                                </td>
                             </tr>
                         ))}
                         {(!transactions || transactions.length === 0) && (
                             <tr>
-                                <td colSpan={7} className="p-12 text-center text-zinc-500 italic">
+                                <td colSpan={8} className="p-12 text-center text-zinc-500 italic">
                                     No se encontraron transacciones.
                                 </td>
                             </tr>

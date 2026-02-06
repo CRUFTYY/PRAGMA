@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import { Database } from '@/lib/database.types'
+import { SmartSearch, type MarketAsset } from './smart-search'
 
 type Portfolio = Database['public']['Tables']['portfolios']['Row']
 
@@ -123,13 +124,20 @@ export default function AddTransactionForm() {
                         </select>
                     </div>
                     <div className="space-y-3 md:col-span-2">
-                        <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-zinc-500">Activo (Ticker)</label>
-                        <input
-                            type="text" placeholder="BTC, AAPL, ETH..."
-                            className="w-full bg-black border border-zinc-800 rounded-xl p-3 text-white uppercase font-mono tracking-widest focus:border-blue-500/50 outline-none transition-all"
-                            value={assetSymbol}
-                            onChange={e => setAssetSymbol(e.target.value)}
-                            required
+                        <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-zinc-500">Activo (Buscador Inteliente)</label>
+                        <SmartSearch
+                            onSelect={(asset) => {
+                                setAssetSymbol(asset.symbol)
+                                // Only update type if it's uncertain, otherwise trust the user's category selection
+                                // or better yet, trust the asset source IF it provides a specific type
+                                if (assetType === 'CRYPTO') {
+                                    // keep as crypto 
+                                } else {
+                                    setAssetType(asset.type)
+                                }
+                            }}
+                            defaultValue={assetSymbol}
+                            filterType={assetType}
                         />
                     </div>
                 </div>

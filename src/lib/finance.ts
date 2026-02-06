@@ -8,7 +8,10 @@ const D = Decimal;
 
 export type Transaction = {
     id: string;
+    portfolio_id: string;
+    asset_symbol: string;
     type: 'BUY' | 'SELL' | 'DIVIDEND' | 'DEPOSIT' | 'WITHDRAWAL';
+    transaction_type: string; // Prisma/Supabase compatibility
     quantity: number;
     price_per_unit: number;
     currency: string;
@@ -47,7 +50,7 @@ export function processPortfolio(transactions: EnrichedTransaction[]): AssetPosi
     const map = new Map<string, { qty: any, totalCost: any }>();
 
     for (const tx of sortedTx) {
-        const symbol = tx.symbol;
+        const symbol = tx.asset_symbol || (tx as any).symbol; // Fallback for safety
         if (!map.has(symbol)) {
             map.set(symbol, { qty: new D(0), totalCost: new D(0) });
         }
@@ -58,11 +61,14 @@ export function processPortfolio(transactions: EnrichedTransaction[]): AssetPosi
         // Normalize price to USD for consistent cost basis
         const txPriceInUSD = normalizeToUSD(tx.price_per_unit || 0, tx.currency || 'USD');
 
-        if (tx.type === 'BUY') {
+        // Handle both 'BUY' type and 'transaction_type' column from DB
+        const type = tx.transaction_type || tx.type;
+
+        if (type === 'BUY') {
             const cost = txQty.times(txPriceInUSD);
             position.qty = position.qty.plus(txQty);
             position.totalCost = position.totalCost.plus(cost);
-        } else if (tx.type === 'SELL') {
+        } else if (type === 'SELL') {
             if (!position.qty.isZero()) {
                 const avgCost = position.totalCost.div(position.qty);
                 const costRemoved = avgCost.times(txQty);

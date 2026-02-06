@@ -7,9 +7,10 @@ interface MetricCardsProps {
     netWorth: any
     totalCost: any
     globalROI: number
+    globalUnrealizedPL: number
 }
 
-export function MetricCards({ netWorth, totalCost, globalROI }: MetricCardsProps) {
+export function MetricCards({ netWorth, totalCost, globalROI, globalUnrealizedPL }: MetricCardsProps) {
     return (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <motion.div
@@ -40,7 +41,7 @@ export function MetricCards({ netWorth, totalCost, globalROI }: MetricCardsProps
             >
                 <span className="text-xs uppercase tracking-widest text-zinc-500 font-semibold group-hover:text-zinc-300 transition-colors">Retorno Global (ROI)</span>
                 <div className={`text-3xl font-mono mt-2 tabular-nums ${globalROI >= 0 ? 'text-green-400' : 'text-red-400'}`}>
-                    {globalROI > 0 ? '+' : ''}{globalROI.toFixed(2)}%
+                    {globalROI > 0 ? '+' : ''}{globalROI.toFixed(2)}% <span className="text-xl opacity-80">({globalUnrealizedPL > 0 ? '+' : ''}{formatCurrency(globalUnrealizedPL)})</span>
                 </div>
             </motion.div>
         </div>
