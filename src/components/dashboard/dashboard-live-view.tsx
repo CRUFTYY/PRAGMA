@@ -3,14 +3,14 @@
 import { usePrices } from '@/context/price-context'
 import { MetricCards } from '@/components/dashboard/metric-cards'
 import { AllocationChart } from '@/components/dashboard/allocation-chart'
-import { AssetPosition, formatCurrency } from '@/lib/finance'
+import { AssetPosition, SerializedAssetPosition, formatCurrency } from '@/lib/finance'
 import { PortfolioList } from '@/components/dashboard/portfolio-list'
 import Link from 'next/link'
 import Decimal from 'decimal.js'
 import { useMemo } from 'react'
 
 interface DashboardLiveViewProps {
-    initialPositions: AssetPosition[]
+    initialPositions: SerializedAssetPosition[]
 }
 
 export function DashboardLiveView({ initialPositions }: DashboardLiveViewProps) {
@@ -23,19 +23,23 @@ export function DashboardLiveView({ initialPositions }: DashboardLiveViewProps) 
 
         const valued = initialPositions.map(pos => {
             // Get live price or fallback to initial/average
-            const price = prices[pos.symbol] || pos.averageCost.toNumber() || 0
+            // pos.averageCost is now a number, so no .toNumber() needed
+            const price = prices[pos.symbol] || pos.averageCost || 0
+
             const quantity = new Decimal(pos.quantity)
+            const posTotalCost = new Decimal(pos.totalCost)
+
             const value = quantity.times(price)
 
             netWorth = netWorth.plus(value)
-            totalCost = totalCost.plus(pos.totalCost)
+            totalCost = totalCost.plus(posTotalCost)
 
             return {
                 ...pos,
                 currentPrice: price,
                 currentValue: value,
-                unrealizedPL: value.minus(pos.totalCost),
-                unrealizedPLPercent: pos.totalCost.isZero() ? new Decimal(0) : (value.minus(pos.totalCost)).div(pos.totalCost).times(100)
+                unrealizedPL: value.minus(posTotalCost),
+                unrealizedPLPercent: posTotalCost.isZero() ? new Decimal(0) : (value.minus(posTotalCost)).div(posTotalCost).times(100)
             }
         })
 
@@ -115,7 +119,7 @@ export function DashboardLiveView({ initialPositions }: DashboardLiveViewProps) 
                                             <td className="p-5">
                                                 <span className="font-bold text-white group-hover:text-blue-400 transition-colors uppercase">{pos.symbol}</span>
                                             </td>
-                                            <td className="p-5 text-right font-mono text-zinc-300 tabular-nums">{pos.quantity.toNumber()}</td>
+                                            <td className="p-5 text-right font-mono text-zinc-300 tabular-nums">{pos.quantity}</td>
                                             <td className="p-5 text-right font-mono text-zinc-500 tabular-nums">{formatCurrency(pos.averageCost)}</td>
                                             <td className="p-5 text-right font-mono text-zinc-300 tabular-nums animate-pulse duration-[2000ms]">{formatCurrency(pos.currentPrice || 0)}</td>
                                             <td className="p-5 text-right font-mono text-white tabular-nums">{formatCurrency(pos.currentValue || 0)}</td>

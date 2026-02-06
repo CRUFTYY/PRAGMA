@@ -18,6 +18,17 @@ export type Transaction = {
     executed_at: string;
 }
 
+// Serialized types for Client Component transport
+export type SerializedAssetPosition = {
+    symbol: string;
+    quantity: number;
+    averageCost: number;
+    totalCost: number;
+    currentValue?: number;
+    unrealizedPL?: number;
+    unrealizedPLPercent?: number;
+}
+
 export type AssetPosition = {
     symbol: string;
     quantity: any;
@@ -26,6 +37,18 @@ export type AssetPosition = {
     currentValue?: any;
     unrealizedPL?: any;
     unrealizedPLPercent?: any;
+}
+
+export function serializePositions(positions: AssetPosition[]): SerializedAssetPosition[] {
+    return positions.map(p => ({
+        symbol: p.symbol,
+        quantity: p.quantity.toNumber(),
+        averageCost: p.averageCost.toNumber(),
+        totalCost: p.totalCost.toNumber(),
+        currentValue: p.currentValue ? p.currentValue.toNumber() : 0,
+        unrealizedPL: p.unrealizedPL ? p.unrealizedPL.toNumber() : 0,
+        unrealizedPLPercent: p.unrealizedPLPercent ? p.unrealizedPLPercent.toNumber() : 0
+    }));
 }
 
 // Simulated exchange rates to USD

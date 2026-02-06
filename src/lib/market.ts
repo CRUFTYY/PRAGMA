@@ -5,44 +5,92 @@ export type MarketAsset = {
     exchange?: string;
 }
 
+// Cache for crypto symbols to avoid hitting API limits and latency
+let globalCryptoCache: MarketAsset[] | null = null;
+let lastCacheUpdate = 0;
+const CACHE_DURATION = 1000 * 60 * 60; // 1 hour
+
+async function getCryptoSymbols(apiKey: string): Promise<MarketAsset[]> {
+    // Return cache if valid
+    if (globalCryptoCache && (Date.now() - lastCacheUpdate < CACHE_DURATION)) {
+        return globalCryptoCache;
+    }
+
+    try {
+        console.log("Fetching full crypto list from Finnhub (Binance)...");
+        const res = await fetch(`https://finnhub.io/api/v1/crypto/symbol?exchange=binance&token=${apiKey}`);
+        if (!res.ok) throw new Error("Failed to fetch crypto symbols");
+
+        const data = await res.json();
+        if (!Array.isArray(data)) return [];
+
+        // Map and filter for useful pairs (e.g., primarily USDT pairs for standardized pricing)
+        // We include all, but prioritization in search is key.
+        const assets: MarketAsset[] = data.map((item: any) => ({
+            symbol: item.symbol, // e.g. BINANCE:BTCUSDT
+            name: item.description, // e.g. Binance BTC/USDT
+            type: 'CRYPTO' as const,
+            exchange: 'Binance'
+        }));
+
+        globalCryptoCache = assets;
+        lastCacheUpdate = Date.now();
+        return assets;
+    } catch (error) {
+        console.error("Error fetching crypto symbols:", error);
+        return globalCryptoCache || []; // Return stale cache if available, else empty
+    }
+}
+
 export async function searchAssets(query: string, typeFilter?: 'STOCK' | 'CRYPTO'): Promise<MarketAsset[]> {
-    if (!query || query.length < 2) return [];
+    if (!query || query.length < 1) return [];
 
     const apiKey = process.env.FINNHUB_API_KEY;
     if (!apiKey) {
-        // ... (mock fallback logic)
-        return [
-            { symbol: 'CVX', name: 'Chevron Corp', type: 'STOCK' },
-            { symbol: 'AAPL', name: 'Apple Inc', type: 'STOCK' },
-            { symbol: 'BTC', name: 'Bitcoin', type: 'CRYPTO' },
-            { symbol: 'ETH', name: 'Ethereum', type: 'CRYPTO' }
-        ].filter(a => {
-            const matchesQuery = a.name.toLowerCase().includes(query.toLowerCase()) || a.symbol.toLowerCase().includes(query.toLowerCase());
-            const matchesType = typeFilter ? a.type === typeFilter : true;
-            return matchesQuery && matchesType;
-        });
+        // Mock fallback...
+        return [];
     }
 
+    // 1. Advanced Crypto Search (Cached Full List)
+    if (typeFilter === 'CRYPTO') {
+        const allCryptos = await getCryptoSymbols(apiKey);
+        const lowerQuery = query.toLowerCase();
+
+        return allCryptos
+            .filter(c => {
+                // Remove 'BINANCE:' and 'USDT' for cleaner matching
+                const cleanSymbol = c.symbol.replace('BINANCE:', '').replace('USDT', '').toLowerCase();
+                const cleanName = c.name.toLowerCase();
+
+                // Exact match priority (starts with)
+                return cleanSymbol.includes(lowerQuery) || cleanName.includes(lowerQuery);
+            })
+            // Sort by relevance: shortest symbol match first (e.g. "BTC" should come before "BTCUP")
+            .sort((a, b) => {
+                const aSym = a.symbol.replace('BINANCE:', '').replace('USDT', '');
+                const bSym = b.symbol.replace('BINANCE:', '').replace('USDT', '');
+
+                // Exact matches to top
+                if (aSym === query.toUpperCase()) return -1;
+                if (bSym === query.toUpperCase()) return 1;
+
+                return aSym.length - bSym.length;
+            })
+            .slice(0, 50); // increased limit for crypto exploration
+    }
+
+    // 2. Stock Search (Finnhub Live API)
     try {
         const res = await fetch(`https://finnhub.io/api/v1/search?q=${query}&token=${apiKey}`);
         const data = await res.json();
 
-        // Finnhub search result items usually have { symbol, description, type, displaySymbol }
-        const assets: MarketAsset[] = (data.result || [])
+        return (data.result || [])
             .map((item: any) => {
-                // Infer type if not provided explicitly by Finnhub
                 let assetType: 'STOCK' | 'CRYPTO' = 'STOCK';
-
+                // Basic detection for fallback
                 if (item.type && (item.type.toLowerCase().includes('crypto') || item.type.toLowerCase().includes('digital currency'))) {
                     assetType = 'CRYPTO';
-                } else if (item.symbol.includes(':') && (item.symbol.includes('BINANCE') || item.symbol.includes('COINBASE') || item.symbol.includes('KRAKEN') || item.symbol.includes('BITFINEX'))) {
-                    assetType = 'CRYPTO';
                 }
-
-                // Clean up symbol for Crypto (e.g. BINANCE:BTCUSDT -> BTC)
-                // However, for unique ID it's better to keep full, but for display we might want short.
-                // For now we keep what Finnhub gives to ensure price fetching works.
-
                 return {
                     symbol: item.symbol,
                     name: item.description,
@@ -51,9 +99,7 @@ export async function searchAssets(query: string, typeFilter?: 'STOCK' | 'CRYPTO
                 };
             })
             .filter((asset: MarketAsset) => typeFilter ? asset.type === typeFilter : true)
-            .slice(0, 10); // increased limit
-
-        return assets;
+            .slice(0, 10);
     } catch (error) {
         console.error("Market Search Error:", error);
         return [];
@@ -67,7 +113,7 @@ export async function getLiveQuote(symbol: string): Promise<number> {
     try {
         const res = await fetch(`https://finnhub.io/api/v1/quote?symbol=${symbol}&token=${apiKey}`);
         const data = await res.json();
-        return data.c || 0; // 'c' is the current price
+        return data.c || 0;
     } catch (error) {
         return 0;
     }

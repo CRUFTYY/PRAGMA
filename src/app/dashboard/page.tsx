@@ -1,5 +1,5 @@
 import { createClient } from '@/lib/supabase-server'
-import { processPortfolio } from '@/lib/finance'
+import { processPortfolio, serializePositions } from '@/lib/finance'
 import { getBulkPrices } from '@/lib/prices'
 import { PriceProvider } from '@/context/price-context'
 import { DashboardLiveView } from '@/components/dashboard/dashboard-live-view'
@@ -14,6 +14,7 @@ export default async function DashboardPage() {
 
     // Initial Server-Side Calculation (Fast First Paint)
     const positions = processPortfolio(transactions || [])
+    const serializedPositions = serializePositions(positions)
     const symbols = positions.map(p => p.symbol)
     const initialPrices = await getBulkPrices(symbols)
 
@@ -24,7 +25,7 @@ export default async function DashboardPage() {
             symbols={symbols}
             apiKey={apiKey}
         >
-            <DashboardLiveView initialPositions={positions} />
+            <DashboardLiveView initialPositions={serializedPositions} />
         </PriceProvider>
     )
 }
