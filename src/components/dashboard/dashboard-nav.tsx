@@ -5,6 +5,7 @@ import { Home, PlusCircle, History, LogOut, Menu, X } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
+import { LogoutButton } from '@/components/logout-button'
 
 interface DashboardNavProps {
     userEmail?: string | null
@@ -38,8 +39,8 @@ export function DashboardNav({ userEmail }: DashboardNavProps) {
                             href={item.href}
                             onClick={() => setIsOpen(false)}
                             className={`flex items-center gap-3 px-4 py-2 text-sm font-medium rounded-xl transition-all ${isActive
-                                    ? 'bg-white/10 text-white shadow-[0_0_15px_rgba(255,255,255,0.05)]'
-                                    : 'text-zinc-400 hover:bg-white/5 hover:text-white'
+                                ? 'bg-white/10 text-white shadow-[0_0_15px_rgba(255,255,255,0.05)]'
+                                : 'text-zinc-400 hover:bg-white/5 hover:text-white'
                                 }`}
                         >
                             <Icon className="w-4 h-4" />
@@ -49,16 +50,17 @@ export function DashboardNav({ userEmail }: DashboardNavProps) {
                 })}
             </nav>
 
-            <div className="p-4 border-t border-white/5">
+            <div className="p-4 border-t border-white/5 space-y-2">
                 <div className="flex items-center gap-3 px-4 py-2 text-sm text-zinc-500">
                     <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center border border-white/10">
                         <span className="text-xs font-bold text-white uppercase">{userEmail?.[0] || 'U'}</span>
                     </div>
                     <div className="flex flex-col min-w-0">
                         <span className="truncate text-xs font-medium text-zinc-300">{userEmail}</span>
-                        <span className="text-[9px] text-zinc-600 uppercase tracking-tighter">Operador Senior</span>
+                        <span className="text-[9px] text-zinc-600 uppercase tracking-widest font-bold">Operador</span>
                     </div>
                 </div>
+                <LogoutButton />
             </div>
         </div>
     )
