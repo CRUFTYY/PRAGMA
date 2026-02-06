@@ -1,0 +1,15 @@
+import { z } from 'zod';
+
+export const transactionSchema = z.object({
+    portfolio_id: z.string().uuid(),
+    asset_symbol: z.string().min(1, "Ticker is required").transform(val => val.toUpperCase()),
+    asset_type: z.enum(['CRYPTO', 'STOCK', 'FIAT']),
+    transaction_type: z.enum(['BUY', 'SELL', 'DIVIDEND', 'DEPOSIT', 'WITHDRAWAL']),
+    quantity: z.number().positive("Quantity must be positive"),
+    price_per_unit: z.number().nonnegative("Price cannot be negative").optional(),
+    currency: z.string().default("USD"),
+    executed_at: z.string().datetime(),
+    notes: z.string().optional()
+});
+
+export type TransactionInput = z.infer<typeof transactionSchema>;

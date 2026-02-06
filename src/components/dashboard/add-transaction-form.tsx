@@ -1,0 +1,195 @@
+'use client'
+
+import { createClient } from '@/lib/supabase'
+import { useRouter } from 'next/navigation'
+import { useState, useEffect } from 'react'
+import { Database } from '@/lib/database.types'
+
+type Portfolio = Database['public']['Tables']['portfolios']['Row']
+
+export default function AddTransactionForm() {
+    const supabase = createClient()
+    const router = useRouter()
+    const [loading, setLoading] = useState(false)
+    const [portfolios, setPortfolios] = useState<Portfolio[]>([])
+
+    const [portfolioId, setPortfolioId] = useState('')
+    const [assetSymbol, setAssetSymbol] = useState('')
+    const [assetType, setAssetType] = useState('CRYPTO')
+    const [txType, setTxType] = useState('BUY')
+    const [qty, setQty] = useState('')
+    const [price, setPrice] = useState('')
+    const [currency, setCurrency] = useState('USD')
+    const [date, setDate] = useState(new Date().toISOString().slice(0, 16))
+
+    useEffect(() => {
+        supabase.from('portfolios').select('*').then(({ data }) => {
+            if (data && data.length > 0) {
+                setPortfolios(data)
+                setPortfolioId(data[0].id)
+            }
+        })
+    }, [supabase])
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault()
+        setLoading(true)
+
+        const { data: { user } } = await supabase.auth.getUser()
+        if (!user) return
+
+        // Bimonetary Logic: 
+        // If currency != USD, we might want to store the USD equivalent at time of execution
+        // For MVP, we store the currency provided. The calculation engine will need to know exchange rates.
+        // In src/lib/prices.ts we added a mock for this.
+
+        const { error } = await supabase.from('transactions').insert({
+            user_id: user.id,
+            portfolio_id: portfolioId,
+            asset_symbol: assetSymbol.toUpperCase(),
+            asset_type: assetType as 'CRYPTO' | 'STOCK' | 'FIAT',
+            transaction_type: txType as 'BUY' | 'SELL' | 'DIVIDEND' | 'DEPOSIT' | 'WITHDRAWAL',
+            quantity: parseFloat(qty),
+            price_per_unit: price ? parseFloat(price) : null,
+            currency, // Store original currency
+            executed_at: new Date(date).toISOString(),
+        })
+
+        if (error) {
+            alert("Error: " + error.message)
+            setLoading(false)
+        } else {
+            router.push('/dashboard/transactions')
+            router.refresh()
+        }
+    }
+
+    if (portfolios.length === 0) {
+        return (
+            <div className="text-center py-20 border border-dashed border-zinc-800 rounded-2xl">
+                <p className="text-zinc-500 mb-6">Primero debes definir un portafolio de gobernanza.</p>
+                <button
+                    onClick={() => router.push('/dashboard/portfolios/new')}
+                    className="px-6 py-2 bg-white text-black font-bold rounded-full text-sm"
+                >
+                    Configurar Portafolio
+                </button>
+            </div>
+        )
+    }
+
+    return (
+        <div className="max-w-2xl mx-auto p-8 bg-stone-900/40 border border-white/5 rounded-3xl backdrop-blur-xl">
+            <div className="mb-8">
+                <h2 className="text-xl font-bold text-white">Nueva Operación de Capital</h2>
+                <p className="text-sm text-zinc-500">Registra el movimiento con precisión bimonetaria.</p>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-8">
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-3">
+                        <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-zinc-500">Portafolio Destino</label>
+                        <select
+                            className="w-full bg-black border border-zinc-800 rounded-xl p-3 text-white focus:border-blue-500/50 outline-none transition-colors"
+                            value={portfolioId}
+                            onChange={e => setPortfolioId(e.target.value)}
+                        >
+                            {portfolios.map(p => <option key={p.id} value={p.id}>{p.name} ({p.currency})</option>)}
+                        </select>
+                    </div>
+                    <div className="space-y-3">
+                        <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-zinc-500">Fecha de Ejecución</label>
+                        <input
+                            type="datetime-local"
+                            className="w-full bg-black border border-zinc-800 rounded-xl p-3 text-white focus:border-blue-500/50 outline-none transition-colors"
+                            value={date}
+                            onChange={e => setDate(e.target.value)}
+                        />
+                    </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div className="space-y-3">
+                        <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-zinc-500">Categoría</label>
+                        <select
+                            className="w-full bg-black border border-zinc-800 rounded-xl p-3 text-white focus:border-blue-500/50 outline-none transition-colors"
+                            value={assetType}
+                            onChange={e => setAssetType(e.target.value)}
+                        >
+                            <option value="CRYPTO">Criptoactivos</option>
+                            <option value="STOCK">Acciones / ETFs</option>
+                            <option value="FIAT">Divisas / Liquidez</option>
+                        </select>
+                    </div>
+                    <div className="space-y-3 md:col-span-2">
+                        <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-zinc-500">Activo (Ticker)</label>
+                        <input
+                            type="text" placeholder="BTC, AAPL, ETH..."
+                            className="w-full bg-black border border-zinc-800 rounded-xl p-3 text-white uppercase font-mono tracking-widest focus:border-blue-500/50 outline-none transition-all"
+                            value={assetSymbol}
+                            onChange={e => setAssetSymbol(e.target.value)}
+                            required
+                        />
+                    </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-6 border border-zinc-800/50 rounded-2xl bg-black/20">
+                    <div className="space-y-3">
+                        <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-blue-400">Tipo Operación</label>
+                        <select
+                            className="w-full bg-zinc-900 border border-zinc-700 rounded-xl p-3 text-white focus:border-blue-400/50 outline-none transition-colors"
+                            value={txType}
+                            onChange={e => setTxType(e.target.value)}
+                        >
+                            <option value="BUY">Comprar</option>
+                            <option value="SELL">Vender</option>
+                            <option value="DEPOSIT">Depósito</option>
+                            <option value="WITHDRAWAL">Retiro</option>
+                            <option value="DIVIDEND">Dividendo</option>
+                        </select>
+                    </div>
+                    <div className="space-y-3">
+                        <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-zinc-500">Cantidad</label>
+                        <input
+                            type="number" step="any" placeholder="0.00"
+                            className="w-full bg-zinc-900 border border-zinc-700 rounded-xl p-3 text-white font-mono tabular-nums outline-none focus:border-white/20 transition-all"
+                            value={qty}
+                            onChange={e => setQty(e.target.value)}
+                            required
+                        />
+                    </div>
+                    <div className="space-y-3">
+                        <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-zinc-500">Precio de Ejecución</label>
+                        <div className="relative">
+                            <input
+                                type="number" step="any" placeholder="0.00"
+                                className="w-full bg-zinc-900 border border-zinc-700 rounded-xl p-3 pr-16 text-white font-mono tabular-nums outline-none focus:border-white/20 transition-all"
+                                value={price}
+                                onChange={e => setPrice(e.target.value)}
+                            />
+                            <select
+                                className="absolute right-2 top-2 bottom-2 bg-black border border-zinc-800 rounded-lg px-2 text-[10px] font-bold text-zinc-400"
+                                value={currency}
+                                onChange={e => setCurrency(e.target.value)}
+                            >
+                                <option value="USD">USD</option>
+                                <option value="EUR">EUR</option>
+                                <option value="ARS">ARS</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <button
+                    type="submit"
+                    disabled={loading}
+                    className="w-full py-5 bg-white text-black font-extrabold uppercase tracking-[0.3em] text-xs hover:bg-zinc-200 active:scale-[0.98] transition-all rounded-2xl shadow-[0_10px_30px_rgba(255,255,255,0.05)]"
+                >
+                    {loading ? 'Confirmando en el Ledger...' : 'Ejecutar Transacción'}
+                </button>
+
+            </form>
+        </div>
+    )
+}

@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+  // output   = "../src/generated/prisma" // Keeping default for now to avoid issues, or uncomment if preferred
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+
+
+
+}
+
+model profiles {
+  id          String    @id @db.Uuid
+  updated_at  DateTime? @db.Timestamptz(6)
+  username    String?   @unique
+  full_name   String?
+  avatar_url  String?
+  website     String?
+
+  @@map("profiles")
+}
+
+model portfolios {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id     String   @db.Uuid
+  name        String
+  description String?
+  created_at  DateTime @default(now()) @db.Timestamptz(6)
+  currency    String   @default("USD")
+
+  transactions transactions[]
+
+  @@map("portfolios")
+}
+
+enum transaction_type {
+  BUY
+  SELL
+  DIVIDEND
+  DEPOSIT
+  WITHDRAWAL
+}
+
+model transactions {
+  id               String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  portfolio_id     String           @db.Uuid
+  user_id          String           @db.Uuid
+  asset_symbol     String
+  asset_type       String
+  transaction_type transaction_type
+  quantity         Decimal          @db.Decimal
+  price_per_unit   Decimal?         @db.Decimal
+  currency         String           @default("USD")
+  executed_at      DateTime         @default(now()) @db.Timestamptz(6)
+  created_at       DateTime         @default(now()) @db.Timestamptz(6)
+  notes            String?
+
+  portfolio portfolios @relation(fields: [portfolio_id], references: [id], onDelete: Cascade)
+
+  @@index([portfolio_id], map: "idx_transactions_portfolio")
+  @@index([user_id], map: "idx_transactions_user")
+  @@index([asset_symbol], map: "idx_transactions_symbol")
+  @@map("transactions")
+}
