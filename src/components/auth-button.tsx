@@ -2,16 +2,18 @@
 
 import { createClient } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
+import { getURL } from '@/lib/utils'
 
 export default function AuthButton() {
     const supabase = createClient()
     const router = useRouter()
 
     const handleLogin = async () => {
+        const baseURL = getURL().replace(/\/$/, '')
         await supabase.auth.signInWithOAuth({
             provider: 'google',
             options: {
-                redirectTo: `${window.location.origin}/auth/callback`,
+                redirectTo: `${baseURL}/auth/callback`,
             },
         })
     }

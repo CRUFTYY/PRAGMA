@@ -3,6 +3,7 @@
 import { createClient } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
 import { LogOut } from 'lucide-react'
+import { getURL } from '@/lib/utils'
 
 export function LogoutButton() {
     const supabase = createClient()
@@ -11,7 +12,7 @@ export function LogoutButton() {
     const handleLogout = async () => {
         await supabase.auth.signOut()
         router.refresh()
-        router.push('/')
+        router.push(getURL())
     }
 
     return (
