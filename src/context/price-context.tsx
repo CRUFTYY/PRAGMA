@@ -1,18 +1,24 @@
 'use client'
 
 import React, { createContext, useContext, useEffect, useState, useRef } from 'react'
-import { fetchExchangeRates, DEFAULT_RATES, type ExchangeRates } from '@/lib/exchange'
+import { fetchExchangeRates, fetchDolarRates, DEFAULT_RATES, type ExchangeRates, type DolarRate } from '@/lib/exchange'
 
 type PriceContextType = {
     prices: Record<string, number>
     exchangeRates: ExchangeRates
+    dolarRates: Record<string, DolarRate>
     isConnected: boolean
+    privacyMode: boolean
+    togglePrivacyMode: () => void
 }
 
 const PriceContext = createContext<PriceContextType>({
     prices: {},
     exchangeRates: DEFAULT_RATES,
-    isConnected: false
+    dolarRates: {},
+    isConnected: false,
+    privacyMode: false,
+    togglePrivacyMode: () => { }
 })
 
 export function usePrices() {
@@ -30,15 +36,26 @@ interface PriceProviderProps {
 export function PriceProvider({ children, initialPrices, initialRates, symbols, apiKey }: PriceProviderProps) {
     const [prices, setPrices] = useState<Record<string, number>>(initialPrices)
     const [exchangeRates, setExchangeRates] = useState<ExchangeRates>(initialRates)
+    const [dolarRates, setDolarRates] = useState<Record<string, DolarRate>>({})
     const [isConnected, setIsConnected] = useState(false)
+    const [privacyMode, setPrivacyMode] = useState(false)
     const socketRef = useRef<WebSocket | null>(null)
 
-    // Fetch exchange rates periodically
+    const togglePrivacyMode = () => setPrivacyMode(prev => !prev)
+
+    // Fetch exchange rates and Dolar rates periodically
     useEffect(() => {
         const updateRates = async () => {
-            const rates = await fetchExchangeRates()
+            const [rates, dolars] = await Promise.all([
+                fetchExchangeRates(),
+                fetchDolarRates()
+            ])
             setExchangeRates(rates)
+            setDolarRates(dolars)
         }
+
+        // Initial fetch
+        updateRates()
 
         // Update every 30 minutes
         const interval = setInterval(updateRates, 30 * 60 * 1000)
@@ -97,7 +114,7 @@ export function PriceProvider({ children, initialPrices, initialRates, symbols, 
     }, [apiKey, JSON.stringify(symbols)])
 
     return (
-        <PriceContext.Provider value={{ prices, exchangeRates, isConnected }}>
+        <PriceContext.Provider value={{ prices, exchangeRates, dolarRates, isConnected, privacyMode, togglePrivacyMode }}>
             {children}
         </PriceContext.Provider>
     )

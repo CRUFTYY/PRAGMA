@@ -3,20 +3,43 @@
 import { useState } from 'react'
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
-import { Pencil } from 'lucide-react'
+import { Pencil, FileSpreadsheet, Plus } from 'lucide-react'
 import { formatCurrency } from '@/lib/finance'
 import { TransactionDeleteButton } from '@/components/dashboard/transaction-delete-button'
 import { EditTransactionForm } from '@/components/dashboard/edit-transaction-form'
+import { CsvImporter } from '@/components/dashboard/csv-importer'
+import Link from 'next/link'
 
 interface TransactionsListProps {
     transactions: any[]
+    portfolios: { id: string, name: string }[]
 }
 
-export function TransactionsList({ transactions }: TransactionsListProps) {
+export function TransactionsList({ transactions, portfolios }: TransactionsListProps) {
     const [editingTx, setEditingTx] = useState<any | null>(null)
+    const [showImporter, setShowImporter] = useState(false)
 
     return (
         <>
+            <div className="flex justify-between items-center mb-6">
+                <div className="flex gap-3">
+                    <Link
+                        href="/dashboard/transactions/add"
+                        className="inline-flex items-center gap-2 px-4 py-2 bg-white text-black text-sm font-bold rounded-full hover:bg-zinc-200 transition-colors"
+                    >
+                        <Plus className="w-4 h-4" />
+                        Nueva Transacción
+                    </Link>
+                    <button
+                        onClick={() => setShowImporter(true)}
+                        className="inline-flex items-center gap-2 px-4 py-2 bg-zinc-900 border border-zinc-800 text-white text-sm font-bold rounded-full hover:bg-zinc-800 transition-colors"
+                    >
+                        <FileSpreadsheet className="w-4 h-4 text-emerald-500" />
+                        Importar CSV
+                    </button>
+                </div>
+            </div>
+
             <div className="border border-white/5 rounded-2xl overflow-hidden bg-stone-950/20 backdrop-blur-xl">
                 <div className="overflow-x-auto">
                     <table className="w-full text-left text-sm min-w-[800px]">
@@ -95,6 +118,13 @@ export function TransactionsList({ transactions }: TransactionsListProps) {
                     transaction={editingTx}
                     isOpen={!!editingTx}
                     onClose={() => setEditingTx(null)}
+                />
+            )}
+
+            {showImporter && (
+                <CsvImporter
+                    portfolios={portfolios}
+                    onClose={() => setShowImporter(false)}
                 />
             )}
         </>

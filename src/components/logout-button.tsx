@@ -12,7 +12,13 @@ export function LogoutButton() {
     const handleLogout = async () => {
         await supabase.auth.signOut()
         router.refresh()
-        router.push(getURL())
+
+        let redirectURL = getURL()
+        if (typeof window !== 'undefined' && window.location.hostname === 'localhost') {
+            redirectURL = 'http://localhost:3000'
+        }
+
+        window.location.href = redirectURL
     }
 
     return (

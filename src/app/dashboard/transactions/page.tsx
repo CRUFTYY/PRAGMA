@@ -14,6 +14,11 @@ export default async function TransactionsPage() {
     `)
         .order('executed_at', { ascending: false })
 
+    const { data: portfolios } = await supabase
+        .from('portfolios')
+        .select('id, name')
+        .order('name')
+
     return (
         <div className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-700">
             <div>
@@ -21,7 +26,7 @@ export default async function TransactionsPage() {
                 <p className="text-zinc-500 mt-1">Registro completo de movimientos de capital.</p>
             </div>
 
-            <TransactionsList transactions={transactions || []} />
+            <TransactionsList transactions={transactions || []} portfolios={portfolios || []} />
         </div>
     )
 }

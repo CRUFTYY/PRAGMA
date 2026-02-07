@@ -12,36 +12,91 @@ export const DEFAULT_RATES: ExchangeRates = {
     'cripto': 1300
 };
 
+// Exchange rate API utilities
+const EXCHANGE_API_KEY = process.env.EXCHANGE_API_KEY
+const BASE_URL = 'https://v6.exchangerate-api.com/v6'
+const DOLAR_API_URL = 'https://dolarapi.com/v1/dolares'
+
+export interface DolarRate {
+    moneda: string
+    casa: string
+    nombre: string
+    compra: number
+    venta: number
+    fechaActualizacion: string
+}
+
 export async function fetchExchangeRates(): Promise<ExchangeRates> {
     try {
-        const response = await fetch('https://dolarapi.com/v1/dolares', {
-            next: { revalidate: 3600 } // Cache for 1 hour
-        });
-
-        if (!response.ok) throw new Error('Failed to fetch rates');
-
-        const data = await response.json();
+        // Fallback to DolarAPI for basic ARS rates if needed, or implement generic API here
+        // For now, let's just return defaults + maybe updated DolarAPI rates mapped to simple keys
+        const dolars = await fetchDolarRates();
         const rates: ExchangeRates = { ...DEFAULT_RATES };
 
-        // We use USD Blue as the primary reference for ARS calculations
-        const blue = data.find((d: any) => d.casa === 'blue');
-        if (blue) {
-            rates['ARS'] = 1 / blue.venta;
-            rates['blue'] = blue.venta;
-        }
+        if (dolars.blue) rates['blue'] = dolars.blue.venta;
+        if (dolars.bolsa) rates['mep'] = dolars.bolsa.venta;
+        if (dolars.oficial) rates['oficial'] = dolars.oficial.venta;
+        if (dolars.cripto) rates['cripto'] = dolars.cripto.venta;
 
-        const mep = data.find((d: any) => d.casa === 'bolsa');
-        if (mep) rates['mep'] = mep.venta;
-
-        const oficial = data.find((d: any) => d.casa === 'oficial');
-        if (oficial) rates['oficial'] = oficial.venta;
-
-        const cripto = data.find((d: any) => d.casa === 'cripto');
-        if (cripto) rates['cripto'] = cripto.venta;
+        // Update ARS relative to Blue
+        if (rates['blue']) rates['ARS'] = 1 / rates['blue'];
 
         return rates;
     } catch (error) {
         console.error('Error fetching exchange rates:', error);
         return DEFAULT_RATES;
+    }
+}
+
+export async function fetchDolarRates(): Promise<Record<string, DolarRate>> {
+    try {
+        console.log('Fetching DolarAPI...')
+        const response = await fetch(DOLAR_API_URL, { next: { revalidate: 300 } }) // Cache for 5 mins
+
+        if (!response.ok) {
+            console.error('DolarAPI fetch failed:', response.status, response.statusText)
+            throw new Error('Failed to fetch dolar rates')
+        }
+
+        const data: any[] = await response.json()
+        console.log('DolarAPI data received:', data.length, 'items')
+
+        // Transform to map for easier access
+        const rates: Record<string, DolarRate> = {}
+        data.forEach(rate => {
+            // Ensure numeric values are numbers
+            const cleanRate = {
+                ...rate,
+                compra: Number(rate.compra),
+                venta: Number(rate.venta)
+            }
+            rates[rate.casa] = cleanRate // 'oficial', 'blue', 'bolsa' (MEP), 'contadoconliqui' (CCL), etc.
+        })
+
+        return rates
+    } catch (error) {
+        console.error('Error fetching dolar rates:', error)
+        // Return a basic fallback to avoid permanent loading state if API fails
+        return {
+            blue: { moneda: 'USD', casa: 'blue', nombre: 'Blue', compra: 1180, venta: 1200, fechaActualizacion: new Date().toISOString() },
+            bolsa: { moneda: 'USD', casa: 'bolsa', nombre: 'MEP', compra: 1150, venta: 1160, fechaActualizacion: new Date().toISOString() }
+        } as Record<string, DolarRate>
+    }
+}
+
+export async function getExchangeRate(from: string, to: string): Promise<number> {
+    // Default fallback
+    if (from === to) return 1
+
+    try {
+        const response = await fetch(
+            `${BASE_URL}/${EXCHANGE_API_KEY}/pair/${from}/${to}`,
+            { next: { revalidate: 3600 } }
+        )
+        const data = await response.json()
+        return data.conversion_rate
+    } catch (error) {
+        console.error(`Error fetching rate ${from}->${to}:`, error)
+        return 1
     }
 }

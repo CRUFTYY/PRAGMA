@@ -7,8 +7,10 @@ import { AssetPosition, SerializedAssetPosition, formatCurrency, processPortfoli
 import { PortfolioList } from '@/components/dashboard/portfolio-list'
 import Link from 'next/link'
 import Decimal from 'decimal.js'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { CoherenceRadar } from '@/components/dashboard/coherence-radar'
+import { RefreshCw, Eye, EyeOff } from 'lucide-react'
+import { PrivacyMask } from '@/components/ui/privacy-mask'
 
 interface DashboardLiveViewProps {
     initialPositions: SerializedAssetPosition[]
@@ -16,56 +18,77 @@ interface DashboardLiveViewProps {
 }
 
 export function DashboardLiveView({ initialPositions, transactions }: DashboardLiveViewProps) {
-    const { prices, exchangeRates } = usePrices()
+    const { prices, exchangeRates, dolarRates, privacyMode, togglePrivacyMode } = usePrices()
+    const [currency, setCurrency] = useState<'USD' | 'ARS'>('USD')
 
     const currentPositions = useMemo(() => {
         const processed = processPortfolio(transactions, exchangeRates)
         return serializePositions(processed)
     }, [transactions, exchangeRates])
 
+    // Helper to get rate for type
+    const getRate = (type: string) => {
+        if (type === 'CRYPTO') return dolarRates?.cripto?.venta || 1300
+        if (type === 'STOCK' || type === 'ETF') return dolarRates?.contadoconliqui?.venta || 1250
+        return dolarRates?.blue?.venta || 1200
+    }
+
     const { netWorth, totalCost, globalROI, globalUnrealizedPL, valuedPositions, allocationData, radarData } = useMemo(() => {
-        let netWorth = new Decimal(0)
-        let totalCost = new Decimal(0)
+        let nwUSD = new Decimal(0)
+        let tcUSD = new Decimal(0)
+        let nwARS = new Decimal(0)
+        let tcARS = new Decimal(0)
 
         const valued = currentPositions.map((pos: SerializedAssetPosition) => {
             const price = prices[pos.symbol] || pos.averageCost || 0
             const quantity = new Decimal(pos.quantity)
-            const posTotalCost = new Decimal(pos.totalCost)
-            const value = quantity.times(price)
+            const posTotalCostUSD = new Decimal(pos.totalCost)
+            const valueUSD = quantity.times(price)
 
-            netWorth = netWorth.plus(value)
-            totalCost = totalCost.plus(posTotalCost)
+            // ARS Conversion per asset type
+            const rate = getRate(pos.type)
+            const valueARS = valueUSD.times(rate)
+            const posTotalCostARS = posTotalCostUSD.times(rate)
+
+            nwUSD = nwUSD.plus(valueUSD)
+            tcUSD = tcUSD.plus(posTotalCostUSD)
+            nwARS = nwARS.plus(valueARS)
+            tcARS = tcARS.plus(posTotalCostARS)
 
             return {
                 ...pos,
                 currentPrice: price,
-                currentValue: value,
-                unrealizedPL: value.minus(posTotalCost),
-                unrealizedPLPercent: posTotalCost.isZero() ? new Decimal(0) : (value.minus(posTotalCost)).div(posTotalCost).times(100)
+                currentValue: valueUSD, // Keep base as USD for logic, convert on display
+                currentValueARS: valueARS,
+                unrealizedPL: currency === 'USD' ? valueUSD.minus(posTotalCostUSD) : valueARS.minus(posTotalCostARS),
+                unrealizedPLPercent: posTotalCostUSD.isZero() ? new Decimal(0) : (valueUSD.minus(posTotalCostUSD)).div(posTotalCostUSD).times(100)
             }
         })
 
+        const currentNetWorth = currency === 'USD' ? nwUSD : nwARS
+        const currentTotalCost = currency === 'USD' ? tcUSD : tcARS
+
         const allocation = valued.map((p) => ({
             name: p.symbol,
-            value: p.currentValue.toNumber()
+            value: (currency === 'USD' ? p.currentValue : p.currentValueARS).toNumber()
         })).sort((a, b) => b.value - a.value).slice(0, 5)
 
-        const gUnrealizedPL = netWorth.minus(totalCost)
-        const gROI = totalCost.isZero() ? 0 : gUnrealizedPL.div(totalCost).times(100).toNumber()
+        const gUnrealizedPL = currentNetWorth.minus(currentTotalCost)
+        const gROI = currentTotalCost.isZero() ? 0 : gUnrealizedPL.div(currentTotalCost).times(100).toNumber()
 
         // Real allocation analysis for Radar
         const typeValues = valued.reduce((acc, pos) => {
             const type = pos.type || 'STOCK';
             if (!acc[type]) acc[type] = new Decimal(0);
-            acc[type] = acc[type].plus(pos.currentValue);
+            acc[type] = acc[type].plus(pos.currentValue); // Use USD for ratios to be consistent
             return acc;
         }, {} as Record<string, any>);
 
-        const totalValue = netWorth.isZero() ? new Decimal(1) : netWorth;
+        const totalValueUSD = nwUSD.isZero() ? new Decimal(1) : nwUSD;
 
-        const cryptoPct = (typeValues['CRYPTO'] || new Decimal(0)).div(totalValue).times(100).toNumber();
-        const stockPct = (typeValues['STOCK'] || new Decimal(0)).div(totalValue).times(100).toNumber();
-        const fiatPct = (typeValues['FIAT'] || new Decimal(0)).div(totalValue).times(100).toNumber();
+        const cryptoPct = (typeValues['CRYPTO'] || new Decimal(0)).div(totalValueUSD).times(100).toNumber();
+        const stockPct = (typeValues['STOCK'] || new Decimal(0)).div(totalValueUSD).times(100).toNumber();
+        const fiatPct = (typeValues['FIAT'] || new Decimal(0)).div(totalValueUSD).times(100).toNumber();
 
         // Risk estimation: high crypto = high risk
         const riskScore = cryptoPct * 0.8 + Math.min(Math.abs(gROI), 20);
@@ -79,15 +102,20 @@ export function DashboardLiveView({ initialPositions, transactions }: DashboardL
         ]
 
         return {
-            netWorth,
-            totalCost,
+            netWorth: currentNetWorth,
+            totalCost: currentTotalCost,
             globalROI: gROI,
             globalUnrealizedPL: gUnrealizedPL,
             valuedPositions: valued,
             allocationData: allocation,
             radarData: radar
         }
-    }, [currentPositions, prices])
+    }, [currentPositions, prices, currency, dolarRates])
+
+    // Format helper now just formatting, conversion logic moved upstream
+    const formatMoney = (amount: any) => {
+        return formatCurrency(new Decimal(amount).toNumber(), currency)
+    }
 
     return (
         <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
@@ -102,7 +130,36 @@ export function DashboardLiveView({ initialPositions, transactions }: DashboardL
                     </h1>
                     <p className="text-zinc-500 mt-1 text-sm">Conectado al mercado global en tiempo real.</p>
                 </div>
-                <div className="flex gap-3 w-full sm:w-auto">
+                <div className="flex flex-wrap gap-3 w-full sm:w-auto items-center">
+
+                    <button
+                        onClick={togglePrivacyMode}
+                        className={`p-2 rounded-full border transition-all ${privacyMode
+                            ? 'bg-zinc-800 text-white border-zinc-700'
+                            : 'bg-transparent text-zinc-500 border-zinc-800 hover:text-white hover:border-zinc-700'
+                            }`}
+                        title={privacyMode ? "Mostrar valores" : "Ocultar valores"}
+                    >
+                        {privacyMode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+
+                    <div className="flex items-center bg-zinc-900 rounded-full p-1 border border-zinc-800">
+                        <button
+                            onClick={() => setCurrency('USD')}
+                            className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all ${currency === 'USD' ? 'bg-white text-black shadow-lg' : 'text-zinc-500 hover:text-white'
+                                }`}
+                        >
+                            USD
+                        </button>
+                        <button
+                            onClick={() => setCurrency('ARS')}
+                            className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all ${currency === 'ARS' ? 'bg-blue-600 text-white shadow-lg' : 'text-zinc-500 hover:text-white'
+                                }`}
+                        >
+                            ARS
+                        </button>
+                    </div>
+
                     <Link href="/dashboard/transactions/add" className="flex-1 sm:flex-none text-center bg-white text-black px-6 py-2 rounded-full text-sm font-bold hover:bg-zinc-200 transition-all shadow-[0_0_15px_rgba(255,255,255,0.1)]">
                         + Registrar
                     </Link>
@@ -114,6 +171,7 @@ export function DashboardLiveView({ initialPositions, transactions }: DashboardL
                 totalCost={totalCost.toNumber()}
                 globalROI={globalROI}
                 globalUnrealizedPL={globalUnrealizedPL.toNumber()}
+                currency={currency}
             />
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -125,31 +183,47 @@ export function DashboardLiveView({ initialPositions, transactions }: DashboardL
                         </div>
 
                         <div className="border border-white/5 rounded-2xl overflow-hidden bg-stone-950/20 backdrop-blur-xl">
-                            <div className="overflow-x-auto overflow-y-hidden">
-                                <table className="w-full text-left text-sm min-w-[600px]">
+                            <div className="w-full">
+                                <table className="w-full text-left text-sm">
                                     <thead className="bg-white/5 text-zinc-500 uppercase tracking-widest text-[10px] font-bold">
                                         <tr>
-                                            <th className="p-4 md:p-5">Activo</th>
-                                            <th className="p-4 md:p-5 text-right">Cantidad</th>
-                                            <th className="p-4 md:p-5 text-right">Precio Prom.</th>
-                                            <th className="p-4 md:p-5 text-right font-mono">Mercado</th>
-                                            <th className="p-4 md:p-5 text-right">Valor</th>
-                                            <th className="p-4 md:p-5 text-right">PNL %</th>
+                                            <th className="p-4 font-bold text-white">Activo</th>
+                                            <th className="p-4 text-right hidden md:table-cell">Cantidad</th>
+                                            <th className="p-4 text-right hidden lg:table-cell">Precio Prom.</th>
+                                            <th className="p-4 text-right font-mono hidden lg:table-cell">Mercado</th>
+                                            <th className="p-4 text-right">Valor ({currency})</th>
+                                            <th className="p-4 text-right">PNL %</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-white/5">
-                                        {valuedPositions.map((pos) => (
-                                            <tr key={pos.symbol} className="hover:bg-white/[0.03] transition-colors group">
-                                                <td className="p-4 md:p-5 font-bold text-white uppercase">{pos.symbol}</td>
-                                                <td className="p-4 md:p-5 text-right font-mono text-zinc-300">{pos.quantity}</td>
-                                                <td className="p-4 md:p-5 text-right font-mono text-zinc-500">{formatCurrency(pos.averageCost)}</td>
-                                                <td className="p-4 md:p-5 text-right font-mono text-zinc-300">{formatCurrency(pos.currentPrice || 0)}</td>
-                                                <td className="p-4 md:p-5 text-right font-mono text-white">{formatCurrency(pos.currentValue || 0)}</td>
-                                                <td className={`p-4 md:p-5 text-right font-mono ${pos.unrealizedPLPercent?.gte(0) ? 'text-green-400' : 'text-red-400'}`}>
-                                                    {pos.unrealizedPLPercent?.gte(0) ? '+' : ''}{pos.unrealizedPLPercent?.toFixed(2)}%
-                                                </td>
-                                            </tr>
-                                        ))}
+                                        {valuedPositions.map((pos) => {
+                                            const displayValue = currency === 'USD' ? pos.currentValue : (pos as any).currentValueARS
+                                            // Optional: Display converted price/cost logic if desired, for now keeping simple
+
+                                            // For price/cost display in table:
+                                            // If USD, show original. If ARS, show converted unit price/cost.
+                                            const displayPrice = currency === 'USD' ? (pos.currentPrice || 0) : new Decimal(pos.currentPrice || 0).times(getRate(pos.type)).toNumber()
+                                            const displayCost = currency === 'USD' ? pos.averageCost : new Decimal(pos.averageCost).times(getRate(pos.type)).toNumber()
+
+                                            return (
+                                                <tr key={pos.symbol} className="hover:bg-white/[0.03] transition-colors group">
+                                                    <td className="p-4 font-bold text-white uppercase">{pos.symbol}</td>
+                                                    <td className="p-4 text-right font-mono text-zinc-300 hidden md:table-cell">{pos.quantity}</td>
+                                                    <td className="p-4 text-right font-mono text-zinc-500 hidden lg:table-cell">
+                                                        <PrivacyMask value={formatCurrency(displayCost, currency)} blur={false} />
+                                                    </td>
+                                                    <td className="p-4 text-right font-mono text-zinc-300 hidden lg:table-cell">
+                                                        <PrivacyMask value={formatCurrency(displayPrice, currency)} blur={false} />
+                                                    </td>
+                                                    <td className="p-4 text-right font-mono text-white font-bold">
+                                                        <PrivacyMask value={formatMoney(displayValue)} />
+                                                    </td>
+                                                    <td className={`p-4 text-right font-mono ${pos.unrealizedPLPercent?.gte(0) ? 'text-green-400' : 'text-red-400'}`}>
+                                                        {pos.unrealizedPLPercent?.gte(0) ? '+' : ''}{pos.unrealizedPLPercent?.toFixed(2)}%
+                                                    </td>
+                                                </tr>
+                                            )
+                                        })}
                                     </tbody>
                                 </table>
                             </div>
@@ -177,39 +251,7 @@ export function DashboardLiveView({ initialPositions, transactions }: DashboardL
                 </div>
 
                 <div className="space-y-8">
-                    <div className="p-6 border border-blue-500/20 rounded-2xl bg-blue-500/5">
-                        <h4 className="text-[10px] uppercase tracking-widest font-bold text-blue-400 mb-4 flex items-center gap-2">
-                            <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></span>
-                            Monitor de Divisas (ARS)
-                        </h4>
-
-                        <div className="space-y-3">
-                            <div className="flex items-center justify-between text-xs">
-                                <span className="text-zinc-500">Dólar Blue</span>
-                                <span className="text-white font-mono font-bold">
-                                    {exchangeRates['blue']?.toFixed(0) || '-'}
-                                </span>
-                            </div>
-                            <div className="flex items-center justify-between text-xs border-t border-white/5 pt-2">
-                                <span className="text-zinc-500">Dólar MEP</span>
-                                <span className="text-zinc-300 font-mono">
-                                    {exchangeRates['mep']?.toFixed(0) || '-'}
-                                </span>
-                            </div>
-                            <div className="flex items-center justify-between text-xs border-t border-white/5 pt-2">
-                                <span className="text-zinc-500">Dólar Cripto</span>
-                                <span className="text-zinc-300 font-mono">
-                                    {exchangeRates['cripto']?.toFixed(0) || '-'}
-                                </span>
-                            </div>
-                            <div className="flex items-center justify-between text-[10px] border-t border-white/5 pt-2 grayscale opacity-50">
-                                <span className="text-zinc-500">Dólar Oficial</span>
-                                <span className="text-zinc-400 font-mono">
-                                    {exchangeRates['oficial']?.toFixed(0) || '-'}
-                                </span>
-                            </div>
-                        </div>
-                    </div>
+                    {/* FX Monitor removed from here as it is now in the sidebar/header or redundant */}
                     <PortfolioList />
                 </div>
             </div>

@@ -9,7 +9,13 @@ export default function AuthButton() {
     const router = useRouter()
 
     const handleLogin = async () => {
-        const baseURL = getURL().replace(/\/$/, '')
+        let baseURL = getURL().replace(/\/$/, '')
+
+        // Force localhost if running locally to avoid production redirects
+        if (typeof window !== 'undefined' && window.location.hostname === 'localhost') {
+            baseURL = 'http://localhost:3000'
+        }
+
         await supabase.auth.signInWithOAuth({
             provider: 'google',
             options: {

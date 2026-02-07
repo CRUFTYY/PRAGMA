@@ -1,0 +1,138 @@
+'use client'
+
+import { useState } from 'react'
+import { DragDropZone } from './import/drag-drop-zone'
+import { ImportPreview } from './import/import-preview'
+import { parseCSV, ParsedTransaction } from '@/lib/csv-parsers'
+import { createClient } from '@/lib/supabase'
+import { toast } from 'sonner'
+import { useRouter } from 'next/navigation'
+import { Loader2, X } from 'lucide-react'
+
+interface Portfolio {
+    id: string
+    name: string
+}
+
+interface CsvImporterProps {
+    portfolios: Portfolio[]
+    onClose: () => void
+}
+
+export function CsvImporter({ portfolios, onClose }: CsvImporterProps) {
+    const [step, setStep] = useState<'upload' | 'preview' | 'uploading'>('upload')
+    const [parsedData, setParsedData] = useState<ParsedTransaction[]>([])
+    const [selectedPortfolio, setSelectedPortfolio] = useState<string>(portfolios[0]?.id || '')
+    const router = useRouter()
+    const supabase = createClient()
+
+    const handleFileSelected = async (file: File) => {
+        try {
+            const result = await parseCSV(file)
+            if (result.errors.length > 0) {
+                toast.error('Error al leer el archivo', {
+                    description: result.errors[0] // Show first error
+                })
+                return
+            }
+            if (result.data.length === 0) {
+                toast.warning('El archivo parece estar vacío')
+                return
+            }
+            setParsedData(result.data)
+            setStep('preview')
+        } catch (error) {
+            toast.error('Error procesando el archivo CSV')
+        }
+    }
+
+    const handleConfirmImport = async () => {
+        if (!selectedPortfolio) {
+            toast.error('Debes seleccionar un portafolio destino')
+            return
+        }
+
+        setStep('uploading')
+        try {
+            const { data: { user } } = await supabase.auth.getUser()
+            if (!user) throw new Error('No usuario autenticado')
+
+            // Map parsed data to database schema
+            const transactionsToInsert = parsedData.map(tx => ({
+                user_id: user.id,
+                portfolio_id: selectedPortfolio,
+                asset_symbol: tx.symbol,
+                asset_type: 'STOCK', // Defaulting to stock, logic could be smarter
+                transaction_type: tx.type,
+                quantity: tx.quantity,
+                price_per_unit: tx.price,
+                currency: tx.currency,
+                executed_at: tx.date,
+                created_at: new Date().toISOString(),
+                notes: `Importado desde CSV. ${tx.notes || ''}`
+            }))
+
+            const { error } = await supabase
+                .from('transactions')
+                .insert(transactionsToInsert)
+
+            if (error) throw error
+
+            toast.success(`${transactionsToInsert.length} transacciones importadas con éxito`)
+            router.refresh()
+            onClose()
+        } catch (error) {
+            console.error(error)
+            toast.error('Error al guardar en base de datos')
+            setStep('preview')
+        }
+    }
+
+    return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
+            <div className="bg-zinc-900 border border-white/10 rounded-3xl w-full max-w-4xl max-h-[90vh] overflow-y-auto shadow-2xl relative">
+                <button
+                    onClick={onClose}
+                    className="absolute top-4 right-4 p-2 rounded-full hover:bg-white/10 transition-colors z-10"
+                >
+                    <X className="w-5 h-5 text-zinc-400" />
+                </button>
+
+                <div className="p-8">
+                    <h2 className="text-2xl font-black text-white mb-2">Importar Historial</h2>
+                    <p className="text-zinc-400 mb-8">Sube tu archivo CSV para poblar tu portafolio masivamente.</p>
+
+                    {/* Portfolio Selector */}
+                    <div className="mb-8">
+                        <label className="block text-xs font-bold uppercase text-zinc-500 mb-2">
+                            Portafolio Destino
+                        </label>
+                        <select
+                            value={selectedPortfolio}
+                            onChange={(e) => setSelectedPortfolio(e.target.value)}
+                            className="w-full bg-black border border-zinc-800 rounded-xl p-3 text-white outline-none focus:border-blue-500 transition-colors"
+                        >
+                            <option value="" disabled>Selecciona un portafolio</option>
+                            {portfolios.map(p => (
+                                <option key={p.id} value={p.id}>{p.name}</option>
+                            ))}
+                        </select>
+                    </div>
+
+                    {step === 'upload' && (
+                        <DragDropZone onFileSelected={handleFileSelected} />
+                    )}
+
+                    {step === 'preview' || step === 'uploading' ? (
+                        <ImportPreview
+                            data={parsedData}
+                            onConfirm={handleConfirmImport}
+                            onCancel={() => setStep('upload')}
+                            isUploading={step === 'uploading'}
+                        />
+                    ) : null}
+                </div>
+            </div>
+        </div>
+    )
+}
