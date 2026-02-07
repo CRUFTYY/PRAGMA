@@ -1,5 +1,6 @@
 import { ArbitrageCalculator } from '@/components/dashboard/arbitrage-calculator'
 import { GapHistoryChart } from '@/components/dashboard/gap-history-chart'
+import { InflationVsDollarChart } from '@/components/dashboard/inflation-vs-dollar-chart'
 
 export default function AnalysisPage() {
     return (
@@ -14,9 +15,10 @@ export default function AnalysisPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <ArbitrageCalculator />
-
-                {/* Placeholder for future tools */}
-                <GapHistoryChart />
+                <div className="space-y-8">
+                    <GapHistoryChart />
+                    <InflationVsDollarChart />
+                </div>
             </div>
         </div>
     )

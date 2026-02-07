@@ -193,7 +193,7 @@ export function GapHistoryChart() {
                                     <Tooltip
                                         contentStyle={{ backgroundColor: '#09090b', borderColor: '#27272a', color: '#fff' }}
                                         labelFormatter={(label) => format(parseISO(label), 'PPP', { locale: es })}
-                                        formatter={(val: number | string | Array<number | string>, name: string) => {
+                                        formatter={(val: number | string | Array<number | string> | undefined, name: string | undefined) => {
                                             const value = Number(val)
                                             return [
                                                 name === 'gap' ? `${value.toFixed(2)}%` : `$${value.toFixed(2)}`,
