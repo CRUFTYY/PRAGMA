@@ -6,6 +6,8 @@ import { fetchExchangeRates } from '@/lib/exchange'
 import { processPortfolio } from '@/lib/finance'
 import { getBulkPrices } from '@/lib/prices'
 
+import Footer from '@/components/footer'
+
 export default async function DashboardLayout({
     children,
 }: {
@@ -48,10 +50,13 @@ export default async function DashboardLayout({
 
                 {/* Main Content */}
                 <main className="flex-1 flex flex-col min-w-0 overflow-hidden relative">
-                    <div className="flex-1 overflow-y-auto p-4 md:p-8">
-                        <div className="max-w-7xl mx-auto">
-                            {children}
+                    <div className="flex-1 overflow-y-auto">
+                        <div className="p-4 md:p-8 min-h-[calc(100vh-4rem)]">
+                            <div className="max-w-7xl mx-auto">
+                                {children}
+                            </div>
                         </div>
+                        <Footer />
                     </div>
                 </main>
             </div>
