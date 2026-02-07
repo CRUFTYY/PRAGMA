@@ -1,12 +1,13 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
+import { getURL } from '@/lib/utils'
 
 export async function GET(request: Request) {
-    const { searchParams, origin } = new URL(request.url)
+    const { searchParams } = new URL(request.url)
     const code = searchParams.get('code')
     // if "next" is in param, use it as the redirect URL
-    const next = searchParams.get('next') ?? '/dashboard'
+    const next = searchParams.get('next') ?? 'dashboard'
 
     if (code) {
         const cookieStore = await cookies()
@@ -29,11 +30,14 @@ export async function GET(request: Request) {
         )
         const { error } = await supabase.auth.exchangeCodeForSession(code)
         if (!error) {
-            // Using a full URL to avoid potential issues with relative redirects in some environments
-            return NextResponse.redirect(`${origin}${next}`)
+            const baseURL = getURL().replace(/\/$/, '')
+            // Ensure next doesn't have a leading slash if baseURL has a trailing one, or vice versa
+            const targetPath = next.startsWith('/') ? next.slice(1) : next
+            return NextResponse.redirect(`${baseURL}/${targetPath}`)
         }
     }
 
     // return the user to an error page with instructions
-    return NextResponse.redirect(`${origin}/auth/auth-code-error`)
+    const baseURL = getURL().replace(/\/$/, '')
+    return NextResponse.redirect(`${baseURL}/auth/auth-code-error`)
 }

@@ -54,18 +54,18 @@ export async function middleware(request: NextRequest) {
         }
     )
 
-    const { data: { session } } = await supabase.auth.getSession()
+    const { data: { user } } = await supabase.auth.getUser()
 
     // Protect dashboard routes
     if (request.nextUrl.pathname.startsWith('/dashboard')) {
-        if (!session) {
+        if (!user) {
             return NextResponse.redirect(new URL('/', request.url))
         }
     }
 
     // Redirect authenticated users from landing page to dashboard
     if (request.nextUrl.pathname === '/') {
-        if (session) {
+        if (user) {
             return NextResponse.redirect(new URL('/dashboard', request.url))
         }
     }
