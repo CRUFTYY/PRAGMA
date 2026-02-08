@@ -26,6 +26,7 @@ export default function AddTransactionForm() {
     const [price, setPrice] = useState('')
     const [currency, setCurrency] = useState('USD')
     const [date, setDate] = useState(new Date().toISOString().slice(0, 16))
+    const [notes, setNotes] = useState('')
 
     useEffect(() => {
         supabase.from('portfolios').select('*').then(({ data }) => {
@@ -58,6 +59,7 @@ export default function AddTransactionForm() {
             price_per_unit: price ? parseFloat(price) : null,
             currency, // Store original currency
             executed_at: new Date(date).toISOString(),
+            notes: notes || null,
         })
 
         if (error) {

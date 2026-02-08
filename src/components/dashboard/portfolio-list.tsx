@@ -2,7 +2,7 @@
 
 import { createClient } from '@/lib/supabase'
 import { useEffect, useState } from 'react'
-import { Plus, Settings } from 'lucide-react'
+import { Plus, Settings, Trash2 } from 'lucide-react'
 import Link from 'next/link'
 import { Database } from '@/lib/database.types'
 import { DeleteConfirmation } from '@/components/ui/delete-confirmation'
@@ -53,10 +53,10 @@ export function PortfolioList() {
                 </Link>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4 md:gap-6">
                 {portfolios.map(portfolio => (
-                    <div key={portfolio.id} className="p-6 border border-white/5 bg-white/[0.02] hover:bg-white/[0.04] transition-all rounded-2xl flex flex-col justify-between h-40 md:h-32 group relative overflow-hidden">
-                        <div className="absolute top-0 right-0 p-2 opacity-10 group-hover:opacity-30 transition-opacity">
+                    <div key={portfolio.id} className="p-6 border border-white/5 bg-white/[0.02] hover:bg-white/[0.04] transition-all rounded-2xl flex flex-col justify-between min-h-[160px] group relative overflow-hidden">
+                        <div className="absolute top-0 right-0 p-2 opacity-10 group-hover:opacity-30 transition-opacity pointer-events-none">
                             <div className="text-4xl font-bold font-mono uppercase">{portfolio.currency}</div>
                         </div>
                         <div className="relative z-10">
@@ -65,7 +65,7 @@ export function PortfolioList() {
                             </div>
                             <p className="text-xs text-zinc-500 line-clamp-2 mt-1 max-w-[80%]">{portfolio.description || "Sin descripción"}</p>
                         </div>
-                        <div className="flex justify-between items-end mt-4">
+                        <div className="relative z-10 flex justify-between items-end mt-4">
                             <button
                                 onClick={() => setEditingPortfolio(portfolio)}
                                 className="text-xs text-zinc-600 group-hover:text-blue-400 transition-colors flex items-center gap-1 cursor-pointer"
@@ -76,6 +76,11 @@ export function PortfolioList() {
                                 title="¿Eliminar Portafolio?"
                                 description="Esta acción eliminará el portafolio y TODAS sus transacciones asociadas permanentemente. No se puede deshacer."
                                 onConfirm={() => handleDelete(portfolio.id)}
+                                trigger={
+                                    <button className="text-xs text-zinc-600 hover:text-red-400 transition-colors flex items-center gap-1 cursor-pointer">
+                                        <Trash2 className="w-3 h-3" /> Eliminar
+                                    </button>
+                                }
                             />
                         </div>
                     </div>

@@ -376,6 +376,11 @@
       #00ff00 4px);
   position: relative;
   overflow: hidden;
+  display: inline-block;
+  vertical-align: bottom;
+  backdrop-filter: none !important;
+  border-radius: 2px;
+  min-width: 1em;
 }
 
 .theme-retro .privacy-hidden-value::after {

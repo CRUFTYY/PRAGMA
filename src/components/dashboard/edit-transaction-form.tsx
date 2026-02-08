@@ -33,6 +33,7 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
     const [price, setPrice] = useState(transaction.price_per_unit?.toString() || '')
     const [currency, setCurrency] = useState(transaction.currency || 'USD')
     const [date, setDate] = useState(new Date(transaction.executed_at).toISOString().slice(0, 16))
+    const [notes, setNotes] = useState(transaction.notes || '')
 
     if (!isOpen) return null;
 
@@ -59,6 +60,7 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
                 price_per_unit: price ? parseFloat(price) : null,
                 currency,
                 executed_at: new Date(date).toISOString(),
+                notes: notes || null,
             })
             .eq('id', transaction.id)
 
@@ -198,6 +200,18 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
                                 </select>
                             </div>
                         </div>
+                    </div>
+
+                    <div className="space-y-3">
+                        <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-green-400 flex items-center gap-2">
+                            Tesis de Inversión <span className="text-[8px] bg-zinc-800 text-zinc-400 px-1.5 rounded">AI CONTEXT</span>
+                        </label>
+                        <textarea
+                            className="w-full bg-black/50 border border-zinc-800 rounded-xl p-4 text-green-400 font-mono text-sm focus:border-green-500/50 outline-none transition-colors h-24 resize-none placeholder:text-zinc-700"
+                            placeholder="Documenta tu racional..."
+                            value={notes}
+                            onChange={e => setNotes(e.target.value)}
+                        />
                     </div>
 
                     <div className="flex gap-4">
