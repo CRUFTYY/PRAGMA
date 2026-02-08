@@ -58,9 +58,28 @@ model transactions {
   notes            String?
 
   portfolio portfolios @relation(fields: [portfolio_id], references: [id], onDelete: Cascade)
+  
+  investment_theses investment_theses?
 
   @@index([portfolio_id], map: "idx_transactions_portfolio")
   @@index([user_id], map: "idx_transactions_user")
   @@index([asset_symbol], map: "idx_transactions_symbol")
   @@map("transactions")
+}
+
+model investment_theses {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  transaction_id  String   @unique @db.Uuid
+  strategy        String
+  horizon         String
+  conviction      Int      @db.SmallInt
+  thesis_notes    String?
+  price_target    Decimal? @db.Decimal
+  stop_loss       Decimal? @db.Decimal
+  created_at      DateTime @default(now()) @db.Timestamptz(6)
+
+  transaction     transactions @relation(fields: [transaction_id], references: [id], onDelete: Cascade)
+
+  @@index([transaction_id], map: "idx_theses_transaction")
+  @@map("investment_theses")
 }

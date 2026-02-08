@@ -83,9 +83,9 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType }: SmartSe
             {isOpen && results.length > 0 && (
                 <div className="absolute z-50 w-full mt-2 bg-stone-900 border border-white/10 rounded-xl shadow-2xl overflow-hidden backdrop-blur-xl animate-in fade-in zoom-in-95 duration-200">
                     <div className="max-h-60 overflow-y-auto divide-y divide-white/5">
-                        {results.map((asset) => (
+                        {results.map((asset, index) => (
                             <button
-                                key={`${asset.symbol}-${asset.type}`}
+                                key={`${asset.symbol}-${asset.type}-${index}`}
                                 type="button"
                                 className="w-full flex items-center justify-between p-4 hover:bg-white/5 transition-colors text-left group"
                                 onClick={() => {

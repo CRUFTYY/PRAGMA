@@ -71,6 +71,41 @@ export interface Database {
                     asset_symbol?: string
                     // ... (updates are similar)
                 }
+            },
+            investment_theses: {
+                Row: {
+                    id: string
+                    transaction_id: string
+                    strategy: string
+                    horizon: string
+                    conviction: number
+                    thesis_notes: string
+                    price_target: number | null
+                    stop_loss: number | null
+                    created_at: string
+                }
+                Insert: {
+                    id?: string
+                    transaction_id: string
+                    strategy: string
+                    horizon: string
+                    conviction: number
+                    thesis_notes: string
+                    price_target?: number | null
+                    stop_loss?: number | null
+                    created_at?: string
+                }
+                Update: {
+                    id?: string
+                    transaction_id?: string
+                    strategy?: string
+                    horizon?: string
+                    conviction?: number
+                    thesis_notes?: string
+                    price_target?: number | null
+                    stop_loss?: number | null
+                    created_at?: string
+                }
             }
         }
     }

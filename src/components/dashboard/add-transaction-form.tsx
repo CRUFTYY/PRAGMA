@@ -6,6 +6,8 @@ import { useState, useEffect } from 'react'
 import { Database } from '@/lib/database.types'
 import { SmartSearch, type MarketAsset } from './smart-search'
 import { AssetLogo } from '@/components/ui/asset-logo'
+import { ThesisInput } from './thesis-input'
+import { InvestmentThesis } from '@/types/thesis'
 
 type Portfolio = Database['public']['Tables']['portfolios']['Row']
 
@@ -28,6 +30,7 @@ export default function AddTransactionForm() {
     const [currency, setCurrency] = useState('USD')
     const [date, setDate] = useState(new Date().toISOString().slice(0, 16))
     const [notes, setNotes] = useState('')
+    const [thesis, setThesis] = useState<Partial<InvestmentThesis>>({})
 
     useEffect(() => {
         supabase.from('portfolios').select('*').then(({ data }) => {
@@ -50,7 +53,7 @@ export default function AddTransactionForm() {
         // For MVP, we store the currency provided. The calculation engine will need to know exchange rates.
         // In src/lib/prices.ts we added a mock for this.
 
-        const { error } = await supabase.from('transactions').insert({
+        const { data, error } = await supabase.from('transactions').insert({
             user_id: user.id,
             portfolio_id: portfolioId,
             asset_symbol: assetSymbol.toUpperCase(),
@@ -61,11 +64,35 @@ export default function AddTransactionForm() {
             currency, // Store original currency
             executed_at: new Date(date).toISOString(),
             notes: notes || null,
-        })
+        }).select().single()
 
         if (error) {
             alert("Error: " + error.message)
             setLoading(false)
+            return
+        }
+
+        if (data && thesis.strategy) {
+            const { error: thesisError } = await supabase.from('investment_theses').insert({
+                transaction_id: data.id,
+                strategy: thesis.strategy,
+                horizon: thesis.horizon || 'MEDIUM_TERM',
+                conviction: thesis.conviction || 5,
+                thesis_notes: thesis.thesis_notes || '',
+                price_target: thesis.price_target || null,
+                stop_loss: thesis.stop_loss || null
+            })
+
+            if (thesisError) {
+                console.error("Error saving thesis:", thesisError)
+                // We don't block the transaction success, but maybe warn
+            }
+        }
+
+        if (error) {
+            // This block is unreachable because we returned above, but kept structure to minimize diff noise if possible. 
+            // Better to remove it or restructure. The above block covers error handling.
+            // Let's refine the replacement to replace the whole block properly.
         } else {
             router.push('/dashboard/transactions')
             router.refresh()
@@ -219,6 +246,10 @@ export default function AddTransactionForm() {
                             </select>
                         </div>
                     </div>
+                </div>
+
+                <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 delay-100">
+                    <ThesisInput value={thesis} onChange={setThesis} />
                 </div>
 
                 <button

@@ -103,8 +103,13 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
 
             // Deduct from CASH
             cashPosition.qty = cashPosition.qty.minus(cost);
-            // Buying doesn't change Total Invested (Cost Basis) of the Portfolio, just swaps Cash for Asset.
-            // But we track Cash.
+            cashPosition.totalCost = cashPosition.totalCost.minus(cost); // REDUCE COST BASIS OF CASH
+
+            // Logic:
+            // If I have $100 Cash (Cost $100) and Buy $100 Stock.
+            // Cash Qty -> 0. Cash Cost -> 0.
+            // Stock Qty -> 1. Stock Cost -> 100.
+            // Total Portfolio Cost = 100. Correct.
         } else if (type === 'SELL') {
             if (!position.qty.isZero()) {
                 const avgCost = position.totalCost.div(position.qty);
@@ -115,6 +120,7 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
 
             // Add to CASH (Realized Value)
             cashPosition.qty = cashPosition.qty.plus(txValueUSD);
+            cashPosition.totalCost = cashPosition.totalCost.plus(txValueUSD); // INCREASE COST BASIS OF CASH
         } else if (type === 'DEPOSIT') {
             // Add to CASH
             // Quantity for Deposit is usually the amount of money
@@ -130,6 +136,27 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
     }
 
     const results: AssetPosition[] = [];
+
+    // Auto-Balancing Logic:
+    // If Cash goes below zero at any point (e.g. buying without depositing), we assume implicit funding.
+    // Calculate the lowest point of cash balance.
+    // Note: This simple check on final balance isn't enough for full history replay, 
+    // but here we just check final state for display.
+    // If current Cash < 0, we add an adjustment.
+
+    const finalCash = map.get('CASH')!;
+    if (finalCash.qty.isNegative()) {
+        const deficit = finalCash.qty.abs();
+        // Assume this deficit was funded by an external deposit at cost basis 1:1
+        // We add it to Total Cost (Deposited Capital) so ROI calculations are correct.
+        // And we zero out the Cash balance (or just add the deficit to make it 0).
+
+        finalCash.totalCost = finalCash.totalCost.plus(deficit);
+        finalCash.qty = finalCash.qty.plus(deficit);
+
+        // This effectively treats "Buying power used" as "Deposited".
+    }
+
     map.forEach((pos, symbol) => {
         // Include CASH if not zero, or if it has history (to show available liquidity)
         if (!pos.qty.isZero() || symbol === 'CASH') {

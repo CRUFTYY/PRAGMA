@@ -13,6 +13,7 @@ const MOCK_PRICES: Record<string, number> = {
 }
 
 export async function getAssetPrice(symbol: string): Promise<number> {
+    if (!symbol) return 0;
     const upperSymbol = symbol.toUpperCase();
 
     // Base currency check
