@@ -6,9 +6,27 @@ import { Toaster } from 'sonner'
 
 const inter = Inter({ subsets: ['latin'] })
 
+export const viewport = {
+    themeColor: '#000000',
+    width: 'device-width',
+    initialScale: 1,
+    maximumScale: 1,
+    userScalable: false, // Prevent conversion funnels from being zoomed out
+}
+
 export const metadata: Metadata = {
     title: 'PRAGMA',
     description: 'Gobernanza de capital sistémica. Inteligencia narrativa sobre tu dinero.',
+    manifest: '/manifest.json',
+    icons: {
+        icon: '/icon.png',
+        apple: '/icon.png',
+    },
+    appleWebApp: {
+        capable: true,
+        statusBarStyle: 'black-translucent',
+        title: 'Pragma',
+    },
 }
 
 export default function RootLayout({

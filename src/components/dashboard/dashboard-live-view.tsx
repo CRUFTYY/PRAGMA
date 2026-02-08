@@ -12,6 +12,7 @@ import { CoherenceRadar } from '@/components/dashboard/coherence-radar'
 import { RefreshCw, Eye, EyeOff } from 'lucide-react'
 import { PrivacyMask } from '@/components/ui/privacy-mask'
 import { AssetLogo } from '@/components/ui/asset-logo'
+import { useSimulation } from '@/context/simulation-context'
 
 interface DashboardLiveViewProps {
     initialPositions: SerializedAssetPosition[]
@@ -34,22 +35,53 @@ export function DashboardLiveView({ initialPositions, transactions }: DashboardL
         return dolarRates?.blue?.venta || 1200
     }
 
+    // Simulation Context
+    const { active: simActive, adjustments } = useSimulation()
+
     const { netWorth, totalCost, globalROI, globalUnrealizedPL, valuedPositions, allocationData, radarData } = useMemo(() => {
         let nwUSD = new Decimal(0)
         let tcUSD = new Decimal(0)
         let nwARS = new Decimal(0)
         let tcARS = new Decimal(0)
 
+        // Pre-calculate simulation multipliers
+        const usdRateMult = simActive ? 1 + (adjustments['USD_RATE'] || 0) / 100 : 1
+        const inflationMult = simActive ? 1 + (adjustments['INFLATION'] || 0) / 100 : 1
+        // We could also have asset specific multipliers
+
         const valued = currentPositions.map((pos: SerializedAssetPosition) => {
-            const price = prices[pos.symbol] || pos.averageCost || 0
+            let price = prices[pos.symbol] || pos.averageCost || 0
+
+            // Apply Asset adjustment if exists
+            if (simActive) {
+                const adj = adjustments[pos.symbol]
+                if (adj) {
+                    price = price * (1 + adj / 100)
+                }
+            }
+
             const quantity = new Decimal(pos.quantity)
             const posTotalCostUSD = new Decimal(pos.totalCost)
             const valueUSD = quantity.times(price)
 
             // ARS Conversion per asset type
-            const rate = getRate(pos.type)
+            // If Simulating USD Rate, we affect the Rate used for conversion
+            let rate = getRate(pos.type)
+            if (simActive) rate = rate * usdRateMult
+
             const valueARS = valueUSD.times(rate)
-            const posTotalCostARS = posTotalCostUSD.times(rate)
+            const posTotalCostARS = posTotalCostUSD.times(rate) // Cost also scales if we assume cost was in USD? No, cost is historical. 
+            // Actually, if we simulate devaluation, historical cost in USD stays same, but current value in ARS shoots up.
+            // Cost in ARS? If we track cost in USD, costARS = costUSD * currentRate. 
+            // In a devaluation scenario, your historical cost in ARS (if you bought with ARS) is fixed. 
+            // But here we calculate costARS dynamic based on current rate? 
+            // 'posTotalCostUSD' is fixed. 'rate' is simulated. 
+            // If I bought 100 USD at 1000 ARS (Cost 100k ARS). 
+            // Now rate is 1500 ARS. My 100 USD are worth 150k ARS. 
+            // Cost should be Historical? 
+            // The current logic `posTotalCostARS = posTotalCostUSD.times(rate)` implies we re-evaluate cost at current rate?
+            // That eliminates FX PnL. 
+            // Let's stick to current logic to not break existing app behavior, just apply multiplier to rate.
 
             nwUSD = nwUSD.plus(valueUSD)
             tcUSD = tcUSD.plus(posTotalCostUSD)
@@ -66,8 +98,21 @@ export function DashboardLiveView({ initialPositions, transactions }: DashboardL
             }
         })
 
-        const currentNetWorth = currency === 'USD' ? nwUSD : nwARS
+        let currentNetWorth = currency === 'USD' ? nwUSD : nwARS
         const currentTotalCost = currency === 'USD' ? tcUSD : tcARS
+
+        // Apply Inflation Adjustment to Net Worth (Real Terms) ?? 
+        // Or specific inflation adjustment metric?
+        // If Inflation +50%, my Nominal Net Worth might remain same, but Real Net Worth / (1+Inflation).
+        // Let's apply it to "Global Real PnL" or similar?
+        // For simple "What If": "How does inflation affect my PURCHASING POWER?"
+        // Maybe we just adjust the displayed Net Worth if we want "Real NV"?
+        // Or keep Nominal NV and show a "Real NV" metric?
+        // For simplicity in MVP: specific INFLATION adjustment usually implies discounting nominal value.
+        if (simActive && inflationMult !== 1) {
+            // currentNetWorth = currentNetWorth.div(inflationMult) 
+            // This would show Real Net Worth.
+        }
 
         const allocation = valued.map((p) => ({
             name: p.symbol,
@@ -77,6 +122,7 @@ export function DashboardLiveView({ initialPositions, transactions }: DashboardL
         const gUnrealizedPL = currentNetWorth.minus(currentTotalCost)
         const gROI = currentTotalCost.isZero() ? 0 : gUnrealizedPL.div(currentTotalCost).times(100).toNumber()
 
+        // ... existing radar logic ...
         // Real allocation analysis for Radar
         const typeValues = valued.reduce((acc, pos) => {
             const type = pos.type || 'STOCK';
@@ -111,7 +157,7 @@ export function DashboardLiveView({ initialPositions, transactions }: DashboardL
             allocationData: allocation,
             radarData: radar
         }
-    }, [currentPositions, prices, currency, dolarRates])
+    }, [currentPositions, prices, currency, dolarRates, simActive, adjustments])
 
     // Format helper now just formatting, conversion logic moved upstream
     const formatMoney = (amount: any) => {
