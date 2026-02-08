@@ -56,8 +56,12 @@ export function serializePositions(positions: AssetPosition[]): SerializedAssetP
 }
 
 export function normalizeToUSD(amount: number | any, fromCurrency: string, rates: Record<string, number>): any {
+    if (!rates) {
+        console.error('Rates is undefined in normalizeToUSD')
+        return new D(amount);
+    }
     const rate = rates[fromCurrency.toUpperCase()] || 1.0;
-    return new D(amount).times(rate);
+    return new D(amount || 0).times(rate);
 }
 
 export type EnrichedTransaction = Transaction & { symbol?: string };
@@ -160,12 +164,24 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
     map.forEach((pos, symbol) => {
         // Include CASH if not zero, or if it has history (to show available liquidity)
         if (!pos.qty.isZero() || symbol === 'CASH') {
+            const safeQty = pos.qty;
+            // Avoid division by zero
+            let safeAvgCost = new D(0);
+            if (!safeQty.isZero()) {
+                safeAvgCost = pos.totalCost.div(safeQty);
+            }
+
+            // If AvgCost is NaN or Infinity (from bad data), fallback to 0
+            if (!safeAvgCost.isFinite()) {
+                safeAvgCost = new D(0);
+            }
+
             results.push({
                 symbol,
                 type: pos.type,
-                quantity: pos.qty,
+                quantity: safeQty,
                 totalCost: pos.totalCost,
-                averageCost: pos.qty.isZero() ? new D(0) : pos.totalCost.div(pos.qty)
+                averageCost: safeAvgCost
             });
         }
     });

@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useEffect, useState, useRef } from 'react'
 import { fetchExchangeRates, fetchDolarRates, DEFAULT_RATES, type ExchangeRates, type DolarRate } from '@/lib/exchange'
 
+
 type PriceContextType = {
     prices: Record<string, number>
     exchangeRates: ExchangeRates
@@ -34,8 +35,8 @@ interface PriceProviderProps {
 }
 
 export function PriceProvider({ children, initialPrices, initialRates, symbols, apiKey }: PriceProviderProps) {
-    const [prices, setPrices] = useState<Record<string, number>>(initialPrices)
-    const [exchangeRates, setExchangeRates] = useState<ExchangeRates>(initialRates)
+    const [prices, setPrices] = useState<Record<string, number>>(initialPrices || {})
+    const [exchangeRates, setExchangeRates] = useState<ExchangeRates>(initialRates || DEFAULT_RATES)
     const [dolarRates, setDolarRates] = useState<Record<string, DolarRate>>({})
     const [isConnected, setIsConnected] = useState(false)
     const [privacyMode, setPrivacyMode] = useState(false)
@@ -64,6 +65,7 @@ export function PriceProvider({ children, initialPrices, initialRates, symbols, 
 
     useEffect(() => {
         if (!apiKey || symbols.length === 0) return
+
 
         const ws = new WebSocket(`wss://ws.finnhub.io?token=${apiKey}`)
         socketRef.current = ws

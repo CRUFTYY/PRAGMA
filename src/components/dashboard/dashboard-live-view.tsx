@@ -2,12 +2,19 @@
 
 import { usePrices } from '@/context/price-context'
 import { Eye, EyeOff } from 'lucide-react'
-import { DashboardGrid } from './widgets/dashboard-grid'
+// import { DashboardGrid } from './widgets/dashboard-grid' // REMOVED
 import { useSimulation } from '@/context/simulation-context'
 import { SerializedAssetPosition, processPortfolio, serializePositions } from '@/lib/finance'
 import Link from 'next/link'
 import Decimal from 'decimal.js'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useEffect } from 'react'
+
+import dynamic from 'next/dynamic'
+
+const DashboardGrid = dynamic(
+    () => import('./widgets/dashboard-grid').then(mod => mod.DashboardGrid),
+    { ssr: false }
+)
 
 interface DashboardLiveViewProps {
     initialPositions: SerializedAssetPosition[]
@@ -15,7 +22,7 @@ interface DashboardLiveViewProps {
 }
 
 export function DashboardLiveView({ initialPositions, transactions }: DashboardLiveViewProps) {
-    const { prices, exchangeRates, dolarRates, privacyMode, togglePrivacyMode } = usePrices()
+    const { prices = {}, exchangeRates = {}, dolarRates = {}, privacyMode, togglePrivacyMode } = usePrices()
     const [currency, setCurrency] = useState<'USD' | 'ARS'>('USD')
     const [isDraggable, setIsDraggable] = useState(false)
 

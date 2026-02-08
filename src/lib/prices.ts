@@ -1,16 +1,6 @@
 import { getLiveQuote } from './market'
 
-// Basic mock price service for MVP (Fallback)
-const MOCK_PRICES: Record<string, number> = {
-    'BTC': 95000,
-    'ETH': 3200,
-    'SOL': 140,
-    'AAPL': 225,
-    'MSFT': 420,
-    'USD': 1,
-    'EUR': 1.08,
-    'ARS': 0.001
-}
+// ... existing code ...
 
 export async function getAssetPrice(symbol: string): Promise<number> {
     if (!symbol) return 0;
