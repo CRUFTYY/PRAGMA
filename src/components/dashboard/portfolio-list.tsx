@@ -11,7 +11,7 @@ import { EditPortfolioForm } from './edit-portfolio-form'
 
 type Portfolio = Database['public']['Tables']['portfolios']['Row']
 
-export function PortfolioList() {
+export function PortfolioList({ hideHeader = false }: { hideHeader?: boolean }) {
     const [portfolios, setPortfolios] = useState<Portfolio[]>([])
     const [loading, setLoading] = useState(true)
     const [editingPortfolio, setEditingPortfolio] = useState<Portfolio | null>(null)
@@ -46,12 +46,14 @@ export function PortfolioList() {
 
     return (
         <div className="space-y-4">
-            <div className="flex justify-between items-center">
-                <h2 className="text-xl font-bold text-white">Mis Portafolios</h2>
-                <Link href="/dashboard/portfolios/new" className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-zinc-400 hover:text-white transition-colors border border-zinc-800 rounded px-3 py-1 hover:border-zinc-600">
-                    <Plus className="w-3 h-3" /> Crear Nuevo
-                </Link>
-            </div>
+            {!hideHeader && (
+                <div className="flex justify-between items-center">
+                    <h2 className="text-xl font-bold text-white">Mis Portafolios</h2>
+                    <Link href="/dashboard/portfolios/new" className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-zinc-400 hover:text-white transition-colors border border-zinc-800 rounded px-3 py-1 hover:border-zinc-600">
+                        <Plus className="w-3 h-3" /> Crear Nuevo
+                    </Link>
+                </div>
+            )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4 md:gap-6">
                 {portfolios.map(portfolio => (
