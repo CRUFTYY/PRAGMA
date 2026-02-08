@@ -200,7 +200,7 @@ export function InflationVsDollarChart() {
                                         labelFormatter={(label) => format(parseISO(label), 'PPP', { locale: es })}
                                         formatter={(val: number | string | Array<number | string> | undefined, name: string | undefined) => {
                                             const value = Number(val)
-                                            return [`${value.toFixed(1)} (Base 100)`, name === 'uvaNormalized' ? 'Inflación (UVA)' : name === 'blueNormalized' ? 'Dólar Blue' : 'Dólar Oficial']
+                                            return [`${value.toFixed(1)} (Base 100)`, name]
                                         }}
                                     />
                                     <Legend iconType="circle" />
@@ -210,7 +210,7 @@ export function InflationVsDollarChart() {
                                         stroke="#f97316"
                                         strokeWidth={2}
                                         dot={false}
-                                        name="uvaNormalized" // Changed for formatter mapping
+                                        name="Inflación (UVA)"
                                     />
                                     <Line
                                         type="monotone"
@@ -218,7 +218,7 @@ export function InflationVsDollarChart() {
                                         stroke="#60a5fa"
                                         strokeWidth={2}
                                         dot={false}
-                                        name="blueNormalized"
+                                        name="Dólar Blue"
                                     />
                                     <Line
                                         type="monotone"
@@ -226,7 +226,7 @@ export function InflationVsDollarChart() {
                                         stroke="#10b981"
                                         strokeWidth={2}
                                         dot={false}
-                                        name="oficialNormalized"
+                                        name="Dólar Oficial"
                                         strokeDasharray="5 5"
                                     />
                                 </LineChart>

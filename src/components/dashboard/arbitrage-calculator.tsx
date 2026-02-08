@@ -79,8 +79,8 @@ export function ArbitrageCalculator() {
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {/* Left Column: Inputs */}
+                <div className="grid grid-cols-1 gap-6">
+                    {/* Top Section: Inputs */}
                     <div className="space-y-4">
                         <div className="space-y-2 flex flex-col">
                             <Label>Activo (CEDEAR)</Label>
@@ -212,7 +212,7 @@ export function ArbitrageCalculator() {
                                 <div>
                                     <p className="text-sm text-zinc-400 mb-1 font-medium">Tu Dólar de Compra (Implícito)</p>
                                     <div className="flex flex-col gap-2">
-                                        <span className={`text-3xl md:text-4xl font-bold font-mono tracking-tight break-all leading-none ${result.gap < 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                                        <span className={`text-2xl lg:text-3xl font-bold font-mono tracking-tight whitespace-nowrap overflow-hidden text-ellipsis ${result.gap < 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
                                             ${formatCurrency(result.impliedRate, 'ARS').replace('$', '')}
                                         </span>
                                         <div className="flex">

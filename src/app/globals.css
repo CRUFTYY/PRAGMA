@@ -109,6 +109,92 @@
   }
 }
 
+@keyframes flicker {
+  0% {
+    opacity: 0.9;
+  }
+
+  5% {
+    opacity: 0.8;
+  }
+
+  10% {
+    opacity: 0.9;
+  }
+
+  15% {
+    opacity: 0.95;
+  }
+
+  20% {
+    opacity: 0.85;
+  }
+
+  25% {
+    opacity: 0.9;
+  }
+
+  30% {
+    opacity: 0.8;
+  }
+
+  35% {
+    opacity: 0.9;
+  }
+
+  40% {
+    opacity: 0.9;
+  }
+
+  45% {
+    opacity: 0.95;
+  }
+
+  50% {
+    opacity: 0.85;
+  }
+
+  55% {
+    opacity: 0.9;
+  }
+
+  60% {
+    opacity: 0.8;
+  }
+
+  65% {
+    opacity: 0.9;
+  }
+
+  70% {
+    opacity: 0.9;
+  }
+
+  75% {
+    opacity: 0.95;
+  }
+
+  80% {
+    opacity: 0.85;
+  }
+
+  85% {
+    opacity: 0.9;
+  }
+
+  90% {
+    opacity: 0.8;
+  }
+
+  95% {
+    opacity: 0.9;
+  }
+
+  100% {
+    opacity: 0.9;
+  }
+}
+
 .theme-retro h1 {
   animation: glitch 1s infinite alternate-reverse;
 }
@@ -116,9 +202,9 @@
 .theme-retro {
   --background: 0 0% 0%;
   --foreground: 120 100% 50%;
-  --card: 0 0% 0%;
+  --card: 0 0% 2%;
   --card-foreground: 120 100% 50%;
-  --popover: 0 0% 0%;
+  --popover: 0 0% 2%;
   --popover-foreground: 120 100% 50%;
   --primary: 120 100% 50%;
   --primary-foreground: 0 0% 0%;
@@ -126,17 +212,16 @@
   --secondary-foreground: 120 100% 50%;
   --muted: 120 100% 5%;
   --muted-foreground: 120 60% 40%;
-  /* Dimmer green for muted text */
   --accent: 120 100% 10%;
   --accent-foreground: 120 100% 50%;
   --destructive: 0 100% 50%;
   --destructive-foreground: 0 0% 0%;
   --border: 120 100% 20%;
-  --input: 120 100% 20%;
+  --input: 120 100% 10%;
   --ring: 120 100% 50%;
 
   font-family: 'Courier New', Courier, monospace !important;
-  text-shadow: 0 0 4px rgba(0, 255, 0, 0.4), 0 0 2px rgba(0, 255, 0, 0.2);
+  text-shadow: 0 0 5px rgba(0, 255, 0, 0.7), 0 0 10px rgba(0, 255, 0, 0.5);
 }
 
 /* Scanlines */
@@ -151,11 +236,11 @@
   background: linear-gradient(rgba(18, 16, 16, 0) 50%,
       rgba(0, 255, 0, 0.05) 50%,
       rgba(0, 0, 0, 0.1) 50%);
-  background-size: 100% 3px;
+  background-size: 100% 4px;
   z-index: 9998;
   pointer-events: none;
-  animation: scanline 10s linear infinite;
-  opacity: 0.6;
+  animation: scanline 10s linear infinite, flicker 0.15s infinite;
+  opacity: 0.15;
 }
 
 /* CRT Vignette */
@@ -167,20 +252,20 @@
   left: 0;
   bottom: 0;
   right: 0;
-  background: radial-gradient(circle, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.6) 100%);
+  background: radial-gradient(circle, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.4) 100%);
   z-index: 9999;
   pointer-events: none;
 }
 
 /* Force elements to conform in Retro Mode */
 .theme-retro * {
-  border-color: rgba(0, 255, 0, 0.2) !important;
+  border-color: rgba(0, 255, 0, 0.3) !important;
 }
 
 .theme-retro .bg-background,
 .theme-retro .bg-card,
 .theme-retro .bg-popover {
-  background-color: #000000 !important;
+  background-color: #030303 !important;
 }
 
 .theme-retro .text-foreground,
@@ -197,7 +282,15 @@
 .theme-retro button:hover {
   background-color: #00ff00 !important;
   color: #000000 !important;
-  box-shadow: 0 0 10px #00ff00;
+  box-shadow: 0 0 15px #00ff00;
+  text-shadow: none;
+}
+
+/* High Contrast Selection */
+.theme-retro ::selection {
+  background: #00ff00 !important;
+  color: #000000 !important;
+  text-shadow: none;
 }
 
 @layer base {
@@ -207,7 +300,6 @@
 
   body {
     @apply bg-background text-foreground;
-    /* Default Dark Mode */
     background-color: #050505;
     color: #ffffff;
   }
@@ -217,9 +309,30 @@
     background-color: #000000;
     color: #00ff00;
   }
+
+  /* Retro Scrollbar */
+  body.theme-retro::-webkit-scrollbar {
+    width: 12px;
+  }
+
+  body.theme-retro::-webkit-scrollbar-track {
+    background: #001100;
+    border-left: 1px solid #003300;
+  }
+
+  body.theme-retro::-webkit-scrollbar-thumb {
+    background: #003300;
+    border: 1px solid #00ff00;
+    box-shadow: inset 0 0 5px #00ff00;
+  }
+
+  body.theme-retro::-webkit-scrollbar-thumb:hover {
+    background: #00ff00;
+    box-shadow: 0 0 10px #00ff00;
+  }
 }
 
-/* Custom Scrollbar */
+/* Custom Scrollbar (Default) */
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;
@@ -227,26 +340,51 @@
 
 ::-webkit-scrollbar-track {
   background: #09090b;
-  /* zinc-950 */
   border-left: 1px solid #27272a;
-  /* zinc-800 */
 }
 
 ::-webkit-scrollbar-thumb {
   background: #27272a;
-  /* zinc-800 */
   border-radius: 9999px;
   border: 2px solid #09090b;
-  /* zinc-950 */
 }
 
 ::-webkit-scrollbar-thumb:hover {
   background: #3f3f46;
-  /* zinc-700 */
 }
 
 /* Firefox */
 * {
   scrollbar-width: thin;
   scrollbar-color: #27272a #09090b;
+}
+
+.theme-retro * {
+  scrollbar-color: #00ff00 #000000;
+}
+
+/* Retro Privacy Mask */
+.theme-retro .privacy-hidden-value {
+  filter: none !important;
+  color: transparent !important;
+  background-color: #00ff00;
+  text-shadow: none !important;
+  background-image: repeating-linear-gradient(45deg,
+      #00cc00 0px,
+      #00cc00 2px,
+      #00ff00 2px,
+      #00ff00 4px);
+  position: relative;
+  overflow: hidden;
+}
+
+.theme-retro .privacy-hidden-value::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.1);
+  animation: flicker 0.2s infinite;
 }

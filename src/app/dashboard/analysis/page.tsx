@@ -61,15 +61,15 @@ export default async function AnalysisPage() {
                 <p className="text-zinc-500 mt-1 text-sm">Herramientas avanzadas de arbitraje y localización de mercado.</p>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 lg:grid-cols-3 xl:grid-cols-5 gap-8">
                 {/* Main Analysis Column */}
-                <div className="lg:col-span-2 space-y-8">
+                <div className="lg:col-span-2 xl:col-span-3 space-y-8">
                     <GapHistoryChart />
                     <InflationVsDollarChart />
                 </div>
 
                 {/* Sidebar Column */}
-                <div className="space-y-8">
+                <div className="xl:col-span-2 space-y-8">
                     <ArbitrageCalculator />
                     <DividendCard assets={dividendAssets} />
                 </div>
