@@ -2,8 +2,9 @@
 
 import { createClient } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Database } from '@/lib/database.types'
+import { createPortal } from 'react-dom'
 
 type Portfolio = Database['public']['Tables']['portfolios']['Row']
 
@@ -20,8 +21,14 @@ export function EditPortfolioForm({ portfolio, isOpen, onClose }: EditPortfolioF
     const [name, setName] = useState(portfolio.name)
     const [description, setDescription] = useState(portfolio.description || '')
     const [currency, setCurrency] = useState(portfolio.currency)
+    const [mounted, setMounted] = useState(false)
 
-    if (!isOpen) return null;
+    useEffect(() => {
+        setMounted(true)
+        return () => setMounted(false)
+    }, [])
+
+    if (!isOpen || !mounted) return null;
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
@@ -45,8 +52,8 @@ export function EditPortfolioForm({ portfolio, isOpen, onClose }: EditPortfolioF
         }
     }
 
-    return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    return createPortal(
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
             <div className="w-full max-w-xl p-8 bg-zinc-900 border border-white/10 rounded-3xl shadow-2xl animate-in fade-in zoom-in-95 duration-200">
                 <div className="mb-8">
                     <h2 className="text-xl font-bold text-white">Editar Portafolio</h2>
@@ -54,7 +61,6 @@ export function EditPortfolioForm({ portfolio, isOpen, onClose }: EditPortfolioF
                 </div>
 
                 <form onSubmit={handleSubmit} className="space-y-6">
-                    {/* ... fields ... */}
                     <div className="space-y-2">
                         <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-zinc-500">Nombre del Portafolio</label>
                         <input
@@ -108,6 +114,7 @@ export function EditPortfolioForm({ portfolio, isOpen, onClose }: EditPortfolioF
                     </div>
                 </form>
             </div>
-        </div>
+        </div>,
+        document.body
     )
 }
