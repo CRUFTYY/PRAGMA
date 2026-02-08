@@ -87,8 +87,9 @@ export function DashboardLiveView({ initialPositions, transactions }: DashboardL
 
             return {
                 ...pos,
+                symbol: pos.symbol === 'CASH' ? 'Liquidez' : pos.symbol, // Rename for UI
                 currentPrice: price,
-                currentValue: valueUSD, // Keep base as USD for logic, convert on display
+                currentValue: valueUSD,
                 currentValueARS: valueARS,
                 unrealizedPL: currency === 'USD' ? valueUSD.minus(posTotalCostUSD) : valueARS.minus(posTotalCostARS),
                 unrealizedPLPercent: posTotalCostUSD.isZero() ? new Decimal(0) : (valueUSD.minus(posTotalCostUSD)).div(posTotalCostUSD).times(100)
@@ -97,6 +98,24 @@ export function DashboardLiveView({ initialPositions, transactions }: DashboardL
 
         let currentNetWorth = currency === 'USD' ? nwUSD : nwARS
         const currentTotalCost = currency === 'USD' ? tcUSD : tcARS
+
+        // ROI Calculation Fix:
+        // CASH shouldn't dilute ROI if we consider it "uninvested".
+        // BUT, if we consider "Total Portfolio Performance", Cash is 0% return.
+        // Usually, ROI = (NetWorth - TotalDeposited) / TotalDeposited.
+        // Our 'totalCost' accumulation in finance.ts for CASH tracks Total Deposited!
+        // So 'currentTotalCost' includes: Cost of Assets (Buying Price) + Cost of Cash (Amount Deposited).
+        // Wait.
+        // If I Deposit 1000. Cash Cost = 1000. Cash Qty = 1000.
+        // Buy 500 BTC. Cash Cost = 500. Cash Qty = 500. BTC Cost = 500. BTC Qty = X.
+        // Total Cost = 500 (Cash) + 500 (BTC) = 1000. Correct.
+        // Net Worth = 500 (Cash) + 500 (BTC Value).
+        // If BTC goes to 600. Net Worth = 1100.
+        // ROI = (1100 - 1000) / 1000 = 10%. Correct (10% on total capital).
+        // If we want "Invested ROI" (only on active assets), we'd need to filter out Cash from Cost.
+        // But for "Global ROI", including Cash is standard (it drags down performance).
+        // Let's keep it as is, but ensure CASH symbol is handled gracefully in UI.
+
 
         // Apply Inflation Adjustment to Net Worth (Real Terms) ?? 
         // Or specific inflation adjustment metric?

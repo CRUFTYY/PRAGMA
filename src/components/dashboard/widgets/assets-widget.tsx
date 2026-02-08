@@ -36,24 +36,29 @@ export function AssetsWidget({ positions, currency, getRate }: AssetsWidgetProps
                         const displayPrice = currency === 'USD' ? (pos.currentPrice || 0) : new Decimal(pos.currentPrice || 0).times(getRate(pos.type)).toNumber()
                         const displayCost = currency === 'USD' ? pos.averageCost : new Decimal(pos.averageCost).times(getRate(pos.type)).toNumber()
 
+                        const isCash = pos.symbol === 'Liquidez';
+
                         return (
                             <tr key={pos.symbol} className="hover:bg-white/[0.03] transition-colors group">
                                 <td className="p-4 font-bold text-white uppercase flex items-center gap-3">
-                                    <AssetLogo symbol={pos.symbol} type={pos.type as 'STOCK' | 'CRYPTO' | 'FIAT'} className="w-8 h-8 rounded-lg" />
+                                    {isCash ?
+                                        <div className="w-8 h-8 rounded-lg bg-green-500/20 text-green-400 flex items-center justify-center font-bold">$</div>
+                                        : <AssetLogo symbol={pos.symbol} type={pos.type as 'STOCK' | 'CRYPTO' | 'FIAT'} className="w-8 h-8 rounded-lg" />
+                                    }
                                     {pos.symbol}
                                 </td>
-                                <td className="p-4 text-right font-mono text-zinc-300 hidden md:table-cell">{pos.quantity}</td>
+                                <td className="p-4 text-right font-mono text-zinc-300 hidden md:table-cell">{isCash ? '-' : pos.quantity}</td>
                                 <td className="p-4 text-right font-mono text-zinc-500 hidden lg:table-cell">
-                                    <PrivacyMask value={formatCurrency(displayCost, currency)} blur={false} />
+                                    {isCash ? '-' : <PrivacyMask value={formatCurrency(displayCost, currency)} blur={false} />}
                                 </td>
                                 <td className="p-4 text-right font-mono text-zinc-300 hidden lg:table-cell">
-                                    <PrivacyMask value={formatCurrency(displayPrice, currency)} blur={false} />
+                                    {isCash ? '1.00' : <PrivacyMask value={formatCurrency(displayPrice, currency)} blur={false} />}
                                 </td>
                                 <td className="p-4 text-right font-mono text-white font-bold">
                                     <PrivacyMask value={formatMoney(displayValue)} />
                                 </td>
                                 <td className={`p-4 text-right font-mono ${pos.unrealizedPLPercent?.gte(0) ? 'text-green-400' : 'text-red-400'}`}>
-                                    {pos.unrealizedPLPercent?.gte(0) ? '+' : ''}{pos.unrealizedPLPercent?.toFixed(2)}%
+                                    {isCash ? '-' : <>{pos.unrealizedPLPercent?.gte(0) ? '+' : ''}{pos.unrealizedPLPercent?.toFixed(2)}%</>}
                                 </td>
                             </tr>
                         )

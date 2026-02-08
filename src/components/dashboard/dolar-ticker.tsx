@@ -22,7 +22,7 @@ export function DolarTicker() {
 
     if (!dolarRates || Object.keys(dolarRates).length === 0) {
         return (
-            <div className="hidden md:grid grid-cols-2 gap-2 animate-pulse w-full">
+            <div className="grid grid-cols-2 gap-2 animate-pulse w-full">
                 <div className="h-8 bg-white/5 rounded"></div>
                 <div className="h-8 bg-white/5 rounded"></div>
                 <div className="h-8 bg-white/5 rounded"></div>
@@ -32,7 +32,7 @@ export function DolarTicker() {
     }
 
     return (
-        <div className="hidden md:grid grid-cols-2 gap-2 animate-in fade-in duration-700 w-full">
+        <div className="grid grid-cols-2 gap-2 animate-in fade-in duration-700 w-full">
             {dolarRates.blue && (
                 <RateItem
                     label="Blue"

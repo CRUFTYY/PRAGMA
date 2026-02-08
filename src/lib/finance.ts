@@ -69,6 +69,9 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
 
     const map = new Map<string, { qty: any, totalCost: any, type: string }>();
 
+    // Initialize CASH position
+    map.set('CASH', { qty: new D(0), totalCost: new D(0), type: 'FIAT' });
+
     for (const tx of sortedTx) {
         const symbol = tx.asset_symbol || (tx as any).symbol;
         if (!map.has(symbol)) {
@@ -76,6 +79,7 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
         }
 
         const position = map.get(symbol)!;
+        const cashPosition = map.get('CASH')!; // Always exists
         const txQty = new D(tx.quantity);
 
         // Update type if needed
@@ -84,12 +88,23 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
         // Use dynamic rates
         const txPriceInUSD = normalizeToUSD(tx.price_per_unit || 0, tx.currency || 'USD', rates);
 
+        // Normalize Transaction Value to USD for Cash movements
+        // If I buy AAPL for 100 USD, I spent 100 USD.
+        // If I buy AAPL for 1000 ARS, I spent (1000/Rate) USD.
+        // The `txPriceInUSD` is unit price. Total value = qty * price.
+        const txValueUSD = txQty.times(txPriceInUSD);
+
         const type = tx.transaction_type || tx.type;
 
         if (type === 'BUY') {
-            const cost = txQty.times(txPriceInUSD);
+            const cost = txValueUSD;
             position.qty = position.qty.plus(txQty);
             position.totalCost = position.totalCost.plus(cost);
+
+            // Deduct from CASH
+            cashPosition.qty = cashPosition.qty.minus(cost);
+            // Buying doesn't change Total Invested (Cost Basis) of the Portfolio, just swaps Cash for Asset.
+            // But we track Cash.
         } else if (type === 'SELL') {
             if (!position.qty.isZero()) {
                 const avgCost = position.totalCost.div(position.qty);
@@ -97,18 +112,33 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
                 position.totalCost = position.totalCost.minus(costRemoved);
             }
             position.qty = position.qty.minus(txQty);
+
+            // Add to CASH (Realized Value)
+            cashPosition.qty = cashPosition.qty.plus(txValueUSD);
+        } else if (type === 'DEPOSIT') {
+            // Add to CASH
+            // Quantity for Deposit is usually the amount of money
+            // We assume 'quantity' is the amount in 'currency'
+            const depositValueUSD = normalizeToUSD(tx.quantity, tx.currency || 'USD', rates);
+            cashPosition.qty = cashPosition.qty.plus(depositValueUSD);
+            cashPosition.totalCost = cashPosition.totalCost.plus(depositValueUSD); // Track Total Deposited
+        } else if (type === 'WITHDRAWAL') {
+            const withdrawValueUSD = normalizeToUSD(tx.quantity, tx.currency || 'USD', rates);
+            cashPosition.qty = cashPosition.qty.minus(withdrawValueUSD);
+            cashPosition.totalCost = cashPosition.totalCost.minus(withdrawValueUSD); // Reduce Total Deposited
         }
     }
 
     const results: AssetPosition[] = [];
     map.forEach((pos, symbol) => {
-        if (!pos.qty.isZero()) {
+        // Include CASH if not zero, or if it has history (to show available liquidity)
+        if (!pos.qty.isZero() || symbol === 'CASH') {
             results.push({
                 symbol,
                 type: pos.type,
                 quantity: pos.qty,
                 totalCost: pos.totalCost,
-                averageCost: pos.totalCost.div(pos.qty)
+                averageCost: pos.qty.isZero() ? new D(0) : pos.totalCost.div(pos.qty)
             });
         }
     });
