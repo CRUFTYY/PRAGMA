@@ -1,9 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, Fragment } from 'react'
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
-import { Pencil, FileSpreadsheet, Plus } from 'lucide-react'
+import { Pencil, FileSpreadsheet, Plus, BookOpen } from 'lucide-react'
+import { AssetLogo } from '@/components/ui/asset-logo'
 import { formatCurrency } from '@/lib/finance'
 import { TransactionDeleteButton } from '@/components/dashboard/transaction-delete-button'
 import { EditTransactionForm } from '@/components/dashboard/edit-transaction-form'
@@ -18,6 +19,7 @@ interface TransactionsListProps {
 export function TransactionsList({ transactions, portfolios }: TransactionsListProps) {
     const [editingTx, setEditingTx] = useState<any | null>(null)
     const [showImporter, setShowImporter] = useState(false)
+    const [expandedTx, setExpandedTx] = useState<string | null>(null)
 
     return (
         <>
@@ -57,48 +59,74 @@ export function TransactionsList({ transactions, portfolios }: TransactionsListP
                         </thead>
                         <tbody className="divide-y divide-white/5">
                             {transactions?.map((tx) => (
-                                <tr key={tx.id} className="hover:bg-white/[0.03] transition-colors group">
-                                    <td className="p-4 md:p-5 text-zinc-400 font-mono text-[10px] md:text-xs">
-                                        {format(new Date(tx.executed_at), 'dd MMM yyyy HH:mm', { locale: es })}
-                                    </td>
-                                    <td className="p-4 md:p-5">
-                                        <div className="flex flex-col">
-                                            <span className="font-bold text-white uppercase">{tx.asset_symbol}</span>
-                                            <span className="text-[8px] text-zinc-600 font-bold uppercase">{tx.asset_type}</span>
-                                        </div>
-                                    </td>
-                                    <td className="p-4 md:p-5 text-center">
-                                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${tx.transaction_type === 'BUY' ? 'bg-green-500/10 text-green-400' :
-                                            tx.transaction_type === 'SELL' ? 'bg-red-500/10 text-red-400' :
-                                                'bg-blue-500/10 text-blue-400'
-                                            }`}>
-                                            {tx.transaction_type}
-                                        </span>
-                                    </td>
-                                    <td className="p-4 md:p-5 text-right font-mono text-zinc-300 tabular-nums">
-                                        {tx.quantity}
-                                    </td>
-                                    <td className="p-4 md:p-5 text-right font-mono text-zinc-500 tabular-nums">
-                                        {tx.price_per_unit ? formatCurrency(tx.price_per_unit) : '-'}
-                                    </td>
-                                    <td className="p-4 md:p-5 text-right font-mono text-white tabular-nums font-bold">
-                                        {tx.price_per_unit ? formatCurrency(tx.quantity * tx.price_per_unit) : '-'}
-                                    </td>
-                                    <td className="p-4 md:p-5 text-zinc-500 text-xs">
-                                        <div className="truncate max-w-[100px]">{tx.portfolios?.name}</div>
-                                    </td>
-                                    <td className="p-4 md:p-5 text-right">
-                                        <div className="flex justify-end gap-2">
-                                            <button
-                                                onClick={() => setEditingTx(tx)}
-                                                className="p-2 text-zinc-500 hover:text-white transition-colors rounded-lg hover:bg-white/5"
-                                            >
-                                                <Pencil className="w-4 h-4" />
-                                            </button>
-                                            <TransactionDeleteButton id={tx.id} />
-                                        </div>
-                                    </td>
-                                </tr>
+                                <Fragment key={tx.id}>
+                                    <tr
+                                        className="hover:bg-white/[0.03] transition-colors group cursor-pointer"
+                                        onClick={() => setExpandedTx(expandedTx === tx.id ? null : tx.id)}
+                                    >
+                                        <td className="p-4 md:p-5 text-zinc-400 font-mono text-[10px] md:text-xs">
+                                            {format(new Date(tx.executed_at), 'dd MMM yyyy HH:mm', { locale: es })}
+                                        </td>
+                                        <td className="p-4 md:p-5">
+                                            <div className="flex items-center gap-3">
+                                                <AssetLogo symbol={tx.asset_symbol} type={tx.asset_type as 'STOCK' | 'CRYPTO'} className="w-8 h-8 rounded-lg" />
+                                                <div className="flex flex-col">
+                                                    <span className="font-bold text-white uppercase flex items-center gap-2">
+                                                        {tx.asset_symbol}
+                                                        {tx.notes && <BookOpen className="w-3 h-3 text-green-500" />}
+                                                    </span>
+                                                    <span className="text-[8px] text-zinc-600 font-bold uppercase">{tx.asset_type}</span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td className="p-4 md:p-5 text-center">
+                                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${tx.transaction_type === 'BUY' ? 'bg-green-500/10 text-green-400' :
+                                                tx.transaction_type === 'SELL' ? 'bg-red-500/10 text-red-400' :
+                                                    'bg-blue-500/10 text-blue-400'
+                                                }`}>
+                                                {tx.transaction_type}
+                                            </span>
+                                        </td>
+                                        <td className="p-4 md:p-5 text-right font-mono text-zinc-300 tabular-nums">
+                                            {tx.quantity}
+                                        </td>
+                                        <td className="p-4 md:p-5 text-right font-mono text-zinc-500 tabular-nums">
+                                            {tx.price_per_unit ? formatCurrency(tx.price_per_unit) : '-'}
+                                        </td>
+                                        <td className="p-4 md:p-5 text-right font-mono text-white tabular-nums font-bold">
+                                            {tx.price_per_unit ? formatCurrency(tx.quantity * tx.price_per_unit) : '-'}
+                                        </td>
+                                        <td className="p-4 md:p-5 text-zinc-500 text-xs">
+                                            <div className="truncate max-w-[100px]">{tx.portfolios?.name}</div>
+                                        </td>
+                                        <td className="p-4 md:p-5 text-right">
+                                            <div className="flex justify-end gap-2" onClick={(e) => e.stopPropagation()}>
+                                                <button
+                                                    onClick={() => setEditingTx(tx)}
+                                                    className="p-2 text-zinc-500 hover:text-white transition-colors rounded-lg hover:bg-white/5"
+                                                >
+                                                    <Pencil className="w-4 h-4" />
+                                                </button>
+                                                <TransactionDeleteButton id={tx.id} />
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {expandedTx === tx.id && tx.notes && (
+                                        <tr className="bg-white/[0.02]">
+                                            <td colSpan={8} className="p-4 md:p-6 relative">
+                                                <div className="absolute left-0 top-0 bottom-0 w-1 bg-green-500/50"></div>
+                                                <div className="ml-4 space-y-2">
+                                                    <div className="flex items-center gap-2 text-green-400 text-[10px] uppercase tracking-widest font-bold">
+                                                        <BookOpen className="w-3 h-3" /> Tesis de Inversión
+                                                    </div>
+                                                    <p className="text-sm font-mono text-zinc-300 leading-relaxed max-w-4xl">
+                                                        {tx.notes}
+                                                    </p>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    )}
+                                </Fragment>
                             ))}
                             {(!transactions || transactions.length === 0) && (
                                 <tr>
