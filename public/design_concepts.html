@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRAGMA Identity Concepts</title>
+    <style>
+        body { margin: 0; padding: 40px; background: #000; color: #fff; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; gap: 40px; }
+        h1 { font-weight: 300; letter-spacing: 2px; color: #666; font-size: 14px; text-transform: uppercase; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 40px; width: 100%; max-width: 1000px; }
+        .card { background: #111; border: 1px solid #222; padding: 40px; border-radius: 20px; display: flex; flex-direction: column; align-items: center; gap: 20px; transition: all 0.3s ease; cursor: pointer; }
+        .card:hover { border-color: #444; transform: translateY(-5px); background: #161616; }
+        .label { font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: 1px; margin-top: 10px; }
+        svg { width: 120px; height: 120px; }
+        
+        /* Hacker Green Accent */
+        .accent { stroke: #22c55e; fill: #22c55e; }
+    </style>
+</head>
+<body>
+
+    <h1>PRAGMA Identity Concepts</h1>
+
+    <div class="grid">
+        <!-- CONCEPT 1: THE MONOLITH P -->
+        <!-- Minimalist abstraction of 'P' using negative space -->
+        <div class="card">
+            <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="100" height="100" rx="24" fill="#000"/>
+                <!-- The shape -->
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M30 30H70V50H50V70H30V30Z" fill="white"/>
+            </svg>
+            <div class="label">Concept 1: The Monolith</div>
+        </div>
+
+        <!-- CONCEPT 2: THE TERMINAL SLASH -->
+        <!-- Aggressive, forward moving, code-inspired -->
+        <div class="card">
+            <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="100" height="100" rx="24" fill="#000"/>
+                <path d="M35 70L55 30H65L45 70H35Z" fill="#22c55e"/>
+                <rect x="32" y="30" width="12" height="12" fill="white"/>
+            </svg>
+            <div class="label">Concept 2: The Syntax</div>
+        </div>
+
+        <!-- CONCEPT 3: THE PRECISION GRID -->
+        <!-- 4 dots representing data/connection, forming a subtle square/P -->
+        <div class="card">
+            <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="100" height="100" rx="24" fill="#000"/>
+                <rect x="30" y="30" width="18" height="18" rx="2" fill="white"/>
+                <rect x="52" y="30" width="18" height="18" rx="2" fill="white" fill-opacity="0.5"/>
+                <rect x="30" y="52" width="18" height="18" rx="2" fill="white" fill-opacity="0.5"/>
+                <rect x="52" y="52" width="18" height="18" rx="2" fill="#22c55e"/>
+            </svg>
+            <div class="label">Concept 3: The Grid</div>
+        </div>
+
+        <!-- CONCEPT 4: THE ABSTRACT GEOMETRY -->
+        <!-- Pure shape, stable yet dynamic -->
+        <div class="card">
+            <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="100" height="100" rx="24" fill="#000"/>
+                <circle cx="50" cy="50" r="25" stroke="white" stroke-width="8"/>
+                <path d="M50 25V50L70 70" stroke="#22c55e" stroke-width="8" stroke-linecap="round"/>
+            </svg>
+            <div class="label">Concept 4: The Clock/Radar</div>
+        </div>
+    </div>
+
+</body>
+</html>

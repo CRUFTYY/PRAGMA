@@ -27,8 +27,11 @@ export function DashboardNav({ userEmail }: DashboardNavProps) {
     const NavContent = () => (
         <div className="flex flex-col h-full bg-stone-950/40 backdrop-blur-xl border-r border-white/5">
             <div className="p-6">
-                <h2 className="text-xl font-bold tracking-tight text-white/80">PRAGMA</h2>
-                <p className="text-[10px] text-zinc-500 uppercase tracking-widest mt-1">Capital Governance</p>
+                <div className="flex items-center gap-3 mb-1">
+                    <img src="/logo.svg" alt="PRAGMA" className="w-8 h-8" />
+                    <h2 className="text-xl font-bold tracking-tight text-white/80">PRAGMA</h2>
+                </div>
+                <p className="text-[10px] text-zinc-500 uppercase tracking-widest pl-11">Capital Governance</p>
             </div>
 
             <nav className="flex-1 px-4 space-y-2 mt-4">
@@ -94,9 +97,12 @@ export function DashboardNav({ userEmail }: DashboardNavProps) {
 
             {/* Mobile Header */}
             <header className="md:hidden flex items-center justify-between p-4 bg-stone-950/40 border-b border-white/5 backdrop-blur-xl sticky top-0 z-40">
-                <div className="flex flex-col">
-                    <h1 className="text-lg font-bold text-white/80 leading-tight">PRAGMA</h1>
-                    <span className="text-[8px] text-zinc-600 uppercase tracking-widest font-bold">Mobile Terminal</span>
+                <div className="flex items-center gap-3">
+                    <img src="/logo.svg" alt="PRAGMA" className="w-8 h-8" />
+                    <div className="flex flex-col">
+                        <h1 className="text-lg font-bold text-white/80 leading-tight">PRAGMA</h1>
+                        <span className="text-[8px] text-zinc-600 uppercase tracking-widest font-bold">Mobile Terminal</span>
+                    </div>
                 </div>
                 <button
                     onClick={() => setIsOpen(!isOpen)}

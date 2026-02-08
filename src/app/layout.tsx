@@ -19,8 +19,8 @@ export const metadata: Metadata = {
     description: 'Gobernanza de capital sistémica. Inteligencia narrativa sobre tu dinero.',
     manifest: '/manifest.json',
     icons: {
-        icon: '/icon.png',
-        apple: '/icon.png',
+        icon: '/logo.svg',
+        apple: '/logo.svg',
     },
     appleWebApp: {
         capable: true,
