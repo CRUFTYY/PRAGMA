@@ -118,3 +118,20 @@ export async function getLiveQuote(symbol: string): Promise<number> {
         return 0;
     }
 }
+
+export async function getStockMetrics(symbol: string): Promise<{ dividendPerShareAnnual: number }> {
+    const apiKey = process.env.FINNHUB_API_KEY;
+    if (!apiKey) return { dividendPerShareAnnual: 0 };
+
+    try {
+        const res = await fetch(`https://finnhub.io/api/v1/stock/metric?symbol=${symbol}&metric=all&token=${apiKey}`, { next: { revalidate: 86400 } }); // Cache 24h
+        if (!res.ok) return { dividendPerShareAnnual: 0 };
+        const data = await res.json();
+        return {
+            dividendPerShareAnnual: data.metric?.dividendPerShareAnnual || 0
+        };
+    } catch (error) {
+        console.error("Error fetching metrics:", error);
+        return { dividendPerShareAnnual: 0 };
+    }
+}

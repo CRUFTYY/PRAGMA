@@ -9,6 +9,10 @@ import { SmartSearch, type MarketAsset } from './smart-search'
 type Portfolio = Database['public']['Tables']['portfolios']['Row']
 type Transaction = Database['public']['Tables']['transactions']['Row']
 
+const FIAT_CURRENCIES = [
+    'USD', 'ARS', 'EUR', 'BRL', 'PEN', 'CLP', 'UYU', 'MXN', 'COP', 'GBP', 'CHF', 'JPY', 'CNY'
+]
+
 interface EditTransactionFormProps {
     transaction: Transaction;
     isOpen: boolean;
@@ -113,17 +117,32 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
                             </select>
                         </div>
                         <div className="space-y-3 md:col-span-2">
-                            <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-zinc-500">Activo (Buscador Inteligente)</label>
-                            <SmartSearch
-                                onSelect={(asset) => {
-                                    setAssetSymbol(asset.symbol)
-                                    if (assetType !== 'CRYPTO') {
-                                        setAssetType(asset.type as 'CRYPTO' | 'STOCK' | 'FIAT')
-                                    }
-                                }}
-                                defaultValue={assetSymbol}
-                                filterType={assetType}
-                            />
+                            <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-zinc-500">Activo {assetType === 'FIAT' ? '(Moneda)' : '(Buscador Inteligente)'}</label>
+                            {assetType === 'FIAT' ? (
+                                <select
+                                    className="w-full bg-black border border-zinc-800 rounded-xl p-3 text-white focus:border-blue-500/50 outline-none transition-colors"
+                                    value={assetSymbol}
+                                    onChange={e => {
+                                        setAssetSymbol(e.target.value)
+                                        setPrice('1') // Fiat always 1:1 with itself
+                                        setCurrency(e.target.value) // Currency is the asset itself
+                                    }}
+                                >
+                                    <option value="" disabled>Seleccionar Moneda</option>
+                                    {FIAT_CURRENCIES.map(c => <option key={c} value={c}>{c}</option>)}
+                                </select>
+                            ) : (
+                                <SmartSearch
+                                    onSelect={(asset) => {
+                                        setAssetSymbol(asset.symbol)
+                                        if (assetType !== 'CRYPTO') {
+                                            setAssetType(asset.type as 'CRYPTO' | 'STOCK' | 'FIAT')
+                                        }
+                                    }}
+                                    defaultValue={assetSymbol}
+                                    filterType={assetType}
+                                />
+                            )}
                         </div>
                     </div>
 
@@ -157,18 +176,25 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
                             <div className="relative">
                                 <input
                                     type="number" step="any" placeholder="0.00"
-                                    className="w-full bg-zinc-900 border border-zinc-700 rounded-xl p-3 pr-16 text-white font-mono tabular-nums outline-none focus:border-white/20 transition-all"
+                                    className={`w-full bg-zinc-900 border border-zinc-700 rounded-xl p-3 pr-16 text-white font-mono tabular-nums outline-none focus:border-white/20 transition-all ${assetType === 'FIAT' ? 'opacity-50 cursor-not-allowed' : ''}`}
                                     value={price}
                                     onChange={e => setPrice(e.target.value)}
+                                    disabled={assetType === 'FIAT'}
                                 />
                                 <select
-                                    className="absolute right-2 top-2 bottom-2 bg-black border border-zinc-800 rounded-lg px-2 text-[10px] font-bold text-zinc-400"
+                                    className={`absolute right-2 top-2 bottom-2 bg-black border border-zinc-800 rounded-lg px-2 text-[10px] font-bold text-zinc-400 ${assetType === 'FIAT' ? 'opacity-50 cursor-not-allowed' : ''}`}
                                     value={currency}
                                     onChange={e => setCurrency(e.target.value)}
+                                    disabled={assetType === 'FIAT'}
                                 >
-                                    <option value="USD">USD</option>
-                                    <option value="EUR">EUR</option>
-                                    <option value="ARS">ARS</option>
+                                    <option value={currency}>{currency}</option>
+                                    {assetType !== 'FIAT' && (
+                                        <>
+                                            <option value="USD">USD</option>
+                                            <option value="EUR">EUR</option>
+                                            <option value="ARS">ARS</option>
+                                        </>
+                                    )}
                                 </select>
                             </div>
                         </div>

@@ -1,8 +1,56 @@
+import { createClient } from '@/lib/supabase-server'
+import { getStockMetrics } from '@/lib/market'
+import { getEstimatedNextPayment } from '@/lib/dividend-calendar'
+import { DividendCard } from '@/components/dashboard/dividend-card'
 import { ArbitrageCalculator } from '@/components/dashboard/arbitrage-calculator'
 import { GapHistoryChart } from '@/components/dashboard/gap-history-chart'
 import { InflationVsDollarChart } from '@/components/dashboard/inflation-vs-dollar-chart'
 
-export default function AnalysisPage() {
+export default async function AnalysisPage() {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+
+    if (!user) {
+        return <div className="text-zinc-500">Inicia sesión para ver análisis.</div>
+    }
+
+    // 1. Fetch Transactions (STOCK only for dividends)
+    const { data: transactions } = await supabase
+        .from('transactions')
+        .select('asset_symbol, quantity, transaction_type, asset_type')
+        .eq('user_id', user.id)
+        .eq('asset_type', 'STOCK')
+
+    // 2. Aggregate Holdings
+    const holdings: Record<string, number> = {}
+    if (transactions) {
+        transactions.forEach(tx => {
+            let q = tx.quantity
+            // Basic PnL logic: Buy adds, Sell removes
+            if (tx.transaction_type === 'SELL' || tx.transaction_type === 'WITHDRAWAL') q = -q
+            holdings[tx.asset_symbol] = (holdings[tx.asset_symbol] || 0) + q
+        })
+    }
+
+    // 3. Filter positive holdings & prepare for fetch
+    const activePositions = Object.entries(holdings)
+        .filter(([_, qty]) => qty > 0.01) // Avoid dust display
+        .map(([symbol, quantity]) => ({ symbol, quantity }))
+
+    // 4. Fetch Dividend Metrics in Parallel
+    const dividendAssets = await Promise.all(
+        activePositions.map(async (pos) => {
+            const metrics = await getStockMetrics(pos.symbol)
+            const nextPayment = getEstimatedNextPayment(pos.symbol)
+            return {
+                symbol: pos.symbol,
+                quantity: pos.quantity,
+                dividendPerShare: metrics.dividendPerShareAnnual || 0,
+                nextPaymentDate: nextPayment
+            }
+        })
+    )
+
     return (
         <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
             <div>
@@ -13,11 +61,17 @@ export default function AnalysisPage() {
                 <p className="text-zinc-500 mt-1 text-sm">Herramientas avanzadas de arbitraje y localización de mercado.</p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <ArbitrageCalculator />
-                <div className="space-y-8">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                {/* Main Analysis Column */}
+                <div className="lg:col-span-2 space-y-8">
                     <GapHistoryChart />
                     <InflationVsDollarChart />
+                </div>
+
+                {/* Sidebar Column */}
+                <div className="space-y-8">
+                    <ArbitrageCalculator />
+                    <DividendCard assets={dividendAssets} />
                 </div>
             </div>
         </div>

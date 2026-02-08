@@ -191,17 +191,6 @@ export const CEDEARS: CedearRatio[] = [
     { ticker: 'SO', ratio: 6, name: 'Southern Company' },
 
     // FINANCIALS
-    { ticker: 'WMT', ratio: 6, name: 'Walmart Inc.' },
-    { ticker: 'AXP', ratio: 15, name: 'American Express' },
-    { ticker: 'C', ratio: 3, name: 'Citigroup' },
-    { ticker: 'V', ratio: 18, name: 'Visa' },
-    { ticker: 'MA', ratio: 20, name: 'Mastercard' },
-    { ticker: 'JPM', ratio: 10, name: 'JPMorgan Chase' },
-    { ticker: 'BAC', ratio: 4, name: 'Bank of America' },
-    { ticker: 'WFC', ratio: 5, name: 'Wells Fargo' },
-    { ticker: 'MS', ratio: 12, name: 'Morgan Stanley' },
-    { ticker: 'GS', ratio: 35, name: 'Goldman Sachs' },
-    { ticker: 'BLK', ratio: 72, name: 'BlackRock' },
     { ticker: 'SCHW', ratio: 5, name: 'Charles Schwab' },
     { ticker: 'PNC', ratio: 10, name: 'PNC Financial Services' },
     { ticker: 'USB', ratio: 4, name: 'U.S. Bancorp' },
@@ -216,14 +205,6 @@ export const CEDEARS: CedearRatio[] = [
     { ticker: 'MMC', ratio: 12, name: 'Marsh & McLennan' },
 
     // HEALTHCARE
-    { ticker: 'LLY', ratio: 16, name: 'Eli Lilly' },
-    { ticker: 'JNJ', ratio: 15, name: 'Johnson & Johnson' },
-    { ticker: 'PFE', ratio: 3, name: 'Pfizer' },
-    { ticker: 'MRK', ratio: 10, name: 'Merck & Co.' },
-    { ticker: 'ABBV', ratio: 12, name: 'AbbVie' },
-    { ticker: 'BMY', ratio: 5, name: 'Bristol-Myers Squibb' },
-    { ticker: 'AMGN', ratio: 20, name: 'Amgen' },
-    { ticker: 'GILD', ratio: 8, name: 'Gilead Sciences' },
     { ticker: 'BIIB', ratio: 14, name: 'Biogen Inc.' },
     { ticker: 'REGN', ratio: 18, name: 'Regeneron Pharmaceuticals' },
     { ticker: 'VRTX', ratio: 15, name: 'Vertex Pharmaceuticals' },
@@ -236,27 +217,16 @@ export const CEDEARS: CedearRatio[] = [
     { ticker: 'ZTS', ratio: 12, name: 'Zoetis Inc.' },
 
     // INDUSTRIALS
-    { ticker: 'CAT', ratio: 20, name: 'Caterpillar' },
-    { ticker: 'DE', ratio: 35, name: 'Deere & Co.' },
-    { ticker: 'BA', ratio: 20, name: 'Boeing' },
-    { ticker: 'LMT', ratio: 40, name: 'Lockheed Martin' },
-    { ticker: 'RTX', ratio: 14, name: 'Raytheon Technologies' },
     { ticker: 'GD', ratio: 18, name: 'General Dynamics' },
     { ticker: 'NOC', ratio: 36, name: 'Northrop Grumman' },
     { ticker: 'LHX', ratio: 12, name: 'L3Harris Technologies' },
-    { ticker: 'GE', ratio: 14, name: 'General Electric' },
-    { ticker: 'HON', ratio: 20, name: 'Honeywell' },
-    { ticker: 'MMM', ratio: 12, name: '3M Company' },
     { ticker: 'EMR', ratio: 8, name: 'Emerson Electric' },
     { ticker: 'ETN', ratio: 15, name: 'Eaton Corporation' },
     { ticker: 'ITW', ratio: 20, name: 'Illinois Tool Works' },
     { ticker: 'WM', ratio: 12, name: 'Waste Management' },
     { ticker: 'RSG', ratio: 10, name: 'Republic Services' },
-    { ticker: 'UNP', ratio: 20, name: 'Union Pacific' },
     { ticker: 'CSX', ratio: 3, name: 'CSX Corporation' },
     { ticker: 'NSC', ratio: 15, name: 'Norfolk Southern' },
-    { ticker: 'UPS', ratio: 18, name: 'UPS' },
-    { ticker: 'FDX', ratio: 20, name: 'FedEx' },
 
     // MATERIALS
     { ticker: 'LIN', ratio: 36, name: 'Linde plc' },
@@ -278,19 +248,14 @@ export const CEDEARS: CedearRatio[] = [
     { ticker: 'O', ratio: 6, name: 'Realty Income' },
 
     // BRAZIL
-    { ticker: 'PBR', ratio: 1, name: 'Petrobras' },
     { ticker: 'ITUB', ratio: 1, name: 'Itaú Unibanco' },
     { ticker: 'BBD', ratio: 1, name: 'Banco Bradesco' },
     { ticker: 'ABEV', ratio: 1, name: 'Ambev' },
     { ticker: 'ERJ', ratio: 1, name: 'Embraer' },
 
     // CHINA/ASIA
-    { ticker: 'BABA', ratio: 9, name: 'Alibaba' },
-    { ticker: 'JD', ratio: 4, name: 'JD.com' },
     { ticker: 'PDD', ratio: 8, name: 'PDD Holdings' },
     { ticker: 'BIDU', ratio: 15, name: 'Baidu' },
     { ticker: 'TCEHY', ratio: 4, name: 'Tencent' }, // Ratio might vary, using approx
     { ticker: 'SONY', ratio: 8, name: 'Sony Group' },
-    { ticker: 'TM', ratio: 15, name: 'Toyota' },
-    { ticker: 'HMC', ratio: 4, name: 'Honda' }
 ];

@@ -44,20 +44,18 @@ export default async function DashboardLayout({
             symbols={symbols}
             apiKey={apiKey}
         >
-            <div className="flex flex-col md:flex-row h-screen bg-background overflow-hidden">
+            <div className="flex flex-col md:flex-row min-h-screen bg-background">
                 {/* Navigation (Desktop Sidebar + Mobile Header/Menu) */}
                 <DashboardNav userEmail={session.user.email} />
 
                 {/* Main Content */}
-                <main className="flex-1 flex flex-col min-w-0 overflow-hidden relative">
-                    <div className="flex-1 overflow-y-auto">
-                        <div className="p-4 md:p-8 min-h-[calc(100vh-4rem)]">
-                            <div className="max-w-7xl mx-auto">
-                                {children}
-                            </div>
+                <main className="flex-1 flex flex-col min-w-0">
+                    <div className="flex-1 p-4 md:p-8 space-y-8">
+                        <div className="max-w-7xl mx-auto">
+                            {children}
                         </div>
-                        <Footer />
                     </div>
+                    <Footer />
                 </main>
             </div>
         </PriceProvider>

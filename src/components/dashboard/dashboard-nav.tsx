@@ -88,7 +88,7 @@ export function DashboardNav({ userEmail }: DashboardNavProps) {
     return (
         <>
             {/* Desktop Sidebar */}
-            <aside className="w-64 hidden md:flex flex-col">
+            <aside className="w-64 hidden md:flex flex-col sticky top-0 h-screen shrink-0 z-30">
                 <NavContent />
             </aside>
 

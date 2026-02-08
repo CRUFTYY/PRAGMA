@@ -38,6 +38,14 @@ export async function fetchExchangeRates(): Promise<ExchangeRates> {
         if (dolars.oficial) rates['oficial'] = dolars.oficial.venta;
         if (dolars.cripto) rates['cripto'] = dolars.cripto.venta;
 
+        // Fetch Global Fiat Rates (BRL, EUR, PEN, etc.)
+        const globalRates = await fetchGlobalRates();
+        // Merge them. Note: API returns "How many X per 1 USD". 
+        // Our system expects simple key-value pairs where key is symbol.
+        // If we have "BRL": 5.0, it means 1 USD = 5.0 BRL.
+        // This is compatible with our usage if we consistently use USD as base.
+        Object.assign(rates, globalRates);
+
         // Update ARS relative to Blue
         if (rates['blue']) rates['ARS'] = 1 / rates['blue'];
 
@@ -45,6 +53,18 @@ export async function fetchExchangeRates(): Promise<ExchangeRates> {
     } catch (error) {
         console.error('Error fetching exchange rates:', error);
         return DEFAULT_RATES;
+    }
+}
+
+async function fetchGlobalRates(): Promise<ExchangeRates> {
+    try {
+        const res = await fetch('https://open.er-api.com/v6/latest/USD', { next: { revalidate: 3600 } });
+        if (!res.ok) return {};
+        const data = await res.json();
+        return data.rates || {}; // Returns { "BRL": 5.0, "EUR": 0.92, ... }
+    } catch (e) {
+        console.error('Error fetching global rates:', e);
+        return {};
     }
 }
 
