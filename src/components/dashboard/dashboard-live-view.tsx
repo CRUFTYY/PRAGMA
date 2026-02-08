@@ -11,6 +11,7 @@ import { useMemo, useState } from 'react'
 import { CoherenceRadar } from '@/components/dashboard/coherence-radar'
 import { RefreshCw, Eye, EyeOff } from 'lucide-react'
 import { PrivacyMask } from '@/components/ui/privacy-mask'
+import { AssetLogo } from '@/components/ui/asset-logo'
 
 interface DashboardLiveViewProps {
     initialPositions: SerializedAssetPosition[]
@@ -207,7 +208,10 @@ export function DashboardLiveView({ initialPositions, transactions }: DashboardL
 
                                             return (
                                                 <tr key={pos.symbol} className="hover:bg-white/[0.03] transition-colors group">
-                                                    <td className="p-4 font-bold text-white uppercase">{pos.symbol}</td>
+                                                    <td className="p-4 font-bold text-white uppercase flex items-center gap-3">
+                                                        <AssetLogo symbol={pos.symbol} type={pos.type as 'STOCK' | 'CRYPTO' | 'FIAT'} className="w-8 h-8 rounded-lg" />
+                                                        {pos.symbol}
+                                                    </td>
                                                     <td className="p-4 text-right font-mono text-zinc-300 hidden md:table-cell">{pos.quantity}</td>
                                                     <td className="p-4 text-right font-mono text-zinc-500 hidden lg:table-cell">
                                                         <PrivacyMask value={formatCurrency(displayCost, currency)} blur={false} />

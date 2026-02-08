@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { Search, Loader2, TrendingUp } from 'lucide-react'
 import { useDebounce } from '@/hooks/use-debounce'
+import { AssetLogo } from '@/components/ui/asset-logo'
 
 export type MarketAsset = {
     symbol: string;
@@ -94,9 +95,7 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType }: SmartSe
                                 }}
                             >
                                 <div className="flex items-center gap-3">
-                                    <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-zinc-400 group-hover:text-white transition-colors">
-                                        {asset.type === 'CRYPTO' ? <span className="text-[10px] font-bold">₿</span> : <span className="text-[10px] font-bold">$</span>}
-                                    </div>
+                                    <AssetLogo symbol={asset.symbol} type={asset.type} className="w-8 h-8 flex-shrink-0" />
                                     <div>
                                         <div className="font-bold text-white group-hover:text-blue-400 transition-colors">{asset.symbol}</div>
                                         <div className="text-xs text-zinc-500 line-clamp-1">{asset.name}</div>

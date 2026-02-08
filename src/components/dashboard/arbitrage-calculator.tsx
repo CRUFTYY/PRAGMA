@@ -75,7 +75,7 @@ export function ArbitrageCalculator() {
                     Calculadora de Arbitraje
                 </CardTitle>
                 <CardDescription>
-                    Descubre si estás comprando dólares "baratos" o "caros" al operar CEDEARs.
+                    Descubrí si estás comprando dólares "baratos" o "caros" al operar CEDEARs.
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -205,7 +205,7 @@ export function ArbitrageCalculator() {
                         {!result ? (
                             <div className="h-full flex flex-col items-center justify-center p-6 border border-dashed border-zinc-800 rounded-xl text-center text-zinc-600 bg-white/[0.02] min-h-[200px]">
                                 <ArrowRightLeft className="w-8 h-8 opacity-20 mb-3" />
-                                <p className="text-sm">Ingresa los precios para analizar.</p>
+                                <p className="text-sm">Ingresá los precios para analizar.</p>
                             </div>
                         ) : (
                             <div className="p-6 rounded-xl bg-black/40 border border-zinc-800 space-y-6 animate-in fade-in duration-500">

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import { Database } from '@/lib/database.types'
 import { SmartSearch, type MarketAsset } from './smart-search'
+import { AssetLogo } from '@/components/ui/asset-logo'
 
 type Portfolio = Database['public']['Tables']['portfolios']['Row']
 
@@ -89,7 +90,7 @@ export default function AddTransactionForm() {
         <div className="max-w-2xl mx-auto p-8 bg-stone-900/40 border border-white/5 rounded-3xl backdrop-blur-xl">
             <div className="mb-8">
                 <h2 className="text-xl font-bold text-white">Nueva Operación de Capital</h2>
-                <p className="text-sm text-zinc-500">Registra el movimiento con precisión bimonetaria.</p>
+                <p className="text-sm text-zinc-500">Registrá el movimiento con precisión bimonetaria.</p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-8">
@@ -145,16 +146,23 @@ export default function AddTransactionForm() {
                                 {FIAT_CURRENCIES.map(c => <option key={c} value={c}>{c}</option>)}
                             </select>
                         ) : (
-                            <SmartSearch
-                                onSelect={(asset) => {
-                                    setAssetSymbol(asset.symbol)
-                                    if (assetType !== 'CRYPTO') {
-                                        setAssetType(asset.type)
-                                    }
-                                }}
-                                defaultValue={assetSymbol}
-                                filterType={assetType}
-                            />
+                            <div className="flex gap-3">
+                                <div className="flex-shrink-0 pt-1">
+                                    <AssetLogo symbol={assetSymbol} type={assetType as 'STOCK' | 'CRYPTO'} className="w-10 h-10 rounded-xl" />
+                                </div>
+                                <div className="flex-1">
+                                    <SmartSearch
+                                        onSelect={(asset) => {
+                                            setAssetSymbol(asset.symbol)
+                                            if (assetType !== 'CRYPTO') {
+                                                setAssetType(asset.type)
+                                            }
+                                        }}
+                                        defaultValue={assetSymbol}
+                                        filterType={assetType}
+                                    />
+                                </div>
+                            </div>
                         )}
                     </div>
                 </div>
