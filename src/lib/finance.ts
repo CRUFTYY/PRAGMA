@@ -55,6 +55,30 @@ export function serializePositions(positions: AssetPosition[]): SerializedAssetP
     }));
 }
 
+// ... imports
+import { fetchBenchmarkHistory } from './benchmark'
+
+export async function getPortfolioHistory(positions: SerializedAssetPosition[]) {
+    // 1. Get history for each asset (top 5 by value to save API/Complexity)
+    const topAssets = [...positions].sort((a, b) => b.totalCost - a.totalCost).slice(0, 5)
+
+    // Fetch histories in parallel
+    const histories = await Promise.all(
+        topAssets.map(p => fetchBenchmarkHistory(p.symbol))
+    )
+
+    // Also fetch SPY and BTC for comparison
+    const [spy, btc] = await Promise.all([
+        fetchBenchmarkHistory('SPY'),
+        fetchBenchmarkHistory('BINANCE:BTCUSDT')
+    ])
+
+    return {
+        portfolio: histories,
+        benchmarks: { spy, btc }
+    }
+}
+
 export function normalizeToUSD(amount: number | any, fromCurrency: string, rates: Record<string, number>): any {
     if (!rates) {
         console.error('Rates is undefined in normalizeToUSD')

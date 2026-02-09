@@ -11,8 +11,11 @@ import { useMemo, useState, useEffect } from 'react'
 
 import dynamic from 'next/dynamic'
 
-const DashboardGrid = dynamic(
-    () => import('./widgets/dashboard-grid').then(mod => mod.DashboardGrid),
+() => import('./widgets/dashboard-grid').then(mod => mod.DashboardGrid),
+    { ssr: false }
+)
+const BenchmarkSection = dynamic(
+    () => import('./widgets/benchmark-section').then(mod => mod.BenchmarkSection),
     { ssr: false }
 )
 
@@ -254,6 +257,10 @@ export function DashboardLiveView({ initialPositions, transactions }: DashboardL
                 getRate={getRate}
                 isDraggable={isDraggable}
             />
+            isDraggable={isDraggable}
+            />
+
+            <BenchmarkSection positions={currentPositions} />
         </div>
     )
 }
