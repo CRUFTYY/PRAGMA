@@ -32,7 +32,10 @@ export function BenchmarkChart({ data }: BenchmarkChartProps) {
                     <Tooltip
                         contentStyle={{ backgroundColor: '#18181b', borderColor: '#27272a' }}
                         itemStyle={{ fontSize: 12 }}
-                        formatter={(val: number) => [`${val.toFixed(2)}%`, '']}
+                        formatter={(value: number | undefined) => [
+                            typeof value === 'number' ? `${value.toFixed(2)}%` : '0.00%',
+                            ''
+                        ]}
                         labelStyle={{ color: '#a1a1aa' }}
                     />
                     <Legend />
