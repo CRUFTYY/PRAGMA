@@ -9,9 +9,10 @@ import { Activity } from 'lucide-react'
 
 interface BenchmarkSectionProps {
     positions: SerializedAssetPosition[]
+    isWidget?: boolean
 }
 
-export function BenchmarkSection({ positions }: BenchmarkSectionProps) {
+export function BenchmarkSection({ positions, isWidget = false }: BenchmarkSectionProps) {
     const [data, setData] = useState<{ chart: any[], metrics: any } | null>(null)
     const [loading, setLoading] = useState(true)
 
@@ -42,12 +43,19 @@ export function BenchmarkSection({ positions }: BenchmarkSectionProps) {
 
     if (positions.length === 0) return null
 
+    // If widget, we remove the outer padding/border as WidgetCard handles it
+    const containerClass = isWidget
+        ? "space-y-6"
+        : "space-y-6 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-300"
+
     return (
-        <div className="space-y-6 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-300">
-            <div className="flex items-center gap-2 mb-4">
-                <Activity className="w-5 h-5 text-green-400" />
-                <h2 className="text-xl font-bold text-white">Análisis de Rendimiento & Riesgo</h2>
-            </div>
+        <div className={containerClass}>
+            {!isWidget && (
+                <div className="flex items-center gap-2 mb-4">
+                    <Activity className="w-5 h-5 text-green-400" />
+                    <h2 className="text-xl font-bold text-white">Análisis de Rendimiento & Riesgo</h2>
+                </div>
+            )}
 
             {loading ? (
                 <div className="h-64 border border-zinc-800 rounded-xl bg-zinc-900/50 flex items-center justify-center animate-pulse">
@@ -55,7 +63,7 @@ export function BenchmarkSection({ positions }: BenchmarkSectionProps) {
                 </div>
             ) : data ? (
                 <>
-                    <div className="bg-zinc-900/50 border border-zinc-800 rounded-xl p-6">
+                    <div className={`${isWidget ? 'bg-transparent border-0 p-0' : 'bg-zinc-900/50 border border-zinc-800 rounded-xl p-6'}`}>
                         <div className="flex justify-between items-center mb-4">
                             <h3 className="text-sm font-bold text-zinc-400 uppercase tracking-widest">Backtesting (1 AÑO)</h3>
                             <span className="text-[10px] text-zinc-600 bg-zinc-900 border border-zinc-800 px-2 py-1 rounded">Simulación basada en tenencia actual</span>

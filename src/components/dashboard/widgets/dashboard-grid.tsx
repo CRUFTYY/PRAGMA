@@ -7,6 +7,8 @@ import { MetricCards } from '@/components/dashboard/metric-cards'
 import { AssetsWidget } from './assets-widget'
 import { PortfolioList } from '@/components/dashboard/portfolio-list'
 import { ChartsRowWidget } from './charts-row-widget'
+import { BenchmarkSection } from '@/components/dashboard/widgets/benchmark-section'
+import { SimulationPanel } from '@/components/dashboard/widgets/simulation-panel'
 import Link from 'next/link'
 import { Plus } from 'lucide-react'
 
@@ -18,15 +20,16 @@ interface DashboardGridProps {
     currency: 'USD' | 'ARS'
     getRate: (type: string) => number
     isDraggable: boolean
+    positions: any[]
 }
 
-const DEFAULT_ORDER = ['metrics', 'charts_row', 'assets', 'portfolios']
+const DEFAULT_ORDER = ['metrics', 'charts_row', 'assets', 'benchmark', 'simulation', 'portfolios']
 
-export function DashboardGrid({ metricsData, allocationData, radarData, assetsData, currency, getRate, isDraggable }: DashboardGridProps) {
+export function DashboardGrid({ metricsData, allocationData, radarData, assetsData, currency, getRate, isDraggable, positions }: DashboardGridProps) {
     const [order, setOrder] = useState(DEFAULT_ORDER)
 
     useEffect(() => {
-        const saved = localStorage.getItem('pragma_dashboard_layout_v1')
+        const saved = localStorage.getItem('pragma_dashboard_layout_v2') // Bumped version to reset layout
         if (saved) {
             try {
                 setOrder(JSON.parse(saved))
@@ -36,7 +39,7 @@ export function DashboardGrid({ metricsData, allocationData, radarData, assetsDa
 
     const handleReorder = (newOrder: string[]) => {
         setOrder(newOrder)
-        localStorage.setItem('pragma_dashboard_layout_v1', JSON.stringify(newOrder))
+        localStorage.setItem('pragma_dashboard_layout_v2', JSON.stringify(newOrder))
     }
 
     return (
@@ -68,6 +71,22 @@ export function DashboardGrid({ metricsData, allocationData, radarData, assetsDa
                         return (
                             <WidgetCard key={id} id={id} title="Desglose de Activos" subtitle="Real-Time" isDraggable={isDraggable}>
                                 <AssetsWidget positions={assetsData} currency={currency} getRate={getRate} />
+                            </WidgetCard>
+                        )
+                    }
+
+                    if (id === 'benchmark') {
+                        return (
+                            <WidgetCard key={id} id={id} title="Análisis de Rendimiento & Riesgo" subtitle="Backtesting y Volatilidad" isDraggable={isDraggable}>
+                                <BenchmarkSection positions={positions} isWidget={true} />
+                            </WidgetCard>
+                        )
+                    }
+
+                    if (id === 'simulation') {
+                        return (
+                            <WidgetCard key={id} id={id} title="Laboratorio de Simulación" subtitle="Proyecciones y Stress Test" isDraggable={isDraggable}>
+                                <SimulationPanel positions={positions} netWorth={metricsData.netWorth} isWidget={true} />
                             </WidgetCard>
                         )
                     }

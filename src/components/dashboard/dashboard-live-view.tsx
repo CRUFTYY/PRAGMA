@@ -15,14 +15,6 @@ const DashboardGrid = dynamic(
     () => import('./widgets/dashboard-grid').then(mod => mod.DashboardGrid),
     { ssr: false }
 )
-const BenchmarkSection = dynamic(
-    () => import('./widgets/benchmark-section').then(mod => mod.BenchmarkSection),
-    { ssr: false }
-)
-const SimulationPanel = dynamic(
-    () => import('./widgets/simulation-panel').then(mod => mod.SimulationPanel),
-    { ssr: false }
-)
 
 interface DashboardLiveViewProps {
     initialPositions: SerializedAssetPosition[]
@@ -33,6 +25,11 @@ export function DashboardLiveView({ initialPositions, transactions }: DashboardL
     const { prices = {}, exchangeRates = {}, dolarRates = {}, privacyMode, togglePrivacyMode } = usePrices()
     const [currency, setCurrency] = useState<'USD' | 'ARS'>('USD')
     const [isDraggable, setIsDraggable] = useState(false)
+    const [mounted, setMounted] = useState(false)
+
+    useEffect(() => {
+        setMounted(true)
+    }, [])
 
     const currentPositions = useMemo(() => {
         const processed = processPortfolio(transactions, exchangeRates)
@@ -192,6 +189,22 @@ export function DashboardLiveView({ initialPositions, transactions }: DashboardL
 
     // Format helper now just formatting, conversion logic moved upstream
 
+    if (!mounted) {
+        return (
+            <div className="space-y-8 animate-pulse">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end border-b border-white/10 pb-6 gap-4">
+                    <div className="h-10 bg-zinc-900 w-48 rounded-lg"></div>
+                    <div className="h-10 bg-zinc-900 w-32 rounded-lg"></div>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    {[1, 2, 3, 4].map(i => (
+                        <div key={i} className="h-32 bg-zinc-900 rounded-2xl border border-zinc-800"></div>
+                    ))}
+                </div>
+            </div>
+        )
+    }
+
     return (
         <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end border-b border-white/10 pb-6 gap-4">
@@ -261,11 +274,8 @@ export function DashboardLiveView({ initialPositions, transactions }: DashboardL
                 currency={currency}
                 getRate={getRate}
                 isDraggable={isDraggable}
+                positions={currentPositions}
             />
-
-            <BenchmarkSection positions={currentPositions} />
-
-            <SimulationPanel positions={valuedPositions} netWorth={currency === 'USD' ? netWorth.toNumber() : netWorth.toNumber()} />
         </div>
     )
 }
