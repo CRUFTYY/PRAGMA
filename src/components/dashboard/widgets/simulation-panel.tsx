@@ -1,0 +1,70 @@
+
+'use client'
+
+import { useState } from 'react'
+import { SerializedAssetPosition } from '@/lib/finance'
+import { WealthProjection } from '@/components/dashboard/simulations/wealth-projection'
+import { StressTest } from '@/components/dashboard/simulations/stress-test'
+import { Zap, Clock, Activity } from 'lucide-react'
+
+interface SimulationPanelProps {
+    positions: SerializedAssetPosition[]
+    netWorth: number
+}
+
+type Tab = 'WEALTH' | 'STRESS'
+
+export function SimulationPanel({ positions, netWorth }: SimulationPanelProps) {
+    const [activeTab, setActiveTab] = useState<Tab>('WEALTH')
+
+    return (
+        <div className="space-y-6 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-500">
+            <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2">
+                    <Zap className="w-5 h-5 text-purple-400" />
+                    <h2 className="text-xl font-bold text-white">Laboratorio de Simulación</h2>
+                </div>
+
+                <div className="flex bg-zinc-900 rounded-lg p-1 border border-zinc-800">
+                    <button
+                        onClick={() => setActiveTab('WEALTH')}
+                        className={`px-3 py-1.5 rounded-md text-xs font-bold flex items-center gap-2 transition-all ${activeTab === 'WEALTH' ? 'bg-zinc-800 text-white shadow-sm' : 'text-zinc-500 hover:text-zinc-300'
+                            }`}
+                    >
+                        <Clock className="w-3 h-3" /> Proyección
+                    </button>
+                    <button
+                        onClick={() => setActiveTab('STRESS')}
+                        className={`px-3 py-1.5 rounded-md text-xs font-bold flex items-center gap-2 transition-all ${activeTab === 'STRESS' ? 'bg-zinc-800 text-white shadow-sm' : 'text-zinc-500 hover:text-zinc-300'
+                            }`}
+                    >
+                        <Activity className="w-3 h-3" /> Stress Test
+                    </button>
+                </div>
+            </div>
+
+            <div className="bg-zinc-900/30 border border-zinc-800 rounded-xl p-6 relative overflow-hidden backdrop-blur-sm">
+                {/* Decoration */}
+                <div className="absolute top-0 right-0 w-64 h-64 bg-purple-500/5 rounded-full blur-3xl -z-10 pointer-events-none"></div>
+
+                {activeTab === 'WEALTH' ? (
+                    <div className="animate-in fade-in zoom-in-95 duration-300">
+                        <div className="mb-6">
+                            <h3 className="text-lg font-bold text-white">Máquina del Tiempo</h3>
+                            <p className="text-sm text-zinc-500">Proyecta el crecimiento de tu patrimonio actual (${new Intl.NumberFormat('en-US').format(netWorth)}) mediante interés compuesto.</p>
+                        </div>
+                        <WealthProjection initialWealth={netWorth} />
+                    </div>
+                ) : (
+                    <div className="animate-in fade-in zoom-in-95 duration-300">
+                        <div className="mb-6">
+                            <h3 className="text-lg font-bold text-white">Simulador de Crisis</h3>
+                            <p className="text-sm text-zinc-500">Somete tu portafolio actual a condiciones extremas históricas.</p>
+                        </div>
+                        <StressTest positions={positions} />
+                    </div>
+                )}
+            </div>
+        </div>
+    )
+}

@@ -11,11 +11,16 @@ import { useMemo, useState, useEffect } from 'react'
 
 import dynamic from 'next/dynamic'
 
-() => import('./widgets/dashboard-grid').then(mod => mod.DashboardGrid),
+const DashboardGrid = dynamic(
+    () => import('./widgets/dashboard-grid').then(mod => mod.DashboardGrid),
     { ssr: false }
 )
 const BenchmarkSection = dynamic(
     () => import('./widgets/benchmark-section').then(mod => mod.BenchmarkSection),
+    { ssr: false }
+)
+const SimulationPanel = dynamic(
+    () => import('./widgets/simulation-panel').then(mod => mod.SimulationPanel),
     { ssr: false }
 )
 
@@ -257,10 +262,10 @@ export function DashboardLiveView({ initialPositions, transactions }: DashboardL
                 getRate={getRate}
                 isDraggable={isDraggable}
             />
-            isDraggable={isDraggable}
-            />
 
             <BenchmarkSection positions={currentPositions} />
+
+            <SimulationPanel positions={currentPositions} netWorth={currency === 'USD' ? netWorth.toNumber() : netWorth.toNumber()} />
         </div>
     )
 }
