@@ -3,6 +3,7 @@ import { Inter } from 'next/font/google'
 import './globals.css'
 import { cn } from '@/lib/utils'
 import { Toaster } from 'sonner'
+import { Analytics } from "@vercel/analytics/react"
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -38,6 +39,7 @@ export default function RootLayout({
         <html lang="es" className="dark" suppressHydrationWarning>
             <body className={cn(inter.className, "min-h-screen antialiased bg-black text-white")}>
                 {children}
+                <Analytics />
                 <Toaster theme="dark" richColors position="bottom-right" />
             </body>
         </html>
