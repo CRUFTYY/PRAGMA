@@ -37,7 +37,7 @@ export default function RootLayout({
 }) {
     return (
         <html lang="es" className="dark" suppressHydrationWarning>
-            <body className={cn(inter.className, "min-h-screen antialiased bg-black text-white")}>
+            <body className={cn(inter.className, "min-h-screen antialiased bg-black text-white")} suppressHydrationWarning>
                 {children}
                 <Analytics />
                 <Toaster theme="dark" richColors position="bottom-right" />

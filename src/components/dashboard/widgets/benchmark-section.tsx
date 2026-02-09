@@ -56,7 +56,10 @@ export function BenchmarkSection({ positions }: BenchmarkSectionProps) {
             ) : data ? (
                 <>
                     <div className="bg-zinc-900/50 border border-zinc-800 rounded-xl p-6">
-                        <h3 className="text-sm font-bold text-zinc-400 mb-4 uppercase tracking-widest">Backtesting (1 Año)</h3>
+                        <div className="flex justify-between items-center mb-4">
+                            <h3 className="text-sm font-bold text-zinc-400 uppercase tracking-widest">Backtesting (1 AÑO)</h3>
+                            <span className="text-[10px] text-zinc-600 bg-zinc-900 border border-zinc-800 px-2 py-1 rounded">Simulación basada en tenencia actual</span>
+                        </div>
                         <BenchmarkChart data={data.chart} />
                     </div>
 

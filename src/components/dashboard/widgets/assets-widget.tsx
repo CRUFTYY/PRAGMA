@@ -57,8 +57,8 @@ export function AssetsWidget({ positions, currency, getRate }: AssetsWidgetProps
                                 <td className="p-4 text-right font-mono text-white font-bold">
                                     <PrivacyMask value={formatMoney(displayValue)} />
                                 </td>
-                                <td className={`p-4 text-right font-mono ${pos.unrealizedPLPercent?.gte(0) ? 'text-green-400' : 'text-red-400'}`}>
-                                    {isCash ? '-' : <>{pos.unrealizedPLPercent?.gte(0) ? '+' : ''}{pos.unrealizedPLPercent?.toFixed(2)}%</>}
+                                <td className={`p-4 text-right font-mono ${pos.unrealizedPLPercent >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+                                    {isCash ? '-' : <>{pos.unrealizedPLPercent >= 0 ? '+' : ''}{pos.unrealizedPLPercent?.toFixed(2)}%</>}
                                 </td>
                             </tr>
                         )
