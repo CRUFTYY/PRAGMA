@@ -104,10 +104,10 @@ export function DashboardLiveView({ initialPositions, transactions }: DashboardL
                 ...pos,
                 symbol: pos.symbol === 'CASH' ? 'Liquidez' : pos.symbol, // Rename for UI
                 currentPrice: price,
-                currentValue: valueUSD,
-                currentValueARS: valueARS,
-                unrealizedPL: currency === 'USD' ? valueUSD.minus(posTotalCostUSD) : valueARS.minus(posTotalCostARS),
-                unrealizedPLPercent: posTotalCostUSD.isZero() ? new Decimal(0) : (valueUSD.minus(posTotalCostUSD)).div(posTotalCostUSD).times(100)
+                currentValue: valueUSD.toNumber(),
+                currentValueARS: valueARS.toNumber(),
+                unrealizedPL: currency === 'USD' ? valueUSD.minus(posTotalCostUSD).toNumber() : valueARS.minus(posTotalCostARS).toNumber(),
+                unrealizedPLPercent: posTotalCostUSD.isZero() ? 0 : (valueUSD.minus(posTotalCostUSD)).div(posTotalCostUSD).times(100).toNumber()
             }
         })
 
@@ -147,7 +147,7 @@ export function DashboardLiveView({ initialPositions, transactions }: DashboardL
 
         const allocation = valued.map((p) => ({
             name: p.symbol,
-            value: (currency === 'USD' ? p.currentValue : p.currentValueARS).toNumber()
+            value: (currency === 'USD' ? p.currentValue : p.currentValueARS)
         })).sort((a, b) => b.value - a.value).slice(0, 5)
 
         const gUnrealizedPL = currentNetWorth.minus(currentTotalCost)
@@ -158,7 +158,7 @@ export function DashboardLiveView({ initialPositions, transactions }: DashboardL
         const typeValues = valued.reduce((acc, pos) => {
             const type = pos.type || 'STOCK';
             if (!acc[type]) acc[type] = new Decimal(0);
-            acc[type] = acc[type].plus(pos.currentValue); // Use USD for ratios to be consistent
+            acc[type] = acc[type].plus(new Decimal(pos.currentValue)); // Use USD for ratios to be consistent
             return acc;
         }, {} as Record<string, any>);
 
@@ -265,7 +265,7 @@ export function DashboardLiveView({ initialPositions, transactions }: DashboardL
 
             <BenchmarkSection positions={currentPositions} />
 
-            <SimulationPanel positions={currentPositions} netWorth={currency === 'USD' ? netWorth.toNumber() : netWorth.toNumber()} />
+            <SimulationPanel positions={valuedPositions} netWorth={currency === 'USD' ? netWorth.toNumber() : netWorth.toNumber()} />
         </div>
     )
 }
