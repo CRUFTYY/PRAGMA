@@ -86,4 +86,30 @@ model investment_theses {
   @@map("investment_theses")
 }
 
+model price_alerts {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id     String   @db.Uuid
+  symbol      String   // e.g. BTC, SPY
+  target_price Decimal @db.Decimal
+  condition   String   // 'ABOVE' | 'BELOW'
+  is_active   Boolean  @default(true)
+  created_at  DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([user_id], map: "idx_alerts_user")
+  @@map("price_alerts")
+}
+
+model notifications {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id     String   @db.Uuid
+  title       String
+  message     String
+  type        String   @default("SYSTEM") // 'ALERT', 'SYSTEM'
+  is_read     Boolean  @default(false)
+  created_at  DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([user_id], map: "idx_notifications_user")
+  @@map("notifications")
+}
+
 

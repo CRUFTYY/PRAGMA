@@ -9,6 +9,7 @@ import { PortfolioList } from '@/components/dashboard/portfolio-list'
 import { ChartsRowWidget } from './charts-row-widget'
 import { BenchmarkSection } from '@/components/dashboard/widgets/benchmark-section'
 import { SimulationPanel } from '@/components/dashboard/widgets/simulation-panel'
+import { AlertsWidget } from './alerts-widget'
 import Link from 'next/link'
 import { Plus } from 'lucide-react'
 
@@ -23,17 +24,29 @@ interface DashboardGridProps {
     positions: any[]
 }
 
-const DEFAULT_ORDER = ['metrics', 'charts_row', 'assets', 'benchmark', 'simulation', 'portfolios']
+const DEFAULT_ORDER = ['metrics', 'charts_row', 'assets', 'benchmark', 'simulation', 'alerts', 'portfolios']
 
 export function DashboardGrid({ metricsData, allocationData, radarData, assetsData, currency, getRate, isDraggable, positions }: DashboardGridProps) {
     const [order, setOrder] = useState(DEFAULT_ORDER)
 
     useEffect(() => {
-        const saved = localStorage.getItem('pragma_dashboard_layout_v2') // Bumped version to reset layout
+        const saved = localStorage.getItem('pragma_dashboard_layout_v2')
         if (saved) {
             try {
-                setOrder(JSON.parse(saved))
-            } catch (e) { console.error('Error loading layout', e) }
+                const parsed = JSON.parse(saved)
+                // Merge any new widgets from DEFAULT_ORDER that aren't in saved
+                const merged = [...parsed]
+                DEFAULT_ORDER.forEach(id => {
+                    if (!merged.includes(id)) {
+                        merged.push(id)
+                    }
+                })
+                // Also remove any widgets that no longer exist in DEFAULT_ORDER
+                const filtered = merged.filter(id => DEFAULT_ORDER.includes(id))
+                setOrder(filtered)
+            } catch (e) {
+                setOrder(DEFAULT_ORDER)
+            }
         }
     }, [])
 
@@ -87,6 +100,14 @@ export function DashboardGrid({ metricsData, allocationData, radarData, assetsDa
                         return (
                             <WidgetCard key={id} id={id} title="Laboratorio de Simulación" subtitle="Proyecciones y Stress Test" isDraggable={isDraggable}>
                                 <SimulationPanel positions={positions} netWorth={metricsData.netWorth} isWidget={true} />
+                            </WidgetCard>
+                        )
+                    }
+
+                    if (id === 'alerts') {
+                        return (
+                            <WidgetCard key={id} id={id} title="Alertas de Precio" subtitle="Notificaciones In-App" isDraggable={isDraggable}>
+                                <AlertsWidget />
                             </WidgetCard>
                         )
                     }
