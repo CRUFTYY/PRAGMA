@@ -5,9 +5,9 @@ import Link from 'next/link'
 
 export default function Footer() {
     return (
-        <footer className="w-full bg-[#02040a] border-t-2 border-t-transparent relative">
-            {/* Pink/Purple gradient border at the bottom */}
-            <div className="absolute bottom-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-[#d946ef] to-transparent opacity-60"></div>
+        <footer className="w-full bg-[#050505] border-t-2 border-t-transparent relative">
+            {/* Blue/Emerald gradient border at the bottom */}
+            <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-blue-500 to-transparent opacity-30"></div>
 
             <div className="max-w-7xl mx-auto px-6 py-8 flex flex-col md:flex-row items-center justify-between gap-6">
                 {/* Left space for alignment balance if needed, or empty */}
@@ -23,7 +23,7 @@ export default function Footer() {
                 {/* Right Social Icons */}
                 <div className="flex items-center gap-6">
                     <Link
-                        href="https://github.com"
+                        href="https://github.com/CRUFTYY"
                         target="_blank"
                         className="text-zinc-500 hover:text-white transition-colors"
                         aria-label="GitHub"
@@ -31,7 +31,7 @@ export default function Footer() {
                         <Github className="w-5 h-5" />
                     </Link>
                     <Link
-                        href="https://linkedin.com"
+                        href="https://www.linkedin.com/in/elias-mateo/"
                         target="_blank"
                         className="text-zinc-500 hover:text-white transition-colors"
                         aria-label="LinkedIn"
