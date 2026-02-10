@@ -2,14 +2,13 @@
 
 import { usePrices } from '@/context/price-context'
 import { Eye, EyeOff } from 'lucide-react'
-// import { DashboardGrid } from './widgets/dashboard-grid' // REMOVED
 import { useSimulation } from '@/context/simulation-context'
 import { SerializedAssetPosition, processPortfolio, serializePositions } from '@/lib/finance'
 import Link from 'next/link'
 import Decimal from 'decimal.js'
 import { useMemo, useState, useEffect } from 'react'
-
 import dynamic from 'next/dynamic'
+import { NotificationBell } from '@/components/layout/notification-bell'
 
 const DashboardGrid = dynamic(
     () => import('./widgets/dashboard-grid').then(mod => mod.DashboardGrid),
@@ -219,6 +218,8 @@ export function DashboardLiveView({ initialPositions, transactions }: DashboardL
                     <p className="text-zinc-500 mt-1 text-sm">Conectado al mercado global en tiempo real.</p>
                 </div>
                 <div className="flex flex-wrap gap-3 w-full sm:w-auto items-center">
+
+                    <NotificationBell />
 
                     <button
                         onClick={() => setIsDraggable(!isDraggable)}
