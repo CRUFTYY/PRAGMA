@@ -190,7 +190,7 @@ export function DashboardLiveView({ initialPositions, transactions }: DashboardL
 
     if (!mounted) {
         return (
-            <div className="space-y-8 animate-pulse">
+            <div className="space-y-8 animate-pulse" suppressHydrationWarning>
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end border-b border-white/10 pb-6 gap-4">
                     <div className="h-10 bg-zinc-900 w-48 rounded-lg"></div>
                     <div className="h-10 bg-zinc-900 w-32 rounded-lg"></div>
@@ -205,7 +205,7 @@ export function DashboardLiveView({ initialPositions, transactions }: DashboardL
     }
 
     return (
-        <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+        <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700" suppressHydrationWarning>
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end border-b border-white/10 pb-6 gap-4">
                 <div>
                     <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-white flex items-center gap-3">

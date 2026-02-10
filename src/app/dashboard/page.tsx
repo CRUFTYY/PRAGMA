@@ -21,7 +21,7 @@ export default async function DashboardPage() {
 
     return (
         <SimulationProvider>
-            <div className="relative">
+            <div className="relative" suppressHydrationWarning>
                 <DashboardLiveView initialPositions={serializedPositions} transactions={transactions || []} />
                 <SimulatorPanel initialPositions={serializedPositions} />
             </div>
