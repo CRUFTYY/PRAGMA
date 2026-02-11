@@ -101,7 +101,7 @@ export function DragDropZone({ onFileSelected, isLoading }: DragDropZoneProps) {
                             <CloudUpload className="w-8 h-8" />
                         </div>
                         <h3 className="text-lg font-bold text-white mb-2">
-                            Arrastra tu CSV aquí
+                            Arrastra tu CSV acá
                         </h3>
                         <p className="text-zinc-500 text-sm max-w-[200px]">
                             Soporta archivos de Binance, IBKR o nuestra plantilla genérica.

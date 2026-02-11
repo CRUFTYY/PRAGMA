@@ -74,7 +74,7 @@ export function NotificationBell() {
                 <div className="max-h-[300px] overflow-y-auto p-1">
                     {notifications.length === 0 ? (
                         <div className="py-8 text-center text-zinc-500 text-xs">
-                            Nada por aquí.
+                            Nada por acá.
                         </div>
                     ) : (
                         notifications.map(n => (
