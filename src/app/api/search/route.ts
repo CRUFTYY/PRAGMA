@@ -24,9 +24,33 @@ export async function GET(req: Request) {
             searchAssets(query, 'CRYPTO')
         ])
 
-        // Merge results: crypto first (usually what users want for alerts), then stocks
-        const merged = [...crypto.slice(0, 10), ...stocks.slice(0, 10)]
-        return NextResponse.json(merged)
+        // Merge and smart sort
+        const allResults = [...stocks, ...crypto]
+        const upperQuery = query.toUpperCase()
+        const isLikelyTicker = /^[A-Z]{1,5}$/.test(upperQuery) // Short, no numbers = likely stock or main crypto
+
+        const presorted = allResults.sort((a, b) => {
+            const aSym = a.symbol.toUpperCase()
+            const bSym = b.symbol.toUpperCase()
+
+            // 1. Exact Match (Highest Priority)
+            if (aSym === upperQuery && bSym !== upperQuery) return -1
+            if (bSym === upperQuery && aSym !== upperQuery) return 1
+
+            // 2. Asset Type Bias (Heuristic)
+            // If query looks like a standard ticker (e.g. CVX, AAPL), prefer STOCK slightly
+            // unless it's a known major crypto (handled by exact match or length)
+            if (isLikelyTicker) {
+                if (a.type === 'STOCK' && b.type !== 'STOCK') return -1
+                if (b.type === 'STOCK' && a.type !== 'STOCK') return 1
+            }
+
+            // 3. Length (Shorter symbols are usually the main asset)
+            // e.g. "BTC" (3) vs "BTCUP" (5) -> BTC wins
+            return aSym.length - bSym.length
+        })
+
+        return NextResponse.json(presorted.slice(0, 20))
     } catch (error) {
         console.error('Search error:', error)
         return NextResponse.json([])
