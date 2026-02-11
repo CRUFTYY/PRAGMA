@@ -92,84 +92,86 @@ export default function LandingPage() {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-                    {/* Visual: Status Board */}
-                    <div className="bg-[#0A0A0A] border border-white/10 rounded-2xl p-6 relative overflow-hidden hover:border-white/20 transition-colors">
-                        <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-transparent"></div>
-                        <div className="relative space-y-4">
+                    {/* Visual: Status Board - Minimalist Technical Look with Emerald Glow */}
+                    <div className="bg-black/40 border border-white/5 rounded-xl p-6 relative overflow-hidden backdrop-blur-md group/board hover:border-emerald-500/20 transition-colors duration-500">
+                        <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 via-transparent to-transparent opacity-50 group-hover/board:opacity-100 transition-opacity duration-500"></div>
+                        <div className="relative space-y-2 font-mono text-sm">
                             {/* Crypto Feed */}
-                            <div className="flex items-center justify-between p-4 bg-white/5 rounded-lg border border-white/5">
-                                <div className="flex items-center gap-3">
-                                    <Globe className="w-5 h-5 text-yellow-500" />
-                                    <span className="font-bold">Mercado Cripto Global</span>
+                            <div className="flex items-center justify-between p-3 rounded hover:bg-white/5 transition-colors group cursor-default">
+                                <div className="flex items-center gap-3 text-zinc-400 group-hover:text-emerald-200 transition-colors">
+                                    <Globe className="w-4 h-4 group-hover:text-emerald-400 transition-colors" />
+                                    <span>Mercado Cripto Global</span>
                                 </div>
-                                <div className="flex items-center gap-2 text-xs text-emerald-400 font-mono">
-                                    <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></div>
-                                    <span>Live Feed</span>
+                                <div className="flex items-center gap-2 text-[10px] text-emerald-500">
+                                    <div className="relative flex h-1.5 w-1.5">
+                                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                        <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
+                                    </div>
+                                    <span className="font-bold tracking-wider">LIVE</span>
                                 </div>
                             </div>
                             {/* FX Feed */}
-                            <div className="flex items-center justify-between p-4 bg-white/5 rounded-lg border border-white/5">
-                                <div className="flex items-center gap-3">
-                                    <Activity className="w-5 h-5 text-emerald-400" />
-                                    <span className="font-bold">Dólar Blue / MEP / CCL</span>
+                            <div className="flex items-center justify-between p-3 rounded hover:bg-white/5 transition-colors group cursor-default">
+                                <div className="flex items-center gap-3 text-zinc-400 group-hover:text-emerald-200 transition-colors">
+                                    <Activity className="w-4 h-4 group-hover:text-emerald-400 transition-colors" />
+                                    <span>Dólar Blue / MEP / CCL</span>
                                 </div>
-                                <div className="flex items-center gap-2 text-xs text-emerald-400 font-mono">
-                                    <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></div>
-                                    <span>Live Feed</span>
+                                <div className="flex items-center gap-2 text-[10px] text-emerald-500">
+                                    <div className="relative flex h-1.5 w-1.5">
+                                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                        <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
+                                    </div>
+                                    <span className="font-bold tracking-wider">LIVE</span>
                                 </div>
                             </div>
                             {/* Stocks Feed */}
-                            <div className="flex items-center justify-between p-4 bg-white/5 rounded-lg border border-white/5">
-                                <div className="flex items-center gap-3">
-                                    <Layers className="w-5 h-5 text-blue-500" />
-                                    <span className="font-bold">Acciones & Bonos</span>
+                            <div className="flex items-center justify-between p-3 rounded hover:bg-white/5 transition-colors group cursor-default">
+                                <div className="flex items-center gap-3 text-zinc-400 group-hover:text-emerald-200 transition-colors">
+                                    <Layers className="w-4 h-4 group-hover:text-emerald-400 transition-colors" />
+                                    <span>Acciones & Bonos</span>
                                 </div>
-                                <div className="flex items-center gap-2 text-xs text-emerald-400 font-mono">
-                                    <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></div>
-                                    <span>15min Delay</span>
+                                <div className="flex items-center gap-2 text-[10px] text-zinc-500 font-bold tracking-wider">
+                                    <span>15MIN DELAY</span>
                                 </div>
                             </div>
                             {/* Local Storage */}
-                            <div className="flex items-center justify-between p-4 bg-purple-500/10 rounded-lg border border-purple-500/20">
-                                <div className="flex items-center gap-3">
-                                    <Shield className="w-5 h-5 text-purple-400" />
-                                    <span className="font-bold text-purple-100">Bóveda Local</span>
+                            <div className="flex items-center justify-between p-3 rounded hover:bg-white/5 transition-colors group mt-4 border-t border-white/5 pt-4 cursor-default">
+                                <div className="flex items-center gap-3 text-zinc-400 group-hover:text-emerald-200 transition-colors">
+                                    <Shield className="w-4 h-4 group-hover:text-emerald-400 transition-colors" />
+                                    <span>Bóveda Local</span>
                                 </div>
-                                <div className="flex items-center gap-2 text-xs text-purple-400 font-mono">
-                                    <div className="w-1.5 h-1.5 bg-purple-500 rounded-full"></div>
-                                    <span>Encrypted</span>
+                                <div className="flex items-center gap-2 text-[10px] text-zinc-500 font-bold tracking-wider group-hover:text-emerald-500/80 transition-colors">
+                                    <Lock className="w-3 h-3" />
+                                    <span>ENCRYPTED</span>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    {/* Text Context */}
-                    <div className="space-y-8">
-                        <div className="space-y-2">
-                            <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                                <Zap className="w-5 h-5 text-yellow-500" />
-                                <span>Precios de Mercado</span>
+                    {/* Text Context - Minimalist (No Icons) */}
+                    <div className="space-y-10">
+                        <div className="space-y-3">
+                            <h3 className="text-lg font-bold text-white tracking-tight">
+                                Precios de Mercado
                             </h3>
-                            <p className="text-zinc-400 text-sm leading-relaxed">
-                                Pragma inyecta precios de mercado en tiempo real a tus tenencias estáticas. Tú controlas la cantidad, nosotros ponemos el valor actualizado.
+                            <p className="text-zinc-300 text-sm leading-relaxed max-w-sm">
+                                Pragma inyecta precios de mercado en tiempo real a tus tenencias estáticas. Vos controlas la cantidad, nosotros ponemos el valor.
                             </p>
                         </div>
-                        <div className="space-y-2">
-                            <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                                <Shield className="w-5 h-5 text-purple-500" />
-                                <span>Privacidad Real</span>
+                        <div className="space-y-3">
+                            <h3 className="text-lg font-bold text-white tracking-tight">
+                                Privacidad Real
                             </h3>
-                            <p className="text-zinc-400 text-sm leading-relaxed">
-                                Al no conectar tus cuentas bancarias, el riesgo de hackeo es cero. Tus datos de patrimonio se guardan solo en tu navegador.
+                            <p className="text-zinc-300 text-sm leading-relaxed max-w-sm">
+                                Al no conectar tus cuentas bancarias, el riesgo de hackeo es cero. Tus datos de patrimonio se guardan solo en tu cuenta.
                             </p>
                         </div>
-                        <div className="space-y-2">
-                            <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                                <Layers className="w-5 h-5 text-blue-500" />
-                                <span>Unificación Total</span>
+                        <div className="space-y-3">
+                            <h3 className="text-lg font-bold text-white tracking-tight">
+                                Unificación Total
                             </h3>
-                            <p className="text-zinc-400 text-sm leading-relaxed">
-                                Estandariza todo tu patrimonio (Cripto, Inmuebles, Cash, Acciones) bajo una sola unidad de cuenta. Claridad mental instantánea.
+                            <p className="text-zinc-300 text-sm leading-relaxed max-w-sm">
+                                Estandarizá todo tu patrimonio (Cripto, Inmuebles, Cash, Acciones) bajo una sola unidad de cuenta.
                             </p>
                         </div>
                     </div>
