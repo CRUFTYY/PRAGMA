@@ -67,7 +67,10 @@ export function CreateAlertDialog({ children, onCreated }: { children: React.Rea
                 })
             })
 
-            if (!res.ok) throw new Error('Failed to create alert')
+            if (!res.ok) {
+                const data = await res.json().catch(() => ({}))
+                throw new Error(data.error || 'Failed to create alert')
+            }
 
             toast.success('Alerta creada correctamente')
             setOpen(false)
@@ -77,8 +80,8 @@ export function CreateAlertDialog({ children, onCreated }: { children: React.Rea
             setQuery('')
             router.refresh()
             if (onCreated) onCreated()
-        } catch (error) {
-            toast.error('Error al crear alerta')
+        } catch (error: any) {
+            toast.error(error.message || 'Error al crear alerta')
         } finally {
             setLoading(false)
         }

@@ -58,14 +58,19 @@ export async function POST(req: Request) {
         console.log('Alert created:', alert)
 
         return NextResponse.json(alert)
-    } catch (error) {
+    } catch (error: any) {
         console.error('Error creating alert:', error)
+
         // Log the full error object to catching Prisma validation errors
-        // @ts-ignore
         if (error.code) console.error('Prisma Error Code:', error.code)
-        // @ts-ignore
         if (error.meta) console.error('Prisma Error Meta:', error.meta)
 
-        return new NextResponse('Internal Error', { status: 500 })
+        const errorMessage = error.message || 'Unknown error'
+        // Check for specific Prisma errors (e.g., table not found)
+        if (error.code === 'P2021') {
+            return NextResponse.json({ error: 'Database table missing. Did you run migrations?' }, { status: 500 })
+        }
+
+        return NextResponse.json({ error: errorMessage }, { status: 500 })
     }
 }
