@@ -15,8 +15,6 @@ export async function DELETE(
 
         const { id } = await params
 
-        // RLS policies in Supabase handle ownership check implicitly if configured correctly,
-        // but explicit check matches previous logic.
         const { error } = await supabase
             .from('price_alerts')
             .delete()
