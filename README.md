@@ -17,24 +17,26 @@ En un mercado saturado de ruido y volatilidad, PRAGMA actúa como un **filtro de
 - **Calcula** la deriva de portafolio (Desviación del plan original).
 - **Simula** escenarios futuros (Devaluación, Inflación, Escenarios Hipotéticos).
 
+> **Documentación Completa:** Para ver el detalle técnico y funcional del proyecto, consulta el [Product Requirements Document (PRD)](./PRD.md).
+
 ---
 
 ## Características Principales
 
-### Dashboard Unificado
-Visualización en tiempo real del patrimonio neto consolidado. Integración con cotizaciones de mercado (Dólar Blue, MEP, CCL, Cripto) y cálculo automático de PnL global.
+### Dashboard Unificado (The Cockpit)
+Centro de control con **Net Worth Global** consolidado. Soporte multimoneda (USD/ARS), tickers en vivo (Dólar Blue, MEP, Crypto) y gráficos de distribución de activos en tiempo real.
 
-### Registro de Tesis
-Funcionalidad que exige justificar cada operación. PRAGMA insta a documentar la lógica detrás de cada movimiento de compra o venta, diferenciando inversiones fundamentadas de la especulación pura.
+### Bitácora de Tesis
+La funcionalidad estrella. Cada transacción exige una **justificación lógica**. PRAGMA audita tus decisiones: ¿Fue inversión a largo plazo o especulación? Aprendé de tus aciertos y errores con un diario de trading integrado.
 
-### Simulador de Escenarios
-Herramienta de proyección financiera. Permite simular el impacto en el patrimonio real y nominal ante variaciones en el tipo de cambio o tasas de inflación mediante controles interactivos.
+### Simulador de Escenarios (Sandbox)
+Herramienta de proyección financiera con **Stress Tests**. Simulá variaciones macroeconómicas (ej: subida del dólar + caída de BTC) y visualizá el impacto en tu patrimonio antes de que suceda.
 
 ### Soporte Multimoneda Inteligente
 Manejo nativo de **USD** y **ARS** con conversiones dinámicas basadas en tipos de cambio reales de mercado.
 
 ### Privacidad y Seguridad
-Enfoque en la soberanía de datos. Incluye modos de privacidad para ocultar saldos sensibles y autenticación segura mediante Google Auth.
+**Trust but Verify.** No requiere conectar cuentas bancarias. Vos controlas los datos de entrada, el sistema los valora. Seguridad RLS (Row Level Security) para garantizar que solo vos ves tus datos.
 
 ---
 
@@ -130,6 +132,25 @@ PRAGMA/
     ```bash
     npm run dev
     ```
+
+---
+
+## Roadmap
+
+### Fase 1: MVP (Estado Actual)
+- [x] Landing Page.
+- [x] Auth básico.
+- [ ] CRUD de Activos manual.
+- [ ] Dashboard estático.
+
+### Fase 2: Conectividad
+- [ ] Integración real de APIs de precios (Live market data).
+- [ ] Cálculo de PnL automático.
+
+### Fase 3: Intelligence
+- [ ] Módulo de Tesis y Journaling.
+- [ ] Simulador de escenarios macroeconómicos.
+- [ ] Alertas de precio vía Email/Telegram.
 
 ---
 
