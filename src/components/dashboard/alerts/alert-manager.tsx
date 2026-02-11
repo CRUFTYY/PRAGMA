@@ -86,7 +86,17 @@ export function AlertManager() {
             duration: Infinity, // Stay until clicked
             action: {
                 label: 'Ver',
-                onClick: () => setIsFlashing(false)
+                onClick: () => {
+                    setIsFlashing(false)
+                    // Scroll to alerts widget
+                    const element = document.getElementById('alerts')
+                    if (element) {
+                        element.scrollIntoView({ behavior: 'smooth', block: 'center' })
+                        // Optional: Highlight effect?
+                        element.classList.add('ring-2', 'ring-purple-500')
+                        setTimeout(() => element.classList.remove('ring-2', 'ring-purple-500'), 2000)
+                    }
+                }
             }
         })
 
