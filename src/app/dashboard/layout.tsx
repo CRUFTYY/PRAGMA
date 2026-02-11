@@ -32,6 +32,13 @@ export default async function DashboardLayout({
     // Initial fetch of external data
     const initialRates = await fetchExchangeRates()
 
+    // Fetch user profile for settings
+    const { data: profile } = await supabase
+        .from('profiles')
+        .select('privacy_mode')
+        .eq('id', session.user.id)
+        .single()
+
     // Calculate symbols from portfolio
     const positions = processPortfolio(transactions || [], initialRates)
     const symbols = positions.map(p => p.symbol)
@@ -43,6 +50,7 @@ export default async function DashboardLayout({
             initialRates={initialRates}
             symbols={symbols}
             apiKey={apiKey}
+            initialPrivacyMode={profile?.privacy_mode || false}
         >
             <div className="flex flex-col md:flex-row min-h-screen bg-background">
                 {/* Navigation (Desktop Sidebar + Mobile Header/Menu) */}

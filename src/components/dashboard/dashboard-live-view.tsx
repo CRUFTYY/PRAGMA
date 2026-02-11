@@ -275,7 +275,7 @@ export function DashboardLiveView({ initialPositions, transactions }: DashboardL
                 currency={currency}
                 getRate={getRate}
                 isDraggable={isDraggable}
-                positions={currentPositions}
+                positions={valuedPositions}
             />
         </div>
     )

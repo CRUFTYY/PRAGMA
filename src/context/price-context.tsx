@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState, useRef } from 'react'
 import { fetchExchangeRates, fetchDolarRates, DEFAULT_RATES, type ExchangeRates, type DolarRate } from '@/lib/exchange'
+import { persistPrivacyMode } from '@/app/actions'
 
 
 type PriceContextType = {
@@ -26,25 +27,43 @@ export function usePrices() {
     return useContext(PriceContext)
 }
 
+
 interface PriceProviderProps {
     children: React.ReactNode
     initialPrices: Record<string, number>
     initialRates: ExchangeRates
     symbols: string[]
     apiKey: string
+    initialPrivacyMode?: boolean
 }
 
-export function PriceProvider({ children, initialPrices, initialRates, symbols, apiKey }: PriceProviderProps) {
+export function PriceProvider({ children, initialPrices, initialRates, symbols, apiKey, initialPrivacyMode = false }: PriceProviderProps) {
     const [prices, setPrices] = useState<Record<string, number>>(initialPrices || {})
     const [exchangeRates, setExchangeRates] = useState<ExchangeRates>(initialRates || DEFAULT_RATES)
     const [dolarRates, setDolarRates] = useState<Record<string, DolarRate>>({})
     const [isConnected, setIsConnected] = useState(false)
-    const [privacyMode, setPrivacyMode] = useState(false)
+    const [privacyMode, setPrivacyMode] = useState(initialPrivacyMode)
     const socketRef = useRef<WebSocket | null>(null)
 
-    const togglePrivacyMode = () => setPrivacyMode(prev => !prev)
+    const togglePrivacyMode = async () => {
+        const newMode = !privacyMode
+        setPrivacyMode(newMode)
 
-    // Fetch exchange rates and Dolar rates periodically
+        // Optimistic update, but persist to DB
+        try {
+            // We use fetch to call an API route or Server Action. 
+            // For simplicity and to avoid exposing Supabase client here if not present, we can use a server action or API.
+            // But wait, this is a client component. We can import a server action if we create one.
+            // Or just use fetch to an API route. 
+            // Let's assume we have a server action or just fire and forget for now?
+            // Better: Create a server action in `app/actions.ts` or similar.
+            await persistPrivacyMode(newMode)
+        } catch (err) {
+            console.error('Failed to persist privacy mode', err)
+        }
+    }
+
+    // ... rest of effect ...
     useEffect(() => {
         const updateRates = async () => {
             const [rates, dolars] = await Promise.all([

@@ -86,7 +86,13 @@ export function applyStressScenario(
     let totalAfter = new Decimal(0)
 
     const stressedPositions = positions.map(pos => {
-        const type = pos.type || 'STOCK'
+        let type = (pos.type || 'STOCK').toUpperCase()
+
+        // Map common aliases to supported types
+        if (type === 'ACCIONES' || type === 'EQUITY' || type === 'ETF' || type === 'CEDEAR') type = 'STOCK'
+        if (type === 'BITCOIN' || type === 'ETHEREUM' || type === 'STABLECOIN' || type === 'ALTCOIN') type = 'CRYPTO'
+        if (type === 'CASH' || type === 'MONEDA' || type === 'DINERO') type = 'FIAT'
+
         const impact = SCENARIOS[scenario][type] || 0 // Default no impact if unknown type
 
         // If it's a specific known stablecoin like USDT/USDC, treat as FIAT?

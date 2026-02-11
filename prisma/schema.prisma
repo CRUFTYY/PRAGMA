@@ -18,6 +18,7 @@ model profiles {
   full_name   String?
   avatar_url  String?
   website     String?
+  privacy_mode Boolean   @default(false)
 
   @@map("profiles")
 }
