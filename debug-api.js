@@ -5,6 +5,7 @@ const checks = [
     { url: 'https://api.argentinadatos.com/v1/finanzas/indices/ipc/', name: 'IPC (Slash)' }
 ];
 
+
 checks.forEach(({ url, name }) => {
     https.get(url, (res) => {
         let data = '';
