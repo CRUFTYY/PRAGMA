@@ -3,7 +3,7 @@
 ### Gobernanza de Capital Sistémica
 **Inteligencia Narrativa sobre tu Dinero.**
 
-![PRAGMA Logo](public/logo.svg)
+<img src="public/logo.svg" alt="PRAGMA Logo" width="200" />
 
 ---
 
