@@ -16,13 +16,19 @@ interface Alert {
 export function AlertsWidget() {
     const [alerts, setAlerts] = useState<Alert[]>([])
     const [loading, setLoading] = useState(true)
+    const [tab, setTab] = useState<'ACTIVE' | 'HISTORY'>('ACTIVE')
 
     const fetchAlerts = async () => {
         try {
             const res = await fetch('/api/alerts')
             if (res.ok) {
                 const data = await res.json()
-                setAlerts(data)
+                if (Array.isArray(data)) {
+                    setAlerts(data)
+                } else {
+                    console.error('API did not return an array', data)
+                    setAlerts([])
+                }
             }
         } catch (e) {
             console.error(e)
@@ -35,13 +41,13 @@ export function AlertsWidget() {
         fetchAlerts()
     }, [])
 
-    const handleDelete = async (id: string) => {
+    const handleDelete = async (id: string, e: React.MouseEvent) => {
+        e.stopPropagation() // Prevent triggering other clicks
         // Optimistic update
         setAlerts(prev => prev.filter(a => a.id !== id))
 
         try {
-            const res = await fetch(`/api/alerts/${id}`, { method: 'DELETE' })
-            if (!res.ok) throw new Error('Failed to delete')
+            await fetch(`/api/alerts/${id}`, { method: 'DELETE' })
             toast.success('Alerta eliminada')
         } catch (error) {
             toast.error('Error al eliminar')
@@ -49,19 +55,41 @@ export function AlertsWidget() {
         }
     }
 
+    const displayedAlerts = alerts.filter(a => tab === 'ACTIVE' ? a.is_active : !a.is_active)
+
     return (
         <div className="h-full flex flex-col">
+            {/* Tabs */}
+            <div className="flex items-center gap-2 p-1 bg-zinc-900/50 rounded-lg mb-2 mx-1">
+                <button
+                    onClick={() => setTab('ACTIVE')}
+                    className={`flex-1 py-1 text-[10px] font-bold uppercase tracking-wider rounded-md transition-all ${tab === 'ACTIVE' ? 'bg-zinc-800 text-white shadow-sm' : 'text-zinc-500 hover:text-zinc-300'
+                        }`}
+                >
+                    Activas ({alerts.filter(a => a.is_active).length})
+                </button>
+                <button
+                    onClick={() => setTab('HISTORY')}
+                    className={`flex-1 py-1 text-[10px] font-bold uppercase tracking-wider rounded-md transition-all ${tab === 'HISTORY' ? 'bg-zinc-800 text-white shadow-sm' : 'text-zinc-500 hover:text-zinc-300'
+                        }`}
+                >
+                    Historial
+                </button>
+            </div>
+
             <div className="flex-1 overflow-y-auto space-y-2 p-1">
                 {loading ? (
                     <div className="text-center py-8 text-zinc-500 text-xs">Cargando alertas...</div>
-                ) : alerts.length === 0 ? (
+                ) : displayedAlerts.length === 0 ? (
                     <div className="text-center py-8 flex flex-col items-center justify-center gap-2">
                         <Bell className="w-8 h-8 text-zinc-800" />
-                        <span className="text-zinc-500 text-xs">No tienes alertas activas</span>
+                        <span className="text-zinc-500 text-xs">
+                            {tab === 'ACTIVE' ? 'No tienes alertas activas' : 'No hay alertas pasadas'}
+                        </span>
                     </div>
                 ) : (
-                    alerts.map(alert => (
-                        <div key={alert.id} className="bg-zinc-900/50 border border-zinc-800 rounded-lg p-3 flex items-center justify-between group">
+                    displayedAlerts.map(alert => (
+                        <div key={alert.id} className={`bg-zinc-900/50 border border-zinc-800 rounded-lg p-3 flex items-center justify-between group ${!alert.is_active ? 'opacity-60 grayscale' : ''}`}>
                             <div className="flex items-center gap-3">
                                 <div className={`w-8 h-8 rounded-full flex items-center justify-center ${alert.condition === 'ABOVE' ? 'bg-green-500/10 text-green-500' : 'bg-red-500/10 text-red-500'}`}>
                                     {alert.condition === 'ABOVE' ? <ArrowUp className="w-4 h-4" /> : <ArrowDown className="w-4 h-4" />}
@@ -74,7 +102,7 @@ export function AlertsWidget() {
                                 </div>
                             </div>
                             <button
-                                onClick={() => handleDelete(alert.id)}
+                                onClick={(e) => handleDelete(alert.id, e)}
                                 className="opacity-0 group-hover:opacity-100 transition-opacity p-2 text-zinc-600 hover:text-red-400"
                             >
                                 <Trash2 className="w-4 h-4" />
