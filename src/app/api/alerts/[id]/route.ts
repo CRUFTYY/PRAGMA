@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server'
-import prisma from '@/lib/prisma'
 import { createClient } from '@/lib/supabase-server'
 
 export async function DELETE(
@@ -16,18 +15,18 @@ export async function DELETE(
 
         const { id } = await params
 
-        // Verify ownership
-        const alert = await prisma.price_alerts.findUnique({
-            where: { id }
-        })
+        // RLS policies in Supabase handle ownership check implicitly if configured correctly,
+        // but explicit check matches previous logic.
+        const { error } = await supabase
+            .from('price_alerts')
+            .delete()
+            .eq('id', id)
+            .eq('user_id', user.id)
 
-        if (!alert || alert.user_id !== user.id) {
-            return new NextResponse('Not found or unauthorized', { status: 404 })
+        if (error) {
+            console.error('Supabase DELETE error:', error)
+            return new NextResponse('Internal Error', { status: 500 })
         }
-
-        await prisma.price_alerts.delete({
-            where: { id }
-        })
 
         return new NextResponse(null, { status: 204 })
     } catch (error) {
@@ -51,21 +50,20 @@ export async function PATCH(
         const { id } = await params
         const body = await request.json()
 
-        // Verify ownership first
-        const existing = await prisma.price_alerts.findUnique({
-            where: { id }
-        })
+        const { data, error } = await supabase
+            .from('price_alerts')
+            .update(body)
+            .eq('id', id)
+            .eq('user_id', user.id)
+            .select()
+            .single()
 
-        if (!existing || existing.user_id !== user.id) {
-            return new NextResponse('Not found', { status: 404 })
+        if (error) {
+            console.error('Supabase UPDATE error:', error)
+            return new NextResponse('Internal Error', { status: 500 })
         }
 
-        const alert = await prisma.price_alerts.update({
-            where: { id },
-            data: body // e.g. { is_active: false }
-        })
-
-        return NextResponse.json(alert)
+        return NextResponse.json(data)
     } catch (error) {
         console.error('Error updating alert:', error)
         return new NextResponse('Internal Error', { status: 500 })
