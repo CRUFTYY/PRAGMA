@@ -24,6 +24,34 @@ export async function GET() {
     }
 }
 
+export async function POST(req: Request) {
+    try {
+        const supabase = await createClient()
+        const { data: { user } } = await supabase.auth.getUser()
+
+        if (!user) {
+            return new NextResponse('Unauthorized', { status: 401 })
+        }
+
+        const { title, message, type } = await req.json()
+
+        const notification = await prisma.notifications.create({
+            data: {
+                user_id: user.id,
+                title,
+                message,
+                type: type || 'SYSTEM',
+                is_read: false
+            }
+        })
+
+        return NextResponse.json(notification)
+    } catch (error) {
+        console.error('Error creating notification:', error)
+        return new NextResponse('Internal Error', { status: 500 })
+    }
+}
+
 export async function PATCH(req: Request) {
     // Mark as read
     try {

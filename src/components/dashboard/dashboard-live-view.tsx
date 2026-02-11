@@ -9,6 +9,7 @@ import Decimal from 'decimal.js'
 import { useMemo, useState, useEffect } from 'react'
 import dynamic from 'next/dynamic'
 import { NotificationBell } from '@/components/layout/notification-bell'
+import { useDebounce } from '@/hooks/use-debounce'
 
 const DashboardGrid = dynamic(
     () => import('./widgets/dashboard-grid').then(mod => mod.DashboardGrid),
