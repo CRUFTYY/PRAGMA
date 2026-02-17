@@ -1,11 +1,15 @@
 'use client'
 
 import AuthButton from '@/components/auth-button'
+import dynamic from 'next/dynamic'
 import { Brain, Zap, Globe, Lock, Activity, ArrowRight, Shield, Layers } from 'lucide-react'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
 import Image from 'next/image'
-import { HeroDashboardMock } from '@/components/landing/hero-dashboard-mock'
+const HeroDashboardMock = dynamic(() => import('@/components/landing/hero-dashboard-mock').then(mod => mod.HeroDashboardMock), {
+    ssr: false,
+    loading: () => <div className="w-full h-[600px] bg-neutral-900/50 rounded-xl animate-pulse" />
+})
 
 export default function LandingPage() {
     return (
@@ -15,7 +19,7 @@ export default function LandingPage() {
             <div className="fixed inset-0 z-0 pointer-events-none">
                 <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] bg-blue-600/10 blur-[120px] rounded-full mix-blend-screen"></div>
                 <div className="absolute bottom-[-20%] right-[-10%] w-[50%] h-[50%] bg-emerald-600/10 blur-[120px] rounded-full mix-blend-screen"></div>
-                <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 brightness-100 contrast-150"></div>
+                <div className="absolute inset-0 bg-[url('/noise.svg')] opacity-20 brightness-100 contrast-150"></div>
             </div>
 
             {/* Navbar */}

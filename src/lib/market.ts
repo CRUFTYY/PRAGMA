@@ -18,7 +18,12 @@ async function getCryptoSymbols(apiKey: string): Promise<MarketAsset[]> {
 
     try {
         console.log("Fetching full crypto list from Finnhub (Binance)...");
-        const res = await fetch(`https://finnhub.io/api/v1/crypto/symbol?exchange=binance&token=${apiKey}`);
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 8000); // 8s timeout for large list
+
+        const res = await fetch(`https://finnhub.io/api/v1/crypto/symbol?exchange=binance&token=${apiKey}`, { signal: controller.signal });
+        clearTimeout(timeoutId);
+
         if (!res.ok) throw new Error("Failed to fetch crypto symbols");
 
         const data = await res.json();
@@ -111,7 +116,16 @@ export async function getLiveQuote(symbol: string): Promise<number> {
     if (!apiKey) return 0;
 
     try {
-        const res = await fetch(`https://finnhub.io/api/v1/quote?symbol=${symbol}&token=${apiKey}`);
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 5000); // 5s timeout
+
+        const res = await fetch(`https://finnhub.io/api/v1/quote?symbol=${symbol}&token=${apiKey}`, {
+            signal: controller.signal,
+            next: { revalidate: 60 }
+        });
+        clearTimeout(timeoutId);
+
+        if (!res.ok) return 0;
         const data = await res.json();
         return data.c || 0;
     } catch (error) {

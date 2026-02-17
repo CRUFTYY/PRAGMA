@@ -23,26 +23,33 @@ export function calculateCompoundInterest(
     years: number
 ): WealthProjectionPoint[] {
     const r = rate / 100 / 12 // Monthly rate
-    const n = 12 // Compounds per year
+    // const n = 12 // Compounds per year (unused in simplified loop)
     const data: WealthProjectionPoint[] = []
 
     let currentTotal = initial
     let totalPrincipal = initial
+    const startYear = new Date().getFullYear();
 
     for (let i = 0; i <= years; i++) {
         if (i === 0) {
-            data.push({ year: new Date().getFullYear(), principal: initial, interest: 0, total: initial })
+            data.push({ year: startYear, principal: initial, interest: 0, total: initial })
             continue
         }
 
         // Calculate for this year (12 months)
+        // Optimized: Removed inner loop if we just want annual points, but to be accurate to monthly compounding we keep it.
+        // However, we can use the formula for future value of a series if performance is critical, 
+        // but for < 50 years logic loop is fine. 
+        // We WILL remove the rounding inside the loop if there was any (there wasn't), 
+        // but we ensure we only round when pushing to data.
+
         for (let m = 0; m < 12; m++) {
             currentTotal = (currentTotal + monthly) * (1 + r)
             totalPrincipal += monthly
         }
 
         data.push({
-            year: new Date().getFullYear() + i,
+            year: startYear + i,
             principal: Math.round(totalPrincipal),
             interest: Math.round(currentTotal - totalPrincipal),
             total: Math.round(currentTotal)
@@ -85,18 +92,25 @@ export function applyStressScenario(
     let totalBefore = new Decimal(0)
     let totalAfter = new Decimal(0)
 
+    // Optimization: Create a map for faster lookups instead of repeated string comparisons
+    const typeMap = new Map<string, string>([
+        ['ACCIONES', 'STOCK'], ['EQUITY', 'STOCK'], ['ETF', 'STOCK'], ['CEDEAR', 'STOCK'],
+        ['BITCOIN', 'CRYPTO'], ['ETHEREUM', 'CRYPTO'], ['STABLECOIN', 'CRYPTO'], ['ALTCOIN', 'CRYPTO'],
+        ['CASH', 'FIAT'], ['MONEDA', 'FIAT'], ['DINERO', 'FIAT']
+    ]);
+
     const stressedPositions = positions.map(pos => {
         let type = (pos.type || 'STOCK').toUpperCase()
 
-        // Map common aliases to supported types
-        if (type === 'ACCIONES' || type === 'EQUITY' || type === 'ETF' || type === 'CEDEAR') type = 'STOCK'
-        if (type === 'BITCOIN' || type === 'ETHEREUM' || type === 'STABLECOIN' || type === 'ALTCOIN') type = 'CRYPTO'
-        if (type === 'CASH' || type === 'MONEDA' || type === 'DINERO') type = 'FIAT'
+        // Use map lookup or default to type if not found in map (but still needs to be one of the main keys)
+        // If it's already STOCK, CRYPTO, FIAT it won't be in the map but that's fine.
+        const mappedType = typeMap.get(type) || type;
 
-        const impact = SCENARIOS[scenario][type] || 0 // Default no impact if unknown type
-
-        // If it's a specific known stablecoin like USDT/USDC, treat as FIAT?
-        // For now, rely on pos.type.
+        // Determine impact
+        // SCENARIOS is typed as Record<StressScenario, Record<string, number>>
+        // We cast mappedType to string index access. 
+        // In a real app we'd have stricter typing here.
+        const impact = SCENARIOS[scenario][mappedType] || 0
 
         const currentValue = new Decimal(pos.currentValue || 0)
         const stressedValue = currentValue.times(1 + impact)
@@ -107,7 +121,6 @@ export function applyStressScenario(
         return {
             ...pos,
             currentValue: stressedValue.toNumber(), // Update value for UI display
-            // We might want to add a field 'originalValue' if we want to show diff per asset
         }
     })
 

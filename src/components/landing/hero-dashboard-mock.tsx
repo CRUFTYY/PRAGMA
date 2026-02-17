@@ -1,8 +1,8 @@
 'use client'
 
-import { motion, useDragControls } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { MetricCards } from '@/components/dashboard/metric-cards'
-import { WidgetCard } from '@/components/dashboard/widgets/widget-card'
+import { StaticWidgetCard } from '@/components/dashboard/widgets/static-widget-card'
 import { AllocationChart } from '@/components/dashboard/allocation-chart'
 import { CoherenceRadar } from '@/components/dashboard/coherence-radar'
 import { AssetsWidget } from '@/components/dashboard/widgets/assets-widget'
@@ -78,7 +78,7 @@ const initialPositions = [
 
 export function HeroDashboardMock() {
     // We use drag controls to trick WidgetCard into rendering as a div, not a Reorder.Item
-    const controls = useDragControls()
+    // const controls = useDragControls()
 
     const [metrics, setMetrics] = useState(initialMetrics)
     const [positions, setPositions] = useState(initialPositions)
@@ -92,7 +92,10 @@ export function HeroDashboardMock() {
                 if (!res.ok) return
                 const data = await res.json()
 
-                // Update Positions with Live Prices
+                // Optimized: Combine map and reduce into a single pass
+                let totalValue = 0
+                let totalCost = 0
+
                 const updatedPositions = positions.map(p => {
                     let newPrice = p.currentPrice
                     if (p.symbol === 'BTC' && data.BTC) newPrice = data.BTC
@@ -100,17 +103,19 @@ export function HeroDashboardMock() {
                     if (p.symbol === 'SPY' && data.SPY) newPrice = data.SPY
 
                     const currentValue = newPrice * p.quantity
-                    const unrealizedPL = currentValue - (p.averageCost * p.quantity)
+                    const cost = p.averageCost * p.quantity
+                    const unrealizedPL = currentValue - cost
                     const unrealizedPLPercent = ((newPrice - p.averageCost) / p.averageCost) * 100
+
+                    // Accumulate totals during map
+                    totalValue += currentValue
+                    totalCost += cost
 
                     return { ...p, currentPrice: newPrice, currentValue, unrealizedPL, unrealizedPLPercent }
                 })
 
-                // Recalculate Global Metrics
-                const totalValue = updatedPositions.reduce((acc, curr) => acc + curr.currentValue, 0)
-                const totalCost = updatedPositions.reduce((acc, curr) => acc + (curr.averageCost * curr.quantity), 0)
                 const globalUnrealizedPL = totalValue - totalCost
-                const globalROI = (totalCost > 0) ? (globalUnrealizedPL / totalCost) * 100 : 0; // Avoid division by zero
+                const globalROI = (totalCost > 0) ? (globalUnrealizedPL / totalCost) * 100 : 0;
 
                 setPositions(updatedPositions)
                 setMetrics({
@@ -121,10 +126,12 @@ export function HeroDashboardMock() {
                 })
 
                 // Update Allocation Chart
-                const total = totalValue
+                // We can also optimize this by calculating it inside the loop above if we wanted to avoid another iteration,
+                // but since allocation needs the final totalValue, we do it here or effectively roughly.
+                // For now, mapping again is fine as N is small (4 items).
                 const newAlloc = updatedPositions.map(p => ({
                     name: p.symbol === 'BTC' ? 'Bitcoin' : p.symbol === 'NVDA' ? 'NVIDIA' : p.symbol === 'SPY' ? 'S&P 500' : 'Liquidez',
-                    value: Math.round((p.currentValue / total) * 100)
+                    value: Math.round((p.currentValue / totalValue) * 100)
                 }))
                 setAllocation(newAlloc)
 
@@ -175,26 +182,22 @@ export function HeroDashboardMock() {
 
                 {/* Charts Row */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <WidgetCard
-                        id="allocation"
+                    <StaticWidgetCard
                         title="Distribución"
-                        dragControls={controls} // Forces div rendering
                         className="h-80"
                     >
                         <AllocationChart data={allocation} />
-                    </WidgetCard>
+                    </StaticWidgetCard>
 
-                    <WidgetCard
-                        id="radar"
+                    <StaticWidgetCard
                         title="Radar de Riesgo"
                         subtitle="Valuación de Tesis"
-                        dragControls={controls} // Forces div rendering
                         className="h-80"
                     >
                         <div className="flex items-center justify-center h-full pb-6">
                             <CoherenceRadar data={mockRadar} />
                         </div>
-                    </WidgetCard>
+                    </StaticWidgetCard>
                 </div>
 
                 {/* Assets Table */}
