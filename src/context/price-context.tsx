@@ -82,15 +82,31 @@ export function PriceProvider({ children, initialPrices, initialRates, symbols, 
         return () => clearInterval(interval)
     }, [])
 
+    // Batching Ref to store high-frequency updates without re-rendering
+    const pendingUpdates = useRef<Record<string, number>>({})
+    const lastUpdateId = useRef<NodeJS.Timeout | null>(null)
+
+    // Flush updates to state every 1s
+    useEffect(() => {
+        const flushUpdates = () => {
+            if (Object.keys(pendingUpdates.current).length > 0) {
+                setPrices(prev => ({ ...prev, ...pendingUpdates.current }))
+                pendingUpdates.current = {}
+            }
+        }
+
+        const interval = setInterval(flushUpdates, 1000)
+        return () => clearInterval(interval)
+    }, [])
+
     useEffect(() => {
         if (!apiKey || symbols.length === 0) return
-
 
         const ws = new WebSocket(`wss://ws.finnhub.io?token=${apiKey}`)
         socketRef.current = ws
 
         ws.onopen = () => {
-            console.log('⚡ Conectado a Finnhub WebSocket')
+            console.log('⚡ Conectado a Finnhub WebSocket (Optimized)')
             setIsConnected(true)
 
             // Subscribe to all symbols
@@ -103,12 +119,10 @@ export function PriceProvider({ children, initialPrices, initialRates, symbols, 
             try {
                 const message = JSON.parse(event.data)
                 if (message.type === 'trade') {
-                    const updates: Record<string, number> = {}
+                    // STORE in ref, DO NOT trigger state update
                     message.data.forEach((trade: any) => {
-                        updates[trade.s] = trade.p
+                        pendingUpdates.current[trade.s] = trade.p
                     })
-
-                    setPrices(prev => ({ ...prev, ...updates }))
                 }
             } catch (err) {
                 console.error('Error parsing WS message', err)

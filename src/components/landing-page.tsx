@@ -6,6 +6,8 @@ import { Brain, Zap, Globe, Lock, Activity, ArrowRight, Shield, Layers } from 'l
 import { motion } from 'framer-motion'
 import Link from 'next/link'
 import Image from 'next/image'
+import { StaticThesisMock } from '@/components/landing/static-thesis-mock'
+import { StaticSimulatorMock } from '@/components/landing/static-simulator-mock'
 const HeroDashboardMock = dynamic(() => import('@/components/landing/hero-dashboard-mock').then(mod => mod.HeroDashboardMock), {
     ssr: false,
     loading: () => <div className="w-full h-[600px] bg-neutral-900/50 rounded-xl animate-pulse" />
@@ -88,6 +90,19 @@ export default function LandingPage() {
                 </div>
             </section>
 
+            {/* The Problem / Hook */}
+            <section className="py-20 px-6 border-y border-white/5 bg-white/[0.02]">
+                <div className="max-w-4xl mx-auto text-center space-y-6">
+                    <h2 className="text-2xl md:text-3xl font-bold text-zinc-300">
+                        El mercado es irracional. <span className="text-white">Tu estrategia no debería serlo.</span>
+                    </h2>
+                    <p className="text-lg text-zinc-500 leading-relaxed max-w-2xl mx-auto">
+                        La mayoría de los inversores pierden dinero no por falta de información, sino por falta de disciplina.
+                        Sin un sistema de gobernanza, cada decisión es una reacción emocional.
+                    </p>
+                </div>
+            </section>
+
             {/* Real-Time Valuation Engine */}
             <section id="valuation-engine" className="relative z-10 py-32 px-6 max-w-5xl mx-auto">
                 <div className="text-center mb-16">
@@ -96,7 +111,7 @@ export default function LandingPage() {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-                    {/* Visual: Status Board - Minimalist Technical Look with Emerald Glow */}
+                    {/* Visual: Status Board */}
                     <div className="bg-black/40 border border-white/5 rounded-xl p-6 relative overflow-hidden backdrop-blur-md group/board hover:border-emerald-500/20 transition-colors duration-500">
                         <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 via-transparent to-transparent opacity-50 group-hover/board:opacity-100 transition-opacity duration-500"></div>
                         <div className="relative space-y-2 font-mono text-sm">
@@ -138,45 +153,106 @@ export default function LandingPage() {
                                     <span>15MIN DELAY</span>
                                 </div>
                             </div>
-                            {/* Local Storage */}
-                            <div className="flex items-center justify-between p-3 rounded hover:bg-white/5 transition-colors group mt-4 border-t border-white/5 pt-4 cursor-default">
-                                <div className="flex items-center gap-3 text-zinc-400 group-hover:text-emerald-200 transition-colors">
-                                    <Shield className="w-4 h-4 group-hover:text-emerald-400 transition-colors" />
-                                    <span>Bóveda Local</span>
-                                </div>
-                                <div className="flex items-center gap-2 text-[10px] text-zinc-500 font-bold tracking-wider group-hover:text-emerald-500/80 transition-colors">
-                                    <Lock className="w-3 h-3" />
-                                    <span>ENCRYPTED</span>
-                                </div>
-                            </div>
                         </div>
                     </div>
 
-                    {/* Text Context - Minimalist (No Icons) */}
-                    <div className="space-y-10">
-                        <div className="space-y-3">
-                            <h3 className="text-lg font-bold text-white tracking-tight">
-                                Precios de Mercado
-                            </h3>
-                            <p className="text-zinc-300 text-sm leading-relaxed max-w-sm">
-                                Pragma inyecta precios de mercado en tiempo real a tus tenencias estáticas. Vos controlas la cantidad, nosotros ponemos el valor.
-                            </p>
+                    {/* Text Context - Valuation */}
+                    <div className="space-y-6">
+                        <div className="inline-flex items-center gap-2 text-emerald-400 text-xs font-bold uppercase tracking-wider">
+                            <Zap className="w-4 h-4" />
+                            <span>Valuación en Tiempo Real</span>
                         </div>
-                        <div className="space-y-3">
-                            <h3 className="text-lg font-bold text-white tracking-tight">
-                                Privacidad Real
-                            </h3>
-                            <p className="text-zinc-300 text-sm leading-relaxed max-w-sm">
-                                Al no conectar tus cuentas bancarias, el riesgo de hackeo es cero. Tus datos de patrimonio se guardan solo en tu cuenta.
-                            </p>
+                        <h3 className="text-3xl font-bold text-white tracking-tight">
+                            Tu patrimonio,<br />
+                            <span className="text-zinc-500">al segundo.</span>
+                        </h3>
+                        <p className="text-zinc-400 leading-relaxed">
+                            Pragma inyecta precios de mercado en vivo a tus tenencias estáticas. <br /><br />
+                            Ya no hace falta entrar a 5 apps distintas para saber cuánto tenés. Unificamos Cripto, Acciones, Inmuebles y Efectivo bajo una sola unidad de cuenta.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            {/* Feature: Thesis Journal */}
+            <section id="thesis-journal" className="py-32 px-6 bg-white/[0.02] border-t border-white/5">
+                <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+                    {/* Text Context - Order 2 on Mobile */}
+                    <div className="space-y-6 order-2 md:order-1">
+                        <div className="inline-flex items-center gap-2 text-orange-400 text-xs font-bold uppercase tracking-wider">
+                            <Brain className="w-4 h-4" />
+                            <span>Auditoría Lógica</span>
                         </div>
-                        <div className="space-y-3">
-                            <h3 className="text-lg font-bold text-white tracking-tight">
-                                Unificación Total
-                            </h3>
-                            <p className="text-zinc-300 text-sm leading-relaxed max-w-sm">
-                                Estandarizá todo tu patrimonio (Cripto, Inmuebles, Cash, Acciones) bajo una sola unidad de cuenta.
-                            </p>
+                        <h3 className="text-3xl font-bold text-white tracking-tight">
+                            ¿Inversor o Apostador?
+                        </h3>
+                        <p className="text-zinc-400 leading-relaxed">
+                            Cada operación en Pragma exige una justificación. <br /><br />
+                            La <strong>Bitácora de Tesis</strong> te obliga a escribir *por qué* estás comprando o vendiendo. Audita tus decisiones pasadas y separá la suerte de la habilidad.
+                        </p>
+                    </div>
+
+                    {/* Visual: Thesis Card - Order 1 on Mobile */}
+                    <div className="order-1 md:order-2">
+                        <div className="relative">
+                            <div className="absolute -inset-1 bg-gradient-to-br from-orange-600 to-transparent opacity-20 blur-xl rounded-full"></div>
+                            <StaticThesisMock />
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* Feature: Simulator */}
+            <section id="simulator" className="py-32 px-6 max-w-5xl mx-auto">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+                    {/* Visual: Simulator Card */}
+                    <div>
+                        <div className="relative">
+                            <div className="absolute -inset-1 bg-gradient-to-br from-red-600 to-transparent opacity-20 blur-xl rounded-full"></div>
+                            <StaticSimulatorMock />
+                        </div>
+                    </div>
+
+                    {/* Text Context */}
+                    <div className="space-y-6">
+                        <div className="inline-flex items-center gap-2 text-red-500 text-xs font-bold uppercase tracking-wider">
+                            <Shield className="w-4 h-4" />
+                            <span>Stress Testing</span>
+                        </div>
+                        <h3 className="text-3xl font-bold text-white tracking-tight">
+                            Simulá el caos<br />
+                            <span className="text-zinc-500">antes de que llegue.</span>
+                        </h3>
+                        <p className="text-zinc-400 leading-relaxed">
+                            ¿Qué pasa si Bitcoin cae un 50%? ¿Si el dólar se devalúa? <br /><br />
+                            El <strong>Simulador de Escenarios</strong> te permite proyectar el impacto de eventos macroeconómicos en tu patrimonio hoy. Preparate para lo peor, optimizá para lo mejor.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            {/* Privacy / Trust */}
+            <section className="py-24 px-6 border-y border-white/5 bg-[#080808]">
+                <div className="max-w-4xl mx-auto flex flex-col md:flex-row items-center gap-12">
+                    <div className="flex-1 space-y-6 text-center md:text-left">
+                        <div className="inline-flex items-center justify-center md:justify-start gap-2 text-zinc-500 font-mono text-xs uppercase tracking-widest">
+                            <Lock className="w-4 h-4" />
+                            <span>Privacidad Radical</span>
+                        </div>
+                        <h3 className="text-3xl font-bold text-white">Trust, but verify.</h3>
+                        <p className="text-zinc-400 leading-relaxed">
+                            Pragma funciona <strong>sin conectar tus cuentas bancarias</strong>.
+                            Vos controlas los datos de entrada (cantidad de activos). Nosotros solo ponemos el precio.
+                        </p>
+                        <div className="grid grid-cols-2 gap-4 pt-4">
+                            <div className="bg-white/5 p-4 rounded-lg border border-white/5 text-center">
+                                <div className="text-emerald-500 font-bold mb-1">Local Vault</div>
+                                <div className="text-xs text-zinc-500">Tus datos, en tu cuenta.</div>
+                            </div>
+                            <div className="bg-white/5 p-4 rounded-lg border border-white/5 text-center">
+                                <div className="text-emerald-500 font-bold mb-1">Zero-Access</div>
+                                <div className="text-xs text-zinc-500">No tocamos tus fondos.</div>
+                            </div>
                         </div>
                     </div>
                 </div>

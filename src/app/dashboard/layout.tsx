@@ -9,12 +9,16 @@ import { getBulkPrices } from '@/lib/prices'
 import { AlertManager } from '@/components/dashboard/alerts/alert-manager'
 import Footer from '@/components/footer'
 
+import { cookies } from 'next/headers'
+
 export default async function DashboardLayout({
     children,
 }: {
     children: React.ReactNode
 }) {
     const supabase = await createClient()
+    const cookieStore = await cookies()
+    const activePortfolioId = cookieStore.get('pragma_portfolio_id')?.value
 
     const { data: { session } } = await supabase.auth.getSession()
 
@@ -55,7 +59,7 @@ export default async function DashboardLayout({
         >
             <div className="flex flex-col md:flex-row min-h-screen bg-background">
                 {/* Navigation (Desktop Sidebar + Mobile Header/Menu) */}
-                <DashboardNav userEmail={session.user.email} />
+                <DashboardNav userEmail={session.user.email} activePortfolioId={activePortfolioId} />
 
                 {/* Main Content */}
                 <main className="flex-1 flex flex-col min-w-0">

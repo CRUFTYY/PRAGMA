@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, memo } from 'react'
 import { Reorder } from 'framer-motion'
 import { WidgetCard } from './widget-card'
 import { MetricCards } from '@/components/dashboard/metric-cards'
@@ -26,7 +26,7 @@ interface DashboardGridProps {
 
 const DEFAULT_ORDER = ['metrics', 'charts_row', 'assets', 'benchmark', 'simulation', 'alerts', 'portfolios']
 
-export function DashboardGrid({ metricsData, allocationData, radarData, assetsData, currency, getRate, isDraggable, positions }: DashboardGridProps) {
+export const DashboardGrid = memo(function DashboardGrid({ metricsData, allocationData, radarData, assetsData, currency, getRate, isDraggable, positions }: DashboardGridProps) {
     const [order, setOrder] = useState(DEFAULT_ORDER)
 
     useEffect(() => {
@@ -135,4 +135,4 @@ export function DashboardGrid({ metricsData, allocationData, radarData, assetsDa
             </Reorder.Group>
         </div>
     )
-}
+})

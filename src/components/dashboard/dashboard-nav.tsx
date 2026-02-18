@@ -7,21 +7,25 @@ import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import { LogoutButton } from '@/components/logout-button'
 import { DolarTicker } from '@/components/dashboard/dolar-ticker'
+import { SidebarPortfolios } from '@/components/dashboard/sidebar-portfolios'
+
+import { switchPortfolio } from '@/app/actions'
 
 interface DashboardNavProps {
     userEmail?: string | null
+    activePortfolioId?: string | null
 }
 
-export function DashboardNav({ userEmail }: DashboardNavProps) {
+export function DashboardNav({ userEmail, activePortfolioId }: DashboardNavProps) {
     const [isOpen, setIsOpen] = useState(false)
     const pathname = usePathname()
 
     const navItems = [
-        { label: 'Panel General', href: '/dashboard', icon: Home },
+        { label: 'Resumen', href: '/dashboard', icon: Home, action: () => switchPortfolio(null) },
         { label: 'Registrar Operación', href: '/dashboard/transactions/add', icon: PlusCircle },
         { label: 'Historial', href: '/dashboard/transactions', icon: History },
-        { label: 'Deep Argentina', href: '/dashboard/analysis', icon: TrendingUp },
-        { label: 'Crear Portafolio', href: '/dashboard/portfolios/new', icon: (props: any) => <span {...props} className="w-4 h-4 flex items-center justify-center font-bold text-[10px] border border-zinc-500 rounded leading-none">P</span> },
+        { label: 'Mercados', href: '/dashboard/analysis', icon: TrendingUp },
+
     ]
 
     const NavContent = () => (
@@ -37,12 +41,28 @@ export function DashboardNav({ userEmail }: DashboardNavProps) {
             <nav className="flex-1 px-4 space-y-2 mt-4 overflow-y-auto scrollbar-thin scrollbar-thumb-zinc-800 scrollbar-track-transparent">
                 {navItems.map((item) => {
                     const Icon = item.icon
-                    const isActive = pathname === item.href
+                    const isActive = pathname === item.href && (item.href !== '/dashboard' || !activePortfolioId)
+
+                    // Special case for Resumen to show active only if no portfolio selected? 
+                    // Actually, if we are on /dashboard and HAVE a portfolio, it is still the same route.
+                    // But visually, if we click Resumen, we want to go to Global.
+
                     return (
                         <Link
                             key={item.href}
                             href={item.href}
-                            onClick={() => setIsOpen(false)}
+                            onClick={async (e) => {
+                                setIsOpen(false)
+                                if (item.action) {
+                                    // If we are already on dashboard but filtered, we want to trigger the action.
+                                    // If we are NOT on dashboard, we want to navigate AND trigger?
+                                    // Server Action switchPortfolio revalidates path.
+                                    // If we just call action, we might need to prevent default if we want to stay on same page?
+                                    // Actually, next/link handles navigation.
+                                    // If we click Resumen, we want to go to /dashboard AND clear cookie.
+                                    await item.action()
+                                }
+                            }}
                             className={`flex items-center gap-3 px-4 py-2 text-sm font-medium rounded-xl transition-all ${isActive
                                 ? 'bg-white/10 text-white shadow-[0_0_15px_rgba(255,255,255,0.05)]'
                                 : 'text-zinc-400 hover:bg-white/5 hover:text-white'
@@ -53,6 +73,10 @@ export function DashboardNav({ userEmail }: DashboardNavProps) {
                         </Link>
                     )
                 })}
+
+                <div className="pt-4 border-t border-white/5 mt-4">
+                    <SidebarPortfolios initialActiveId={activePortfolioId} />
+                </div>
             </nav>
 
             <div className="p-4 border-t border-white/5 space-y-4">
@@ -101,7 +125,9 @@ export function DashboardNav({ userEmail }: DashboardNavProps) {
                     <img src="/logo.svg" alt="PRAGMA" className="w-8 h-8" />
                     <div className="flex flex-col">
                         <h1 className="text-lg font-bold text-white/80 leading-tight">PRAGMA</h1>
-                        <span className="text-[8px] text-zinc-600 uppercase tracking-widest font-bold">Mobile Terminal</span>
+                        <div className="md:hidden">
+                            <DolarTicker />
+                        </div>
                     </div>
                 </div>
                 <button

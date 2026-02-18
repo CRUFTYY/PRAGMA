@@ -5,12 +5,28 @@ import { DashboardLiveView } from '@/components/dashboard/dashboard-live-view'
 import { SimulationProvider } from '@/context/simulation-context'
 import { SimulatorPanel } from '@/components/dashboard/simulator-panel'
 
+import { cookies } from 'next/headers'
+
 export default async function DashboardPage() {
     const supabase = await createClient()
+    const cookieStore = await cookies()
+    const portfolioId = cookieStore.get('pragma_portfolio_id')?.value
 
-    const { data: transactions } = await supabase
-        .from('transactions')
-        .select('*')
+    // Build query with optional filter
+    let query = supabase.from('transactions').select('*')
+
+    if (portfolioId) {
+        query = query.eq('portfolio_id', portfolioId)
+    }
+
+    const { data: transactions } = await query
+
+    // Fetch portfolio name if filtered
+    let portfolioName = 'Global'
+    if (portfolioId) {
+        const { data: port } = await supabase.from('portfolios').select('name').eq('id', portfolioId).single()
+        if (port) portfolioName = port.name
+    }
 
     // Fetch dynamic exchange rates
     const initialRates = await fetchExchangeRates()
@@ -22,7 +38,11 @@ export default async function DashboardPage() {
     return (
         <SimulationProvider>
             <div className="relative" suppressHydrationWarning>
-                <DashboardLiveView initialPositions={serializedPositions} transactions={transactions || []} />
+                <DashboardLiveView
+                    initialPositions={serializedPositions}
+                    transactions={transactions || []}
+                    portfolioName={portfolioName}
+                />
                 <SimulatorPanel initialPositions={serializedPositions} />
             </div>
         </SimulationProvider>
