@@ -1,9 +1,9 @@
 'use client'
 
+import { memo } from 'react'
 import { AssetLogo } from '@/components/ui/asset-logo'
 import { PrivacyMask } from '@/components/ui/privacy-mask'
 import { formatCurrency } from '@/lib/finance'
-import Decimal from 'decimal.js'
 
 interface AssetsWidgetProps {
     positions: any[]
@@ -11,9 +11,9 @@ interface AssetsWidgetProps {
     getRate: (type: string) => number
 }
 
-export function AssetsWidget({ positions, currency, getRate }: AssetsWidgetProps) {
-    const formatMoney = (amount: any) => {
-        return formatCurrency(new Decimal(amount).toNumber(), currency)
+export const AssetsWidget = memo(function AssetsWidget({ positions, currency, getRate }: AssetsWidgetProps) {
+    const formatMoney = (amount: number) => {
+        return formatCurrency(Number(amount), currency)
     }
 
     return (
@@ -33,8 +33,8 @@ export function AssetsWidget({ positions, currency, getRate }: AssetsWidgetProps
                     {positions.map((pos) => {
                         const displayValue = currency === 'USD' ? pos.currentValue : (pos as any).currentValueARS
 
-                        const displayPrice = currency === 'USD' ? (pos.currentPrice || 0) : new Decimal(pos.currentPrice || 0).times(getRate(pos.type)).toNumber()
-                        const displayCost = currency === 'USD' ? pos.averageCost : new Decimal(pos.averageCost).times(getRate(pos.type)).toNumber()
+                        const displayPrice = currency === 'USD' ? (pos.currentPrice || 0) : (pos.currentPrice || 0) * getRate(pos.type)
+                        const displayCost = currency === 'USD' ? pos.averageCost : pos.averageCost * getRate(pos.type)
 
                         const isCash = pos.symbol === 'Liquidez';
 
@@ -67,4 +67,4 @@ export function AssetsWidget({ positions, currency, getRate }: AssetsWidgetProps
             </table>
         </div>
     )
-}
+})

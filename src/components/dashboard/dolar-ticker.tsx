@@ -1,14 +1,11 @@
 'use client'
 
-import { usePrices } from '@/context/price-context'
-import { TrendingUp, TrendingDown, Minus } from 'lucide-react'
-import { formatCurrency } from '@/lib/finance'
+import { memo } from 'react'
+import { useRates } from '@/context/price-context'
 
-export function DolarTicker() {
-    const { dolarRates } = usePrices()
-
-    // Helper to render a single rate
-    const RateItem = ({ label, value, color }: { label: string, value: number, color: string }) => (
+// ✅ Extracted outside component — stable identity, no remounting
+function RateItem({ label, value, color }: { label: string, value: number, color: string }) {
+    return (
         <div className="flex items-center justify-between px-2 py-1.5 rounded bg-white/5 border border-white/5 w-full">
             <div className="flex items-center gap-1.5">
                 <div className={`w-1.5 h-1.5 rounded-full ${color}`}></div>
@@ -19,6 +16,10 @@ export function DolarTicker() {
             </span>
         </div>
     )
+}
+
+export const DolarTicker = memo(function DolarTicker() {
+    const { dolarRates } = useRates()
 
     if (!dolarRates || Object.keys(dolarRates).length === 0) {
         return (
@@ -63,4 +64,4 @@ export function DolarTicker() {
             )}
         </div>
     )
-}
+})

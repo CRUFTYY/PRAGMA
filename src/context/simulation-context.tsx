@@ -1,6 +1,6 @@
 'use client'
 
-import React, { createContext, useContext, useState, ReactNode } from 'react'
+import React, { createContext, useContext, useState, useCallback, useMemo, ReactNode } from 'react'
 
 export type SimulationAdjustments = {
     [key: string]: number // percentage change (e.g., 20 for +20%, -10 for -10%)
@@ -23,25 +23,29 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
         'INFLATION': 0
     })
 
-    const toggleSimulation = () => setActive(prev => !prev)
+    const toggleSimulation = useCallback(() => setActive(prev => !prev), [])
 
-    const setAdjustment = (key: string, value: number) => {
+    const setAdjustment = useCallback((key: string, value: number) => {
         setAdjustments(prev => ({
             ...prev,
             [key]: value
         }))
-    }
+    }, [])
 
-    const resetSimulation = () => {
+    const resetSimulation = useCallback(() => {
         setAdjustments({
             'USD_RATE': 0,
             'INFLATION': 0
         })
         setActive(false)
-    }
+    }, [])
+
+    const value = useMemo(() => ({
+        active, toggleSimulation, adjustments, setAdjustment, resetSimulation
+    }), [active, toggleSimulation, adjustments, setAdjustment, resetSimulation])
 
     return (
-        <SimulationContext.Provider value={{ active, toggleSimulation, adjustments, setAdjustment, resetSimulation }}>
+        <SimulationContext.Provider value={value}>
             {children}
         </SimulationContext.Provider>
     )

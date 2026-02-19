@@ -68,7 +68,7 @@ export function WidgetCard({ id, title, subtitle, action, children, className, i
             id={id}
             dragListener={false}
             dragControls={controls}
-            layout
+            layout={isDraggable ? true : undefined}
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
             whileDrag={{ scale: 1.02, boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.5)", zIndex: 50 }}
             className={cn(

@@ -1,5 +1,6 @@
 'use client'
 
+import { memo } from 'react'
 import { useDragControls, Reorder } from 'framer-motion'
 import { WidgetCard } from './widget-card'
 import { AllocationChart } from '@/components/dashboard/allocation-chart'
@@ -12,7 +13,7 @@ interface ChartsRowWidgetProps {
     radarData: any
 }
 
-export function ChartsRowWidget({ id, isDraggable, allocationData, radarData }: ChartsRowWidgetProps) {
+export const ChartsRowWidget = memo(function ChartsRowWidget({ id, isDraggable, allocationData, radarData }: ChartsRowWidgetProps) {
     const controls = useDragControls()
 
     return (
@@ -21,7 +22,7 @@ export function ChartsRowWidget({ id, isDraggable, allocationData, radarData }: 
             id={id}
             dragListener={false}
             dragControls={controls}
-            layout
+            layout={isDraggable ? true : undefined}
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
             className="mb-6" // Add spacing wrapper logic here if needed, or rely on parent space-y
         >
@@ -46,4 +47,4 @@ export function ChartsRowWidget({ id, isDraggable, allocationData, radarData }: 
             </div>
         </Reorder.Item>
     )
-}
+})

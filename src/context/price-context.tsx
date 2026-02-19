@@ -1,32 +1,69 @@
 'use client'
 
-import React, { createContext, useContext, useEffect, useState, useRef } from 'react'
+import React, { createContext, useContext, useEffect, useState, useRef, useMemo, useCallback } from 'react'
 import { fetchExchangeRates, fetchDolarRates, DEFAULT_RATES, type ExchangeRates, type DolarRate } from '@/lib/exchange'
 import { persistPrivacyMode } from '@/app/actions'
 
 
-type PriceContextType = {
+// ─── SPLIT CONTEXTS ───────────────────────────────────────────
+// Fast-changing: live prices (WebSocket, flushed every 1s)
+// Slow-changing: exchange/dolar rates (API, every 30min)
+// User-driven:  privacy mode, connection status (rare changes)
+
+type LivePricesContextType = {
     prices: Record<string, number>
+}
+
+type RatesContextType = {
     exchangeRates: ExchangeRates
     dolarRates: Record<string, DolarRate>
+}
+
+type SettingsContextType = {
     isConnected: boolean
     privacyMode: boolean
     togglePrivacyMode: () => void
 }
 
-const PriceContext = createContext<PriceContextType>({
-    prices: {},
-    exchangeRates: DEFAULT_RATES,
-    dolarRates: {},
+const LivePricesContext = createContext<LivePricesContextType>({ prices: {} })
+const RatesContext = createContext<RatesContextType>({ exchangeRates: DEFAULT_RATES, dolarRates: {} })
+const SettingsContext = createContext<SettingsContextType>({
     isConnected: false,
     privacyMode: false,
     togglePrivacyMode: () => { }
 })
 
-export function usePrices() {
-    return useContext(PriceContext)
+// ─── HOOKS ────────────────────────────────────────────────────
+// Granular hooks for consumers that only need specific data
+
+/** Only subscribes to live price ticks (1s). Use for components showing asset prices. */
+export function useLivePrices() {
+    return useContext(LivePricesContext)
 }
 
+/** Only subscribes to exchange/dolar rates (30min). Use for conversion displays. */
+export function useRates() {
+    return useContext(RatesContext)
+}
+
+/** Only subscribes to settings (privacy, connection). Rarely changes. */
+export function useSettings() {
+    return useContext(SettingsContext)
+}
+
+/** 
+ * Backwards-compatible: subscribes to ALL contexts. 
+ * Use granular hooks above when possible to reduce re-renders.
+ */
+export function usePrices() {
+    const { prices } = useContext(LivePricesContext)
+    const { exchangeRates, dolarRates } = useContext(RatesContext)
+    const { isConnected, privacyMode, togglePrivacyMode } = useContext(SettingsContext)
+    return { prices, exchangeRates, dolarRates, isConnected, privacyMode, togglePrivacyMode }
+}
+
+
+// ─── PROVIDER ─────────────────────────────────────────────────
 
 interface PriceProviderProps {
     children: React.ReactNode
@@ -44,26 +81,17 @@ export function PriceProvider({ children, initialPrices, initialRates, symbols, 
     const [isConnected, setIsConnected] = useState(false)
     const [privacyMode, setPrivacyMode] = useState(initialPrivacyMode)
     const socketRef = useRef<WebSocket | null>(null)
+    const symbolsKey = useMemo(() => symbols.join(','), [symbols])
 
-    const togglePrivacyMode = async () => {
-        const newMode = !privacyMode
-        setPrivacyMode(newMode)
+    const togglePrivacyMode = useCallback(async () => {
+        setPrivacyMode(prev => {
+            const newMode = !prev
+            persistPrivacyMode(newMode).catch(err => console.error('Failed to persist privacy mode', err))
+            return newMode
+        })
+    }, [])
 
-        // Optimistic update, but persist to DB
-        try {
-            // We use fetch to call an API route or Server Action. 
-            // For simplicity and to avoid exposing Supabase client here if not present, we can use a server action or API.
-            // But wait, this is a client component. We can import a server action if we create one.
-            // Or just use fetch to an API route. 
-            // Let's assume we have a server action or just fire and forget for now?
-            // Better: Create a server action in `app/actions.ts` or similar.
-            await persistPrivacyMode(newMode)
-        } catch (err) {
-            console.error('Failed to persist privacy mode', err)
-        }
-    }
-
-    // ... rest of effect ...
+    // Fetch exchange rates every 30 minutes
     useEffect(() => {
         const updateRates = async () => {
             const [rates, dolars] = await Promise.all([
@@ -74,17 +102,13 @@ export function PriceProvider({ children, initialPrices, initialRates, symbols, 
             setDolarRates(dolars)
         }
 
-        // Initial fetch
         updateRates()
-
-        // Update every 30 minutes
-        const interval = setInterval(updateRates, 30 * 60 * 1000)
+        const interval = setInterval(updateRates, 2 * 60 * 1000) // Every 2 minutes — lightweight API
         return () => clearInterval(interval)
     }, [])
 
     // Batching Ref to store high-frequency updates without re-rendering
     const pendingUpdates = useRef<Record<string, number>>({})
-    const lastUpdateId = useRef<NodeJS.Timeout | null>(null)
 
     // Flush updates to state every 1s
     useEffect(() => {
@@ -99,6 +123,7 @@ export function PriceProvider({ children, initialPrices, initialRates, symbols, 
         return () => clearInterval(interval)
     }, [])
 
+    // WebSocket connection
     useEffect(() => {
         if (!apiKey || symbols.length === 0) return
 
@@ -109,7 +134,6 @@ export function PriceProvider({ children, initialPrices, initialRates, symbols, 
             console.log('⚡ Conectado a Finnhub WebSocket (Optimized)')
             setIsConnected(true)
 
-            // Subscribe to all symbols
             symbols.forEach(symbol => {
                 ws.send(JSON.stringify({ type: 'subscribe', symbol: symbol }))
             })
@@ -119,7 +143,6 @@ export function PriceProvider({ children, initialPrices, initialRates, symbols, 
             try {
                 const message = JSON.parse(event.data)
                 if (message.type === 'trade') {
-                    // STORE in ref, DO NOT trigger state update
                     message.data.forEach((trade: any) => {
                         pendingUpdates.current[trade.s] = trade.p
                     })
@@ -146,11 +169,20 @@ export function PriceProvider({ children, initialPrices, initialRates, symbols, 
                 ws.close()
             }
         }
-    }, [apiKey, JSON.stringify(symbols)])
+    }, [apiKey, symbolsKey])
+
+    // ─── MEMOIZED VALUES (one per context) ────────────────────
+    const livePricesValue = useMemo(() => ({ prices }), [prices])
+    const ratesValue = useMemo(() => ({ exchangeRates, dolarRates }), [exchangeRates, dolarRates])
+    const settingsValue = useMemo(() => ({ isConnected, privacyMode, togglePrivacyMode }), [isConnected, privacyMode, togglePrivacyMode])
 
     return (
-        <PriceContext.Provider value={{ prices, exchangeRates, dolarRates, isConnected, privacyMode, togglePrivacyMode }}>
-            {children}
-        </PriceContext.Provider>
+        <SettingsContext.Provider value={settingsValue}>
+            <RatesContext.Provider value={ratesValue}>
+                <LivePricesContext.Provider value={livePricesValue}>
+                    {children}
+                </LivePricesContext.Provider>
+            </RatesContext.Provider>
+        </SettingsContext.Provider>
     )
 }

@@ -1,7 +1,7 @@
 
 'use client'
 
-import { useState } from 'react'
+import { useState, memo } from 'react'
 import { SerializedAssetPosition } from '@/lib/finance'
 import { WealthProjection } from '@/components/dashboard/simulations/wealth-projection'
 import { StressTest } from '@/components/dashboard/simulations/stress-test'
@@ -15,7 +15,7 @@ interface SimulationPanelProps {
 
 type Tab = 'WEALTH' | 'STRESS'
 
-export function SimulationPanel({ positions, netWorth, isWidget = false }: SimulationPanelProps) {
+export const SimulationPanel = memo(function SimulationPanel({ positions, netWorth, isWidget = false }: SimulationPanelProps) {
     const [activeTab, setActiveTab] = useState<Tab>('WEALTH')
 
     const containerClass = isWidget
@@ -97,4 +97,4 @@ export function SimulationPanel({ positions, netWorth, isWidget = false }: Simul
             </div>
         </div>
     )
-}
+})
