@@ -61,11 +61,12 @@ export function usePortfolioMetrics({
             const valueUSD = quantity.times(price)
 
             // ARS Conversion per asset type
-            let rate = getRateRaw(pos.type)
-            if (simActive) rate = rate * usdRateMult
+            const originalRate = getRateRaw(pos.type)
+            // Simulated rate applies ONLY to current value, not historical cost
+            const simRate = simActive ? originalRate * usdRateMult : originalRate
 
-            const valueARS = valueUSD.times(rate)
-            const posTotalCostARS = posTotalCostUSD.times(rate)
+            const valueARS = valueUSD.times(simRate)
+            const posTotalCostARS = posTotalCostUSD.times(originalRate) // Cost is historical — always original rate
 
             nwUSD = nwUSD.plus(valueUSD)
             tcUSD = tcUSD.plus(posTotalCostUSD)

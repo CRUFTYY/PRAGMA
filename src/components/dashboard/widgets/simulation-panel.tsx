@@ -10,12 +10,13 @@ import { Zap, Clock, Activity } from 'lucide-react'
 interface SimulationPanelProps {
     positions: SerializedAssetPosition[]
     netWorth: number
+    currency?: 'USD' | 'ARS'
     isWidget?: boolean
 }
 
 type Tab = 'WEALTH' | 'STRESS'
 
-export const SimulationPanel = memo(function SimulationPanel({ positions, netWorth, isWidget = false }: SimulationPanelProps) {
+export const SimulationPanel = memo(function SimulationPanel({ positions, netWorth, currency = 'USD', isWidget = false }: SimulationPanelProps) {
     const [activeTab, setActiveTab] = useState<Tab>('WEALTH')
 
     const containerClass = isWidget
@@ -78,10 +79,10 @@ export const SimulationPanel = memo(function SimulationPanel({ positions, netWor
                         {!isWidget && (
                             <div className="mb-6">
                                 <h3 className="text-lg font-bold text-white">Máquina del Tiempo</h3>
-                                <p className="text-sm text-zinc-500">Proyecta el crecimiento de tu patrimonio actual (${new Intl.NumberFormat('en-US').format(netWorth)}) mediante interés compuesto.</p>
+                                <p className="text-sm text-zinc-500">Proyecta el crecimiento de tu patrimonio actual ({currency === 'ARS' ? 'ARS ' : '$'}{new Intl.NumberFormat('en-US').format(netWorth)}) mediante interés compuesto.</p>
                             </div>
                         )}
-                        <WealthProjection initialWealth={netWorth} />
+                        <WealthProjection initialWealth={netWorth} currency={currency} />
                     </div>
                 ) : (
                     <div className="animate-in fade-in zoom-in-95 duration-300">

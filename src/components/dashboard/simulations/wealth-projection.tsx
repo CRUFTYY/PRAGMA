@@ -1,15 +1,48 @@
 
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { calculateCompoundInterest } from '@/lib/simulation-engine'
+import { useRates } from '@/context/price-context'
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts'
 import { TrendingUp, DollarSign, Calendar, Percent } from 'lucide-react'
 
-export function WealthProjection({ initialWealth }: { initialWealth: number }) {
-    const [monthlyContribution, setMonthlyContribution] = useState(500)
+interface WealthProjectionProps {
+    initialWealth: number
+    currency?: 'USD' | 'ARS'
+}
+
+function formatValue(value: number, currency: string): string {
+    if (currency === 'ARS') {
+        return `ARS ${new Intl.NumberFormat('es-AR').format(Math.round(value))}`
+    }
+    return `$${new Intl.NumberFormat('en-US').format(Math.round(value))}`
+}
+
+function formatAxisValue(value: number, currency: string): string {
+    if (value >= 1_000_000) {
+        return `${currency === 'ARS' ? '' : '$'}${(value / 1_000_000).toFixed(1)}M`
+    }
+    return `${currency === 'ARS' ? '' : '$'}${Math.round(value / 1000)}k`
+}
+
+export function WealthProjection({ initialWealth, currency = 'USD' }: WealthProjectionProps) {
+    const isARS = currency === 'ARS'
+    const { dolarRates } = useRates()
+    const mepRate = dolarRates?.bolsa?.venta || dolarRates?.contadoconliqui?.venta || 1400
+
+    const [monthlyContribution, setMonthlyContribution] = useState(isARS ? 500000 : 500)
     const [years, setYears] = useState(10)
-    const [rate, setRate] = useState(8) // 8% avg market return
+    const [rate, setRate] = useState(8)
+
+    // Reset contribution to a sensible default when switching currencies
+    useEffect(() => {
+        setMonthlyContribution(isARS ? 500000 : 500)
+    }, [isARS])
+
+    // Slider limits based on currency
+    const contributionMax = isARS ? 10_000_000 : 10_000
+    const contributionStep = isARS ? 50_000 : 50
 
     const data = useMemo(() => {
         return calculateCompoundInterest(initialWealth, monthlyContribution, rate, years)
@@ -32,13 +65,15 @@ export function WealthProjection({ initialWealth }: { initialWealth: number }) {
                             <input
                                 type="range"
                                 min="0"
-                                max="10000"
-                                step="50"
+                                max={contributionMax}
+                                step={contributionStep}
                                 value={monthlyContribution}
                                 onChange={(e) => setMonthlyContribution(Number(e.target.value))}
                                 className="w-full accent-green-500 h-1.5 bg-zinc-800 rounded-lg appearance-none cursor-pointer"
                             />
-                            <span className="text-white font-mono min-w-[60px] text-right">${monthlyContribution}</span>
+                            <span className="text-white font-mono min-w-[80px] text-right text-sm">
+                                {isARS ? `$${new Intl.NumberFormat('es-AR').format(monthlyContribution)}` : `$${monthlyContribution}`}
+                            </span>
                         </div>
                     </div>
 
@@ -84,20 +119,34 @@ export function WealthProjection({ initialWealth }: { initialWealth: number }) {
                     <div className="bg-zinc-900 p-4 rounded-xl border border-zinc-800 flex flex-col justify-between">
                         <span className="text-zinc-500 text-xs uppercase font-bold">Total Proyectado</span>
                         <span className="text-3xl font-bold text-white tracking-tighter">
-                            ${new Intl.NumberFormat('en-US').format(finalValue)}
+                            {formatValue(finalValue, currency)}
                         </span>
-                        <span className="text-xs text-green-400 flex items-center gap-1">
-                            <TrendingUp className="w-3 h-3" /> Futuro
-                        </span>
+                        <div className="flex flex-col gap-0.5">
+                            <span className="text-xs text-green-400 flex items-center gap-1">
+                                <TrendingUp className="w-3 h-3" /> Futuro
+                            </span>
+                            {isARS && (
+                                <span className="text-[10px] text-zinc-500 font-mono">
+                                    ≈ USD ${new Intl.NumberFormat('en-US').format(Math.round(finalValue / mepRate))}
+                                </span>
+                            )}
+                        </div>
                     </div>
                     <div className="bg-zinc-900 p-4 rounded-xl border border-zinc-800 flex flex-col justify-between">
                         <span className="text-zinc-500 text-xs uppercase font-bold">Interés Compuesto</span>
                         <span className="text-3xl font-bold text-blue-400 tracking-tighter">
-                            +${new Intl.NumberFormat('en-US').format(finalInterest)}
+                            +{formatValue(finalInterest, currency)}
                         </span>
-                        <span className="text-xs text-zinc-500">
-                            Dinero generado por tu dinero
-                        </span>
+                        <div className="flex flex-col gap-0.5">
+                            <span className="text-xs text-zinc-500">
+                                Dinero generado por tu dinero
+                            </span>
+                            {isARS && (
+                                <span className="text-[10px] text-zinc-500 font-mono">
+                                    ≈ USD ${new Intl.NumberFormat('en-US').format(Math.round(finalInterest / mepRate))}
+                                </span>
+                            )}
+                        </div>
                     </div>
                 </div>
             </div>
@@ -119,7 +168,7 @@ export function WealthProjection({ initialWealth }: { initialWealth: number }) {
                         <XAxis dataKey="year" hide />
                         <YAxis
                             orientation="right"
-                            tickFormatter={(val) => `$${val / 1000}k`}
+                            tickFormatter={(val) => formatAxisValue(val, currency)}
                             stroke="#52525b"
                             fontSize={10}
                             tickLine={false}
@@ -128,7 +177,7 @@ export function WealthProjection({ initialWealth }: { initialWealth: number }) {
                         <Tooltip
                             contentStyle={{ backgroundColor: '#18181b', borderColor: '#27272a', borderRadius: '8px' }}
                             formatter={(val: number | undefined) => [
-                                typeof val === 'number' ? `$${new Intl.NumberFormat('en-US').format(val)}` : '$0',
+                                typeof val === 'number' ? formatValue(val, currency) : '$0',
                                 ''
                             ]}
                             labelStyle={{ color: '#a1a1aa' }}

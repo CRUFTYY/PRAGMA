@@ -99,7 +99,7 @@ export const DashboardGrid = memo(function DashboardGrid({ metricsData, allocati
                     if (id === 'simulation') {
                         return (
                             <WidgetCard key={id} id={id} title="Laboratorio de Simulación" subtitle="Proyecciones y Stress Test" isDraggable={isDraggable}>
-                                <SimulationPanel positions={positions} netWorth={metricsData.netWorth} isWidget={true} />
+                                <SimulationPanel positions={positions} netWorth={metricsData.netWorth} currency={currency} isWidget={true} />
                             </WidgetCard>
                         )
                     }

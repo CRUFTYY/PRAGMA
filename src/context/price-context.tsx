@@ -83,13 +83,18 @@ export function PriceProvider({ children, initialPrices, initialRates, symbols, 
     const socketRef = useRef<WebSocket | null>(null)
     const symbolsKey = useMemo(() => symbols.join(','), [symbols])
 
-    const togglePrivacyMode = useCallback(async () => {
-        setPrivacyMode(prev => {
-            const newMode = !prev
-            persistPrivacyMode(newMode).catch(err => console.error('Failed to persist privacy mode', err))
-            return newMode
-        })
+    const togglePrivacyMode = useCallback(() => {
+        setPrivacyMode(prev => !prev)
     }, [])
+
+    // Persist privacy mode changes to DB (outside of render cycle)
+    const prevPrivacyMode = useRef(initialPrivacyMode)
+    useEffect(() => {
+        if (privacyMode !== prevPrivacyMode.current) {
+            prevPrivacyMode.current = privacyMode
+            persistPrivacyMode(privacyMode).catch(err => console.error('Failed to persist privacy mode', err))
+        }
+    }, [privacyMode])
 
     // Fetch exchange rates every 30 minutes
     useEffect(() => {
