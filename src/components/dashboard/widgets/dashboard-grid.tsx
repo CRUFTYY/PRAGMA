@@ -6,11 +6,12 @@ import { WidgetCard } from './widget-card'
 import { AssetsWidget } from './assets-widget'
 import { ChartsRowWidget } from './charts-row-widget'
 import { BenchmarkSection } from '@/components/dashboard/widgets/benchmark-section'
-import { SimulationPanel } from '@/components/dashboard/widgets/simulation-panel'
+import { WealthProjection } from '@/components/dashboard/simulations/wealth-projection'
+import { StressTest } from '@/components/dashboard/simulations/stress-test'
 import { AlertsWidget } from './alerts-widget'
 import { PortfolioList } from '@/components/dashboard/portfolio-list'
 import Link from 'next/link'
-import { Plus, BarChart3, FlaskConical, Bell, FolderOpen } from 'lucide-react'
+import { Plus, BarChart3, Clock, Activity, Bell, FolderOpen } from 'lucide-react'
 
 interface DashboardGridProps {
     metricsData: any
@@ -25,7 +26,7 @@ interface DashboardGridProps {
 
 const DEFAULT_ORDER = ['charts_row', 'assets', 'analysis']
 
-type AnalysisTab = 'benchmark' | 'simulation' | 'alerts' | 'portfolios'
+type AnalysisTab = 'benchmark' | 'projection' | 'stress' | 'alerts' | 'portfolios'
 
 export const DashboardGrid = memo(function DashboardGrid({ metricsData, allocationData, radarData, assetsData, currency, getRate, isDraggable, positions }: DashboardGridProps) {
     const [order, setOrder] = useState(DEFAULT_ORDER)
@@ -55,7 +56,8 @@ export const DashboardGrid = memo(function DashboardGrid({ metricsData, allocati
 
     const analysisTabs: { key: AnalysisTab, label: string, icon: React.ReactNode }[] = [
         { key: 'benchmark', label: 'Rendimiento', icon: <BarChart3 className="w-3.5 h-3.5" /> },
-        { key: 'simulation', label: 'Simulador', icon: <FlaskConical className="w-3.5 h-3.5" /> },
+        { key: 'projection', label: 'Proyección', icon: <Clock className="w-3.5 h-3.5" /> },
+        { key: 'stress', label: 'Stress Test', icon: <Activity className="w-3.5 h-3.5" /> },
         { key: 'alerts', label: 'Alertas', icon: <Bell className="w-3.5 h-3.5" /> },
         { key: 'portfolios', label: 'Portafolios', icon: <FolderOpen className="w-3.5 h-3.5" /> },
     ]
@@ -87,21 +89,23 @@ export const DashboardGrid = memo(function DashboardGrid({ metricsData, allocati
                     if (id === 'analysis') {
                         return (
                             <WidgetCard key={id} id={id} title="Análisis" isDraggable={isDraggable}>
-                                {/* Tab Navigation */}
-                                <div className="flex items-center gap-1 p-1 bg-zinc-900/60 rounded-lg mb-6 overflow-x-auto">
-                                    {analysisTabs.map(tab => (
-                                        <button
-                                            key={tab.key}
-                                            onClick={() => setAnalysisTab(tab.key)}
-                                            className={`flex items-center gap-2 px-4 py-2 rounded-md text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap ${analysisTab === tab.key
-                                                ? 'bg-zinc-800 text-white shadow-sm'
-                                                : 'text-zinc-500 hover:text-zinc-300'
-                                                }`}
-                                        >
-                                            {tab.icon}
-                                            {tab.label}
-                                        </button>
-                                    ))}
+                                {/* Tab Navigation — flat hierarchy, no nested tabs */}
+                                <div className="px-4 md:px-5 pt-4 md:pt-5">
+                                    <div className="flex items-center gap-1 p-1 bg-zinc-900/60 rounded-lg overflow-x-auto">
+                                        {analysisTabs.map(tab => (
+                                            <button
+                                                key={tab.key}
+                                                onClick={() => setAnalysisTab(tab.key)}
+                                                className={`flex items-center gap-2 px-3 py-2 rounded-md text-[11px] font-bold uppercase tracking-wider transition-all whitespace-nowrap ${analysisTab === tab.key
+                                                    ? 'bg-zinc-800 text-white shadow-sm'
+                                                    : 'text-zinc-500 hover:text-zinc-300'
+                                                    }`}
+                                            >
+                                                {tab.icon}
+                                                {tab.label}
+                                            </button>
+                                        ))}
+                                    </div>
                                 </div>
 
                                 {/* Tab Content — all rendered, hidden with CSS to preserve state */}
@@ -109,8 +113,11 @@ export const DashboardGrid = memo(function DashboardGrid({ metricsData, allocati
                                     <div style={{ display: analysisTab === 'benchmark' ? 'block' : 'none' }}>
                                         <BenchmarkSection positions={positions} isWidget={true} />
                                     </div>
-                                    <div style={{ display: analysisTab === 'simulation' ? 'block' : 'none' }}>
-                                        <SimulationPanel positions={positions} netWorth={metricsData.netWorth} currency={currency} isWidget={true} />
+                                    <div style={{ display: analysisTab === 'projection' ? 'block' : 'none' }}>
+                                        <WealthProjection initialWealth={metricsData.netWorth} currency={currency} />
+                                    </div>
+                                    <div style={{ display: analysisTab === 'stress' ? 'block' : 'none' }}>
+                                        <StressTest positions={positions} />
                                     </div>
                                     <div style={{ display: analysisTab === 'alerts' ? 'block' : 'none' }}>
                                         <AlertsWidget />

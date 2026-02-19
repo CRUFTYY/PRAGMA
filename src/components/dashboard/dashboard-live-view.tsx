@@ -67,16 +67,16 @@ export function DashboardLiveView({ initialPositions, transactions, portfolioNam
 
     if (!mounted) {
         return (
-            <div className="space-y-8 animate-pulse" suppressHydrationWarning>
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end border-b border-white/10 pb-6 gap-4">
-                    <div className="h-10 bg-zinc-900 w-48 rounded-lg"></div>
-                    <div className="h-10 bg-zinc-900 w-32 rounded-lg"></div>
+            <div className="space-y-6 animate-pulse" suppressHydrationWarning>
+                {/* Hero skeleton */}
+                <div className="h-28 bg-zinc-900 rounded-3xl border border-zinc-800"></div>
+                {/* Charts row skeleton */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="h-80 bg-zinc-900 rounded-2xl border border-zinc-800"></div>
+                    <div className="h-80 bg-zinc-900 rounded-2xl border border-zinc-800"></div>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                    {[1, 2, 3, 4].map(i => (
-                        <div key={i} className="h-32 bg-zinc-900 rounded-2xl border border-zinc-800"></div>
-                    ))}
-                </div>
+                {/* Assets skeleton */}
+                <div className="h-48 bg-zinc-900 rounded-2xl border border-zinc-800"></div>
             </div>
         )
     }
@@ -84,13 +84,18 @@ export function DashboardLiveView({ initialPositions, transactions, portfolioNam
     return (
         <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700" suppressHydrationWarning>
             {/* Top Bar: Actions only */}
-            <div className="flex justify-end items-center gap-3">
+            <div className="flex justify-end items-center gap-2">
                 <NotificationBell />
                 <button
                     onClick={() => setIsDraggable(!isDraggable)}
-                    className={`text-[10px] uppercase tracking-widest font-bold px-3 py-1.5 rounded transition-colors border ${isDraggable ? 'bg-green-500 text-black border-green-500' : 'bg-transparent text-zinc-500 border-zinc-800 hover:text-white hover:border-zinc-700'}`}
+                    className={`p-2 rounded-lg transition-all border ${isDraggable ? 'bg-green-500/20 text-green-400 border-green-500/30' : 'text-zinc-600 border-transparent hover:text-zinc-400 hover:bg-white/5'}`}
+                    title={isDraggable ? 'Guardar layout' : 'Editar layout'}
                 >
-                    {isDraggable ? 'Guardar' : 'Editar'}
+                    {isDraggable ? (
+                        <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    ) : (
+                        <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /><circle cx="12" cy="12" r="3" /></svg>
+                    )}
                 </button>
                 <Link href="/dashboard/transactions/add" className="flex items-center gap-2 bg-white text-black px-4 py-1.5 rounded-full text-xs font-bold hover:bg-zinc-200 transition-all">
                     + Operación

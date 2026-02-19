@@ -1,5 +1,6 @@
 'use client'
 
+import { useMemo } from 'react'
 import { ResponsiveContainer, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, Tooltip } from 'recharts'
 
 interface CoherenceRadarProps {
@@ -11,47 +12,74 @@ interface CoherenceRadarProps {
 }
 
 export function CoherenceRadar({ data }: CoherenceRadarProps) {
-    // Mock data handling or passed via props
-    // Expected data format: category name and value
+    // Calculate overall coherence score (average of all dimensions as % of fullMark)
+    const score = useMemo(() => {
+        if (!data || data.length === 0) return 0
+        const avg = data.reduce((sum, d) => sum + (d.A / d.fullMark) * 100, 0) / data.length
+        return Math.round(avg * 10) / 10
+    }, [data])
+
+    // Find the weakest dimension
+    const weakest = useMemo(() => {
+        if (!data || data.length === 0) return null
+        return data.reduce((min, d) => (d.A / d.fullMark) < (min.A / min.fullMark) ? d : min, data[0])
+    }, [data])
+
+    const scoreColor = score >= 70 ? 'text-emerald-400' : score >= 40 ? 'text-amber-400' : 'text-red-400'
 
     return (
-        <div className="w-full h-[300px]">
-            <ResponsiveContainer width="100%" height="100%">
-                <RadarChart cx="50%" cy="50%" outerRadius="80%" data={data}>
-                    <PolarGrid stroke="#ffffff10" />
-                    <PolarAngleAxis
-                        dataKey="subject"
-                        tick={{ fill: '#71717a', fontSize: 10, fontWeight: 'bold' }}
-                    />
-                    <PolarRadiusAxis
-                        angle={30}
-                        domain={[0, 100]}
-                        tick={false}
-                        axisLine={false}
-                    />
-                    <Radar
-                        name="Composición Real"
-                        dataKey="A"
-                        stroke="#3b82f6"
-                        strokeWidth={2}
-                        fill="#3b82f6"
-                        fillOpacity={0.2}
-                        animationBegin={0}
-                        animationDuration={1500}
-                    />
-                    <Tooltip
-                        contentStyle={{
-                            backgroundColor: '#000',
-                            border: '1px solid #ffffff10',
-                            borderRadius: '12px',
-                            fontSize: '10px',
-                            fontWeight: 'bold'
-                        }}
-                        itemStyle={{ color: '#fff' }}
-                        cursor={{ stroke: '#ffffff10' }}
-                    />
-                </RadarChart>
-            </ResponsiveContainer>
+        <div className="w-full">
+            <div className="h-[260px]">
+                <ResponsiveContainer width="100%" height="100%">
+                    <RadarChart cx="50%" cy="50%" outerRadius="80%" data={data}>
+                        <PolarGrid stroke="#ffffff10" />
+                        <PolarAngleAxis
+                            dataKey="subject"
+                            tick={{ fill: '#71717a', fontSize: 10, fontWeight: 'bold' }}
+                        />
+                        <PolarRadiusAxis
+                            angle={30}
+                            domain={[0, 100]}
+                            tick={false}
+                            axisLine={false}
+                        />
+                        <Radar
+                            name="Composición Real"
+                            dataKey="A"
+                            stroke="#3b82f6"
+                            strokeWidth={2}
+                            fill="#3b82f6"
+                            fillOpacity={0.2}
+                            animationBegin={0}
+                            animationDuration={1500}
+                        />
+                        <Tooltip
+                            contentStyle={{
+                                backgroundColor: '#000',
+                                border: '1px solid #ffffff10',
+                                borderRadius: '12px',
+                                fontSize: '10px',
+                                fontWeight: 'bold'
+                            }}
+                            itemStyle={{ color: '#fff' }}
+                            cursor={{ stroke: '#ffffff10' }}
+                        />
+                    </RadarChart>
+                </ResponsiveContainer>
+            </div>
+
+            {/* Score interpretation */}
+            <div className="flex items-center justify-between px-2 pt-2 border-t border-white/5">
+                <div className="flex items-center gap-2">
+                    <span className="text-[10px] text-zinc-500 uppercase tracking-wider font-bold">Coherencia</span>
+                    <span className={`text-sm font-bold font-mono ${scoreColor}`}>{score}/100</span>
+                </div>
+                {weakest && (
+                    <span className="text-[10px] text-zinc-600">
+                        Más débil: <span className="text-zinc-400 font-medium">{weakest.subject}</span>
+                    </span>
+                )}
+            </div>
         </div>
     )
 }
