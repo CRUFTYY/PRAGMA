@@ -94,8 +94,8 @@ export const DashboardGrid = memo(function DashboardGrid({ metricsData, allocati
                                             key={tab.key}
                                             onClick={() => setAnalysisTab(tab.key)}
                                             className={`flex items-center gap-2 px-4 py-2 rounded-md text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap ${analysisTab === tab.key
-                                                    ? 'bg-zinc-800 text-white shadow-sm'
-                                                    : 'text-zinc-500 hover:text-zinc-300'
+                                                ? 'bg-zinc-800 text-white shadow-sm'
+                                                : 'text-zinc-500 hover:text-zinc-300'
                                                 }`}
                                         >
                                             {tab.icon}
@@ -104,18 +104,18 @@ export const DashboardGrid = memo(function DashboardGrid({ metricsData, allocati
                                     ))}
                                 </div>
 
-                                {/* Tab Content */}
-                                <div className="animate-in fade-in duration-300">
-                                    {analysisTab === 'benchmark' && (
+                                {/* Tab Content — all rendered, hidden with CSS to preserve state */}
+                                <div className="p-4 md:p-5">
+                                    <div style={{ display: analysisTab === 'benchmark' ? 'block' : 'none' }}>
                                         <BenchmarkSection positions={positions} isWidget={true} />
-                                    )}
-                                    {analysisTab === 'simulation' && (
+                                    </div>
+                                    <div style={{ display: analysisTab === 'simulation' ? 'block' : 'none' }}>
                                         <SimulationPanel positions={positions} netWorth={metricsData.netWorth} currency={currency} isWidget={true} />
-                                    )}
-                                    {analysisTab === 'alerts' && (
+                                    </div>
+                                    <div style={{ display: analysisTab === 'alerts' ? 'block' : 'none' }}>
                                         <AlertsWidget />
-                                    )}
-                                    {analysisTab === 'portfolios' && (
+                                    </div>
+                                    <div style={{ display: analysisTab === 'portfolios' ? 'block' : 'none' }}>
                                         <div className="space-y-4">
                                             <div className="flex justify-end">
                                                 <Link href="/dashboard/portfolios/new" className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-zinc-400 hover:text-white transition-colors border border-zinc-800 rounded px-2 py-1 hover:border-zinc-600">
@@ -124,7 +124,7 @@ export const DashboardGrid = memo(function DashboardGrid({ metricsData, allocati
                                             </div>
                                             <PortfolioList hideHeader={true} />
                                         </div>
-                                    )}
+                                    </div>
                                 </div>
                             </WidgetCard>
                         )

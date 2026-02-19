@@ -89,23 +89,8 @@ export function DashboardNav({ userEmail, activePortfolioId }: DashboardNavProps
                     <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center border border-white/10">
                         <span className="text-xs font-bold text-white uppercase">{userEmail?.[0] || 'U'}</span>
                     </div>
-                    <div className="flex flex-col min-w-0">
-                        <span className="truncate text-xs font-medium text-zinc-300">{userEmail}</span>
-                        <span className="text-[9px] text-zinc-600 uppercase tracking-widest font-bold">Operador</span>
-                    </div>
+                    <span className="truncate text-xs font-medium text-zinc-300 min-w-0">{userEmail}</span>
                 </div>
-
-                <button
-                    onClick={() => {
-                        document.body.classList.toggle('theme-retro')
-                    }}
-                    className="w-full flex items-center gap-3 px-4 py-2 text-sm text-zinc-500 hover:text-green-500 transition-colors group"
-                >
-                    <div className="w-4 h-4 rounded border border-zinc-700 flex items-center justify-center group-hover:border-green-500">
-                        <div className="w-2 h-0.5 bg-current"></div>
-                    </div>
-                    <span className="font-mono text-xs uppercase tracking-widest">Terminal Mode</span>
-                </button>
 
                 <LogoutButton />
             </div>

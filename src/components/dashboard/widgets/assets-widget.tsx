@@ -1,9 +1,10 @@
 'use client'
 
-import { memo } from 'react'
+import { memo, useState, useMemo } from 'react'
 import { AssetLogo } from '@/components/ui/asset-logo'
 import { PrivacyMask } from '@/components/ui/privacy-mask'
 import { formatCurrency } from '@/lib/finance'
+import { ChevronUp, ChevronDown, Filter } from 'lucide-react'
 
 interface AssetsWidgetProps {
     positions: any[]
@@ -11,32 +12,125 @@ interface AssetsWidgetProps {
     getRate: (type: string) => number
 }
 
+type SortKey = 'symbol' | 'value' | 'pnl'
+type SortDir = 'asc' | 'desc'
+type TypeFilter = 'ALL' | 'CRYPTO' | 'STOCK' | 'FIAT'
+
 export const AssetsWidget = memo(function AssetsWidget({ positions, currency, getRate }: AssetsWidgetProps) {
+    const [sortKey, setSortKey] = useState<SortKey>('value')
+    const [sortDir, setSortDir] = useState<SortDir>('desc')
+    const [typeFilter, setTypeFilter] = useState<TypeFilter>('ALL')
+
     const formatMoney = (amount: number) => {
         return formatCurrency(Number(amount), currency)
     }
 
+    const handleSort = (key: SortKey) => {
+        if (sortKey === key) {
+            setSortDir(d => d === 'asc' ? 'desc' : 'asc')
+        } else {
+            setSortKey(key)
+            setSortDir('desc')
+        }
+    }
+
+    const filteredAndSorted = useMemo(() => {
+        let items = [...positions]
+
+        // Filter
+        if (typeFilter !== 'ALL') {
+            items = items.filter(p => {
+                if (typeFilter === 'FIAT') return p.symbol === 'Liquidez'
+                return p.type === typeFilter
+            })
+        }
+
+        // Sort
+        items.sort((a, b) => {
+            let aVal: number, bVal: number
+            if (sortKey === 'symbol') {
+                return sortDir === 'asc'
+                    ? a.symbol.localeCompare(b.symbol)
+                    : b.symbol.localeCompare(a.symbol)
+            }
+            if (sortKey === 'value') {
+                aVal = currency === 'USD' ? a.currentValue : (a.currentValueARS || 0)
+                bVal = currency === 'USD' ? b.currentValue : (b.currentValueARS || 0)
+            } else {
+                aVal = a.unrealizedPLPercent || 0
+                bVal = b.unrealizedPLPercent || 0
+            }
+            return sortDir === 'asc' ? aVal - bVal : bVal - aVal
+        })
+
+        return items
+    }, [positions, sortKey, sortDir, typeFilter, currency])
+
+    const SortIcon = ({ column }: { column: SortKey }) => {
+        if (sortKey !== column) return null
+        return sortDir === 'asc'
+            ? <ChevronUp className="w-3 h-3 inline ml-1" />
+            : <ChevronDown className="w-3 h-3 inline ml-1" />
+    }
+
+    const filters: { key: TypeFilter, label: string }[] = [
+        { key: 'ALL', label: 'Todo' },
+        { key: 'CRYPTO', label: 'Cripto' },
+        { key: 'STOCK', label: 'Acciones' },
+        { key: 'FIAT', label: 'Cash' },
+    ]
+
     return (
         <div className="w-full">
+            {/* Filter bar */}
+            <div className="flex items-center gap-1 px-4 py-2 border-b border-white/5">
+                <Filter className="w-3 h-3 text-zinc-600 mr-1" />
+                {filters.map(f => (
+                    <button
+                        key={f.key}
+                        onClick={() => setTypeFilter(f.key)}
+                        className={`px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-md transition-all ${typeFilter === f.key
+                                ? 'bg-zinc-800 text-white'
+                                : 'text-zinc-500 hover:text-zinc-300'
+                            }`}
+                    >
+                        {f.label}
+                    </button>
+                ))}
+            </div>
+
             <table className="w-full text-left text-sm">
                 <thead className="bg-white/5 text-zinc-500 uppercase tracking-widest text-[10px] font-bold">
                     <tr>
-                        <th className="p-4 font-bold text-white">Activo</th>
+                        <th
+                            className="p-4 font-bold text-white cursor-pointer hover:text-zinc-300 transition-colors select-none"
+                            onClick={() => handleSort('symbol')}
+                        >
+                            Activo <SortIcon column="symbol" />
+                        </th>
                         <th className="p-4 text-right hidden md:table-cell">Cantidad</th>
                         <th className="p-4 text-right hidden lg:table-cell">Precio Prom.</th>
                         <th className="p-4 text-right font-mono hidden lg:table-cell">Mercado</th>
-                        <th className="p-4 text-right">Valor ({currency})</th>
-                        <th className="p-4 text-right">PNL %</th>
+                        <th
+                            className="p-4 text-right cursor-pointer hover:text-zinc-300 transition-colors select-none"
+                            onClick={() => handleSort('value')}
+                        >
+                            Valor ({currency}) <SortIcon column="value" />
+                        </th>
+                        <th
+                            className="p-4 text-right cursor-pointer hover:text-zinc-300 transition-colors select-none"
+                            onClick={() => handleSort('pnl')}
+                        >
+                            PNL % <SortIcon column="pnl" />
+                        </th>
                     </tr>
                 </thead>
                 <tbody className="divide-y divide-white/5">
-                    {positions.map((pos) => {
+                    {filteredAndSorted.map((pos) => {
                         const displayValue = currency === 'USD' ? pos.currentValue : (pos as any).currentValueARS
-
                         const displayPrice = currency === 'USD' ? (pos.currentPrice || 0) : (pos.currentPrice || 0) * getRate(pos.type)
                         const displayCost = currency === 'USD' ? pos.averageCost : pos.averageCost * getRate(pos.type)
-
-                        const isCash = pos.symbol === 'Liquidez';
+                        const isCash = pos.symbol === 'Liquidez'
 
                         return (
                             <tr key={pos.symbol} className="hover:bg-white/[0.03] transition-colors group">
@@ -63,6 +157,13 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                             </tr>
                         )
                     })}
+                    {filteredAndSorted.length === 0 && (
+                        <tr>
+                            <td colSpan={6} className="text-center text-zinc-600 py-8 text-sm">
+                                No hay activos en esta categoría
+                            </td>
+                        </tr>
+                    )}
                 </tbody>
             </table>
         </div>

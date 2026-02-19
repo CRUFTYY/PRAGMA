@@ -9,7 +9,7 @@ interface AllocationChartProps {
     }[]
 }
 
-const COLORS = ['#ffffff', '#a1a1aa', '#52525b', '#27272a', '#18181b']
+const COLORS = ['#f59e0b', '#3b82f6', '#8b5cf6', '#22c55e', '#f43f5e', '#06b6d4', '#ec4899']
 
 export function AllocationChart({ data }: AllocationChartProps) {
     return (
