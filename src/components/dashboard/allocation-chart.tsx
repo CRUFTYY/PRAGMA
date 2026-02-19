@@ -28,7 +28,7 @@ const renderCustomLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent
 
 export const AllocationChart = memo(function AllocationChart({ data }: AllocationChartProps) {
     return (
-        <div className="w-full h-[300px]">
+        <div id="tour-allocation-chart" className="w-full h-[300px]">
             <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                     <Pie

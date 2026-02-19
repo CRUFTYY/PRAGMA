@@ -85,6 +85,7 @@ export function SimulatorPanel({ initialPositions }: SimulatorPanelProps) {
                         whileTap={{ scale: 0.9 }}
                         onClick={() => { toggleSimulation(); setIsOpen(true) }}
                         className="fixed bottom-6 right-6 p-0 w-14 h-14 bg-gradient-to-tr from-blue-600 to-indigo-600 text-white rounded-full shadow-[0_0_20px_rgba(37,99,235,0.5)] z-40 flex items-center justify-center border border-white/20"
+                        id="tour-simulator-trigger"
                         title="Simular Escenarios"
                     >
                         <Rocket className="w-6 h-6" />

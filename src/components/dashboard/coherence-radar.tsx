@@ -29,7 +29,7 @@ export function CoherenceRadar({ data }: CoherenceRadarProps) {
     const scoreLabel = score >= 70 ? 'Excelente coherencia' : score >= 40 ? 'Diversificación moderada' : 'Portfolio desbalanceado'
 
     return (
-        <div className="w-full">
+        <div id="tour-coherence-radar" className="w-full">
             <div className="h-[260px]">
                 <ResponsiveContainer width="100%" height="100%">
                     <RadarChart cx="50%" cy="50%" outerRadius="80%" data={data}>

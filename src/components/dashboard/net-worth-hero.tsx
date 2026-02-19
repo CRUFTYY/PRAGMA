@@ -40,7 +40,7 @@ export const NetWorthHero = memo(function NetWorthHero({
     const isPositive = globalUnrealizedPL >= 0
 
     return (
-        <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-zinc-900/50 backdrop-blur-xl p-6 md:p-8">
+        <div id="tour-net-worth" className="relative overflow-hidden rounded-3xl border border-white/10 bg-zinc-900/50 backdrop-blur-xl p-6 md:p-8">
             {/* Ambient Glow */}
             <div className={`absolute top-0 right-0 w-[300px] h-[300px] bg-gradient-to-br ${isPositive ? 'from-emerald-500/10' : 'from-red-500/10'} to-transparent blur-3xl rounded-full pointer-events-none -mr-20 -mt-20`}></div>
 

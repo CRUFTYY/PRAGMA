@@ -7,6 +7,7 @@ import { processPortfolio } from '@/lib/finance'
 import { getBulkPrices } from '@/lib/prices'
 
 import { AlertManager } from '@/components/dashboard/alerts/alert-manager'
+import { OnboardingTour } from '@/components/dashboard/onboarding-tour'
 import Footer from '@/components/footer'
 
 import { cookies } from 'next/headers'
@@ -63,8 +64,9 @@ export default async function DashboardLayout({
 
                 {/* Main Content */}
                 <main className="flex-1 flex flex-col min-w-0">
+                    <OnboardingTour />
                     <AlertManager />
-                    <div className="flex-1 p-4 md:p-8 space-y-8">
+                    <div id="tour-welcome" className="flex-1 p-4 md:p-8 space-y-8">
                         <div className="max-w-7xl mx-auto">
                             {children}
                         </div>

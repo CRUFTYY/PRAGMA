@@ -1,0 +1,107 @@
+/* Driver.js Dark Theme for PRAGMA */
+.driver-popover.driverjs-theme {
+    background-color: #09090b;
+    /* Zinc 950 */
+    color: #f4f4f5;
+    /* Zinc 100 */
+    border: 1px solid #27272a;
+    /* Zinc 800 */
+    border-radius: 12px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -1px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.1);
+    font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    padding: 16px;
+    min-width: 280px;
+    max-width: 320px;
+}
+
+.driver-popover.driverjs-theme .driver-popover-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: white;
+    letter-spacing: -0.02em;
+}
+
+.driver-popover.driverjs-theme .driver-popover-description {
+    font-size: 13px;
+    line-height: 1.5;
+    color: #a1a1aa;
+    /* Zinc 400 */
+    margin-bottom: 20px;
+    font-weight: 400;
+}
+
+.driver-popover.driverjs-theme button {
+    background-color: #18181b;
+    /* Zinc 900 */
+    color: #e4e4e7;
+    /* Zinc 200 */
+    border: 1px solid #27272a;
+    /* Zinc 800 */
+    text-shadow: none;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 6px 12px;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+}
+
+.driver-popover.driverjs-theme button:hover {
+    background-color: #27272a;
+    /* Zinc 800 */
+    border-color: #3f3f46;
+    color: white;
+}
+
+/* Primary Button (Next/Done) */
+.driver-popover.driverjs-theme .driver-popover-next-btn {
+    background-color: #f4f4f5;
+    /* Zinc 100 */
+    color: #09090b;
+    /* Zinc 950 */
+    border: 1px solid #f4f4f5;
+}
+
+.driver-popover.driverjs-theme .driver-popover-next-btn:hover {
+    background-color: #ffffff;
+    color: #09090b;
+    /* Force black text on hover so it doesn't vanish */
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+}
+
+.driver-popover.driverjs-theme .driver-popover-navigation-btns {
+    justify-content: flex-end;
+    /* Align to right for standard feel, or space-between */
+    display: flex;
+    gap: 12px;
+    /* Increased gap */
+    padding-top: 12px;
+}
+
+.driver-popover.driverjs-theme .driver-popover-close-btn {
+    color: #52525b;
+    transition: color 0.2s;
+}
+
+.driver-popover.driverjs-theme .driver-popover-close-btn:hover {
+    color: #f4f4f5;
+}
+
+.driver-popover.driverjs-theme .driver-popover-arrow-side-left.driver-popover-arrow {
+    border-left-color: #27272a;
+}
+
+.driver-popover.driverjs-theme .driver-popover-arrow-side-right.driver-popover-arrow {
+    border-right-color: #27272a;
+}
+
+.driver-popover.driverjs-theme .driver-popover-arrow-side-top.driver-popover-arrow {
+    border-top-color: #27272a;
+}
+
+.driver-popover.driverjs-theme .driver-popover-arrow-side-bottom.driver-popover-arrow {
+    border-bottom-color: #27272a;
+}

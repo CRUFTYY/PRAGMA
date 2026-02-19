@@ -21,11 +21,10 @@ export function DashboardNav({ userEmail, activePortfolioId }: DashboardNavProps
     const pathname = usePathname()
 
     const navItems = [
-        { label: 'Resumen', href: '/dashboard', icon: Home, action: () => switchPortfolio(null) },
-        { label: 'Registrar Operación', href: '/dashboard/transactions/add', icon: PlusCircle },
-        { label: 'Historial', href: '/dashboard/transactions', icon: History },
-        { label: 'Mercados', href: '/dashboard/analysis', icon: TrendingUp },
-
+        { label: 'Resumen', href: '/dashboard', icon: Home, action: () => switchPortfolio(null), id: 'tour-nav-home' },
+        { label: 'Registrar Operación', href: '/dashboard/transactions/add', icon: PlusCircle, id: 'tour-nav-add' },
+        { label: 'Historial', href: '/dashboard/transactions', icon: History, id: 'tour-nav-history' },
+        { label: 'Mercados', href: '/dashboard/analysis', icon: TrendingUp, id: 'tour-nav-markets' },
     ]
 
     const NavContent = () => (
@@ -50,6 +49,7 @@ export function DashboardNav({ userEmail, activePortfolioId }: DashboardNavProps
                     return (
                         <Link
                             key={item.href}
+                            id={item.id}
                             href={item.href}
                             onClick={async (e) => {
                                 setIsOpen(false)
@@ -93,6 +93,15 @@ export function DashboardNav({ userEmail, activePortfolioId }: DashboardNavProps
                 </div>
 
                 <LogoutButton />
+
+                <button
+                    id="tour-restart-button"
+                    onClick={() => window.dispatchEvent(new Event('restart-tour'))}
+                    className="w-full text-xs text-zinc-600 hover:text-emerald-400 transition-colors text-left flex items-center gap-2 mt-2 pt-2 border-t border-white/5"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" /><path d="M16 16l5 5" /><path d="M21 21v-5h-5" /></svg>
+                    Reiniciar Tutorial
+                </button>
             </div>
         </div>
     )
@@ -100,7 +109,7 @@ export function DashboardNav({ userEmail, activePortfolioId }: DashboardNavProps
     return (
         <>
             {/* Desktop Sidebar */}
-            <aside className="w-64 hidden md:flex flex-col sticky top-0 h-screen shrink-0 z-30">
+            <aside id="tour-sidebar-nav" className="w-64 hidden md:flex flex-col sticky top-0 h-screen shrink-0 z-30">
                 <NavContent />
             </aside>
 
