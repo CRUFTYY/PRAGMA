@@ -202,6 +202,17 @@ export function WealthProjection({ initialWealth, currency = 'USD' }: WealthProj
                     </AreaChart>
                 </ResponsiveContainer>
             </div>
+            {/* Chart Legend */}
+            <div className="flex items-center justify-center gap-6 pt-2">
+                <div className="flex items-center gap-1.5">
+                    <div className="w-2.5 h-2.5 rounded-full bg-blue-400"></div>
+                    <span className="text-[10px] text-zinc-500 font-medium uppercase tracking-wider">Total Proyectado</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                    <div className="w-2.5 h-2.5 rounded-full bg-green-400"></div>
+                    <span className="text-[10px] text-zinc-500 font-medium uppercase tracking-wider">Capital Aportado</span>
+                </div>
+            </div>
         </div>
     )
 }

@@ -86,9 +86,9 @@ export function StressTest({ positions }: StressTestProps) {
             )}
 
             {!selectedScenario && (
-                <div className="h-40 flex flex-col items-center justify-center text-zinc-500 border border-dashed border-zinc-800 rounded-xl gap-3">
-                    <RefreshCcw className="w-8 h-8 opacity-20" />
-                    <p className="text-sm">Selecciona un escenario para simular el impacto.</p>
+                <div className="h-40 flex flex-col items-center justify-center text-zinc-500 border border-dashed border-zinc-800 rounded-xl gap-2">
+                    <span className="text-base font-semibold text-zinc-400">¿Qué pasaría si mañana fuera 2008?</span>
+                    <p className="text-xs text-zinc-600">Elegí un escenario arriba y ve el impacto en tu patrimonio.</p>
                 </div>
             )}
         </div>

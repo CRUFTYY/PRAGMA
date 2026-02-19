@@ -61,20 +61,20 @@ export const NetWorthHero = memo(function NetWorthHero({
                     </div>
 
                     <div className="flex items-baseline gap-4 flex-wrap">
-                        <h1 className="text-4xl md:text-5xl font-black tracking-tighter text-white">
+                        <h1 className="text-3xl md:text-4xl lg:text-5xl font-black tracking-tighter text-white">
                             {formatCurrency(netWorth, 0)}
                         </h1>
-                        <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/5">
+                        <div className="flex items-center h-7 rounded-full bg-white/5 border border-white/5 overflow-hidden">
                             <button
                                 onClick={() => setCurrency('USD')}
-                                className={`text-xs font-bold transition-colors ${currency === 'USD' ? 'text-white' : 'text-zinc-500 hover:text-white'}`}
+                                className={`px-3 h-full text-xs font-bold transition-colors flex items-center justify-center ${currency === 'USD' ? 'text-white bg-white/10' : 'text-zinc-500 hover:text-white hover:bg-white/5'}`}
                             >
                                 USD
                             </button>
-                            <span className="text-zinc-700">|</span>
+                            <div className="w-[1px] h-3 bg-white/10"></div>
                             <button
                                 onClick={() => setCurrency('ARS')}
-                                className={`text-xs font-bold transition-colors ${currency === 'ARS' ? 'text-blue-400' : 'text-zinc-500 hover:text-white'}`}
+                                className={`px-3 h-full text-xs font-bold transition-colors flex items-center justify-center ${currency === 'ARS' ? 'text-blue-400 bg-white/10' : 'text-zinc-500 hover:text-white hover:bg-white/5'}`}
                             >
                                 ARS
                             </button>

@@ -1,6 +1,7 @@
 'use client'
 
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts'
+import { memo } from 'react'
 
 interface AllocationChartProps {
     data: {
@@ -25,7 +26,7 @@ const renderCustomLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent
     )
 }
 
-export function AllocationChart({ data }: AllocationChartProps) {
+export const AllocationChart = memo(function AllocationChart({ data }: AllocationChartProps) {
     return (
         <div className="w-full h-[300px]">
             <ResponsiveContainer width="100%" height="100%">
@@ -41,6 +42,12 @@ export function AllocationChart({ data }: AllocationChartProps) {
                         stroke="none"
                         label={renderCustomLabel}
                         labelLine={false}
+                        isAnimationActive={true}
+                        animationBegin={0}
+                        animationDuration={1000}
+                        animationEasing="ease-in-out"
+                        startAngle={90}
+                        endAngle={-270}
                     >
                         {data.map((entry, index) => (
                             <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
@@ -49,7 +56,12 @@ export function AllocationChart({ data }: AllocationChartProps) {
                     <Tooltip
                         contentStyle={{ backgroundColor: '#111', border: '1px solid #333', borderRadius: '8px' }}
                         itemStyle={{ color: '#fff' }}
-                        formatter={(value: any) => [`${Number(value).toFixed(1)}%`, 'Peso']}
+                        formatter={(value: any) => {
+                            const total = data.reduce((acc, item) => acc + item.value, 0)
+                            const val = Number(value) || 0
+                            const percent = total > 0 ? (val / total) * 100 : 0
+                            return [`${percent.toFixed(1)}%`, 'Peso']
+                        }}
                     />
                     <Legend
                         verticalAlign="bottom"
@@ -60,4 +72,4 @@ export function AllocationChart({ data }: AllocationChartProps) {
             </ResponsiveContainer>
         </div>
     )
-}
+})

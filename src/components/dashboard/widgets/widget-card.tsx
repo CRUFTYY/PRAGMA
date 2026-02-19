@@ -35,7 +35,10 @@ export function WidgetCard({ id, title, subtitle, action, children, className, i
                 <div className="flex items-center justify-between p-4 border-b border-white/5 bg-white/[0.02]">
                     <div className="flex items-center gap-4">
                         <div className="flex flex-col">
-                            <h3 className="text-sm font-bold text-white uppercase tracking-wider">{title}</h3>
+                            <div className="flex items-center gap-2">
+                                <div className="w-1.5 h-1.5 rounded-full bg-emerald-500/50"></div>
+                                <h3 className="text-sm font-bold text-white uppercase tracking-wider">{title}</h3>
+                            </div>
                             {subtitle && <span className="text-[9px] text-zinc-500 font-mono mt-0.5">{subtitle}</span>}
                         </div>
                         {action && <div>{action}</div>}

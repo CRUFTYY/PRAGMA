@@ -26,6 +26,7 @@ export function CoherenceRadar({ data }: CoherenceRadarProps) {
     }, [data])
 
     const scoreColor = score >= 70 ? 'text-emerald-400' : score >= 40 ? 'text-amber-400' : 'text-red-400'
+    const scoreLabel = score >= 70 ? 'Excelente coherencia' : score >= 40 ? 'Diversificación moderada' : 'Portfolio desbalanceado'
 
     return (
         <div className="w-full">
@@ -73,10 +74,11 @@ export function CoherenceRadar({ data }: CoherenceRadarProps) {
                 <div className="flex items-center gap-2">
                     <span className="text-[10px] text-zinc-500 uppercase tracking-wider font-bold">Coherencia</span>
                     <span className={`text-sm font-bold font-mono ${scoreColor}`}>{score}/100</span>
+                    <span className="text-[10px] text-zinc-600">— {scoreLabel}</span>
                 </div>
                 {weakest && (
-                    <span className="text-[10px] text-zinc-600">
-                        Más débil: <span className="text-zinc-400 font-medium">{weakest.subject}</span>
+                    <span className="text-[10px] text-zinc-600 hidden md:inline">
+                        Débil: <span className="text-zinc-400 font-medium">{weakest.subject}</span>
                     </span>
                 )}
             </div>
