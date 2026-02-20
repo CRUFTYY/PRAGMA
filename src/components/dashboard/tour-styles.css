@@ -105,3 +105,38 @@
 .driver-popover.driverjs-theme .driver-popover-arrow-side-bottom.driver-popover-arrow {
     border-bottom-color: #27272a;
 }
+
+/* Mobile Optimizations */
+@media (max-width: 768px) {
+    .driver-popover.driverjs-theme {
+        min-width: unset;
+        width: 90vw !important;
+        max-width: 90vw !important;
+        left: 5vw !important;
+        /* Force center horizontally if possible, though driver.js handles positioning */
+        padding: 12px;
+    }
+
+    .driver-popover.driverjs-theme .driver-popover-title {
+        font-size: 14px;
+        margin-bottom: 6px;
+    }
+
+    .driver-popover.driverjs-theme .driver-popover-description {
+        font-size: 12px;
+        margin-bottom: 16px;
+        line-height: 1.4;
+    }
+
+    .driver-popover.driverjs-theme button {
+        padding: 8px 12px;
+        /* Larger touch targets */
+        font-size: 12px;
+    }
+
+    .driver-popover.driverjs-theme .driver-popover-navigation-btns {
+        padding-top: 8px;
+        gap: 16px;
+        /* Even larger gap for touch */
+    }
+}
