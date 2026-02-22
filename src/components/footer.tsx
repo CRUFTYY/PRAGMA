@@ -15,7 +15,7 @@ export default function Footer() {
 
                 {/* Centered Authorship */}
                 <div className="text-center">
-                    <p className="text-[10px] tracking-[0.2em] text-zinc-500 uppercase font-medium">
+                    <p className="text-[10px] tracking-[0.2em] text-zinc-400 uppercase font-medium">
                         CREATED BY <span className="text-zinc-300 font-bold">ELÍAS MATEO · CRUFTY</span>
                     </p>
                 </div>
@@ -25,7 +25,7 @@ export default function Footer() {
                     <Link
                         href="https://github.com/CRUFTYY"
                         target="_blank"
-                        className="text-zinc-500 hover:text-white transition-colors"
+                        className="text-zinc-400 hover:text-white transition-colors"
                         aria-label="GitHub"
                     >
                         <Github className="w-5 h-5" />
@@ -33,7 +33,7 @@ export default function Footer() {
                     <Link
                         href="https://www.linkedin.com/in/elias-mateo/"
                         target="_blank"
-                        className="text-zinc-500 hover:text-white transition-colors"
+                        className="text-zinc-400 hover:text-white transition-colors"
                         aria-label="LinkedIn"
                     >
                         <Linkedin className="w-5 h-5" />

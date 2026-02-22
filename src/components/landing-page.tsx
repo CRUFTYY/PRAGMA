@@ -16,7 +16,7 @@ const StaticSimulatorMock = dynamic(() => import('@/components/landing/static-si
 })
 const HeroDashboardMock = dynamic(() => import('@/components/landing/hero-dashboard-mock').then(mod => mod.HeroDashboardMock), {
     ssr: false,
-    loading: () => <div className="w-full h-[600px] bg-neutral-900/50 rounded-xl animate-pulse" />
+    loading: () => <div className="w-full h-[600px] bg-neutral-900/50 rounded-xl animate-pulse flex items-center justify-center text-zinc-500 text-sm font-mono tracking-widest uppercase">Initializing System...</div>
 })
 
 export default function LandingPage() {
@@ -34,7 +34,7 @@ export default function LandingPage() {
             <nav className="fixed top-0 w-full z-50 border-b border-white/5 bg-[#050505]/80 backdrop-blur-xl">
                 <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                        <Image src="/logo.svg" alt="Pragma Logo" width={32} height={32} className="w-8 h-8" />
+                        <Image src="/logo.svg" alt="Pragma Logo" width={32} height={32} className="w-8 h-8" priority />
                         <span className="font-bold tracking-tight text-sm text-zinc-300">PRAGMA</span>
                     </div>
                     <div className="flex items-center gap-6">

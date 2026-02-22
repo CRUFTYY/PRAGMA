@@ -20,7 +20,7 @@ export function StaticSimulatorMock() {
                     <div className="w-full h-2 bg-white/10 rounded-full relative overflow-hidden">
                         <div className="absolute left-0 top-0 h-full w-[75%] bg-gradient-to-r from-orange-500 to-red-600"></div>
                     </div>
-                    <div className="flex justify-between text-[10px] font-mono text-zinc-600">
+                    <div className="flex justify-between text-[10px] font-mono text-zinc-400">
                         <span>BAJO IMPACTO</span>
                         <span>CATASTRÓFICO</span>
                     </div>
@@ -42,8 +42,8 @@ export function StaticSimulatorMock() {
                 <div className="border-t border-white/5 pt-4">
                     <div className="flex justify-between items-end">
                         <div className="flex flex-col">
-                            <span className="text-[10px] text-zinc-500 font-mono uppercase">Impacto en Patrimonio</span>
-                            <div className="text-white font-mono text-lg mt-1">$ 124,500 <span className="text-zinc-600">→</span></div>
+                            <span className="text-[10px] text-zinc-400 font-mono uppercase">Impacto en Patrimonio</span>
+                            <div className="text-white font-mono text-lg mt-1">$ 124,500 <span className="text-zinc-400">→</span></div>
                         </div>
                         <div className="text-right">
                             <div className="text-red-500 font-black text-2xl">$ 72,850</div>
