@@ -5,13 +5,26 @@ import { Reorder } from 'framer-motion'
 import { WidgetCard } from './widget-card'
 import { AssetsWidget } from './assets-widget'
 import { ChartsRowWidget } from './charts-row-widget'
-import { BenchmarkSection } from '@/components/dashboard/widgets/benchmark-section'
-import { WealthProjection } from '@/components/dashboard/simulations/wealth-projection'
-import { StressTest } from '@/components/dashboard/simulations/stress-test'
-import { AlertsWidget } from './alerts-widget'
-import { PortfolioList } from '@/components/dashboard/portfolio-list'
 import Link from 'next/link'
 import { Plus, BarChart3, Clock, Activity, Bell, FolderOpen } from 'lucide-react'
+import dynamic from 'next/dynamic'
+
+// Dynamic imports for heavy content
+const BenchmarkSection = dynamic(() => import('@/components/dashboard/widgets/benchmark-section').then(mod => mod.BenchmarkSection), {
+    loading: () => <div className="h-[200px] w-full bg-zinc-900/20 animate-pulse rounded-xl" />
+})
+const WealthProjection = dynamic(() => import('@/components/dashboard/simulations/wealth-projection').then(mod => mod.WealthProjection), {
+    loading: () => <div className="h-[200px] w-full bg-zinc-900/20 animate-pulse rounded-xl" />
+})
+const StressTest = dynamic(() => import('@/components/dashboard/simulations/stress-test').then(mod => mod.StressTest), {
+    loading: () => <div className="h-[200px] w-full bg-zinc-900/20 animate-pulse rounded-xl" />
+})
+const AlertsWidget = dynamic(() => import('./alerts-widget').then(mod => mod.AlertsWidget), {
+    loading: () => <div className="h-[200px] w-full bg-zinc-900/20 animate-pulse rounded-xl" />
+})
+const PortfolioList = dynamic(() => import('@/components/dashboard/portfolio-list').then(mod => mod.PortfolioList), {
+    loading: () => <div className="h-[200px] w-full bg-zinc-900/20 animate-pulse rounded-xl" />
+})
 
 interface DashboardGridProps {
     metricsData: any

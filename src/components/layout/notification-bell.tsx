@@ -59,7 +59,7 @@ export function NotificationBell() {
     return (
         <Popover onOpenChange={handleOpenChange}>
             <PopoverTrigger asChild>
-                <button className="relative p-2 text-zinc-400 hover:text-white transition-colors">
+                <button className="relative p-2 text-zinc-400 hover:text-white transition-colors" aria-label="Notificaciones">
                     <Bell className="w-5 h-5" />
                     {unreadCount > 0 && (
                         <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-purple-500 rounded-full animate-pulse" />

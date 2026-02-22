@@ -88,7 +88,8 @@ export function DashboardLiveView({ initialPositions, transactions, portfolioNam
                 <NotificationBell />
                 <button
                     onClick={() => setIsDraggable(!isDraggable)}
-                    className={`p-2 rounded-lg transition-all border ${isDraggable ? 'bg-green-500/20 text-green-400 border-green-500/30' : 'text-zinc-600 border-transparent hover:text-zinc-400 hover:bg-white/5'}`}
+                    className={`p-2 rounded-lg transition-all border ${isDraggable ? 'bg-green-500/20 text-green-400 border-green-500/30' : 'text-zinc-400 border-transparent hover:text-zinc-300 hover:bg-white/5'}`}
+                    aria-label={isDraggable ? 'Guardar layout' : 'Editar layout'}
                     title={isDraggable ? 'Guardar layout' : 'Editar layout'}
                 >
                     {isDraggable ? (

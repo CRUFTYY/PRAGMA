@@ -81,7 +81,7 @@ export function DashboardNav({ userEmail, activePortfolioId }: DashboardNavProps
 
             <div className="p-4 border-t border-white/5 space-y-4">
                 <div className="px-2">
-                    <h3 className="text-[9px] uppercase tracking-widest text-zinc-600 font-bold mb-2">Mercado Argentino</h3>
+                    <h3 className="text-[9px] uppercase tracking-widest text-zinc-400 font-bold mb-2">Mercado Argentino</h3>
                     <DolarTicker />
                 </div>
 
@@ -97,7 +97,8 @@ export function DashboardNav({ userEmail, activePortfolioId }: DashboardNavProps
                 <button
                     id="tour-restart-button"
                     onClick={() => window.dispatchEvent(new Event('restart-tour'))}
-                    className="w-full text-xs text-zinc-600 hover:text-emerald-400 transition-colors text-left flex items-center gap-2 mt-2 pt-2 border-t border-white/5"
+                    className="w-full text-xs text-zinc-400 hover:text-emerald-400 transition-colors text-left flex items-center gap-2 mt-2 pt-2 border-t border-white/5"
+                    aria-label="Reiniciar tutorial"
                 >
                     <svg xmlns="http://www.w3.org/2000/svg" className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" /><path d="M16 16l5 5" /><path d="M21 21v-5h-5" /></svg>
                     Reiniciar Tutorial
@@ -118,7 +119,7 @@ export function DashboardNav({ userEmail, activePortfolioId }: DashboardNavProps
                 <div className="flex items-center gap-3">
                     <img src="/logo.svg" alt="PRAGMA" className="w-8 h-8" />
                     <div className="flex flex-col">
-                        <h1 className="text-lg font-bold text-white/80 leading-tight">PRAGMA</h1>
+                        <div className="text-lg font-bold text-white/80 leading-tight uppercase tracking-tighter">PRAGMA</div>
                         <div className="md:hidden">
                             <DolarTicker />
                         </div>
@@ -127,6 +128,7 @@ export function DashboardNav({ userEmail, activePortfolioId }: DashboardNavProps
                 <button
                     onClick={() => setIsOpen(!isOpen)}
                     className="p-2 text-zinc-400 hover:text-white transition-colors border border-white/5 rounded-lg bg-white/5"
+                    aria-label={isOpen ? "Cerrar menú" : "Abrir menú"}
                 >
                     {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
                 </button>

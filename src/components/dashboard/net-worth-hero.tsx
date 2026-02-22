@@ -54,7 +54,8 @@ export const NetWorthHero = memo(function NetWorthHero({
                         <span className="text-xs font-medium text-zinc-400 uppercase tracking-widest">Patrimonio Neto Total</span>
                         <button
                             onClick={togglePrivacyMode}
-                            className="p-1.5 text-zinc-500 hover:text-white transition-colors rounded-md hover:bg-white/5"
+                            className="p-1.5 text-zinc-400 hover:text-white transition-colors rounded-md hover:bg-white/5"
+                            aria-label={privacyMode ? "Mostrar valores" : "Ocultar valores"}
                         >
                             {privacyMode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                         </button>
@@ -85,14 +86,14 @@ export const NetWorthHero = memo(function NetWorthHero({
                 {/* Right: Key metrics — single presentation, no duplication */}
                 <div className="flex gap-6 md:gap-10 items-end">
                     <div className="space-y-1">
-                        <span className="text-[10px] text-zinc-500 font-medium uppercase tracking-wide">Total Invertido</span>
+                        <span className="text-[10px] text-zinc-400 font-medium uppercase tracking-wide">Total Invertido</span>
                         <div className="text-base font-mono text-zinc-300">
                             <PrivacyMask value={formatCurrency(totalCost, 0)} />
                         </div>
                     </div>
 
                     <div className="space-y-1">
-                        <span className="text-[10px] text-zinc-500 font-medium uppercase tracking-wide">ROI</span>
+                        <span className="text-[10px] text-zinc-400 font-medium uppercase tracking-wide">ROI</span>
                         <div className={`flex items-center gap-1.5 text-lg font-bold ${isPositive ? 'text-emerald-400' : 'text-red-400'}`}>
                             {isPositive ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
                             <span>{isPositive ? '+' : ''}{globalROI.toFixed(2)}%</span>
@@ -100,7 +101,7 @@ export const NetWorthHero = memo(function NetWorthHero({
                     </div>
 
                     <div className="space-y-1">
-                        <span className="text-[10px] text-zinc-500 font-medium uppercase tracking-wide">P/L</span>
+                        <span className="text-[10px] text-zinc-400 font-medium uppercase tracking-wide">P/L</span>
                         <div className={`text-lg font-bold font-mono ${isPositive ? 'text-emerald-400' : 'text-red-400'}`}>
                             <PrivacyMask value={formatCurrency(globalUnrealizedPL, 2)} />
                         </div>

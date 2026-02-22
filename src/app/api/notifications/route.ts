@@ -1,5 +1,4 @@
-import { NextResponse } from 'next/server' // turbo
-import prisma from '@/lib/prisma'
+import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase-server'
 
 export async function GET() {
@@ -11,11 +10,14 @@ export async function GET() {
             return new NextResponse('Unauthorized', { status: 401 })
         }
 
-        const notifications = await prisma.notifications.findMany({
-            where: { user_id: user.id },
-            orderBy: { created_at: 'desc' },
-            take: 20 // Limit to last 20
-        })
+        const { data: notifications, error } = await supabase
+            .from('notifications')
+            .select('*')
+            .eq('user_id', user.id)
+            .order('created_at', { ascending: false })
+            .limit(20)
+
+        if (error) throw error
 
         return NextResponse.json(notifications)
     } catch (error) {
@@ -35,15 +37,19 @@ export async function POST(req: Request) {
 
         const { title, message, type } = await req.json()
 
-        const notification = await prisma.notifications.create({
-            data: {
+        const { data: notification, error } = await supabase
+            .from('notifications')
+            .insert({
                 user_id: user.id,
                 title,
                 message,
                 type: type || 'SYSTEM',
                 is_read: false
-            }
-        })
+            })
+            .select()
+            .single()
+
+        if (error) throw error
 
         return NextResponse.json(notification)
     } catch (error) {
@@ -64,16 +70,17 @@ export async function PATCH(req: Request) {
 
         const { ids } = await req.json()
 
-        await prisma.notifications.updateMany({
-            where: {
-                id: { in: ids },
-                user_id: user.id
-            },
-            data: { is_read: true }
-        })
+        const { error } = await supabase
+            .from('notifications')
+            .update({ is_read: true })
+            .in('id', ids)
+            .eq('user_id', user.id)
+
+        if (error) throw error
 
         return new NextResponse('OK')
     } catch (error) {
+        console.error('Error updating notifications:', error)
         return new NextResponse('Internal Error', { status: 500 })
     }
 }
