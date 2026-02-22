@@ -241,7 +241,7 @@ export default function LandingPage() {
             <section className="py-24 px-6 border-y border-white/5 bg-[#080808]">
                 <div className="max-w-4xl mx-auto flex flex-col md:flex-row items-center gap-12">
                     <div className="flex-1 space-y-6 text-center md:text-left">
-                        <div className="inline-flex items-center justify-center md:justify-start gap-2 text-zinc-500 font-mono text-xs uppercase tracking-widest">
+                        <div className="inline-flex items-center justify-center md:justify-start gap-2 text-zinc-400 font-mono text-xs uppercase tracking-widest">
                             <Lock className="w-4 h-4" />
                             <span>Privacidad Radical</span>
                         </div>
@@ -253,11 +253,11 @@ export default function LandingPage() {
                         <div className="grid grid-cols-2 gap-4 pt-4">
                             <div className="bg-white/5 p-4 rounded-lg border border-white/5 text-center">
                                 <div className="text-emerald-500 font-bold mb-1">Local Vault</div>
-                                <div className="text-xs text-zinc-500">Tus datos, en tu cuenta.</div>
+                                <div className="text-xs text-zinc-400">Tus datos, en tu cuenta.</div>
                             </div>
                             <div className="bg-white/5 p-4 rounded-lg border border-white/5 text-center">
                                 <div className="text-emerald-500 font-bold mb-1">Zero-Access</div>
-                                <div className="text-xs text-zinc-500">No tocamos tus fondos.</div>
+                                <div className="text-xs text-zinc-400">No tocamos tus fondos.</div>
                             </div>
                         </div>
                     </div>
@@ -273,7 +273,7 @@ export default function LandingPage() {
                     <div className="flex flex-col items-center gap-6">
                         <AuthButton />
 
-                        <p className="text-xs text-zinc-500 font-mono">
+                        <p className="text-xs text-zinc-400 font-mono">
                             © 2026 Pragma. Todos los derechos reservados.
                         </p>
                     </div>

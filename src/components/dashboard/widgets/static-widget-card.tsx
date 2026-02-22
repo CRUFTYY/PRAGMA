@@ -22,7 +22,7 @@ export function StaticWidgetCard({ title, subtitle, action, children, className 
                 <div className="flex items-center gap-4">
                     <div className="flex flex-col">
                         <h3 className="text-sm font-bold text-white uppercase tracking-wider">{title}</h3>
-                        {subtitle && <span className="text-[9px] text-zinc-500 font-mono mt-0.5">{subtitle}</span>}
+                        {subtitle && <span className="text-[9px] text-zinc-400 font-mono mt-0.5">{subtitle}</span>}
                     </div>
                     {action && <div>{action}</div>}
                 </div>

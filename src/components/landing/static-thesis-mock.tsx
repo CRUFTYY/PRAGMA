@@ -23,13 +23,13 @@ export function StaticThesisMock() {
                     </div>
                     <div className="text-right">
                         <div className="text-emerald-400 font-bold text-lg">+12.5%</div>
-                        <div className="text-[10px] text-zinc-500 font-mono">PNL ACTUAL</div>
+                        <div className="text-[10px] text-zinc-400 font-mono">PNL ACTUAL</div>
                     </div>
                 </div>
 
                 {/* The Thesis Content */}
                 <div className="space-y-2">
-                    <div className="flex items-center gap-2 text-xs font-bold text-zinc-500 uppercase tracking-wider">
+                    <div className="flex items-center gap-2 text-xs font-bold text-zinc-400 uppercase tracking-wider">
                         <span>Tesis de Inversión</span>
                         <div className="h-px bg-white/10 flex-1"></div>
                     </div>

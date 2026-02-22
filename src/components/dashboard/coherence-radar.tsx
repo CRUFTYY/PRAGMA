@@ -36,7 +36,7 @@ export function CoherenceRadar({ data }: CoherenceRadarProps) {
                         <PolarGrid stroke="#ffffff10" />
                         <PolarAngleAxis
                             dataKey="subject"
-                            tick={{ fill: '#71717a', fontSize: 10, fontWeight: 'bold' }}
+                            tick={{ fill: '#a1a1aa', fontSize: 10, fontWeight: 'bold' }}
                         />
                         <PolarRadiusAxis
                             angle={30}
@@ -72,13 +72,13 @@ export function CoherenceRadar({ data }: CoherenceRadarProps) {
             {/* Score interpretation */}
             <div className="flex items-center justify-between px-2 pt-2 border-t border-white/5">
                 <div className="flex items-center gap-2">
-                    <span className="text-[10px] text-zinc-500 uppercase tracking-wider font-bold">Coherencia</span>
+                    <span className="text-[10px] text-zinc-400 uppercase tracking-wider font-bold">Coherencia</span>
                     <span className={`text-sm font-bold font-mono ${scoreColor}`}>{score}/100</span>
-                    <span className="text-[10px] text-zinc-600">— {scoreLabel}</span>
+                    <span className="text-[10px] text-zinc-400">— {scoreLabel}</span>
                 </div>
                 {weakest && (
-                    <span className="text-[10px] text-zinc-600 hidden md:inline">
-                        Débil: <span className="text-zinc-400 font-medium">{weakest.subject}</span>
+                    <span className="text-[10px] text-zinc-400 hidden md:inline">
+                        Débil: <span className="text-zinc-300 font-medium">{weakest.subject}</span>
                     </span>
                 )}
             </div>
