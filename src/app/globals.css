@@ -75,11 +75,11 @@
 
 @keyframes scanline {
   0% {
-    background-position: 0% 0%;
+    transform: translateY(0);
   }
 
   100% {
-    background-position: 0% 100%;
+    transform: translateY(4px);
   }
 }
 

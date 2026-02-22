@@ -6,8 +6,14 @@ import { Brain, Zap, Globe, Lock, Activity, ArrowRight, Shield, Layers } from 'l
 import { motion } from 'framer-motion'
 import Link from 'next/link'
 import Image from 'next/image'
-import { StaticThesisMock } from '@/components/landing/static-thesis-mock'
-import { StaticSimulatorMock } from '@/components/landing/static-simulator-mock'
+const StaticThesisMock = dynamic(() => import('@/components/landing/static-thesis-mock').then(mod => mod.StaticThesisMock), {
+    ssr: false,
+    loading: () => <div className="w-full h-[320px] bg-neutral-900/50 rounded-xl animate-pulse" />
+})
+const StaticSimulatorMock = dynamic(() => import('@/components/landing/static-simulator-mock').then(mod => mod.StaticSimulatorMock), {
+    ssr: false,
+    loading: () => <div className="w-full h-[320px] bg-neutral-900/50 rounded-xl animate-pulse" />
+})
 const HeroDashboardMock = dynamic(() => import('@/components/landing/hero-dashboard-mock').then(mod => mod.HeroDashboardMock), {
     ssr: false,
     loading: () => <div className="w-full h-[600px] bg-neutral-900/50 rounded-xl animate-pulse" />
@@ -96,7 +102,7 @@ export default function LandingPage() {
                     <h2 className="text-2xl md:text-3xl font-bold text-zinc-300">
                         El mercado es irracional. <span className="text-white">Tu estrategia no debería serlo.</span>
                     </h2>
-                    <p className="text-lg text-zinc-500 leading-relaxed max-w-2xl mx-auto">
+                    <p className="text-lg text-zinc-400 leading-relaxed max-w-2xl mx-auto">
                         La mayoría de los inversores pierden dinero no por falta de información, sino por falta de disciplina.
                         Sin un sistema de gobernanza, cada decisión es una reacción emocional.
                     </p>
@@ -149,7 +155,7 @@ export default function LandingPage() {
                                     <Layers className="w-4 h-4 group-hover:text-emerald-400 transition-colors" />
                                     <span>Acciones & Bonos</span>
                                 </div>
-                                <div className="flex items-center gap-2 text-[10px] text-zinc-500 font-bold tracking-wider">
+                                <div className="flex items-center gap-2 text-[10px] text-zinc-400 font-bold tracking-wider">
                                     <span>15MIN DELAY</span>
                                 </div>
                             </div>
@@ -164,7 +170,7 @@ export default function LandingPage() {
                         </div>
                         <h3 className="text-3xl font-bold text-white tracking-tight">
                             Tu patrimonio,<br />
-                            <span className="text-zinc-500">al segundo.</span>
+                            <span className="text-zinc-400">al segundo.</span>
                         </h3>
                         <p className="text-zinc-400 leading-relaxed">
                             Pragma inyecta precios de mercado en vivo a tus tenencias estáticas. <br /><br />
@@ -221,7 +227,7 @@ export default function LandingPage() {
                         </div>
                         <h3 className="text-3xl font-bold text-white tracking-tight">
                             Simulá el caos<br />
-                            <span className="text-zinc-500">antes de que llegue.</span>
+                            <span className="text-zinc-400">antes de que llegue.</span>
                         </h3>
                         <p className="text-zinc-400 leading-relaxed">
                             ¿Qué pasa si Bitcoin cae un 50%? ¿Si el dólar se devalúa? <br /><br />
