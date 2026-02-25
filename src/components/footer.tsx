@@ -10,8 +10,16 @@ export default function Footer() {
             <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-blue-500 to-transparent opacity-30"></div>
 
             <div className="max-w-7xl mx-auto px-6 py-8 flex flex-col md:flex-row items-center justify-between gap-6">
-                {/* Left space for alignment balance if needed, or empty */}
-                <div className="hidden md:block w-24"></div>
+                {/* Left Links */}
+                <div className="flex items-center justify-center md:justify-start gap-3 md:gap-4 text-[11px] md:text-xs font-medium text-zinc-500 uppercase tracking-[0.1em] md:tracking-widest whitespace-nowrap overflow-x-auto no-scrollbar max-w-full">
+                    <Link href="/privacy" className="hover:text-white transition-colors">Privacidad</Link>
+                    <span className="text-zinc-800">•</span>
+                    <Link href="/terms" className="hover:text-white transition-colors">Términos</Link>
+                    <span className="text-zinc-800">•</span>
+                    <Link href="/faq" className="hover:text-white transition-colors">FAQ</Link>
+                    <span className="text-zinc-800">•</span>
+                    <Link href="/contact" className="hover:text-white transition-colors">Contacto</Link>
+                </div>
 
                 {/* Centered Authorship */}
                 <div className="text-center">
