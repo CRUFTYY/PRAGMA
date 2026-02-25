@@ -24,7 +24,15 @@ export const metadata: Metadata = {
     creator: 'Elías Mateo (Crufty)',
     publisher: 'PRAGMA Capital',
     manifest: '/manifest.json',
-
+    icons: {
+        icon: [
+            { url: '/icon.svg?v=2', type: 'image/svg+xml' },
+            { url: '/icon?v=2' },
+        ],
+        apple: [
+            { url: '/apple-icon?v=2' },
+        ],
+    },
     appleWebApp: {
         capable: true,
         statusBarStyle: 'black-translucent',
