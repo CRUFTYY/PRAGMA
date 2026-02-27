@@ -66,7 +66,7 @@ function FAQItem({ question, answer }: { question: string, answer: string }) {
     const [isOpen, setIsOpen] = useState(false)
 
     return (
-        <div className="border border-zinc-800 rounded-xl bg-zinc-950/50 backdrop-blur-sm overflow-hidden transition-all duration-300">
+        <div className="border border-zinc-800 rounded-xl bg-zinc-950/95 overflow-hidden transition-all duration-300">
             <button
                 onClick={() => setIsOpen(!isOpen)}
                 className="w-full flex items-center justify-between p-6 text-left focus:outline-none"

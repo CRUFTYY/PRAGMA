@@ -100,10 +100,10 @@ export function SimulatorPanel({ initialPositions }: SimulatorPanelProps) {
                         animate={{ y: 0, opacity: 1, scale: 1 }}
                         exit={{ y: 20, opacity: 0, scale: 0.95 }}
                         transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                        className="fixed bottom-6 right-6 w-[340px] bg-black/60 backdrop-blur-xl border border-white/10 rounded-3xl shadow-2xl z-50 overflow-hidden flex flex-col"
+                        className="fixed bottom-6 right-6 w-[340px] bg-black/60 border border-white/10 rounded-3xl shadow-lg z-50 overflow-hidden flex flex-col"
                     >
                         {/* Header */}
-                        <div className="bg-white/5 p-4 border-b border-white/5 flex justify-between items-center backdrop-blur-md">
+                        <div className="bg-white/5 p-4 border-b border-white/5 flex justify-between items-center">
                             <div className="flex items-center gap-2.5">
                                 <div className="p-1.5 bg-blue-500/20 rounded-lg text-blue-400">
                                     <Rocket className="w-4 h-4" />

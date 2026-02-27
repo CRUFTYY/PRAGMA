@@ -28,7 +28,7 @@ export function DashboardNav({ userEmail, activePortfolioId }: DashboardNavProps
     ]
 
     const NavContent = () => (
-        <div className="flex flex-col h-full bg-stone-950/40 backdrop-blur-xl border-r border-white/5 overflow-hidden">
+        <div className="flex flex-col h-full bg-stone-950/40 border-r border-white/5 overflow-hidden">
             <div className="p-6">
                 <div className="flex items-center gap-3 mb-1">
                     <img src="/logo.svg" alt="PRAGMA" className="w-8 h-8" />
@@ -115,7 +115,7 @@ export function DashboardNav({ userEmail, activePortfolioId }: DashboardNavProps
             </aside>
 
             {/* Mobile Header */}
-            <header className="md:hidden flex items-center justify-between p-4 bg-stone-950/40 border-b border-white/5 backdrop-blur-xl sticky top-0 z-40">
+            <header className="md:hidden flex items-center justify-between p-4 bg-stone-950/40 border-b border-white/5 sticky top-0 z-40">
                 <div className="flex items-center gap-3">
                     <img src="/logo.svg" alt="PRAGMA" className="w-8 h-8" />
                     <div className="flex flex-col">
@@ -144,7 +144,7 @@ export function DashboardNav({ userEmail, activePortfolioId }: DashboardNavProps
                         transition={{ type: 'spring', damping: 25, stiffness: 200 }}
                         className="fixed inset-0 z-50 md:hidden overflow-hidden flex"
                     >
-                        <div className="w-full max-w-[280px] h-full shadow-2xl">
+                        <div className="w-full max-w-[280px] h-full shadow-lg">
                             <NavContent />
                         </div>
                         <motion.div
@@ -152,7 +152,7 @@ export function DashboardNav({ userEmail, activePortfolioId }: DashboardNavProps
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
                             onClick={() => setIsOpen(false)}
-                            className="flex-1 bg-black/60 backdrop-blur-sm"
+                            className="flex-1 bg-black/60"
                         />
                     </motion.div>
                 )}

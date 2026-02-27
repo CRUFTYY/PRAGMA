@@ -31,7 +31,7 @@ export default function LandingPage() {
             </div>
 
             {/* Navbar */}
-            <nav className="fixed top-0 w-full z-50 border-b border-white/5 bg-[#050505]/80 backdrop-blur-xl">
+            <nav className="fixed top-0 w-full z-50 border-b border-white/5 bg-[#050505]/80">
                 <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
                     <div className="flex items-center gap-2">
                         <img src="/logo.svg" alt="Pragma Logo" width={32} height={32} className="w-8 h-8" suppressHydrationWarning />
@@ -118,7 +118,7 @@ export default function LandingPage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
                     {/* Visual: Status Board */}
-                    <div className="bg-black/40 border border-white/5 rounded-xl p-6 relative overflow-hidden backdrop-blur-md group/board hover:border-emerald-500/20 transition-colors duration-500">
+                    <div className="bg-black/40 border border-white/5 rounded-xl p-6 relative overflow-hidden group/board hover:border-emerald-500/20 transition-colors duration-500">
                         <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 via-transparent to-transparent opacity-50 group-hover/board:opacity-100 transition-opacity duration-500"></div>
                         <div className="relative space-y-2 font-mono text-sm">
                             {/* Crypto Feed */}

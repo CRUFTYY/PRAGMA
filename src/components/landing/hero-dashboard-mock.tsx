@@ -144,7 +144,7 @@ export function HeroDashboardMock() {
     }, [])
 
     return (
-        <div className="w-full bg-[#050505] border border-white/10 rounded-xl overflow-hidden shadow-2xl shadow-blue-900/10 flex flex-col relative group">
+        <div className="w-full bg-[#050505] border border-white/10 rounded-xl overflow-hidden shadow-lg shadow-blue-900/10 flex flex-col relative group">
 
             {/* Window Chrome / Fake Browser Header */}
             <div className="h-10 border-b border-white/5 bg-[#09090b] flex items-center px-4 justify-between select-none">
@@ -201,7 +201,7 @@ export function HeroDashboardMock() {
                 </div>
 
                 {/* Assets Table */}
-                <div className="rounded-2xl border border-white/5 bg-stone-900/40 backdrop-blur-sm overflow-hidden pointer-events-none">
+                <div className="rounded-2xl border border-white/5 bg-stone-900/90 overflow-hidden pointer-events-none">
                     <div className="p-4 border-b border-white/5 bg-white/[0.02]">
                         <h3 className="text-sm font-bold text-white uppercase tracking-wider">Activos en Cartera</h3>
                     </div>

@@ -37,9 +37,9 @@ export function ImportPreview({ data, onConfirm, onCancel, isUploading }: Import
                 </div>
             </div>
 
-            <div className="border border-white/5 rounded-2xl overflow-hidden bg-black/40 backdrop-blur-sm max-h-[400px] overflow-y-auto">
+            <div className="border border-white/5 rounded-2xl overflow-hidden bg-black/40 max-h-[400px] overflow-y-auto">
                 <table className="w-full text-left text-sm">
-                    <thead className="bg-white/5 sticky top-0 backdrop-blur-md">
+                    <thead className="bg-white/5 sticky top-0">
                         <tr>
                             <th className="p-4 font-medium text-zinc-400">Fecha</th>
                             <th className="p-4 font-medium text-zinc-400">Activo</th>

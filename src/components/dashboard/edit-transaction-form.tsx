@@ -74,8 +74,8 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
     }
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto pt-20 pb-20">
-            <div className="w-full max-w-2xl p-8 bg-zinc-900 border border-white/10 rounded-3xl shadow-2xl animate-in fade-in zoom-in-95 duration-200 my-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 overflow-y-auto pt-20 pb-20">
+            <div className="w-full max-w-2xl p-8 bg-zinc-900 border border-white/10 rounded-3xl shadow-lg animate-in fade-in zoom-in-95 duration-200 my-auto">
                 <div className="mb-8">
                     <h2 className="text-xl font-bold text-white">Editar Operación</h2>
                     <p className="text-sm text-zinc-500">Modifica los detalles del registro de capital.</p>
@@ -232,6 +232,6 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
                     </div>
                 </form>
             </div>
-        </div>
+        </div >
     )
 }

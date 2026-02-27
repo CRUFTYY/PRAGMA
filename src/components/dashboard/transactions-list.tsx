@@ -42,7 +42,7 @@ export function TransactionsList({ transactions, portfolios }: TransactionsListP
                 </div>
             </div>
 
-            <div className="border border-white/5 rounded-2xl overflow-hidden bg-stone-950/20 backdrop-blur-xl">
+            <div className="border border-white/5 rounded-2xl overflow-hidden bg-stone-950/20">
                 <div className="overflow-x-auto">
                     <table className="w-full text-left text-sm min-w-[800px]">
                         <thead className="bg-white/5 text-zinc-500 uppercase tracking-widest text-[10px] font-bold">

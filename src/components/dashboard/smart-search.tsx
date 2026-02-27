@@ -81,7 +81,7 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType }: SmartSe
             </div>
 
             {isOpen && results.length > 0 && (
-                <div className="absolute z-50 w-full mt-2 bg-stone-900 border border-white/10 rounded-xl shadow-2xl overflow-hidden backdrop-blur-xl animate-in fade-in zoom-in-95 duration-200">
+                <div className="absolute z-50 w-full mt-2 bg-stone-900/40 border border-white/10 rounded-xl shadow-lg overflow-hidden animate-in fade-in zoom-in-95 duration-200">
                     <div className="max-h-60 overflow-y-auto divide-y divide-white/5">
                         {results.map((asset, index) => (
                             <button

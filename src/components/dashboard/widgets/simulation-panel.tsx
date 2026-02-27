@@ -70,7 +70,7 @@ export const SimulationPanel = memo(function SimulationPanel({ positions, netWor
                 </div>
             )}
 
-            <div className={`${isWidget ? 'bg-transparent border-0 p-0' : 'bg-zinc-900/30 border border-zinc-800 rounded-xl p-6 relative overflow-hidden backdrop-blur-sm'}`}>
+            <div className={`${isWidget ? 'bg-transparent border-0 p-0' : 'bg-zinc-900/30 border border-zinc-800 rounded-xl p-6 relative overflow-hidden'}`}>
                 {/* Decoration Only if NOT widget (WidgetCard has its own style) or maybe keep it but subtle? */}
                 {!isWidget && <div className="absolute top-0 right-0 w-64 h-64 bg-purple-500/5 rounded-full blur-3xl -z-10 pointer-events-none"></div>}
 

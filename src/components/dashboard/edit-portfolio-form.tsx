@@ -47,14 +47,12 @@ export function EditPortfolioForm({ portfolio, isOpen, onClose }: EditPortfolioF
             alert("Error: " + error.message)
             setLoading(false)
         } else {
-            router.refresh()
-            onClose()
         }
     }
 
     return createPortal(
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-            <div className="w-full max-w-xl p-8 bg-zinc-900 border border-white/10 rounded-3xl shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60">
+            <div className="w-full max-w-xl p-8 bg-zinc-900 border border-white/10 rounded-3xl shadow-lg animate-in fade-in zoom-in-95 duration-200">
                 <div className="mb-8">
                     <h2 className="text-xl font-bold text-white">Editar Portafolio</h2>
                     <p className="text-sm text-zinc-500">Actualiza los detalles de tu entidad de inversión.</p>
@@ -113,8 +111,8 @@ export function EditPortfolioForm({ portfolio, isOpen, onClose }: EditPortfolioF
                         </button>
                     </div>
                 </form>
-            </div>
-        </div>,
+            </div >
+        </div >,
         document.body
     )
 }

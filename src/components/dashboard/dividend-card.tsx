@@ -23,7 +23,7 @@ export function DividendCard({ assets }: DividendCardProps) {
         .slice(0, 3)
 
     return (
-        <div className="p-6 rounded-3xl border border-white/5 bg-zinc-900/50 backdrop-blur-xl space-y-6">
+        <div className="p-6 rounded-3xl border border-white/5 bg-zinc-900/50 space-y-6">
             <div className="flex items-center justify-between">
                 <div>
                     <h3 className="text-sm font-medium text-zinc-400 uppercase tracking-wider">Ingreso Pasivo Estimado</h3>
