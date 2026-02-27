@@ -34,7 +34,7 @@ export default function LandingPage() {
             <nav className="fixed top-0 w-full z-50 border-b border-white/5 bg-[#050505]/80">
                 <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                        <img src="/logo.svg" alt="Pragma Logo" width={32} height={32} className="w-8 h-8" suppressHydrationWarning />
+                        <img src="/logo.svg" alt="Pragma Logo" width={32} height={32} className="w-8 h-8 pointer-events-none select-none" suppressHydrationWarning draggable={false} onContextMenu={(e) => e.preventDefault()} />
                         <span className="font-bold tracking-tight text-sm text-zinc-300">PRAGMA</span>
                     </div>
                     <div className="flex items-center gap-6">

@@ -31,7 +31,7 @@ export function DashboardNav({ userEmail, activePortfolioId }: DashboardNavProps
         <div className="flex flex-col h-full bg-stone-950/40 border-r border-white/5 overflow-hidden">
             <div className="p-6">
                 <div className="flex items-center gap-3 mb-1">
-                    <img src="/logo.svg" alt="PRAGMA" className="w-8 h-8" />
+                    <img src="/logo.svg" alt="PRAGMA" className="w-8 h-8 pointer-events-none select-none" draggable={false} onContextMenu={(e) => e.preventDefault()} />
                     <h2 className="text-xl font-bold tracking-tight text-white/80">PRAGMA</h2>
                 </div>
                 <p className="text-[10px] text-zinc-500 uppercase tracking-widest pl-11">Capital Governance</p>
@@ -117,7 +117,7 @@ export function DashboardNav({ userEmail, activePortfolioId }: DashboardNavProps
             {/* Mobile Header */}
             <header className="md:hidden flex items-center justify-between p-4 bg-stone-950/40 border-b border-white/5 sticky top-0 z-40">
                 <div className="flex items-center gap-3">
-                    <img src="/logo.svg" alt="PRAGMA" className="w-8 h-8" />
+                    <img src="/logo.svg" alt="PRAGMA" className="w-8 h-8 pointer-events-none select-none" draggable={false} onContextMenu={(e) => e.preventDefault()} />
                     <div className="flex flex-col">
                         <div className="text-lg font-bold text-white/80 leading-tight uppercase tracking-tighter">PRAGMA</div>
                         <div className="md:hidden">
