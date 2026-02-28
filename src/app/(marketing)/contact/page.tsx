@@ -70,8 +70,7 @@ export default function ContactPage() {
                                     <Mail className="w-5 h-5 text-blue-400" />
                                 </div>
                                 <div>
-                                    <p className="text-sm text-zinc-500">Email Soporte</p>
-                                    <p className="font-medium">support@pragma-capital.com</p>
+                                    <p className="font-medium">help.pragma@gmail.com</p>
                                 </div>
                             </div>
 
