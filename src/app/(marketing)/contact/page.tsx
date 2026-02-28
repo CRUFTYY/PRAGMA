@@ -4,6 +4,7 @@ import { useActionState, useEffect } from 'react'
 import { Mail, MapPin, Send, Loader2 } from 'lucide-react'
 import { LegalHeader } from '@/components/legal-header'
 import { toast } from 'sonner'
+import { motion, AnimatePresence } from 'framer-motion'
 import { submitContactForm, ContactFormState } from './actions'
 
 const initialState: ContactFormState = {
@@ -12,21 +13,19 @@ const initialState: ContactFormState = {
 }
 
 function SubmitButton() {
-    // Note: useFormStatus is available in react-dom, but since we are handling 
-    // loading state manually or via useActionState's pending flag, we can use that.
     return (
         <button
             type="submit"
-            className="w-full bg-zinc-100 hover:bg-white text-black font-medium py-3 rounded-lg flex items-center justify-center gap-2 transition-colors mt-6 disabled:opacity-50 disabled:cursor-not-allowed group"
+            className="w-full bg-zinc-100 hover:bg-white text-black font-medium py-3 rounded-lg transition-all mt-6 disabled:opacity-80 disabled:cursor-not-allowed group relative overflow-hidden"
         >
-            <span className="group-disabled:hidden flex items-center gap-2">
+            <span className="flex items-center justify-center gap-2 transition-transform duration-300 group-disabled:-translate-y-12">
                 Enviar mensaje
-                <Send className="w-4 h-4" />
+                <Send className="w-4 h-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform duration-300" />
             </span>
-            <span className="hidden group-disabled:flex items-center gap-2">
-                Enviando...
-                <Loader2 className="w-4 h-4 animate-spin" />
-            </span>
+            <div className="absolute inset-0 flex items-center justify-center gap-2 bg-zinc-300 transition-transform duration-300 translate-y-12 group-disabled:translate-y-0">
+                <span className="text-zinc-700 font-medium tracking-tight">Procesando...</span>
+                <Loader2 className="w-4 h-4 animate-spin text-zinc-700" />
+            </div>
         </button>
     )
 }
@@ -86,65 +85,141 @@ export default function ContactPage() {
                         </div>
                     </div>
 
-                    {/* Contact Form Form (Visual Only for now) */}
-                    <div className="bg-zinc-950 border border-zinc-800 rounded-2xl p-8 relative overflow-hidden">
+                    {/* Contact Form Area with SVG Animations */}
+                    <div className="bg-zinc-950 border border-zinc-800 rounded-2xl p-8 relative overflow-hidden min-h-[480px]">
                         <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/5 blur-[50px] rounded-full pointer-events-none" />
 
-                        <h3 className="text-xl font-medium mb-6">Envíanos un mensaje</h3>
-                        <form action={formAction} className="space-y-4">
-                            <fieldset disabled={pending} className="space-y-4">
-                                <div className="grid grid-cols-2 gap-4">
-                                    <div className="space-y-2">
-                                        <label className="text-sm text-zinc-400">Nombre</label>
-                                        <input
-                                            type="text"
-                                            name="name"
-                                            required
-                                            className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-2.5 text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all"
-                                            placeholder="Tu nombre"
-                                        />
-                                        {state.errors?.name && <p className="text-red-400 text-xs mt-1">{state.errors.name[0]}</p>}
-                                    </div>
-                                    <div className="space-y-2">
-                                        <label className="text-sm text-zinc-400">Email</label>
-                                        <input
-                                            type="email"
-                                            name="email"
-                                            required
-                                            className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-2.5 text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all"
-                                            placeholder="tu@email.com"
-                                        />
-                                        {state.errors?.email && <p className="text-red-400 text-xs mt-1">{state.errors.email[0]}</p>}
-                                    </div>
-                                </div>
+                        <AnimatePresence mode="wait">
+                            {state.success ? (
+                                <motion.div
+                                    key="success"
+                                    initial={{ opacity: 0, scale: 0.95 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    className="flex flex-col items-center justify-center h-full absolute inset-0 text-center px-6"
+                                >
+                                    {/* Flying Paper Plane SVG Animation */}
+                                    <motion.div
+                                        initial={{ x: -80, y: 80, opacity: 0, scale: 0.5 }}
+                                        animate={{
+                                            x: [0, 40, 200],
+                                            y: [0, -40, -150],
+                                            opacity: [0, 1, 0],
+                                            scale: [0.5, 1, 0.8]
+                                        }}
+                                        transition={{ duration: 2, ease: "easeInOut", times: [0, 0.4, 1] }}
+                                        className="absolute pointer-events-none"
+                                    >
+                                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M22 2L11 13" stroke="#3b82f6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                            <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="#3b82f6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="rgba(59,130,246,0.2)" />
+                                        </svg>
+                                    </motion.div>
 
-                                <div className="space-y-2">
-                                    <label className="text-sm text-zinc-400">Asunto</label>
-                                    <input
-                                        type="text"
-                                        name="subject"
-                                        required
-                                        className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-2.5 text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all"
-                                        placeholder="Soporte Técnico"
-                                    />
-                                    {state.errors?.subject && <p className="text-red-400 text-xs mt-1">{state.errors.subject[0]}</p>}
-                                </div>
+                                    <motion.div
+                                        initial={{ opacity: 0, scale: 0.8 }}
+                                        animate={{ opacity: 1, scale: 1 }}
+                                        transition={{ delay: 1.2, duration: 0.4 }}
+                                        className="relative z-10 flex flex-col items-center mt-6"
+                                    >
+                                        {/* Drawing Checkmark SVG Animation */}
+                                        <div className="w-16 h-16 rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center mb-6 shadow-[0_0_30px_rgba(59,130,246,0.2)]">
+                                            <motion.svg
+                                                width="32" height="32" viewBox="0 0 24 24" fill="none"
+                                            >
+                                                <motion.path
+                                                    d="M20 6L9 17L4 12"
+                                                    stroke="#3b82f6"
+                                                    strokeWidth="3"
+                                                    strokeLinecap="round"
+                                                    strokeLinejoin="round"
+                                                    initial={{ pathLength: 0 }}
+                                                    animate={{ pathLength: 1 }}
+                                                    transition={{ delay: 1.5, duration: 0.6, ease: "easeOut" }}
+                                                />
+                                            </motion.svg>
+                                        </div>
+                                        <h3 className="text-2xl font-bold mb-3 text-white tracking-tight">¡Mensaje enviado!</h3>
+                                        <p className="text-zinc-400 max-w-xs leading-relaxed">
+                                            Recibimos tus comentarios y el equipo se pondrá en contacto pronto.
+                                        </p>
+                                        <button
+                                            onClick={() => window.location.reload()}
+                                            className="mt-8 text-sm font-medium text-blue-400 hover:text-blue-300 transition-colors"
+                                        >
+                                            Enviar otro mensaje
+                                        </button>
+                                    </motion.div>
+                                </motion.div>
+                            ) : (
+                                <motion.div
+                                    key="form"
+                                    initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1 }}
+                                    exit={{ opacity: 0, scale: 0.95, filter: "blur(4px)" }}
+                                    transition={{ duration: 0.4 }}
+                                >
+                                    <h3 className="text-xl font-medium mb-6">Envíanos un mensaje</h3>
+                                    <form action={formAction} className="space-y-4">
+                                        <fieldset disabled={pending} className="space-y-4">
+                                            <div className="grid grid-cols-2 gap-4">
+                                                <div className="space-y-2">
+                                                    <label className="text-sm text-zinc-400">Nombre</label>
+                                                    <input
+                                                        type="text"
+                                                        name="name"
+                                                        required
+                                                        maxLength={60}
+                                                        className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-2.5 text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all"
+                                                        placeholder="Tu nombre"
+                                                    />
+                                                    {state.errors?.name && <p className="text-red-400 text-xs mt-1">{state.errors.name[0]}</p>}
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <label className="text-sm text-zinc-400">Email</label>
+                                                    <input
+                                                        type="email"
+                                                        name="email"
+                                                        required
+                                                        maxLength={100}
+                                                        className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-2.5 text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all"
+                                                        placeholder="tu@email.com"
+                                                    />
+                                                    {state.errors?.email && <p className="text-red-400 text-xs mt-1">{state.errors.email[0]}</p>}
+                                                </div>
+                                            </div>
 
-                                <div className="space-y-2">
-                                    <label className="text-sm text-zinc-400">Mensaje</label>
-                                    <textarea
-                                        name="message"
-                                        required
-                                        rows={4}
-                                        className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-2.5 text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all resize-none"
-                                        placeholder="¿En qué te podemos ayudar?"
-                                    ></textarea>
-                                    {state.errors?.message && <p className="text-red-400 text-xs mt-1">{state.errors.message[0]}</p>}
-                                </div>
+                                            <div className="space-y-2">
+                                                <label className="text-sm text-zinc-400">Asunto</label>
+                                                <input
+                                                    type="text"
+                                                    name="subject"
+                                                    required
+                                                    maxLength={120}
+                                                    className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-2.5 text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all"
+                                                    placeholder="Soporte Técnico"
+                                                />
+                                                {state.errors?.subject && <p className="text-red-400 text-xs mt-1">{state.errors.subject[0]}</p>}
+                                            </div>
 
-                                <SubmitButton />
-                            </fieldset>
-                        </form>
+                                            <div className="space-y-2">
+                                                <label className="text-sm text-zinc-400">Mensaje</label>
+                                                <textarea
+                                                    name="message"
+                                                    required
+                                                    rows={4}
+                                                    maxLength={2000}
+                                                    className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-2.5 text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all resize-none"
+                                                    placeholder="¿En qué te podemos ayudar?"
+                                                ></textarea>
+                                                {state.errors?.message && <p className="text-red-400 text-xs mt-1">{state.errors.message[0]}</p>}
+                                            </div>
+
+                                            <SubmitButton />
+                                        </fieldset>
+                                    </form>
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
                     </div>
                 </div>
             </div>

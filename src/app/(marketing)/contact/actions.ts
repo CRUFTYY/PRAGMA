@@ -5,10 +5,10 @@ import nodemailer from 'nodemailer'
 
 // Define the schema for the contact form data
 const contactSchema = z.object({
-    name: z.string().min(2, { message: 'El nombre debe tener al menos 2 caracteres.' }),
-    email: z.string().email({ message: 'Por favor, ingresá un email válido.' }),
-    subject: z.string().min(3, { message: 'El asunto debe tener al menos 3 caracteres.' }),
-    message: z.string().min(10, { message: 'El mensaje debe tener al menos 10 caracteres.' }),
+    name: z.string().min(2, { message: 'El nombre debe tener al menos 2 caracteres.' }).max(60, { message: 'El nombre no puede exceder los 60 caracteres.' }),
+    email: z.string().email({ message: 'Por favor, ingresá un email válido.' }).max(100, { message: 'El email no puede exceder los 100 caracteres.' }),
+    subject: z.string().min(3, { message: 'El asunto debe tener al menos 3 caracteres.' }).max(120, { message: 'El asunto no puede exceder los 120 caracteres.' }),
+    message: z.string().min(10, { message: 'El mensaje debe tener al menos 10 caracteres.' }).max(2000, { message: 'El mensaje no puede exceder los 2000 caracteres.' }),
 })
 
 export type ContactFormState = {
