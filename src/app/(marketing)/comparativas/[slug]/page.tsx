@@ -4,7 +4,7 @@ import { Check, X } from 'lucide-react'
 
 export const metadata: Metadata = {
     title: 'La Mejor Alternativa a Delta App | Tracker Financiero PRAGMA',
-    description: 'Si buscas una alternativa a Delta, PRAGMA ofrece gobernanza sistémica, Simulaciones de Stress Testing y Bitácoras de Tesis que ningún otro Tracker incluye. Evaluamos las diferencias aquí.',
+    description: 'Si buscas una alternativa a Delta, PRAGMA ofrece gobernanza sistémica, Simulaciones de Stress Testing y Bitácoras de Tesis que ningún otro Tracker incluye. Evaluamos las diferencias acá.',
 }
 
 export default function ComparativaDelta() {

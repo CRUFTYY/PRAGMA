@@ -37,7 +37,7 @@ export default function ContactPage() {
     useEffect(() => {
         if (state.success === true) {
             toast.success(state.message || 'Mensaje enviado correctamente')
-            // Opcionalmente limpiar el formulario aquí si tuviésemos un ref
+            // Opcionalmente limpiar el formulario acá si tuviésemos un ref
         } else if (state.success === false) {
             toast.error(state.message || 'Hubo un error al enviar el formulario')
         }
@@ -51,7 +51,7 @@ export default function ContactPage() {
             <div className="max-w-5xl mx-auto relative z-10">
                 <div className="text-center mb-16">
                     <h1 className="text-4xl md:text-5xl font-bold mb-4 tracking-tight">Contacto</h1>
-                    <p className="text-zinc-400 text-lg">Estamos aquí para ayudarte. Ponte en contacto con el equipo de PRAGMA.</p>
+                    <p className="text-zinc-400 text-lg">Estamos acá para ayudarte. Ponte en contacto con el equipo de PRAGMA.</p>
                 </div>
 
                 <div className="grid md:grid-cols-2 gap-12">
