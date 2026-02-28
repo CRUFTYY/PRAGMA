@@ -20,6 +20,8 @@ En un mercado saturado de ruido y volatilidad, PRAGMA actúa como un **filtro de
 - **Simula** escenarios futuros (Devaluación, Inflación, Escenarios Hipotéticos).
 
 > **Documentación Completa:** Para ver el detalle técnico y funcional del proyecto, consulta el [Product Requirements Document (PRD)](./PRD.md).
+> 
+> **Fuentes de Datos:** Para conocer el origen y la actualización de la información financiera (Dólares, Inflación, Cedears, etc.), consulta las [Fuentes de Datos](./fuentes_de_datos.md).
 
 ---
 
