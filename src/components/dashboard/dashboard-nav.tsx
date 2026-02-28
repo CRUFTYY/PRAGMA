@@ -20,11 +20,14 @@ export function DashboardNav({ userEmail, activePortfolioId }: DashboardNavProps
     const [isOpen, setIsOpen] = useState(false)
     const pathname = usePathname()
 
+    const isMock = pathname?.startsWith('/dashmock')
+    const basePath = isMock ? '/dashmock' : '/dashboard'
+
     const navItems = [
-        { label: 'Resumen', href: '/dashboard', icon: Home, action: () => switchPortfolio(null), id: 'tour-nav-home' },
-        { label: 'Registrar Operación', href: '/dashboard/transactions/add', icon: PlusCircle, id: 'tour-nav-add' },
-        { label: 'Historial', href: '/dashboard/transactions', icon: History, id: 'tour-nav-history' },
-        { label: 'Mercados', href: '/dashboard/analysis', icon: TrendingUp, id: 'tour-nav-markets' },
+        { label: 'Resumen', href: basePath, icon: Home, action: () => switchPortfolio(null), id: 'tour-nav-home' },
+        { label: 'Registrar Operación', href: `${basePath}/transactions/add`, icon: PlusCircle, id: 'tour-nav-add' },
+        { label: 'Historial', href: `${basePath}/transactions`, icon: History, id: 'tour-nav-history' },
+        { label: 'Mercados', href: `${basePath}/analysis`, icon: TrendingUp, id: 'tour-nav-markets' },
     ]
 
     const NavContent = () => (

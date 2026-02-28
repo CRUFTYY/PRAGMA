@@ -82,7 +82,7 @@ export function DashboardLiveView({ initialPositions, transactions, portfolioNam
     }
 
     return (
-        <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700" suppressHydrationWarning>
+        <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700 pb-24" suppressHydrationWarning>
             {/* Top Bar: Actions only */}
             <div className="flex justify-end items-center gap-2">
                 <NotificationBell />

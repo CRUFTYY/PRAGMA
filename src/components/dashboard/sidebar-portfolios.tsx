@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import { Plus, Settings, Briefcase, ChevronRight } from 'lucide-react'
 import Link from 'next/link'
 import { Database } from '@/lib/database.types'
-import { useRouter } from 'next/navigation'
+import { useRouter, usePathname } from 'next/navigation'
 import { switchPortfolio } from '@/app/actions'
 
 type Portfolio = Database['public']['Tables']['portfolios']['Row']
@@ -20,6 +20,8 @@ export function SidebarPortfolios({ initialActiveId = null }: SidebarPortfoliosP
     const [activeId, setActiveId] = useState<string | null>(initialActiveId)
     const supabase = createClient()
 
+    const pathname = usePathname()
+
     useEffect(() => {
         setActiveId(initialActiveId)
     }, [initialActiveId])
@@ -30,6 +32,16 @@ export function SidebarPortfolios({ initialActiveId = null }: SidebarPortfoliosP
     }
 
     useEffect(() => {
+        if (pathname?.startsWith('/dashmock')) {
+            setPortfolios([
+                { id: 'mock1', name: 'Tech Growth', currency: 'USD', user_id: 'mock', created_at: '2025-01-01', description: null },
+                { id: 'mock2', name: 'Dividend Yield', currency: 'USD', user_id: 'mock', created_at: '2025-01-01', description: null },
+                { id: 'mock3', name: 'Crypto DJ Degen', currency: 'USD', user_id: 'mock', created_at: '2025-01-01', description: null }
+            ])
+            setLoading(false)
+            return
+        }
+
         const fetchPortfolios = async () => {
             const { data } = await supabase
                 .from('portfolios')
@@ -41,7 +53,7 @@ export function SidebarPortfolios({ initialActiveId = null }: SidebarPortfoliosP
         }
 
         fetchPortfolios()
-    }, [supabase])
+    }, [supabase, pathname])
 
     if (loading) return <div className="px-4 py-2 text-xs text-zinc-600 animate-pulse">Cargando...</div>
 
