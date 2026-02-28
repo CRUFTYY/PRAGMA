@@ -56,15 +56,40 @@ export async function submitContactForm(
             from: process.env.EMAIL_USER,
             to: 'help.pragma@gmail.com',
             replyTo: data.email,
-            subject: `[PRAGMA Contacto] ${data.subject}`,
+            subject: `[PRAGMA Contacto] ${data.name}: ${data.subject}`,
             text: `Recibiste un nuevo mensaje de contacto desde la plataforma PRAGMA.\n\nNombre: ${data.name}\nEmail: ${data.email}\nAsunto: ${data.subject}\n\nMensaje:\n${data.message}`,
             html: `
-                <div style="font-family: sans-serif; padding: 20px; background: #050505; color: #fff; border: 1px solid #333; border-radius: 8px;">
-                    <h2 style="color: #60a5fa; margin-top: 0;">Nuevo Mensaje - PRAGMA</h2>
-                    <p><strong>De:</strong> ${data.name} &lt;${data.email}&gt;</p>
-                    <p><strong>Asunto:</strong> ${data.subject}</p>
-                    <hr style="border-color: #333; my: 20px;" />
-                    <p style="white-space: pre-wrap; color: #cbd5e1; line-height: 1.6;">${data.message}</p>
+                <div style="font-family: 'Inter', Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; background-color: #0c0c0e; border: 1px solid #27272a; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.5);">
+                    <div style="background-color: #18181b; padding: 24px 32px; border-bottom: 1px solid #27272a; display: flex; align-items: center;">
+                        <h2 style="margin: 0; font-size: 20px; font-weight: 600; color: #fafafa; letter-spacing: -0.5px;">PRAGMA<span style="color: #52525b; margin: 0 8px;">|</span><span style="color: #3b82f6; font-weight: 500;">Soporte Técnico</span></h2>
+                    </div>
+                    <div style="padding: 32px;">
+                        <div style="margin-bottom: 24px;">
+                            <p style="margin: 0 0 8px 0; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: #a1a1aa; font-weight: 600;">Detalles del Contacto</p>
+                            <table style="width: 100%; border-collapse: collapse;">
+                                <tr>
+                                    <td style="padding: 6px 0; color: #a1a1aa; font-size: 14px; width: 60px;">Nombre:</td>
+                                    <td style="padding: 6px 0; color: #fafafa; font-size: 14px; font-weight: 500;">${data.name}</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 6px 0; color: #a1a1aa; font-size: 14px;">Email:</td>
+                                    <td style="padding: 6px 0; color: #60a5fa; font-size: 14px; font-weight: 500;"><a href="mailto:${data.email}" style="color: #60a5fa; text-decoration: none;">${data.email}</a></td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 6px 0; color: #a1a1aa; font-size: 14px;">Asunto:</td>
+                                    <td style="padding: 6px 0; color: #fafafa; font-size: 14px; font-weight: 500;">${data.subject}</td>
+                                </tr>
+                            </table>
+                        </div>
+                        
+                        <div style="background-color: #18181b; border: 1px solid #27272a; border-radius: 8px; padding: 20px;">
+                            <p style="margin: 0 0 12px 0; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: #a1a1aa; font-weight: 600;">Mensaje</p>
+                            <p style="margin: 0; color: #e4e4e7; font-size: 15px; line-height: 1.6; white-space: pre-wrap;">${data.message}</p>
+                        </div>
+                    </div>
+                    <div style="background-color: #09090b; padding: 16px 32px; border-top: 1px solid #27272a; text-align: center;">
+                        <p style="margin: 0; color: #71717a; font-size: 12px;">Enviado desde el formulario de contacto de PRAGMA.</p>
+                    </div>
                 </div>
             `,
         }
