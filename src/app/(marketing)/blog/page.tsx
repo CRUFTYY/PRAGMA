@@ -1,0 +1,58 @@
+import { Metadata } from 'next'
+import { LegalHeader } from '@/components/legal-header'
+import Link from 'next/link'
+
+export const metadata: Metadata = {
+    title: 'Blog de Inteligencia Narrativa y Finanzas | PRAGMA',
+    description: 'Explora nuestros artículos expertos sobre gobernanza de capital, estrategias de inversión sistemática, y cómo tomar el control analítico de tu patrimonio.',
+    keywords: ['finanzas', 'gobernanza de capital', 'tracker de portafolio', 'inversiones', 'educación financiera']
+}
+
+const featuredPosts = [
+    {
+        title: 'Por qué el 90% de los inversores pierde dinero sin Gobernanza de Capital',
+        slug: 'por-que-inversores-pierden-sin-gobernanza',
+        description: 'La diferencia entre apostar e invertir radica en la trazabilidad de tus decisiones. Aprende a aplicar auditoría sistémica a tu portafolio.',
+        date: '27 Feb 2026',
+        category: 'Estrategia'
+    }
+]
+
+export default function BlogIndex() {
+    return (
+        <div className="min-h-screen bg-black text-white pt-32 pb-16 px-6 relative selection:bg-emerald-500/30">
+            <LegalHeader />
+            <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-emerald-900/10 blur-[150px] rounded-full pointer-events-none" />
+
+            <div className="max-w-4xl mx-auto relative z-10">
+                <div className="text-center mb-16">
+                    <h1 className="text-4xl md:text-5xl font-black tracking-tight mb-4">Gobernanza Patrimonial</h1>
+                    <p className="text-zinc-400 text-lg max-w-2xl mx-auto">
+                        Análisis profundo sobre inteligencia narrativa, gestión del riesgo y metodologías cuantitativas para el inversor moderno.
+                    </p>
+                </div>
+
+                <div className="space-y-6">
+                    {featuredPosts.map((post) => (
+                        <Link href={`/blog/${post.slug}`} key={post.slug} className="block group">
+                            <article className="border border-zinc-800 rounded-2xl bg-zinc-950/50 p-6 md:p-8 hover:bg-zinc-900/50 hover:border-emerald-500/30 transition-all duration-300">
+                                <div className="flex items-center gap-4 text-sm text-zinc-500 mb-4">
+                                    <span className="text-emerald-400 font-medium">{post.category}</span>
+                                    <span>•</span>
+                                    <time>{post.date}</time>
+                                </div>
+                                <h2 className="text-2xl font-bold text-zinc-100 group-hover:text-white mb-3 transition-colors">{post.title}</h2>
+                                <p className="text-zinc-400 leading-relaxed max-w-3xl">
+                                    {post.description}
+                                </p>
+                                <div className="mt-6 flex items-center text-sm font-medium text-emerald-400 group-hover:text-emerald-300">
+                                    Leer artículo completo <span className="ml-2 transition-transform group-hover:translate-x-1">→</span>
+                                </div>
+                            </article>
+                        </Link>
+                    ))}
+                </div>
+            </div>
+        </div>
+    )
+}

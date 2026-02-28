@@ -22,6 +22,23 @@ const HeroDashboardMock = dynamic(() => import('@/components/landing/hero-dashbo
 export default function LandingPage() {
     return (
         <main className="min-h-screen bg-[#050505] text-white selection:bg-emerald-500/30 selection:text-emerald-200 overflow-x-hidden">
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{
+                    __html: JSON.stringify({
+                        "@context": "https://schema.org",
+                        "@type": "SoftwareApplication",
+                        "name": "PRAGMA",
+                        "applicationCategory": "BusinessApplication",
+                        "operatingSystem": "Web",
+                        "offers": {
+                            "@type": "Offer",
+                            "price": "0",
+                            "priceCurrency": "USD"
+                        }
+                    })
+                }}
+            />
 
             {/* Ambient Background */}
             <div className="fixed inset-0 z-0 pointer-events-none">
@@ -63,6 +80,7 @@ export default function LandingPage() {
                         </div>
 
                         <h1 className="text-5xl md:text-7xl lg:text-8xl font-black tracking-tighter mb-8 leading-[1.1]">
+                            <span className="sr-only">Software de Gobernanza de Capital y Finanzas Personales. </span>
                             Todos tus brokers <br />
                             <span className="text-transparent bg-clip-text bg-gradient-to-br from-blue-400 via-emerald-400 to-emerald-600">
                                 En un solo lugar.
@@ -70,7 +88,7 @@ export default function LandingPage() {
                         </h1>
 
                         <div className="mb-10 max-w-2xl">
-                            <h2 className="text-2xl md:text-3xl font-bold text-white mb-4">Tu Patrimonio, En Tiempo Real.</h2>
+                            <h2 className="text-2xl md:text-3xl font-bold text-white mb-4">Tracker de Portafolio Crypto y Acciones en Tiempo Real.</h2>
                             <p className="text-zinc-400 text-lg md:text-xl leading-relaxed">
                                 Gobernanza de capital en tiempo real. Auditoría continua de precios, riesgo y rendimiento. Sin opacidad.
                             </p>
@@ -112,7 +130,7 @@ export default function LandingPage() {
             {/* Real-Time Valuation Engine */}
             <section id="valuation-engine" className="relative z-10 py-32 px-6 max-w-5xl mx-auto">
                 <div className="text-center mb-16">
-                    <h2 className="text-3xl md:text-4xl font-black tracking-tight mb-4">Motor de Valuación en Tiempo Real.</h2>
+                    <h2 className="text-3xl md:text-4xl font-black tracking-tight mb-4">Motor de Valuación Patrimonial en Tiempo Real.</h2>
                     <p className="text-zinc-400">Tus activos, valorizados al segundo. Sin conectar tus cuentas bancarias.</p>
                 </div>
 
@@ -190,7 +208,7 @@ export default function LandingPage() {
                             <span>Auditoría Lógica</span>
                         </div>
                         <h3 className="text-3xl font-bold text-white tracking-tight">
-                            ¿Inversor o Apostador?
+                            ¿Inversor o Apostador? Simulador Analítico.
                         </h3>
                         <p className="text-zinc-400 leading-relaxed">
                             Cada operación en Pragma exige una justificación. <br /><br />

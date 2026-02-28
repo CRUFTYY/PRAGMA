@@ -42,6 +42,23 @@ const faqs = [
 export default function FAQPage() {
     return (
         <div className="min-h-screen bg-black text-white pt-32 pb-16 px-6 relative selection:bg-purple-500/30">
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{
+                    __html: JSON.stringify({
+                        "@context": "https://schema.org",
+                        "@type": "FAQPage",
+                        "mainEntity": faqs.map(faq => ({
+                            "@type": "Question",
+                            "name": faq.question,
+                            "acceptedAnswer": {
+                                "@type": "Answer",
+                                "text": faq.answer
+                            }
+                        }))
+                    })
+                }}
+            />
             <LegalHeader />
             {/* Background elements */}
             <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-purple-900/10 blur-[150px] rounded-full pointer-events-none" />

@@ -1,0 +1,67 @@
+import { Metadata } from 'next'
+import { LegalHeader } from '@/components/legal-header'
+import Link from 'next/link'
+
+export const metadata: Metadata = {
+    title: 'PRAGMA vs Alternativas | Comparativas de Software de Gestión Patrimonial',
+    description: 'Descubre por qué PRAGMA es la alternativa superior a Delta, Portfolio Performance, Excel y otras apps de finanzas. Comparativas técnicas y de features.',
+    keywords: ['alternativa a delta app', 'pragma vs portfolio performance', 'mejor tracker de crypto', 'software de gestión patrimonial argentina']
+}
+
+const comparativas = [
+    {
+        competitor: 'Delta App / Blockfolio',
+        slug: 'alternativa-a-delta-app',
+        subtitle: 'El problema de rastrear solo precios vs rastrear narrativa.',
+        icon: 'D'
+    },
+    {
+        competitor: 'Portfolio Performance',
+        slug: 'pragma-vs-portfolio-performance',
+        subtitle: 'Automatización y Nube vs Ingreso Manual y Software Local.',
+        icon: 'P'
+    },
+    {
+        competitor: 'Hojas de Cálculo (Excel/Sheets)',
+        slug: 'por-que-excel-no-alcanza',
+        subtitle: 'El riesgo de la opacidad y los errores manuales en montos grandes.',
+        icon: 'X'
+    }
+]
+
+export default function ComparativasIndex() {
+    return (
+        <div className="min-h-screen bg-black text-white pt-32 pb-16 px-6 relative selection:bg-blue-500/30">
+            <LegalHeader />
+            <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-blue-900/10 blur-[150px] rounded-full pointer-events-none" />
+
+            <div className="max-w-4xl mx-auto relative z-10">
+                <div className="text-center mb-16">
+                    <h1 className="text-4xl md:text-5xl font-black tracking-tight mb-4">PRAGMA vs Alternativas</h1>
+                    <p className="text-zinc-400 text-lg max-w-2xl mx-auto">
+                        Análisis exhaustivo, técnico y objetivo comparando nuestro motor de Gobernanza de Capital con los clásicos trackers del mercado.
+                    </p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {comparativas.map((comp) => (
+                        <Link href={`/comparativas/${comp.slug}`} key={comp.slug} className="block group">
+                            <article className="h-full border border-zinc-800 rounded-2xl bg-zinc-950/50 p-6 hover:bg-zinc-900/50 hover:border-blue-500/30 transition-all duration-300 flex flex-col">
+                                <div className="w-12 h-12 rounded-full bg-zinc-900 border border-zinc-800 flex items-center justify-center font-black text-xl text-zinc-500 mb-6 group-hover:text-blue-400 group-hover:border-blue-500/30 transition-all">
+                                    {comp.icon}
+                                </div>
+                                <h2 className="text-xl font-bold text-zinc-100 group-hover:text-white mb-3">{comp.competitor}</h2>
+                                <p className="text-zinc-400 text-sm leading-relaxed flex-1">
+                                    {comp.subtitle}
+                                </p>
+                                <div className="mt-6 flex items-center text-sm font-medium text-blue-400 group-hover:text-blue-300">
+                                    Ver comparativa <span className="ml-2 transition-transform group-hover:translate-x-1">→</span>
+                                </div>
+                            </article>
+                        </Link>
+                    ))}
+                </div>
+            </div>
+        </div>
+    )
+}

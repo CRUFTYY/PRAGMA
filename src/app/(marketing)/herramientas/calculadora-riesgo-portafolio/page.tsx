@@ -1,0 +1,52 @@
+import { Metadata } from 'next'
+import { LegalHeader } from '@/components/legal-header'
+import { RiskCalculatorClient } from '@/components/landing/risk-calculator-client'
+
+export const metadata: Metadata = {
+    title: 'Calculadora de Riesgo de Portafolio y Volatilidad | PRAGMA',
+    description: 'Nuestra calculadora de riesgo gratuita te permite medir el "Maximum Drawdown" potencial de tus inversiones en criptomonedas y acciones ante colapsos del mercado.',
+    keywords: ['calculadora de riesgo de portafolio', 'evaluación de riesgo financiero', 'simulador de drawdown', 'maximum drawdown']
+}
+
+export default function RiskCalculatorPage() {
+    return (
+        <div className="min-h-screen bg-black text-white pt-32 pb-16 px-6 relative selection:bg-orange-500/30">
+            <LegalHeader />
+            <div className="absolute top-0 left-1/4 w-[600px] h-[600px] bg-red-900/10 blur-[150px] rounded-full pointer-events-none" />
+
+            <article className="max-w-4xl mx-auto relative z-10">
+                <header className="mb-16 text-center">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/10 border border-orange-500/20 text-xs font-medium text-orange-400 mb-8">
+                        Herramientas Abiertas
+                    </div>
+                    <h1 className="text-4xl md:text-6xl font-black tracking-tight mb-6 leading-[1.1]">
+                        Mide el riesgo sistémico antes de que sea tarde
+                    </h1>
+                    <p className="text-xl text-zinc-400 leading-relaxed font-light max-w-2xl mx-auto">
+                        Introduce tu distribución de activos actual (Asset Allocation) y descubre cuánto podrías llegar a perder en un escenario de pánico extremo ("Black Swan" o Cisne Negro).
+                    </p>
+                </header>
+
+                <RiskCalculatorClient />
+
+                <div className="prose prose-invert prose-orange max-w-none text-zinc-300 leading-relaxed mt-20">
+                    <h2>Por qué necesitas medir el "Maximum Drawdown"</h2>
+                    <p>
+                        El "Drawdown Máximo" no es otra cosa que la caída desde el punto más alto de tus inversiones hasta el más bajo. Si tu portafolio pasó de valer USD 10,000 a valer USD 5,000, <strong>tu drawdown fue del 50%.</strong>
+                    </p>
+                    <p>
+                        La mayoría de inversores novatos arma su cartera optimizando ganancias ("Upside Potential"), pero nunca midiendo el riesgo. Una caída del 50% requiere ganar luego un 100% de rentabilidad <em>solo para volver a empatar</em> (Breakeven).
+                    </p>
+                    <p>
+                        Utilizando nuestra <strong>Calculadora de Riesgo de Portafolio</strong> de manera gratuita, puedes obtener una visión general rápida de la volatilidad potencial de tu "Asset Allocation".
+                    </p>
+
+                    <div className="bg-zinc-900/50 p-6 rounded-xl border border-white/5 mt-8 text-center">
+                        <h3 className="mt-0 pt-0">¿Quieres medir tu riesgo en Tiempo Real y sobre tus activos de Argentina y el Mundo reales?</h3>
+                        <p className="mb-0 text-zinc-400">Crea una cuenta gratuita en PRAGMA y utiliza nuestro Simulador de Escenarios (Stress Testing) profesional.</p>
+                    </div>
+                </div>
+            </article>
+        </div>
+    )
+}

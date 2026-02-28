@@ -12,6 +12,13 @@ import Footer from '@/components/footer'
 
 import { cookies } from 'next/headers'
 
+export const metadata = {
+    robots: {
+        index: false,
+        follow: false,
+    },
+}
+
 export default async function DashboardLayout({
     children,
 }: {
