@@ -1,6 +1,7 @@
 'use server'
 
 import { z } from 'zod'
+import nodemailer from 'nodemailer'
 
 // Define the schema for the contact form data
 const contactSchema = z.object({
@@ -43,14 +44,33 @@ export async function submitContactForm(
     await new Promise((resolve) => setTimeout(resolve, 1500))
 
     try {
-        // ---- [FUTURE EMAIL / DB IMPLEMENTATION HERE] ----
-        // This is where you would call Resend, Nodemailer, or insert into Supabase:
-        // await supabase.from('contact_messages').insert([data])
-        // await resend.emails.send({ ... })
+        const transporter = nodemailer.createTransport({
+            service: 'gmail',
+            auth: {
+                user: process.env.EMAIL_USER,
+                pass: process.env.EMAIL_PASS,
+            },
+        })
 
-        // For now, we just log it successfully to the server console
-        console.log('[Contact Form] Nuevo mensaje recibido:', data)
-        // -------------------------------------------------
+        const mailOptions = {
+            from: process.env.EMAIL_USER,
+            to: 'help.pragma@gmail.com',
+            replyTo: data.email,
+            subject: `[PRAGMA Contacto] ${data.subject}`,
+            text: `Recibiste un nuevo mensaje de contacto desde la plataforma PRAGMA.\n\nNombre: ${data.name}\nEmail: ${data.email}\nAsunto: ${data.subject}\n\nMensaje:\n${data.message}`,
+            html: `
+                <div style="font-family: sans-serif; padding: 20px; background: #050505; color: #fff; border: 1px solid #333; border-radius: 8px;">
+                    <h2 style="color: #60a5fa; margin-top: 0;">Nuevo Mensaje - PRAGMA</h2>
+                    <p><strong>De:</strong> ${data.name} &lt;${data.email}&gt;</p>
+                    <p><strong>Asunto:</strong> ${data.subject}</p>
+                    <hr style="border-color: #333; my: 20px;" />
+                    <p style="white-space: pre-wrap; color: #cbd5e1; line-height: 1.6;">${data.message}</p>
+                </div>
+            `,
+        }
+
+        await transporter.sendMail(mailOptions)
+        console.log('[Contact Form] Email exitosamente enviado vía Nodemailer a help.pragma@gmail.com')
 
         return {
             success: true,
