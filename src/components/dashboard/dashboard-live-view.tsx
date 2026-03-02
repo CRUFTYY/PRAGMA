@@ -25,7 +25,7 @@ interface DashboardLiveViewProps {
 }
 
 export function DashboardLiveView({ initialPositions, transactions, portfolioName }: DashboardLiveViewProps) {
-    const { prices = {}, exchangeRates = {}, dolarRates = {}, privacyMode, togglePrivacyMode } = usePrices()
+    const { prices = {}, extendedPrices = {}, exchangeRates = {}, dolarRates = {}, privacyMode, togglePrivacyMode } = usePrices()
     const [currency, setCurrency] = useState<'USD' | 'ARS'>('USD')
     const [isDraggable, setIsDraggable] = useState(false)
     const [mounted, setMounted] = useState(false)
@@ -129,6 +129,7 @@ export function DashboardLiveView({ initialPositions, transactions, portfolioNam
                 getRate={getRate}
                 isDraggable={isDraggable}
                 positions={valuedPositions}
+                extendedPrices={extendedPrices}
             />
         </div>
     )

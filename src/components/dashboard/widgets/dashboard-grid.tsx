@@ -35,13 +35,14 @@ interface DashboardGridProps {
     getRate: (type: string) => number
     isDraggable: boolean
     positions: any[]
+    extendedPrices?: Record<string, any>
 }
 
 const DEFAULT_ORDER = ['charts_row', 'assets', 'analysis']
 
 type AnalysisTab = 'benchmark' | 'projection' | 'stress' | 'alerts' | 'portfolios'
 
-export const DashboardGrid = memo(function DashboardGrid({ metricsData, allocationData, radarData, assetsData, currency, getRate, isDraggable, positions }: DashboardGridProps) {
+export const DashboardGrid = memo(function DashboardGrid({ metricsData, allocationData, radarData, assetsData, currency, getRate, isDraggable, positions, extendedPrices }: DashboardGridProps) {
     const [order, setOrder] = useState(DEFAULT_ORDER)
     const [analysisTab, setAnalysisTab] = useState<AnalysisTab>('benchmark')
 
@@ -94,7 +95,7 @@ export const DashboardGrid = memo(function DashboardGrid({ metricsData, allocati
                     if (id === 'assets') {
                         return (
                             <WidgetCard key={id} id="tour-asset-breakdown" title="Desglose de Activos" subtitle="Real-Time" isDraggable={isDraggable}>
-                                <AssetsWidget positions={assetsData} currency={currency} getRate={getRate} />
+                                <AssetsWidget positions={assetsData} currency={currency} getRate={getRate} extendedPrices={extendedPrices} />
                             </WidgetCard>
                         )
                     }

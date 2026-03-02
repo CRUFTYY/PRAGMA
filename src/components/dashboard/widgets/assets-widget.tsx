@@ -10,13 +10,14 @@ interface AssetsWidgetProps {
     positions: any[]
     currency: 'USD' | 'ARS'
     getRate: (type: string) => number
+    extendedPrices?: Record<string, any>
 }
 
 type SortKey = 'symbol' | 'value' | 'pnl'
 type SortDir = 'asc' | 'desc'
 type TypeFilter = 'ALL' | 'CRYPTO' | 'STOCK' | 'FIAT'
 
-export const AssetsWidget = memo(function AssetsWidget({ positions, currency, getRate }: AssetsWidgetProps) {
+export const AssetsWidget = memo(function AssetsWidget({ positions, currency, getRate, extendedPrices = {} }: AssetsWidgetProps) {
     const [sortKey, setSortKey] = useState<SortKey>('value')
     const [sortDir, setSortDir] = useState<SortDir>('desc')
     const [typeFilter, setTypeFilter] = useState<TypeFilter>('ALL')
@@ -90,8 +91,8 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                         key={f.key}
                         onClick={() => setTypeFilter(f.key)}
                         className={`px-2 md:px-2.5 py-1 text-[9px] md:text-[10px] font-bold uppercase tracking-wider rounded-md transition-all ${typeFilter === f.key
-                                ? 'bg-zinc-800 text-white'
-                                : 'text-zinc-500 hover:text-zinc-300'
+                            ? 'bg-zinc-800 text-white'
+                            : 'text-zinc-500 hover:text-zinc-300'
                             }`}
                     >
                         {f.label}
@@ -132,6 +133,16 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                         const displayCost = currency === 'USD' ? pos.averageCost : pos.averageCost * getRate(pos.type)
                         const isCash = pos.symbol === 'Liquidez'
 
+                        const posExtended = extendedPrices[pos.symbol]
+                        const isRegularMarket = posExtended?.marketState === 'REGULAR' || !posExtended?.marketState
+                        const marketLabel = posExtended?.marketState === 'PRE' ? 'Pre' : posExtended?.marketState === 'PREPRE' ? 'Pre' : (posExtended?.marketState === 'POST' || posExtended?.marketState === 'POSTPOST' || posExtended?.marketState === 'CLOSED') ? 'Post' : ''
+
+                        // Si no hay datos extendidos para PRE/POST o si el precio es undef, no mostramos
+                        const extendedPriceRaw = posExtended?.marketState === 'PRE' || posExtended?.marketState === 'PREPRE' ? posExtended?.preMarketPrice : posExtended?.postMarketPrice
+                        const extendedChange = posExtended?.marketState === 'PRE' || posExtended?.marketState === 'PREPRE' ? posExtended?.preMarketChangePercent : posExtended?.postMarketChangePercent
+
+                        const extendedPrice = currency === 'USD' ? extendedPriceRaw : extendedPriceRaw && (extendedPriceRaw * getRate(pos.type))
+
                         return (
                             <tr key={pos.symbol} className="hover:bg-white/[0.03] transition-colors group">
                                 <td className="p-4 font-bold text-white uppercase flex items-center gap-3">
@@ -146,13 +157,29 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                                     {isCash ? '-' : <PrivacyMask value={formatCurrency(displayCost, currency)} blur={false} />}
                                 </td>
                                 <td className="p-4 text-right font-mono text-zinc-300 hidden lg:table-cell">
-                                    {isCash ? '1.00' : <PrivacyMask value={formatCurrency(displayPrice, currency)} blur={false} />}
+                                    <div className="flex flex-col items-end">
+                                        {isCash ? '1.00' : <PrivacyMask value={formatCurrency(displayPrice, currency)} blur={false} />}
+                                        {!isCash && !isRegularMarket && extendedPrice && (
+                                            <span className="text-[10px] text-zinc-500 font-medium">
+                                                {marketLabel}: <PrivacyMask value={formatCurrency(extendedPrice, currency)} blur={false} />
+                                            </span>
+                                        )}
+                                    </div>
                                 </td>
                                 <td className="p-4 text-right font-mono text-white font-bold">
                                     <PrivacyMask value={formatMoney(displayValue)} />
                                 </td>
-                                <td className={`p-4 text-right font-mono ${pos.unrealizedPLPercent >= 0 ? 'text-green-400' : 'text-red-400'}`}>
-                                    {isCash ? '-' : <>{pos.unrealizedPLPercent >= 0 ? '+' : ''}{pos.unrealizedPLPercent?.toFixed(2)}%</>}
+                                <td className={`p-4 text-right font-mono`}>
+                                    <div className="flex flex-col items-end">
+                                        <div className={pos.unrealizedPLPercent >= 0 ? 'text-green-400' : 'text-red-400'}>
+                                            {isCash ? '-' : <>{pos.unrealizedPLPercent >= 0 ? '+' : ''}{pos.unrealizedPLPercent?.toFixed(2)}%</>}
+                                        </div>
+                                        {!isCash && !isRegularMarket && extendedChange !== undefined && (
+                                            <span className={`text-[10px] font-medium ${extendedChange >= 0 ? 'text-green-500/70' : 'text-red-500/70'}`}>
+                                                {extendedChange >= 0 ? '+' : ''}{extendedChange.toFixed(2)}%
+                                            </span>
+                                        )}
+                                    </div>
                                 </td>
                             </tr>
                         )

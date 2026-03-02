@@ -10,8 +10,22 @@ import { persistPrivacyMode } from '@/app/actions'
 // Slow-changing: exchange/dolar rates (API, every 30min)
 // User-driven:  privacy mode, connection status (rare changes)
 
+export type ExtendedPriceData = {
+    regularMarketPrice?: number;
+    regularMarketChange?: number;
+    regularMarketChangePercent?: number;
+    preMarketPrice?: number;
+    preMarketChange?: number;
+    preMarketChangePercent?: number;
+    postMarketPrice?: number;
+    postMarketChange?: number;
+    postMarketChangePercent?: number;
+    marketState?: string;
+}
+
 type LivePricesContextType = {
     prices: Record<string, number>
+    extendedPrices: Record<string, ExtendedPriceData>
 }
 
 type RatesContextType = {
@@ -25,7 +39,7 @@ type SettingsContextType = {
     togglePrivacyMode: () => void
 }
 
-const LivePricesContext = createContext<LivePricesContextType>({ prices: {} })
+const LivePricesContext = createContext<LivePricesContextType>({ prices: {}, extendedPrices: {} })
 const RatesContext = createContext<RatesContextType>({ exchangeRates: DEFAULT_RATES, dolarRates: {} })
 const SettingsContext = createContext<SettingsContextType>({
     isConnected: false,
@@ -56,10 +70,10 @@ export function useSettings() {
  * Use granular hooks above when possible to reduce re-renders.
  */
 export function usePrices() {
-    const { prices } = useContext(LivePricesContext)
+    const { prices, extendedPrices } = useContext(LivePricesContext)
     const { exchangeRates, dolarRates } = useContext(RatesContext)
     const { isConnected, privacyMode, togglePrivacyMode } = useContext(SettingsContext)
-    return { prices, exchangeRates, dolarRates, isConnected, privacyMode, togglePrivacyMode }
+    return { prices, extendedPrices, exchangeRates, dolarRates, isConnected, privacyMode, togglePrivacyMode }
 }
 
 
@@ -76,6 +90,7 @@ interface PriceProviderProps {
 
 export function PriceProvider({ children, initialPrices, initialRates, symbols, apiKey, initialPrivacyMode = false }: PriceProviderProps) {
     const [prices, setPrices] = useState<Record<string, number>>(initialPrices || {})
+    const [extendedPrices, setExtendedPrices] = useState<Record<string, ExtendedPriceData>>({})
     const [exchangeRates, setExchangeRates] = useState<ExchangeRates>(initialRates || DEFAULT_RATES)
     const [dolarRates, setDolarRates] = useState<Record<string, DolarRate>>({})
     const [isConnected, setIsConnected] = useState(false)
@@ -111,6 +126,36 @@ export function PriceProvider({ children, initialPrices, initialRates, symbols, 
         const interval = setInterval(updateRates, 2 * 60 * 1000) // Every 2 minutes — lightweight API
         return () => clearInterval(interval)
     }, [])
+
+    // Fetch extended market prices
+    useEffect(() => {
+        if (!symbols || symbols.length === 0) return
+
+        const fetchExtendedPrices = async () => {
+            try {
+                // Filter out non-stocks or cryptos that we don't fetch from Yahoo if needed, 
+                // but Yahoo will just ignore or return null for invalid ones.
+                const validSymbols = symbols.filter(s => !s.startsWith('BINANCE:'))
+                if (validSymbols.length === 0) return
+
+                const params = new URLSearchParams()
+                params.set('symbols', validSymbols.join(','))
+
+                const res = await fetch(`/api/market/extended?` + params.toString())
+                if (res.ok) {
+                    const data = await res.json()
+                    setExtendedPrices(data)
+                }
+            } catch (error) {
+                console.error('Error fetching extended prices:', error)
+            }
+        }
+
+        fetchExtendedPrices()
+        // Poll every 1 minute
+        const interval = setInterval(fetchExtendedPrices, 60 * 1000)
+        return () => clearInterval(interval)
+    }, [symbolsKey])
 
     // Batching Ref to store high-frequency updates without re-rendering
     const pendingUpdates = useRef<Record<string, number>>({})
@@ -177,7 +222,7 @@ export function PriceProvider({ children, initialPrices, initialRates, symbols, 
     }, [apiKey, symbolsKey])
 
     // ─── MEMOIZED VALUES (one per context) ────────────────────
-    const livePricesValue = useMemo(() => ({ prices }), [prices])
+    const livePricesValue = useMemo(() => ({ prices, extendedPrices }), [prices, extendedPrices])
     const ratesValue = useMemo(() => ({ exchangeRates, dolarRates }), [exchangeRates, dolarRates])
     const settingsValue = useMemo(() => ({ isConnected, privacyMode, togglePrivacyMode }), [isConnected, privacyMode, togglePrivacyMode])
 
