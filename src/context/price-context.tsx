@@ -145,6 +145,19 @@ export function PriceProvider({ children, initialPrices, initialRates, symbols, 
                 if (res.ok) {
                     const data = await res.json()
                     setExtendedPrices(data)
+
+                    // Sincronizar también el precio regular del mercado desde Yahoo cada 5s
+                    setPrices(prev => {
+                        const next = { ...prev }
+                        let changed = false
+                        for (const sym in data) {
+                            if (data[sym]?.regularMarketPrice) {
+                                next[sym] = data[sym].regularMarketPrice
+                                changed = true
+                            }
+                        }
+                        return changed ? next : prev
+                    })
                 }
             } catch (error) {
                 console.error('Error fetching extended prices:', error)
@@ -152,8 +165,8 @@ export function PriceProvider({ children, initialPrices, initialRates, symbols, 
         }
 
         fetchExtendedPrices()
-        // Poll every 1 minute
-        const interval = setInterval(fetchExtendedPrices, 60 * 1000)
+        // Poll every 5 seconds
+        const interval = setInterval(fetchExtendedPrices, 5 * 1000)
         return () => clearInterval(interval)
     }, [symbolsKey])
 
