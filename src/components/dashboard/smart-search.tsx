@@ -67,7 +67,7 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType }: SmartSe
                 <input
                     type="text"
                     placeholder="Busca un activo (ej: Apple, Bitcoin, CVX...)"
-                    className="w-full bg-black border border-zinc-800 rounded-xl p-3 pl-10 text-white uppercase font-mono tracking-widest focus:border-blue-500/50 outline-none transition-all"
+                    className="w-full bg-[var(--btn-bg-disabled)] border border-[var(--btn-border-default)] rounded-xl p-[var(--space-3)] pl-[var(--space-10)] text-white uppercase font-mono tracking-widest focus:border-blue-500/50 outline-none transition-all duration-[var(--transition-base)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--btn-focus-ring)]"
                     value={query}
                     onChange={(e) => {
                         setQuery(e.target.value)
@@ -75,19 +75,19 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType }: SmartSe
                     }}
                     onFocus={() => query.length >= 2 && setIsOpen(true)}
                 />
-                <div className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500">
+                <div className="absolute left-[var(--space-3)] top-1/2 -translate-y-1/2 text-[var(--text-tertiary)]">
                     {isLoading ? <Loader2 className="w-4 h-4 animate-spin text-blue-400" /> : <Search className="w-4 h-4" />}
                 </div>
             </div>
 
             {isOpen && results.length > 0 && (
-                <div className="absolute z-50 w-full mt-2 bg-stone-900/40 border border-white/10 rounded-xl shadow-lg overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-                    <div className="max-h-60 overflow-y-auto divide-y divide-white/5">
+                <div className="absolute z-50 w-full mt-2 bg-[var(--widget-bg)] border border-[var(--widget-border)] rounded-xl shadow-[var(--shadow-xl)] overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+                    <div className="max-h-60 overflow-y-auto divide-y divide-[var(--widget-border)]">
                         {results.map((asset, index) => (
                             <button
                                 key={`${asset.symbol}-${asset.type}-${index}`}
                                 type="button"
-                                className="w-full flex items-center justify-between p-4 hover:bg-white/5 transition-colors text-left group"
+                                className="w-full flex items-center justify-between p-[var(--space-4)] hover:bg-[var(--btn-bg-hover)] transition-colors duration-[var(--transition-base)] text-left group focus-visible:bg-[var(--btn-bg-hover)] focus-visible:outline-none"
                                 onClick={() => {
                                     onSelect(asset)
                                     setQuery(asset.symbol)
@@ -98,10 +98,10 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType }: SmartSe
                                     <AssetLogo symbol={asset.symbol} type={asset.type} className="w-8 h-8 flex-shrink-0" />
                                     <div>
                                         <div className="font-bold text-white group-hover:text-blue-400 transition-colors">{asset.symbol}</div>
-                                        <div className="text-xs text-zinc-500 line-clamp-1">{asset.name}</div>
+                                        <div className="text-xs text-[var(--text-tertiary)] line-clamp-1">{asset.name}</div>
                                     </div>
                                 </div>
-                                <div className="text-[10px] font-bold text-zinc-600 border border-zinc-800 px-1.5 py-0.5 rounded group-hover:border-blue-500/30 group-hover:text-blue-400 transition-all">
+                                <div className="text-[10px] font-bold text-[var(--text-tertiary)] border border-[var(--widget-border)] px-1.5 py-0.5 rounded group-hover:border-blue-500/30 group-hover:text-blue-400 transition-all duration-[var(--transition-base)]">
                                     {asset.type}
                                 </div>
                             </button>

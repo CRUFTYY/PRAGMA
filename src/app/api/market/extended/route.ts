@@ -13,13 +13,15 @@ export async function GET(request: Request) {
     const results: Record<string, any> = {}
 
     try {
-        const quotes = await yahooFinance.quote(symbols)
+        const quotes = await yahooFinance.quote(symbols, {
+            returnEmptyElements: true
+        })
 
         // Ensure quotes is an array for consistent processing
         const quotesArray = Array.isArray(quotes) ? quotes as any[] : [quotes]
 
         for (const quote of quotesArray) {
-            if (!quote) continue
+            if (!quote || !quote.symbol) continue
 
             results[quote.symbol] = {
                 regularMarketPrice: quote.regularMarketPrice,

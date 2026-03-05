@@ -53,11 +53,11 @@ export function DragDropZone({ onFileSelected, isLoading }: DragDropZoneProps) {
     return (
         <div
             className={`
-                relative border-2 border-dashed rounded-3xl p-12 transition-all duration-300
+                relative border-2 border-dashed rounded-[var(--widget-radius)] p-[var(--card-padding-lg)] transition-all duration-[var(--transition-base)]
                 flex flex-col items-center justify-center text-center cursor-pointer
                 ${isDragging
                     ? 'border-blue-500 bg-blue-500/10 scale-[1.02]'
-                    : 'border-zinc-800 hover:border-zinc-600 bg-zinc-900/50 hover:bg-zinc-900'
+                    : 'border-[var(--btn-border-default)] hover:border-[var(--btn-border-hover)] bg-[var(--btn-bg-disabled)] hover:bg-[var(--btn-bg-hover)]'
                 }
             `}
             onDragOver={handleDragOver}
@@ -85,7 +85,7 @@ export function DragDropZone({ onFileSelected, isLoading }: DragDropZoneProps) {
                             <Check className="w-8 h-8 text-white" />
                         </div>
                         <h3 className="text-lg font-bold text-white mb-1">{fileName}</h3>
-                        <p className="text-zinc-500 text-sm">Listo para procesar</p>
+                        <p className="text-[var(--text-secondary)] text-sm">Listo para procesar</p>
                     </motion.div>
                 ) : (
                     <motion.div
@@ -95,15 +95,15 @@ export function DragDropZone({ onFileSelected, isLoading }: DragDropZoneProps) {
                         className="flex flex-col items-center"
                     >
                         <div className={`
-                            w-16 h-16 rounded-2xl flex items-center justify-center mb-6 transition-colors
-                            ${isDragging ? 'bg-blue-500 text-white' : 'bg-zinc-800 text-zinc-400 group-hover:text-white'}
+                            w-16 h-16 rounded-2xl flex items-center justify-center mb-[var(--space-6)] transition-colors duration-[var(--transition-base)]
+                            ${isDragging ? 'bg-blue-500 text-white' : 'bg-[var(--widget-header-bg)] text-[var(--text-tertiary)] group-hover:text-white'}
                         `}>
                             <CloudUpload className="w-8 h-8" />
                         </div>
                         <h3 className="text-lg font-bold text-white mb-2">
                             Arrastra tu CSV acá
                         </h3>
-                        <p className="text-zinc-500 text-sm max-w-[200px]">
+                        <p className="text-[var(--text-secondary)] text-sm max-w-[200px]">
                             Soporta archivos de Binance, IBKR o nuestra plantilla genérica.
                         </p>
                     </motion.div>

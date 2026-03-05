@@ -159,7 +159,7 @@ export function GapHistoryChart() {
                         </div>
 
                         <div className="h-[300px] w-full">
-                            <ResponsiveContainer width="100%" height="100%">
+                            <ResponsiveContainer width="99%" height="100%">
                                 <ComposedChart data={data}>
                                     <defs>
                                         <linearGradient id="colorGap" x1="0" y1="0" x2="0" y2="1">

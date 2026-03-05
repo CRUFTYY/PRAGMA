@@ -89,28 +89,28 @@ export function CsvImporter({ portfolios, onClose }: CsvImporterProps) {
     }
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 animate-in fade-in duration-200">
-            <div className="bg-zinc-900 border border-white/10 rounded-3xl w-full max-w-4xl max-h-[90vh] overflow-y-auto shadow-lg relative">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-[var(--space-4)] bg-black/80 animate-in fade-in duration-200">
+            <div className="bg-[var(--widget-bg)] border border-[var(--widget-border)] rounded-[var(--widget-radius)] w-full max-w-4xl max-h-[90vh] overflow-y-auto shadow-[var(--shadow-2xl)] relative">
                 <button
                     onClick={onClose}
-                    className="absolute top-4 right-4 p-2 rounded-full hover:bg-white/10 transition-colors z-10"
+                    className="absolute top-[var(--space-4)] right-[var(--space-4)] p-[var(--space-2)] rounded-full hover:bg-[var(--btn-bg-hover)] transition-colors duration-[var(--transition-base)] z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--btn-focus-ring)]"
                 >
-                    <X className="w-5 h-5 text-zinc-400" />
+                    <X className="w-5 h-5 text-[var(--text-secondary)]" />
                 </button>
 
-                <div className="p-8">
-                    <h2 className="text-2xl font-black text-white mb-2">Importar Historial</h2>
-                    <p className="text-zinc-400 mb-8">Sube tu archivo CSV para poblar tu portafolio masivamente.</p>
+                <div className="p-[var(--card-padding-lg)]">
+                    <h2 className="text-2xl font-black text-white mb-[var(--space-2)]">Importar Historial</h2>
+                    <p className="text-[var(--text-secondary)] mb-[var(--space-8)]">Sube tu archivo CSV para poblar tu portafolio masivamente.</p>
 
                     {/* Portfolio Selector */}
-                    <div className="mb-8">
-                        <label className="block text-xs font-bold uppercase text-zinc-500 mb-2">
+                    <div className="mb-[var(--space-8)]">
+                        <label className="block text-xs font-bold uppercase text-[var(--text-tertiary)] mb-[var(--space-2)]">
                             Portafolio Destino
                         </label>
                         <select
                             value={selectedPortfolio}
                             onChange={(e) => setSelectedPortfolio(e.target.value)}
-                            className="w-full bg-black border border-zinc-800 rounded-xl p-3 text-white outline-none focus:border-blue-500 transition-colors"
+                            className="w-full bg-[var(--btn-bg-disabled)] border border-[var(--btn-border-default)] rounded-xl p-[var(--space-3)] text-white outline-none transition-colors duration-[var(--transition-base)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--btn-focus-ring)]"
                         >
                             <option value="" disabled>Selecciona un portafolio</option>
                             {portfolios.map(p => (

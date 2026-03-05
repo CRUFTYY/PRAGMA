@@ -181,6 +181,63 @@
     /* 1280px — 7xl */
     --grid-gap: var(--space-6);
     --grid-gap-lg: var(--space-8);
+
+    /* ── 12-Column Grid System ── */
+    --grid-columns: 12;
+    --grid-gutter: var(--space-6);
+    /* 24px gutter */
+    --grid-margin: var(--space-6);
+    /* 24px outer margin */
+
+    /* ── Content Width Breakpoints ── */
+    --content-sm: 40rem;
+    /* 640px */
+    --content-md: 48rem;
+    /* 768px */
+    --content-lg: 64rem;
+    /* 1024px */
+    --content-xl: 80rem;
+    /* 1280px */
+
+    /* ── Semantic Spacing Aliases (8pt grid) ── */
+    --section-gap: var(--space-16);
+    /* 64px — between major sections */
+    --section-gap-sm: var(--space-10);
+    /* 40px — between sub-sections */
+    --card-padding: var(--space-4);
+    /* 16px — compact card padding */
+    --card-padding-md: var(--space-5);
+    /* 20px — standard card padding */
+    --card-padding-lg: var(--space-6);
+    /* 24px — spacious card padding */
+    --table-cell-padding: var(--space-4);
+    /* 16px — table cell padding */
+    --input-height: 2.5rem;
+    /* 40px — standard input height */
+    --input-height-sm: 2rem;
+    /* 32px — compact input */
+    --input-height-lg: 2.75rem;
+    /* 44px — large input */
+
+    /* ── Semantic Color Aliases ── */
+    --surface-primary: var(--widget-bg);
+    --surface-elevated: var(--widget-bg-hover);
+    --surface-overlay: rgba(0, 0, 0, 0.7);
+    --border-subtle: var(--widget-border);
+    --border-default: var(--widget-border-hover);
+    --text-primary: #ffffff;
+    --text-secondary: #a1a1aa;
+    /* zinc-400 */
+    --text-tertiary: #71717a;
+    /* zinc-500 */
+    --text-muted: #52525b;
+    /* zinc-600 */
+    --accent-positive: #34d399;
+    /* emerald-400 */
+    --accent-negative: #f87171;
+    /* red-400 */
+    --accent-info: #60a5fa;
+    /* blue-400 */
   }
 
   .light {
@@ -382,6 +439,25 @@
     @apply bg-background text-foreground;
     background-color: #050505;
     color: #ffffff;
+    /* ── 8pt Baseline Typography Enforcement ── */
+    line-height: 1.5rem;
+    /* 24px baseline */
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    /* Inter specific features */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* ── Headings Baseline Alignment ── */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    line-height: calc(1ex / 0.32);
+    /* Align headings to baseline grid */
+    margin-bottom: var(--space-4);
   }
 
   /* Retro Mode Override on Body */

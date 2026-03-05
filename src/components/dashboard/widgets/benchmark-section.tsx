@@ -80,15 +80,15 @@ export const BenchmarkSection = memo(function BenchmarkSection({ positions, isWi
             )}
 
             {loading ? (
-                <div className="h-64 border border-zinc-800 rounded-xl bg-zinc-900/50 flex items-center justify-center animate-pulse">
-                    <span className="text-zinc-500 text-sm">Analizando mercado histórico...</span>
+                <div className="h-64 border border-[var(--widget-border)] rounded-xl bg-[var(--widget-bg)] flex items-center justify-center animate-pulse">
+                    <span className="text-[var(--text-tertiary)] text-sm">Analizando mercado histórico...</span>
                 </div>
             ) : data ? (
                 <>
-                    <div className={`${isWidget ? 'bg-transparent border-0 p-0' : 'bg-zinc-900/50 border border-zinc-800 rounded-xl p-6'}`}>
+                    <div className={`${isWidget ? 'bg-transparent border-0 p-0' : 'bg-[var(--widget-bg)] border border-[var(--widget-border)] rounded-xl p-[var(--card-padding-lg)]'}`}>
                         <div className="flex justify-between items-center mb-4">
-                            <h3 className="text-sm font-bold text-zinc-400 uppercase tracking-widest">Backtesting (1 AÑO)</h3>
-                            <span className="text-[10px] text-zinc-600 bg-zinc-900 border border-zinc-800 px-2 py-1 rounded">Simulación basada en tenencia actual</span>
+                            <h3 className="text-sm font-bold text-[var(--text-secondary)] uppercase tracking-widest">Backtesting (1 AÑO)</h3>
+                            <span className="text-[10px] text-[var(--text-muted)] bg-[var(--widget-header-bg)] border border-[var(--widget-border)] px-2 py-1 rounded">Simulación basada en tenencia actual</span>
                         </div>
                         <BenchmarkChart data={data.chart} />
                     </div>
@@ -96,8 +96,8 @@ export const BenchmarkSection = memo(function BenchmarkSection({ positions, isWi
                     <RiskMetrics data={data.metrics} />
                 </>
             ) : (
-                <div className="h-32 border border-zinc-800 rounded-xl bg-zinc-900/50 flex items-center justify-center">
-                    <span className="text-zinc-500 text-sm">No se pudieron cargar los datos de referencia.</span>
+                <div className="h-32 border border-[var(--widget-border)] rounded-xl bg-[var(--widget-bg)] flex items-center justify-center">
+                    <span className="text-[var(--text-tertiary)] text-sm">No se pudieron cargar los datos de referencia.</span>
                 </div>
             )}
         </div>

@@ -34,7 +34,7 @@ export function TransactionsList({ transactions, portfolios }: TransactionsListP
                     </Link>
                     <button
                         onClick={() => setShowImporter(true)}
-                        className="inline-flex items-center gap-2 px-4 py-2 bg-zinc-900 border border-zinc-800 text-white text-sm font-bold rounded-full hover:bg-zinc-800 transition-colors"
+                        className="inline-flex items-center gap-2 px-4 py-2 bg-[var(--btn-bg-default)] border border-[var(--btn-border-default)] text-[var(--btn-text-hover)] text-sm font-bold rounded-full hover:bg-[var(--btn-bg-hover)] hover:border-[var(--btn-border-hover)] hover:-translate-y-0.5 shadow-[var(--btn-shadow-hover)] transition-all duration-[var(--transition-base)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50"
                     >
                         <FileSpreadsheet className="w-4 h-4 text-emerald-500" />
                         Importar CSV
@@ -42,10 +42,10 @@ export function TransactionsList({ transactions, portfolios }: TransactionsListP
                 </div>
             </div>
 
-            <div className="border border-white/5 rounded-2xl overflow-hidden bg-stone-950/20">
+            <div className="border border-[var(--widget-border)] rounded-[var(--widget-radius)] overflow-hidden bg-[var(--widget-bg)] shadow-[var(--widget-shadow)]">
                 <div className="overflow-x-auto">
                     <table className="w-full text-left text-sm min-w-[800px]">
-                        <thead className="bg-white/5 text-zinc-500 uppercase tracking-widest text-[10px] font-bold">
+                        <thead className="bg-[var(--widget-header-bg)] text-[var(--text-tertiary)] uppercase tracking-widest text-[10px] font-bold">
                             <tr>
                                 <th className="p-4 md:p-5">Fecha</th>
                                 <th className="p-4 md:p-5">Activo</th>
@@ -57,11 +57,11 @@ export function TransactionsList({ transactions, portfolios }: TransactionsListP
                                 <th className="p-4 md:p-5 text-right">Acciones</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-white/5">
+                        <tbody className="divide-y divide-[var(--widget-border)]">
                             {transactions?.map((tx) => (
                                 <Fragment key={tx.id}>
                                     <tr
-                                        className="hover:bg-white/[0.03] transition-colors group cursor-pointer"
+                                        className="hover:bg-[var(--btn-bg-hover)] transition-colors duration-[var(--transition-base)] group cursor-pointer"
                                         onClick={() => setExpandedTx(expandedTx === tx.id ? null : tx.id)}
                                     >
                                         <td className="p-4 md:p-5 text-zinc-400 font-mono text-[10px] md:text-xs">
@@ -112,7 +112,7 @@ export function TransactionsList({ transactions, portfolios }: TransactionsListP
                                         </td>
                                     </tr>
                                     {expandedTx === tx.id && tx.notes && (
-                                        <tr className="bg-white/[0.02]">
+                                        <tr className="bg-[var(--btn-bg-default)]">
                                             <td colSpan={8} className="p-4 md:p-6 relative">
                                                 <div className="absolute left-0 top-0 bottom-0 w-1 bg-green-500/50"></div>
                                                 <div className="ml-4 space-y-2">

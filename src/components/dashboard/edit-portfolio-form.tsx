@@ -51,19 +51,19 @@ export function EditPortfolioForm({ portfolio, isOpen, onClose }: EditPortfolioF
     }
 
     return createPortal(
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60">
-            <div className="w-full max-w-xl p-8 bg-zinc-900 border border-white/10 rounded-3xl shadow-lg animate-in fade-in zoom-in-95 duration-200">
-                <div className="mb-8">
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-[var(--space-4)] bg-black/60">
+            <div className="w-full max-w-xl p-[var(--card-padding-lg)] bg-[var(--widget-bg)] border border-[var(--widget-border)] rounded-[var(--widget-radius)] shadow-[var(--shadow-2xl)] animate-in fade-in zoom-in-95 duration-200">
+                <div className="mb-[var(--space-8)]">
                     <h2 className="text-xl font-bold text-white">Editar Portafolio</h2>
-                    <p className="text-sm text-zinc-500">Actualiza los detalles de tu entidad de inversión.</p>
+                    <p className="text-sm text-[var(--text-secondary)]">Actualiza los detalles de tu entidad de inversión.</p>
                 </div>
 
-                <form onSubmit={handleSubmit} className="space-y-6">
-                    <div className="space-y-2">
-                        <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-zinc-500">Nombre del Portafolio</label>
+                <form onSubmit={handleSubmit} className="space-y-[var(--space-6)]">
+                    <div className="space-y-[var(--space-2)]">
+                        <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Nombre del Portafolio</label>
                         <input
                             type="text"
-                            className="w-full bg-black border border-zinc-800 rounded-xl p-3 text-white focus:border-blue-500/50 outline-none transition-colors"
+                            className="w-full bg-[var(--btn-bg-disabled)] border border-[var(--btn-border-default)] rounded-xl p-[var(--space-3)] text-[var(--text-primary)] focus:border-blue-500/50 outline-none transition-colors placeholder-[var(--text-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--btn-focus-ring)]"
                             value={name}
                             onChange={e => setName(e.target.value)}
                             placeholder="Ej: Cold Wallet, Broker USA..."
@@ -71,10 +71,10 @@ export function EditPortfolioForm({ portfolio, isOpen, onClose }: EditPortfolioF
                         />
                     </div>
 
-                    <div className="space-y-2">
-                        <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-zinc-500">Moneda Base</label>
+                    <div className="space-y-[var(--space-2)]">
+                        <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Moneda Base</label>
                         <select
-                            className="w-full bg-black border border-zinc-800 rounded-xl p-3 text-white focus:border-blue-500/50 outline-none transition-colors"
+                            className="w-full bg-[var(--btn-bg-disabled)] border border-[var(--btn-border-default)] rounded-xl p-[var(--space-3)] text-[var(--text-primary)] focus:border-blue-500/50 outline-none transition-colors placeholder-[var(--text-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--btn-focus-ring)]"
                             value={currency}
                             onChange={e => setCurrency(e.target.value)}
                         >
@@ -84,35 +84,35 @@ export function EditPortfolioForm({ portfolio, isOpen, onClose }: EditPortfolioF
                         </select>
                     </div>
 
-                    <div className="space-y-2">
-                        <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-zinc-500">Descripción (Opcional)</label>
+                    <div className="space-y-[var(--space-2)]">
+                        <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Descripción (Opcional)</label>
                         <textarea
-                            className="w-full bg-black border border-zinc-800 rounded-xl p-3 text-white focus:border-blue-500/50 outline-none transition-colors h-24 resize-none"
+                            className="w-full bg-[var(--btn-bg-disabled)] border border-[var(--btn-border-default)] rounded-xl p-[var(--space-3)] text-[var(--text-primary)] focus:border-blue-500/50 outline-none transition-colors placeholder-[var(--text-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--btn-focus-ring)] h-24 resize-none"
                             value={description}
                             onChange={e => setDescription(e.target.value)}
                             placeholder="Nota sobre el origen o propósito de los fondos..."
                         />
                     </div>
 
-                    <div className="flex gap-4 pt-4">
+                    <div className="flex gap-[var(--space-4)] pt-[var(--space-4)]">
                         <button
                             type="button"
                             onClick={onClose}
-                            className="flex-1 py-4 bg-zinc-800 text-white font-bold uppercase tracking-[0.2em] text-xs hover:bg-zinc-700 transition-all rounded-2xl"
+                            className="flex-1 py-[var(--space-4)] bg-[var(--btn-bg-default)] border border-[var(--btn-border-default)] text-[var(--text-secondary)] font-bold uppercase tracking-[0.2em] text-xs hover:bg-[var(--btn-bg-hover)] transition-all rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--btn-focus-ring)]"
                         >
                             Cancelar
                         </button>
                         <button
                             type="submit"
                             disabled={loading}
-                            className="flex-[2] py-4 bg-white text-black font-extrabold uppercase tracking-[0.2em] text-xs hover:bg-zinc-200 active:scale-[0.98] transition-all rounded-2xl shadow-[0_10px_30px_rgba(255,255,255,0.05)]"
+                            className="flex-[2] py-[var(--space-4)] bg-[var(--text-primary)] text-[var(--bg-primary)] font-extrabold uppercase tracking-[0.2em] text-xs hover:opacity-90 active:scale-[0.98] transition-all rounded-2xl shadow-[var(--widget-shadow-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--btn-focus-ring)]"
                         >
                             {loading ? 'Guardando...' : 'Actualizar Portafolio'}
                         </button>
                     </div>
                 </form>
-            </div >
-        </div >,
+            </div>
+        </div>,
         document.body
     )
 }

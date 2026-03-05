@@ -31,7 +31,7 @@ export function CoherenceRadar({ data }: CoherenceRadarProps) {
     return (
         <div id="tour-coherence-radar" className="w-full">
             <div className="h-[260px]">
-                <ResponsiveContainer width="100%" height="100%">
+                <ResponsiveContainer width="99%" height="100%">
                     <RadarChart cx="50%" cy="50%" outerRadius="80%" data={data}>
                         <PolarGrid stroke="#ffffff10" />
                         <PolarAngleAxis
@@ -70,15 +70,15 @@ export function CoherenceRadar({ data }: CoherenceRadarProps) {
             </div>
 
             {/* Score interpretation */}
-            <div className="flex items-center justify-between px-2 pt-2 border-t border-white/5">
+            <div className="flex items-center justify-between px-2 pt-2 border-t border-[var(--widget-border)]">
                 <div className="flex items-center gap-2">
-                    <span className="text-[10px] text-zinc-400 uppercase tracking-wider font-bold">Coherencia</span>
+                    <span className="text-[10px] text-[var(--text-tertiary)] uppercase tracking-wider font-bold">Coherencia</span>
                     <span className={`text-sm font-bold font-mono ${scoreColor}`}>{score}/100</span>
-                    <span className="text-[10px] text-zinc-400">— {scoreLabel}</span>
+                    <span className="text-[10px] text-[var(--text-tertiary)]">— {scoreLabel}</span>
                 </div>
                 {weakest && (
-                    <span className="text-[10px] text-zinc-400 hidden md:inline">
-                        Débil: <span className="text-zinc-300 font-medium">{weakest.subject}</span>
+                    <span className="text-[10px] text-[var(--text-tertiary)] hidden md:inline">
+                        Débil: <span className="text-[var(--text-secondary)] font-medium">{weakest.subject}</span>
                     </span>
                 )}
             </div>

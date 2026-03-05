@@ -20,10 +20,10 @@ export function ThesisClock({ assets }: { assets: Asset[] }) {
                 const needsReview = isPast(nextReviewDate)
 
                 return (
-                    <div key={asset.id} className="flex items-center justify-between p-4 border border-white/5 bg-white/5 rounded-lg">
+                    <div key={asset.id} className="flex items-center justify-between p-[var(--card-padding)] border border-[var(--widget-border)] bg-[var(--widget-header-bg)] rounded-lg">
                         <div>
                             <h4 className="font-medium text-white">{asset.name}</h4>
-                            <p className="text-xs text-zinc-500">Revisión programada</p>
+                            <p className="text-xs text-[var(--text-tertiary)]">Revisión programada</p>
                         </div>
 
                         <div className={`text-right ${needsReview ? 'text-red-400' : 'text-zinc-400'}`}>
@@ -40,7 +40,7 @@ export function ThesisClock({ assets }: { assets: Asset[] }) {
             })}
 
             {assets.length === 0 && (
-                <div className="text-center text-zinc-600 py-8">
+                <div className="text-center text-[var(--text-muted)] py-[var(--space-8)]">
                     No hay activos bajo gobernanza.
                 </div>
             )}

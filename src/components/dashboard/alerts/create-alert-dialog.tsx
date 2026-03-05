@@ -92,7 +92,7 @@ export function CreateAlertDialog({ children, onCreated }: { children: React.Rea
             <DialogTrigger asChild>
                 {children}
             </DialogTrigger>
-            <DialogContent className="bg-zinc-950 border-zinc-800 text-white sm:max-w-[425px]">
+            <DialogContent className="bg-stone-950 border border-white/5 text-white sm:max-w-[425px] shadow-[var(--shadow-xl)]">
                 <DialogHeader>
                     <DialogTitle>Crear Alerta de Precio</DialogTitle>
                 </DialogHeader>
@@ -100,10 +100,10 @@ export function CreateAlertDialog({ children, onCreated }: { children: React.Rea
                 {step === 'SYMBOL' ? (
                     <div className="space-y-4 pt-4">
                         <div className="relative">
-                            <Search className="absolute left-3 top-2.5 h-4 w-4 text-zinc-500" />
+                            <Search className="absolute left-3 top-2.5 h-4 w-4 text-[var(--text-tertiary)]" />
                             <input
                                 placeholder="Buscar activo (ej: BTC, AAPL)..."
-                                className="w-full bg-zinc-900 border border-zinc-800 rounded-lg pl-9 pr-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                className="w-full bg-[var(--btn-bg-disabled)] border border-[var(--btn-border-default)] rounded-lg pl-9 pr-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--btn-focus-ring)] placeholder-[var(--text-muted)] text-white"
                                 value={query}
                                 onChange={(e) => setQuery(e.target.value)}
                                 autoFocus
@@ -139,48 +139,48 @@ export function CreateAlertDialog({ children, onCreated }: { children: React.Rea
                         </div>
                     </div>
                 ) : (
-                    <form onSubmit={handleSubmit} className="space-y-4 pt-4">
-                        <div className="flex items-center gap-2 p-3 bg-zinc-900 rounded-lg border border-zinc-800">
+                    <form onSubmit={handleSubmit} className="space-y-[var(--space-4)] pt-[var(--space-4)]">
+                        <div className="flex items-center gap-[var(--space-2)] p-[var(--space-3)] bg-[var(--widget-bg)] rounded-lg border border-[var(--widget-border)]">
                             <div className="font-bold text-lg">{symbol}</div>
                             <button
                                 type="button"
                                 onClick={() => setStep('SYMBOL')}
-                                className="text-xs text-purple-400 hover:text-purple-300 ml-auto"
+                                className="text-xs text-emerald-400 hover:text-emerald-300 ml-auto transition-colors duration-[var(--transition-base)]"
                             >
                                 Cambiar
                             </button>
                         </div>
 
                         <div className="grid grid-cols-2 gap-4">
-                            <div className="space-y-2">
-                                <label className="text-xs text-zinc-400 font-bold uppercase">Condición</label>
-                                <div className="flex bg-zinc-900 p-1 rounded-lg border border-zinc-800">
+                            <div className="space-y-[var(--space-2)]">
+                                <label className="text-xs text-[var(--text-secondary)] font-bold uppercase tracking-wider">Condición</label>
+                                <div className="flex bg-[var(--widget-bg)] p-[var(--space-1)] rounded-lg border border-[var(--widget-border)]">
                                     <button
                                         type="button"
                                         onClick={() => setCondition('ABOVE')}
-                                        className={`flex-1 py-1.5 text-xs font-bold rounded-md transition-all ${condition === 'ABOVE' ? 'bg-zinc-800 text-green-400' : 'text-zinc-500 hover:text-zinc-300'}`}
+                                        className={`flex-1 py-[var(--space-1\.5)] text-xs font-bold rounded-md transition-all duration-[var(--transition-base)] ${condition === 'ABOVE' ? 'bg-[var(--tab-bg-active)] text-green-400 shadow-[var(--tab-shadow-active)]' : 'text-[var(--text-tertiary)] hover:text-[var(--text-secondary)] hover:bg-[var(--tab-bg-hover)]'}`}
                                     >
                                         Mayor que
                                     </button>
                                     <button
                                         type="button"
                                         onClick={() => setCondition('BELOW')}
-                                        className={`flex-1 py-1.5 text-xs font-bold rounded-md transition-all ${condition === 'BELOW' ? 'bg-zinc-800 text-red-400' : 'text-zinc-500 hover:text-zinc-300'}`}
+                                        className={`flex-1 py-[var(--space-1\.5)] text-xs font-bold rounded-md transition-all duration-[var(--transition-base)] ${condition === 'BELOW' ? 'bg-[var(--tab-bg-active)] text-red-400 shadow-[var(--tab-shadow-active)]' : 'text-[var(--text-tertiary)] hover:text-[var(--text-secondary)] hover:bg-[var(--tab-bg-hover)]'}`}
                                     >
                                         Menor que
                                     </button>
                                 </div>
                             </div>
 
-                            <div className="space-y-2">
-                                <label className="text-xs text-zinc-400 font-bold uppercase">Precio Objetivo</label>
+                            <div className="space-y-[var(--space-2)]">
+                                <label className="text-xs text-[var(--text-secondary)] font-bold uppercase tracking-wider">Precio Objetivo</label>
                                 <div className="relative">
-                                    <span className="absolute left-3 top-2 text-zinc-500">$</span>
+                                    <span className="absolute left-[var(--space-3)] top-[var(--space-2)] text-[var(--text-tertiary)]">$</span>
                                     <input
                                         type="number"
                                         step="any"
                                         placeholder="0.00"
-                                        className="w-full bg-zinc-900 border border-zinc-800 rounded-lg pl-6 pr-4 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                        className="w-full bg-[var(--btn-bg-disabled)] border border-[var(--btn-border-default)] rounded-lg pl-[var(--space-6)] pr-[var(--space-4)] py-[var(--space-1\.5)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--btn-focus-ring)] text-white placeholder-[var(--text-muted)]"
                                         value={targetPrice}
                                         onChange={(e) => setTargetPrice(e.target.value)}
                                         required
@@ -192,7 +192,7 @@ export function CreateAlertDialog({ children, onCreated }: { children: React.Rea
                         <button
                             type="submit"
                             disabled={loading || !targetPrice}
-                            className="w-full bg-white text-black py-2 rounded-lg font-bold hover:bg-zinc-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                            className="w-full bg-white text-black py-2 rounded-lg font-bold hover:bg-zinc-200 transition-all duration-[var(--transition-base)] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--btn-focus-ring)]"
                         >
                             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Plus className="w-4 h-4" /> Crear Alerta</>}
                         </button>

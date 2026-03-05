@@ -144,10 +144,10 @@ export function HeroDashboardMock() {
     }, [])
 
     return (
-        <div className="w-full bg-[#050505] border border-white/10 rounded-xl overflow-hidden shadow-lg shadow-blue-900/10 flex flex-col relative group">
+        <div className="w-full bg-[var(--bg-primary)] border border-[var(--widget-border)] rounded-[var(--widget-radius)] overflow-hidden shadow-[var(--shadow-xl)] shadow-blue-900/10 flex flex-col relative group">
 
             {/* Window Chrome / Fake Browser Header */}
-            <div className="h-10 border-b border-white/5 bg-[#09090b] flex items-center px-4 justify-between select-none">
+            <div className="h-[var(--space-10)] border-b border-[var(--widget-border)] bg-[var(--widget-bg)] flex items-center px-[var(--space-4)] justify-between select-none">
                 <div className="flex gap-2">
                     <div className="w-3 h-3 rounded-full bg-red-500/20 group-hover:bg-red-500/60 transition-colors"></div>
                     <div className="w-3 h-3 rounded-full bg-yellow-500/20 group-hover:bg-yellow-500/60 transition-colors"></div>
@@ -155,19 +155,19 @@ export function HeroDashboardMock() {
                 </div>
 
                 {/* Omnibar mock */}
-                <div className="hidden md:flex items-center gap-2 px-3 py-1 rounded-md bg-white/5 text-[10px] text-zinc-400 font-mono border border-white/5">
+                <div className="hidden md:flex items-center gap-[var(--space-2)] px-[var(--space-3)] py-[var(--space-1)] rounded-md bg-[var(--btn-bg-disabled)] text-[10px] text-[var(--text-tertiary)] font-mono border border-[var(--btn-border-default)]">
                     <Lock className="w-3 h-3" />
                     <span>pragma.financial/dashboard</span>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-[var(--space-2)]">
                     <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
-                    <span className="text-[10px] uppercase font-bold text-zinc-400">Live</span>
+                    <span className="text-[10px] uppercase font-bold text-[var(--text-secondary)]">Live</span>
                 </div>
             </div>
 
             {/* Content Area - Simulated Dashboard */}
-            <div className="p-4 md:p-6 lg:p-8 bg-[#050505] flex flex-col gap-6 scale-[0.9] md:scale-100 origin-top">
+            <div className="p-[var(--space-4)] md:p-[var(--space-6)] lg:p-[var(--space-8)] bg-[var(--app-bg)] flex flex-col gap-[var(--space-6)] scale-[0.9] md:scale-100 origin-top">
 
                 {/* Metric Cards - Privacy Mask Enabled by default via context */}
                 <div className="pointer-events-none">
@@ -201,9 +201,9 @@ export function HeroDashboardMock() {
                 </div>
 
                 {/* Assets Table */}
-                <div className="rounded-2xl border border-white/5 bg-stone-900/90 overflow-hidden pointer-events-none">
-                    <div className="p-4 border-b border-white/5 bg-white/[0.02]">
-                        <h3 className="text-sm font-bold text-white uppercase tracking-wider">Activos en Cartera</h3>
+                <div className="rounded-[var(--widget-radius)] border border-[var(--widget-border)] bg-[var(--widget-bg)] overflow-hidden pointer-events-none">
+                    <div className="p-[var(--space-4)] border-b border-[var(--widget-border)] bg-[var(--widget-header-bg)]">
+                        <h3 className="text-sm font-bold text-[var(--text-primary)] uppercase tracking-wider">Activos en Cartera</h3>
                     </div>
                     <AssetsWidget
                         positions={metrics.netWorth ? positions : []} // Fallback check
@@ -214,7 +214,7 @@ export function HeroDashboardMock() {
             </div>
 
             {/* Overlay Gradient to fade out bottom */}
-            <div className="absolute bottom-0 left-0 w-full h-32 bg-gradient-to-t from-[#050505] to-transparent pointer-events-none"></div>
+            <div className="absolute bottom-0 left-0 w-full h-[var(--space-32)] bg-gradient-to-t from-[var(--bg-primary)] to-transparent pointer-events-none"></div>
         </div>
     )
 }

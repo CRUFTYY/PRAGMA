@@ -66,18 +66,16 @@ export default async function DashboardLayout({
             initialPrivacyMode={profile?.privacy_mode || false}
         >
             <div
-                className="min-h-screen bg-background"
+                className="min-h-screen bg-[var(--app-bg)] flex flex-col md:grid"
                 style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'var(--sidebar-width) minmax(0, 1fr)',
-                    gridTemplateRows: '1fr auto',
+                    gridTemplateColumns: 'var(--sidebar-width) minmax(0, 1fr)'
                 }}
             >
                 {/* Navigation (Desktop Sidebar + Mobile Header/Menu) */}
-                <DashboardNav userEmail={session.user.email} activePortfolioId={activePortfolioId} />
+                <DashboardNav userEmail={session?.user?.email} activePortfolioId={activePortfolioId} />
 
                 {/* Main Content */}
-                <main className="flex flex-col min-w-0 col-start-1 col-end-3 md:col-start-2 md:col-end-3 row-start-1 row-end-3">
+                <main className="flex flex-col flex-1 min-w-0 w-full overflow-x-hidden">
                     <OnboardingTour />
                     <AlertManager />
                     <div id="tour-welcome" className="flex-1 p-4 md:p-[var(--space-8)] space-y-[var(--space-8)]">

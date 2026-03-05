@@ -30,15 +30,15 @@ export function RiskCalculatorClient() {
     const maxDrawdown = (cryptoAllocation * 0.6) + (stocksAllocation * 0.25) // Estimate 60% drop in crypto, 25% in stocks
 
     return (
-        <div className="bg-zinc-950 border border-white/10 rounded-2xl p-6 md:p-8 mt-12">
-            <h2 className="text-2xl font-bold mb-6">Simulador de Riesgo Sistémico</h2>
+        <div className="bg-[var(--widget-bg)] border border-[var(--widget-border)] rounded-[var(--widget-radius)] p-[var(--space-6)] md:p-[var(--space-8)] mt-[var(--space-12)]">
+            <h2 className="text-2xl font-bold mb-[var(--space-6)]">Simulador de Riesgo Sistémico</h2>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-                <div className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-[var(--space-12)]">
+                <div className="space-y-[var(--space-6)]">
                     <div>
-                        <div className="flex justify-between mb-2">
-                            <label className="text-sm font-medium text-zinc-300">Criptoactivos (Alta Volatilidad)</label>
-                            <span className="text-sm text-zinc-500">{cryptoAllocation}%</span>
+                        <div className="flex justify-between mb-[var(--space-2)]">
+                            <label className="text-sm font-medium text-[var(--text-secondary)]">Criptoactivos (Alta Volatilidad)</label>
+                            <span className="text-sm text-[var(--text-tertiary)]">{cryptoAllocation}%</span>
                         </div>
                         <input
                             type="range"
@@ -49,9 +49,9 @@ export function RiskCalculatorClient() {
                         />
                     </div>
                     <div>
-                        <div className="flex justify-between mb-2">
-                            <label className="text-sm font-medium text-zinc-300">Acciones / CEDEARs (Media Volatilidad)</label>
-                            <span className="text-sm text-zinc-500">{stocksAllocation}%</span>
+                        <div className="flex justify-between mb-[var(--space-2)]">
+                            <label className="text-sm font-medium text-[var(--text-secondary)]">Acciones / CEDEARs (Media Volatilidad)</label>
+                            <span className="text-sm text-[var(--text-tertiary)]">{stocksAllocation}%</span>
                         </div>
                         <input
                             type="range"
@@ -62,9 +62,9 @@ export function RiskCalculatorClient() {
                         />
                     </div>
                     <div>
-                        <div className="flex justify-between mb-2">
-                            <label className="text-sm font-medium text-zinc-300">Efectivo / Renta Fija Corta (Refugio)</label>
-                            <span className="text-sm text-zinc-500">{cashAllocation}%</span>
+                        <div className="flex justify-between mb-[var(--space-2)]">
+                            <label className="text-sm font-medium text-[var(--text-secondary)]">Efectivo / Renta Fija Corta (Refugio)</label>
+                            <span className="text-sm text-[var(--text-tertiary)]">{cashAllocation}%</span>
                         </div>
                         <input
                             type="range"
@@ -76,27 +76,27 @@ export function RiskCalculatorClient() {
                     </div>
 
                     {!isBalanced && (
-                        <div className="flex items-center gap-2 text-sm text-red-400 bg-red-500/10 p-3 rounded-lg border border-red-500/20">
+                        <div className="flex items-center gap-[var(--space-2)] text-sm text-red-400 bg-red-500/10 p-[var(--space-3)] rounded-lg border border-red-500/20">
                             <AlertCircle className="w-4 h-4" />
                             <span>La asignación total suma {total}%. Debe sumar exactamente 100%.</span>
                         </div>
                     )}
                 </div>
 
-                <div className="bg-black/50 rounded-xl p-6 border border-white/5 flex flex-col justify-center">
-                    <div className="text-center space-y-8">
+                <div className="bg-[var(--widget-header-bg)] rounded-[var(--widget-radius)] p-[var(--space-6)] border border-[var(--widget-border)] flex flex-col justify-center">
+                    <div className="text-center space-y-[var(--space-8)]">
                         <div>
-                            <p className="text-sm text-zinc-500 uppercase tracking-widest mb-2 font-medium">Perfil de Riesgo</p>
+                            <p className="text-sm text-[var(--text-tertiary)] uppercase tracking-widest mb-[var(--space-2)] font-medium">Perfil de Riesgo</p>
                             <p className={`text-4xl font-black ${color}`}>{riskLevel}</p>
                         </div>
 
-                        <div className="pt-6 border-t border-white/5">
-                            <p className="text-sm text-zinc-500 uppercase tracking-widest mb-2 font-medium flex items-center justify-center gap-2">
+                        <div className="pt-[var(--space-6)] border-t border-[var(--widget-border)]">
+                            <p className="text-sm text-[var(--text-tertiary)] uppercase tracking-widest mb-[var(--space-2)] font-medium flex items-center justify-center gap-[var(--space-2)]">
                                 <TrendingDown className="w-4 h-4" />
                                 Drawdown Potencial (Caída Máx)
                             </p>
                             <p className="text-3xl font-bold text-red-400">-{maxDrawdown.toFixed(1)}%</p>
-                            <p className="text-xs text-zinc-500 mt-2 max-w-xs mx-auto">
+                            <p className="text-xs text-[var(--text-tertiary)] mt-[var(--space-2)] max-w-xs mx-auto">
                                 En un evento de estrés de mercado severo (tipo COVID-19 o Crisis 2008), tu portafolio podría perder este porcentaje. ¿Estás preparado psicológicamente?
                             </p>
                         </div>

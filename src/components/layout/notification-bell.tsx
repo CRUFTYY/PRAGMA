@@ -59,28 +59,28 @@ export function NotificationBell() {
     return (
         <Popover onOpenChange={handleOpenChange}>
             <PopoverTrigger asChild>
-                <button className="relative p-2 text-zinc-400 hover:text-white transition-colors" aria-label="Notificaciones">
+                <button className="relative p-[var(--space-2)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-[var(--transition-base)]" aria-label="Notificaciones">
                     <Bell className="w-5 h-5" />
                     {unreadCount > 0 && (
                         <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-purple-500 rounded-full animate-pulse" />
                     )}
                 </button>
             </PopoverTrigger>
-            <PopoverContent className="w-80 p-0 bg-zinc-950 border-zinc-800" align="end">
-                <div className="p-3 border-b border-zinc-800 font-bold text-sm text-white flex justify-between items-center">
+            <PopoverContent className="w-80 p-0 bg-[var(--widget-bg)] border-[var(--widget-border)] shadow-[var(--shadow-xl)]" align="end">
+                <div className="p-[var(--space-3)] border-b border-[var(--widget-border)] font-bold text-sm text-[var(--text-primary)] flex justify-between items-center">
                     <span>Notificaciones</span>
                     {unreadCount > 0 && <span className="text-[10px] bg-purple-500 px-1.5 rounded text-white">{unreadCount} nuevas</span>}
                 </div>
-                <div className="max-h-[300px] overflow-y-auto p-1">
+                <div className="max-h-[300px] overflow-y-auto p-[var(--space-1)]">
                     {notifications.length === 0 ? (
-                        <div className="py-8 text-center text-zinc-500 text-xs">
+                        <div className="py-[var(--space-8)] text-center text-[var(--text-tertiary)] text-xs">
                             Nada por acá.
                         </div>
                     ) : (
                         notifications.map(n => (
-                            <div key={n.id} className={`p-3 rounded-md mb-1 ${!n.is_read ? 'bg-zinc-900' : 'hover:bg-zinc-900/50'}`}>
-                                <h4 className="font-bold text-xs text-zinc-300">{n.title}</h4>
-                                <p className="text-xs text-zinc-500 mt-1">{n.message}</p>
+                            <div key={n.id} className={`p-[var(--space-3)] rounded-md mb-[var(--space-1)] ${!n.is_read ? 'bg-[var(--btn-bg-hover)]' : 'hover:bg-[var(--btn-bg-hover)]/50'}`}>
+                                <h4 className="font-bold text-xs text-[var(--text-secondary)]">{n.title}</h4>
+                                <p className="text-xs text-[var(--text-tertiary)] mt-[var(--space-1)]">{n.message}</p>
                             </div>
                         ))
                     )}

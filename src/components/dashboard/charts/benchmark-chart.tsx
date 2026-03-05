@@ -20,7 +20,7 @@ export function BenchmarkChart({ data }: BenchmarkChartProps) {
 
     return (
         <div className="w-full h-64">
-            <ResponsiveContainer width="100%" height="100%">
+            <ResponsiveContainer width="99%" height="100%">
                 <LineChart data={data}>
                     <XAxis dataKey="date" hide />
                     <YAxis

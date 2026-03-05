@@ -121,12 +121,7 @@ export function DashboardNav({ userEmail, activePortfolioId }: DashboardNavProps
             <header className="md:hidden flex items-center justify-between p-4 bg-stone-950/40 border-b border-white/5 sticky top-0 z-40">
                 <div className="flex items-center gap-3">
                     <img src="/logo.svg" alt="PRAGMA" className="w-8 h-8 pointer-events-none select-none" draggable={false} onContextMenu={(e) => e.preventDefault()} />
-                    <div className="flex flex-col">
-                        <div className="text-lg font-bold text-white/80 leading-tight uppercase tracking-tighter">PRAGMA</div>
-                        <div className="md:hidden">
-                            <DolarTicker />
-                        </div>
-                    </div>
+                    <div className="text-lg font-bold text-white/80 leading-tight uppercase tracking-tighter mt-1">PRAGMA</div>
                 </div>
                 <button
                     onClick={() => setIsOpen(!isOpen)}

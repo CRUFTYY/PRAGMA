@@ -22,7 +22,7 @@ export function ThesisInput({ value, onChange }: ThesisInputProps) {
             <button
                 type="button"
                 onClick={() => setIsOpen(true)}
-                className="w-full flex items-center justify-center gap-2 p-4 border border-zinc-800 border-dashed rounded-xl text-zinc-500 hover:text-green-500 hover:border-green-500/50 hover:bg-green-500/5 transition-all group"
+                className="w-full flex items-center justify-center gap-2 p-[var(--card-padding)] border border-[var(--border-subtle)] border-dashed rounded-xl text-[var(--text-tertiary)] hover:text-green-500 hover:border-green-500/50 hover:bg-green-500/5 transition-all duration-[var(--transition-base)] group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50"
             >
                 <BrainCircuit className="w-5 h-5 group-hover:scale-110 transition-transform" />
                 <span className="font-medium text-sm">Agregar Tesis de Inversión (AI Auditor)</span>
@@ -31,7 +31,7 @@ export function ThesisInput({ value, onChange }: ThesisInputProps) {
     }
 
     return (
-        <div className="space-y-4 p-4 bg-zinc-900/50 border border-zinc-800 rounded-xl animate-in fade-in slide-in-from-top-2">
+        <div className="space-y-[var(--space-4)] p-[var(--card-padding)] bg-[var(--widget-bg)] border border-[var(--widget-border)] rounded-[var(--widget-radius)] animate-in fade-in slide-in-from-top-2">
             <div className="flex items-center justify-between">
                 <h3 className="text-sm font-bold text-green-400 flex items-center gap-2">
                     <BrainCircuit className="w-4 h-4" />
@@ -49,11 +49,11 @@ export function ThesisInput({ value, onChange }: ThesisInputProps) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* STRATEGY */}
                 <div className="space-y-1">
-                    <label className="text-[10px] uppercase tracking-widest text-zinc-500 font-bold">Estrategia</label>
+                    <label className="text-[10px] uppercase tracking-widest text-[var(--text-tertiary)] font-bold">Estrategia</label>
                     <select
                         value={value.strategy || ''}
                         onChange={(e) => updateField('strategy', e.target.value)}
-                        className="w-full bg-black border border-zinc-800 rounded-lg p-2 text-sm text-white focus:ring-1 focus:ring-green-500 outline-none"
+                        className="w-full bg-[var(--btn-bg-disabled)] border border-[var(--btn-border-default)] rounded-lg p-2 text-sm text-white focus:ring-1 focus:ring-green-500 outline-none"
                     >
                         <option value="" disabled>Seleccionar...</option>
                         {Object.entries(STRATEGY_LABELS).map(([key, label]) => (
@@ -64,11 +64,11 @@ export function ThesisInput({ value, onChange }: ThesisInputProps) {
 
                 {/* HORIZON */}
                 <div className="space-y-1">
-                    <label className="text-[10px] uppercase tracking-widest text-zinc-500 font-bold">Horizonte</label>
+                    <label className="text-[10px] uppercase tracking-widest text-[var(--text-tertiary)] font-bold">Horizonte</label>
                     <select
                         value={value.horizon || ''}
                         onChange={(e) => updateField('horizon', e.target.value)}
-                        className="w-full bg-black border border-zinc-800 rounded-lg p-2 text-sm text-white focus:ring-1 focus:ring-green-500 outline-none"
+                        className="w-full bg-[var(--btn-bg-disabled)] border border-[var(--btn-border-default)] rounded-lg p-2 text-sm text-white focus:ring-1 focus:ring-green-500 outline-none"
                     >
                         <option value="" disabled>Seleccionar...</option>
                         {Object.entries(HORIZON_LABELS).map(([key, label]) => (
@@ -98,7 +98,7 @@ export function ThesisInput({ value, onChange }: ThesisInputProps) {
             {/* TARGETS */}
             <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1">
-                    <label className="text-[10px] uppercase tracking-widest text-zinc-500 font-bold flex items-center gap-1">
+                    <label className="text-[10px] uppercase tracking-widest text-[var(--text-tertiary)] font-bold flex items-center gap-1">
                         <Target className="w-3 h-3" /> Target Price
                     </label>
                     <input
@@ -106,11 +106,11 @@ export function ThesisInput({ value, onChange }: ThesisInputProps) {
                         placeholder="0.00"
                         value={value.price_target || ''}
                         onChange={(e) => updateField('price_target', parseFloat(e.target.value))}
-                        className="w-full bg-black border border-zinc-800 rounded-lg p-2 text-sm text-white placeholder:text-zinc-700 outline-none focus:border-green-500/50"
+                        className="w-full bg-[var(--btn-bg-disabled)] border border-[var(--btn-border-default)] rounded-lg p-2 text-sm text-white placeholder-[var(--text-muted)] outline-none focus:border-green-500/50"
                     />
                 </div>
                 <div className="space-y-1">
-                    <label className="text-[10px] uppercase tracking-widest text-zinc-500 font-bold flex items-center gap-1">
+                    <label className="text-[10px] uppercase tracking-widest text-[var(--text-tertiary)] font-bold flex items-center gap-1">
                         <ShieldAlert className="w-3 h-3" /> Stop Loss
                     </label>
                     <input
@@ -118,14 +118,14 @@ export function ThesisInput({ value, onChange }: ThesisInputProps) {
                         placeholder="0.00"
                         value={value.stop_loss || ''}
                         onChange={(e) => updateField('stop_loss', parseFloat(e.target.value))}
-                        className="w-full bg-black border border-zinc-800 rounded-lg p-2 text-sm text-white placeholder:text-zinc-700 outline-none focus:border-red-500/50"
+                        className="w-full bg-[var(--btn-bg-disabled)] border border-[var(--btn-border-default)] rounded-lg p-2 text-sm text-white placeholder-[var(--text-muted)] outline-none focus:border-red-500/50"
                     />
                 </div>
             </div>
 
             {/* NOTES */}
             <div className="space-y-1">
-                <label className="text-[10px] uppercase tracking-widest text-zinc-500 font-bold flex items-center gap-1">
+                <label className="text-[10px] uppercase tracking-widest text-[var(--text-tertiary)] font-bold flex items-center gap-1">
                     <BookOpen className="w-3 h-3" /> Racional (Notas)
                 </label>
                 <textarea
@@ -133,7 +133,7 @@ export function ThesisInput({ value, onChange }: ThesisInputProps) {
                     placeholder="¿Por qué compras esto? ¿Qué esperas que pase?"
                     value={value.thesis_notes || ''}
                     onChange={(e) => updateField('thesis_notes', e.target.value)}
-                    className="w-full bg-black border border-zinc-800 rounded-lg p-2 text-sm text-white placeholder:text-zinc-700 outline-none focus:border-green-500/50 resize-none"
+                    className="w-full bg-[var(--btn-bg-disabled)] border border-[var(--btn-border-default)] rounded-lg p-2 text-sm text-white placeholder-[var(--text-muted)] outline-none focus:border-green-500/50 resize-none"
                 />
             </div>
         </div>

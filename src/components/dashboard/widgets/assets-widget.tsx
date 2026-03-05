@@ -90,9 +90,9 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                     <button
                         key={f.key}
                         onClick={() => setTypeFilter(f.key)}
-                        className={`px-2 md:px-2.5 py-1 text-[9px] md:text-[10px] font-bold uppercase tracking-wider rounded-md transition-all ${typeFilter === f.key
-                            ? 'bg-zinc-800 text-white'
-                            : 'text-zinc-500 hover:text-zinc-300'
+                        className={`px-2 md:px-2.5 py-1 text-[9px] md:text-[10px] font-bold uppercase tracking-wider rounded-md transition-all duration-[var(--transition-base)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 ${typeFilter === f.key
+                            ? 'bg-[var(--tab-bg-active)] text-[var(--tab-text-active)] shadow-[var(--tab-shadow-active)]'
+                            : 'text-[var(--tab-text-default)] hover:text-[var(--tab-text-hover)] hover:bg-[var(--tab-bg-hover)]'
                             }`}
                     >
                         {f.label}
@@ -100,99 +100,101 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                 ))}
             </div>
 
-            <table className="w-full text-left text-sm">
-                <thead className="bg-white/5 text-zinc-500 uppercase tracking-widest text-[10px] font-bold">
-                    <tr>
-                        <th
-                            className="p-4 font-bold text-white cursor-pointer hover:text-zinc-300 transition-colors select-none"
-                            onClick={() => handleSort('symbol')}
-                        >
-                            Activo <SortIcon column="symbol" />
-                        </th>
-                        <th className="p-4 text-right hidden md:table-cell">Cantidad</th>
-                        <th className="p-4 text-right hidden lg:table-cell">Precio Prom.</th>
-                        <th className="p-4 text-right font-mono hidden lg:table-cell">Mercado</th>
-                        <th
-                            className="p-4 text-right cursor-pointer hover:text-zinc-300 transition-colors select-none"
-                            onClick={() => handleSort('value')}
-                        >
-                            Valor ({currency}) <SortIcon column="value" />
-                        </th>
-                        <th
-                            className="p-4 text-right cursor-pointer hover:text-zinc-300 transition-colors select-none"
-                            onClick={() => handleSort('pnl')}
-                        >
-                            PNL % <SortIcon column="pnl" />
-                        </th>
-                    </tr>
-                </thead>
-                <tbody className="divide-y divide-white/5">
-                    {filteredAndSorted.map((pos) => {
-                        const displayValue = currency === 'USD' ? pos.currentValue : (pos as any).currentValueARS
-                        const displayPrice = currency === 'USD' ? (pos.currentPrice || 0) : (pos.currentPrice || 0) * getRate(pos.type)
-                        const displayCost = currency === 'USD' ? pos.averageCost : pos.averageCost * getRate(pos.type)
-                        const isCash = pos.symbol === 'Liquidez'
+            <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm min-w-[600px]">
+                    <thead className="bg-[var(--widget-header-bg)] text-[var(--text-tertiary)] uppercase tracking-widest text-[10px] font-bold">
+                        <tr>
+                            <th
+                                className="p-4 font-bold text-white cursor-pointer hover:text-zinc-300 transition-colors select-none"
+                                onClick={() => handleSort('symbol')}
+                            >
+                                Activo <SortIcon column="symbol" />
+                            </th>
+                            <th className="p-4 text-right hidden md:table-cell">Cantidad</th>
+                            <th className="p-4 text-right hidden lg:table-cell">Precio Prom.</th>
+                            <th className="p-4 text-right font-mono hidden lg:table-cell">Mercado</th>
+                            <th
+                                className="p-4 text-right cursor-pointer hover:text-zinc-300 transition-colors select-none"
+                                onClick={() => handleSort('value')}
+                            >
+                                Valor ({currency}) <SortIcon column="value" />
+                            </th>
+                            <th
+                                className="p-4 text-right cursor-pointer hover:text-zinc-300 transition-colors select-none"
+                                onClick={() => handleSort('pnl')}
+                            >
+                                PNL % <SortIcon column="pnl" />
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[var(--widget-border)]">
+                        {filteredAndSorted.map((pos) => {
+                            const displayValue = currency === 'USD' ? pos.currentValue : (pos as any).currentValueARS
+                            const displayPrice = currency === 'USD' ? (pos.currentPrice || 0) : (pos.currentPrice || 0) * getRate(pos.type)
+                            const displayCost = currency === 'USD' ? pos.averageCost : pos.averageCost * getRate(pos.type)
+                            const isCash = pos.symbol === 'Liquidez'
 
-                        const posExtended = extendedPrices[pos.symbol]
-                        const isRegularMarket = posExtended?.marketState === 'REGULAR' || !posExtended?.marketState
-                        const marketLabel = posExtended?.marketState === 'PRE' ? 'Pre' : posExtended?.marketState === 'PREPRE' ? 'Pre' : (posExtended?.marketState === 'POST' || posExtended?.marketState === 'POSTPOST' || posExtended?.marketState === 'CLOSED') ? 'Post' : ''
+                            const posExtended = extendedPrices[pos.symbol]
+                            const isRegularMarket = posExtended?.marketState === 'REGULAR' || !posExtended?.marketState
+                            const marketLabel = posExtended?.marketState === 'PRE' ? 'Pre' : posExtended?.marketState === 'PREPRE' ? 'Pre' : (posExtended?.marketState === 'POST' || posExtended?.marketState === 'POSTPOST' || posExtended?.marketState === 'CLOSED') ? 'Post' : ''
 
-                        // Si no hay datos extendidos para PRE/POST o si el precio es undef, no mostramos
-                        const extendedPriceRaw = posExtended?.marketState === 'PRE' || posExtended?.marketState === 'PREPRE' ? posExtended?.preMarketPrice : posExtended?.postMarketPrice
-                        const extendedChange = posExtended?.marketState === 'PRE' || posExtended?.marketState === 'PREPRE' ? posExtended?.preMarketChangePercent : posExtended?.postMarketChangePercent
+                            // Si no hay datos extendidos para PRE/POST o si el precio es undef, no mostramos
+                            const extendedPriceRaw = posExtended?.marketState === 'PRE' || posExtended?.marketState === 'PREPRE' ? posExtended?.preMarketPrice : posExtended?.postMarketPrice
+                            const extendedChange = posExtended?.marketState === 'PRE' || posExtended?.marketState === 'PREPRE' ? posExtended?.preMarketChangePercent : posExtended?.postMarketChangePercent
 
-                        const extendedPrice = currency === 'USD' ? extendedPriceRaw : extendedPriceRaw && (extendedPriceRaw * getRate(pos.type))
+                            const extendedPrice = currency === 'USD' ? extendedPriceRaw : extendedPriceRaw && (extendedPriceRaw * getRate(pos.type))
 
-                        return (
-                            <tr key={pos.symbol} className="hover:bg-white/[0.03] transition-colors group">
-                                <td className="p-4 font-bold text-white uppercase flex items-center gap-3">
-                                    {isCash ?
-                                        <div className="w-8 h-8 rounded-lg bg-green-500/20 text-green-400 flex items-center justify-center font-bold">$</div>
-                                        : <AssetLogo symbol={pos.symbol} type={pos.type as 'STOCK' | 'CRYPTO' | 'FIAT'} className="w-8 h-8 rounded-lg" />
-                                    }
-                                    {pos.symbol}
-                                </td>
-                                <td className="p-4 text-right font-mono text-zinc-300 hidden md:table-cell">{isCash ? '-' : pos.quantity}</td>
-                                <td className="p-4 text-right font-mono text-zinc-500 hidden lg:table-cell">
-                                    {isCash ? '-' : <PrivacyMask value={formatCurrency(displayCost, currency)} blur={false} />}
-                                </td>
-                                <td className="p-4 text-right font-mono text-zinc-300 hidden lg:table-cell">
-                                    <div className="flex flex-col items-end">
-                                        {isCash ? '1.00' : <PrivacyMask value={formatCurrency(displayPrice, currency)} blur={false} />}
-                                        {!isCash && !isRegularMarket && extendedPrice && (
-                                            <span className="text-[10px] text-zinc-500 font-medium">
-                                                {marketLabel}: <PrivacyMask value={formatCurrency(extendedPrice, currency)} blur={false} />
-                                            </span>
-                                        )}
-                                    </div>
-                                </td>
-                                <td className="p-4 text-right font-mono text-white font-bold">
-                                    <PrivacyMask value={formatMoney(displayValue)} />
-                                </td>
-                                <td className={`p-4 text-right font-mono`}>
-                                    <div className="flex flex-col items-end">
-                                        <div className={pos.unrealizedPLPercent >= 0 ? 'text-green-400' : 'text-red-400'}>
-                                            {isCash ? '-' : <>{pos.unrealizedPLPercent >= 0 ? '+' : ''}{pos.unrealizedPLPercent?.toFixed(2)}%</>}
+                            return (
+                                <tr key={pos.symbol} className="hover:bg-[var(--btn-bg-hover)] transition-colors duration-[var(--transition-base)] group">
+                                    <td className="p-4 font-bold text-white uppercase flex items-center gap-3">
+                                        {isCash ?
+                                            <div className="w-8 h-8 rounded-lg bg-green-500/20 text-green-400 flex items-center justify-center font-bold">$</div>
+                                            : <AssetLogo symbol={pos.symbol} type={pos.type as 'STOCK' | 'CRYPTO' | 'FIAT'} className="w-8 h-8 rounded-lg" />
+                                        }
+                                        {pos.symbol}
+                                    </td>
+                                    <td className="p-4 text-right font-mono text-zinc-300 hidden md:table-cell">{isCash ? '-' : pos.quantity}</td>
+                                    <td className="p-4 text-right font-mono text-zinc-500 hidden lg:table-cell">
+                                        {isCash ? '-' : <PrivacyMask value={formatCurrency(displayCost, currency)} blur={false} />}
+                                    </td>
+                                    <td className="p-4 text-right font-mono text-zinc-300 hidden lg:table-cell">
+                                        <div className="flex flex-col items-end">
+                                            {isCash ? '1.00' : <PrivacyMask value={formatCurrency(displayPrice, currency)} blur={false} />}
+                                            {!isCash && !isRegularMarket && extendedPrice && (
+                                                <span className="text-[10px] text-zinc-500 font-medium">
+                                                    {marketLabel}: <PrivacyMask value={formatCurrency(extendedPrice, currency)} blur={false} />
+                                                </span>
+                                            )}
                                         </div>
-                                        {!isCash && !isRegularMarket && extendedChange !== undefined && (
-                                            <span className={`text-[10px] font-medium ${extendedChange >= 0 ? 'text-green-500/70' : 'text-red-500/70'}`}>
-                                                {extendedChange >= 0 ? '+' : ''}{extendedChange.toFixed(2)}%
-                                            </span>
-                                        )}
-                                    </div>
+                                    </td>
+                                    <td className="p-4 text-right font-mono text-white font-bold">
+                                        <PrivacyMask value={formatMoney(displayValue)} />
+                                    </td>
+                                    <td className={`p-4 text-right font-mono`}>
+                                        <div className="flex flex-col items-end">
+                                            <div className={pos.unrealizedPLPercent >= 0 ? 'text-green-400' : 'text-red-400'}>
+                                                {isCash ? '-' : <>{pos.unrealizedPLPercent >= 0 ? '+' : ''}{pos.unrealizedPLPercent?.toFixed(2)}%</>}
+                                            </div>
+                                            {!isCash && !isRegularMarket && extendedChange !== undefined && (
+                                                <span className={`text-[10px] font-medium ${extendedChange >= 0 ? 'text-green-500/70' : 'text-red-500/70'}`}>
+                                                    {extendedChange >= 0 ? '+' : ''}{extendedChange.toFixed(2)}%
+                                                </span>
+                                            )}
+                                        </div>
+                                    </td>
+                                </tr>
+                            )
+                        })}
+                        {filteredAndSorted.length === 0 && (
+                            <tr>
+                                <td colSpan={6} className="text-center text-zinc-600 py-8 text-sm">
+                                    No hay activos en esta categoría
                                 </td>
                             </tr>
-                        )
-                    })}
-                    {filteredAndSorted.length === 0 && (
-                        <tr>
-                            <td colSpan={6} className="text-center text-zinc-600 py-8 text-sm">
-                                No hay activos en esta categoría
-                            </td>
-                        </tr>
-                    )}
-                </tbody>
-            </table>
+                        )}
+                    </tbody>
+                </table>
+            </div>
         </div>
     )
 })
