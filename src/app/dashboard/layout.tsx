@@ -9,6 +9,7 @@ import { getBulkPrices } from '@/lib/prices'
 import { AlertManager } from '@/components/dashboard/alerts/alert-manager'
 import { OnboardingTour } from '@/components/dashboard/onboarding-tour'
 import Footer from '@/components/footer'
+import { OfflineBanner } from '@/components/dashboard/offline-banner'
 
 import { cookies } from 'next/headers'
 
@@ -73,6 +74,7 @@ export default async function DashboardLayout({
 
                 {/* Main Content */}
                 <main className="flex flex-col flex-1 min-w-0 w-full overflow-x-hidden">
+                    <OfflineBanner />
                     <OnboardingTour />
                     <AlertManager />
                     <div id="tour-welcome" className="flex-1 p-4 md:p-[var(--space-8)] space-y-[var(--space-8)]">

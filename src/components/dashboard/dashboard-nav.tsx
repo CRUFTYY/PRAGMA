@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Home, PlusCircle, History, LogOut, Menu, X, TrendingUp, RefreshCw } from 'lucide-react'
+import { Home, PlusCircle, History, LogOut, Menu, X, TrendingUp, RefreshCw, Settings } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -28,6 +28,7 @@ export function DashboardNav({ userEmail, activePortfolioId }: DashboardNavProps
         { label: 'Registrar Operación', href: `${basePath}/transactions/add`, icon: PlusCircle, id: 'tour-nav-add' },
         { label: 'Historial', href: `${basePath}/transactions`, icon: History, id: 'tour-nav-history' },
         { label: 'Mercados', href: `${basePath}/analysis`, icon: TrendingUp, id: 'tour-nav-markets' },
+        { label: 'Configuración', href: `${basePath}/settings`, icon: Settings, id: 'tour-nav-settings' },
     ]
 
     const NavContent = () => (

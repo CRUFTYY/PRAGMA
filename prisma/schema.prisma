@@ -16,8 +16,9 @@ model profiles {
   full_name   String?
   avatar_url  String?
   website     String?
-  privacy_mode Boolean   @default(false)
-
+  privacy_mode      Boolean   @default(false)
+  telemetry_enabled Boolean   @default(true)
+  is_pro            Boolean   @default(false)
   @@map("profiles")
 }
 

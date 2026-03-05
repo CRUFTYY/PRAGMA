@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { searchAssets } from '@/lib/market'
 import { createClient } from '@/lib/supabase-server'
+import { checkRateLimit } from '@/lib/rate-limit'
 
 export async function GET(req: Request) {
     const supabase = await createClient()
@@ -8,6 +9,12 @@ export async function GET(req: Request) {
 
     if (!user) {
         return new NextResponse('Unauthorized', { status: 401 })
+    }
+
+    // Rate Limit Check (60 requests per minute per user)
+    const isAllowed = checkRateLimit('search_api', user.id, 60, 60)
+    if (!isAllowed) {
+        return new NextResponse('Too Many Requests', { status: 429 })
     }
 
     const { searchParams } = new URL(req.url)

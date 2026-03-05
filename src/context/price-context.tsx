@@ -1,7 +1,7 @@
 'use client'
 
 import React, { createContext, useContext, useEffect, useState, useRef, useMemo, useCallback } from 'react'
-import { fetchExchangeRates, fetchDolarRates, DEFAULT_RATES, type ExchangeRates, type DolarRate } from '@/lib/exchange'
+import { DEFAULT_RATES, type ExchangeRates, type DolarRate } from '@/lib/exchange'
 import { persistPrivacyMode } from '@/app/actions'
 
 
@@ -113,12 +113,16 @@ export function PriceProvider({ children, initialPrices, initialRates, symbols, 
     // Fetch exchange rates every 30 minutes
     useEffect(() => {
         const updateRates = async () => {
-            const [rates, dolars] = await Promise.all([
-                fetchExchangeRates(),
-                fetchDolarRates()
-            ])
-            setExchangeRates(rates)
-            setDolarRates(dolars)
+            try {
+                const res = await fetch('/api/market/rates')
+                if (res.ok) {
+                    const data = await res.json()
+                    setExchangeRates(data.rates || DEFAULT_RATES)
+                    setDolarRates(data.dolars || {})
+                }
+            } catch (error) {
+                console.error('Failed to fetch rates via proxy:', error)
+            }
         }
 
         updateRates()

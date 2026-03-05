@@ -37,7 +37,7 @@ const nextConfig: NextConfig = {
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
               "font-src 'self' https://fonts.gstatic.com",
               "img-src 'self' data: blob: https: http:",
-              "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://ws.finnhub.io wss://ws.finnhub.io https://api.coingecko.com https://dolarapi.com https://api.exchangerate-api.com https://query1.finance.yahoo.com https://query2.finance.yahoo.com https://finnhub.io https://va.vercel-scripts.com",
+              "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://ws.finnhub.io wss://ws.finnhub.io https://api.coingecko.com https://dolarapi.com https://api.exchangerate-api.com https://api.argentinadatos.com https://query1.finance.yahoo.com https://query2.finance.yahoo.com https://finnhub.io https://va.vercel-scripts.com",
               "frame-ancestors 'none'",
               "base-uri 'self'",
               "form-action 'self'",

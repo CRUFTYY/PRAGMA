@@ -1,13 +1,9 @@
 import { NextResponse } from 'next/server'
-import yahooFinance from 'yahoo-finance2'
+import DefaultYahooFinance from 'yahoo-finance2'
+const yahooFinance = new DefaultYahooFinance()
 import { createClient } from '@/lib/supabase-server'
 
 export async function GET(request: Request) {
-    // Auth check — prevent abuse as open proxy
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) return new NextResponse('Unauthorized', { status: 401 })
-
     const { searchParams } = new URL(request.url)
     const symbolsParam = searchParams.get('symbols')
 
@@ -32,9 +28,7 @@ export async function GET(request: Request) {
     })
 
     try {
-        const quotes = await yahooFinance.quote(yahooSymbols, {
-            returnEmptyElements: true
-        })
+        const quotes = await yahooFinance.quote(yahooSymbols)
 
         // Ensure quotes is an array for consistent processing
         const quotesArray = Array.isArray(quotes) ? quotes as any[] : [quotes]

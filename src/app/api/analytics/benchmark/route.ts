@@ -4,6 +4,7 @@ import { fetchBenchmarkHistory, calculateNormalizedPerformance } from '@/lib/ben
 import { SerializedAssetPosition } from '@/lib/finance'
 import { calculateReturns, calculateSharpeRatio, calculateVolatility, calculateMaxDrawdown } from '@/lib/risk'
 import { createClient } from '@/lib/supabase-server'
+import { checkRateLimit } from '@/lib/rate-limit'
 
 import { z } from 'zod'
 
@@ -20,6 +21,12 @@ export async function POST(request: Request) {
         const supabase = await createClient()
         const { data: { user } } = await supabase.auth.getUser()
         if (!user) return new NextResponse('Unauthorized', { status: 401 })
+
+        // Rate Limit Check (20 requests per minute per user)
+        const isAllowed = checkRateLimit('benchmark_api', user.id, 20, 60)
+        if (!isAllowed) {
+            return new NextResponse('Too Many Requests', { status: 429 })
+        }
 
         const body = await request.json()
         const parsed = benchmarkRequestSchema.safeParse(body)

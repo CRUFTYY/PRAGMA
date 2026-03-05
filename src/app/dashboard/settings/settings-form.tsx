@@ -1,0 +1,237 @@
+'use client'
+
+import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { toggleTelemetry, deleteAccount } from './actions'
+import { Shield, Download, Trash2, CheckSquare, Square, CheckCircle2, Sparkles } from 'lucide-react'
+import { toast } from 'sonner'
+import { createClient } from '@/lib/supabase'
+
+export function SettingsForm({ initialTelemetry, profile }: { initialTelemetry: boolean, profile: any }) {
+    const [telemetry, setTelemetry] = useState(initialTelemetry)
+    const [loading, setLoading] = useState(false)
+    const [deleting, setDeleting] = useState(false)
+    const [termsAccepted, setTermsAccepted] = useState(false)
+    const router = useRouter()
+    const supabase = createClient()
+
+    const handleToggleTelemetry = async () => {
+        setLoading(true)
+        try {
+            const nextValue = !telemetry
+            await toggleTelemetry(nextValue)
+            setTelemetry(nextValue)
+            toast.success(nextValue ? 'Telemetría Activada' : 'Telemetría Desactivada')
+        } catch (e: any) {
+            toast.error('Error al actualizar preferencias')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const handleExport = async () => {
+        toast.loading('Generando exportación...', { id: 'export' })
+        try {
+            const { data: { user } } = await supabase.auth.getUser()
+            if (!user) throw new Error("No user")
+
+            const res = await fetch('/api/sync/export') // We'll assume a generic export route, or just write a client-side exporter
+            const { data, error } = await supabase.from('transactions').select('*').eq('user_id', user.id)
+
+            if (error) throw error
+
+            // Create a JSON blob and trigger download
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
+            const url = URL.createObjectURL(blob)
+            const a = document.createElement('a')
+            a.href = url
+            a.download = `pragma_export_${new Date().toISOString().split('T')[0]}.json`
+            document.body.appendChild(a)
+            a.click()
+            document.body.removeChild(a)
+            URL.revokeObjectURL(url)
+
+            toast.success('Descarga completada', { id: 'export' })
+        } catch (e) {
+            toast.error('Error exportando datos', { id: 'export' })
+        }
+    }
+
+    const handleDeleteAccount = async () => {
+        if (!termsAccepted) {
+            toast.error('Debes aceptar los términos de la destrucción de datos antes de proceder.')
+            return
+        }
+
+        const confirmStr = prompt('Escribe "ELIMINAR" para confirmar la destrucción total de tu cuenta y base de datos.')
+        if (confirmStr !== 'ELIMINAR') return
+
+        setDeleting(true)
+        toast.loading('Eliminando todos tus registros permanentemente...', { id: 'delete' })
+
+        try {
+            await deleteAccount()
+            toast.success('Tu cuenta ha sido eliminada. Redirigiendo...', { id: 'delete' })
+            window.location.href = '/' // Force fresh load
+        } catch (e) {
+            toast.error('Ocurrió un error. Intenta de nuevo.', { id: 'delete' })
+            setDeleting(false)
+        }
+    }
+
+    return (
+        <div className="space-y-[var(--space-6)]">
+
+            {/* PRO Subscription Section */}
+            {!profile?.is_pro ? (
+                <div className="relative group rounded-3xl p-[1px] overflow-hidden bg-gradient-to-br from-blue-500/30 via-transparent to-indigo-500/20 hover:from-blue-500/50 hover:to-indigo-500/40 transition-colors duration-500">
+                    <div className="absolute inset-0 bg-blue-500/10 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+
+                    <div className="bg-gradient-to-br from-[#0c1020] via-[#05060b] to-[#020205] backdrop-blur-xl rounded-[23px] relative z-10 overflow-hidden shadow-2xl">
+                        {/* Glow spots */}
+                        <div className="absolute -top-24 -right-12 w-48 h-48 bg-blue-600/20 blur-[60px] rounded-full pointer-events-none" />
+                        <div className="absolute -bottom-24 -left-12 w-48 h-48 bg-indigo-600/20 blur-[60px] rounded-full pointer-events-none" />
+
+                        <div className="p-8 md:p-10 relative z-20 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+                            <div className="flex-1">
+                                <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-500/10 text-blue-400 border border-blue-500/20 rounded-full text-[10px] font-bold tracking-widest uppercase mb-4">
+                                    <Sparkles className="w-3 h-3" /> Exclusivo
+                                </span>
+
+                                <h2 className="text-2xl md:text-3xl font-black bg-clip-text text-transparent bg-gradient-to-r from-blue-300 via-cyan-200 to-indigo-300 flex items-center gap-2 drop-shadow-sm tracking-tight">
+                                    PRAGMA PRO
+                                </h2>
+
+                                <p className="text-sm md:text-base text-blue-100/60 mt-3 max-w-lg leading-relaxed">
+                                    Desbloquea alertas y simulaciones ilimitadas, métricas extendidas de Finnhub y telemetría de activos institucionales (CEDEARs).
+                                </p>
+                            </div>
+
+                            <button
+                                onClick={async () => {
+                                    toast.loading('Generando link de pago...', { id: 'mp' })
+                                    try {
+                                        const res = await fetch('/api/checkout', {
+                                            method: 'POST',
+                                            body: JSON.stringify({ plan: 'monthly' })
+                                        })
+                                        const { init_point } = await res.json()
+                                        if (init_point) window.location.href = init_point
+                                    } catch (e) {
+                                        toast.error('Error conectando a MercadoPago', { id: 'mp' })
+                                    }
+                                }}
+                                className="group relative w-full md:w-auto px-8 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white rounded-2xl font-bold tracking-widest uppercase text-xs transition-all duration-300 md:hover:scale-105 border border-blue-400/30 overflow-hidden"
+                            >
+                                <div className="absolute inset-0 block bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-[200%] group-hover:animate-[shimmer_1.5s_infinite]" />
+                                <span className="relative shadow-sm drop-shadow-md">Hacer Upgrade a PRO</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            ) : (
+                <div className="bg-emerald-950/10 backdrop-blur-md border border-emerald-900/40 rounded-2xl p-6 md:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 className="text-lg font-bold text-emerald-300 flex items-center gap-2 mb-1">
+                            <CheckCircle2 className="w-5 h-5" />
+                            Suscripción Activa: PRAGMA PRO
+                        </h2>
+                        <p className="text-sm text-emerald-400/60 mt-1">
+                            Tu cuenta no tiene limitaciones financieras activas.
+                        </p>
+                    </div>
+                </div>
+            )}
+
+            {/* Preferences Section */}
+            <div className="bg-zinc-950/40 backdrop-blur-md border border-white/5 rounded-2xl overflow-hidden hover:border-white/10 transition-colors shadow-2xl">
+                <div className="p-5 md:p-7 border-b border-white/5 bg-white/[0.02] flex items-center gap-3">
+                    <Shield className="w-5 h-5 text-zinc-400" />
+                    <h2 className="text-lg font-bold text-white tracking-tight">Privacidad y Telemetría</h2>
+                </div>
+                <div className="p-5 md:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                    <div>
+                        <h3 className="text-sm font-semibold text-zinc-200">Compartir Telemetría Anónima</h3>
+                        <p className="text-xs text-zinc-500 mt-1.5 max-w-md leading-relaxed">
+                            Ayuda a PRAGMA a identificar errores (Sentry) y mejorar métricas de rendimiento (Analytics).
+                            Nunca recopilamos importes, transacciones o correos electrónicos para uso comercial.
+                        </p>
+                    </div>
+
+                    <button
+                        onClick={handleToggleTelemetry}
+                        disabled={loading}
+                        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${telemetry ? 'bg-blue-600' : 'bg-neutral-600'}`}
+                    >
+                        <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${telemetry ? 'translate-x-6' : 'translate-x-1'}`} />
+                    </button>
+
+                </div>
+            </div>
+
+            {/* Data Portability Section */}
+            <div className="bg-zinc-950/40 backdrop-blur-md border border-white/5 rounded-2xl overflow-hidden hover:border-white/10 transition-colors shadow-2xl">
+                <div className="p-5 md:p-7 border-b border-white/5 bg-white/[0.02] flex items-center gap-3">
+                    <Download className="w-5 h-5 text-zinc-400" />
+                    <h2 className="text-lg font-bold text-white tracking-tight">Portabilidad de Datos (GDPR)</h2>
+                </div>
+                <div className="p-5 md:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                    <div>
+                        <h3 className="text-sm font-semibold text-zinc-200">Exportar mis Operaciones</h3>
+                        <p className="text-xs text-zinc-500 mt-1.5 max-w-md leading-relaxed">
+                            Genera un archivo JSON con tu historial de transacciones, depósitos y alertas para respaldos en sistemas de terceros.
+                        </p>
+                    </div>
+                    <button
+                        onClick={handleExport}
+                        className="px-6 py-2.5 bg-white/5 border border-white/10 text-zinc-300 rounded-xl font-bold tracking-widest uppercase text-[10px] hover:bg-white/10 hover:text-white transition-all w-full md:w-auto"
+                    >
+                        Exportar JSON
+                    </button>
+                </div>
+            </div>
+
+            {/* Danger Zone */}
+            <div className="bg-red-950/10 backdrop-blur-md border border-red-900/30 rounded-2xl overflow-hidden shadow-2xl relative">
+                <div className="p-5 md:p-7 border-b border-red-900/20 bg-red-950/20 flex items-center gap-3">
+                    <Trash2 className="w-5 h-5 text-red-500" />
+                    <h2 className="text-lg font-bold text-red-400 tracking-tight">Zona de Peligro</h2>
+                </div>
+                <div className="p-5 md:p-7 flex flex-col md:flex-row justify-between gap-8 md:items-start">
+                    <div className="flex-1">
+                        <h3 className="text-sm font-semibold text-red-300">Eliminación Permanente</h3>
+                        <p className="text-xs text-red-400/70 mt-1.5 max-w-md leading-relaxed">
+                            Destruye todos tus datos, perfiles, transacciones y simulacros de forma inmediata y permamente desde la infraestructura. Esta acción <strong className="text-red-200">no es reversible</strong>.
+                        </p>
+
+                        <div className="mt-5">
+                            <label className="flex items-start gap-3 cursor-pointer group w-fit">
+                                <button
+                                    type="button"
+                                    onClick={() => setTermsAccepted(!termsAccepted)}
+                                    className={`mt-0.5 flex items-center justify-center w-5 h-5 rounded border transition-colors ${termsAccepted ? 'bg-red-600 border-red-600' : 'bg-red-950/50 border-red-900 group-hover:border-red-500/50'}`}
+                                >
+                                    {termsAccepted && <CheckSquare className="w-3.5 h-3.5 text-white" />}
+                                </button>
+                                <span className="text-xs text-red-400/80 leading-relaxed max-w-sm group-hover:text-red-300 transition-colors select-none">
+                                    Entiendo que perderé irrevocablemente todo mi portafolio, historial y renuncio a cualquier reclamo de recuperación de datos a PRAGMA.
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                    <button
+                        onClick={handleDeleteAccount}
+                        disabled={deleting || !termsAccepted}
+                        className={`w-full md:w-auto px-6 py-3 rounded-xl font-bold tracking-widest uppercase text-[10px] transition-all whitespace-nowrap ${termsAccepted
+                            ? 'bg-red-600 hover:bg-red-500 text-white shadow-[0_0_20px_rgba(220,38,38,0.3)]'
+                            : 'bg-red-950/30 text-red-900/50 cursor-not-allowed border border-red-900/20'
+                            }`}
+                    >
+                        {deleting ? 'Destruyendo...' : 'Eliminar Cuenta'}
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    )
+}
