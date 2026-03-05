@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useEffect, useState } from 'react'
+import { useRef, useEffect, useState, useMemo } from 'react'
 import { gsap } from 'gsap'
 
 interface NumberTickerProps {
@@ -19,6 +19,25 @@ export function NumberTicker({ value, currency, isPrivacy, decimals = 0, classNa
     useEffect(() => {
         setHasHydrated(true)
     }, [])
+
+    // Pre-compute the final formatted string to reserve layout space
+    const finalText = useMemo(() => {
+        if (currency) {
+            const formatter = new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: currency,
+                minimumFractionDigits: decimals,
+                maximumFractionDigits: decimals
+            })
+            return `${prefix}${formatter.format(value)}`
+        }
+        const formatter = new Intl.NumberFormat('en-US', {
+            style: 'decimal',
+            minimumFractionDigits: decimals,
+            maximumFractionDigits: decimals
+        })
+        return `${prefix}${formatter.format(value)}`
+    }, [value, currency, decimals, prefix])
 
     useEffect(() => {
         if (!hasHydrated || isPrivacy) return
@@ -58,18 +77,21 @@ export function NumberTicker({ value, currency, isPrivacy, decimals = 0, classNa
         return <span className={className}>••••••</span>
     }
 
-    if (!hasHydrated) {
-        if (currency) {
-            const formatter = new Intl.NumberFormat('en-US', {
-                style: 'currency',
-                currency: currency,
-                minimumFractionDigits: decimals,
-                maximumFractionDigits: decimals
-            })
-            return <span ref={nodeRef} className={className}>{prefix}{formatter.format(value)}</span>
-        }
-        return <span ref={nodeRef} className={className}>{prefix}{value.toFixed(decimals)}</span>
-    }
-
-    return <span ref={nodeRef} className={className}>0</span>
+    // Render a wrapper that reserves the final width, with the animated value on top
+    return (
+        <span className="relative inline-block" style={{ fontVariantNumeric: 'tabular-nums' }}>
+            {/* Invisible spacer: always shows final value to hold width */}
+            <span aria-hidden="true" className={className} style={{ visibility: 'hidden' }}>
+                {finalText}
+            </span>
+            {/* Visible animated value overlaid on top */}
+            <span
+                ref={nodeRef}
+                className={`${className || ''} absolute inset-0`}
+            >
+                {hasHydrated ? '0' : finalText}
+            </span>
+        </span>
+    )
 }
+
