@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Home, PlusCircle, History, LogOut, Menu, X, TrendingUp } from 'lucide-react'
+import { Home, PlusCircle, History, LogOut, Menu, X, TrendingUp, RefreshCw } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -66,9 +66,9 @@ export function DashboardNav({ userEmail, activePortfolioId }: DashboardNavProps
                                     await item.action()
                                 }
                             }}
-                            className={`flex items-center gap-3 px-4 py-2 text-sm font-medium rounded-xl transition-all ${isActive
-                                ? 'bg-white/10 text-white shadow-[0_0_15px_rgba(255,255,255,0.05)]'
-                                : 'text-zinc-400 hover:bg-white/5 hover:text-white'
+                            className={`flex items-center gap-3 px-4 py-2 text-sm font-medium rounded-xl transition-all duration-[var(--transition-base)] focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] ${isActive
+                                ? 'bg-[var(--nav-bg-active)] text-[var(--nav-text-active)] shadow-[var(--nav-shadow-active)]'
+                                : 'text-[var(--nav-text-default)] hover:bg-[var(--nav-bg-hover)] hover:text-[var(--btn-text-hover)]'
                                 }`}
                         >
                             <Icon className="w-4 h-4" />
@@ -100,10 +100,10 @@ export function DashboardNav({ userEmail, activePortfolioId }: DashboardNavProps
                 <button
                     id="tour-restart-button"
                     onClick={() => window.dispatchEvent(new Event('restart-tour'))}
-                    className="w-full text-xs text-zinc-400 hover:text-emerald-400 transition-colors text-left flex items-center gap-2 mt-2 pt-2 border-t border-white/5"
+                    className="w-full text-xs text-zinc-400 hover:text-emerald-400 transition-all duration-[var(--transition-base)] text-left flex items-center gap-2 mt-2 pt-2 border-t border-white/5 focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] rounded-md"
                     aria-label="Reiniciar tutorial"
                 >
-                    <svg xmlns="http://www.w3.org/2000/svg" className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" /><path d="M16 16l5 5" /><path d="M21 21v-5h-5" /></svg>
+                    <RefreshCw className="w-3 h-3" />
                     Reiniciar Tutorial
                 </button>
             </div>

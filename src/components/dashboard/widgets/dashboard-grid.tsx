@@ -105,14 +105,16 @@ export const DashboardGrid = memo(function DashboardGrid({ metricsData, allocati
                             <WidgetCard key={id} id="tour-analysis-section" title="Análisis" isDraggable={isDraggable}>
                                 {/* Tab Navigation — flat hierarchy, no nested tabs */}
                                 <div className="px-4 md:px-5 pt-4 md:pt-5">
-                                    <div className="flex items-center gap-1 p-1 bg-zinc-900/60 rounded-lg overflow-x-auto">
+                                    <div className="flex items-center gap-1 p-1 bg-zinc-900/60 rounded-lg overflow-x-auto" role="tablist" aria-label="Secciones de análisis">
                                         {analysisTabs.map(tab => (
                                             <button
                                                 key={tab.key}
                                                 onClick={() => setAnalysisTab(tab.key)}
-                                                className={`flex items-center gap-2 px-3 py-2 rounded-md text-[11px] font-bold uppercase tracking-wider transition-all whitespace-nowrap ${analysisTab === tab.key
-                                                    ? 'bg-zinc-800 text-white shadow-sm'
-                                                    : 'text-zinc-500 hover:text-zinc-300'
+                                                role="tab"
+                                                aria-selected={analysisTab === tab.key}
+                                                className={`flex items-center gap-2 px-3 py-2 rounded-md text-[11px] font-bold uppercase tracking-wider transition-all duration-[var(--transition-base)] whitespace-nowrap focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] ${analysisTab === tab.key
+                                                    ? 'bg-[var(--tab-bg-active)] text-[var(--tab-text-active)] shadow-[var(--tab-shadow-active)]'
+                                                    : 'text-[var(--tab-text-default)] hover:text-[var(--tab-text-hover)] hover:bg-[var(--tab-bg-hover)]'
                                                     }`}
                                             >
                                                 {tab.icon}
@@ -124,19 +126,19 @@ export const DashboardGrid = memo(function DashboardGrid({ metricsData, allocati
 
                                 {/* Tab Content — all rendered, hidden with CSS to preserve state */}
                                 <div className="p-4 md:p-5">
-                                    <div style={{ display: analysisTab === 'benchmark' ? 'block' : 'none' }}>
+                                    <div role="tabpanel" style={{ display: analysisTab === 'benchmark' ? 'block' : 'none' }}>
                                         <BenchmarkSection positions={positions} isWidget={true} />
                                     </div>
-                                    <div style={{ display: analysisTab === 'projection' ? 'block' : 'none' }}>
+                                    <div role="tabpanel" style={{ display: analysisTab === 'projection' ? 'block' : 'none' }}>
                                         <WealthProjection initialWealth={metricsData.netWorth} currency={currency} />
                                     </div>
-                                    <div style={{ display: analysisTab === 'stress' ? 'block' : 'none' }}>
+                                    <div role="tabpanel" style={{ display: analysisTab === 'stress' ? 'block' : 'none' }}>
                                         <StressTest positions={positions} />
                                     </div>
-                                    <div style={{ display: analysisTab === 'alerts' ? 'block' : 'none' }}>
+                                    <div role="tabpanel" style={{ display: analysisTab === 'alerts' ? 'block' : 'none' }}>
                                         <AlertsWidget />
                                     </div>
-                                    <div style={{ display: analysisTab === 'portfolios' ? 'block' : 'none' }}>
+                                    <div role="tabpanel" style={{ display: analysisTab === 'portfolios' ? 'block' : 'none' }}>
                                         <div className="space-y-4">
                                             <div className="flex justify-end">
                                                 <Link href="/dashboard/portfolios/new" className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-zinc-400 hover:text-white transition-colors border border-zinc-800 rounded px-2 py-1 hover:border-zinc-600">

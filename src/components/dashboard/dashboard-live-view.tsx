@@ -1,7 +1,7 @@
 'use client'
 
 import { usePrices } from '@/context/price-context'
-import { Eye, EyeOff } from 'lucide-react'
+import { Eye, EyeOff, Settings, Check } from 'lucide-react'
 import { useSimulation } from '@/context/simulation-context'
 import { SerializedAssetPosition } from '@/lib/finance'
 import Link from 'next/link'
@@ -88,17 +88,17 @@ export function DashboardLiveView({ initialPositions, transactions, portfolioNam
                 <NotificationBell />
                 <button
                     onClick={() => setIsDraggable(!isDraggable)}
-                    className={`p-2 rounded-lg transition-all border ${isDraggable ? 'bg-green-500/20 text-green-400 border-green-500/30' : 'text-zinc-400 border-transparent hover:text-zinc-300 hover:bg-white/5'}`}
+                    className={`p-2 rounded-lg transition-all duration-[var(--transition-base)] border focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] ${isDraggable ? 'bg-green-500/20 text-green-400 border-green-500/30' : 'text-zinc-400 border-transparent hover:text-zinc-300 hover:bg-[var(--btn-bg-hover)]'}`}
                     aria-label={isDraggable ? 'Guardar layout' : 'Editar layout'}
                     title={isDraggable ? 'Guardar layout' : 'Editar layout'}
                 >
                     {isDraggable ? (
-                        <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        <Check className="w-4 h-4" />
                     ) : (
-                        <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /><circle cx="12" cy="12" r="3" /></svg>
+                        <Settings className="w-4 h-4" />
                     )}
                 </button>
-                <Link id="tour-add-transaction" href="/dashboard/transactions/add" className="flex items-center gap-2 bg-white text-black px-4 py-1.5 rounded-full text-xs font-bold hover:bg-zinc-200 transition-all">
+                <Link id="tour-add-transaction" href="/dashboard/transactions/add" className="flex items-center gap-2 bg-white text-black px-4 py-1.5 rounded-full text-xs font-bold hover:bg-zinc-200 transition-all duration-[var(--transition-base)] active:scale-[0.98] focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)]" aria-label="Registrar nueva operación">
                     + Operación
                 </Link>
             </div>

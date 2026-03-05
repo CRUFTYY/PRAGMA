@@ -25,14 +25,15 @@ export function WidgetCard({ id, title, subtitle, action, children, className, i
         // Renders as a div, not a Reorder.Item, but uses provided controls for the handle.
         return (
             <div
+                data-widget-card
                 className={cn(
-                    "group relative flex flex-col h-full bg-stone-900/40 border border-white/5 rounded-2xl overflow-hidden transition-all select-none",
-                    isDraggable && "hover:border-white/10 hover:shadow-lg hover:shadow-black/50 hover:bg-stone-900/60",
+                    "group relative flex flex-col h-full bg-[var(--widget-bg)] border border-[var(--widget-border)] rounded-[var(--widget-radius)] overflow-hidden transition-all duration-[var(--transition-base)] select-none",
+                    isDraggable && "hover:border-[var(--widget-border-hover)] hover:shadow-lg hover:shadow-black/50 hover:bg-stone-900/60",
                     className
                 )}
             >
                 {/* Header */}
-                < div className="flex items-center justify-between p-4 border-b border-white/5 bg-white/[0.02]" >
+                <div className="flex items-center justify-between p-4 border-b border-[var(--widget-border)] bg-[var(--widget-header-bg)]">
                     <div className="flex items-center gap-4">
                         <div className="flex flex-col">
                             <div className="flex items-center gap-2">
@@ -47,7 +48,7 @@ export function WidgetCard({ id, title, subtitle, action, children, className, i
                     {
                         isDraggable && (
                             <div
-                                className="p-1.5 text-zinc-600 hover:text-white cursor-grab active:cursor-grabbing rounded-md hover:bg-white/5 transition-colors touch-none select-none"
+                                className="p-1.5 text-zinc-600 hover:text-white cursor-grab active:cursor-grabbing rounded-md hover:bg-[var(--btn-bg-hover)] transition-all duration-[var(--transition-fast)] touch-none select-none"
                                 onPointerDown={(e) => {
                                     e.preventDefault()
                                     controls.start(e)
@@ -57,13 +58,13 @@ export function WidgetCard({ id, title, subtitle, action, children, className, i
                             </div>
                         )
                     }
-                </div >
+                </div>
 
                 {/* Content */}
-                < div className="flex-1 p-0 overflow-auto" >
+                <div className="flex-1 p-0 overflow-auto">
                     {children}
-                </div >
-            </div >
+                </div>
+            </div>
         )
     }
 
@@ -75,14 +76,15 @@ export function WidgetCard({ id, title, subtitle, action, children, className, i
             dragControls={controls}
             layout={isDraggable ? true : undefined}
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
+            data-widget-card
             className={cn(
-                "group relative flex flex-col h-full bg-stone-900/40 border border-white/5 rounded-2xl overflow-hidden transition-all select-none",
-                isDraggable && "hover:border-white/10 hover:shadow-lg hover:shadow-black/50 hover:bg-stone-900/60",
+                "group relative flex flex-col h-full bg-[var(--widget-bg)] border border-[var(--widget-border)] rounded-[var(--widget-radius)] overflow-hidden transition-all duration-[var(--transition-base)] select-none",
+                isDraggable && "hover:border-[var(--widget-border-hover)] hover:shadow-lg hover:shadow-black/50 hover:bg-stone-900/60",
                 className
             )}
         >
             {/* Header */}
-            < div className="flex items-center justify-between p-4 border-b border-white/5 bg-white/[0.02]" >
+            <div className="flex items-center justify-between p-4 border-b border-[var(--widget-border)] bg-[var(--widget-header-bg)]">
                 <div className="flex items-center gap-4">
                     <div className="flex flex-col">
                         <h3 className="text-sm font-bold text-white uppercase tracking-wider">{title}</h3>
@@ -94,7 +96,7 @@ export function WidgetCard({ id, title, subtitle, action, children, className, i
                 {
                     isDraggable && (
                         <div
-                            className="p-1.5 text-zinc-600 hover:text-white cursor-grab active:cursor-grabbing rounded-md hover:bg-white/5 transition-colors touch-none select-none"
+                            className="p-1.5 text-zinc-600 hover:text-white cursor-grab active:cursor-grabbing rounded-md hover:bg-[var(--btn-bg-hover)] transition-all duration-[var(--transition-fast)] touch-none select-none"
                             onPointerDown={(e) => {
                                 e.preventDefault()
                                 controls.start(e)
@@ -104,12 +106,12 @@ export function WidgetCard({ id, title, subtitle, action, children, className, i
                         </div>
                     )
                 }
-            </div >
+            </div>
 
             {/* Content */}
-            < div className="flex-1 p-0 overflow-auto" >
+            <div className="flex-1 p-0 overflow-auto">
                 {children}
-            </div >
-        </Reorder.Item >
+            </div>
+        </Reorder.Item>
     )
 }

@@ -32,17 +32,21 @@ export const SimulationPanel = memo(function SimulationPanel({ positions, netWor
                         <h2 className="text-xl font-bold text-white">Laboratorio de Simulación</h2>
                     </div>
 
-                    <div className="flex bg-zinc-900 rounded-lg p-1 border border-zinc-800">
+                    <div className="flex bg-zinc-900 rounded-lg p-1 border border-zinc-800" role="tablist" aria-label="Tipo de simulación">
                         <button
                             onClick={() => setActiveTab('WEALTH')}
-                            className={`px-3 py-1.5 rounded-md text-xs font-bold flex items-center gap-2 transition-all ${activeTab === 'WEALTH' ? 'bg-zinc-800 text-white shadow-sm' : 'text-zinc-500 hover:text-zinc-300'
+                            role="tab"
+                            aria-selected={activeTab === 'WEALTH'}
+                            className={`px-3 py-1.5 rounded-md text-xs font-bold flex items-center gap-2 transition-all duration-[var(--transition-base)] focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] ${activeTab === 'WEALTH' ? 'bg-[var(--tab-bg-active)] text-[var(--tab-text-active)] shadow-[var(--tab-shadow-active)]' : 'text-[var(--tab-text-default)] hover:text-[var(--tab-text-hover)]'
                                 }`}
                         >
                             <Clock className="w-3 h-3" /> Proyección
                         </button>
                         <button
                             onClick={() => setActiveTab('STRESS')}
-                            className={`px-3 py-1.5 rounded-md text-xs font-bold flex items-center gap-2 transition-all ${activeTab === 'STRESS' ? 'bg-zinc-800 text-white shadow-sm' : 'text-zinc-500 hover:text-zinc-300'
+                            role="tab"
+                            aria-selected={activeTab === 'STRESS'}
+                            className={`px-3 py-1.5 rounded-md text-xs font-bold flex items-center gap-2 transition-all duration-[var(--transition-base)] focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] ${activeTab === 'STRESS' ? 'bg-[var(--tab-bg-active)] text-[var(--tab-text-active)] shadow-[var(--tab-shadow-active)]' : 'text-[var(--tab-text-default)] hover:text-[var(--tab-text-hover)]'
                                 }`}
                         >
                             <Activity className="w-3 h-3" /> Stress Test
@@ -51,17 +55,21 @@ export const SimulationPanel = memo(function SimulationPanel({ positions, netWor
                 </div>
             ) : (
                 <div className="flex justify-center mb-4">
-                    <div className="flex bg-zinc-900 rounded-lg p-1 border border-zinc-800">
+                    <div className="flex bg-zinc-900 rounded-lg p-1 border border-zinc-800" role="tablist" aria-label="Tipo de simulación">
                         <button
                             onClick={() => setActiveTab('WEALTH')}
-                            className={`px-3 py-1.5 rounded-md text-xs font-bold flex items-center gap-2 transition-all ${activeTab === 'WEALTH' ? 'bg-zinc-800 text-white shadow-sm' : 'text-zinc-500 hover:text-zinc-300'
+                            role="tab"
+                            aria-selected={activeTab === 'WEALTH'}
+                            className={`px-3 py-1.5 rounded-md text-xs font-bold flex items-center gap-2 transition-all duration-[var(--transition-base)] focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] ${activeTab === 'WEALTH' ? 'bg-[var(--tab-bg-active)] text-[var(--tab-text-active)] shadow-[var(--tab-shadow-active)]' : 'text-[var(--tab-text-default)] hover:text-[var(--tab-text-hover)]'
                                 }`}
                         >
                             <Clock className="w-3 h-3" /> Proyección
                         </button>
                         <button
                             onClick={() => setActiveTab('STRESS')}
-                            className={`px-3 py-1.5 rounded-md text-xs font-bold flex items-center gap-2 transition-all ${activeTab === 'STRESS' ? 'bg-zinc-800 text-white shadow-sm' : 'text-zinc-500 hover:text-zinc-300'
+                            role="tab"
+                            aria-selected={activeTab === 'STRESS'}
+                            className={`px-3 py-1.5 rounded-md text-xs font-bold flex items-center gap-2 transition-all duration-[var(--transition-base)] focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] ${activeTab === 'STRESS' ? 'bg-[var(--tab-bg-active)] text-[var(--tab-text-active)] shadow-[var(--tab-shadow-active)]' : 'text-[var(--tab-text-default)] hover:text-[var(--tab-text-hover)]'
                                 }`}
                         >
                             <Activity className="w-3 h-3" /> Stress Test
