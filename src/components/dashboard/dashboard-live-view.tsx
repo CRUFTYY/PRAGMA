@@ -11,6 +11,7 @@ import dynamic from 'next/dynamic'
 import { NotificationBell } from '@/components/layout/notification-bell'
 import { useDebounce } from '@/hooks/use-debounce'
 import { usePortfolioMetrics } from '@/hooks/use-portfolio-metrics'
+import { motion } from 'framer-motion'
 
 const DashboardGrid = dynamic(
     () => import('./widgets/dashboard-grid').then(mod => mod.DashboardGrid),
@@ -86,9 +87,11 @@ export function DashboardLiveView({ initialPositions, transactions, portfolioNam
             {/* Top Bar: Actions only */}
             <div className="flex justify-end items-center gap-2">
                 <NotificationBell />
-                <button
+                <motion.button
                     onClick={() => setIsDraggable(!isDraggable)}
-                    className={`p-2 rounded-lg transition-all duration-[var(--transition-base)] border focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] ${isDraggable ? 'bg-green-500/20 text-green-400 border-green-500/30' : 'text-zinc-400 border-transparent hover:text-zinc-300 hover:bg-[var(--btn-bg-hover)]'}`}
+                    whileHover={{ scale: 1.1, rotate: 15 }}
+                    whileTap={{ scale: 0.9 }}
+                    className={`p-2 rounded-lg transition-colors border focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] ${isDraggable ? 'bg-green-500/20 text-green-400 border-green-500/30' : 'text-zinc-400 border-transparent hover:text-zinc-300 hover:bg-[var(--btn-bg-hover)]'}`}
                     aria-label={isDraggable ? 'Guardar layout' : 'Editar layout'}
                     title={isDraggable ? 'Guardar layout' : 'Editar layout'}
                 >
@@ -97,10 +100,12 @@ export function DashboardLiveView({ initialPositions, transactions, portfolioNam
                     ) : (
                         <Settings className="w-4 h-4" />
                     )}
-                </button>
-                <Link id="tour-add-transaction" href="/dashboard/transactions/add" className="flex items-center gap-2 bg-white text-black px-4 py-1.5 rounded-full text-xs font-bold hover:bg-zinc-200 transition-all duration-[var(--transition-base)] active:scale-[0.98] focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)]" aria-label="Registrar nueva operación">
-                    + Operación
-                </Link>
+                </motion.button>
+                <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.95 }}>
+                    <Link id="tour-add-transaction" href="/dashboard/transactions/add" className="flex items-center gap-2 bg-white text-black px-4 py-1.5 rounded-full text-xs font-bold hover:bg-zinc-200 hover:shadow-[0_0_15px_rgba(255,255,255,0.4)] transition-all duration-[var(--transition-base)] focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)]" aria-label="Registrar nueva operación">
+                        + Operación
+                    </Link>
+                </motion.div>
             </div>
 
             {/* Hero Section */}

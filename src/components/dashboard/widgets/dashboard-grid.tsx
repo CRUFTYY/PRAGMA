@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, memo } from 'react'
-import { Reorder } from 'framer-motion'
+import { Reorder, motion, Variants } from 'framer-motion'
 import { WidgetCard } from './widget-card'
 import { AssetsWidget } from './assets-widget'
 import { ChartsRowWidget } from './charts-row-widget'
@@ -63,6 +63,17 @@ export const DashboardGrid = memo(function DashboardGrid({ metricsData, allocati
         }
     }, [])
 
+    const containerVariants: Variants = {
+        hidden: { opacity: 0 },
+        visible: {
+            opacity: 1,
+            transition: {
+                staggerChildren: 0.1,
+                delayChildren: 0.3
+            }
+        }
+    }
+
     const handleReorder = (newOrder: string[]) => {
         setOrder(newOrder)
         localStorage.setItem('pragma_dashboard_layout_v3', JSON.stringify(newOrder))
@@ -77,7 +88,12 @@ export const DashboardGrid = memo(function DashboardGrid({ metricsData, allocati
     ]
 
     return (
-        <div className="space-y-4">
+        <motion.div
+            className="space-y-4"
+            initial="hidden"
+            animate="visible"
+            variants={containerVariants}
+        >
             <Reorder.Group axis="y" values={order} onReorder={handleReorder} className="space-y-6">
                 {order.map(id => {
                     if (id === 'charts_row') {
@@ -107,19 +123,20 @@ export const DashboardGrid = memo(function DashboardGrid({ metricsData, allocati
                                 <div className="px-4 md:px-5 pt-4 md:pt-5">
                                     <div className="flex items-center gap-1 p-1 bg-zinc-900/60 rounded-lg overflow-x-auto" role="tablist" aria-label="Secciones de análisis">
                                         {analysisTabs.map(tab => (
-                                            <button
+                                            <motion.button
                                                 key={tab.key}
+                                                whileTap={{ scale: 0.95 }}
                                                 onClick={() => setAnalysisTab(tab.key)}
                                                 role="tab"
                                                 aria-selected={analysisTab === tab.key}
-                                                className={`flex items-center gap-2 px-3 py-2 rounded-md text-[11px] font-bold uppercase tracking-wider transition-all duration-[var(--transition-base)] whitespace-nowrap focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] ${analysisTab === tab.key
+                                                className={`flex items-center gap-2 px-3 py-2 rounded-md text-[11px] font-bold uppercase tracking-wider transition-colors duration-[var(--transition-base)] whitespace-nowrap focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] ${analysisTab === tab.key
                                                     ? 'bg-[var(--tab-bg-active)] text-[var(--tab-text-active)] shadow-[var(--tab-shadow-active)]'
                                                     : 'text-[var(--tab-text-default)] hover:text-[var(--tab-text-hover)] hover:bg-[var(--tab-bg-hover)]'
                                                     }`}
                                             >
                                                 {tab.icon}
                                                 {tab.label}
-                                            </button>
+                                            </motion.button>
                                         ))}
                                     </div>
                                 </div>
@@ -156,6 +173,6 @@ export const DashboardGrid = memo(function DashboardGrid({ metricsData, allocati
                     return null
                 })}
             </Reorder.Group>
-        </div>
+        </motion.div>
     )
 })

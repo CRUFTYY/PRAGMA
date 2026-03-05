@@ -2,7 +2,7 @@
 
 import { ReactNode } from 'react'
 import { GripVertical } from 'lucide-react'
-import { Reorder, useDragControls, DragControls } from 'framer-motion'
+import { Reorder, useDragControls, DragControls, motion, Variants } from 'framer-motion'
 import { cn } from '@/lib/utils'
 
 interface WidgetCardProps {
@@ -20,11 +20,25 @@ export function WidgetCard({ id, title, subtitle, action, children, className, i
     const internalControls = useDragControls()
     const controls = dragControls || internalControls
 
+    const itemVariants: Variants = {
+        hidden: { y: 20, opacity: 0 },
+        visible: {
+            y: 0,
+            opacity: 1,
+            transition: {
+                type: 'spring',
+                stiffness: 100,
+                damping: 20
+            }
+        }
+    }
+
     if (dragControls) {
         // Consumer-controlled dragging (e.g. nested in another Reorder.Item)
         // Renders as a div, not a Reorder.Item, but uses provided controls for the handle.
         return (
-            <div
+            <motion.div
+                variants={itemVariants}
                 data-widget-card
                 className={cn(
                     "group relative flex flex-col h-full bg-[var(--widget-bg)] border border-[var(--widget-border)] rounded-[var(--widget-radius)] overflow-hidden transition-all duration-[var(--transition-base)] select-none shadow-[var(--widget-shadow)] backdrop-blur-sm",
@@ -65,7 +79,7 @@ export function WidgetCard({ id, title, subtitle, action, children, className, i
                 <div className="flex-1 p-0 overflow-auto">
                     {children}
                 </div>
-            </div>
+            </motion.div>
         )
     }
 
@@ -77,6 +91,7 @@ export function WidgetCard({ id, title, subtitle, action, children, className, i
             dragControls={controls}
             layout={isDraggable ? true : undefined}
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
+            variants={itemVariants} // Reorder.Item is a motion component
             data-widget-card
             className={cn(
                 "group relative flex flex-col h-full bg-[var(--widget-bg)] border border-[var(--widget-border)] rounded-[var(--widget-radius)] overflow-hidden transition-all duration-[var(--transition-base)] select-none shadow-[var(--widget-shadow)] backdrop-blur-sm",

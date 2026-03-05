@@ -2,10 +2,9 @@
 
 import AuthButton from '@/components/auth-button'
 import dynamic from 'next/dynamic'
-import { Brain, Zap, Globe, Lock, Activity, ArrowRight, Shield, Layers } from 'lucide-react'
+import { Brain, Zap, Globe, Lock, Activity, Shield, Layers } from 'lucide-react'
 import { motion } from 'framer-motion'
-import Link from 'next/link'
-import Image from 'next/image'
+
 const StaticThesisMock = dynamic(() => import('@/components/landing/static-thesis-mock').then(mod => mod.StaticThesisMock), {
     ssr: false,
     loading: () => <div className="w-full h-[320px] bg-neutral-900/50 rounded-xl animate-pulse" />
@@ -21,7 +20,7 @@ const HeroDashboardMock = dynamic(() => import('@/components/landing/hero-dashbo
 
 export default function LandingPage() {
     return (
-        <main className="min-h-screen bg-[#050505] text-white selection:bg-emerald-500/30 selection:text-emerald-200 overflow-x-hidden">
+        <main className="min-h-screen bg-[#050505] text-white selection:bg-emerald-500/30 selection:text-emerald-200 overflow-clip">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{
@@ -65,45 +64,60 @@ export default function LandingPage() {
             <section className="relative pt-32 pb-20 px-6 overflow-hidden">
                 <div className="max-w-5xl mx-auto flex flex-col items-center text-center z-10 relative">
 
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8 }}
-                        className="flex flex-col items-center"
-                    >
-                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/5 text-xs font-medium text-emerald-400 mb-8">
+                    <div className="flex flex-col items-center">
+                        <motion.div
+                            initial={{ y: 30, opacity: 0 }}
+                            animate={{ y: 0, opacity: 1 }}
+                            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
+                            className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/5 text-xs font-medium text-emerald-400 mb-8"
+                        >
                             <span className="relative flex h-2 w-2">
                                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                             </span>
                             v3.0
-                        </div>
+                        </motion.div>
 
-                        <h1 className="text-5xl md:text-7xl lg:text-8xl font-black tracking-tighter mb-8 leading-[1.1]">
+                        <motion.h1
+                            initial={{ y: 30, opacity: 0 }}
+                            animate={{ y: 0, opacity: 1 }}
+                            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
+                            className="text-5xl md:text-7xl lg:text-8xl font-black tracking-tighter mb-8 leading-[1.1]"
+                        >
                             <span className="sr-only">Software de Gobernanza de Capital y Finanzas Personales. </span>
                             Todos tus brokers <br />
                             <span className="text-transparent bg-clip-text bg-gradient-to-br from-blue-400 via-emerald-400 to-emerald-600">
                                 En un solo lugar.
                             </span>
-                        </h1>
+                        </motion.h1>
 
-                        <div className="mb-10 max-w-2xl">
+                        <motion.div
+                            initial={{ y: 30, opacity: 0 }}
+                            animate={{ y: 0, opacity: 1 }}
+                            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.3 }}
+                            className="mb-10 max-w-2xl"
+                        >
                             <h2 className="text-2xl md:text-3xl font-bold text-white mb-4">Tracker de Portafolio Crypto y Acciones en Tiempo Real.</h2>
                             <p className="text-zinc-400 text-lg md:text-xl leading-relaxed">
                                 Gobernanza de capital en tiempo real. Auditoría continua de precios, riesgo y rendimiento. Sin opacidad.
                             </p>
-                        </div>
+                        </motion.div>
 
-                        <div className="flex flex-col sm:flex-row gap-4 mb-20 justify-center">
+                        <motion.div
+                            initial={{ y: 30, opacity: 0 }}
+                            animate={{ y: 0, opacity: 1 }}
+                            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.4 }}
+                            className="flex flex-col sm:flex-row gap-4 mb-20 justify-center"
+                        >
                             <AuthButton />
-                        </div>
-                    </motion.div>
+                        </motion.div>
+                    </div>
 
                     {/* Hero Visual - Stacked Below */}
                     <motion.div
                         initial={{ opacity: 0, scale: 0.95, rotateX: 20 }}
                         animate={{ opacity: 1, scale: 1, rotateX: 0 }}
-                        transition={{ duration: 1, delay: 0.2, ease: "easeOut" }}
+                        transition={{ duration: 1, ease: [0.16, 1, 0.3, 1], delay: 0.6 }}
                         style={{ perspective: '1200px', transformStyle: 'preserve-3d' }}
                         className="w-full relative will-change-transform"
                     >
@@ -115,7 +129,13 @@ export default function LandingPage() {
             </section>
 
             {/* The Problem / Hook */}
-            <section className="py-20 px-6 border-y border-white/5 bg-white/[0.02]">
+            <motion.section
+                initial={{ opacity: 0, y: 50 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: false, margin: "-20%" }}
+                transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                className="py-20 px-6 border-y border-white/5 bg-white/[0.02]"
+            >
                 <div className="max-w-4xl mx-auto text-center space-y-6">
                     <h2 className="text-2xl md:text-3xl font-bold text-zinc-300">
                         El mercado es irracional. <span className="text-white">Tu estrategia no debería serlo.</span>
@@ -125,10 +145,17 @@ export default function LandingPage() {
                         Sin un sistema de gobernanza, cada decisión es una reacción emocional.
                     </p>
                 </div>
-            </section>
+            </motion.section>
 
             {/* Real-Time Valuation Engine */}
-            <section id="valuation-engine" className="relative z-10 py-32 px-6 max-w-5xl mx-auto">
+            <motion.section
+                initial={{ opacity: 0, y: 50 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: false, margin: "-20%" }}
+                transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                id="valuation-engine"
+                className="relative z-10 py-32 px-6 max-w-5xl mx-auto"
+            >
                 <div className="text-center mb-16">
                     <h2 className="text-3xl md:text-4xl font-black tracking-tight mb-4">Motor de Valuación Patrimonial en Tiempo Real.</h2>
                     <p className="text-zinc-400">Tus activos, valorizados al segundo. Sin conectar tus cuentas bancarias.</p>
@@ -136,7 +163,13 @@ export default function LandingPage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
                     {/* Visual: Status Board */}
-                    <div className="bg-black/40 border border-white/5 rounded-xl p-6 relative overflow-hidden group/board hover:border-emerald-500/20 transition-colors duration-500">
+                    <motion.div
+                        initial={{ scale: 0.95, opacity: 0 }}
+                        whileInView={{ scale: 1, opacity: 1 }}
+                        viewport={{ once: false, margin: "-15%" }}
+                        transition={{ duration: 0.6, ease: "backOut" }}
+                        className="bg-black/40 border border-white/5 rounded-xl p-6 relative overflow-hidden group/board hover:border-emerald-500/20 transition-colors duration-500"
+                    >
                         <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 via-transparent to-transparent opacity-50 group-hover/board:opacity-100 transition-opacity duration-500"></div>
                         <div className="relative space-y-2 font-mono text-sm">
                             {/* Crypto Feed */}
@@ -178,7 +211,7 @@ export default function LandingPage() {
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    </motion.div>
 
                     {/* Text Context - Valuation */}
                     <div className="space-y-6">
@@ -196,10 +229,17 @@ export default function LandingPage() {
                         </p>
                     </div>
                 </div>
-            </section>
+            </motion.section>
 
             {/* Feature: Thesis Journal */}
-            <section id="thesis-journal" className="py-32 px-6 bg-white/[0.02] border-t border-white/5">
+            <motion.section
+                initial={{ opacity: 0, y: 50 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: false, margin: "-20%" }}
+                transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                id="thesis-journal"
+                className="py-32 px-6 bg-white/[0.02] border-t border-white/5"
+            >
                 <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
                     {/* Text Context - Order 2 on Mobile */}
                     <div className="space-y-6 order-2 md:order-1">
@@ -217,25 +257,43 @@ export default function LandingPage() {
                     </div>
 
                     {/* Visual: Thesis Card - Order 1 on Mobile */}
-                    <div className="order-1 md:order-2">
+                    <motion.div
+                        initial={{ scale: 0.95, opacity: 0 }}
+                        whileInView={{ scale: 1, opacity: 1 }}
+                        viewport={{ once: false, margin: "-15%" }}
+                        transition={{ duration: 0.6, ease: "backOut" }}
+                        className="order-1 md:order-2"
+                    >
                         <div className="relative">
                             <div className="absolute -inset-1 bg-gradient-to-br from-orange-600 to-transparent opacity-20 blur-xl rounded-full"></div>
                             <StaticThesisMock />
                         </div>
-                    </div>
+                    </motion.div>
                 </div>
-            </section>
+            </motion.section>
 
             {/* Feature: Simulator */}
-            <section id="simulator" className="py-32 px-6 max-w-5xl mx-auto">
+            <motion.section
+                initial={{ opacity: 0, y: 50 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: false, margin: "-20%" }}
+                transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                id="simulator"
+                className="py-32 px-6 max-w-5xl mx-auto"
+            >
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
                     {/* Visual: Simulator Card */}
-                    <div>
+                    <motion.div
+                        initial={{ scale: 0.95, opacity: 0 }}
+                        whileInView={{ scale: 1, opacity: 1 }}
+                        viewport={{ once: false, margin: "-15%" }}
+                        transition={{ duration: 0.6, ease: "backOut" }}
+                    >
                         <div className="relative">
                             <div className="absolute -inset-1 bg-gradient-to-br from-red-600 to-transparent opacity-20 blur-xl rounded-full"></div>
                             <StaticSimulatorMock />
                         </div>
-                    </div>
+                    </motion.div>
 
                     {/* Text Context */}
                     <div className="space-y-6">
@@ -253,10 +311,16 @@ export default function LandingPage() {
                         </p>
                     </div>
                 </div>
-            </section>
+            </motion.section>
 
             {/* Privacy / Trust */}
-            <section className="py-24 px-6 border-y border-white/5 bg-[#080808]">
+            <motion.section
+                initial={{ opacity: 0, y: 50 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: false, margin: "-20%" }}
+                transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                className="py-24 px-6 border-y border-white/5 bg-[#080808]"
+            >
                 <div className="max-w-4xl mx-auto flex flex-col md:flex-row items-center gap-12">
                     <div className="flex-1 space-y-6 text-center md:text-left">
                         <div className="inline-flex items-center justify-center md:justify-start gap-2 text-zinc-400 font-mono text-xs uppercase tracking-widest">
@@ -269,21 +333,39 @@ export default function LandingPage() {
                             Vos controlas los datos de entrada (cantidad de activos). Nosotros solo ponemos el precio.
                         </p>
                         <div className="grid grid-cols-2 gap-4 pt-4">
-                            <div className="bg-white/5 p-4 rounded-lg border border-white/5 text-center">
+                            <motion.div
+                                initial={{ scale: 0.95, opacity: 0 }}
+                                whileInView={{ scale: 1, opacity: 1 }}
+                                viewport={{ once: false, margin: "-15%" }}
+                                transition={{ duration: 0.6, ease: "backOut" }}
+                                className="bg-white/5 p-4 rounded-lg border border-white/5 text-center"
+                            >
                                 <div className="text-emerald-500 font-bold mb-1">Local Vault</div>
                                 <div className="text-xs text-zinc-400">Tus datos, en tu cuenta.</div>
-                            </div>
-                            <div className="bg-white/5 p-4 rounded-lg border border-white/5 text-center">
+                            </motion.div>
+                            <motion.div
+                                initial={{ scale: 0.95, opacity: 0 }}
+                                whileInView={{ scale: 1, opacity: 1 }}
+                                viewport={{ once: false, margin: "-15%" }}
+                                transition={{ duration: 0.6, ease: "backOut", delay: 0.1 }}
+                                className="bg-white/5 p-4 rounded-lg border border-white/5 text-center"
+                            >
                                 <div className="text-emerald-500 font-bold mb-1">Zero-Access</div>
                                 <div className="text-xs text-zinc-400">No tocamos tus fondos.</div>
-                            </div>
+                            </motion.div>
                         </div>
                     </div>
                 </div>
-            </section>
+            </motion.section>
 
             {/* Footer CTA */}
-            < section className="py-20 border-t border-white/5 mt-20" >
+            <motion.section
+                initial={{ opacity: 0, y: 50 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: false, margin: "-20%" }}
+                transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                className="py-20 border-t border-white/5 mt-20"
+            >
                 <div className="max-w-4xl mx-auto text-center px-6">
                     <h2 className="text-4xl md:text-5xl font-black tracking-tighter mb-8">
                         Recuperá el control.
@@ -296,7 +378,7 @@ export default function LandingPage() {
                         </p>
                     </div>
                 </div>
-            </section >
-        </main >
+            </motion.section>
+        </main>
     )
 }

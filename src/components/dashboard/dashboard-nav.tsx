@@ -31,7 +31,7 @@ export function DashboardNav({ userEmail, activePortfolioId }: DashboardNavProps
     ]
 
     const NavContent = () => (
-        <div className="flex flex-col h-full bg-stone-950/50 border-r border-white/[0.08] overflow-hidden shadow-[1px_0_20px_-4px_rgba(0,0,0,0.5)] backdrop-blur-sm">
+        <div className="flex flex-col h-full bg-[#050505] border-r border-white/[0.08] overflow-hidden shadow-[1px_0_20px_-4px_rgba(0,0,0,0.5)]">
             <div className="p-6">
                 <div className="flex items-center gap-3 mb-1">
                     <img src="/logo.svg" alt="PRAGMA" className="w-8 h-8 pointer-events-none select-none" draggable={false} onContextMenu={(e) => e.preventDefault()} />
@@ -50,30 +50,25 @@ export function DashboardNav({ userEmail, activePortfolioId }: DashboardNavProps
                     // But visually, if we click Resumen, we want to go to Global.
 
                     return (
-                        <Link
-                            key={item.href}
-                            id={item.id}
-                            href={item.href}
-                            onClick={async (e) => {
-                                setIsOpen(false)
-                                if (item.action) {
-                                    // If we are already on dashboard but filtered, we want to trigger the action.
-                                    // If we are NOT on dashboard, we want to navigate AND trigger?
-                                    // Server Action switchPortfolio revalidates path.
-                                    // If we just call action, we might need to prevent default if we want to stay on same page?
-                                    // Actually, next/link handles navigation.
-                                    // If we click Resumen, we want to go to /dashboard AND clear cookie.
-                                    await item.action()
-                                }
-                            }}
-                            className={`flex items-center gap-3 px-4 py-2 text-sm font-medium rounded-xl transition-all duration-[var(--transition-base)] focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] ${isActive
-                                ? 'bg-[var(--nav-bg-active)] text-[var(--nav-text-active)] shadow-[var(--nav-shadow-active)]'
-                                : 'text-[var(--nav-text-default)] hover:bg-[var(--nav-bg-hover)] hover:text-[var(--btn-text-hover)]'
-                                }`}
-                        >
-                            <Icon className="w-4 h-4" />
-                            {item.label}
-                        </Link>
+                        <motion.div key={item.href} whileHover={{ x: 4 }} whileTap={{ scale: 0.95 }}>
+                            <Link
+                                id={item.id}
+                                href={item.href}
+                                onClick={async (e) => {
+                                    setIsOpen(false)
+                                    if (item.action) {
+                                        await item.action()
+                                    }
+                                }}
+                                className={`flex items-center gap-3 px-4 py-2 text-sm font-medium rounded-xl transition-colors duration-[var(--transition-base)] focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] ${isActive
+                                    ? 'bg-[var(--nav-bg-active)] text-[var(--nav-text-active)] shadow-[var(--nav-shadow-active)]'
+                                    : 'text-[var(--nav-text-default)] hover:bg-[var(--nav-bg-hover)] hover:text-[var(--btn-text-hover)]'
+                                    }`}
+                            >
+                                <Icon className="w-4 h-4" />
+                                {item.label}
+                            </Link>
+                        </motion.div>
                     )
                 })}
 
@@ -97,15 +92,17 @@ export function DashboardNav({ userEmail, activePortfolioId }: DashboardNavProps
 
                 <LogoutButton />
 
-                <button
+                <motion.button
                     id="tour-restart-button"
                     onClick={() => window.dispatchEvent(new Event('restart-tour'))}
-                    className="w-full text-xs text-zinc-400 hover:text-emerald-400 transition-all duration-[var(--transition-base)] text-left flex items-center gap-2 mt-2 pt-2 border-t border-white/5 focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] rounded-md"
+                    whileHover={{ x: 4 }}
+                    whileTap={{ scale: 0.95 }}
+                    className="w-full text-xs text-zinc-400 hover:text-emerald-400 transition-colors duration-[var(--transition-base)] text-left flex items-center gap-2 mt-2 pt-2 border-t border-white/5 focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] rounded-md"
                     aria-label="Reiniciar tutorial"
                 >
                     <RefreshCw className="w-3 h-3" />
                     Reiniciar Tutorial
-                </button>
+                </motion.button>
             </div>
         </div>
     )
@@ -118,7 +115,7 @@ export function DashboardNav({ userEmail, activePortfolioId }: DashboardNavProps
             </aside>
 
             {/* Mobile Header */}
-            <header className="md:hidden flex items-center justify-between p-4 bg-stone-950/40 border-b border-white/5 sticky top-0 z-40">
+            <header className="md:hidden flex items-center justify-between p-4 bg-[#050505] border-b border-white/5 sticky top-0 z-40">
                 <div className="flex items-center gap-3">
                     <img src="/logo.svg" alt="PRAGMA" className="w-8 h-8 pointer-events-none select-none" draggable={false} onContextMenu={(e) => e.preventDefault()} />
                     <div className="text-lg font-bold text-white/80 leading-tight uppercase tracking-tighter mt-1">PRAGMA</div>
