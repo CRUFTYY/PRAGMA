@@ -13,7 +13,7 @@ export function StaticWidgetCard({ title, subtitle, action, children, className 
     return (
         <div
             className={cn(
-                "group relative flex flex-col h-full bg-[var(--widget-bg)] border border-[var(--widget-border)] rounded-[var(--widget-radius)] overflow-hidden transition-all duration-[var(--transition-base)] select-none",
+                "group relative flex flex-col h-full bg-[var(--widget-bg)] border border-[var(--widget-border)] rounded-[var(--widget-radius)] overflow-hidden transition-all duration-[var(--transition-base)] select-none shadow-[var(--widget-shadow)] backdrop-blur-sm hover:border-[var(--widget-border-hover)] hover:shadow-[var(--widget-shadow-hover)]",
                 className
             )}
         >

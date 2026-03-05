@@ -27,8 +27,9 @@ export function WidgetCard({ id, title, subtitle, action, children, className, i
             <div
                 data-widget-card
                 className={cn(
-                    "group relative flex flex-col h-full bg-[var(--widget-bg)] border border-[var(--widget-border)] rounded-[var(--widget-radius)] overflow-hidden transition-all duration-[var(--transition-base)] select-none",
-                    isDraggable && "hover:border-[var(--widget-border-hover)] hover:shadow-lg hover:shadow-black/50 hover:bg-stone-900/60",
+                    "group relative flex flex-col h-full bg-[var(--widget-bg)] border border-[var(--widget-border)] rounded-[var(--widget-radius)] overflow-hidden transition-all duration-[var(--transition-base)] select-none shadow-[var(--widget-shadow)] backdrop-blur-sm",
+                    isDraggable && "hover:border-[var(--widget-border-hover)] hover:shadow-[var(--widget-shadow-hover)] hover:bg-[var(--widget-bg-hover)] hover:-translate-y-0.5",
+                    !isDraggable && "hover:border-[var(--widget-border-hover)] hover:shadow-[var(--widget-shadow-hover)]",
                     className
                 )}
             >
@@ -78,8 +79,9 @@ export function WidgetCard({ id, title, subtitle, action, children, className, i
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
             data-widget-card
             className={cn(
-                "group relative flex flex-col h-full bg-[var(--widget-bg)] border border-[var(--widget-border)] rounded-[var(--widget-radius)] overflow-hidden transition-all duration-[var(--transition-base)] select-none",
-                isDraggable && "hover:border-[var(--widget-border-hover)] hover:shadow-lg hover:shadow-black/50 hover:bg-stone-900/60",
+                "group relative flex flex-col h-full bg-[var(--widget-bg)] border border-[var(--widget-border)] rounded-[var(--widget-radius)] overflow-hidden transition-all duration-[var(--transition-base)] select-none shadow-[var(--widget-shadow)] backdrop-blur-sm",
+                isDraggable && "hover:border-[var(--widget-border-hover)] hover:shadow-[var(--widget-shadow-hover)] hover:bg-[var(--widget-bg-hover)] hover:-translate-y-0.5",
+                !isDraggable && "hover:border-[var(--widget-border-hover)] hover:shadow-[var(--widget-shadow-hover)]",
                 className
             )}
         >
