@@ -96,10 +96,10 @@ export function SimulatorPanel({ initialPositions }: SimulatorPanelProps) {
             <AnimatePresence>
                 {isOpen && (
                     <motion.div
-                        initial={{ y: 20, opacity: 0, scale: 0.95 }}
+                        initial={{ y: 40, opacity: 0, scale: 0.95 }}
                         animate={{ y: 0, opacity: 1, scale: 1 }}
-                        exit={{ y: 20, opacity: 0, scale: 0.95 }}
-                        transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                        exit={{ y: 40, opacity: 0, scale: 0.95 }}
+                        transition={{ type: "spring", stiffness: 400, damping: 15 }}
                         className="fixed bottom-6 right-6 w-[340px] bg-zinc-950 border border-white/10 rounded-3xl shadow-2xl z-50 overflow-hidden flex flex-col"
                     >
                         {/* Header */}
@@ -153,7 +153,7 @@ export function SimulatorPanel({ initialPositions }: SimulatorPanelProps) {
                                                     onFocus={() => setIsEditing(true)}
                                                     onBlur={() => setIsEditing(false)}
                                                     onChange={handleInputChange}
-                                                    className="w-16 bg-zinc-900 border border-white/10 rounded text-right text-xs font-mono font-bold text-emerald-400 py-1 pr-1 pl-4 focus:outline-none focus:border-emerald-500/50 transition-colors"
+                                                    className="w-16 bg-zinc-900 border border-white/10 rounded text-right text-xs font-mono font-bold text-emerald-400 py-1 pr-1 pl-4 focus:outline-none focus:border-emerald-500/50 focus:scale-[1.015] focus:-translate-y-[2px] focus:ring-1 focus:ring-emerald-500/50 transition-all duration-300 ease-out"
                                                 />
                                             </div>
                                             <div className={cn("font-mono text-xs font-bold bg-white/5 px-1.5 py-1 rounded min-w-[3rem] text-center", adjustments['USD_RATE'] !== 0 ? "text-emerald-400" : "text-zinc-600")}>

@@ -31,7 +31,7 @@ export function DashboardNav({ userEmail, activePortfolioId }: DashboardNavProps
     ]
 
     const NavContent = () => (
-        <div className="flex flex-col h-full bg-[#050505] border-r border-white/[0.08] overflow-hidden shadow-[1px_0_20px_-4px_rgba(0,0,0,0.5)]">
+        <div className="flex flex-col h-full bg-[#050505] border-r border-white/[0.08] overflow-hidden shadow-[1px_0_20px_-4px_rgba(0,0,0,0.5)] w-64 min-w-[256px]">
             <div className="p-6">
                 <div className="flex items-center gap-3 mb-1">
                     <img src="/logo.svg" alt="PRAGMA" className="w-8 h-8 pointer-events-none select-none" draggable={false} onContextMenu={(e) => e.preventDefault()} />

@@ -5,6 +5,10 @@ import { TrendingUp, TrendingDown, Eye, EyeOff, Wallet } from 'lucide-react'
 import { memo } from 'react'
 import { PrivacyMask } from '@/components/ui/privacy-mask'
 import { motion, Variants } from 'framer-motion'
+import { NumberTicker } from '@/components/ui/number-ticker'
+import { useRef } from 'react'
+import { gsap } from 'gsap'
+import { useGSAP } from '@gsap/react'
 
 interface NetWorthHeroProps {
     netWorth: number
@@ -39,6 +43,32 @@ export const NetWorthHero = memo(function NetWorthHero({
     }
 
     const isPositive = globalUnrealizedPL >= 0
+
+    const heroRef = useRef<HTMLDivElement>(null)
+
+    useGSAP(() => {
+        const xTo1 = gsap.quickTo('.bg-glow-1', 'x', { duration: 1, ease: 'power3.out' })
+        const yTo1 = gsap.quickTo('.bg-glow-1', 'y', { duration: 1, ease: 'power3.out' })
+        const xTo2 = gsap.quickTo('.bg-glow-2', 'x', { duration: 1.5, ease: 'power3.out' })
+        const yTo2 = gsap.quickTo('.bg-glow-2', 'y', { duration: 1.5, ease: 'power3.out' })
+
+        const handleMouseMove = (e: MouseEvent) => {
+            if (!heroRef.current) return
+            const { clientX, clientY } = e
+            const { left, top, width, height } = heroRef.current.getBoundingClientRect()
+            const x = (clientX - left) / width - 0.5
+            const y = (clientY - top) / height - 0.5
+
+            xTo1(x * -50) // opposite direction
+            yTo1(y * -50)
+            xTo2(x * 30)  // same direction
+            yTo2(y * 30)
+        }
+
+        const currentRef = heroRef.current
+        currentRef?.addEventListener('mousemove', handleMouseMove)
+        return () => currentRef?.removeEventListener('mousemove', handleMouseMove)
+    }, { scope: heroRef })
 
     // Framer Motion Variants
     const containerVariants: Variants = {
@@ -76,6 +106,7 @@ export const NetWorthHero = memo(function NetWorthHero({
 
     return (
         <motion.div
+            ref={heroRef}
             initial="hidden"
             animate="visible"
             variants={containerVariants}
@@ -83,8 +114,8 @@ export const NetWorthHero = memo(function NetWorthHero({
             className="relative overflow-hidden rounded-3xl border border-white/[0.12] bg-zinc-900/60 p-6 md:p-8 shadow-[0_4px_24px_-4px_rgba(0,0,0,0.6),0_0_1px_rgba(255,255,255,0.08)] backdrop-blur-sm"
         >
             {/* Ambient Glow */}
-            <motion.div variants={glowVariants} className={`absolute top-0 right-0 w-[400px] h-[400px] bg-gradient-to-br ${isPositive ? 'from-emerald-500/15 via-emerald-400/5' : 'from-red-500/15 via-red-400/5'} to-transparent blur-3xl rounded-full pointer-events-none -mr-24 -mt-24`} aria-hidden="true"></motion.div>
-            <motion.div variants={glowVariants} className={`absolute bottom-0 left-0 w-[200px] h-[200px] bg-gradient-to-tr ${isPositive ? 'from-emerald-500/5' : 'from-red-500/5'} to-transparent blur-2xl rounded-full pointer-events-none -ml-12 -mb-12`} aria-hidden="true"></motion.div>
+            <motion.div variants={glowVariants} className={`bg-glow-1 absolute top-0 right-0 w-[400px] h-[400px] bg-gradient-to-br ${isPositive ? 'from-emerald-500/15 via-emerald-400/5' : 'from-red-500/15 via-red-400/5'} to-transparent blur-3xl rounded-full pointer-events-none -mr-24 -mt-24`} aria-hidden="true"></motion.div>
+            <motion.div variants={glowVariants} className={`bg-glow-2 absolute bottom-0 left-0 w-[200px] h-[200px] bg-gradient-to-tr ${isPositive ? 'from-emerald-500/5' : 'from-red-500/5'} to-transparent blur-2xl rounded-full pointer-events-none -ml-12 -mb-12`} aria-hidden="true"></motion.div>
 
             <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
                 {/* Left: Net Worth */}
@@ -107,7 +138,7 @@ export const NetWorthHero = memo(function NetWorthHero({
 
                     <div className="flex items-baseline gap-4 flex-wrap">
                         <h1 className="font-black tracking-tighter text-white" style={{ fontSize: 'clamp(1.75rem, 1.2rem + 2.5vw, 3rem)' }}>
-                            {formatCurrency(netWorth, 0)}
+                            <NumberTicker value={netWorth} currency={currency} isPrivacy={privacyMode} decimals={0} />
                         </h1>
                         <div className="flex items-center h-7 rounded-full bg-white/5 border border-white/5 overflow-hidden">
                             <motion.button
@@ -134,7 +165,7 @@ export const NetWorthHero = memo(function NetWorthHero({
                     <div className="space-y-1">
                         <span className="text-[10px] text-zinc-400 font-medium uppercase tracking-wide">Total Invertido</span>
                         <div className="text-base font-mono text-zinc-300">
-                            <PrivacyMask value={formatCurrency(totalCost, 0)} />
+                            <PrivacyMask value={<NumberTicker value={totalCost} currency={currency} decimals={0} />} />
                         </div>
                     </div>
 
@@ -142,14 +173,14 @@ export const NetWorthHero = memo(function NetWorthHero({
                         <span className="text-[10px] text-zinc-400 font-medium uppercase tracking-wide">ROI</span>
                         <div className={`flex items-center gap-1.5 text-lg font-bold ${isPositive ? 'text-emerald-400' : 'text-red-400'}`}>
                             {isPositive ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
-                            <span>{isPositive ? '+' : ''}{globalROI.toFixed(2)}%</span>
+                            <span><NumberTicker value={globalROI} decimals={2} prefix={isPositive ? '+' : ''} />%</span>
                         </div>
                     </div>
 
                     <div className="space-y-1">
                         <span className="text-[10px] text-zinc-400 font-medium uppercase tracking-wide">P/L</span>
                         <div className={`text-lg font-bold font-mono ${isPositive ? 'text-emerald-400' : 'text-red-400'}`}>
-                            <PrivacyMask value={formatCurrency(globalUnrealizedPL, 2)} />
+                            <PrivacyMask value={<NumberTicker value={globalUnrealizedPL} currency={currency} decimals={2} prefix={isPositive ? '+' : ''} />} />
                         </div>
                     </div>
                 </motion.div>
