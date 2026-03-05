@@ -40,6 +40,23 @@ export async function submitContactForm(
 
     const data = validatedFields.data
 
+    // Escape HTML entities to prevent injection in the email template
+    const escapeHtml = (unsafe: string) => {
+        return unsafe
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+    const safeData = {
+        name: escapeHtml(data.name),
+        email: escapeHtml(data.email),
+        subject: escapeHtml(data.subject),
+        message: escapeHtml(data.message),
+    }
+
     // 3. Simulate a network/API delay (Simulating an email being sent)
     await new Promise((resolve) => setTimeout(resolve, 1500))
 
@@ -55,8 +72,8 @@ export async function submitContactForm(
         const mailOptions = {
             from: process.env.EMAIL_USER,
             to: 'help.pragma@gmail.com',
-            replyTo: data.email,
-            subject: `[PRAGMA Contacto] ${data.name}: ${data.subject}`,
+            replyTo: data.email, // safe to use original for headers
+            subject: `[PRAGMA Contacto] ${data.name}: ${data.subject}`, // safe to use original for plain text headers
             text: `Recibiste un nuevo mensaje de contacto desde la plataforma PRAGMA.\n\nNombre: ${data.name}\nEmail: ${data.email}\nAsunto: ${data.subject}\n\nMensaje:\n${data.message}`,
             html: `
                 <div style="font-family: 'Inter', Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; background-color: #0c0c0e; border: 1px solid #27272a; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.5);">
@@ -69,22 +86,22 @@ export async function submitContactForm(
                             <table style="width: 100%; border-collapse: collapse;">
                                 <tr>
                                     <td style="padding: 6px 0; color: #a1a1aa; font-size: 14px; width: 60px;">Nombre:</td>
-                                    <td style="padding: 6px 0; color: #fafafa; font-size: 14px; font-weight: 500;">${data.name}</td>
+                                    <td style="padding: 6px 0; color: #fafafa; font-size: 14px; font-weight: 500;">${safeData.name}</td>
                                 </tr>
                                 <tr>
                                     <td style="padding: 6px 0; color: #a1a1aa; font-size: 14px;">Email:</td>
-                                    <td style="padding: 6px 0; color: #60a5fa; font-size: 14px; font-weight: 500;"><a href="mailto:${data.email}" style="color: #60a5fa; text-decoration: none;">${data.email}</a></td>
+                                    <td style="padding: 6px 0; color: #60a5fa; font-size: 14px; font-weight: 500;"><a href="mailto:${safeData.email}" style="color: #60a5fa; text-decoration: none;">${safeData.email}</a></td>
                                 </tr>
                                 <tr>
                                     <td style="padding: 6px 0; color: #a1a1aa; font-size: 14px;">Asunto:</td>
-                                    <td style="padding: 6px 0; color: #fafafa; font-size: 14px; font-weight: 500;">${data.subject}</td>
+                                    <td style="padding: 6px 0; color: #fafafa; font-size: 14px; font-weight: 500;">${safeData.subject}</td>
                                 </tr>
                             </table>
                         </div>
                         
                         <div style="background-color: #18181b; border: 1px solid #27272a; border-radius: 8px; padding: 20px;">
                             <p style="margin: 0 0 12px 0; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: #a1a1aa; font-weight: 600;">Mensaje</p>
-                            <p style="margin: 0; color: #e4e4e7; font-size: 15px; line-height: 1.6; white-space: pre-wrap;">${data.message}</p>
+                            <p style="margin: 0; color: #e4e4e7; font-size: 15px; line-height: 1.6; white-space: pre-wrap;">${safeData.message}</p>
                         </div>
                     </div>
                     <div style="background-color: #09090b; padding: 16px 32px; border-top: 1px solid #27272a; text-align: center;">

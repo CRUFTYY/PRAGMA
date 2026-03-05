@@ -3,6 +3,7 @@
 import { createClient } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
+import { z } from 'zod'
 
 export default function NewPortfolioPage() {
     const supabase = createClient()
@@ -13,12 +14,20 @@ export default function NewPortfolioPage() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
 
+        const nameSchema = z.string().min(1, 'Agrega un nombre').max(50, 'Nombre demasiado largo').trim()
+        const parsedName = nameSchema.safeParse(name)
+
+        if (!parsedName.success) {
+            alert(parsedName.error.issues[0].message)
+            return
+        }
+
         const { data: { user } } = await supabase.auth.getUser()
         if (!user) return
 
         await supabase.from('portfolios').insert({
             user_id: user.id,
-            name,
+            name: parsedName.data,
             currency
         })
 

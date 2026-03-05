@@ -1,5 +1,10 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase-server'
+import { z } from 'zod'
+
+const patchNotificationsSchema = z.object({
+    ids: z.array(z.string().uuid()).min(1).max(100),
+})
 
 export async function GET() {
     try {
@@ -26,37 +31,8 @@ export async function GET() {
     }
 }
 
-export async function POST(req: Request) {
-    try {
-        const supabase = await createClient()
-        const { data: { user } } = await supabase.auth.getUser()
-
-        if (!user) {
-            return new NextResponse('Unauthorized', { status: 401 })
-        }
-
-        const { title, message, type } = await req.json()
-
-        const { data: notification, error } = await supabase
-            .from('notifications')
-            .insert({
-                user_id: user.id,
-                title,
-                message,
-                type: type || 'SYSTEM',
-                is_read: false
-            })
-            .select()
-            .single()
-
-        if (error) throw error
-
-        return NextResponse.json(notification)
-    } catch (error) {
-        console.error('Error creating notification:', error)
-        return new NextResponse('Internal Error', { status: 500 })
-    }
-}
+// POST removed — notifications should only be created by the system (cron/alerts),
+// not by arbitrary authenticated users. This prevents phishing/spam via fake notifications.
 
 export async function PATCH(req: Request) {
     // Mark as read
@@ -68,12 +44,20 @@ export async function PATCH(req: Request) {
             return new NextResponse('Unauthorized', { status: 401 })
         }
 
-        const { ids } = await req.json()
+        const body = await req.json()
+
+        const parsed = patchNotificationsSchema.safeParse(body)
+        if (!parsed.success) {
+            return NextResponse.json(
+                { error: 'Invalid input', details: parsed.error.flatten().fieldErrors },
+                { status: 400 }
+            )
+        }
 
         const { error } = await supabase
             .from('notifications')
             .update({ is_read: true })
-            .in('id', ids)
+            .in('id', parsed.data.ids)
             .eq('user_id', user.id)
 
         if (error) throw error

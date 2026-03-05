@@ -22,6 +22,14 @@ export async function switchPortfolio(portfolioId: string | null) {
     const cookieStore = await cookies()
 
     if (portfolioId) {
+        // Strict UUID validation to prevent injection or invalid state
+        const isValidUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(portfolioId)
+
+        if (!isValidUUID) {
+            console.error('Tentativa de inyección UUID detectada en switchPortfolio')
+            return
+        }
+
         cookieStore.set('pragma_portfolio_id', portfolioId, {
             secure: true,
             httpOnly: true,

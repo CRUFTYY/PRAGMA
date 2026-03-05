@@ -8,6 +8,7 @@ import { SmartSearch, type MarketAsset } from './smart-search'
 import { AssetLogo } from '@/components/ui/asset-logo'
 import { ThesisInput } from './thesis-input'
 import { InvestmentThesis } from '@/types/thesis'
+import { transactionSchema } from '@/lib/validations/transaction'
 
 type Portfolio = Database['public']['Tables']['portfolios']['Row']
 
@@ -53,17 +54,39 @@ export default function AddTransactionForm() {
         // For MVP, we store the currency provided. The calculation engine will need to know exchange rates.
         // In src/lib/prices.ts we added a mock for this.
 
+        // Input Validation
+        const rawData = {
+            portfolio_id: portfolioId,
+            asset_symbol: assetSymbol,
+            asset_type: assetType,
+            transaction_type: txType,
+            quantity: parseFloat(qty),
+            price_per_unit: price ? parseFloat(price) : undefined,
+            currency: currency,
+            executed_at: new Date(date).toISOString(),
+            notes: notes || undefined
+        }
+
+        const parsed = transactionSchema.safeParse(rawData)
+        if (!parsed.success) {
+            alert("Error de validación: " + parsed.error.issues.map(i => i.message).join(', '))
+            setLoading(false)
+            return
+        }
+
+        const validData = parsed.data
+
         const { data, error } = await supabase.from('transactions').insert({
             user_id: user.id,
-            portfolio_id: portfolioId,
-            asset_symbol: assetSymbol.toUpperCase(),
-            asset_type: assetType as 'CRYPTO' | 'STOCK' | 'FIAT',
-            transaction_type: txType as 'BUY' | 'SELL' | 'DIVIDEND' | 'DEPOSIT' | 'WITHDRAWAL',
-            quantity: parseFloat(qty),
-            price_per_unit: price ? parseFloat(price) : null,
-            currency, // Store original currency
-            executed_at: new Date(date).toISOString(),
-            notes: notes || null,
+            portfolio_id: validData.portfolio_id,
+            asset_symbol: validData.asset_symbol,
+            asset_type: validData.asset_type,
+            transaction_type: validData.transaction_type,
+            quantity: validData.quantity,
+            price_per_unit: validData.price_per_unit ?? null,
+            currency: validData.currency,
+            executed_at: validData.executed_at,
+            notes: validData.notes ?? null,
         }).select().single()
 
         if (error) {

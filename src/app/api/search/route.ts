@@ -1,8 +1,15 @@
-
 import { NextResponse } from 'next/server'
 import { searchAssets } from '@/lib/market'
+import { createClient } from '@/lib/supabase-server'
 
 export async function GET(req: Request) {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+
+    if (!user) {
+        return new NextResponse('Unauthorized', { status: 401 })
+    }
+
     const { searchParams } = new URL(req.url)
     const query = searchParams.get('q')
     const type = searchParams.get('type') as 'STOCK' | 'CRYPTO' | undefined

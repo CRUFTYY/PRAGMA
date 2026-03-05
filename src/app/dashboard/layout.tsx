@@ -28,15 +28,13 @@ export default async function DashboardLayout({
     const cookieStore = await cookies()
     const activePortfolioId = cookieStore.get('pragma_portfolio_id')?.value
 
-    const { data: { session } } = await supabase.auth.getSession()
+    const { data: { user } } = await supabase.auth.getUser()
 
-    if (!session) {
+    if (!user) {
         redirect('/')
     }
 
     // Fetch data for PriceProvider at Layout level
-    const apiKey = process.env.FINNHUB_API_KEY || ''
-
     // Fetch transactions to know which symbols to track
     const { data: transactions } = await supabase
         .from('transactions')
@@ -49,7 +47,7 @@ export default async function DashboardLayout({
     const { data: profile } = await supabase
         .from('profiles')
         .select('privacy_mode')
-        .eq('id', session.user.id)
+        .eq('id', user.id)
         .single()
 
     // Calculate symbols from portfolio
@@ -62,7 +60,6 @@ export default async function DashboardLayout({
             initialPrices={initialPrices}
             initialRates={initialRates}
             symbols={symbols}
-            apiKey={apiKey}
             initialPrivacyMode={profile?.privacy_mode || false}
         >
             <div
@@ -72,7 +69,7 @@ export default async function DashboardLayout({
                 }}
             >
                 {/* Navigation (Desktop Sidebar + Mobile Header/Menu) */}
-                <DashboardNav userEmail={session?.user?.email} activePortfolioId={activePortfolioId} />
+                <DashboardNav userEmail={user?.email} activePortfolioId={activePortfolioId} />
 
                 {/* Main Content */}
                 <main className="flex flex-col flex-1 min-w-0 w-full overflow-x-hidden">

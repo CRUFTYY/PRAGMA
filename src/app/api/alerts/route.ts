@@ -1,5 +1,12 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase-server'
+import { z } from 'zod'
+
+const alertCreateSchema = z.object({
+    symbol: z.string().min(1).max(20).regex(/^[A-Z0-9.:]+$/i, 'Invalid symbol format'),
+    target_price: z.number().positive().max(1_000_000_000),
+    condition: z.enum(['ABOVE', 'BELOW']),
+})
 
 export async function GET() {
     try {
@@ -35,19 +42,24 @@ export async function POST(req: Request) {
         }
 
         const body = await req.json()
-        const { symbol, target_price, condition } = body
 
-        if (!symbol || !target_price || !condition) {
-            return new NextResponse('Missing fields', { status: 400 })
+        const parsed = alertCreateSchema.safeParse(body)
+        if (!parsed.success) {
+            return NextResponse.json(
+                { error: 'Invalid fields', details: parsed.error.flatten().fieldErrors },
+                { status: 400 }
+            )
         }
+
+        const { symbol, target_price, condition } = parsed.data
 
         const { data: alert, error } = await supabase
             .from('price_alerts')
             .insert({
                 user_id: user.id,
                 symbol: symbol.toUpperCase(),
-                target_price: target_price,
-                condition: condition,
+                target_price,
+                condition,
                 is_active: true
             })
             .select()
@@ -55,12 +67,12 @@ export async function POST(req: Request) {
 
         if (error) {
             console.error('Supabase Error:', error)
-            return NextResponse.json({ error: error.message }, { status: 500 })
+            return NextResponse.json({ error: 'Failed to create alert' }, { status: 500 })
         }
 
         return NextResponse.json(alert)
-    } catch (error: any) {
+    } catch (error) {
         console.error('Error creating alert:', error)
-        return new NextResponse(JSON.stringify({ error: error.message || 'Internal Error' }), { status: 500 })
+        return new NextResponse('Internal Error', { status: 500 })
     }
 }

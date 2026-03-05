@@ -15,16 +15,19 @@ export default async function DashboardPage() {
     // Build query with optional filter
     let query = supabase.from('transactions').select('*')
 
-    if (portfolioId) {
-        query = query.eq('portfolio_id', portfolioId)
+    const isValidUUID = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
+    const validPortfolioId = portfolioId && isValidUUID(portfolioId) ? portfolioId : undefined
+
+    if (validPortfolioId) {
+        query = query.eq('portfolio_id', validPortfolioId)
     }
 
     const { data: transactions } = await query
 
     // Fetch portfolio name if filtered
     let portfolioName = 'Global'
-    if (portfolioId) {
-        const { data: port } = await supabase.from('portfolios').select('name').eq('id', portfolioId).single()
+    if (validPortfolioId) {
+        const { data: port } = await supabase.from('portfolios').select('name').eq('id', validPortfolioId).single()
         if (port) portfolioName = port.name
     }
 

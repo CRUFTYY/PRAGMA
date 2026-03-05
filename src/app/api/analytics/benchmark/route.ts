@@ -2,10 +2,33 @@
 import { NextResponse } from 'next/server'
 import { fetchBenchmarkHistory, calculateNormalizedPerformance } from '@/lib/benchmark'
 import { SerializedAssetPosition } from '@/lib/finance'
+import { calculateReturns, calculateSharpeRatio, calculateVolatility, calculateMaxDrawdown } from '@/lib/risk'
+import { createClient } from '@/lib/supabase-server'
+
+import { z } from 'zod'
+
+const benchmarkRequestSchema = z.object({
+    positions: z.array(z.object({
+        symbol: z.string(),
+        totalCost: z.number()
+    }).passthrough()).max(200, "Maximum of 200 positions allowed for analysis")
+})
 
 export async function POST(request: Request) {
     try {
-        const { positions } = await request.json() as { positions: SerializedAssetPosition[] }
+        // Auth check
+        const supabase = await createClient()
+        const { data: { user } } = await supabase.auth.getUser()
+        if (!user) return new NextResponse('Unauthorized', { status: 401 })
+
+        const body = await request.json()
+        const parsed = benchmarkRequestSchema.safeParse(body)
+
+        if (!parsed.success) {
+            return new NextResponse('Invalid input payload', { status: 400 })
+        }
+
+        const positions = parsed.data.positions as SerializedAssetPosition[]
 
         // 1. Fetch Benchmarks
         const [spy, btc] = await Promise.all([
@@ -62,8 +85,6 @@ export async function POST(request: Request) {
         // We need price arrays (values) to calculate returns
         const portfolioPrices = result.map(r => r.portfolio + 100) // Base 100 for easy calc
         const spyPrices = result.map(r => r.spy + 100)
-
-        const { calculateReturns, calculateSharpeRatio, calculateVolatility, calculateMaxDrawdown } = require('@/lib/risk')
 
         const pReturns = calculateReturns(portfolioPrices)
         const sReturns = calculateReturns(spyPrices)

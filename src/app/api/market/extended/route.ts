@@ -1,7 +1,13 @@
 import { NextResponse } from 'next/server'
 import yahooFinance from 'yahoo-finance2'
+import { createClient } from '@/lib/supabase-server'
 
 export async function GET(request: Request) {
+    // Auth check — prevent abuse as open proxy
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return new NextResponse('Unauthorized', { status: 401 })
+
     const { searchParams } = new URL(request.url)
     const symbolsParam = searchParams.get('symbols')
 
@@ -9,11 +15,24 @@ export async function GET(request: Request) {
         return NextResponse.json({ error: 'Faltan simbolos' }, { status: 400 })
     }
 
-    const symbols = symbolsParam.split(',').map(s => s.trim().toUpperCase())
+    const requestedSymbols = symbolsParam.split(',').map(s => s.trim().toUpperCase())
     const results: Record<string, any> = {}
 
+    // Map Finnhub/Binance crypto format (BINANCE:BTCUSDT) to Yahoo Finance crypto format (BTC-USD)
+    const yahooSymbolMap = new Map<string, string>() // <YahooSymbol, OriginalSymbol>
+    const yahooSymbols = requestedSymbols.map(sym => {
+        if (sym.startsWith('BINANCE:')) {
+            const cleanSym = sym.replace('BINANCE:', '').replace(/USDT$/, '')
+            const ySym = `${cleanSym}-USD`
+            yahooSymbolMap.set(ySym, sym)
+            return ySym
+        }
+        yahooSymbolMap.set(sym, sym)
+        return sym
+    })
+
     try {
-        const quotes = await yahooFinance.quote(symbols, {
+        const quotes = await yahooFinance.quote(yahooSymbols, {
             returnEmptyElements: true
         })
 
@@ -23,7 +42,10 @@ export async function GET(request: Request) {
         for (const quote of quotesArray) {
             if (!quote || !quote.symbol) continue
 
-            results[quote.symbol] = {
+            // Map back to the original requested symbol
+            const originalSymbol = yahooSymbolMap.get(quote.symbol) || quote.symbol
+
+            results[originalSymbol] = {
                 regularMarketPrice: quote.regularMarketPrice,
                 regularMarketChange: quote.regularMarketChange,
                 regularMarketChangePercent: quote.regularMarketChangePercent,

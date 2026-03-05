@@ -84,11 +84,10 @@ interface PriceProviderProps {
     initialPrices: Record<string, number>
     initialRates: ExchangeRates
     symbols: string[]
-    apiKey: string
     initialPrivacyMode?: boolean
 }
 
-export function PriceProvider({ children, initialPrices, initialRates, symbols, apiKey, initialPrivacyMode = false }: PriceProviderProps) {
+export function PriceProvider({ children, initialPrices, initialRates, symbols, initialPrivacyMode = false }: PriceProviderProps) {
     const [prices, setPrices] = useState<Record<string, number>>(initialPrices || {})
     const [extendedPrices, setExtendedPrices] = useState<Record<string, ExtendedPriceData>>({})
     const [exchangeRates, setExchangeRates] = useState<ExchangeRates>(initialRates || DEFAULT_RATES)
@@ -131,22 +130,20 @@ export function PriceProvider({ children, initialPrices, initialRates, symbols, 
     useEffect(() => {
         if (!symbols || symbols.length === 0) return
 
-        const fetchExtendedPrices = async () => {
+        const fetchLivePrices = async () => {
             try {
-                // Filter out non-stocks or cryptos that we don't fetch from Yahoo if needed, 
-                // but Yahoo will just ignore or return null for invalid ones.
-                const validSymbols = symbols.filter(s => !s.startsWith('BINANCE:'))
-                if (validSymbols.length === 0) return
+                if (symbols.length === 0) return
 
                 const params = new URLSearchParams()
-                params.set('symbols', validSymbols.join(','))
+                params.set('symbols', symbols.join(','))
 
                 const res = await fetch(`/api/market/extended?` + params.toString())
                 if (res.ok) {
                     const data = await res.json()
                     setExtendedPrices(data)
+                    setIsConnected(true) // Actively receiving data
 
-                    // Sincronizar también el precio regular del mercado desde Yahoo cada 5s
+                    // Sincronizar también el precio regular del mercado desde la pollada cada 5s
                     setPrices(prev => {
                         const next = { ...prev }
                         let changed = false
@@ -158,81 +155,21 @@ export function PriceProvider({ children, initialPrices, initialRates, symbols, 
                         }
                         return changed ? next : prev
                     })
+                } else {
+                    setIsConnected(false)
                 }
             } catch (error) {
-                console.error('Error fetching extended prices:', error)
+                console.error('Error fetching live prices:', error)
+                setIsConnected(false)
             }
         }
 
-        fetchExtendedPrices()
+        fetchLivePrices()
         // Poll every 5 seconds
-        const interval = setInterval(fetchExtendedPrices, 5 * 1000)
+        const interval = setInterval(fetchLivePrices, 5 * 1000)
         return () => clearInterval(interval)
     }, [symbolsKey])
 
-    // Batching Ref to store high-frequency updates without re-rendering
-    const pendingUpdates = useRef<Record<string, number>>({})
-
-    // Flush updates to state every 1s
-    useEffect(() => {
-        const flushUpdates = () => {
-            if (Object.keys(pendingUpdates.current).length > 0) {
-                setPrices(prev => ({ ...prev, ...pendingUpdates.current }))
-                pendingUpdates.current = {}
-            }
-        }
-
-        const interval = setInterval(flushUpdates, 1000)
-        return () => clearInterval(interval)
-    }, [])
-
-    // WebSocket connection
-    useEffect(() => {
-        if (!apiKey || symbols.length === 0) return
-
-        const ws = new WebSocket(`wss://ws.finnhub.io?token=${apiKey}`)
-        socketRef.current = ws
-
-        ws.onopen = () => {
-            console.log('⚡ Conectado a Finnhub WebSocket (Optimized)')
-            setIsConnected(true)
-
-            symbols.forEach(symbol => {
-                ws.send(JSON.stringify({ type: 'subscribe', symbol: symbol }))
-            })
-        }
-
-        ws.onmessage = (event) => {
-            try {
-                const message = JSON.parse(event.data)
-                if (message.type === 'trade') {
-                    message.data.forEach((trade: any) => {
-                        pendingUpdates.current[trade.s] = trade.p
-                    })
-                }
-            } catch (err) {
-                console.error('Error parsing WS message', err)
-            }
-        }
-
-        ws.onclose = () => {
-            console.log('Desconectado de Finnhub')
-            setIsConnected(false)
-        }
-
-        ws.onerror = (error) => {
-            console.error('WebSocket error:', error)
-        }
-
-        return () => {
-            if (ws.readyState === WebSocket.OPEN) {
-                symbols.forEach(symbol => {
-                    ws.send(JSON.stringify({ type: 'unsubscribe', symbol: symbol }))
-                })
-                ws.close()
-            }
-        }
-    }, [apiKey, symbolsKey])
 
     // ─── MEMOIZED VALUES (one per context) ────────────────────
     const livePricesValue = useMemo(() => ({ prices, extendedPrices }), [prices, extendedPrices])

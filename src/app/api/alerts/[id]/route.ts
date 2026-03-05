@@ -1,5 +1,12 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase-server'
+import { z } from 'zod'
+
+const alertUpdateSchema = z.object({
+    target_price: z.number().positive().optional(),
+    condition: z.enum(['ABOVE', 'BELOW']).optional(),
+    is_active: z.boolean().optional(),
+}).strict() // reject unknown keys
 
 export async function DELETE(
     request: Request,
@@ -14,6 +21,11 @@ export async function DELETE(
         }
 
         const { id } = await params
+
+        // Validate UUID format
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+            return new NextResponse('Invalid ID', { status: 400 })
+        }
 
         const { error } = await supabase
             .from('price_alerts')
@@ -46,11 +58,26 @@ export async function PATCH(
         }
 
         const { id } = await params
+
+        // Validate UUID format
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+            return new NextResponse('Invalid ID', { status: 400 })
+        }
+
         const body = await request.json()
+
+        // Validate and whitelist only allowed fields
+        const parsed = alertUpdateSchema.safeParse(body)
+        if (!parsed.success) {
+            return NextResponse.json(
+                { error: 'Invalid fields', details: parsed.error.flatten().fieldErrors },
+                { status: 400 }
+            )
+        }
 
         const { data, error } = await supabase
             .from('price_alerts')
-            .update(body)
+            .update(parsed.data)
             .eq('id', id)
             .eq('user_id', user.id)
             .select()

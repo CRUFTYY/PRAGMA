@@ -86,7 +86,8 @@ export async function searchAssets(query: string, typeFilter?: 'STOCK' | 'CRYPTO
 
     // 2. Stock Search (Finnhub Live API)
     try {
-        const res = await fetch(`https://finnhub.io/api/v1/search?q=${query}&token=${apiKey}`);
+        const urlSafeQuery = encodeURIComponent(query);
+        const res = await fetch(`https://finnhub.io/api/v1/search?q=${urlSafeQuery}&token=${apiKey}`);
         const data = await res.json();
 
         return (data.result || [])

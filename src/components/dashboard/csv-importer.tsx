@@ -8,6 +8,7 @@ import { createClient } from '@/lib/supabase'
 import { toast } from 'sonner'
 import { useRouter } from 'next/navigation'
 import { Loader2, X } from 'lucide-react'
+import { transactionSchema } from '@/lib/validations/transaction'
 
 interface Portfolio {
     id: string
@@ -57,33 +58,50 @@ export function CsvImporter({ portfolios, onClose }: CsvImporterProps) {
             const { data: { user } } = await supabase.auth.getUser()
             if (!user) throw new Error('No usuario autenticado')
 
-            // Map parsed data to database schema
-            const transactionsToInsert = parsedData.map(tx => ({
-                user_id: user.id,
-                portfolio_id: selectedPortfolio,
-                asset_symbol: tx.symbol,
-                asset_type: 'STOCK', // Defaulting to stock, logic could be smarter
-                transaction_type: tx.type,
-                quantity: tx.quantity,
-                price_per_unit: tx.price,
-                currency: tx.currency,
-                executed_at: tx.date,
-                created_at: new Date().toISOString(),
-                notes: `Importado desde CSV. ${tx.notes || ''}`
-            }))
+            // Validate through Schema
+            const toInsert: any[] = []
+
+            for (let i = 0; i < parsedData.length; i++) {
+                const tx = parsedData[i]
+                const rawRow = {
+                    portfolio_id: selectedPortfolio,
+                    asset_symbol: tx.symbol,
+                    asset_type: 'STOCK',
+                    transaction_type: tx.type,
+                    quantity: tx.quantity,
+                    price_per_unit: tx.price || undefined,
+                    currency: tx.currency,
+                    executed_at: tx.date,
+                    notes: `Importado desde CSV. ${tx.notes || ''}`
+                }
+
+                const parsed = transactionSchema.safeParse(rawRow)
+                if (!parsed.success) {
+                    throw new Error(`Error en fila ${i + 1}: ${parsed.error.issues[0].message}`)
+                }
+
+                // Add to final array with user_id & creation date
+                toInsert.push({
+                    user_id: user.id,
+                    ...parsed.data,
+                    created_at: new Date().toISOString()
+                })
+            }
 
             const { error } = await supabase
                 .from('transactions')
-                .insert(transactionsToInsert)
+                .insert(toInsert)
 
             if (error) throw error
 
-            toast.success(`${transactionsToInsert.length} transacciones importadas con éxito`)
+            toast.success(`${toInsert.length} transacciones importadas con éxito`)
             router.refresh()
             onClose()
-        } catch (error) {
+        } catch (error: any) {
             console.error(error)
-            toast.error('Error al guardar en base de datos')
+            toast.error('Error al importar', {
+                description: error.message || 'Error al guardar en base de datos'
+            })
             setStep('preview')
         }
     }

@@ -35,7 +35,6 @@ export default async function DashmockLayout({
             initialPrices={initialPrices}
             initialRates={initialRates}
             symbols={symbols}
-            apiKey={process.env.FINNHUB_API_KEY || ''}
             initialPrivacyMode={false}
         >
             <div className="flex flex-col md:flex-row min-h-screen bg-background">
