@@ -85,11 +85,7 @@ export async function getPayments(status?: 'PAID' | 'PENDING') {
 
     return prisma.payments.findMany({
         where: status ? { status } : undefined,
-        orderBy: { created_at: 'desc' },
-        include: {
-            // Since there is no formal relation in schema yet, we might need to fetch profile separately or add it
-            // For now, assume we'll map them in the UI if needed or just show user_id
-        }
+        orderBy: { created_at: 'desc' }
     })
 }
 

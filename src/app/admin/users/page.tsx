@@ -44,7 +44,7 @@ export default async function AdminUsersPage({
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-white/5">
-                            {users.map((user) => (
+                            {users.map((user: any) => (
                                 <tr key={user.id} className="group hover:bg-white/[0.01] transition-colors">
                                     <td className="px-6 py-5">
                                         <div className="flex items-center gap-3">

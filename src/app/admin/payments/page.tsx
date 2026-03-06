@@ -39,8 +39,8 @@ export default async function AdminPaymentsPage({
                         key={tab.name}
                         href={tab.value ? `/admin/payments?s=${tab.value}` : '/admin/payments'}
                         className={`pb-4 text-[10px] font-black uppercase tracking-[0.2em] transition-all relative ${(status === tab.value)
-                                ? 'text-white'
-                                : 'text-zinc-600 hover:text-zinc-400'
+                            ? 'text-white'
+                            : 'text-zinc-600 hover:text-zinc-400'
                             }`}
                     >
                         {tab.name}
@@ -72,7 +72,7 @@ export default async function AdminPaymentsPage({
                                     </td>
                                 </tr>
                             ) : (
-                                payments.map((payment) => (
+                                payments.map((payment: any) => (
                                     <tr key={payment.id} className="group hover:bg-white/[0.01] transition-colors">
                                         <td className="px-6 py-5">
                                             <span className="text-xs text-zinc-400 font-medium">
