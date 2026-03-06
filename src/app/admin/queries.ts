@@ -143,6 +143,15 @@ export async function getPayments(status?: 'PAID' | 'PENDING', sortBy: string = 
                         { external_id: { contains: query, mode: 'insensitive' } },
                         { external_ref: { contains: query, mode: 'insensitive' } },
                         { method: { contains: query, mode: 'insensitive' } },
+                        {
+                            profile: {
+                                OR: [
+                                    { full_name: { contains: query, mode: 'insensitive' } },
+                                    { email: { contains: query, mode: 'insensitive' } },
+                                    { username: { contains: query, mode: 'insensitive' } },
+                                ]
+                            }
+                        },
                         // Si la query parece un UUID, buscar por ID exacto
                         query.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i)
                             ? { user_id: query }
@@ -154,6 +163,9 @@ export async function getPayments(status?: 'PAID' | 'PENDING', sortBy: string = 
 
         return await prisma.payments.findMany({
             where: whereClause,
+            include: {
+                profile: true
+            },
             orderBy
         })
     } catch (error: any) {

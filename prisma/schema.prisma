@@ -23,6 +23,8 @@ model profiles {
   pro_expires_at     DateTime? @db.Timestamptz(6)
   mp_subscription_id String?
   last_seen         DateTime? @db.Timestamptz(6)
+  
+  payments          payments[]
   @@map("profiles")
 }
 
@@ -134,6 +136,8 @@ model payments {
   external_ref     String?        // Any secondary ref
   created_at       DateTime       @default(now()) @db.Timestamptz(6)
   updated_at       DateTime?      @db.Timestamptz(6)
+
+  profile          profiles       @relation(fields: [user_id], references: [id])
 
   @@index([user_id], map: "idx_payments_user")
   @@index([status], map: "idx_payments_status")
