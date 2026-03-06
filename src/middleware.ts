@@ -63,6 +63,13 @@ export async function middleware(request: NextRequest) {
         }
     }
 
+    // Protect admin routes
+    if (request.nextUrl.pathname.startsWith('/admin')) {
+        if (!user || user.email !== 'crufty01@gmail.com') {
+            return NextResponse.redirect(new URL('/dashboard', request.url))
+        }
+    }
+
     // Redirect authenticated users from landing page to dashboard
     if (request.nextUrl.pathname === '/') {
         if (user) {
@@ -74,5 +81,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-    matcher: ['/', '/dashboard/:path*'],
+    matcher: ['/', '/dashboard/:path*', '/admin/:path*'],
 }

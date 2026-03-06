@@ -52,9 +52,23 @@ export default async function DashboardLayout({
     // Fetch user profile for settings
     const { data: profile } = await supabase
         .from('profiles')
-        .select('privacy_mode')
+        .select('*')
         .eq('id', user.id)
         .single()
+
+    // Self-healing: Update profile if name or email is missing
+    if (profile && (!profile.full_name || !profile.email)) {
+        const metadata = user.user_metadata
+        const name = metadata?.full_name || metadata?.name || profile.full_name || 'Usuario'
+        const email = user.email || profile.email
+
+        if (name !== profile.full_name || email !== profile.email) {
+            await supabase.from('profiles').update({
+                full_name: name,
+                email: email
+            }).eq('id', user.id)
+        }
+    }
 
     // Calculate symbols from portfolio
     const positions = processPortfolio(transactions || [], initialRates)

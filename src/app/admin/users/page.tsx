@@ -1,15 +1,41 @@
 import { getUsers, toggleUserPro } from '../actions'
 import { Card } from '@/components/ui/card'
-import { Search, UserPlus, MoreVertical, Shield, ShieldAlert, History, Calendar } from 'lucide-react'
+import { Search, UserPlus, MoreVertical, Shield, ShieldAlert, History, Calendar, ArrowUpDown, ChevronUp, ChevronDown } from 'lucide-react'
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import Link from 'next/link'
 
 export default async function AdminUsersPage({
     searchParams
 }: {
-    searchParams: { q?: string }
+    searchParams: Promise<{ q?: string, s?: string, o?: 'asc' | 'desc' }>
 }) {
-    const query = searchParams.q
-    const users = await getUsers(query)
+    const sp = await searchParams
+    const query = sp.q
+    const sortBy = sp.s || 'joined'
+    const order = sp.o || 'desc'
+    const users = await getUsers(query, sortBy, order)
+
+    const toggleOrder = (field: string) => {
+        if (sortBy === field) {
+            return order === 'asc' ? 'desc' : 'asc'
+        }
+        return 'asc'
+    }
+
+    const SortHeader = ({ field, label }: { field: string, label: string }) => (
+        <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-zinc-500">
+            <Link
+                href={`/admin/users?${new URLSearchParams({ ...sp as any, s: field, o: toggleOrder(field) }).toString()}`}
+                className="flex items-center gap-2 hover:text-white transition-colors group"
+            >
+                {label}
+                <div className="flex flex-col">
+                    <ChevronUp className={`w-2.5 h-2.5 -mb-1 ${sortBy === field && order === 'asc' ? 'text-indigo-400' : 'text-zinc-700'}`} />
+                    <ChevronDown className={`w-2.5 h-2.5 ${sortBy === field && order === 'desc' ? 'text-indigo-400' : 'text-zinc-700'}`} />
+                </div>
+            </Link>
+        </th>
+    )
 
     return (
         <div className="space-y-8">
@@ -35,11 +61,11 @@ export default async function AdminUsersPage({
                     <table className="w-full text-left">
                         <thead>
                             <tr className="border-b border-white/5 bg-white/[0.02]">
-                                <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-zinc-500">Usuario</th>
-                                <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-zinc-500">Estado</th>
-                                <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-zinc-500">Actividad</th>
-                                <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-zinc-500">Última Vez</th>
-                                <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-zinc-500">Unido</th>
+                                <SortHeader field="name" label="Usuario" />
+                                <SortHeader field="status" label="Estado" />
+                                <SortHeader field="activity" label="Actividad" />
+                                <SortHeader field="last_seen" label="Última Vez" />
+                                <SortHeader field="joined" label="Unido" />
                                 <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-zinc-500 text-right">Acciones</th>
                             </tr>
                         </thead>
@@ -54,9 +80,11 @@ export default async function AdminUsersPage({
                                             </Avatar>
                                             <div className="flex flex-col">
                                                 <span className="text-sm font-bold text-white group-hover:text-indigo-300 transition-colors">
-                                                    {user.full_name || user.username || 'Usuario sin nombre'}
+                                                    {user.full_name || (user.email ? user.email.split('@')[0] : (user.username || 'Usuario sin nombre'))}
                                                 </span>
-                                                <span className="text-[10px] text-zinc-500 font-medium">{user.username || 'S/E'}</span>
+                                                <span className="text-[10px] text-zinc-500 font-medium">
+                                                    {user.email || user.username || 'S/E'}
+                                                </span>
                                             </div>
                                         </div>
                                     </td>
@@ -115,6 +143,28 @@ export default async function AdminUsersPage({
                     </table>
                 </div>
             </div>
+
+            {/* GSAP Client Component for entry animations */}
+            <AdminAnimations />
         </div>
+    )
+}
+
+function AdminAnimations() {
+    return (
+        <script dangerouslySetInnerHTML={{
+            __html: `
+                if (typeof gsap !== 'undefined') {
+                    gsap.from("tr.group", {
+                        y: 20,
+                        opacity: 0,
+                        duration: 0.6,
+                        stagger: 0.05,
+                        ease: "power2.out",
+                        clearProps: "all"
+                    });
+                }
+            `
+        }} />
     )
 }

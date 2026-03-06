@@ -9,7 +9,8 @@ const ADMIN_EMAIL = 'crufty01@gmail.com'
 
 async function ensureAdmin() {
     const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const { data, error: authError } = await supabase.auth.getUser()
+    const user = data?.user
 
     if (!user || user.email !== ADMIN_EMAIL) {
         throw new Error('Unauthorized: Admin access required')
@@ -22,50 +23,86 @@ export async function getAdminMetrics() {
 
     const fifteenMinsAgo = new Date(Date.now() - 15 * 60 * 1000)
 
-    const [
-        activeUsers,
-        totalSales,
-        revenueData,
-        proCount,
-        totalUsers
-    ] = await Promise.all([
-        prisma.profiles.count({
-            where: { last_seen: { gte: fifteenMinsAgo } }
-        }),
-        prisma.payments.count({
-            where: { status: 'PAID' }
-        }),
-        prisma.payments.aggregate({
-            where: { status: 'PAID' },
-            _sum: { amount: true }
-        }),
-        prisma.profiles.count({
-            where: { is_pro: true }
-        }),
-        prisma.profiles.count()
-    ])
+    try {
+        const [
+            activeUsers,
+            totalSales,
+            revenueData,
+            proCount,
+            totalUsers
+        ] = await Promise.all([
+            prisma.profiles.count({
+                where: { last_seen: { gte: fifteenMinsAgo } }
+            }).catch(() => 0),
+            prisma.payments.count({
+                where: { status: 'PAID' }
+            }).catch(() => 0),
+            prisma.payments.aggregate({
+                where: { status: 'PAID' },
+                _sum: { amount: true }
+            }).catch(() => ({ _sum: { amount: 0 } })),
+            prisma.profiles.count({
+                where: { is_pro: true }
+            }).catch(() => 0),
+            prisma.profiles.count().catch(() => 0)
+        ])
 
-    return {
-        activeUsers,
-        totalSales,
-        revenue: Number(revenueData._sum.amount || 0),
-        premiumRatio: totalUsers > 0 ? (proCount / totalUsers) * 100 : 0,
-        proCount,
-        totalUsers
+        return {
+            activeUsers: activeUsers || 0,
+            totalSales: totalSales || 0,
+            revenue: Number(revenueData?._sum?.amount || 0),
+            premiumRatio: (totalUsers && totalUsers > 0) ? (proCount / totalUsers) * 100 : 0,
+            proCount: proCount || 0,
+            totalUsers: totalUsers || 0
+        }
+    } catch (error) {
+        console.error("Error fetching admin metrics:", error)
+        return {
+            activeUsers: 0,
+            totalSales: 0,
+            revenue: 0,
+            premiumRatio: 0,
+            proCount: 0,
+            totalUsers: 0
+        }
     }
 }
 
-export async function getUsers(query?: string) {
+export async function getUsers(query?: string, sortBy: string = 'joined', order: 'asc' | 'desc' = 'desc') {
     await ensureAdmin()
+
+    let orderBy: any = { updated_at: order } // Default 'joined' maps to updated_at in schema
+
+    switch (sortBy) {
+        case 'name':
+            orderBy = { full_name: order }
+            break
+        case 'email':
+            orderBy = { email: order }
+            break
+        case 'status':
+            orderBy = { is_pro: order }
+            break
+        case 'activity':
+            orderBy = { last_seen: order }
+            break
+        case 'last_seen':
+            orderBy = { last_seen: order }
+            break
+        case 'joined':
+            orderBy = { updated_at: order }
+            break
+    }
 
     return prisma.profiles.findMany({
         where: query ? {
             OR: [
+                { full_name: { contains: query, mode: 'insensitive' } },
                 { username: { contains: query, mode: 'insensitive' } },
-                { full_name: { contains: query, mode: 'insensitive' } }
+                { email: { contains: query, mode: 'insensitive' } },
             ]
         } : undefined,
-        orderBy: { updated_at: 'desc' }
+        orderBy
     })
 }
 
@@ -80,8 +117,29 @@ export async function toggleUserPro(userId: string, isPro: boolean) {
     revalidatePath('/admin/users')
 }
 
-export async function getPayments(status?: 'PAID' | 'PENDING') {
+export async function getPayments(status?: 'PAID' | 'PENDING', sortBy: string = 'date', order: 'asc' | 'desc' = 'desc') {
     await ensureAdmin()
+
+    let orderBy: any = { created_at: order }
+
+    switch (sortBy) {
+        case 'user':
+            orderBy = { user_id: order }
+            break
+        case 'status':
+            orderBy = { status: order }
+            break
+        case 'amount':
+            orderBy = { amount: order }
+            break
+        case 'method':
+            orderBy = { method: order }
+            break
+        case 'date':
+        default:
+            orderBy = { created_at: order }
+            break
+    }
 
     return prisma.payments.findMany({
         where: status ? { status } : undefined,
@@ -127,14 +185,29 @@ async function broadcastPriceUpdate(newPrice: string) {
     const formattedDate = nextBillingDate.toLocaleDateString('es-AR')
 
     for (const user of proUsers) {
-        // We need the email. If profiles table doesn't have it, we'd need to fetch from auth
-        // Assuming user.username or similar as email if it's formatted as such, 
-        // but traditionally we'd store email in profiles for easy access.
+        if (!user.email) continue
 
-        // For this task, I'll assume we can't easily cross-ref auth.users without admin SDK in this action
-        // unless they are the same IDs. 
-        // Let's check if we can get email from auth.
+        try {
+            await transporter.sendMail({
+                from: `"PRAGMA" <${process.env.EMAIL_USER}>`,
+                to: user.email,
+                subject: 'Actualización de Precio - PRAGMA Premium',
+                html: `
+                    <div style="font-family: sans-serif; background: #050505; color: white; padding: 40px; border-radius: 20px;">
+                        <h1 style="color: #6366f1;">Hola ${user.full_name || 'Trader'}!</h1>
+                        <p>Te informamos que el precio de la suscripción de PRAGMA se ha actualizado.</p>
+                        <p style="font-size: 24px; font-weight: bold; margin: 20px 0;">Nuevo Precio: $${newPrice} USD</p>
+                        <p>Tu próxima fecha de débito será el <strong>${formattedDate}</strong>.</p>
+                        <p>Gracias por seguir confiando en nuestra tecnología.</p>
+                        <hr style="border: 0; border-top: 1px solid #1f1f1f; margin: 30px 0;" />
+                        <p style="font-size: 12px; color: #666;">Equipo de PRAGMA</p>
+                    </div>
+                `
+            })
+            console.log(`Email sent to ${user.email}`)
+        } catch (e) {
+            console.error(`Failed to send email to ${user.email}:`, e)
+        }
     }
-
     console.log(`Simulated: Broadcasted price update of $${newPrice} to ${proUsers.length} users.`)
 }

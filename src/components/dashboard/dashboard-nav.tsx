@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Home, PlusCircle, History, LogOut, Menu, X, TrendingUp, RefreshCw, Settings } from 'lucide-react'
+import { Home, PlusCircle, History, LogOut, Menu, X, TrendingUp, RefreshCw, Settings, Shield } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -30,6 +30,8 @@ export function DashboardNav({ userEmail, activePortfolioId }: DashboardNavProps
         { label: 'Mercados', href: `${basePath}/analysis`, icon: TrendingUp, id: 'tour-nav-markets' },
         { label: 'Configuración', href: `${basePath}/settings`, icon: Settings, id: 'tour-nav-settings' },
     ]
+
+    const isAdmin = userEmail === 'crufty01@gmail.com'
 
     const NavContent = () => (
         <div className="flex flex-col h-full bg-[#050505] border-r border-white/[0.08] overflow-hidden shadow-[1px_0_20px_-4px_rgba(0,0,0,0.5)] w-64 min-w-[256px]">
@@ -72,6 +74,18 @@ export function DashboardNav({ userEmail, activePortfolioId }: DashboardNavProps
                         </motion.div>
                     )
                 })}
+
+                {isAdmin && (
+                    <motion.div whileHover={{ x: 4 }} whileTap={{ scale: 0.95 }} className="pt-2 border-t border-white/5 mt-2">
+                        <Link
+                            href="/admin"
+                            className="flex items-center gap-3 px-4 py-2 text-sm font-black rounded-xl transition-all duration-300 border border-indigo-500/20 bg-indigo-500/5 text-indigo-400 hover:bg-indigo-500/10 hover:border-indigo-500/40 hover:text-indigo-300 shadow-[0_0_20px_-5px_rgba(99,102,241,0.2)]"
+                        >
+                            <Shield className="w-4 h-4" />
+                            Panel Admin
+                        </Link>
+                    </motion.div>
+                )}
 
                 <div className="pt-4 border-t border-white/5 mt-4">
                     <SidebarPortfolios initialActiveId={activePortfolioId} />

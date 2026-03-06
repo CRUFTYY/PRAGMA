@@ -1,7 +1,8 @@
 import { createClient } from '@/lib/supabase-server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import { LayoutDashboard, Users, CreditCard, Settings, LogOut, ChevronRight, BarChart3 } from 'lucide-react'
+import { Shield, Home, Users, CreditCard, DollarSign, Settings as SettingsIcon, LogOut } from 'lucide-react'
+import Script from 'next/script'
 
 const ADMIN_EMAIL = 'crufty01@gmail.com'
 
@@ -11,76 +12,82 @@ export default async function AdminLayout({
     children: React.ReactNode
 }) {
     const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const { data, error: authError } = await supabase.auth.getUser()
+    const user = data?.user
 
-    if (!user || user.email !== ADMIN_EMAIL) {
+    if (authError || !user || user.email !== ADMIN_EMAIL) {
+        console.warn(`Admin access denied: ${user?.email || 'No user'}`)
         redirect('/dashboard')
     }
 
     const navItems = [
-        { name: 'Métricas', href: '/admin', icon: BarChart3 },
+        { name: 'Métricas', href: '/admin', icon: Home },
         { name: 'Usuarios', href: '/admin/users', icon: Users },
         { name: 'Pagos', href: '/admin/payments', icon: CreditCard },
-        { name: 'Suscripción', href: '/admin/pricing', icon: Settings },
+        { name: 'Suscripción', href: '/admin/pricing', icon: SettingsIcon },
     ]
 
     return (
-        <div className="min-h-screen bg-[var(--app-bg)] flex flex-col md:grid md:grid-cols-[280px_1fr]">
-            {/* Admin Sidebar */}
-            <aside className="hidden md:flex flex-col border-r border-white/10 bg-black/40 backdrop-blur-3xl p-6 h-screen sticky top-0 overflow-y-auto">
-                <div className="flex items-center gap-3 px-2 mb-10">
-                    <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
-                        <span className="text-white font-bold text-lg">A</span>
+        <div id="admin-root">
+            <Script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" strategy="lazyOnload" />
+            <div className="min-h-screen bg-[var(--app-bg)] flex flex-col md:grid md:grid-cols-[280px_1fr]">
+                {/* Admin Sidebar */}
+                <aside className="hidden md:flex flex-col border-r border-white/10 bg-black/40 backdrop-blur-3xl p-6 h-screen sticky top-0 overflow-y-auto">
+                    <div className="flex items-center gap-3 mb-10">
+                        <img src="/logo.svg" alt="PRAGMA" className="w-8 h-8 pointer-events-none select-none" />
+                        <span className="text-white font-black tracking-tighter text-xl uppercase">PRAGMA <span className="text-[var(--nav-text-active)] text-[10px] font-bold tracking-widest ml-1 opacity-80">ADMIN</span></span>
                     </div>
-                    <span className="text-white font-black tracking-tighter text-xl">PRAGMA <span className="text-zinc-500 text-xs font-medium tracking-normal ml-1">ADMIN</span></span>
-                </div>
 
-                <nav className="flex-1 space-y-2">
-                    {navItems.map((item) => (
+                    <nav className="flex-1 space-y-2">
+                        {navItems.map((item) => (
+                            <Link
+                                key={item.href}
+                                href={item.href}
+                                className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-zinc-400 hover:text-white hover:bg-white/5 transition-all group"
+                            >
+                                <item.icon className="w-4 h-4 text-zinc-500 group-hover:text-indigo-400 transition-colors" />
+                                {item.name}
+                            </Link>
+                        ))}
+                    </nav>
+
+                    <div className="mt-auto pt-6 border-t border-white/5 space-y-4">
+                        <div className="px-4 py-3 rounded-xl bg-zinc-900/50 border border-white/5">
+                            <p className="text-[10px] text-zinc-500 uppercase tracking-widest font-bold mb-1">Sesión</p>
+                            <p className="text-xs text-zinc-300 truncate font-medium">{user?.email || 'Admin'}</p>
+                        </div>
                         <Link
-                            key={item.href}
-                            href={item.href}
-                            className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-zinc-400 hover:text-white hover:bg-white/5 transition-all group"
+                            href="/dashboard"
+                            className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-zinc-500 hover:text-white hover:bg-white/5 transition-all"
                         >
-                            <item.icon className="w-4 h-4 text-zinc-500 group-hover:text-indigo-400 transition-colors" />
-                            {item.name}
+                            <LogOut className="w-4 h-4" />
+                            Volver al sitio
                         </Link>
-                    ))}
-                </nav>
-
-                <div className="mt-auto pt-6 border-t border-white/5 space-y-4">
-                    <div className="px-4 py-3 rounded-xl bg-zinc-900/50 border border-white/5">
-                        <p className="text-[10px] text-zinc-500 uppercase tracking-widest font-bold mb-1">Sesión</p>
-                        <p className="text-xs text-zinc-300 truncate font-medium">{user.email}</p>
                     </div>
-                    <Link
-                        href="/dashboard"
-                        className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-zinc-500 hover:text-white hover:bg-white/5 transition-all"
-                    >
-                        <LogOut className="w-4 h-4" />
-                        Volver al sitio
-                    </Link>
-                </div>
-            </aside>
+                </aside>
 
-            {/* Mobile Header */}
-            <header className="md:hidden flex items-center justify-between p-4 border-b border-white/10 bg-black/40 backdrop-blur-xl">
-                <span className="text-white font-black tracking-tighter text-lg">PRAGMA <span className="text-zinc-500 text-[10px] font-medium tracking-normal">ADMIN</span></span>
-                <nav className="flex gap-4">
-                    {navItems.map((item) => (
-                        <Link key={item.href} href={item.href}>
-                            <item.icon className="w-5 h-5 text-zinc-400" />
-                        </Link>
-                    ))}
-                </nav>
-            </header>
+                {/* Mobile Header */}
+                <header className="md:hidden flex items-center justify-between p-4 border-b border-white/10 bg-black/40 backdrop-blur-xl">
+                    <div className="flex items-center gap-2">
+                        <img src="/logo.svg" alt="PRAGMA" className="w-6 h-6" />
+                        <span className="text-white font-black tracking-tighter text-lg uppercase">PRAGMA <span className="text-[var(--nav-text-active)] text-[8px] font-bold tracking-widest">ADMIN</span></span>
+                    </div>
+                    <nav className="flex gap-4">
+                        {navItems.map((item) => (
+                            <Link key={item.href} href={item.href}>
+                                <item.icon className="w-5 h-5 text-zinc-400" />
+                            </Link>
+                        ))}
+                    </nav>
+                </header>
 
-            {/* Main Content Area */}
-            <main className="flex-1 overflow-x-hidden">
-                <div className="max-w-7xl mx-auto p-4 md:p-8 lg:p-12 space-y-8">
-                    {children}
-                </div>
-            </main>
+                {/* Main Content Area */}
+                <main className="flex-1 overflow-x-hidden">
+                    <div className="max-w-7xl mx-auto p-4 md:p-8 lg:p-12 space-y-8">
+                        {children}
+                    </div>
+                </main>
+            </div>
         </div>
     )
 }

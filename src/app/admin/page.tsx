@@ -2,7 +2,12 @@ import { getAdminMetrics } from './actions'
 import { Card } from '@/components/ui/card'
 import { Users, DollarSign, TrendingUp, Star, ArrowUpRight, Activity } from 'lucide-react'
 
-export default async function AdminDashboardPage() {
+export default async function AdminDashboardPage({
+    searchParams
+}: {
+    searchParams: Promise<{ [key: string]: string | string[] | undefined }>
+}) {
+    const sp = await searchParams
     const metrics = await getAdminMetrics()
 
     const cards = [
@@ -104,6 +109,39 @@ export default async function AdminDashboardPage() {
                     </div>
                 </div>
             </div>
+
+            <AdminAnimations />
         </div>
+    )
+}
+
+function AdminAnimations() {
+    return (
+        <script dangerouslySetInnerHTML={{
+            __html: `
+                if (typeof gsap !== 'undefined') {
+                    // Animate metrics cards
+                    gsap.from(".grid > div:first-child > div", {
+                        y: 30,
+                        opacity: 0,
+                        duration: 0.8,
+                        stagger: 0.1,
+                        ease: "power3.out",
+                        clearProps: "all"
+                    });
+
+                    // Animate charts containers
+                    gsap.from(".grid-cols-1.lg\\\\:grid-cols-2 > div", {
+                        scale: 0.95,
+                        opacity: 0,
+                        duration: 1,
+                        stagger: 0.2,
+                        delay: 0.4,
+                        ease: "elastic.out(1, 0.8)",
+                        clearProps: "all"
+                    });
+                }
+            `
+        }} />
     )
 }
