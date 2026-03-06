@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { MercadoPagoConfig, PreApproval } from 'mercadopago'
 import { createClient } from '@/lib/supabase-server'
+import { fetchExchangeRates } from '@/lib/exchange'
 
 // Configuración MercadoPago usando el Access Token inyectado
 const client = new MercadoPagoConfig({ accessToken: process.env.MERCADOPAGO_ACCESS_TOKEN || '' })

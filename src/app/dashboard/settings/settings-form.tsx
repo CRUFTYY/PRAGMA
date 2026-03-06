@@ -3,9 +3,10 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toggleTelemetry, deleteAccount } from './actions'
-import { Shield, Download, Trash2, CheckSquare, Square, CheckCircle2, Sparkles } from 'lucide-react'
+import { Shield, Download, Trash2, CheckSquare, Square, CheckCircle2, Sparkles, RefreshCw } from 'lucide-react'
 import { toast } from 'sonner'
 import { createClient } from '@/lib/supabase'
+import { motion, AnimatePresence } from 'framer-motion'
 
 export function SettingsForm({ initialTelemetry, profile }: { initialTelemetry: boolean, profile: any }) {
     const [telemetry, setTelemetry] = useState(initialTelemetry)
@@ -195,9 +196,21 @@ export function SettingsForm({ initialTelemetry, profile }: { initialTelemetry: 
             </div>
 
             {/* Danger Zone */}
-            <div className="bg-red-950/10 backdrop-blur-md border border-red-900/30 rounded-2xl overflow-hidden shadow-2xl relative">
+            <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="bg-red-950/10 backdrop-blur-md border border-red-900/30 rounded-2xl overflow-hidden shadow-2xl relative"
+            >
                 <div className="p-5 md:p-7 border-b border-red-900/20 bg-red-950/20 flex items-center gap-3">
-                    <Trash2 className="w-5 h-5 text-red-500" />
+                    <motion.div
+                        animate={{
+                            scale: [1, 1.2, 1],
+                            opacity: [0.5, 1, 0.5]
+                        }}
+                        transition={{ duration: 2, repeat: Infinity }}
+                    >
+                        <Trash2 className="w-5 h-5 text-red-500" />
+                    </motion.div>
                     <h2 className="text-lg font-bold text-red-400 tracking-tight">Zona de Peligro</h2>
                 </div>
                 <div className="p-5 md:p-7 flex flex-col md:flex-row justify-between gap-8 md:items-start">
@@ -208,32 +221,60 @@ export function SettingsForm({ initialTelemetry, profile }: { initialTelemetry: 
                         </p>
 
                         <div className="mt-5">
-                            <label className="flex items-start gap-3 cursor-pointer group w-fit">
-                                <button
-                                    type="button"
-                                    onClick={() => setTermsAccepted(!termsAccepted)}
-                                    className={`mt-0.5 flex items-center justify-center w-5 h-5 rounded border transition-colors ${termsAccepted ? 'bg-red-600 border-red-600' : 'bg-red-950/50 border-red-900 group-hover:border-red-500/50'}`}
+                            <motion.div
+                                whileHover={{ x: 5 }}
+                                className="group w-fit"
+                            >
+                                <label
+                                    className="flex items-start gap-4 cursor-pointer p-2 -m-2 rounded-lg hover:bg-red-500/5 transition-colors select-none"
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        setTermsAccepted(!termsAccepted);
+                                    }}
                                 >
-                                    {termsAccepted && <CheckSquare className="w-3.5 h-3.5 text-white" />}
-                                </button>
-                                <span className="text-xs text-red-400/80 leading-relaxed max-w-sm group-hover:text-red-300 transition-colors select-none">
-                                    Entiendo que perderé irrevocablemente todo mi portafolio, historial y renuncio a cualquier reclamo de recuperación de datos a PRAGMA.
-                                </span>
-                            </label>
+                                    <div
+                                        className={`mt-0.5 flex items-center justify-center w-6 h-6 rounded-lg border-2 transition-all duration-300 ${termsAccepted ? 'bg-red-600 border-red-600 shadow-[0_0_15px_rgba(220,38,38,0.4)]' : 'bg-red-950/50 border-red-900 group-hover:border-red-500/50'}`}
+                                    >
+                                        <AnimatePresence>
+                                            {termsAccepted && (
+                                                <motion.div
+                                                    initial={{ scale: 0, rotate: -45 }}
+                                                    animate={{ scale: 1, rotate: 0 }}
+                                                    exit={{ scale: 0, rotate: 45 }}
+                                                >
+                                                    <CheckSquare className="w-4 h-4 text-white" />
+                                                </motion.div>
+                                            )}
+                                        </AnimatePresence>
+                                    </div>
+                                    <span className="text-sm text-red-400/80 leading-snug max-w-sm group-hover:text-red-300 transition-colors">
+                                        Entiendo que perderé irrevocablemente todo mi portafolio, historial y renuncio a cualquier reclamo de recuperación de datos a PRAGMA.
+                                    </span>
+                                </label>
+                            </motion.div>
                         </div>
                     </div>
-                    <button
+                    <motion.button
+                        whileHover={termsAccepted ? { scale: 1.02 } : {}}
+                        whileTap={termsAccepted ? { scale: 0.98 } : {}}
                         onClick={handleDeleteAccount}
                         disabled={deleting || !termsAccepted}
-                        className={`w-full md:w-auto px-6 py-3 rounded-xl font-bold tracking-widest uppercase text-[10px] transition-all whitespace-nowrap ${termsAccepted
-                            ? 'bg-red-600 hover:bg-red-500 text-white shadow-[0_0_20px_rgba(220,38,38,0.3)]'
-                            : 'bg-red-950/30 text-red-900/50 cursor-not-allowed border border-red-900/20'
+                        className={`w-full md:w-auto px-8 py-4 rounded-xl font-black tracking-widest uppercase text-xs transition-all duration-500 whitespace-nowrap ${termsAccepted
+                            ? 'bg-red-600 hover:bg-red-500 text-white shadow-[0_0_30px_rgba(220,38,38,0.4)] border border-red-400/40'
+                            : 'bg-red-950/30 text-red-900/50 cursor-not-allowed border border-red-900/20 grayscale'
                             }`}
                     >
-                        {deleting ? 'Destruyendo...' : 'Eliminar Cuenta'}
-                    </button>
+                        {deleting ? (
+                            <div className="flex items-center gap-2">
+                                <RefreshCw className="w-4 h-4 animate-spin" />
+                                <span>Destruyendo...</span>
+                            </div>
+                        ) : (
+                            'Eliminar Cuenta'
+                        )}
+                    </motion.button>
                 </div>
-            </div>
+            </motion.div>
 
         </div>
     )
