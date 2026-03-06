@@ -82,4 +82,3 @@ export default async function AdminPricingPage() {
         </div>
     )
 }
- toxicology shadow - indigo - 500 / 20

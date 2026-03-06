@@ -5,58 +5,85 @@ import { revalidatePath } from 'next/cache'
 import nodemailer from 'nodemailer'
 import { ensureAdmin } from './queries'
 
-export async function toggleUserPro(userId: string, isPro: boolean) {
+// Internal logic function
+async function _toggleUserPro(userId: string, isPro: boolean) {
+    console.log(`[ToggleUserPro] Start: userId=${userId}, isPro=${isPro}`)
     try {
         await ensureAdmin()
+        console.log(`[ToggleUserPro] Admin verified`)
 
         await prisma.profiles.update({
             where: { id: userId },
             data: { is_pro: isPro }
         })
+        console.log(`[ToggleUserPro] DB updated successfully`)
 
         revalidatePath('/admin/users')
-    } catch (error) {
-        console.error(`Error toggling PRO for user ${userId}:`, error)
-        throw new Error('Failed to update user')
+        console.log(`[ToggleUserPro] Path revalidated`)
+        return { success: true }
+    } catch (error: any) {
+        console.error(`[ToggleUserPro] Error:`, error.message)
+        return { success: false, error: error.message || 'Failed to update user' }
     }
 }
 
+// Actual Server Action for Users Page
 export async function toggleUserProAction(userId: string, currentIsPro: boolean, formData: FormData) {
-    await toggleUserPro(userId, !currentIsPro)
+    console.log(`[toggleUserProAction] Triggered for ${userId}`)
+    await _toggleUserPro(userId, !currentIsPro)
 }
 
-export async function updateSystemSetting(key: string, value: string) {
+// Internal logic for system settings
+async function _updateSystemSetting(key: string, value: string) {
+    console.log(`[UpdateSetting] Start: key=${key}, value=${value}`)
     try {
         await ensureAdmin()
+        console.log(`[UpdateSetting] Admin verified`)
 
-        await prisma.system_settings.upsert({
+        const result = await prisma.system_settings.upsert({
             where: { key },
             update: { value, updated_at: new Date() },
             create: { key, value }
         })
+        console.log(`[UpdateSetting] DB upsert success:`, result.key, "Value:", result.value)
 
         if (key === 'SUBSCRIPTION_PRICE_USD') {
+            console.log(`[UpdateSetting] Triggering broadcast for price update`)
             broadcastPriceUpdate(value).catch(err => {
-                console.error("Delayed broadcast error:", err)
+                console.error("[UpdateSetting] Broadcast error:", err)
             })
         }
 
         revalidatePath('/admin/pricing')
+        console.log(`[UpdateSetting] Path revalidated`)
         return { success: true }
-    } catch (error) {
-        console.error(`Error updating system setting ${key}:`, error)
-        return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+    } catch (error: any) {
+        console.error(`[UpdateSetting] Error updating ${key}:`, error.message)
+        return { success: false, error: error.message || 'Unknown error' }
     }
 }
 
-export async function savePriceAction(formData: FormData) {
+// Exported actions for useActionState
+export async function savePriceAction(prevState: any, formData: FormData) {
     const price = formData.get('price') as string
-    if (!price) return { success: false, error: 'Price is required' }
-    return updateSystemSetting('SUBSCRIPTION_PRICE_USD', price)
+    console.log(`[savePriceAction] Form received price:`, price)
+    if (!price) {
+        console.warn(`[savePriceAction] Empty price received`)
+        return { success: false, error: 'Price is required' }
+    }
+    const result = await _updateSystemSetting('SUBSCRIPTION_PRICE_USD', price)
+    console.log(`[savePriceAction] Result:`, result)
+    return result
 }
 
 export async function saveTemplateAction(content: string) {
-    return updateSystemSetting('EMAIL_TEMPLATE_PRICE_UPDATE', content)
+    console.log(`[saveTemplateAction] Received content update`)
+    return _updateSystemSetting('EMAIL_TEMPLATE_PRICE_UPDATE', content)
+}
+
+// This wrapper is for the TemplateEditor which expects a direct call
+export async function updateSystemSetting(key: string, value: string) {
+    return _updateSystemSetting(key, value)
 }
 
 const DEFAULT_TEMPLATE = `
@@ -73,9 +100,11 @@ const DEFAULT_TEMPLATE = `
 
 async function broadcastPriceUpdate(newPrice: string) {
     try {
+        console.log(`[Broadcast] Starting broadcast to PRO users`)
         const proUsers = await prisma.profiles.findMany({
             where: { is_pro: true }
         })
+        console.log(`[Broadcast] Found ${proUsers.length} PRO users to notify`)
 
         if (proUsers.length === 0) return
 
@@ -112,12 +141,12 @@ async function broadcastPriceUpdate(newPrice: string) {
                     subject: 'Actualización de Precio - PRAGMA Premium',
                     html
                 })
-                console.log(`Email sent to ${user.email}`)
-            } catch (e) {
-                console.error(`Failed to send email to ${user.email}:`, e)
+                console.log(`[Broadcast] Success sending to ${user.email}`)
+            } catch (e: any) {
+                console.error(`[Broadcast] Error for ${user.email}:`, e.message)
             }
         }
-    } catch (error) {
-        console.error("Critical error in broadcastPriceUpdate:", error)
+    } catch (error: any) {
+        console.error("[Broadcast] CRITICAL ERROR:", error.message)
     }
 }

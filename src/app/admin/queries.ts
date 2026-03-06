@@ -4,17 +4,26 @@ import { createClient } from '@/lib/supabase-server'
 const ADMIN_EMAIL = 'crufty01@gmail.com'
 
 export async function ensureAdmin() {
+    console.log(`[EnsureAdmin] Checking session...`)
     const supabase = await createClient()
     const { data, error: authError } = await supabase.auth.getUser()
     const user = data?.user
 
+    if (authError) {
+        console.error(`[EnsureAdmin] Auth error:`, authError.message)
+        throw new Error('Authentication failed')
+    }
+
     if (!user || user.email !== ADMIN_EMAIL) {
+        console.warn(`[EnsureAdmin] Denied: ${user?.email || 'No user'}`)
         throw new Error('Unauthorized: Admin access required')
     }
+    console.log(`[EnsureAdmin] Authorized: ${user.email}`)
     return user
 }
 
 export async function getAdminMetrics() {
+    console.log(`[GetMetrics] Start`)
     try {
         await ensureAdmin()
 
@@ -51,8 +60,8 @@ export async function getAdminMetrics() {
             proCount: proCount || 0,
             totalUsers: totalUsers || 0
         }
-    } catch (error) {
-        console.error("Error fetching admin metrics:", error)
+    } catch (error: any) {
+        console.error("[GetMetrics] Error:", error.message)
         return {
             activeUsers: 0,
             totalSales: 0,
@@ -65,6 +74,7 @@ export async function getAdminMetrics() {
 }
 
 export async function getUsers(query?: string, sortBy: string = 'joined', order: 'asc' | 'desc' = 'desc') {
+    console.log(`[GetUsers] Start: query=${query}`)
     try {
         await ensureAdmin()
 
@@ -99,13 +109,14 @@ export async function getUsers(query?: string, sortBy: string = 'joined', order:
             } : undefined,
             orderBy
         })
-    } catch (error) {
-        console.error("Error fetching users:", error)
+    } catch (error: any) {
+        console.error("[GetUsers] Error:", error.message)
         return []
     }
 }
 
 export async function getPayments(status?: 'PAID' | 'PENDING', sortBy: string = 'date', order: 'asc' | 'desc' = 'desc') {
+    console.log(`[GetPayments] Start: status=${status}`)
     try {
         await ensureAdmin()
 
@@ -134,13 +145,14 @@ export async function getPayments(status?: 'PAID' | 'PENDING', sortBy: string = 
             where: status ? { status } : undefined,
             orderBy
         })
-    } catch (error) {
-        console.error("Error fetching payments:", error)
+    } catch (error: any) {
+        console.error("[GetPayments] Error:", error.message)
         return []
     }
 }
 
 export async function getPricingSettings() {
+    console.log(`[GetPricingSettings] Start`)
     const DEFAULT_TEMPLATE = `
 <div style="font-family: sans-serif; background: #050505; color: white; padding: 40px; border-radius: 20px; border: 1px solid #1f1f1f;">
     <h1 style="color: #6366f1;">Hola {{name}}!</h1>
@@ -168,8 +180,8 @@ export async function getPricingSettings() {
             currentPrice: priceSetting?.value || '10',
             emailTemplate: templateSetting?.value || DEFAULT_TEMPLATE
         }
-    } catch (error) {
-        console.error("Error fetching pricing settings:", error)
+    } catch (error: any) {
+        console.error("[GetPricingSettings] Error:", error.message)
         return {
             currentPrice: '10',
             emailTemplate: DEFAULT_TEMPLATE

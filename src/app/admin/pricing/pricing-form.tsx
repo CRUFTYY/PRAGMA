@@ -1,31 +1,27 @@
 'use client'
 
-import { useState } from 'react'
+import { useActionState, useEffect } from 'react'
 import { Settings, Save, AlertCircle, Loader2 } from 'lucide-react'
 import { savePriceAction } from '../actions'
 import { toast } from 'sonner'
 
 export function PricingForm({ currentPrice }: { currentPrice: string }) {
-    const [loading, setLoading] = useState(false)
+    // Initial state for the action
+    const initialState = { success: false, error: null as string | null }
 
-    async function handleSubmit(formData: FormData) {
-        setLoading(true)
-        try {
-            const result = await savePriceAction(formData)
-            if (result?.success) {
-                toast.success('Precio actualizado y notificaciones enviadas')
-            } else {
-                toast.error(result?.error || 'Error al actualizar el precio')
-            }
-        } catch (error) {
-            toast.error('Ocurrió un error inesperado')
-        } finally {
-            setLoading(false)
+    // useActionState handles the form submission and state
+    const [state, formAction, isPending] = useActionState(savePriceAction as any, initialState)
+
+    useEffect(() => {
+        if (state?.success) {
+            toast.success('Precio actualizado y notificaciones enviadas')
+        } else if (state?.error) {
+            toast.error(state.error)
         }
-    }
+    }, [state])
 
     return (
-        <form action={handleSubmit} className="space-y-8">
+        <form action={formAction} className="space-y-8">
             <div className="space-y-3">
                 <label className="text-[10px] font-black uppercase tracking-widest text-zinc-500 ml-1">Precio en Dólares (USD)</label>
                 <div className="relative">
@@ -53,13 +49,12 @@ export function PricingForm({ currentPrice }: { currentPrice: string }) {
 
             <button
                 type="submit"
-                disabled={loading}
+                disabled={isPending}
                 className="w-full bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-black tracking-[0.2em] uppercase text-xs py-5 rounded-2xl shadow-[0_0_30px_rgba(79,70,229,0.3)] transition-all flex items-center justify-center gap-3 active:scale-[0.98]"
             >
-                {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-                {loading ? 'Guardando...' : 'Guardar y Notificar Cambios'}
+                {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                {isPending ? 'Guardando...' : 'Guardar y Notificar Cambios'}
             </button>
         </form>
     )
 }
- toxicology shadow - indigo - 500 / 20
