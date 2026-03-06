@@ -14,7 +14,7 @@ export default async function AdminPaymentsPage({
     const sortBy = sp.sort || 'date'
     const order = sp.order || 'desc'
     const query = sp.q
-    const payments = await getPayments(status, sortBy, order)
+    const payments = await getPayments(status, sortBy, order, query)
 
     const tabs = [
         { name: 'TODOS', value: undefined },

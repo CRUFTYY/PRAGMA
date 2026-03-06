@@ -150,3 +150,60 @@ async function broadcastPriceUpdate(newPrice: string) {
         console.error("[Broadcast] CRITICAL ERROR:", error.message)
     }
 }
+
+export async function sendWelcomeEmail(userId: string, email: string, name: string) {
+    console.log(`[WelcomeEmail] Preparing to send to ${email}`)
+    try {
+        const transporter = nodemailer.createTransport({
+            service: 'gmail',
+            auth: {
+                user: process.env.EMAIL_USER,
+                pass: process.env.EMAIL_PASS,
+            },
+        })
+
+        const html = `
+<div style="font-family: sans-serif; background: #050505; color: white; padding: 40px; border-radius: 20px; border: 1px solid #1f1f1f; max-width: 600px; margin: 0 auto;">
+    <div style="text-align: center; margin-bottom: 30px;">
+        <h1 style="color: #6366f1; margin: 0; font-size: 28px;">¡BIENVENIDO A PRAGMA PRO!</h1>
+        <div style="color: #6366f1; font-size: 12px; font-weight: bold; margin-top: 5px; letter-spacing: 2px;">GOVERNANCE & INTELLIGENCE</div>
+    </div>
+    
+    <p style="font-size: 16px; line-height: 1.6; color: #a1a1aa;">Hola <strong>${name}</strong>,</p>
+    
+    <p style="font-size: 16px; line-height: 1.6; color: #a1a1aa;">Es un placer darte la bienvenida a nuestra comunidad exclusiva de inversores premium. Tu suscripción PRO ya está activa y tienes acceso total a todas nuestras herramientas avanzadas.</p>
+    
+    <div style="background: rgba(99, 102, 241, 0.1); border: 1px solid rgba(99, 102, 241, 0.2); padding: 20px; border-radius: 12px; margin: 25px 0;">
+        <h3 style="color: #fff; margin-top: 0;">Lo que desbloqueaste:</h3>
+        <ul style="color: #a1a1aa; padding-left: 20px; margin-bottom: 0;">
+            <li style="margin-bottom: 8px;">Alertas de precio ilimitadas y en tiempo real.</li>
+            <li style="margin-bottom: 8px;">Simulaciones de portafolio sin restricciones.</li>
+            <li style="margin-bottom: 8px;">Telemetría de activos institucionales (CEDEARs).</li>
+            <li>Dashboard avanzado con métricas extendidas de Finnhub.</li>
+        </ul>
+    </div>
+
+    <p style="font-size: 16px; line-height: 1.6; color: #a1a1aa;">Ya puedes empezar a gestionar tu capital con inteligencia narrativa sistémica.</p>
+    
+    <div style="text-align: center; margin: 35px 0;">
+        <a href="https://pragma-capital.com/dashboard" style="background: #6366f1; color: white; padding: 14px 28px; border-radius: 10px; text-decoration: none; font-weight: bold; display: inline-block;">IR AL DASHBOARD</a>
+    </div>
+
+    <hr style="border: 0; border-top: 1px solid #1f1f1f; margin: 30px 0;" />
+    <p style="font-size: 12px; color: #52525b; text-align: center;">Estás recibiendo este correo porque te has suscrito a PRAGMA PRO.<br/>© 2024 PRAGMA Capital.</p>
+</div>
+        `
+
+        await transporter.sendMail({
+            from: `"PRAGMA" <${process.env.EMAIL_USER}>`,
+            to: email,
+            subject: '¡Bienvenido a PRAGMA PRO! 🚀 Tu acceso premium está listo',
+            html
+        })
+        console.log(`[WelcomeEmail] Success sending to ${email}`)
+        return { success: true }
+    } catch (e: any) {
+        console.error(`[WelcomeEmail] Error for ${email}:`, e.message)
+        return { success: false, error: e.message }
+    }
+}
