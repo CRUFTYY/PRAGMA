@@ -91,9 +91,11 @@ export default async function AdminPaymentsPage({
                                         <td className="px-6 py-5">
                                             <div className="flex flex-col">
                                                 <span className="text-sm font-bold text-white leading-none mb-1 group-hover:text-indigo-300 transition-colors uppercase tracking-tight">
-                                                    Usuario {payment.user_id.slice(0, 8)}...
+                                                    {payment.profile?.full_name || `Usuario ${payment.user_id.slice(0, 8)}`}
                                                 </span>
-                                                <span className="text-[10px] text-zinc-600 font-medium font-mono">{payment.user_id}</span>
+                                                <span className="text-[10px] text-zinc-500 font-medium tracking-tight">
+                                                    {payment.profile?.email || payment.user_id}
+                                                </span>
                                             </div>
                                         </td>
                                         <td className="px-6 py-5">
