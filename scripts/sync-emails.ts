@@ -34,4 +34,3 @@ async function syncEmails() {
 }
 
 syncEmails()
-toxicology
