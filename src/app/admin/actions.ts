@@ -17,11 +17,11 @@ export async function toggleUserPro(userId: string, isPro: boolean) {
         revalidatePath('/admin/users')
     } catch (error) {
         console.error(`Error toggling PRO for user ${userId}:`, error)
-        throw new Error('Failed to toggle PRO status')
+        throw new Error('Failed to update user')
     }
 }
 
-export async function toggleUserProAction(userId: string, currentIsPro: boolean) {
+export async function toggleUserProAction(userId: string, currentIsPro: boolean, formData: FormData) {
     await toggleUserPro(userId, !currentIsPro)
 }
 
@@ -36,28 +36,27 @@ export async function updateSystemSetting(key: string, value: string) {
         })
 
         if (key === 'SUBSCRIPTION_PRICE_USD') {
-            // We don't await this to avoid blocking the main action if email is slow/failing
             broadcastPriceUpdate(value).catch(err => {
                 console.error("Delayed broadcast error:", err)
             })
         }
 
         revalidatePath('/admin/pricing')
+        return { success: true }
     } catch (error) {
         console.error(`Error updating system setting ${key}:`, error)
-        throw new Error('Failed to update setting')
+        return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
     }
 }
 
-// Named actions for forms to avoid inline 'use server' issues in production
 export async function savePriceAction(formData: FormData) {
     const price = formData.get('price') as string
-    if (!price) return
-    await updateSystemSetting('SUBSCRIPTION_PRICE_USD', price)
+    if (!price) return { success: false, error: 'Price is required' }
+    return updateSystemSetting('SUBSCRIPTION_PRICE_USD', price)
 }
 
 export async function saveTemplateAction(content: string) {
-    await updateSystemSetting('EMAIL_TEMPLATE_PRICE_UPDATE', content)
+    return updateSystemSetting('EMAIL_TEMPLATE_PRICE_UPDATE', content)
 }
 
 const DEFAULT_TEMPLATE = `
@@ -118,7 +117,6 @@ async function broadcastPriceUpdate(newPrice: string) {
                 console.error(`Failed to send email to ${user.email}:`, e)
             }
         }
-        console.log(`Broadcasted customized price update of $${newPrice} to ${proUsers.length} users.`)
     } catch (error) {
         console.error("Critical error in broadcastPriceUpdate:", error)
     }

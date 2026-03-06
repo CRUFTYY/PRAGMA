@@ -5,6 +5,8 @@ import { Search, UserPlus, MoreVertical, Shield, ShieldAlert, History, Calendar,
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import Link from 'next/link'
 
+export const dynamic = 'force-dynamic'
+
 export default async function AdminUsersPage({
     searchParams
 }: {

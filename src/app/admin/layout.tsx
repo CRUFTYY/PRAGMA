@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { Shield, Home, Users, CreditCard, DollarSign, Settings as SettingsIcon, LogOut } from 'lucide-react'
 import Script from 'next/script'
 
+export const dynamic = 'force-dynamic'
 const ADMIN_EMAIL = 'crufty01@gmail.com'
 
 export default async function AdminLayout({
