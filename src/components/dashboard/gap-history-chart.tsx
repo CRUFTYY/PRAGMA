@@ -159,78 +159,80 @@ export function GapHistoryChart() {
                         </div>
 
                         <div className="h-[300px] w-full">
-                            <ResponsiveContainer width="99%" height="100%">
-                                <ComposedChart data={data}>
-                                    <defs>
-                                        <linearGradient id="colorGap" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3} />
-                                            <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
-                                        </linearGradient>
-                                    </defs>
-                                    <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
-                                    <XAxis
-                                        dataKey="date"
-                                        stroke="#71717a"
-                                        fontSize={10}
-                                        tickFormatter={(val) => format(parseISO(val), 'dd/MM', { locale: es })}
-                                        minTickGap={30}
-                                    />
-                                    <YAxis
-                                        yAxisId="price"
-                                        stroke="#71717a"
-                                        fontSize={10}
-                                        tickFormatter={(val) => `$${val}`}
-                                        domain={['auto', 'auto']}
-                                    />
-                                    <YAxis
-                                        yAxisId="gap"
-                                        orientation="right"
-                                        stroke="#3b82f6"
-                                        fontSize={10}
-                                        tickFormatter={(val) => `${val}%`}
-                                        domain={[0, 'auto']}
-                                    />
-                                    <Tooltip
-                                        contentStyle={{ backgroundColor: '#09090b', borderColor: '#27272a', color: '#fff' }}
-                                        labelFormatter={(label) => format(parseISO(label), 'PPP', { locale: es })}
-                                        formatter={(val: number | string | Array<number | string> | undefined, name: string | undefined) => {
-                                            const value = Number(val)
-                                            return [
-                                                name === 'gap' ? `${value.toFixed(2)}%` : `$${value.toFixed(2)}`,
-                                                name === 'gap' ? 'Brecha' : name === 'blue' ? 'Dólar Blue' : name === 'oficial' ? 'Dólar Oficial' : 'MEP'
-                                            ]
-                                        }}
-                                    />
-                                    <Area
-                                        yAxisId="gap"
-                                        type="monotone"
-                                        dataKey="gap"
-                                        stroke="#3b82f6"
-                                        fillOpacity={1}
-                                        fill="url(#colorGap)"
-                                        name="gap"
-                                    />
-                                    <Line
-                                        yAxisId="price"
-                                        type="monotone"
-                                        dataKey="blue"
-                                        stroke="#60a5fa"
-                                        strokeWidth={2}
-                                        dot={false}
-                                        name="blue"
-                                    />
-                                    <Line
-                                        yAxisId="price"
-                                        type="monotone"
-                                        dataKey="oficial"
-                                        stroke="#10b981"
-                                        strokeWidth={2}
-                                        dot={false}
-                                        name="oficial"
-                                        strokeDasharray="5 5"
-                                    />
-                                </ComposedChart>
-                            </ResponsiveContainer>
+                            <div className="w-full h-full min-h-[300px]">
+                                <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
+                                    <ComposedChart data={data}>
+                                        <defs>
+                                            <linearGradient id="colorGap" x1="0" y1="0" x2="0" y2="1">
+                                                <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3} />
+                                                <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
+                                            </linearGradient>
+                                        </defs>
+                                        <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
+                                        <XAxis
+                                            dataKey="date"
+                                            stroke="#71717a"
+                                            fontSize={10}
+                                            tickFormatter={(val) => format(parseISO(val), 'dd/MM', { locale: es })}
+                                            minTickGap={30}
+                                        />
+                                        <YAxis
+                                            yAxisId="price"
+                                            stroke="#71717a"
+                                            fontSize={10}
+                                            tickFormatter={(val) => `$${val}`}
+                                            domain={['auto', 'auto']}
+                                        />
+                                        <YAxis
+                                            yAxisId="gap"
+                                            orientation="right"
+                                            stroke="#3b82f6"
+                                            fontSize={10}
+                                            tickFormatter={(val) => `${val}%`}
+                                            domain={[0, 'auto']}
+                                        />
+                                        <Tooltip
+                                            contentStyle={{ backgroundColor: '#09090b', borderColor: '#27272a', color: '#fff' }}
+                                            labelFormatter={(label) => format(parseISO(label), 'PPP', { locale: es })}
+                                            formatter={(val: number | string | Array<number | string> | undefined, name: string | undefined) => {
+                                                const value = Number(val)
+                                                return [
+                                                    name === 'gap' ? `${value.toFixed(2)}%` : `$${value.toFixed(2)}`,
+                                                    name === 'gap' ? 'Brecha' : name === 'blue' ? 'Dólar Blue' : name === 'oficial' ? 'Dólar Oficial' : 'MEP'
+                                                ]
+                                            }}
+                                        />
+                                        <Area
+                                            yAxisId="gap"
+                                            type="monotone"
+                                            dataKey="gap"
+                                            stroke="#3b82f6"
+                                            fillOpacity={1}
+                                            fill="url(#colorGap)"
+                                            name="gap"
+                                        />
+                                        <Line
+                                            yAxisId="price"
+                                            type="monotone"
+                                            dataKey="blue"
+                                            stroke="#60a5fa"
+                                            strokeWidth={2}
+                                            dot={false}
+                                            name="blue"
+                                        />
+                                        <Line
+                                            yAxisId="price"
+                                            type="monotone"
+                                            dataKey="oficial"
+                                            stroke="#10b981"
+                                            strokeWidth={2}
+                                            dot={false}
+                                            name="oficial"
+                                            strokeDasharray="5 5"
+                                        />
+                                    </ComposedChart>
+                                </ResponsiveContainer>
+                            </div>
                         </div>
                     </div>
                 )}

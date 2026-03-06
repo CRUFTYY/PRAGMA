@@ -58,22 +58,10 @@ export default function RootLayout({
         <html lang="es" className="dark" suppressHydrationWarning>
             <head>
                 <meta name="darkreader-lock" />
-                <script
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{
-                        __html: JSON.stringify({
-                            "@context": "https://schema.org",
-                            "@type": "Organization",
-                            "name": "PRAGMA Capital",
-                            "url": "https://pragma-capital.com",
-                            "logo": "https://pragma-capital.com/logo.svg"
-                        })
-                    }}
-                />
             </head>
             <body className={cn(inter.className, "min-h-screen antialiased bg-black text-white")} suppressHydrationWarning>
                 {children}
-                <Analytics />
+                {process.env.NODE_ENV === 'production' && <Analytics />}
                 <Toaster theme="dark" richColors position="bottom-right" />
             </body>
         </html>

@@ -19,8 +19,8 @@ export function BenchmarkChart({ data }: BenchmarkChartProps) {
     if (!data || data.length === 0) return <div className="h-64 flex items-center justify-center text-zinc-500">Sin datos</div>
 
     return (
-        <div className="w-full h-64">
-            <ResponsiveContainer width="99%" height="100%">
+        <div className="w-full h-64 min-h-[16rem]">
+            <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
                 <LineChart data={data}>
                     <XAxis dataKey="date" hide />
                     <YAxis

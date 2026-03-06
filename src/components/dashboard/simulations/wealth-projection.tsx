@@ -153,54 +153,56 @@ export function WealthProjection({ initialWealth, currency = 'USD' }: WealthProj
 
             {/* Chart */}
             <div className="h-64 w-full bg-zinc-900/30 border border-zinc-800 rounded-xl p-4">
-                <ResponsiveContainer width="99%" height="100%">
-                    <AreaChart data={data}>
-                        <defs>
-                            <linearGradient id="colorInterest" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="5%" stopColor="#60a5fa" stopOpacity={0.8} />
-                                <stop offset="95%" stopColor="#60a5fa" stopOpacity={0} />
-                            </linearGradient>
-                            <linearGradient id="colorPrincipal" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="5%" stopColor="#4ade80" stopOpacity={0.8} />
-                                <stop offset="95%" stopColor="#4ade80" stopOpacity={0} />
-                            </linearGradient>
-                        </defs>
-                        <XAxis dataKey="year" hide />
-                        <YAxis
-                            orientation="right"
-                            tickFormatter={(val) => formatAxisValue(val, currency)}
-                            stroke="#52525b"
-                            fontSize={10}
-                            tickLine={false}
-                            axisLine={false}
-                        />
-                        <Tooltip
-                            contentStyle={{ backgroundColor: '#18181b', borderColor: '#27272a', borderRadius: '8px' }}
-                            formatter={(val: number | undefined) => [
-                                typeof val === 'number' ? formatValue(val, currency) : '$0',
-                                ''
-                            ]}
-                            labelStyle={{ color: '#a1a1aa' }}
-                        />
-                        <CartesianGrid strokeDasharray="3 3" opacity={0.1} vertical={false} />
-                        <Area
-                            type="monotone"
-                            dataKey="total"
-                            stroke="#60a5fa"
-                            fillOpacity={1}
-                            fill="url(#colorInterest)"
-                            name="Total"
-                        />
-                        <Area
-                            type="monotone"
-                            dataKey="principal"
-                            stroke="#4ade80"
-                            fillOpacity={1}
-                            fill="url(#colorPrincipal)"
-                            name="Capital Aportado"
-                        />
-                    </AreaChart>
-                </ResponsiveContainer>
+                <div className="w-full h-full min-h-[300px]">
+                    <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
+                        <AreaChart data={data}>
+                            <defs>
+                                <linearGradient id="colorInterest" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="5%" stopColor="#60a5fa" stopOpacity={0.8} />
+                                    <stop offset="95%" stopColor="#60a5fa" stopOpacity={0} />
+                                </linearGradient>
+                                <linearGradient id="colorPrincipal" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="5%" stopColor="#4ade80" stopOpacity={0.8} />
+                                    <stop offset="95%" stopColor="#4ade80" stopOpacity={0} />
+                                </linearGradient>
+                            </defs>
+                            <XAxis dataKey="year" hide />
+                            <YAxis
+                                orientation="right"
+                                tickFormatter={(val) => formatAxisValue(val, currency)}
+                                stroke="#52525b"
+                                fontSize={10}
+                                tickLine={false}
+                                axisLine={false}
+                            />
+                            <Tooltip
+                                contentStyle={{ backgroundColor: '#18181b', borderColor: '#27272a', borderRadius: '8px' }}
+                                formatter={(val: number | undefined) => [
+                                    typeof val === 'number' ? formatValue(val, currency) : '$0',
+                                    ''
+                                ]}
+                                labelStyle={{ color: '#a1a1aa' }}
+                            />
+                            <CartesianGrid strokeDasharray="3 3" opacity={0.1} vertical={false} />
+                            <Area
+                                type="monotone"
+                                dataKey="total"
+                                stroke="#60a5fa"
+                                fillOpacity={1}
+                                fill="url(#colorInterest)"
+                                name="Total"
+                            />
+                            <Area
+                                type="monotone"
+                                dataKey="principal"
+                                stroke="#4ade80"
+                                fillOpacity={1}
+                                fill="url(#colorPrincipal)"
+                                name="Capital Aportado"
+                            />
+                        </AreaChart>
+                    </ResponsiveContainer>
+                </div>
             </div>
             {/* Chart Legend */}
             <div className="flex items-center justify-center gap-6 pt-2">

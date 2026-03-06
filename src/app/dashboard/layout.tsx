@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase-server'
 import { redirect } from 'next/navigation'
 import { DashboardNav } from '@/components/dashboard/dashboard-nav'
 import { PriceProvider } from '@/context/price-context'
-import { fetchExchangeRates } from '@/lib/exchange'
+import { fetchExchangeRates, DEFAULT_RATES } from '@/lib/exchange'
 import { processPortfolio } from '@/lib/finance'
 import { getBulkPrices } from '@/lib/prices'
 
@@ -41,8 +41,13 @@ export default async function DashboardLayout({
         .from('transactions')
         .select('*')
 
-    // Initial fetch of external data
-    const initialRates = await fetchExchangeRates()
+    // Initial fetch of external data with fail-safe blocks
+    let initialRates = { ...DEFAULT_RATES }
+    try {
+        initialRates = await fetchExchangeRates()
+    } catch (e) {
+        console.error("Layout: Failed to fetch exchange rates, using defaults", e)
+    }
 
     // Fetch user profile for settings
     const { data: profile } = await supabase
@@ -54,7 +59,13 @@ export default async function DashboardLayout({
     // Calculate symbols from portfolio
     const positions = processPortfolio(transactions || [], initialRates)
     const symbols = positions.map(p => p.symbol)
-    const initialPrices = await getBulkPrices(symbols)
+
+    let initialPrices: Record<string, number> = {}
+    try {
+        initialPrices = await getBulkPrices(symbols)
+    } catch (e) {
+        console.error("Layout: Failed to fetch bulk prices", e)
+    }
 
     return (
         <PriceProvider

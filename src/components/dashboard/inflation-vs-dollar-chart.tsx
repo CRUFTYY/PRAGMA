@@ -180,57 +180,59 @@ export function InflationVsDollarChart() {
                         </div>
 
                         <div className="h-[300px] w-full">
-                            <ResponsiveContainer width="99%" height="100%">
-                                <LineChart data={data}>
-                                    <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
-                                    <XAxis
-                                        dataKey="date"
-                                        stroke="#71717a"
-                                        fontSize={10}
-                                        tickFormatter={(val) => format(parseISO(val), 'dd/MM', { locale: es })}
-                                        minTickGap={30}
-                                    />
-                                    <YAxis
-                                        stroke="#71717a"
-                                        fontSize={10}
-                                        domain={['auto', 'auto']}
-                                    />
-                                    <Tooltip
-                                        contentStyle={{ backgroundColor: '#09090b', borderColor: '#27272a', color: '#fff' }}
-                                        labelFormatter={(label) => format(parseISO(label), 'PPP', { locale: es })}
-                                        formatter={(val: number | string | Array<number | string> | undefined, name: string | undefined) => {
-                                            const value = Number(val)
-                                            return [`${value.toFixed(1)} (Base 100)`, name]
-                                        }}
-                                    />
-                                    <Legend iconType="circle" />
-                                    <Line
-                                        type="monotone"
-                                        dataKey="uvaNormalized"
-                                        stroke="#f97316"
-                                        strokeWidth={2}
-                                        dot={false}
-                                        name="Inflación (UVA)"
-                                    />
-                                    <Line
-                                        type="monotone"
-                                        dataKey="blueNormalized"
-                                        stroke="#60a5fa"
-                                        strokeWidth={2}
-                                        dot={false}
-                                        name="Dólar Blue"
-                                    />
-                                    <Line
-                                        type="monotone"
-                                        dataKey="oficialNormalized"
-                                        stroke="#10b981"
-                                        strokeWidth={2}
-                                        dot={false}
-                                        name="Dólar Oficial"
-                                        strokeDasharray="5 5"
-                                    />
-                                </LineChart>
-                            </ResponsiveContainer>
+                            <div className="w-full h-full min-h-[300px]">
+                                <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
+                                    <LineChart data={data}>
+                                        <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
+                                        <XAxis
+                                            dataKey="date"
+                                            stroke="#71717a"
+                                            fontSize={10}
+                                            tickFormatter={(val) => format(parseISO(val), 'dd/MM', { locale: es })}
+                                            minTickGap={30}
+                                        />
+                                        <YAxis
+                                            stroke="#71717a"
+                                            fontSize={10}
+                                            domain={['auto', 'auto']}
+                                        />
+                                        <Tooltip
+                                            contentStyle={{ backgroundColor: '#09090b', borderColor: '#27272a', color: '#fff' }}
+                                            labelFormatter={(label) => format(parseISO(label), 'PPP', { locale: es })}
+                                            formatter={(val: number | string | Array<number | string> | undefined, name: string | undefined) => {
+                                                const value = Number(val)
+                                                return [`${value.toFixed(1)} (Base 100)`, name]
+                                            }}
+                                        />
+                                        <Legend iconType="circle" />
+                                        <Line
+                                            type="monotone"
+                                            dataKey="uvaNormalized"
+                                            stroke="#f97316"
+                                            strokeWidth={2}
+                                            dot={false}
+                                            name="Inflación (UVA)"
+                                        />
+                                        <Line
+                                            type="monotone"
+                                            dataKey="blueNormalized"
+                                            stroke="#60a5fa"
+                                            strokeWidth={2}
+                                            dot={false}
+                                            name="Dólar Blue"
+                                        />
+                                        <Line
+                                            type="monotone"
+                                            dataKey="oficialNormalized"
+                                            stroke="#10b981"
+                                            strokeWidth={2}
+                                            dot={false}
+                                            name="Dólar Oficial"
+                                            strokeDasharray="5 5"
+                                        />
+                                    </LineChart>
+                                </ResponsiveContainer>
+                            </div>
                         </div>
                     </div>
                 )}
