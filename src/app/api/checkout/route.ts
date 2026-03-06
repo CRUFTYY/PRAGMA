@@ -54,19 +54,24 @@ export async function POST(req: Request) {
 
         console.log(`Checkout: Creating subscription for ${user.email} with back_url: ${siteUrl}`)
 
-        // Creación del Plan de Débito Automático Semestral
+        // Creación del Plan de Débito Automático (Suscripción)
+        // Optimizamos para Argentina: back_url y reason descriptivo
         const result = await preApproval.create({
             body: {
-                reason: 'PRAGMA PRO - Suscripción Semestral',
+                reason: 'PRAGMA PRO - Suscripción Digital',
+                back_url: `${siteUrl}/dashboard?upgrade=success`,
+                payer_email: user.email,
+                external_reference: user.id,
+                status: 'pending',
                 auto_recurring: {
                     frequency: 6,
                     frequency_type: 'months',
                     transaction_amount: transactionAmount,
-                    currency_id: 'ARS'
-                },
-                back_url: `${siteUrl}/dashboard?upgrade=success`,
-                payer_email: user.email,
-                external_reference: user.id
+                    currency_id: 'ARS',
+                    // Aseguramos que el débito automático esté configurado para empezar inmediatamente
+                    start_date: new Date().toISOString(),
+                    end_date: new Date(new Date().setFullYear(new Date().getFullYear() + 5)).toISOString() // 5 years plan
+                }
             }
         })
 
