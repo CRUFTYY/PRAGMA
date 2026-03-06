@@ -1,7 +1,5 @@
-'use client'
-
 import { useState } from 'react'
-import { Home, PlusCircle, History, LogOut, Menu, X, TrendingUp, RefreshCw, Settings, Shield } from 'lucide-react'
+import { Home, PlusCircle, History, LogOut, Menu, X, TrendingUp, RefreshCw, Settings, Shield, Crown } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -14,9 +12,10 @@ import { switchPortfolio } from '@/app/actions'
 interface DashboardNavProps {
     userEmail?: string | null
     activePortfolioId?: string | null
+    isPro?: boolean
 }
 
-export function DashboardNav({ userEmail, activePortfolioId }: DashboardNavProps) {
+export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardNavProps) {
     const [isOpen, setIsOpen] = useState(false)
     const pathname = usePathname()
 
@@ -99,8 +98,15 @@ export function DashboardNav({ userEmail, activePortfolioId }: DashboardNavProps
                 </div>
 
                 <div className="flex items-center gap-3 px-4 py-2 text-sm text-zinc-500">
-                    <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center border border-white/10">
-                        <span className="text-xs font-bold text-white uppercase">{userEmail?.[0] || 'U'}</span>
+                    <div className="relative">
+                        <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center border border-white/10">
+                            <span className="text-xs font-bold text-white uppercase">{userEmail?.[0] || 'U'}</span>
+                        </div>
+                        {isPro && (
+                            <div className="absolute -top-1.5 -right-1.5 drop-shadow-[0_0_8px_rgba(234,179,8,0.5)]">
+                                <Crown className="w-4 h-4 text-yellow-500 fill-yellow-500" strokeWidth={1.5} />
+                            </div>
+                        )}
                     </div>
                     <span className="truncate text-xs font-medium text-zinc-300 min-w-0">{userEmail}</span>
                 </div>
