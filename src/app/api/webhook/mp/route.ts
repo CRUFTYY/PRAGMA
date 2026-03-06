@@ -4,6 +4,8 @@ import { createClient } from '@supabase/supabase-js'
 import crypto from 'crypto'
 import prisma from '@/lib/prisma'
 import { fetchExchangeRates } from '@/lib/exchange'
+import { sendWelcomeEmail } from '@/app/admin/actions'
+import { revalidatePath } from 'next/cache'
 
 // Cliente de Supabase de uso administrativo (usando las mismas keys del env)
 const supabaseAdmin = createClient(
@@ -133,6 +135,18 @@ export async function POST(req: Request) {
                                 external_ref: reason
                             }
                         }).catch(err => console.error("Webhook: Error logging payment", err))
+
+                        // Send welcome email if authorized
+                        if (topic === 'subscription_preapproval' || topic === 'preapproval') {
+                            const user = await prisma.profiles.findUnique({ where: { id: userId } })
+                            if (user?.email) {
+                                await sendWelcomeEmail(userId, user.email, user.full_name || 'Trader')
+                            }
+                        }
+
+                        // Revalidate admin pages for "real-time" experience
+                        revalidatePath('/admin/payments')
+                        revalidatePath('/admin/users')
                     }
                 }
             }
@@ -166,6 +180,16 @@ export async function POST(req: Request) {
                             external_ref: paymentData.description
                         }
                     }).catch(err => console.error("Webhook: Error logging payment", err))
+
+                    // Send welcome email
+                    const user = await prisma.profiles.findUnique({ where: { id: userId } })
+                    if (user?.email) {
+                        await sendWelcomeEmail(userId, user.email, user.full_name || 'Trader')
+                    }
+
+                    // Revalidate admin pages
+                    revalidatePath('/admin/payments')
+                    revalidatePath('/admin/users')
                 }
             }
         }

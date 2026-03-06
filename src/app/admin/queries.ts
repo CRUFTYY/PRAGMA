@@ -109,8 +109,8 @@ export async function getUsers(query?: string, sortBy: string = 'joined', order:
     }
 }
 
-export async function getPayments(status?: 'PAID' | 'PENDING', sortBy: string = 'date', order: 'asc' | 'desc' = 'desc') {
-    console.log(`[GetPayments] Start: status=${status}`)
+export async function getPayments(status?: 'PAID' | 'PENDING', sortBy: string = 'date', order: 'asc' | 'desc' = 'desc', query?: string) {
+    console.log(`[GetPayments] Start: status=${status}, query=${query}`)
     try {
         await ensureAdmin()
 
@@ -135,8 +135,25 @@ export async function getPayments(status?: 'PAID' | 'PENDING', sortBy: string = 
                 break
         }
 
+        const whereClause: any = {
+            AND: [
+                status ? { status } : {},
+                query ? {
+                    OR: [
+                        { external_id: { contains: query, mode: 'insensitive' } },
+                        { external_ref: { contains: query, mode: 'insensitive' } },
+                        { method: { contains: query, mode: 'insensitive' } },
+                        // Si la query parece un UUID, buscar por ID exacto
+                        query.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i)
+                            ? { user_id: query }
+                            : {}
+                    ]
+                } : {}
+            ]
+        }
+
         return await prisma.payments.findMany({
-            where: status ? { status } : undefined,
+            where: whereClause,
             orderBy
         })
     } catch (error: any) {
