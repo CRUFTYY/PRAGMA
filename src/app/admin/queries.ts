@@ -15,11 +15,11 @@ export async function ensureAdmin() {
 }
 
 export async function getAdminMetrics() {
-    await ensureAdmin()
-
-    const fifteenMinsAgo = new Date(Date.now() - 15 * 60 * 1000)
-
     try {
+        await ensureAdmin()
+
+        const fifteenMinsAgo = new Date(Date.now() - 15 * 60 * 1000)
+
         const [
             activeUsers,
             totalSales,
@@ -65,69 +65,77 @@ export async function getAdminMetrics() {
 }
 
 export async function getUsers(query?: string, sortBy: string = 'joined', order: 'asc' | 'desc' = 'desc') {
-    await ensureAdmin()
+    try {
+        await ensureAdmin()
 
-    let orderBy: any = { updated_at: order }
+        let orderBy: any = { updated_at: order }
 
-    switch (sortBy) {
-        case 'name':
-            orderBy = { full_name: order }
-            break
-        case 'email':
-            orderBy = { email: order }
-            break
-        case 'status':
-            orderBy = { is_pro: order }
-            break
-        case 'activity':
-            orderBy = { last_seen: order }
-            break
-        case 'last_seen':
-            orderBy = { last_seen: order }
-            break
-        case 'joined':
-            orderBy = { updated_at: order }
-            break
+        switch (sortBy) {
+            case 'name':
+                orderBy = { full_name: order }
+                break
+            case 'email':
+                orderBy = { email: order }
+                break
+            case 'status':
+                orderBy = { is_pro: order }
+                break
+            case 'activity':
+            case 'last_seen':
+                orderBy = { last_seen: order }
+                break
+            case 'joined':
+                orderBy = { updated_at: order }
+                break
+        }
+
+        return await prisma.profiles.findMany({
+            where: query ? {
+                OR: [
+                    { full_name: { contains: query, mode: 'insensitive' } },
+                    { username: { contains: query, mode: 'insensitive' } },
+                    { email: { contains: query, mode: 'insensitive' } },
+                ]
+            } : undefined,
+            orderBy
+        })
+    } catch (error) {
+        console.error("Error fetching users:", error)
+        return []
     }
-
-    return prisma.profiles.findMany({
-        where: query ? {
-            OR: [
-                { full_name: { contains: query, mode: 'insensitive' } },
-                { username: { contains: query, mode: 'insensitive' } },
-                { email: { contains: query, mode: 'insensitive' } },
-            ]
-        } : undefined,
-        orderBy
-    })
 }
 
 export async function getPayments(status?: 'PAID' | 'PENDING', sortBy: string = 'date', order: 'asc' | 'desc' = 'desc') {
-    await ensureAdmin()
+    try {
+        await ensureAdmin()
 
-    let orderBy: any = { created_at: order }
+        let orderBy: any = { created_at: order }
 
-    switch (sortBy) {
-        case 'user':
-            orderBy = { user_id: order }
-            break
-        case 'status':
-            orderBy = { status: order }
-            break
-        case 'amount':
-            orderBy = { amount: order }
-            break
-        case 'method':
-            orderBy = { method: order }
-            break
-        case 'date':
-        default:
-            orderBy = { created_at: order }
-            break
+        switch (sortBy) {
+            case 'user':
+                orderBy = { user_id: order }
+                break
+            case 'status':
+                orderBy = { status: order }
+                break
+            case 'amount':
+                orderBy = { amount: order }
+                break
+            case 'method':
+                orderBy = { method: order }
+                break
+            case 'date':
+            default:
+                orderBy = { created_at: order }
+                break
+        }
+
+        return await prisma.payments.findMany({
+            where: status ? { status } : undefined,
+            orderBy
+        })
+    } catch (error) {
+        console.error("Error fetching payments:", error)
+        return []
     }
-
-    return prisma.payments.findMany({
-        where: status ? { status } : undefined,
-        orderBy: { created_at: 'desc' }
-    })
 }
