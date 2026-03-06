@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server'
 import { MercadoPagoConfig, PreApproval, Payment } from 'mercadopago'
 import { createClient } from '@supabase/supabase-js'
 import crypto from 'crypto'
+import prisma from '@/lib/prisma'
+import { fetchExchangeRates } from '@/lib/exchange'
 
 // Cliente de Supabase de uso administrativo (usando las mismas keys del env)
 const supabaseAdmin = createClient(
@@ -20,6 +22,17 @@ export async function POST(req: Request) {
         const xSignature = req.headers.get('x-signature') || ''
         const xRequestId = req.headers.get('x-request-id') || ''
 
+        // Fetch current subscription price from DB
+        const priceSetting = await prisma.system_settings.findUnique({
+            where: { key: 'SUBSCRIPTION_PRICE_USD' }
+        })
+        const priceUsd = parseFloat(priceSetting?.value || '10')
+
+        // Fetch exchange rate
+        const rates = await fetchExchangeRates()
+        const arsAmount = Math.round(priceUsd * rates.ARS)
+
+        console.log(`Checkout: Creating plan for ${priceUsd} USD -> ${arsAmount} ARS`)
         // 2. Extracción de Payload
         const body = await req.json().catch(() => ({}))
         const topic = urlParams.get('topic') || body?.type || urlParams.get('type')
@@ -43,6 +56,19 @@ export async function POST(req: Request) {
                     console.error(`Webhook: Error actualizando a PRO al usuario ${userId}`, updateError)
                 } else {
                     console.log(`User ${userId} upgraded to PRO via Subscription ${entityId}`)
+
+                    // Log the payment
+                    await prisma.payments.create({
+                        data: {
+                            user_id: userId,
+                            status: 'PAID',
+                            amount: subData.auto_recurring?.transaction_amount || 0,
+                            currency: subData.auto_recurring?.currency_id || 'ARS',
+                            method: 'Mercado Pago (Suscripción)',
+                            external_id: entityId,
+                            external_ref: subData.reason
+                        }
+                    }).catch(err => console.error("Webhook: Error logging payment", err))
                 }
             }
         }
@@ -62,6 +88,19 @@ export async function POST(req: Request) {
                     console.error(`Webhook: Error actualizando a PRO al usuario ${userId} (pago único)`, updateError)
                 } else {
                     console.log(`User ${userId} upgraded to PRO via Payment ${entityId}`)
+
+                    // Log the payment
+                    await prisma.payments.create({
+                        data: {
+                            user_id: userId,
+                            status: 'PAID',
+                            amount: paymentData.transaction_amount || 0,
+                            currency: paymentData.currency_id || 'ARS',
+                            method: `Mercado Pago (${paymentData.payment_method_id})`,
+                            external_id: entityId,
+                            external_ref: paymentData.description
+                        }
+                    }).catch(err => console.error("Webhook: Error logging payment", err))
                 }
             }
         }

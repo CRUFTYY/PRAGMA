@@ -225,22 +225,22 @@ export function SettingsForm({ initialTelemetry, profile }: { initialTelemetry: 
                                 whileHover={{ x: 5 }}
                                 className="group w-fit"
                             >
-                                <label
-                                    className="flex items-start gap-4 cursor-pointer p-2 -m-2 rounded-lg hover:bg-red-500/5 transition-colors select-none"
-                                    onClick={(e) => {
-                                        e.preventDefault();
-                                        setTermsAccepted(!termsAccepted);
-                                    }}
+                                <button
+                                    type="button"
+                                    className="flex items-start gap-4 cursor-pointer p-2 -m-2 rounded-lg hover:bg-red-500/5 transition-colors select-none text-left"
+                                    onClick={() => setTermsAccepted(!termsAccepted)}
                                 >
                                     <div
-                                        className={`mt-0.5 flex items-center justify-center w-6 h-6 rounded-lg border-2 transition-all duration-300 ${termsAccepted ? 'bg-red-600 border-red-600 shadow-[0_0_15px_rgba(220,38,38,0.4)]' : 'bg-red-950/50 border-red-900 group-hover:border-red-500/50'}`}
+                                        className={`mt-0.5 flex items-center justify-center w-6 h-6 rounded-lg border-2 transition-all duration-300 flex-shrink-0 ${termsAccepted ? 'bg-red-600 border-red-600 shadow-[0_0_15px_rgba(220,38,38,0.4)]' : 'bg-red-950/50 border-red-900 group-hover:border-red-500/50'}`}
                                     >
-                                        <AnimatePresence>
+                                        <AnimatePresence mode="wait">
                                             {termsAccepted && (
                                                 <motion.div
+                                                    key="checked"
                                                     initial={{ scale: 0, rotate: -45 }}
                                                     animate={{ scale: 1, rotate: 0 }}
                                                     exit={{ scale: 0, rotate: 45 }}
+                                                    transition={{ type: "spring", stiffness: 300, damping: 20 }}
                                                 >
                                                     <CheckSquare className="w-4 h-4 text-white" />
                                                 </motion.div>
@@ -250,7 +250,7 @@ export function SettingsForm({ initialTelemetry, profile }: { initialTelemetry: 
                                     <span className="text-sm text-red-400/80 leading-snug max-w-sm group-hover:text-red-300 transition-colors">
                                         Entiendo que perderé irrevocablemente todo mi portafolio, historial y renuncio a cualquier reclamo de recuperación de datos a PRAGMA.
                                     </span>
-                                </label>
+                                </button>
                             </motion.div>
                         </div>
                     </div>
