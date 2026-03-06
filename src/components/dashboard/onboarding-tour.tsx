@@ -3,9 +3,14 @@
 import { useEffect } from 'react'
 import { driver } from 'driver.js'
 import 'driver.js/dist/driver.css'
+import { completeOnboarding } from '@/app/actions'
 import './tour-styles.css' // Import custom dark theme
 
-export function OnboardingTour() {
+interface OnboardingTourProps {
+    hasSeenOnboarding?: boolean
+}
+
+export function OnboardingTour({ hasSeenOnboarding }: OnboardingTourProps) {
     useEffect(() => {
         const tourDriver = driver({
             showProgress: true,
@@ -101,12 +106,14 @@ export function OnboardingTour() {
             ],
             onDestroyed: () => {
                 localStorage.setItem('pragma_tour_seen', 'true')
+                completeOnboarding()
             }
         })
 
-        // Check if user has seen the tour
-        const seen = localStorage.getItem('pragma_tour_seen')
-        if (!seen) {
+        // Check if user has seen the tour (DB flag is primary, localStorage is fallback/secondary)
+        const localSeen = localStorage.getItem('pragma_tour_seen')
+
+        if (!hasSeenOnboarding && !localSeen) {
             // Small delay to ensure rendering
             setTimeout(() => {
                 tourDriver.drive()
