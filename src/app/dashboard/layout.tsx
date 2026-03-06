@@ -95,7 +95,7 @@ export default async function DashboardLayout({
                 }}
             >
                 {/* Navigation (Desktop Sidebar + Mobile Header/Menu) */}
-                <DashboardNav userEmail={user?.email} activePortfolioId={activePortfolioId} />
+                <DashboardNav userEmail={user?.email} activePortfolioId={activePortfolioId} isPro={profile?.is_pro} />
 
                 {/* Main Content */}
                 <main className="flex flex-col flex-1 min-w-0 w-full overflow-x-hidden">
