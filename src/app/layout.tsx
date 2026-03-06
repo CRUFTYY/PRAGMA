@@ -4,6 +4,7 @@ import './globals.css'
 import { cn } from '@/lib/utils'
 import { Toaster } from 'sonner'
 import { Analytics } from "@vercel/analytics/react"
+import Script from 'next/script'
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -63,7 +64,10 @@ export default function RootLayout({
                 {children}
                 {process.env.NODE_ENV === 'production' && <Analytics />}
                 <Toaster theme="dark" richColors position="bottom-right" />
-                <script src="https://sdk.mercadopago.com/js/v2" async />
+                <Script
+                    src="https://sdk.mercadopago.com/js/v2"
+                    strategy="lazyOnload"
+                />
             </body>
         </html>
     )
