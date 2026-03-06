@@ -20,6 +20,8 @@ model profiles {
   privacy_mode      Boolean   @default(false)
   telemetry_enabled Boolean   @default(true)
   is_pro            Boolean   @default(false)
+  pro_expires_at     DateTime? @db.Timestamptz(6)
+  mp_subscription_id String?
   last_seen         DateTime? @db.Timestamptz(6)
   @@map("profiles")
 }

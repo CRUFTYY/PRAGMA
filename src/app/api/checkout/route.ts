@@ -18,6 +18,33 @@ export async function POST(req: Request) {
 
         const preApproval = new PreApproval(client)
 
+        // Fetch dynamic pricing from DB
+        let subscriptionPriceUsd = 9.99 // Default fallback
+        try {
+            const { data: priceSetting } = await supabase
+                .from('system_settings')
+                .select('value')
+                .eq('key', 'SUBSCRIPTION_PRICE_USD')
+                .single()
+
+            if (priceSetting?.value) {
+                subscriptionPriceUsd = parseFloat(priceSetting.value)
+            }
+        } catch (dbError) {
+            console.error('Checkout: Failed to fetch pricing from DB, using fallback', dbError)
+        }
+
+        // Fetch exchange rates and calculate ARS amount
+        let transactionAmount = 11000 // Default fallback
+        try {
+            const rates = await fetchExchangeRates()
+            const criptoRate = rates['cripto'] || 1200 // Fallback to 1200 if API fails
+            transactionAmount = Math.round(subscriptionPriceUsd * criptoRate)
+            console.log(`Checkout: USD Price: ${subscriptionPriceUsd}, Cripto Rate: ${criptoRate}, Final ARS: ${transactionAmount}`)
+        } catch (exError) {
+            console.error('Checkout: Failed to fetch exchange rates, using fallback ARS', exError)
+        }
+
         // Detectar URL base de forma dinámica si no está en el ENV o es localhost
         const host = req.headers.get('host')
         const protocol = host?.includes('localhost') ? 'http' : 'https'
@@ -34,7 +61,7 @@ export async function POST(req: Request) {
                 auto_recurring: {
                     frequency: 6,
                     frequency_type: 'months',
-                    transaction_amount: 11000,   // ~10 USD Equivalente en ARS
+                    transaction_amount: transactionAmount,
                     currency_id: 'ARS'
                 },
                 back_url: `${siteUrl}/dashboard?upgrade=success`,
@@ -56,7 +83,7 @@ export async function POST(req: Request) {
             message: error.message,
             stack: error.stack,
             cause: error.cause,
-            mpResponse: error.response // Algunos SDKs de MP incluyen la respuesta cruda aquí
+            mpResponse: error.response
         })
         return new NextResponse('Internal Server Error', { status: 500 })
     }

@@ -47,15 +47,24 @@ export async function POST(req: Request) {
 
             if (subData.status === 'authorized' && subData.external_reference) {
                 const userId = subData.external_reference as string
+
+                // Calculate expiration (6 months)
+                const expiresAt = new Date()
+                expiresAt.setMonth(expiresAt.getMonth() + 6)
+
                 const { error: updateError } = await supabaseAdmin
                     .from('profiles')
-                    .update({ is_pro: true })
+                    .update({
+                        is_pro: true,
+                        pro_expires_at: expiresAt.toISOString(),
+                        mp_subscription_id: entityId
+                    })
                     .eq('id', userId)
 
                 if (updateError) {
                     console.error(`Webhook: Error actualizando a PRO al usuario ${userId}`, updateError)
                 } else {
-                    console.log(`User ${userId} upgraded to PRO via Subscription ${entityId}`)
+                    console.log(`User ${userId} upgraded to PRO via Subscription ${entityId}. Expires: ${expiresAt.toISOString()}`)
 
                     // Log the payment
                     await prisma.payments.create({
