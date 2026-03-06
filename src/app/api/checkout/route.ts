@@ -11,10 +11,20 @@ export async function POST(req: Request) {
         const { data: { user } } = await supabase.auth.getUser()
 
         if (!user) {
+            console.error('Checkout: No user session found')
             return new NextResponse('Unauthorized', { status: 401 })
         }
 
         const preApproval = new PreApproval(client)
+
+        // Detectar URL base de forma dinámica si no está en el ENV o es localhost
+        const host = req.headers.get('host')
+        const protocol = host?.includes('localhost') ? 'http' : 'https'
+        const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.includes('localhost') && host && !host.includes('localhost')
+            ? `${protocol}://${host}`
+            : process.env.NEXT_PUBLIC_SITE_URL || `${protocol}://${host}`
+
+        console.log(`Checkout: Creating subscription for ${user.email} with back_url: ${siteUrl}`)
 
         // Creación del Plan de Débito Automático Semestral
         const result = await preApproval.create({
@@ -26,16 +36,27 @@ export async function POST(req: Request) {
                     transaction_amount: 11000,   // ~10 USD Equivalente en ARS
                     currency_id: 'ARS'
                 },
-                back_url: `${process.env.NEXT_PUBLIC_SITE_URL}/dashboard?upgrade=success`,
+                back_url: `${siteUrl}/dashboard?upgrade=success`,
                 payer_email: user.email,
                 external_reference: user.id
             }
         })
 
+        if (!result.init_point) {
+            console.error('Checkout: MercadoPago failed to return init_point', result)
+            throw new Error('No init_point returned from MP')
+        }
+
         return NextResponse.json({ init_point: result.init_point })
 
-    } catch (error) {
-        console.error('Error creando el plan de suscripción de MP:', error)
+    } catch (error: any) {
+        // Log detallado para Vercel
+        console.error('Checkout Error:', {
+            message: error.message,
+            stack: error.stack,
+            cause: error.cause,
+            mpResponse: error.response // Algunos SDKs de MP incluyen la respuesta cruda aquí
+        })
         return new NextResponse('Internal Server Error', { status: 500 })
     }
 }

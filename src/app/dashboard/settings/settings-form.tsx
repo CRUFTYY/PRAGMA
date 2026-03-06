@@ -113,6 +113,9 @@ export function SettingsForm({ initialTelemetry, profile }: { initialTelemetry: 
                                     try {
                                         const res = await fetch('/api/checkout', {
                                             method: 'POST',
+                                            headers: {
+                                                'Content-Type': 'application/json'
+                                            },
                                             body: JSON.stringify({ plan: 'monthly' })
                                         })
                                         const { init_point } = await res.json()
