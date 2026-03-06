@@ -1,3 +1,5 @@
+'use client'
+
 import { useState } from 'react'
 import { Home, PlusCircle, History, LogOut, Menu, X, TrendingUp, RefreshCw, Settings, Shield, Crown } from 'lucide-react'
 import Link from 'next/link'
