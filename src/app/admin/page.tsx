@@ -10,7 +10,27 @@ export default async function AdminDashboardPage({
     const sp = await searchParams
     const metrics = await getAdminMetrics()
 
-    const cards = [
+    interface MetricCard {
+        name: string
+        value: string | number
+        icon: any
+        color: string
+        bg: string
+        border: string
+        subValue?: string
+    }
+
+    // Convert revenue map to card items
+    const revenueCards: MetricCard[] = Object.entries(metrics.revenue).map(([currency, amount]) => ({
+        name: `Ganancias (${currency})`,
+        value: `${currency === 'ARS' ? '$' : currency + ' '}${amount.toLocaleString()}`,
+        icon: TrendingUp,
+        color: currency === 'ARS' ? 'text-indigo-400' : 'text-emerald-400',
+        bg: currency === 'ARS' ? 'bg-indigo-500/10' : 'bg-emerald-500/10',
+        border: currency === 'ARS' ? 'border-indigo-500/20' : 'border-emerald-500/20'
+    }))
+
+    const cards: MetricCard[] = [
         {
             name: 'Usuarios Activos (15m)',
             value: metrics.activeUsers,
@@ -19,6 +39,7 @@ export default async function AdminDashboardPage({
             bg: 'bg-emerald-500/10',
             border: 'border-emerald-500/20'
         },
+        ...revenueCards,
         {
             name: 'Ventas Totales',
             value: metrics.totalSales,
@@ -26,14 +47,6 @@ export default async function AdminDashboardPage({
             color: 'text-blue-400',
             bg: 'bg-blue-500/10',
             border: 'border-blue-500/20'
-        },
-        {
-            name: 'Ganancias (USDT)',
-            value: `$${metrics.revenue.toLocaleString()}`,
-            icon: TrendingUp,
-            color: 'text-indigo-400',
-            bg: 'bg-indigo-500/10',
-            border: 'border-indigo-500/20'
         },
         {
             name: 'Premium / Total',

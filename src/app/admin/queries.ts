@@ -36,20 +36,27 @@ export async function getAdminMetrics() {
             prisma.payments.count({
                 where: { status: 'PAID' }
             }).catch(() => 0),
-            prisma.payments.aggregate({
+            prisma.payments.groupBy({
+                by: ['currency'],
                 where: { status: 'PAID' },
                 _sum: { amount: true }
-            }).catch(() => ({ _sum: { amount: 0 } })),
+            }).catch(() => []),
             prisma.profiles.count({
                 where: { is_pro: true }
             }).catch(() => 0),
             prisma.profiles.count().catch(() => 0)
         ])
 
+        // Organize revenue by currency
+        const revenueMap: Record<string, number> = {}
+        revenueData.forEach(item => {
+            revenueMap[item.currency] = Number(item._sum.amount || 0)
+        })
+
         return {
             activeUsers: activeUsers || 0,
             totalSales: totalSales || 0,
-            revenue: Number(revenueData?._sum?.amount || 0),
+            revenue: revenueMap, // Ahora es un mapa { "ARS": 150, "USD": 10 }
             premiumRatio: (totalUsers && totalUsers > 0) ? (proCount / totalUsers) * 100 : 0,
             proCount: proCount || 0,
             totalUsers: totalUsers || 0
@@ -161,7 +168,7 @@ export async function getPayments(status?: 'PAID' | 'PENDING', sortBy: string = 
             ]
         }
 
-        return await prisma.payments.findMany({
+        return await (prisma.payments as any).findMany({
             where: whereClause,
             include: {
                 profile: true
