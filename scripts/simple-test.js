@@ -21,4 +21,3 @@ async function test() {
 }
 
 test()
- toxicology shadow - indigo - 500 / 20
