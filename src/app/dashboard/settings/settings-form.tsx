@@ -1,9 +1,7 @@
-'use client'
-
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { toggleTelemetry, deleteAccount } from './actions'
-import { Shield, Download, Trash2, CheckSquare, Square, CheckCircle2, Sparkles, RefreshCw } from 'lucide-react'
+import { toggleTelemetry, deleteAccount, cancelSubscription } from './actions'
+import { Shield, Download, Trash2, CheckSquare, Square, CheckCircle2, Sparkles, RefreshCw, XCircle } from 'lucide-react'
 import { toast } from 'sonner'
 import { createClient } from '@/lib/supabase'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -12,6 +10,7 @@ export function SettingsForm({ initialTelemetry, profile }: { initialTelemetry: 
     const [telemetry, setTelemetry] = useState(initialTelemetry)
     const [loading, setLoading] = useState(false)
     const [deleting, setDeleting] = useState(false)
+    const [cancelling, setCancelling] = useState(false)
     const [termsAccepted, setTermsAccepted] = useState(false)
     const router = useRouter()
     const supabase = createClient()
@@ -27,6 +26,23 @@ export function SettingsForm({ initialTelemetry, profile }: { initialTelemetry: 
             toast.error('Error al actualizar preferencias')
         } finally {
             setLoading(false)
+        }
+    }
+
+    const handleCancelSubscription = async () => {
+        if (!confirm('¿Estás seguro de que quieres cancelar la renovación automática de PRAGMA PRO? Mantendrás tus beneficios hasta el final del periodo actual.')) return
+
+        setCancelling(true)
+        toast.loading('Cancelando suscripción...', { id: 'cancel-sub' })
+
+        try {
+            await cancelSubscription()
+            toast.success('Suscripción cancelada. No se realizarán más cobros.', { id: 'cancel-sub' })
+            router.refresh()
+        } catch (e: any) {
+            toast.error(e.message || 'Error al cancelar suscripción', { id: 'cancel-sub' })
+        } finally {
+            setCancelling(false)
         }
     }
 
@@ -135,15 +151,33 @@ export function SettingsForm({ initialTelemetry, profile }: { initialTelemetry: 
                 </div>
             ) : (
                 <div className="bg-emerald-950/10 backdrop-blur-md border border-emerald-900/40 rounded-2xl p-6 md:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div>
+                    <div className="flex-1">
                         <h2 className="text-lg font-bold text-emerald-300 flex items-center gap-2 mb-1">
                             <CheckCircle2 className="w-5 h-5" />
                             Suscripción Activa: PRAGMA PRO
                         </h2>
-                        <p className="text-sm text-emerald-400/60 mt-1">
-                            Tu cuenta no tiene limitaciones financieras activas.
-                        </p>
+                        <div className="flex flex-col gap-1">
+                            <p className="text-sm text-emerald-400/60 mt-1">
+                                Tu cuenta no tiene limitaciones financieras activas.
+                            </p>
+                            {profile?.pro_expires_at && (
+                                <p className="text-xs text-emerald-500/50">
+                                    Vence el: {new Date(profile.pro_expires_at).toLocaleDateString('es-AR')}
+                                </p>
+                            )}
+                        </div>
                     </div>
+
+                    {profile?.mp_subscription_id && (
+                        <button
+                            onClick={handleCancelSubscription}
+                            disabled={loading || cancelling}
+                            className="px-6 py-2.5 bg-red-500/10 border border-red-500/20 text-red-400 rounded-xl font-bold tracking-widest uppercase text-[10px] hover:bg-red-500/20 hover:text-red-300 transition-all flex items-center gap-2 whitespace-nowrap"
+                        >
+                            {cancelling ? <RefreshCw className="w-3 h-3 animate-spin" /> : <XCircle className="w-3 h-3" />}
+                            Cancelar Renovación
+                        </button>
+                    )}
                 </div>
             )}
 
