@@ -1,11 +1,10 @@
-import prisma from '@/lib/prisma'
-import { updateSystemSetting } from '../actions'
+import { savePriceAction } from '../actions'
 import { Card } from '@/components/ui/card'
 import { Settings, Globe, Mail, Save, AlertCircle, Info } from 'lucide-react'
 import { TemplateEditor } from './template-editor'
+import { getPricingSettings } from '../queries'
 
 export default async function AdminPricingPage() {
-    let currentPrice = '10'
     const DEFAULT_TEMPLATE = `
 <div style="font-family: sans-serif; background: #050505; color: white; padding: 40px; border-radius: 20px; border: 1px solid #1f1f1f;">
     <h1 style="color: #6366f1;">Hola {{name}}!</h1>
@@ -18,21 +17,7 @@ export default async function AdminPricingPage() {
 </div>
 `
 
-    let emailTemplate = DEFAULT_TEMPLATE
-    try {
-        const [priceSetting, templateSetting] = await Promise.all([
-            prisma.system_settings.findUnique({
-                where: { key: 'SUBSCRIPTION_PRICE_USD' }
-            }),
-            prisma.system_settings.findUnique({
-                where: { key: 'EMAIL_TEMPLATE_PRICE_UPDATE' }
-            })
-        ])
-        currentPrice = priceSetting?.value || '10'
-        emailTemplate = templateSetting?.value || DEFAULT_TEMPLATE
-    } catch (error) {
-        console.error("Error fetching settings:", error)
-    }
+    const { currentPrice, emailTemplate } = await getPricingSettings();
 
     return (
         <div className="space-y-10 max-w-4xl">
@@ -54,11 +39,7 @@ export default async function AdminPricingPage() {
                             </div>
                         </div>
 
-                        <form action={async (formData) => {
-                            'use server'
-                            const newPrice = formData.get('price') as string
-                            await updateSystemSetting('SUBSCRIPTION_PRICE_USD', newPrice)
-                        }} className="space-y-8">
+                        <form action={savePriceAction} className="space-y-8">
                             <div className="space-y-3">
                                 <label className="text-[10px] font-black uppercase tracking-widest text-zinc-500 ml-1">Precio en Dólares (USD)</label>
                                 <div className="relative">

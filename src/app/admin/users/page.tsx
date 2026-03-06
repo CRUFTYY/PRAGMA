@@ -1,4 +1,4 @@
-import { toggleUserPro } from '../actions'
+import { toggleUserProAction } from '../actions'
 import { getUsers } from '../queries'
 import { Card } from '@/components/ui/card'
 import { Search, UserPlus, MoreVertical, Shield, ShieldAlert, History, Calendar, ArrowUpDown, ChevronUp, ChevronDown } from 'lucide-react'
@@ -125,10 +125,7 @@ export default async function AdminUsersPage({
                                         </div>
                                     </td>
                                     <td className="px-6 py-5 text-right">
-                                        <form action={async () => {
-                                            'use server'
-                                            await toggleUserPro(user.id, !user.is_pro)
-                                        }}>
+                                        <form action={toggleUserProAction.bind(null, user.id, !!user.is_pro)}>
                                             <button
                                                 className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${user.is_pro
                                                     ? 'bg-red-500/10 text-red-500 border border-red-500/20 hover:bg-red-500/20'

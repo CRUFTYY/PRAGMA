@@ -6,30 +6,58 @@ import nodemailer from 'nodemailer'
 import { ensureAdmin } from './queries'
 
 export async function toggleUserPro(userId: string, isPro: boolean) {
-    await ensureAdmin()
+    try {
+        await ensureAdmin()
 
-    await prisma.profiles.update({
-        where: { id: userId },
-        data: { is_pro: isPro }
-    })
+        await prisma.profiles.update({
+            where: { id: userId },
+            data: { is_pro: isPro }
+        })
 
-    revalidatePath('/admin/users')
+        revalidatePath('/admin/users')
+    } catch (error) {
+        console.error(`Error toggling PRO for user ${userId}:`, error)
+        throw new Error('Failed to toggle PRO status')
+    }
+}
+
+export async function toggleUserProAction(userId: string, currentIsPro: boolean) {
+    await toggleUserPro(userId, !currentIsPro)
 }
 
 export async function updateSystemSetting(key: string, value: string) {
-    await ensureAdmin()
+    try {
+        await ensureAdmin()
 
-    await prisma.system_settings.upsert({
-        where: { key },
-        update: { value, updated_at: new Date() },
-        create: { key, value }
-    })
+        await prisma.system_settings.upsert({
+            where: { key },
+            update: { value, updated_at: new Date() },
+            create: { key, value }
+        })
 
-    if (key === 'SUBSCRIPTION_PRICE_USD') {
-        await broadcastPriceUpdate(value)
+        if (key === 'SUBSCRIPTION_PRICE_USD') {
+            // We don't await this to avoid blocking the main action if email is slow/failing
+            broadcastPriceUpdate(value).catch(err => {
+                console.error("Delayed broadcast error:", err)
+            })
+        }
+
+        revalidatePath('/admin/pricing')
+    } catch (error) {
+        console.error(`Error updating system setting ${key}:`, error)
+        throw new Error('Failed to update setting')
     }
+}
 
-    revalidatePath('/admin/pricing')
+// Named actions for forms to avoid inline 'use server' issues in production
+export async function savePriceAction(formData: FormData) {
+    const price = formData.get('price') as string
+    if (!price) return
+    await updateSystemSetting('SUBSCRIPTION_PRICE_USD', price)
+}
+
+export async function saveTemplateAction(content: string) {
+    await updateSystemSetting('EMAIL_TEMPLATE_PRICE_UPDATE', content)
 }
 
 const DEFAULT_TEMPLATE = `
@@ -45,47 +73,53 @@ const DEFAULT_TEMPLATE = `
 `
 
 async function broadcastPriceUpdate(newPrice: string) {
-    const proUsers = await prisma.profiles.findMany({
-        where: { is_pro: true }
-    })
+    try {
+        const proUsers = await prisma.profiles.findMany({
+            where: { is_pro: true }
+        })
 
-    const templateSetting = await prisma.system_settings.findUnique({
-        where: { key: 'EMAIL_TEMPLATE_PRICE_UPDATE' }
-    })
+        if (proUsers.length === 0) return
 
-    const template = templateSetting?.value || DEFAULT_TEMPLATE
+        const templateSetting = await prisma.system_settings.findUnique({
+            where: { key: 'EMAIL_TEMPLATE_PRICE_UPDATE' }
+        })
 
-    const transporter = nodemailer.createTransport({
-        service: 'gmail',
-        auth: {
-            user: process.env.EMAIL_USER,
-            pass: process.env.EMAIL_PASS,
-        },
-    })
+        const template = templateSetting?.value || DEFAULT_TEMPLATE
 
-    const nextBillingDate = new Date()
-    nextBillingDate.setMonth(nextBillingDate.getMonth() + 1)
-    const formattedDate = nextBillingDate.toLocaleDateString('es-AR')
+        const transporter = nodemailer.createTransport({
+            service: 'gmail',
+            auth: {
+                user: process.env.EMAIL_USER,
+                pass: process.env.EMAIL_PASS,
+            },
+        })
 
-    for (const user of proUsers) {
-        if (!user.email) continue
+        const nextBillingDate = new Date()
+        nextBillingDate.setMonth(nextBillingDate.getMonth() + 1)
+        const formattedDate = nextBillingDate.toLocaleDateString('es-AR')
 
-        const html = template
-            .replace(/{{name}}/g, user.full_name || 'Trader')
-            .replace(/{{price}}/g, newPrice)
-            .replace(/{{date}}/g, formattedDate)
+        for (const user of proUsers) {
+            if (!user.email) continue
 
-        try {
-            await transporter.sendMail({
-                from: `"PRAGMA" <${process.env.EMAIL_USER}>`,
-                to: user.email,
-                subject: 'Actualización de Precio - PRAGMA Premium',
-                html
-            })
-            console.log(`Email sent to ${user.email}`)
-        } catch (e) {
-            console.error(`Failed to send email to ${user.email}:`, e)
+            const html = template
+                .replace(/{{name}}/g, user.full_name || 'Trader')
+                .replace(/{{price}}/g, newPrice)
+                .replace(/{{date}}/g, formattedDate)
+
+            try {
+                await transporter.sendMail({
+                    from: `"PRAGMA" <${process.env.EMAIL_USER}>`,
+                    to: user.email,
+                    subject: 'Actualización de Precio - PRAGMA Premium',
+                    html
+                })
+                console.log(`Email sent to ${user.email}`)
+            } catch (e) {
+                console.error(`Failed to send email to ${user.email}:`, e)
+            }
         }
+        console.log(`Broadcasted customized price update of $${newPrice} to ${proUsers.length} users.`)
+    } catch (error) {
+        console.error("Critical error in broadcastPriceUpdate:", error)
     }
-    console.log(`Broadcasted customized price update of $${newPrice} to ${proUsers.length} users.`)
 }

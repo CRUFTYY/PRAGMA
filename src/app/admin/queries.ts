@@ -139,3 +139,40 @@ export async function getPayments(status?: 'PAID' | 'PENDING', sortBy: string = 
         return []
     }
 }
+
+export async function getPricingSettings() {
+    const DEFAULT_TEMPLATE = `
+<div style="font-family: sans-serif; background: #050505; color: white; padding: 40px; border-radius: 20px; border: 1px solid #1f1f1f;">
+    <h1 style="color: #6366f1;">Hola {{name}}!</h1>
+    <p>Te informamos que el precio de la suscripción de PRAGMA se ha actualizado.</p>
+    <p style="font-size: 24px; font-weight: bold; margin: 20px 0; color: #fff;">Nuevo Precio: \${{price}} USD</p>
+    <p>Tu próxima fecha de débito será el <strong>{{date}}</strong>.</p>
+    <p>Gracias por seguir confiando en nuestra tecnología.</p>
+    <hr style="border: 0; border-top: 1px solid #1f1f1f; margin: 30px 0;" />
+    <p style="font-size: 12px; color: #666;">Equipo de PRAGMA</p>
+</div>
+`
+    try {
+        await ensureAdmin()
+
+        const [priceSetting, templateSetting] = await Promise.all([
+            prisma.system_settings.findUnique({
+                where: { key: 'SUBSCRIPTION_PRICE_USD' }
+            }),
+            prisma.system_settings.findUnique({
+                where: { key: 'EMAIL_TEMPLATE_PRICE_UPDATE' }
+            })
+        ])
+
+        return {
+            currentPrice: priceSetting?.value || '10',
+            emailTemplate: templateSetting?.value || DEFAULT_TEMPLATE
+        }
+    } catch (error) {
+        console.error("Error fetching pricing settings:", error)
+        return {
+            currentPrice: '10',
+            emailTemplate: DEFAULT_TEMPLATE
+        }
+    }
+}
