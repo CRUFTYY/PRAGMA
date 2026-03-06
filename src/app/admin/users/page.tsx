@@ -1,4 +1,5 @@
-import { getUsers, toggleUserPro } from '../actions'
+import { toggleUserPro } from '../actions'
+import { getUsers } from '../queries'
 import { Card } from '@/components/ui/card'
 import { Search, UserPlus, MoreVertical, Shield, ShieldAlert, History, Calendar, ArrowUpDown, ChevronUp, ChevronDown } from 'lucide-react'
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"

@@ -2,16 +2,36 @@ import prisma from '@/lib/prisma'
 import { updateSystemSetting } from '../actions'
 import { Card } from '@/components/ui/card'
 import { Settings, Globe, Mail, Save, AlertCircle, Info } from 'lucide-react'
+import { TemplateEditor } from './template-editor'
 
 export default async function AdminPricingPage() {
     let currentPrice = '10'
+    const DEFAULT_TEMPLATE = `
+<div style="font-family: sans-serif; background: #050505; color: white; padding: 40px; border-radius: 20px; border: 1px solid #1f1f1f;">
+    <h1 style="color: #6366f1;">Hola {{name}}!</h1>
+    <p>Te informamos que el precio de la suscripción de PRAGMA se ha actualizado.</p>
+    <p style="font-size: 24px; font-weight: bold; margin: 20px 0; color: #fff;">Nuevo Precio: \${{price}} USD</p>
+    <p>Tu próxima fecha de débito será el <strong>{{date}}</strong>.</p>
+    <p>Gracias por seguir confiando en nuestra tecnología.</p>
+    <hr style="border: 0; border-top: 1px solid #1f1f1f; margin: 30px 0;" />
+    <p style="font-size: 12px; color: #666;">Equipo de PRAGMA</p>
+</div>
+`
+
+    let emailTemplate = DEFAULT_TEMPLATE
     try {
-        const priceSetting = await prisma.system_settings.findUnique({
-            where: { key: 'SUBSCRIPTION_PRICE_USD' }
-        })
+        const [priceSetting, templateSetting] = await Promise.all([
+            prisma.system_settings.findUnique({
+                where: { key: 'SUBSCRIPTION_PRICE_USD' }
+            }),
+            prisma.system_settings.findUnique({
+                where: { key: 'EMAIL_TEMPLATE_PRICE_UPDATE' }
+            })
+        ])
         currentPrice = priceSetting?.value || '10'
+        emailTemplate = templateSetting?.value || DEFAULT_TEMPLATE
     } catch (error) {
-        console.error("Error fetching subscription price setting:", error)
+        console.error("Error fetching settings:", error)
     }
 
     return (
@@ -107,11 +127,9 @@ export default async function AdminPricingPage() {
                         </div>
                         <h3 className="text-sm font-bold text-white mb-2">Previsualización de Email</h3>
                         <p className="text-[10px] text-zinc-500 leading-relaxed mb-4 italic">
-                            "Hola! Te escribimos para contarte que hemos actualizado el precio de PRAGMA PRO a $10 USD..."
+                            "Hola! Te escribimos para contarte que hemos actualizado el precio de PRAGMA PRO a ${currentPrice} USD..."
                         </p>
-                        <button className="w-full py-2.5 bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-400 text-[10px] font-black tracking-widest uppercase rounded-xl transition-all">
-                            Ver Plantilla Completa
-                        </button>
+                        <TemplateEditor initialTemplate={emailTemplate} />
                     </div>
 
                     <div className="p-6 rounded-3xl bg-zinc-900/40 border border-white/5">

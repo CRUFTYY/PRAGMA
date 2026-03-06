@@ -1,4 +1,4 @@
-import { getPayments } from '../actions'
+import { getPayments } from '../queries'
 import { Search, Filter, CreditCard, Clock, CheckCircle2, XCircle, ChevronUp, ChevronDown } from 'lucide-react'
 import Link from 'next/link'
 

@@ -1,4 +1,4 @@
-import { getAdminMetrics } from './actions'
+import { getAdminMetrics } from './queries'
 import { Card } from '@/components/ui/card'
 import { Users, DollarSign, TrendingUp, Star, ArrowUpRight, Activity } from 'lucide-react'
 
