@@ -1,6 +1,5 @@
 generator client {
   provider = "prisma-client-js"
-  // output   = "../src/generated/prisma" // Keeping default for now to avoid issues, or uncomment if preferred
 }
 
 datasource db {
@@ -10,35 +9,126 @@ datasource db {
 }
 
 model profiles {
-  id          String    @id @db.Uuid
-  updated_at  DateTime? @db.Timestamptz(6)
-  username    String?   @unique
-  full_name   String?
-  avatar_url  String?
-  website     String?
-  email       String?   @unique
-  privacy_mode      Boolean   @default(false)
-  telemetry_enabled Boolean   @default(true)
-  is_pro            Boolean   @default(false)
-  pro_expires_at     DateTime? @db.Timestamptz(6)
+  id                 String     @id @db.Uuid
+  updated_at         DateTime?  @db.Timestamptz(6)
+  username           String?    @unique
+  full_name          String?
+  avatar_url         String?
+  website            String?
+  privacy_mode       Boolean    @default(false)
+  is_pro             Boolean    @default(false)
+  telemetry_enabled  Boolean    @default(true)
+  last_seen          DateTime?  @db.Timestamptz(6)
+  email              String?    @unique
   mp_subscription_id String?
-  last_seen         DateTime? @db.Timestamptz(6)
-  
-  payments          payments[]
+  pro_expires_at     DateTime?  @db.Timestamptz(6)
+  payments           payments[]
+
   @@map("profiles")
 }
 
 model portfolios {
-  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  user_id     String   @db.Uuid
-  name        String
-  description String?
-  created_at  DateTime @default(now()) @db.Timestamptz(6)
-  currency    String   @default("USD")
-
+  id           String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id      String         @db.Uuid
+  name         String
+  description  String?
+  created_at   DateTime       @default(now()) @db.Timestamptz(6)
+  currency     String         @default("USD")
   transactions transactions[]
 
   @@map("portfolios")
+}
+
+model transactions {
+  id                String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  portfolio_id      String             @db.Uuid
+  user_id           String             @db.Uuid
+  asset_symbol      String
+  asset_type        String
+  transaction_type  transaction_type
+  quantity          Decimal            @db.Decimal
+  price_per_unit    Decimal?           @db.Decimal
+  currency          String             @default("USD")
+  executed_at       DateTime           @default(now()) @db.Timestamptz(6)
+  created_at        DateTime           @default(now()) @db.Timestamptz(6)
+  notes             String?
+  exchange          String?
+  external_id       String?
+  investment_theses investment_theses?
+  portfolio         portfolios         @relation(fields: [portfolio_id], references: [id], onDelete: Cascade)
+
+  @@index([portfolio_id], map: "idx_transactions_portfolio")
+  @@index([user_id], map: "idx_transactions_user")
+  @@index([asset_symbol], map: "idx_transactions_symbol")
+  @@map("transactions")
+}
+
+model investment_theses {
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  transaction_id String       @unique @db.Uuid
+  strategy       String
+  horizon        String
+  conviction     Int          @db.SmallInt
+  thesis_notes   String?
+  price_target   Decimal?     @db.Decimal
+  stop_loss      Decimal?     @db.Decimal
+  created_at     DateTime     @default(now()) @db.Timestamptz(6)
+  transaction    transactions @relation(fields: [transaction_id], references: [id], onDelete: Cascade)
+
+  @@index([transaction_id], map: "idx_theses_transaction")
+  @@map("investment_theses")
+}
+
+model price_alerts {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id      String   @db.Uuid
+  symbol       String
+  target_price Decimal  @db.Decimal
+  condition    String
+  is_active    Boolean  @default(true)
+  created_at   DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([user_id], map: "idx_alerts_user")
+  @@map("price_alerts")
+}
+
+model notifications {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id    String   @db.Uuid
+  title      String
+  message    String
+  type       String   @default("SYSTEM")
+  is_read    Boolean  @default(false)
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([user_id], map: "idx_notifications_user")
+  @@map("notifications")
+}
+
+model payments {
+  id           String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id      String         @db.Uuid
+  status       payment_status @default(PENDING)
+  amount       Decimal        @db.Decimal
+  currency     String         @default("ARS")
+  method       String         @default("Mercado Pago")
+  external_id  String?
+  external_ref String?
+  created_at   DateTime       @default(now()) @db.Timestamptz(6)
+  updated_at   DateTime?      @db.Timestamptz(6)
+  profile      profiles       @relation(fields: [user_id], references: [id])
+
+  @@index([user_id], map: "idx_payments_user")
+  @@index([status], map: "idx_payments_status")
+  @@map("payments")
+}
+
+model system_settings {
+  key        String   @id
+  value      String
+  updated_at DateTime @default(now()) @db.Timestamptz(6)
+
+  @@map("system_settings")
 }
 
 enum transaction_type {
@@ -49,107 +139,9 @@ enum transaction_type {
   WITHDRAWAL
 }
 
-model transactions {
-  id               String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  portfolio_id     String           @db.Uuid
-  user_id          String           @db.Uuid
-  asset_symbol     String
-  asset_type       String
-  transaction_type transaction_type
-  quantity         Decimal          @db.Decimal
-  price_per_unit   Decimal?         @db.Decimal
-  currency         String           @default("USD")
-  executed_at      DateTime         @default(now()) @db.Timestamptz(6)
-  created_at       DateTime         @default(now()) @db.Timestamptz(6)
-  notes            String?
-  external_id      String?          // ID from the exchange (e.g. orderId)
-  exchange         String?          // Source exchange name
-
-  portfolio portfolios @relation(fields: [portfolio_id], references: [id], onDelete: Cascade)
-  
-  investment_theses investment_theses?
-
-  @@index([portfolio_id], map: "idx_transactions_portfolio")
-  @@index([user_id], map: "idx_transactions_user")
-  @@index([asset_symbol], map: "idx_transactions_symbol")
-  @@map("transactions")
-}
-
-model investment_theses {
-  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  transaction_id  String   @unique @db.Uuid
-  strategy        String
-  horizon         String
-  conviction      Int      @db.SmallInt
-  thesis_notes    String?
-  price_target    Decimal? @db.Decimal
-  stop_loss       Decimal? @db.Decimal
-  created_at      DateTime @default(now()) @db.Timestamptz(6)
-
-  transaction     transactions @relation(fields: [transaction_id], references: [id], onDelete: Cascade)
-
-  @@index([transaction_id], map: "idx_theses_transaction")
-  @@map("investment_theses")
-}
-
-model price_alerts {
-  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  user_id     String   @db.Uuid
-  symbol      String   // e.g. BTC, SPY
-  target_price Decimal @db.Decimal
-  condition   String   // 'ABOVE' | 'BELOW'
-  is_active   Boolean  @default(true)
-  created_at  DateTime @default(now()) @db.Timestamptz(6)
-
-  @@index([user_id], map: "idx_alerts_user")
-  @@map("price_alerts")
-}
-
-model notifications {
-  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  user_id     String   @db.Uuid
-  title       String
-  message     String
-  type        String   @default("SYSTEM") // 'ALERT', 'SYSTEM'
-  is_read     Boolean  @default(false)
-  created_at  DateTime @default(now()) @db.Timestamptz(6)
-
-  @@index([user_id], map: "idx_notifications_user")
-  @@map("notifications")
-}
-
 enum payment_status {
   PENDING
   PAID
   FAILED
   REFUNDED
 }
-
-model payments {
-  id               String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  user_id          String         @db.Uuid
-  status           payment_status @default(PENDING)
-  amount           Decimal        @db.Decimal
-  currency         String         @default("ARS")
-  method           String         @default("Mercado Pago")
-  external_id      String?        // ID from Mercado Pago
-  external_ref     String?        // Any secondary ref
-  created_at       DateTime       @default(now()) @db.Timestamptz(6)
-  updated_at       DateTime?      @db.Timestamptz(6)
-
-  profile          profiles       @relation(fields: [user_id], references: [id])
-
-  @@index([user_id], map: "idx_payments_user")
-  @@index([status], map: "idx_payments_status")
-  @@map("payments")
-}
-
-model system_settings {
-  key         String   @id
-  value       String
-  updated_at  DateTime @default(now()) @db.Timestamptz(6)
-
-  @@map("system_settings")
-}
-
-

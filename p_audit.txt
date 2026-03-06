@@ -1,0 +1,5 @@
+ID | METHOD | EXT_ID | DATE | USER
+3ce4bd95-3aa6-4968-8f23-cf5737a2a1da | Mercado Pago (Manual Fix) | 148484434439 | 2026-03-06T22:35:55.464Z | crufty01@gmail.com
+0d4b16f7-26cf-4132-aeb5-5bdb53b19c29 | Mercado Pago (debvisa) | 148484434439 | 2026-03-06T22:37:03.729Z | crufty01@gmail.com
+b59d337d-1dd5-40a9-adc9-c58c4124fd42 | Mercado Pago (debvisa) | 148484434439 | 2026-03-06T22:46:38.054Z | crufty01@gmail.com
+868d79a7-c88f-4e48-aacd-4815da02bc9b | Mercado Pago (Suscripción) | 0b5ca4fbe76d4aef8fff3b01069ff254 | 2026-03-06T22:46:58.593Z | crufty01@gmail.com
