@@ -201,3 +201,7 @@ export async function POST(req: Request) {
         return new NextResponse('OK', { status: 200 })
     }
 }
+
+export async function GET() {
+    return new NextResponse('PRAGMA MP Webhook Endpoint is Active', { status: 200 })
+}
