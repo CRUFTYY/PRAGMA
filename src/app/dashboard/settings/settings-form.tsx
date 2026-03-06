@@ -128,7 +128,13 @@ export function SettingsForm({ initialTelemetry, profile }: { initialTelemetry: 
 
                             <button
                                 onClick={async () => {
-                                    toast.loading('Generando link de pago...', { id: 'mp' })
+                                    if (!(window as any).MercadoPago) {
+                                        toast.error('MercadoPago no cargó correctamente. Reintenta en unos segundos.')
+                                        return
+                                    }
+
+                                    setLoading(true)
+                                    toast.loading('Generando link de pago seguro...', { id: 'mp' })
                                     try {
                                         const res = await fetch('/api/checkout', {
                                             method: 'POST',
@@ -137,16 +143,30 @@ export function SettingsForm({ initialTelemetry, profile }: { initialTelemetry: 
                                             },
                                             body: JSON.stringify({ plan: 'monthly' })
                                         })
+
+                                        if (!res.ok) throw new Error('Error en el servidor de checkout')
+
                                         const { init_point } = await res.json()
-                                        if (init_point) window.location.href = init_point
-                                    } catch (e) {
-                                        toast.error('Error conectando a MercadoPago', { id: 'mp' })
+                                        if (init_point) {
+                                            toast.success('Redirigiendo a MercadoPago...', { id: 'mp' })
+                                            window.location.href = init_point
+                                        } else {
+                                            throw new Error('No se recibió el punto de inicio')
+                                        }
+                                    } catch (e: any) {
+                                        console.error('MP Checkout Error:', e)
+                                        toast.error(e.message || 'Error conectando a MercadoPago', { id: 'mp' })
+                                    } finally {
+                                        setLoading(false)
                                     }
                                 }}
-                                className="group relative w-full md:w-auto px-8 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white rounded-2xl font-bold tracking-widest uppercase text-xs transition-all duration-300 md:hover:scale-105 border border-blue-400/30 overflow-hidden"
+                                disabled={loading}
+                                className={`group relative w-full md:w-auto px-8 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white rounded-2xl font-bold tracking-widest uppercase text-xs transition-all duration-300 md:hover:scale-105 border border-blue-400/30 overflow-hidden ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
                             >
                                 <div className="absolute inset-0 block bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-[200%] group-hover:animate-[shimmer_1.5s_infinite]" />
-                                <span className="relative shadow-sm drop-shadow-md">Hacer Upgrade a PRO</span>
+                                <span className="relative shadow-sm drop-shadow-md">
+                                    {loading ? 'Preparando...' : 'Hacer Upgrade a PRO'}
+                                </span>
                             </button>
                         </div>
                     </div>

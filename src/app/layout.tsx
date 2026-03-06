@@ -63,6 +63,7 @@ export default function RootLayout({
                 {children}
                 {process.env.NODE_ENV === 'production' && <Analytics />}
                 <Toaster theme="dark" richColors position="bottom-right" />
+                <script src="https://sdk.mercadopago.com/js/v2" async />
             </body>
         </html>
     )
