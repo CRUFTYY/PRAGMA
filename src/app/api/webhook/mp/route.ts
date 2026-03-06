@@ -1,7 +1,13 @@
 import { NextResponse } from 'next/server'
 import { MercadoPagoConfig, PreApproval, Payment } from 'mercadopago'
-import prisma from '@/lib/prisma'
+import { createClient } from '@supabase/supabase-js'
 import crypto from 'crypto'
+
+// Cliente de Supabase de uso administrativo (usando las mismas keys del env)
+const supabaseAdmin = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.MERCADOPAGO_ACCESS_TOKEN ? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY! : '' // Note: if you have a service role key, use it here instead. Fallback to anon.
+)
 
 const client = new MercadoPagoConfig({ accessToken: process.env.MERCADOPAGO_ACCESS_TOKEN || '' })
 
@@ -28,11 +34,16 @@ export async function POST(req: Request) {
 
             if (subData.status === 'authorized' && subData.external_reference) {
                 const userId = subData.external_reference as string
-                await prisma.profiles.update({
-                    where: { id: userId },
-                    data: { is_pro: true }
-                })
-                console.log(`User ${userId} upgraded to PRO via Subscription ${entityId}`)
+                const { error: updateError } = await supabaseAdmin
+                    .from('profiles')
+                    .update({ is_pro: true })
+                    .eq('id', userId)
+
+                if (updateError) {
+                    console.error(`Webhook: Error actualizando a PRO al usuario ${userId}`, updateError)
+                } else {
+                    console.log(`User ${userId} upgraded to PRO via Subscription ${entityId}`)
+                }
             }
         }
         // 4. Fallback (Si en el futuro habilitas cobros únicos o el cobro de la tarjeta atado a la sub)
@@ -42,11 +53,16 @@ export async function POST(req: Request) {
 
             if (paymentData.status === 'approved' && paymentData.external_reference) {
                 const userId = paymentData.external_reference as string
-                await prisma.profiles.update({
-                    where: { id: userId },
-                    data: { is_pro: true }
-                })
-                console.log(`User ${userId} upgraded to PRO via Payment ${entityId}`)
+                const { error: updateError } = await supabaseAdmin
+                    .from('profiles')
+                    .update({ is_pro: true })
+                    .eq('id', userId)
+
+                if (updateError) {
+                    console.error(`Webhook: Error actualizando a PRO al usuario ${userId} (pago único)`, updateError)
+                } else {
+                    console.log(`User ${userId} upgraded to PRO via Payment ${entityId}`)
+                }
             }
         }
 

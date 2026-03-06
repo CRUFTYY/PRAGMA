@@ -10,10 +10,15 @@ export async function toggleTelemetry(enabled: boolean) {
 
     if (!user) throw new Error("Unauthorized")
 
-    await prisma.profiles.update({
-        where: { id: user.id },
-        data: { telemetry_enabled: enabled }
-    })
+    const { error } = await supabase
+        .from('profiles')
+        .update({ telemetry_enabled: enabled })
+        .eq('id', user.id)
+
+    if (error) {
+        console.error("AccountActions: Error al actualizar telemetría en Supabase", error)
+        throw new Error("Failed to update preferences")
+    }
 
     revalidatePath('/dashboard/settings')
 }

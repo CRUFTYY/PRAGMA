@@ -1,5 +1,4 @@
 import { createClient } from '@/lib/supabase-server'
-import prisma from '@/lib/prisma'
 import { SettingsForm } from './settings-form'
 
 export default async function SettingsPage() {
@@ -8,9 +7,18 @@ export default async function SettingsPage() {
 
     if (!user) return null
 
-    const profile = await prisma.profiles.findUnique({
-        where: { id: user.id }
-    })
+    // Migración a Supabase para mayor estabilidad en producción
+    let profile = null
+    try {
+        const { data } = await supabase
+            .from('profiles')
+            .select('*')
+            .eq('id', user.id)
+            .single()
+        profile = data
+    } catch (e) {
+        console.error("Settings: Error al cargar perfil desde Supabase", e)
+    }
 
     return (
         <div className="max-w-3xl mx-auto space-y-[var(--space-10)] relative z-10 px-4 md:px-0">
