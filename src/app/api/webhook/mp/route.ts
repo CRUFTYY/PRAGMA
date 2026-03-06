@@ -17,10 +17,38 @@ export async function POST(req: Request) {
     try {
         const urlParams = new URL(req.url).searchParams
 
-        // 1. Opcional: Validación criptográfica de HMAC para seguridad de grado bancario (si se provee el Secret)
+        // 1. Validación criptográfica de HMAC para seguridad de grado bancario
         const secret = process.env.MERCADOPAGO_WEBHOOK_SECRET
         const xSignature = req.headers.get('x-signature') || ''
         const xRequestId = req.headers.get('x-request-id') || ''
+
+        // Parsear x-signature (ej: ts=1234567,v1=sha256sum)
+        const parts = xSignature.split(',')
+        let ts = ''
+        let v1 = ''
+        parts.forEach(part => {
+            const [key, value] = part.split('=')
+            if (key === 'ts') ts = value
+            if (key === 'v1') v1 = value
+        })
+
+        const body = await req.json().catch(() => ({}))
+        const topic = urlParams.get('topic') || body?.type || urlParams.get('type')
+        const entityId = body?.data?.id || urlParams.get('data.id') || urlParams.get('id')
+
+        // Validar firma si el secreto está configurado
+        if (secret && xSignature && entityId) {
+            const manifest = `id:${entityId};request-id:${xRequestId};ts:${ts};`
+            const hmac = crypto.createHmac('sha256', secret)
+            hmac.update(manifest)
+            const checkHmac = hmac.digest('hex')
+
+            if (checkHmac !== v1) {
+                console.error('[Webhooks MP] Firma inválida detectada. Acceso denegado.')
+                return new NextResponse('Invalid signature', { status: 401 })
+            }
+            console.log(`[Webhooks MP] Firma validada correctamente para recurso ${entityId}`)
+        }
 
         // Fetch current subscription price from DB
         const priceSetting = await prisma.system_settings.findUnique({
@@ -33,55 +61,83 @@ export async function POST(req: Request) {
         const arsAmount = Math.round(priceUsd * rates.ARS)
 
         console.log(`Checkout: Creating plan for ${priceUsd} USD -> ${arsAmount} ARS`)
-        // 2. Extracción de Payload
-        const body = await req.json().catch(() => ({}))
-        const topic = urlParams.get('topic') || body?.type || urlParams.get('type')
-        const entityId = body?.data?.id || urlParams.get('data.id') || urlParams.get('id')
-
+        // 2. Extracción de Payload moved up to validation
         if (!entityId) return new NextResponse('Ok', { status: 200 })
 
-        // 3. Flujo para Suscripciones (Débito Automático Semestral)
-        if (topic === 'subscription_preapproval' || topic === 'preapproval') {
-            const preApproval = new PreApproval(client)
-            const subData = await preApproval.get({ id: entityId })
+        // 3. Flujo para Suscripciones (Autorización inicial o Cobro recurrente)
+        if (topic === 'subscription_preapproval' || topic === 'preapproval' || topic === 'subscription_authorized_payment') {
+            let subId = entityId
+            let userId = ''
+            let amount = 0
+            let reason = 'PRAGMA PRO'
 
-            if (subData.status === 'authorized' && subData.external_reference) {
-                const userId = subData.external_reference as string
+            if (topic === 'subscription_authorized_payment') {
+                // Notificación de un cobro específico dentro de la suscripción
+                const response = await fetch(`https://api.mercadopago.com/preapproval/authorized_payments/${entityId}`, {
+                    headers: { 'Authorization': `Bearer ${process.env.MERCADOPAGO_ACCESS_TOKEN}` }
+                })
+                const authPayment = await response.json()
+                subId = authPayment.preapproval_id
+                userId = authPayment.external_reference
+                amount = authPayment.transaction_amount
+                reason = authPayment.reason || reason
+            } else {
+                // Notificación de la suscripción general (alta/baja/cambio)
+                const preApproval = new PreApproval(client)
+                const subData = await preApproval.get({ id: entityId })
+                userId = subData.external_reference as string
+                amount = subData.auto_recurring?.transaction_amount || 0
+                reason = subData.reason || reason
 
-                // Calculate expiration (6 months)
-                const expiresAt = new Date()
-                expiresAt.setMonth(expiresAt.getMonth() + 6)
+                // Si la suscripción no está autorizada, no activamos PRO
+                if (subData.status !== 'authorized') {
+                    console.log(`Webhook: Suscripción ${entityId} estado: ${subData.status}. No se activa PRO.`)
+                    return new NextResponse('Ok', { status: 200 })
+                }
+            }
 
-                const { error: updateError } = await supabaseAdmin
-                    .from('profiles')
-                    .update({
-                        is_pro: true,
-                        pro_expires_at: expiresAt.toISOString(),
-                        mp_subscription_id: entityId
-                    })
-                    .eq('id', userId)
+            if (userId) {
+                // Check for duplicate payment log
+                const existingPayment = await prisma.payments.findFirst({
+                    where: { external_id: entityId }
+                })
 
-                if (updateError) {
-                    console.error(`Webhook: Error actualizando a PRO al usuario ${userId}`, updateError)
-                } else {
-                    console.log(`User ${userId} upgraded to PRO via Subscription ${entityId}. Expires: ${expiresAt.toISOString()}`)
+                if (!existingPayment) {
+                    // Calculate expiration (6 months from now or extend)
+                    const expiresAt = new Date()
+                    expiresAt.setMonth(expiresAt.getMonth() + 6)
 
-                    // Log the payment
-                    await prisma.payments.create({
-                        data: {
-                            user_id: userId,
-                            status: 'PAID',
-                            amount: subData.auto_recurring?.transaction_amount || 0,
-                            currency: subData.auto_recurring?.currency_id || 'ARS',
-                            method: 'Mercado Pago (Suscripción)',
-                            external_id: entityId,
-                            external_ref: subData.reason
-                        }
-                    }).catch(err => console.error("Webhook: Error logging payment", err))
+                    const { error: updateError } = await supabaseAdmin
+                        .from('profiles')
+                        .update({
+                            is_pro: true,
+                            pro_expires_at: expiresAt.toISOString(),
+                            mp_subscription_id: subId
+                        })
+                        .eq('id', userId)
+
+                    if (updateError) {
+                        console.error(`Webhook: Error actualizando a PRO al usuario ${userId}`, updateError)
+                    } else {
+                        console.log(`User ${userId} upgraded/renewed to PRO via ${topic} ${entityId}.`)
+
+                        // Log the payment
+                        await prisma.payments.create({
+                            data: {
+                                user_id: userId,
+                                status: 'PAID',
+                                amount: amount,
+                                currency: 'ARS',
+                                method: 'Mercado Pago (Suscripción)',
+                                external_id: entityId,
+                                external_ref: reason
+                            }
+                        }).catch(err => console.error("Webhook: Error logging payment", err))
+                    }
                 }
             }
         }
-        // 4. Fallback (Si en el futuro habilitas cobros únicos o el cobro de la tarjeta atado a la sub)
+        // 4. Cobros Únicos (Checkout Pro/API)
         else if (topic === 'payment') {
             const payment = new Payment(client)
             const paymentData = await payment.get({ id: entityId })
