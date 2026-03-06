@@ -6,13 +6,7 @@ const ADMIN_EMAIL = 'crufty01@gmail.com'
 export async function ensureAdmin() {
     console.log(`[EnsureAdmin] Checking session...`)
     const supabase = await createClient()
-    const { data, error: authError } = await supabase.auth.getUser()
-    const user = data?.user
-
-    if (authError) {
-        console.error(`[EnsureAdmin] Auth error:`, authError.message)
-        throw new Error('Authentication failed')
-    }
+    const { data: { user } } = await supabase.auth.getUser()
 
     if (!user || user.email !== ADMIN_EMAIL) {
         console.warn(`[EnsureAdmin] Denied: ${user?.email || 'No user'}`)
