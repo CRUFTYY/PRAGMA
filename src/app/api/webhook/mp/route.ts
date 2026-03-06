@@ -6,7 +6,7 @@ import crypto from 'crypto'
 // Cliente de Supabase de uso administrativo (usando las mismas keys del env)
 const supabaseAdmin = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.MERCADOPAGO_ACCESS_TOKEN ? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY! : '' // Note: if you have a service role key, use it here instead. Fallback to anon.
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 )
 
 const client = new MercadoPagoConfig({ accessToken: process.env.MERCADOPAGO_ACCESS_TOKEN || '' })
