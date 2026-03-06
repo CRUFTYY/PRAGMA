@@ -4,11 +4,15 @@ import { Card } from '@/components/ui/card'
 import { Settings, Globe, Mail, Save, AlertCircle, Info } from 'lucide-react'
 
 export default async function AdminPricingPage() {
-    const priceSetting = await prisma.system_settings.findUnique({
-        where: { key: 'SUBSCRIPTION_PRICE_USD' }
-    })
-
-    const currentPrice = priceSetting?.value || '10'
+    let currentPrice = '10'
+    try {
+        const priceSetting = await prisma.system_settings.findUnique({
+            where: { key: 'SUBSCRIPTION_PRICE_USD' }
+        })
+        currentPrice = priceSetting?.value || '10'
+    } catch (error) {
+        console.error("Error fetching subscription price setting:", error)
+    }
 
     return (
         <div className="space-y-10 max-w-4xl">
