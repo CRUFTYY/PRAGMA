@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
 import { fetchExchangeRates, fetchDolarRates } from '@/lib/exchange' // We might need a single asset fetcher
 import { getCurrentPrice } from '@/lib/market' // Assuming this exists or we create it
+import { sendPriceAlertEmail } from '@/lib/email-alert'
 
 // Helper to fetch current price for a symbol
 // If not exists in market.ts, we'll implement a simple one here using Finnhub directly or reuse market utils
@@ -59,6 +60,12 @@ export async function GET(req: Request) {
             }
 
             if (triggered) {
+                // Fetch profile to get user email
+                const profile = await prisma.profiles.findUnique({
+                    where: { id: alert.user_id },
+                    select: { email: true, full_name: true }
+                });
+
                 // Create Notification
                 notifications.push({
                     user_id: alert.user_id,
@@ -67,6 +74,18 @@ export async function GET(req: Request) {
                     type: 'ALERT'
                 })
                 triggeredAlertIds.push(alert.id)
+
+                // Send email notification
+                if (profile?.email) {
+                    sendPriceAlertEmail(
+                        profile.email,
+                        profile.full_name || 'Trader',
+                        alert.symbol,
+                        currentPrice,
+                        alert.target_price.toNumber(),
+                        alert.condition
+                    ).catch(err => console.error('Failed to send alert email async:', err));
+                }
             }
         }
 
