@@ -35,7 +35,13 @@ export async function POST(request: Request) {
             return new NextResponse('Invalid input payload', { status: 400 })
         }
 
-        const positions = parsed.data.positions as SerializedAssetPosition[]
+        const allPositions = parsed.data.positions as SerializedAssetPosition[]
+        const positions = allPositions.filter(p => p.type !== 'FIAT')
+
+        if (positions.length === 0) {
+            // Handle edge case where user only has fiat
+            return NextResponse.json({ chart: [], metrics: null })
+        }
 
         // 1. Fetch Benchmarks
         const [spy, btc] = await Promise.all([
