@@ -20,60 +20,78 @@ export default function PrivacyPolicyPage() {
                 </div>
 
                 <div className="space-y-8 text-zinc-300 leading-relaxed font-light">
+                <div className="space-y-8 text-zinc-300 leading-relaxed font-light">
                     <section>
-                        <h2 className="text-2xl font-semibold text-white mb-4">1. Recopilación de Información</h2>
+                        <h2 className="text-2xl font-semibold text-white mb-4">1. Responsable del Tratamiento</h2>
                         <p className="mb-4">
-                            En PRAGMA, recopilamos diferentes tipos de información con el objetivo de proporcionar y mejorar nuestro servicio de inteligencia narrativa y gobernanza de capital. Esta información incluye:
-                        </p>
-                        <ul className="list-disc pl-6 space-y-2 text-zinc-400">
-                            <li><strong>Datos de cuenta:</strong> Nombre de usuario, dirección de correo electrónico y credenciales de acceso generadas a través de proveedores externos (como Google o GitHub).</li>
-                            <li><strong>Datos financieros:</strong> Información sobre carteras, transacciones agregadas, balances y simulaciones ingresadas voluntariamente en nuestra plataforma.</li>
-                            <li><strong>Datos de uso:</strong> Interacciones con la interfaz, tiempo de sesión, y métricas de rendimiento anónimas.</li>
-                        </ul>
-                    </section>
-
-                    <section>
-                        <h2 className="text-2xl font-semibold text-white mb-4">2. Uso de la Información</h2>
-                        <p className="mb-4">Utilizamos la información recopilada para múltiples propósitos:</p>
-                        <ul className="list-disc pl-6 space-y-2 text-zinc-400">
-                            <li>Proveer, mantener y operar nuestra plataforma de análisis financiero.</li>
-                            <li>Personalizar la experiencia del usuario mediante modelos predictivos y narrativos (“Coherence Radar”).</li>
-                            <li>Mejorar el rendimiento del dashboard, solucionar problemas técnicos y auditar la seguridad.</li>
-                            <li>Notificarte sobre cambios en nuestros servicios y políticas.</li>
-                        </ul>
-                    </section>
-
-                    <section>
-                        <h2 className="text-2xl font-semibold text-white mb-4">3. Protección y Seguridad de Datos</h2>
-                        <p>
-                            La seguridad de tus datos es nuestra prioridad fundamental. PRAGMA emplea medidas de seguridad de grado industrial, incluyendo el encriptado de información sensible tanto en tránsito (TLS/SSL) como en reposo (bases de datos seguras mediante Supabase y Políticas de Seguridad a Nivel de Fila o RLS). No obstante, es importante comprender que ningún método de transmisión por Internet o almacenamiento electrónico es 100% seguro.
+                            El responsable del tratamiento de sus datos personales es PRAGMA Project. Puede ponerse en contacto con nosotros a través del correo electrónico <span className="text-white font-medium">help.pragma@gmail.com</span> para cualquier consulta relacionada con su privacidad.
                         </p>
                     </section>
 
                     <section>
-                        <h2 className="text-2xl font-semibold text-white mb-4">4. Compartición de Datos</h2>
+                        <h2 className="text-2xl font-semibold text-white mb-4">2. Finalidad y Base Legal</h2>
+                        <p className="mb-4">
+                            En cumplimiento del Reglamento General de Protección de Datos (RGPD), le informamos que tratamos sus datos con las siguientes finalidades:
+                        </p>
+                        <ul className="list-disc pl-6 space-y-2 text-zinc-400">
+                            <li><strong>Ejecución de un contrato:</strong> Para gestionar su cuenta de usuario y proporcionarle acceso a las herramientas de PRAGMA.</li>
+                            <li><strong>Consentimiento:</strong> Para responder a sus consultas enviadas a través de nuestro formulario de contacto.</li>
+                            <li><strong>Interés legítimo:</strong> Para mejorar la seguridad de nuestra plataforma y realizar análisis estadísticos anónimos.</li>
+                        </ul>
+                    </section>
+
+                    <section>
+                        <h2 className="text-2xl font-semibold text-white mb-4">3. Tipos de Datos Recopilados</h2>
+                        <ul className="list-disc pl-6 space-y-2 text-zinc-400">
+                            <li><strong>Identificativos:</strong> Nombre y correo electrónico (vía proveedores de OAuth como Google).</li>
+                            <li><strong>Financieros:</strong> Cartera de activos y transacciones que usted introduce voluntariamente. PRAGMA nunca tiene acceso a sus cuentas bancarias reales.</li>
+                            <li><strong>Técnicos:</strong> Dirección IP, tipo de dispositivo y métricas de uso necesarias para la estabilidad del sistema.</li>
+                        </ul>
+                    </section>
+
+                    <section>
+                        <h2 className="text-2xl font-semibold text-white mb-4">4. Plazo de Conservación</h2>
                         <p>
-                            PRAGMA no vende, alquila ni comercializa tus datos personales o financieros a terceros. Solamente compartimos información en las siguientes situaciones:
+                            Conservaremos sus datos personales mientras se mantenga la relación comercial y usted no solicite su supresión. En caso de cierre de cuenta, los datos serán eliminados o anonimizados de forma segura, salvo obligación legal de conservación.
+                        </p>
+                    </section>
+
+                    <section>
+                        <h2 className="text-2xl font-semibold text-white mb-4">5. Destinatarios de sus Datos</h2>
+                        <p>
+                            PRAGMA no vende sus datos a terceros. Compartimos información únicamente con proveedores esenciales:
                         </p>
                         <ul className="list-disc pl-6 space-y-2 mt-4 text-zinc-400">
-                            <li><strong>Proveedores de servicios:</strong> Entidades que nos asisten en la operación de la aplicación (ej. infraestructura cloud, servicios de autenticación).</li>
-                            <li><strong>Requisitos Legales:</strong> Si es requerido por la ley aplicable, una orden judicial o procesos gubernamentales vinculantes.</li>
+                            <li><strong>Supabase:</strong> Para el almacenamiento de datos y autenticación (infraestructura segura con RLS).</li>
+                            <li><strong>Vercel:</strong> Para el alojamiento y despliegue de la aplicación.</li>
                         </ul>
                     </section>
 
                     <section>
-                        <h2 className="text-2xl font-semibold text-white mb-4">5. Tus Derechos</h2>
-                        <p>
-                            Dependiendo de tu jurisdicción, tenés derecho a acceder, rectificar o eliminar tu información personal que poseemos. Podés gestionar tu cuenta y tus datos directamente desde el panel de configuración de PRAGMA o contactando con nosotros.
+                        <h2 className="text-2xl font-semibold text-white mb-4">6. Sus Derechos (ARCO+)</h2>
+                        <p className="mb-4">
+                            Usted tiene derecho a:
+                        </p>
+                        <ul className="list-disc pl-6 space-y-2 text-zinc-400">
+                            <li>Acceder a sus datos personales.</li>
+                            <li>Rectificar datos inexactos.</li>
+                            <li>Solicitar la supresión de sus datos (derecho al olvido).</li>
+                            <li>Limitar el tratamiento de sus datos.</li>
+                            <li>Portabilidad de sus datos.</li>
+                            <li>Oponerse al tratamiento.</li>
+                        </ul>
+                        <p className="mt-4">
+                            Para ejercer cualquiera de estos derechos, envíe un correo a <span className="text-white italic">help.pragma@gmail.com</span> adjuntando una copia de su DNI o documento equivalente para verificar su identidad.
                         </p>
                     </section>
 
                     <section>
-                        <h2 className="text-2xl font-semibold text-white mb-4">6. Contacto</h2>
+                        <h2 className="text-2xl font-semibold text-white mb-4">7. Autoridad de Control</h2>
                         <p>
-                            Si tenés alguna pregunta, inquietud o sugerencia respecto a nuestra Política de Privacidad, por favor escribinos a través de nuestra página de Contacto o enviá un correo a privacy@pragma-capital.com.
+                            Si considera que el tratamiento de sus datos infringe la normativa, tiene derecho a presentar una reclamación ante la Agencia Española de Protección de Datos (AEPD) en <a href="https://www.aepd.es" className="text-blue-400 hover:underline">aepd.es</a>.
                         </p>
                     </section>
+                </div>
                 </div>
             </div>
         </div>

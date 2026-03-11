@@ -4,6 +4,7 @@ import AuthButton from '@/components/auth-button'
 import dynamic from 'next/dynamic'
 import { Brain, Zap, Globe, Lock, Activity, Shield, Layers } from 'lucide-react'
 import { motion } from 'framer-motion'
+import Link from 'next/link'
 
 const StaticThesisMock = dynamic(() => import('@/components/landing/static-thesis-mock').then(mod => mod.StaticThesisMock), {
     ssr: false,
@@ -372,6 +373,10 @@ export default function LandingPage() {
                     </h2>
                     <div className="flex flex-col items-center gap-6">
                         <AuthButton />
+
+                        <p className="text-[10px] text-zinc-500 max-w-[280px] leading-relaxed">
+                            Al registrarte, aceptas nuestros <Link href="/terms" className="text-zinc-400 hover:text-white underline underline-offset-4 decoration-zinc-800">Términos</Link> y la <Link href="/privacy" className="text-zinc-400 hover:text-white underline underline-offset-4 decoration-zinc-800">Política de Privacidad</Link>.
+                        </p>
 
                         <p className="text-xs text-zinc-400 font-mono">
                             © 2026 Pragma. Todos los derechos reservados.
