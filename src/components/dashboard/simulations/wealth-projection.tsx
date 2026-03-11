@@ -26,37 +26,103 @@ function formatAxisValue(value: number, currency: string): string {
     return `${currency === 'ARS' ? '' : '$'}${Math.round(value / 1000)}k`
 }
 
+function EditableValue({ value, onChange, prefix = '', suffix = '' }: { value: number, onChange: (val: number) => void, prefix?: string, suffix?: string }) {
+    const [isEditing, setIsEditing] = useState(false)
+    const [inputValue, setInputValue] = useState(value.toString())
+
+    useEffect(() => {
+        setInputValue(value.toString())
+    }, [value])
+
+    if (isEditing) {
+        return (
+            <input
+                type="number"
+                autoFocus
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                onBlur={() => {
+                    setIsEditing(false)
+                    const num = parseFloat(inputValue)
+                    if (!isNaN(num)) onChange(num)
+                }}
+                onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                        setIsEditing(false)
+                        const num = parseFloat(inputValue)
+                        if (!isNaN(num)) onChange(num)
+                    }
+                }}
+                className="bg-zinc-800 text-white font-mono text-xs w-20 px-1 py-0.5 rounded border border-green-500/50 outline-none"
+            />
+        )
+    }
+
+    return (
+        <span
+            onClick={() => setIsEditing(true)}
+            className="text-white font-mono min-w-[60px] text-right text-xs cursor-pointer hover:bg-zinc-800 rounded px-1 transition-colors border border-transparent hover:border-zinc-700 decoration-dotted underline underline-offset-4 decoration-zinc-600"
+        >
+            {prefix}{new Intl.NumberFormat('en-US').format(value)}{suffix}
+        </span>
+    )
+}
+
 export function WealthProjection({ initialWealth, currency = 'USD' }: WealthProjectionProps) {
     const isARS = currency === 'ARS'
     const { dolarRates } = useRates()
     const mepRate = dolarRates?.bolsa?.venta || dolarRates?.contadoconliqui?.venta || 1400
 
+    const [inputWealth, setInputWealth] = useState(initialWealth)
     const [monthlyContribution, setMonthlyContribution] = useState(isARS ? 500000 : 500)
     const [years, setYears] = useState(10)
     const [rate, setRate] = useState(8)
 
-    // Reset contribution to a sensible default when switching currencies
+    // Sync inputWealth with initialWealth when it changes from props
     useEffect(() => {
-        setMonthlyContribution(isARS ? 500000 : 500)
-    }, [isARS])
-
-    // Slider limits based on currency
-    const contributionMax = isARS ? 10_000_000 : 10_000
-    const contributionStep = isARS ? 50_000 : 50
+        setInputWealth(initialWealth)
+    }, [initialWealth])
 
     const data = useMemo(() => {
-        return calculateCompoundInterest(initialWealth, monthlyContribution, rate, years)
-    }, [initialWealth, monthlyContribution, rate, years])
+        return calculateCompoundInterest(inputWealth, monthlyContribution, rate, years)
+    }, [inputWealth, monthlyContribution, rate, years])
 
     const finalValue = data[data.length - 1]?.total || 0
     const finalPrincipal = data[data.length - 1]?.principal || 0
     const finalInterest = finalValue - finalPrincipal
+    // Slider limits based on currency
+    const contributionMax = isARS ? 10_000_000 : 10_000
+    const contributionStep = isARS ? 50_000 : 50
 
     return (
         <div className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {/* Controls */}
                 <div className="space-y-4 bg-zinc-900/50 p-4 rounded-xl border border-zinc-800">
+                    <p className="text-[10px] text-zinc-500 italic mb-2">Haz clic en los números para editarlos directamente.</p>
+                    
+                    <div>
+                        <label className="text-xs text-zinc-500 font-bold uppercase flex items-center gap-2 mb-2">
+                            <TrendingUp className="w-3 h-3 text-emerald-400" /> Aporte Inicial
+                        </label>
+                        <div className="flex items-center gap-2">
+                            <input
+                                type="range"
+                                min="0"
+                                max={isARS ? 50_000_000 : 100_000}
+                                step={isARS ? 100_000 : 1000}
+                                value={inputWealth}
+                                onChange={(e) => setInputWealth(Number(e.target.value))}
+                                className="w-full accent-emerald-500 h-1.5 bg-zinc-800 rounded-lg appearance-none cursor-pointer"
+                            />
+                            <EditableValue 
+                                value={inputWealth} 
+                                onChange={setInputWealth} 
+                                prefix={isARS ? 'ARS ' : '$'} 
+                            />
+                        </div>
+                    </div>
+
                     <div>
                         <label className="text-xs text-zinc-500 font-bold uppercase flex items-center gap-2 mb-2">
                             <DollarSign className="w-3 h-3" /> Aporte Mensual
@@ -71,9 +137,11 @@ export function WealthProjection({ initialWealth, currency = 'USD' }: WealthProj
                                 onChange={(e) => setMonthlyContribution(Number(e.target.value))}
                                 className="w-full accent-green-500 h-1.5 bg-zinc-800 rounded-lg appearance-none cursor-pointer"
                             />
-                            <span className="text-white font-mono min-w-[80px] text-right text-sm">
-                                {isARS ? `$${new Intl.NumberFormat('es-AR').format(monthlyContribution)}` : `$${monthlyContribution}`}
-                            </span>
+                            <EditableValue 
+                                value={monthlyContribution} 
+                                onChange={setMonthlyContribution} 
+                                prefix={isARS ? 'ARS ' : '$'} 
+                            />
                         </div>
                     </div>
 
@@ -91,7 +159,10 @@ export function WealthProjection({ initialWealth, currency = 'USD' }: WealthProj
                                 onChange={(e) => setYears(Number(e.target.value))}
                                 className="w-full accent-blue-500 h-1.5 bg-zinc-800 rounded-lg appearance-none cursor-pointer"
                             />
-                            <span className="text-white font-mono min-w-[60px] text-right">{years}</span>
+                            <EditableValue 
+                                value={years} 
+                                onChange={setYears} 
+                            />
                         </div>
                     </div>
 
@@ -109,7 +180,11 @@ export function WealthProjection({ initialWealth, currency = 'USD' }: WealthProj
                                 onChange={(e) => setRate(Number(e.target.value))}
                                 className="w-full accent-purple-500 h-1.5 bg-zinc-800 rounded-lg appearance-none cursor-pointer"
                             />
-                            <span className="text-white font-mono min-w-[60px] text-right">{rate}%</span>
+                            <EditableValue 
+                                value={rate} 
+                                onChange={setRate} 
+                                suffix="%" 
+                            />
                         </div>
                     </div>
                 </div>
