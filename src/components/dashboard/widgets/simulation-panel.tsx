@@ -87,7 +87,7 @@ export const SimulationPanel = memo(function SimulationPanel({ positions, netWor
                         {!isWidget && (
                             <div className="mb-6">
                                 <h3 className="text-lg font-bold text-white">Máquina del Tiempo</h3>
-                                <p className="text-sm text-zinc-500">Proyecta el crecimiento de tu patrimonio actual ({currency === 'ARS' ? 'ARS ' : '$'}{new Intl.NumberFormat('en-US').format(netWorth)}) mediante interés compuesto.</p>
+                                <p className="text-sm text-zinc-500">Proyecta el crecimiento de tu patrimonio mediante interés compuesto. Puedes usar tu capital actual o personalizar el aporte inicial.</p>
                             </div>
                         )}
                         <WealthProjection initialWealth={netWorth} currency={currency} />
