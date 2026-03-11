@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils'
 import { Toaster } from 'sonner'
 import { Analytics } from "@vercel/analytics/react"
 import Script from 'next/script'
+import CookieBanner from '@/components/cookie-banner'
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -68,6 +69,7 @@ export default function RootLayout({
                     src="https://sdk.mercadopago.com/js/v2"
                     strategy="lazyOnload"
                 />
+                <CookieBanner />
             </body>
         </html>
     )

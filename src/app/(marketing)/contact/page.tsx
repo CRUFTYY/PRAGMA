@@ -3,6 +3,7 @@
 import { useActionState, useEffect } from 'react'
 import { Mail, MapPin, Send, Loader2 } from 'lucide-react'
 import { LegalHeader } from '@/components/legal-header'
+import Link from 'next/link'
 import { toast } from 'sonner'
 import { motion, AnimatePresence } from 'framer-motion'
 import { submitContactForm, ContactFormState } from './actions'
@@ -214,7 +215,19 @@ export default function ContactPage() {
                                                 {state.errors?.message && <p className="text-red-400 text-xs mt-1">{state.errors.message[0]}</p>}
                                             </div>
 
-                                            <SubmitButton />
+                                             <div className="flex items-start gap-3 py-2">
+                                                 <input
+                                                     type="checkbox"
+                                                     id="rgpd-consent"
+                                                     required
+                                                     className="mt-1 w-4 h-4 bg-zinc-900 border-zinc-800 rounded text-blue-500 focus:ring-blue-500/50 transition-all cursor-pointer"
+                                                 />
+                                                 <label htmlFor="rgpd-consent" className="text-xs text-zinc-400 cursor-pointer leading-relaxed">
+                                                     He leído y acepto la <Link href="/privacy" className="text-blue-400 hover:text-blue-300 underline underline-offset-4 decoration-blue-500/30">Política de Privacidad</Link> y el consentimiento para el tratamiento de mis datos personales.
+                                                 </label>
+                                             </div>
+
+                                             <SubmitButton />
                                         </fieldset>
                                     </form>
                                 </motion.div>

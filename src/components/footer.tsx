@@ -22,6 +22,10 @@ export default function Footer() {
                     <span className="text-zinc-800" aria-hidden="true">•</span>
                     <Link href="/terms" className="hover:text-white transition-all duration-[var(--transition-base)] focus-visible:outline-none focus-visible:text-white">Términos</Link>
                     <span className="text-zinc-800" aria-hidden="true">•</span>
+                    <Link href="/legal-notice" className="hover:text-white transition-all duration-[var(--transition-base)] focus-visible:outline-none focus-visible:text-white">Aviso Legal</Link>
+                    <span className="text-zinc-800" aria-hidden="true">•</span>
+                    <Link href="/cookies" className="hover:text-white transition-all duration-[var(--transition-base)] focus-visible:outline-none focus-visible:text-white">Cookies</Link>
+                    <span className="text-zinc-800" aria-hidden="true">•</span>
                     <Link href="/faq" className="hover:text-white transition-all duration-[var(--transition-base)] focus-visible:outline-none focus-visible:text-white">FAQ</Link>
                     <span className="text-zinc-800" aria-hidden="true">•</span>
                     <Link href="/contact" className="hover:text-white transition-all duration-[var(--transition-base)] focus-visible:outline-none focus-visible:text-white">Contacto</Link>
