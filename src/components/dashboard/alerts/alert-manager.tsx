@@ -102,20 +102,11 @@ export function AlertManager() {
 
         // Server side persistence
         try {
-            // Create Notification
-            await fetch('/api/notifications', {
+            // Centralized trigger: deactivates, notifies, and emails
+            await fetch(`/api/alerts/${alert.id}/trigger`, {
                 method: 'POST',
-                body: JSON.stringify({
-                    title: `Alerta de Precio: ${alert.symbol}`,
-                    message: `${alert.symbol} ha cruzado tu objetivo de ${alert.target_price}. Precio actual: ${currentPrice}`,
-                    type: 'ALERT'
-                })
-            })
-
-            // Deactivate Alert
-            await fetch(`/api/alerts/${alert.id}`, {
-                method: 'PATCH',
-                body: JSON.stringify({ is_active: false })
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ currentPrice })
             })
 
             // Refund alerts list
