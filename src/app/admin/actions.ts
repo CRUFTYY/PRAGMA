@@ -186,7 +186,7 @@ export async function sendWelcomeEmail(userId: string, email: string, name: stri
     <p style="font-size: 16px; line-height: 1.6; color: #a1a1aa;">Ya puedes empezar a gestionar tu capital con inteligencia narrativa sistémica.</p>
     
     <div style="text-align: center; margin: 35px 0;">
-        <a href="https://pragma-capital.com/dashboard" style="background: #6366f1; color: white; padding: 14px 28px; border-radius: 10px; text-decoration: none; font-weight: bold; display: inline-block;">IR AL DASHBOARD</a>
+        <a href="https://pragma-c.vercel.app/dashboard" style="background: #6366f1; color: white; padding: 14px 28px; border-radius: 10px; text-decoration: none; font-weight: bold; display: inline-block;">IR AL DASHBOARD</a>
     </div>
 
     <hr style="border: 0; border-top: 1px solid #1f1f1f; margin: 30px 0;" />
