@@ -28,32 +28,39 @@ function formatAxisValue(value: number, currency: string): string {
 
 function EditableValue({ value, onChange, prefix = '', suffix = '' }: { value: number, onChange: (val: number) => void, prefix?: string, suffix?: string }) {
     const [isEditing, setIsEditing] = useState(false)
-    const [inputValue, setInputValue] = useState(value.toString())
+    // Limit to 3 decimals when starting to edit, and remove trailing zeros
+    const [inputValue, setInputValue] = useState(Number(value.toFixed(3)).toString())
 
     useEffect(() => {
-        setInputValue(value.toString())
+        setInputValue(Number(value.toFixed(3)).toString())
     }, [value])
 
     if (isEditing) {
         return (
             <input
                 type="number"
+                step="0.001"
                 autoFocus
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
                 onBlur={() => {
                     setIsEditing(false)
                     const num = parseFloat(inputValue)
-                    if (!isNaN(num)) onChange(num)
+                    if (!isNaN(num)) {
+                        // Round to 3 decimals on save
+                        onChange(Number(num.toFixed(3)))
+                    }
                 }}
                 onKeyDown={(e) => {
                     if (e.key === 'Enter') {
                         setIsEditing(false)
                         const num = parseFloat(inputValue)
-                        if (!isNaN(num)) onChange(num)
+                        if (!isNaN(num)) {
+                            onChange(Number(num.toFixed(3)))
+                        }
                     }
                 }}
-                className="bg-zinc-800 text-white font-mono text-xs w-20 px-1 py-0.5 rounded border border-green-500/50 outline-none"
+                className="bg-zinc-800 text-white font-mono text-xs w-28 px-1 py-0.5 rounded border border-green-500/50 outline-none"
             />
         )
     }
