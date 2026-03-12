@@ -81,14 +81,7 @@ export default function PrivacyPolicyPage() {
                             <li>Oponerse al tratamiento.</li>
                         </ul>
                         <p className="mt-4">
-                            Para ejercer cualquiera de estos derechos, envíe un correo a <span className="text-white italic">help.pragma@gmail.com</span> adjuntando una copia de su DNI o documento equivalente para verificar su identidad.
-                        </p>
-                    </section>
-
-                    <section>
-                        <h2 className="text-2xl font-semibold text-white mb-4">7. Autoridad de Control</h2>
-                        <p>
-                            Si considera que el tratamiento de sus datos infringe la normativa, tiene derecho a presentar una reclamación ante la Agencia Española de Protección de Datos (AEPD) en <a href="https://www.aepd.es" className="text-blue-400 hover:underline">aepd.es</a>.
+                            Para ejercer cualquiera de estos derechos, envíe un correo a <span className="text-white italic">help.pragma@gmail.com</span> describiendo su solicitud. Para proteger su privacidad, podríamos requerir una verificación de identidad adicional antes de procesar la solicitud.
                         </p>
                     </section>
                 </div>

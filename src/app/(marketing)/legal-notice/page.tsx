@@ -16,14 +16,14 @@ export default function LegalNoticePage() {
             <div className="max-w-3xl mx-auto relative z-10">
                 <div className="mb-12">
                     <h1 className="text-4xl md:text-5xl font-bold mb-4 tracking-tight">Aviso Legal</h1>
-                    <p className="text-zinc-400 text-lg">De acuerdo con la Ley 34/2002 (LSSI-CE)</p>
+                    <p className="text-zinc-400 text-lg">Términos y condiciones de uso</p>
                 </div>
 
                 <div className="space-y-8 text-zinc-300 leading-relaxed font-light">
                     <section>
                         <h2 className="text-2xl font-semibold text-white mb-4">1. Identidad del Titular</h2>
                         <p className="mb-4">
-                            En cumplimiento del deber de información establecido en el artículo 10 de la Ley 34/2002, de 11 de julio, de Servicios de la Sociedad de la Información y del Comercio Electrónico (LSSI-CE), se facilitan los siguientes datos:
+                            En cumplimiento de los estándares de transparencia y seguridad, se facilitan los siguientes datos identificativos del titular del sitio web:
                         </p>
                         <ul className="list-disc pl-6 space-y-2 text-zinc-400">
                             <li><strong>Titular:</strong> PRAGMA Project (Representado por Elías Mateo)</li>
