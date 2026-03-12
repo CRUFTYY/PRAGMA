@@ -17,14 +17,14 @@ export const viewport = {
 
 export const metadata: Metadata = {
     title: {
-        template: '%s | PRAGMA',
-        default: 'PRAGMA - Gobernanza de Capital Sistémica',
+        template: '%s | PRAGMA.investments',
+        default: 'PRAGMA.investments - Gobernanza de Capital Sistémica',
     },
     description: 'Inteligencia narrativa sobre tu dinero. PRAGMA ofrece gobernanza de capital sistémica para una visión clara de tu patrimonio.',
     keywords: ['finanzas', 'gobernanza de capital', 'inteligencia narrativa', 'patrimonio', 'inversiones', 'PRAGMA'],
     authors: [{ name: 'Elías Mateo (Crufty)' }],
     creator: 'Elías Mateo (Crufty)',
-    publisher: 'PRAGMA Capital',
+    publisher: 'PRAGMA.investments',
     manifest: '/manifest.json',
     icons: {
         icon: '/logo.svg',
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     appleWebApp: {
         capable: true,
         statusBarStyle: 'black-translucent',
-        title: 'Pragma',
+        title: 'PRAGMA',
     },
     openGraph: {
         type: 'website',
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
         url: 'https://pragma.investments',
         title: 'PRAGMA - Gobernanza de Capital',
         description: 'Inteligencia narrativa sobre tu dinero. PRAGMA ofrece gobernanza de capital sistémica para una visión clara de tu patrimonio.',
-        siteName: 'PRAGMA',
+        siteName: 'PRAGMA.investments',
     },
     twitter: {
         card: 'summary_large_image',

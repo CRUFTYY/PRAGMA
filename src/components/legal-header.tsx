@@ -10,7 +10,9 @@ export function LegalHeader() {
             <div className="max-w-[var(--content-xl)] mx-auto flex items-center justify-between">
                 <Link href="/" className="flex items-center gap-[var(--space-2)] group transition-opacity hover:opacity-80">
                     <Image src="/logo.svg" alt="PRAGMA Logo" width={32} height={32} className="w-8 h-8 pointer-events-none select-none" draggable={false} onContextMenu={(e) => e.preventDefault()} />
-                    <span className="font-bold text-xl tracking-wider text-[var(--text-primary)]">PRAGMA</span>
+                    <span className="font-bold text-xl tracking-wider text-[var(--text-primary)] flex items-baseline gap-0.5">
+                        PRAGMA<span className="text-[20px] lowercase opacity-70 font-medium">.investments</span>
+                    </span>
                 </Link>
                 <Link
                     href="/"

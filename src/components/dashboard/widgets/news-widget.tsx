@@ -1,7 +1,7 @@
 'use client'
 
-import { memo, useEffect, useState } from 'react'
-import { Newspaper, ExternalLink, RefreshCw } from 'lucide-react'
+import { memo, useEffect, useState, useMemo, useRef, useCallback } from 'react'
+import { Newspaper, RefreshCw } from 'lucide-react'
 import { formatDistanceToNow } from 'date-fns'
 import { es } from 'date-fns/locale'
 
@@ -24,13 +24,26 @@ export const NewsWidget = memo(function NewsWidget({ symbols }: NewsWidgetProps)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
 
-    const fetchNews = async () => {
+    // Non-reactive guard for the news fetch
+    const lastFetchRef = useRef<{time: number, sig: string}>({ time: 0, sig: '' })
+    const symbolsRef = useRef(symbols)
+    symbolsRef.current = symbols
+
+    const fetchNews = useCallback(async (isManual = false) => {
+        const currentSymbols = symbolsRef.current
+        const sig = [...currentSymbols].sort().join(',')
+        const now = Date.now()
+
+        // 30 minute lock for news unless manual refresh
+        if (!isManual && sig === lastFetchRef.current.sig && (now - lastFetchRef.current.time < 15 * 60 * 1000)) {
+            return
+        }
+
         try {
             setLoading(true)
             setError(null)
             
-            // Only fetch top 5 symbols to keep query reasonable
-            const topSymbols = symbols.slice(0, 5).join(',')
+            const topSymbols = currentSymbols.slice(0, 5).join(',')
             const url = topSymbols ? `/api/news?symbols=${topSymbols}` : '/api/news'
             
             const res = await fetch(url)
@@ -38,26 +51,28 @@ export const NewsWidget = memo(function NewsWidget({ symbols }: NewsWidgetProps)
             
             const data = await res.json()
             setNews(data.news || [])
+            lastFetchRef.current = { time: now, sig: sig }
         } catch (err) {
             console.error(err)
             setError('No se pudieron cargar las noticias.')
         } finally {
             setLoading(false)
         }
-    }
+    }, [])
+
+    const symbolsKey = useMemo(() => [...symbols].sort().join(','), [symbols])
 
     useEffect(() => {
-        fetchNews()
-        // Refresh every 30 minutes
-        const interval = setInterval(fetchNews, 30 * 60 * 1000)
+        fetchNews(false)
+        const interval = setInterval(() => fetchNews(false), 30 * 60 * 1000)
         return () => clearInterval(interval)
-    }, [symbols.join(',')])
+    }, [symbolsKey, fetchNews])
 
     return (
         <div className="w-full relative">
             <div className="absolute top-[-36px] right-2 z-10">
                 <button 
-                    onClick={fetchNews}
+                    onClick={() => fetchNews(true)}
                     disabled={loading}
                     className="p-1.5 text-zinc-500 hover:text-white rounded-md transition-colors disabled:opacity-50"
                     title="Actualizar noticias"
@@ -120,7 +135,7 @@ export const NewsWidget = memo(function NewsWidget({ symbols }: NewsWidgetProps)
                                             </div>
                                             <div className="flex gap-1.5 overflow-hidden">
                                                 {item.relatedTickers?.slice(0, 3).map(ticker => (
-                                                    <span key={ticker} className="text-[9px] font-bold px-1.5 py-0.5 rounded-sm bg-zinc-800 text-zinc-400">
+                                                    <span key={ticker} className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400">
                                                         {ticker}
                                                     </span>
                                                 ))}

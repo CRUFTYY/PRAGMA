@@ -40,7 +40,9 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
             <div className="px-6 pt-6 pb-2">
                 <div className="flex items-center gap-3 mb-1">
                     <img src="/logo.svg" alt="PRAGMA" className="w-8 h-8 pointer-events-none select-none" draggable={false} onContextMenu={(e) => e.preventDefault()} />
-                    <h2 className="text-xl font-bold tracking-tight bg-gradient-to-r from-white to-zinc-400 bg-clip-text text-transparent">PRAGMA</h2>
+                    <h2 className="text-lg font-bold tracking-tighter bg-gradient-to-r from-white to-zinc-400 bg-clip-text text-transparent flex items-baseline gap-0.5 whitespace-nowrap overflow-hidden pr-2">
+                        PRAGMA<span className="text-[14px] lowercase opacity-70 font-medium tracking-normal">.investments</span>
+                    </h2>
                 </div>
                 <p className="text-[10px] text-zinc-500 uppercase tracking-widest pl-11">Capital Governance</p>
             </div>
@@ -142,7 +144,9 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
             <header className="md:hidden flex items-center justify-between p-4 bg-[#050505] border-b border-white/5 sticky top-0 z-40">
                 <div className="flex items-center gap-3">
                     <img src="/logo.svg" alt="PRAGMA" className="w-8 h-8 pointer-events-none select-none" draggable={false} onContextMenu={(e) => e.preventDefault()} />
-                    <div className="text-lg font-bold text-white/80 leading-tight uppercase tracking-tighter mt-1">PRAGMA</div>
+                    <div className="text-base font-bold text-white/80 leading-tight uppercase tracking-tighter mt-1 flex items-baseline gap-0.5 whitespace-nowrap overflow-hidden pr-2">
+                        PRAGMA<span className="text-[12px] lowercase opacity-60 font-medium">.investments</span>
+                    </div>
                 </div>
                 <button
                     onClick={() => setIsOpen(!isOpen)}

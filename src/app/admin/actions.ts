@@ -165,7 +165,7 @@ export async function sendWelcomeEmail(userId: string, email: string, name: stri
         const html = `
 <div style="font-family: sans-serif; background: #050505; color: white; padding: 40px; border-radius: 20px; border: 1px solid #1f1f1f; max-width: 600px; margin: 0 auto;">
     <div style="text-align: center; margin-bottom: 30px;">
-        <h1 style="color: #6366f1; margin: 0; font-size: 28px;">¡BIENVENIDO A PRAGMA PRO!</h1>
+        <h1 style="color: #6366f1; margin: 0; font-size: 28px;">¡BIENVENIDO A <span style="font-size: 26px;">PRAGMA.investments</span> PRO!</h1>
         <div style="color: #6366f1; font-size: 12px; font-weight: bold; margin-top: 5px; letter-spacing: 2px;">GOVERNANCE & INTELLIGENCE</div>
     </div>
     
@@ -190,7 +190,7 @@ export async function sendWelcomeEmail(userId: string, email: string, name: stri
     </div>
 
     <hr style="border: 0; border-top: 1px solid #1f1f1f; margin: 30px 0;" />
-    <p style="font-size: 12px; color: #52525b; text-align: center;">Estás recibiendo este correo porque te has suscrito a PRAGMA PRO.<br/>© 2024 PRAGMA Capital.</p>
+    <p style="font-size: 12px; color: #52525b; text-align: center;">Estás recibiendo este correo porque te has suscrito a PRAGMA.investments PRO.<br/>© 2026 PRAGMA.investments.</p>
 </div>
         `
 

@@ -1,6 +1,6 @@
 {
-    "name": "PRAGMA",
-    "short_name": "Pragma",
+    "name": "PRAGMA.investments",
+    "short_name": "PRAGMA",
     "description": "Financial Coherence Terminal",
     "start_url": "/",
     "display": "standalone",

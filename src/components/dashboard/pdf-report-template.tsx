@@ -76,7 +76,9 @@ export function PdfReportTemplate({
                             <rect x="32" y="30" width="12" height="12" fill="white"/>
                         </svg>
                         <div>
-                            <h1 className="text-3xl font-black tracking-tight text-white">PRAGMA</h1>
+                            <h1 className="text-3xl font-black tracking-tight text-white flex items-baseline" style={{ display: 'flex', alignItems: 'baseline', gap: '2px' }}>
+                                PRAGMA<span style={{ fontSize: '20px', opacity: 0.7, fontWeight: 500, textTransform: 'lowercase' }}>.investments</span>
+                            </h1>
                             <p className="text-sm font-medium tracking-widest text-zinc-400 uppercase mt-1">
                                 Reporte Ejecutivo {portfolioName ? `- ${portfolioName}` : ''}
                             </p>
@@ -172,7 +174,7 @@ export function PdfReportTemplate({
                 {/* Footer Note */}
                 <div className="mt-12 pt-6 border-t border-zinc-800 text-center">
                     <p className="text-xs text-zinc-500 mb-2">
-                        © {new Date().getFullYear()} PRAGMA. Todos los derechos reservados.
+                        © {new Date().getFullYear()} PRAGMA.investments. Todos los derechos reservados.
                     </p>
                     <p className="text-[10px] text-zinc-600 max-w-3xl mx-auto">
                         Este reporte es generado confidencialmente por PRAGMA. Los valores de mercado pueden haber variado desde la fecha y hora de generación. 
