@@ -55,7 +55,7 @@ export async function generateDashboardPDF({
         const pdfWidth = pdf.internal.pageSize.getWidth()
         const pdfHeight = pdf.internal.pageSize.getHeight()
         
-        // 3. Paint the entire A4 PDF background with the Pragma Dark Theme color
+        // 3. Paint the entire A4 PDF background with the PRAGMA Dark Theme color
         pdf.setFillColor(9, 9, 11) // #09090b
         pdf.rect(0, 0, pdfWidth, pdfHeight, 'F')
         

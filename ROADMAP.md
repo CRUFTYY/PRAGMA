@@ -21,6 +21,12 @@ Este documento contiene las ideas y propuestas de mejora para evolucionar la pla
 *   **Reportes PDF Pro:** Generación de un resumen ejecutivo estético y minimalista con las métricas clave del mes listo para compartir o archivar.
 *   **Smart News Feed:** Feed de noticias financieras filtrado automáticamente para mostrar solo información relevante sobre los activos que el usuario posee.
 
+
+## 5. [Solo para pros, pero visible para todos]: Elección de actualización de cotizaciones.
+
+Poder elegir cada cuántos segundos se actualiza la cotización de los activos. En rangos (1 cada x segundos) de 3,5,10,15,30,60 segundos.
+
+## 6. Que la alerta te la envíe al gmail sin importar si estás o no en la app, ni bien el precio ejecute la orden.
 ---
 
 > [!NOTE]

@@ -24,7 +24,7 @@ export async function sendPriceAlertEmail(
         const html = `
 <div style="font-family: 'Inter', sans-serif; background: #050505; color: white; padding: 40px; border-radius: 20px; border: 1px solid #1f1f1f; max-width: 600px; margin: 0 auto;">
     <div style="text-align: center; margin-bottom: 30px;">
-        <h1 style="color: #6366f1; margin: 0; font-size: 28px;">ALERTA DE PRECIO PRAGMA</h1>
+        <h1 style="color: #6366f1; margin: 0; font-size: 28px;">ALERTA DE PRECIO <span style="font-size: 26px;">PRAGMA.investments</span></h1>
         <div style="color: #6366f1; font-size: 12px; font-weight: bold; margin-top: 5px; letter-spacing: 2px;">MARKET INTELLIGENCE</div>
     </div>
     
@@ -47,7 +47,7 @@ export async function sendPriceAlertEmail(
     </div>
 
     <hr style="border: 0; border-top: 1px solid #1f1f1f; margin: 30px 0;" />
-    <p style="font-size: 12px; color: #52525b; text-align: center; line-height: 1.5;">Has recibido esta alerta porque configuraste un aviso de precio en PRAGMA.<br/>© 2024 PRAGMA Capital. Todos los derechos reservados.</p>
+    <p style="font-size: 12px; color: #52525b; text-align: center; line-height: 1.5;">Has recibido esta alerta porque configuraste un aviso de precio en PRAGMA.investments.<br/>© 2026 PRAGMA.investments. Todos los derechos reservados.</p>
 </div>
         `
 
