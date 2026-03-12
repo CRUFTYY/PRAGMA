@@ -12,7 +12,7 @@ export async function GET() {
         const { data: { user } } = await supabase.auth.getUser()
 
         if (!user) {
-            return new NextResponse('Unauthorized', { status: 401 })
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
         }
 
         const { data: notifications, error } = await supabase
@@ -27,7 +27,7 @@ export async function GET() {
         return NextResponse.json(notifications)
     } catch (error) {
         console.error('Error fetching notifications:', error)
-        return new NextResponse('Internal Error', { status: 500 })
+        return NextResponse.json({ error: 'Internal Error' }, { status: 500 })
     }
 }
 
@@ -41,7 +41,7 @@ export async function PATCH(req: Request) {
         const { data: { user } } = await supabase.auth.getUser()
 
         if (!user) {
-            return new NextResponse('Unauthorized', { status: 401 })
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
         }
 
         const body = await req.json()
@@ -62,9 +62,9 @@ export async function PATCH(req: Request) {
 
         if (error) throw error
 
-        return new NextResponse('OK')
+        return NextResponse.json({ status: 'OK' })
     } catch (error) {
         console.error('Error updating notifications:', error)
-        return new NextResponse('Internal Error', { status: 500 })
+        return NextResponse.json({ error: 'Internal Error' }, { status: 500 })
     }
 }

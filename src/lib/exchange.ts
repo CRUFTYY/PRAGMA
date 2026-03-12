@@ -40,11 +40,14 @@ export async function fetchExchangeRates(): Promise<ExchangeRates> {
 
         // Fetch Global Fiat Rates (BRL, EUR, PEN, etc.)
         const globalRates = await fetchGlobalRates();
-        // Merge them. Note: API returns "How many X per 1 USD". 
-        // Our system expects simple key-value pairs where key is symbol.
-        // If we have "BRL": 5.0, it means 1 USD = 5.0 BRL.
-        // This is compatible with our usage if we consistently use USD as base.
-        Object.assign(rates, globalRates);
+        // The API returns "Units per 1 USD" (e.g. BRL: 5.0).
+        // Our system expects "USD per 1 Unit" (Multipliers) for D.times(rate).
+        // So we invert them.
+        for (const [curr, value] of Object.entries(globalRates)) {
+            if (value > 0) {
+                rates[curr] = 1 / value;
+            }
+        }
 
         // Update ARS relative to Blue
         if (rates['blue']) rates['ARS'] = 1 / rates['blue'];

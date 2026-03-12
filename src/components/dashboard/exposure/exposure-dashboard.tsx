@@ -2,35 +2,35 @@
 
 import { useMemo } from 'react'
 import { SerializedAssetPosition } from '@/lib/finance'
-import { getAssetSector, getCurrencyExposure, Sector } from '@/lib/exposure'
+import { getAssetSector, getCurrencyExposure } from '@/lib/exposure'
 import { CurrencyExposureChart } from '@/components/dashboard/exposure/currency-exposure'
 import { SectorDistributionChart } from '@/components/dashboard/exposure/sector-distribution'
 import { WidgetCard } from '../widgets/widget-card'
 
 interface ExposureDashboardProps {
     positions: SerializedAssetPosition[]
-    rates: Record<string, number>
 }
 
-export function ExposureDashboard({ positions, rates }: ExposureDashboardProps) {
+export function ExposureDashboard({ positions }: ExposureDashboardProps) {
     // 1. Calculate Currency Exposure Data
     const currencyData = useMemo(() => {
         let hardValue = 0
         let localValue = 0
 
         positions.forEach(pos => {
-            const exposure = getCurrencyExposure(pos.symbol, pos.type, 'USD') // We assume normalized to USD in positions anyway, but getCurrencyExposure handles ARS vs non-ARS based on symbol/type logic
-            
-            // In serialized positions, currentValue is in USD
+            const exposure = getCurrencyExposure(pos.symbol, pos.type, 'USD') 
             const val = pos.currentValue || 0
+
             if (exposure === 'Hard') hardValue += val
             else localValue += val
         })
 
         const total = hardValue + localValue
+        if (total === 0) return []
+
         return [
-            { name: 'Moneda Dura', value: hardValue, percentage: total > 0 ? (hardValue / total) * 100 : 0, color: '#10b981' }, // Emerald
-            { name: 'Moneda Local', value: localValue, percentage: total > 0 ? (localValue / total) * 100 : 0, color: '#ef4444' } // Red
+            { name: 'Moneda Dura', value: hardValue, percentage: (hardValue / total) * 100, color: '#10b981' },
+            { name: 'Moneda Local', value: localValue, percentage: (localValue / total) * 100, color: '#ef4444' }
         ]
     }, [positions])
 
@@ -42,15 +42,18 @@ export function ExposureDashboard({ positions, rates }: ExposureDashboardProps) 
         positions.forEach(pos => {
             const sector = getAssetSector(pos.symbol, pos.type)
             const val = pos.currentValue || 0
+            
             sectors[sector] = (sectors[sector] || 0) + val
             total += val
         })
+
+        if (total === 0) return []
 
         return Object.entries(sectors)
             .map(([name, value]) => ({
                 name,
                 value,
-                percentage: total > 0 ? (value / total) * 100 : 0
+                percentage: (value / total) * 100
             }))
             .sort((a, b) => b.value - a.value)
     }, [positions])

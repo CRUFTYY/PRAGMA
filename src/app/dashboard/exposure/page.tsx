@@ -27,7 +27,83 @@ export default async function ExposurePage() {
 
     const initialRates = await fetchExchangeRates()
     const positions = processPortfolio(transactions || [], initialRates)
+    
+    // Fetch current prices server-side for stability
+    const symbols = positions.map(p => {
+        if (p.type === 'CRYPTO' && p.symbol.startsWith('BINANCE:')) {
+            return `${p.symbol.replace('BINANCE:', '').replace(/USDT$/, '')}-USD`
+        }
+        return p.symbol
+    }).filter(s => s !== 'CASH')
+
+    let serverPricesInUSD: Record<string, number> = {}
+    if (symbols.length > 0) {
+        try {
+            const { default: yahooFinance } = await import('yahoo-finance2')
+            const quotes = await yahooFinance.quote(symbols)
+            const quotesArray = Array.isArray(quotes) ? quotes : [quotes]
+            
+            quotesArray.forEach((quote: any) => {
+                if (quote && quote.symbol && quote.regularMarketPrice) {
+                    const originalPos = positions.find(p => {
+                        const ySymCandidate = (p.type === 'CRYPTO' && p.symbol.startsWith('BINANCE:'))
+                            ? `${p.symbol.replace('BINANCE:', '').replace(/USDT$/, '')}-USD`
+                            : p.symbol
+                        return ySymCandidate === quote.symbol
+                    })
+                    
+                    if (originalPos) {
+                        let price = quote.regularMarketPrice
+                        const quoteCurrency = quote.currency || 'USD'
+                        
+                        // Normalize to USD if the quote is in another currency (e.g., ARS for Cedears)
+                        if (quoteCurrency !== 'USD') {
+                            const rate = initialRates[quoteCurrency] 
+                            if (rate && rate > 0) {
+                                // If rate is "How many X per 1 USD", we divide.
+                                // Our rates normally are "1 USD = 1250 ARS" -> rate = 1250.
+                                // So USD = Price / Rate.
+                                // BUT wait, initialRates['ARS'] in exchange.ts is 0.0008 (1/1250).
+                                // So USD = Price * 0.0008.
+                                price = price * rate
+                            }
+                        }
+                        
+                        serverPricesInUSD[originalPos.symbol] = price
+                    }
+                }
+            })
+        } catch (error) {
+            console.error('Error fetching server-side prices for exposure:', error)
+        }
+    }
+
+    // Enrich positions with currentValue (all in USD)
+    const enrichedPositions = positions.map(p => {
+        let price = serverPricesInUSD[p.symbol] 
+        
+        if (!price) {
+            if (p.symbol === 'CASH') {
+                price = 1.0 
+            } else {
+                price = p.averageCost.toNumber() || 0
+            }
+        }
+        
+        return {
+            ...p,
+            currentValue: p.quantity.times(price).toNumber()
+        }
+    })
+
     const serializedPositions = serializePositions(positions)
+    // Update the serialized objects with the calculated currentValue
+    serializedPositions.forEach((sp, i) => {
+        const ep = enrichedPositions.find(p => p.symbol === sp.symbol)
+        if (ep) {
+            sp.currentValue = ep.currentValue
+        }
+    })
 
     return (
         <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
@@ -47,7 +123,6 @@ export default async function ExposurePage() {
 
             <ExposureDashboard 
                 positions={serializedPositions} 
-                rates={initialRates} 
             />
         </div>
     )

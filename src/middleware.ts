@@ -54,7 +54,13 @@ export async function middleware(request: NextRequest) {
         }
     )
 
-    const { data: { user } } = await supabase.auth.getUser()
+    // IMPORTANT: Avoid writing any logic between createServerClient and
+    // supabase.auth.getUser(). A simple mistake can make it very hard to debug
+    // why your multi-factor authentication (MFA) is not working.
+
+    const {
+        data: { user },
+    } = await supabase.auth.getUser()
 
     // Protect dashboard routes
     if (request.nextUrl.pathname.startsWith('/dashboard')) {

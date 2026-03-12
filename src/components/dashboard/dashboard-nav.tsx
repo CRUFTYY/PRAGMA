@@ -37,7 +37,7 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
 
     const NavContent = () => (
         <div className="flex flex-col h-full bg-[#050505] border-r border-white/[0.08] overflow-hidden shadow-[1px_0_20px_-4px_rgba(0,0,0,0.5)] w-64 min-w-[256px]">
-            <div className="p-6">
+            <div className="px-6 pt-6 pb-2">
                 <div className="flex items-center gap-3 mb-1">
                     <img src="/logo.svg" alt="PRAGMA" className="w-8 h-8 pointer-events-none select-none" draggable={false} onContextMenu={(e) => e.preventDefault()} />
                     <h2 className="text-xl font-bold tracking-tight bg-gradient-to-r from-white to-zinc-400 bg-clip-text text-transparent">PRAGMA</h2>
@@ -45,7 +45,7 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
                 <p className="text-[10px] text-zinc-500 uppercase tracking-widest pl-11">Capital Governance</p>
             </div>
 
-            <nav className="flex-1 px-4 space-y-2 mt-4 overflow-y-auto scrollbar-thin scrollbar-thumb-zinc-800 scrollbar-track-transparent">
+            <nav className="flex-1 px-4 space-y-2 mt-1 overflow-y-auto scrollbar-thin scrollbar-thumb-zinc-800 scrollbar-track-transparent">
                 {navItems.map((item) => {
                     const Icon = item.icon
                     const isActive = pathname === item.href && (item.href !== '/dashboard' || !activePortfolioId)

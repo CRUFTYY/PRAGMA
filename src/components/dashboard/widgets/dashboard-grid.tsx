@@ -110,7 +110,7 @@ export const DashboardGrid = memo(function DashboardGrid({ metricsData, allocati
 
                     if (id === 'assets') {
                         return (
-                            <WidgetCard key={id} id="tour-asset-breakdown" title="Desglose de Activos" subtitle="Real-Time" isDraggable={isDraggable}>
+                            <WidgetCard key={id} id="tour-asset-breakdown" title="Desglose de Activos" subtitle="Real-Time" isDraggable={isDraggable} reorder={true}>
                                 <AssetsWidget positions={assetsData} currency={currency} getRate={getRate} extendedPrices={extendedPrices} />
                             </WidgetCard>
                         )
@@ -118,7 +118,7 @@ export const DashboardGrid = memo(function DashboardGrid({ metricsData, allocati
 
                     if (id === 'analysis') {
                         return (
-                            <WidgetCard key={id} id="tour-analysis-section" title="Análisis" isDraggable={isDraggable}>
+                            <WidgetCard key={id} id="tour-analysis-section" title="Análisis" isDraggable={isDraggable} reorder={true}>
                                 {/* Tab Navigation — flat hierarchy, no nested tabs */}
                                 <div className="px-4 md:px-5 pt-4 md:pt-5">
                                     <div className="flex items-center gap-1 p-1 bg-zinc-900/60 rounded-lg overflow-x-auto" role="tablist" aria-label="Secciones de análisis">

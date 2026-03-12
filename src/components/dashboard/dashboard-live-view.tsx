@@ -46,19 +46,49 @@ export function DashboardLiveView({ initialPositions, transactions, portfolioNam
     // Simulation Context
     const { active: simActive, adjustments } = useSimulation()
 
-    // Using Custom Hook for CLEAN CODE & Logic Separation
+    // Price Snapshotting for Chart Stability
+    // We only update the chart snapshot when transactions change or on initial load
+    const [priceSnapshot, setPriceSnapshot] = useState<Record<string, number>>({})
+    
+    useEffect(() => {
+        if (Object.keys(prices).length > 0) {
+            setPriceSnapshot(prices)
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [transactions])
+
+    const hasPrices = Object.keys(prices).length > 0
+    useEffect(() => {
+        if (hasPrices && Object.keys(priceSnapshot).length === 0) {
+            setPriceSnapshot(prices)
+        }
+    }, [hasPrices, priceSnapshot])
+
+    // 1. Stable Metrics (for charts)
+    const {
+        allocationData: stableAllocationData,
+        radarData: stableRadarData
+    } = usePortfolioMetrics({
+        transactions,
+        exchangeRates,
+        prices: priceSnapshot, // Use snapshot
+        dolarRates,
+        currency,
+        simActive,
+        adjustments
+    })
+
+    // 2. Live Metrics (for Hero and Assets List)
     const {
         netWorth,
         totalCost,
         globalROI,
         globalUnrealizedPL,
-        valuedPositions,
-        allocationData,
-        radarData
+        valuedPositions
     } = usePortfolioMetrics({
         transactions,
         exchangeRates,
-        prices,
+        prices, // Use live prices
         dolarRates,
         currency,
         simActive,
@@ -132,8 +162,8 @@ export function DashboardLiveView({ initialPositions, transactions, portfolioNam
                     globalROI: globalROI,
                     globalUnrealizedPL: globalUnrealizedPL.toNumber()
                 }}
-                allocationData={allocationData}
-                radarData={radarData}
+                allocationData={stableAllocationData}
+                radarData={stableRadarData}
                 assetsData={valuedPositions}
                 currency={currency}
                 getRate={getRate}
