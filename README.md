@@ -1,4 +1,4 @@
-# PRAGMA
+# PRAGMA.investments
 
 ### Gobernanza de Capital Sistémica
 **Inteligencia Narrativa sobre tu Dinero.**

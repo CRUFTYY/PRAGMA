@@ -43,7 +43,7 @@ export async function sendPriceAlertEmail(
     <p style="font-size: 16px; line-height: 1.6; color: #a1a1aa;">Esta es tu oportunidad para tomar acción. Ingresá a la plataforma para revisar tus posiciones y operar.</p>
     
     <div style="text-align: center; margin: 40px 0;">
-        <a href="https://pragma-c.vercel.app/dashboard" style="background: #6366f1; color: white; padding: 16px 32px; border-radius: 12px; text-decoration: none; font-weight: 600; display: inline-block; font-size: 16px; box-shadow: 0 4px 14px 0 rgba(99, 102, 241, 0.39);">IR AL MERCADO</a>
+        <a href="https://pragma.investments/dashboard" style="background: #6366f1; color: white; padding: 16px 32px; border-radius: 12px; text-decoration: none; font-weight: 600; display: inline-block; font-size: 16px; box-shadow: 0 4px 14px 0 rgba(99, 102, 241, 0.39);">IR AL MERCADO</a>
     </div>
 
     <hr style="border: 0; border-top: 1px solid #1f1f1f; margin: 30px 0;" />

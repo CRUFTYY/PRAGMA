@@ -28,7 +28,7 @@ export default function LegalNoticePage() {
                         <ul className="list-disc pl-6 space-y-2 text-zinc-400">
                             <li><strong>Titular:</strong> PRAGMA Project (Representado por Elías Mateo)</li>
                             <li><strong>Correo electrónico:</strong> help.pragma@gmail.com</li>
-                            <li><strong>Sitio Web:</strong> pragma-capital.com</li>
+                            <li><strong>Sitio Web:</strong> pragma.investments</li>
                         </ul>
                     </section>
 
@@ -59,7 +59,7 @@ export default function LegalNoticePage() {
                     <section>
                         <h2 className="text-2xl font-semibold text-white mb-4">5. Enlaces</h2>
                         <p>
-                            En el caso de que en pragma-capital.com se dispusiesen enlaces o hipervínculos hacía otros sitios de Internet, PRAGMA no ejercerá ningún tipo de control sobre dichos sitios y contenidos. En ningún caso PRAGMA asumirá responsabilidad alguna por los contenidos de algún enlace perteneciente a un sitio web ajeno.
+                            En el caso de que en pragma.investments se dispusiesen enlaces o hipervínculos hacía otros sitios de Internet, PRAGMA no ejercerá ningún tipo de control sobre dichos sitios y contenidos. En ningún caso PRAGMA asumirá responsabilidad alguna por los contenidos de algún enlace perteneciente a un sitio web ajeno.
                         </p>
                     </section>
                 </div>
