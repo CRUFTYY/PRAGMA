@@ -1,5 +1,6 @@
 import { Activity, TrendingUp, AlertTriangle, ShieldCheck, Info } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { PrivacyMask } from '@/components/ui/privacy-mask'
 
 interface RiskData {
     sharpe: number
@@ -46,7 +47,7 @@ export function RiskMetrics({ data }: RiskMetricsProps) {
                     </PopoverContent>
                 </Popover>
                 <span className={`text-2xl font-bold ${alpha >= 0 ? 'text-green-400' : 'text-red-400'}`}>
-                    {alpha > 0 ? '+' : ''}{alpha.toFixed(2)}%
+                    <PrivacyMask value={`${alpha > 0 ? '+' : ''}${alpha.toFixed(2)}%`} />
                 </span>
                 <span className="text-xs text-[var(--text-muted)]">Retorno excedente</span>
             </div>
@@ -64,10 +65,10 @@ export function RiskMetrics({ data }: RiskMetricsProps) {
                     </PopoverContent>
                 </Popover>
                 <span className={`text-2xl font-bold ${portfolio.sharpe > 1 ? 'text-green-400' : portfolio.sharpe > 0 ? 'text-yellow-400' : 'text-red-400'}`}>
-                    {(portfolio.sharpe || 0).toFixed(2)}
+                    <PrivacyMask value={(portfolio.sharpe || 0).toFixed(2)} />
                 </span>
                 <span className="text-xs text-[var(--text-muted)]">
-                    {portfolio.sharpe > 1 ? 'Excelente' : 'Mejorable'} (S&P 500: {(benchmark.sharpe || 0).toFixed(2)})
+                    {portfolio.sharpe > 1 ? 'Excelente' : 'Mejorable'} <PrivacyMask value={`(S&P 500: ${(benchmark.sharpe || 0).toFixed(2)})`} />
                 </span>
             </div>
 
@@ -84,10 +85,10 @@ export function RiskMetrics({ data }: RiskMetricsProps) {
                     </PopoverContent>
                 </Popover>
                 <span className="text-2xl font-bold text-white">
-                    {(portfolio.volatility || 0).toFixed(1)}%
+                    <PrivacyMask value={`${(portfolio.volatility || 0).toFixed(1)}%`} />
                 </span>
                 <span className="text-xs text-[var(--text-muted)]">
-                    Anualizada (S&P 500: {(benchmark.volatility || 0).toFixed(1)}%)
+                    Anualizada <PrivacyMask value={`(S&P 500: ${(benchmark.volatility || 0).toFixed(1)}%)`} />
                 </span>
             </div>
 
@@ -104,7 +105,7 @@ export function RiskMetrics({ data }: RiskMetricsProps) {
                     </PopoverContent>
                 </Popover>
                 <span className="text-2xl font-bold text-red-400">
-                    -{(portfolio.maxDrawdown || 0).toFixed(1)}%
+                    <PrivacyMask value={`-${(portfolio.maxDrawdown || 0).toFixed(1)}%`} />
                 </span>
                 <span className="text-xs text-[var(--text-muted)]">
                     Peor caída teórica

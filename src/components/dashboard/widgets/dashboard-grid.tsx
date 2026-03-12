@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, memo } from 'react'
+import { useState, useEffect, memo, useMemo } from 'react'
 import { Reorder, motion, Variants } from 'framer-motion'
 import { WidgetCard } from './widget-card'
 import { AssetsWidget } from './assets-widget'
@@ -25,6 +25,9 @@ const AlertsWidget = dynamic(() => import('./alerts-widget').then(mod => mod.Ale
 const PortfolioList = dynamic(() => import('@/components/dashboard/portfolio-list').then(mod => mod.PortfolioList), {
     loading: () => <div className="h-[200px] w-full bg-zinc-900/20 animate-pulse rounded-xl" />
 })
+const NewsWidget = dynamic(() => import('./news-widget').then(mod => mod.NewsWidget), {
+    loading: () => <div className="h-[300px] w-full bg-zinc-900/20 animate-pulse rounded-xl" />
+})
 
 interface DashboardGridProps {
     metricsData: any
@@ -38,7 +41,7 @@ interface DashboardGridProps {
     extendedPrices?: Record<string, any>
 }
 
-const DEFAULT_ORDER = ['charts_row', 'assets', 'analysis']
+const DEFAULT_ORDER = ['charts_row', 'assets', 'analysis', 'news']
 
 type AnalysisTab = 'benchmark' | 'projection' | 'stress' | 'alerts' | 'portfolios'
 
@@ -86,6 +89,10 @@ export const DashboardGrid = memo(function DashboardGrid({ metricsData, allocati
         { key: 'alerts', label: 'Alertas', icon: <Bell className="w-3.5 h-3.5" /> },
         { key: 'portfolios', label: 'Portafolios', icon: <FolderOpen className="w-3.5 h-3.5" /> },
     ]
+
+    const activeSymbols = useMemo(() => {
+        return Array.from(new Set(positions.map(p => p.symbol).filter(s => s !== 'Liquidez')))
+    }, [positions])
 
     return (
         <motion.div
@@ -166,6 +173,14 @@ export const DashboardGrid = memo(function DashboardGrid({ metricsData, allocati
                                         </div>
                                     </div>
                                 </div>
+                            </WidgetCard>
+                        )
+                    }
+
+                    if (id === 'news') {
+                        return (
+                            <WidgetCard key={id} id="tour-news-feed" title="Noticias Relevantes" isDraggable={isDraggable} reorder={true}>
+                                <NewsWidget symbols={activeSymbols} />
                             </WidgetCard>
                         )
                     }
