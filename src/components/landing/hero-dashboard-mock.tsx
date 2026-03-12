@@ -157,7 +157,7 @@ export function HeroDashboardMock() {
                 {/* Omnibar mock */}
                 <div className="hidden md:flex items-center gap-[var(--space-2)] px-[var(--space-3)] py-[var(--space-1)] rounded-md bg-[var(--btn-bg-disabled)] text-[10px] text-[var(--text-tertiary)] font-mono border border-[var(--btn-border-default)]">
                     <Lock className="w-3 h-3" />
-                    <span>pragma.financial/dashboard</span>
+                    <span>pragma.investments/dashboard</span>
                 </div>
 
                 <div className="flex items-center gap-[var(--space-2)]">
