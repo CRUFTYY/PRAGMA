@@ -1,4 +1,4 @@
-# Product Requirements Document (PRD): PRAGMA
+# Product Requirements Document (PRD): PRAGMA.investments
 
 > **Versión:** 1.0
 > **Estado:** Draft / En Desarrollo

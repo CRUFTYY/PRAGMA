@@ -38,7 +38,7 @@ export const metadata: Metadata = {
     openGraph: {
         type: 'website',
         locale: 'es_ES',
-        url: 'https://pragma-capital.com',
+        url: 'https://pragma.investments',
         title: 'PRAGMA - Gobernanza de Capital',
         description: 'Inteligencia narrativa sobre tu dinero. PRAGMA ofrece gobernanza de capital sistémica para una visión clara de tu patrimonio.',
         siteName: 'PRAGMA',

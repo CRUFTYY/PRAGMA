@@ -1,7 +1,7 @@
 import { MetadataRoute } from 'next'
 
 export default function robots(): MetadataRoute.Robots {
-    const baseUrl = 'https://pragma-capital.com' // Replace with actual production domain
+    const baseUrl = 'https://pragma.investments' // Official domain
 
     return {
         rules: {

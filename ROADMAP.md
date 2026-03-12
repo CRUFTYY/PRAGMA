@@ -1,4 +1,4 @@
-# Roadmap de PRAGMA 🚀
+# Roadmap de PRAGMA.investments 🚀
 
 Este documento contiene las ideas y propuestas de mejora para evolucionar la plataforma PRAGMA hacia una solución de gestión patrimonial "Premium". Los puntos se irán implementando por módulos según sea necesario.
 

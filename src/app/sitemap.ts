@@ -1,7 +1,7 @@
 import { MetadataRoute } from 'next'
 
 export default function sitemap(): MetadataRoute.Sitemap {
-    const baseUrl = 'https://pragma-capital.com' // Replace with actual production domain eventually
+    const baseUrl = 'https://pragma.investments' // Official domain acquired!
 
     return [
         {
