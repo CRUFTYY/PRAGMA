@@ -375,7 +375,7 @@ export default function LandingPage() {
                         <AuthButton />
 
                         <p className="text-[10px] text-zinc-500 max-w-[280px] leading-relaxed">
-                            Al registrarte, aceptas nuestros <Link href="/terms" className="text-zinc-400 hover:text-white underline underline-offset-4 decoration-zinc-800">Términos</Link> y la <Link href="/privacy" className="text-zinc-400 hover:text-white underline underline-offset-4 decoration-zinc-800">Política de Privacidad</Link>.
+                            Al registrarte, aceptás nuestros <Link href="/terms" className="text-zinc-400 hover:text-white underline underline-offset-4 decoration-zinc-800">Términos</Link> y la <Link href="/privacy" className="text-zinc-400 hover:text-white underline underline-offset-4 decoration-zinc-800">Política de Privacidad</Link>.
                         </p>
 
                         <p className="text-xs text-zinc-400 font-mono">
