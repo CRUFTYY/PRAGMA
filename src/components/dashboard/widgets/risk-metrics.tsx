@@ -16,10 +16,20 @@ interface RiskMetricsProps {
 }
 
 export function RiskMetrics({ data }: RiskMetricsProps) {
+    if (!data || !data.portfolio || !data.benchmark) {
+        return (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 animate-pulse">
+                {[1, 2, 3, 4].map(i => (
+                    <div key={i} className="h-20 bg-zinc-900/20 rounded-xl" />
+                ))}
+            </div>
+        )
+    }
+
     const { portfolio, benchmark } = data
 
     // Calculate Alpha (Diff in total return)
-    const alpha = portfolio.totalReturn - benchmark.totalReturn
+    const alpha = (portfolio.totalReturn || 0) - (benchmark.totalReturn || 0)
 
     return (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -54,10 +64,10 @@ export function RiskMetrics({ data }: RiskMetricsProps) {
                     </PopoverContent>
                 </Popover>
                 <span className={`text-2xl font-bold ${portfolio.sharpe > 1 ? 'text-green-400' : portfolio.sharpe > 0 ? 'text-yellow-400' : 'text-red-400'}`}>
-                    {portfolio.sharpe.toFixed(2)}
+                    {(portfolio.sharpe || 0).toFixed(2)}
                 </span>
                 <span className="text-xs text-[var(--text-muted)]">
-                    {portfolio.sharpe > 1 ? 'Excelente' : 'Mejorable'} (S&P 500: {benchmark.sharpe.toFixed(2)})
+                    {portfolio.sharpe > 1 ? 'Excelente' : 'Mejorable'} (S&P 500: {(benchmark.sharpe || 0).toFixed(2)})
                 </span>
             </div>
 
@@ -74,10 +84,10 @@ export function RiskMetrics({ data }: RiskMetricsProps) {
                     </PopoverContent>
                 </Popover>
                 <span className="text-2xl font-bold text-white">
-                    {portfolio.volatility.toFixed(1)}%
+                    {(portfolio.volatility || 0).toFixed(1)}%
                 </span>
                 <span className="text-xs text-[var(--text-muted)]">
-                    Anualizada (S&P 500: {benchmark.volatility.toFixed(1)}%)
+                    Anualizada (S&P 500: {(benchmark.volatility || 0).toFixed(1)}%)
                 </span>
             </div>
 
@@ -94,7 +104,7 @@ export function RiskMetrics({ data }: RiskMetricsProps) {
                     </PopoverContent>
                 </Popover>
                 <span className="text-2xl font-bold text-red-400">
-                    -{portfolio.maxDrawdown.toFixed(1)}%
+                    -{(portfolio.maxDrawdown || 0).toFixed(1)}%
                 </span>
                 <span className="text-xs text-[var(--text-muted)]">
                     Peor caída teórica

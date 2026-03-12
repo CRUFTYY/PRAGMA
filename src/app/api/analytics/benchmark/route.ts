@@ -20,19 +20,19 @@ export async function POST(request: Request) {
         // Auth check
         const supabase = await createClient()
         const { data: { user } } = await supabase.auth.getUser()
-        if (!user) return new NextResponse('Unauthorized', { status: 401 })
+        if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
         // Rate Limit Check (20 requests per minute per user)
         const isAllowed = checkRateLimit('benchmark_api', user.id, 20, 60)
         if (!isAllowed) {
-            return new NextResponse('Too Many Requests', { status: 429 })
+            return NextResponse.json({ error: 'Too Many Requests' }, { status: 429 })
         }
 
         const body = await request.json()
         const parsed = benchmarkRequestSchema.safeParse(body)
 
         if (!parsed.success) {
-            return new NextResponse('Invalid input payload', { status: 400 })
+            return NextResponse.json({ error: 'Invalid input payload', details: parsed.error.format() }, { status: 400 })
         }
 
         const allPositions = parsed.data.positions as SerializedAssetPosition[]

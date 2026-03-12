@@ -11,6 +11,6 @@ export async function GET(req: Request) {
         return NextResponse.json({ rates, dolars })
     } catch (error) {
         console.error('Error fetching global rates proxy:', error)
-        return new NextResponse('Internal Server Error', { status: 500 })
+        return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 })
     }
 }
