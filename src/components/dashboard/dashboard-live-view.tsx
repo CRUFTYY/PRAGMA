@@ -1,7 +1,7 @@
 'use client'
 
 import { usePrices } from '@/context/price-context'
-import { Eye, EyeOff, Settings, Check } from 'lucide-react'
+import { Eye, EyeOff, Settings, Check, Download, Loader2 } from 'lucide-react'
 import { useSimulation } from '@/context/simulation-context'
 import { SerializedAssetPosition } from '@/lib/finance'
 import Link from 'next/link'
@@ -13,12 +13,15 @@ import { useDebounce } from '@/hooks/use-debounce'
 import { usePortfolioMetrics } from '@/hooks/use-portfolio-metrics'
 import { motion } from 'framer-motion'
 import { MagneticWrapper } from '@/components/ui/magnetic-wrapper'
+import { generateDashboardPDF } from '@/lib/pdf-generator'
+import { toast } from 'sonner'
 
 const DashboardGrid = dynamic(
     () => import('./widgets/dashboard-grid').then(mod => mod.DashboardGrid),
     { ssr: false }
 )
 import { NetWorthHero } from '@/components/dashboard/net-worth-hero'
+import { PdfReportTemplate } from '@/components/dashboard/pdf-report-template'
 
 interface DashboardLiveViewProps {
     initialPositions: SerializedAssetPosition[]
@@ -31,10 +34,29 @@ export function DashboardLiveView({ initialPositions, transactions, portfolioNam
     const [currency, setCurrency] = useState<'USD' | 'ARS'>('USD')
     const [isDraggable, setIsDraggable] = useState(false)
     const [mounted, setMounted] = useState(false)
+    const [isExporting, setIsExporting] = useState(false)
 
     useEffect(() => {
         setMounted(true)
     }, [])
+
+    const handleExportPDF = async () => {
+        try {
+            setIsExporting(true)
+            toast.loading('Generando reporte PDF...', { id: 'pdf-export' })
+            await generateDashboardPDF({
+                elementId: 'pdf-report-payload',
+                filenamePrefix: `PRAGMA_${portfolioName || 'General'}`,
+                theme: 'dark' // We can make this dynamic if the app supports light mode later
+            })
+            toast.success('Reporte descargado correctamente', { id: 'pdf-export' })
+        } catch (error) {
+            console.error(error)
+            toast.error('Error al generar el reporte', { id: 'pdf-export' })
+        } finally {
+            setIsExporting(false)
+        }
+    }
 
     // Helper to get rate for type - Memoized for performance
     const getRate = useCallback((type: string) => {
@@ -115,8 +137,32 @@ export function DashboardLiveView({ initialPositions, transactions, portfolioNam
 
     return (
         <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700 pb-24" suppressHydrationWarning>
+            {/* Hidden PDF Report Payload Template */}
+            <PdfReportTemplate
+                netWorth={netWorth.toNumber()}
+                totalCost={totalCost.toNumber()}
+                globalROI={globalROI}
+                globalUnrealizedPL={globalUnrealizedPL.toNumber()}
+                currency={currency}
+                positions={valuedPositions}
+                portfolioName={portfolioName}
+            />
+
             {/* Top Bar: Actions only */}
             <div className="flex justify-end items-center gap-4">
+                <MagneticWrapper strength={0.4}>
+                    <motion.button
+                        onClick={handleExportPDF}
+                        disabled={isExporting}
+                        whileHover={{ scale: 1.1, y: -2 }}
+                        whileTap={{ scale: 0.9 }}
+                        className="p-2 rounded-lg transition-colors border border-transparent text-zinc-400 hover:text-white hover:bg-[var(--btn-bg-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 disabled:opacity-50 disabled:cursor-not-allowed"
+                        aria-label="Exportar PDF"
+                        title="Exportar a PDF"
+                    >
+                        {isExporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+                    </motion.button>
+                </MagneticWrapper>
                 <NotificationBell />
                 <MagneticWrapper strength={0.4}>
                     <motion.button

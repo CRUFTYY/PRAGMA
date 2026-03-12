@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, Fragment } from 'react'
+import { PrivacyMask } from '@/components/ui/privacy-mask'
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { Pencil, FileSpreadsheet, Plus, BookOpen } from 'lucide-react'
@@ -91,10 +92,10 @@ export function TransactionsList({ transactions, portfolios }: TransactionsListP
                                             {tx.quantity}
                                         </td>
                                         <td className="p-4 md:p-5 text-right font-mono text-zinc-500 tabular-nums">
-                                            {tx.price_per_unit ? formatCurrency(tx.price_per_unit) : '-'}
+                                            {tx.price_per_unit ? <PrivacyMask value={formatCurrency(tx.price_per_unit)} blur={false} /> : '-'}
                                         </td>
                                         <td className="p-4 md:p-5 text-right font-mono text-white tabular-nums font-bold">
-                                            {tx.price_per_unit ? formatCurrency(tx.quantity * tx.price_per_unit) : '-'}
+                                            {tx.price_per_unit ? <PrivacyMask value={formatCurrency(tx.quantity * tx.price_per_unit)} /> : '-'}
                                         </td>
                                         <td className="p-4 md:p-5 text-zinc-500 text-xs">
                                             <div className="truncate max-w-[100px]">{tx.portfolios?.name}</div>

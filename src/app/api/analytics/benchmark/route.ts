@@ -22,8 +22,8 @@ export async function POST(request: Request) {
         const { data: { user } } = await supabase.auth.getUser()
         if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-        // Rate Limit Check (20 requests per minute per user)
-        const isAllowed = checkRateLimit('benchmark_api', user.id, 20, 60)
+        // Rate Limit Check (Increased to 500 for dev fast refresh / stability)
+        const isAllowed = checkRateLimit('benchmark_api', user.id, 500, 60)
         if (!isAllowed) {
             return NextResponse.json({ error: 'Too Many Requests' }, { status: 429 })
         }

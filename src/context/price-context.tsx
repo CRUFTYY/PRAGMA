@@ -110,6 +110,22 @@ export function PriceProvider({ children, initialPrices, initialRates, symbols, 
         }
     }, [privacyMode])
 
+    // Global keyboard shortcut for Ghost Mode (Alt + P)
+    useEffect(() => {
+        const handleKeyDown = (e: KeyboardEvent) => {
+            // Ignore if user is typing in an input
+            if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
+            
+            if (e.altKey && e.key.toLowerCase() === 'p') {
+                e.preventDefault()
+                togglePrivacyMode()
+            }
+        }
+
+        window.addEventListener('keydown', handleKeyDown)
+        return () => window.removeEventListener('keydown', handleKeyDown)
+    }, [togglePrivacyMode])
+
     // Fetch exchange rates every 30 minutes
     useEffect(() => {
         const updateRates = async () => {
