@@ -26,20 +26,21 @@ function formatAxisValue(value: number, currency: string): string {
     return `${currency === 'ARS' ? '' : '$'}${Math.round(value / 1000)}k`
 }
 
-function EditableValue({ value, onChange, prefix = '', suffix = '' }: { value: number, onChange: (val: number) => void, prefix?: string, suffix?: string }) {
+function EditableValue({ value, onChange, prefix = '', suffix = '', allowDecimals = true }: { value: number, onChange: (val: number) => void, prefix?: string, suffix?: string, allowDecimals?: boolean }) {
     const [isEditing, setIsEditing] = useState(false)
-    // Limit to 3 decimals when starting to edit, and remove trailing zeros
-    const [inputValue, setInputValue] = useState(Number(value.toFixed(3)).toString())
+    // Limit decimals if allowed, otherwise use integer
+    const format = (v: number) => allowDecimals ? Number(v.toFixed(3)).toString() : Math.round(v).toString()
+    const [inputValue, setInputValue] = useState(format(value))
 
     useEffect(() => {
-        setInputValue(Number(value.toFixed(3)).toString())
-    }, [value])
+        setInputValue(format(value))
+    }, [value, allowDecimals])
 
     if (isEditing) {
         return (
             <input
                 type="number"
-                step="0.001"
+                step={allowDecimals ? "0.001" : "1"}
                 autoFocus
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
@@ -47,8 +48,7 @@ function EditableValue({ value, onChange, prefix = '', suffix = '' }: { value: n
                     setIsEditing(false)
                     const num = parseFloat(inputValue)
                     if (!isNaN(num)) {
-                        // Round to 3 decimals on save
-                        onChange(Number(num.toFixed(3)))
+                        onChange(allowDecimals ? Number(num.toFixed(3)) : Math.round(num))
                     }
                 }}
                 onKeyDown={(e) => {
@@ -56,7 +56,7 @@ function EditableValue({ value, onChange, prefix = '', suffix = '' }: { value: n
                         setIsEditing(false)
                         const num = parseFloat(inputValue)
                         if (!isNaN(num)) {
-                            onChange(Number(num.toFixed(3)))
+                            onChange(allowDecimals ? Number(num.toFixed(3)) : Math.round(num))
                         }
                     }
                 }}
@@ -70,7 +70,7 @@ function EditableValue({ value, onChange, prefix = '', suffix = '' }: { value: n
             onClick={() => setIsEditing(true)}
             className="text-white font-mono min-w-[60px] text-right text-xs cursor-pointer hover:bg-zinc-800 rounded px-1 transition-colors border border-transparent hover:border-zinc-700 decoration-dotted underline underline-offset-4 decoration-zinc-600"
         >
-            {prefix}{new Intl.NumberFormat('en-US').format(value)}{suffix}
+            {prefix}{new Intl.NumberFormat('en-US').format(allowDecimals ? value : Math.round(value))}{suffix}
         </span>
     )
 }
@@ -80,14 +80,14 @@ export function WealthProjection({ initialWealth, currency = 'USD' }: WealthProj
     const { dolarRates } = useRates()
     const mepRate = dolarRates?.bolsa?.venta || dolarRates?.contadoconliqui?.venta || 1400
 
-    const [inputWealth, setInputWealth] = useState(initialWealth)
+    const [inputWealth, setInputWealth] = useState(Math.round(initialWealth))
     const [monthlyContribution, setMonthlyContribution] = useState(isARS ? 500000 : 500)
     const [years, setYears] = useState(10)
     const [rate, setRate] = useState(8)
 
-    // Sync inputWealth with initialWealth when it changes from props
+    // Sync inputWealth with initialWealth when it changes from props, rounding it
     useEffect(() => {
-        setInputWealth(initialWealth)
+        setInputWealth(Math.round(initialWealth))
     }, [initialWealth])
 
     const data = useMemo(() => {
@@ -126,6 +126,7 @@ export function WealthProjection({ initialWealth, currency = 'USD' }: WealthProj
                                 value={inputWealth} 
                                 onChange={setInputWealth} 
                                 prefix={isARS ? 'ARS ' : '$'} 
+                                allowDecimals={false}
                             />
                         </div>
                     </div>
