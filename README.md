@@ -24,6 +24,8 @@ En un mercado saturado de ruido y volatilidad, PRAGMA actúa como un **filtro de
 > **Fuentes de Datos:** Para conocer el origen y la actualización de la información financiera (Dólares, Inflación, Cedears, etc.), consulta las [Fuentes de Datos](./fuentes_de_datos.md).
 > 
 > **Métricas Financieras:** Para entender cómo se calculan el Alpha, Sharpe Ratio, Volatilidad y Drawdown, consulta la [Guía de Métricas](./METRICS_GUIDE.md).
+> 
+> **Roadmap:** Consulta las próximas funcionalidades y mejoras planeadas en el [Roadmap del Proyecto](./ROADMAP.md).
 
 ---
 
@@ -143,20 +145,7 @@ PRAGMA/
 
 ## Roadmap
 
-### Fase 1: MVP (Estado Actual)
-- [x] Landing Page.
-- [x] Auth básico.
-- [ ] CRUD de Activos manual.
-- [ ] Dashboard estático.
-
-### Fase 2: Conectividad
-- [ ] Integración real de APIs de precios (Live market data).
-- [ ] Cálculo de PnL automático.
-
-### Fase 3: Intelligence
-- [ ] Módulo de Tesis y Journaling.
-- [ ] Simulador de escenarios macroeconómicos.
-- [ ] Alertas de precio vía Email/Telegram.
+Consulta el [Roadmap del Proyecto](./ROADMAP.md) para ver el estado actual del desarrollo y las próximas funcionalidades planeadas.
 
 ---
 
