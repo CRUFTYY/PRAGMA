@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Bell, Trash2, ArrowUp, ArrowDown, Plus } from 'lucide-react'
+import { Bell, Trash2, ArrowUp, ArrowDown, Plus, Loader2 } from 'lucide-react'
 import { CreateAlertDialog } from '../alerts/create-alert-dialog'
 import { toast } from 'sonner'
 
@@ -16,6 +16,7 @@ interface Alert {
 export function AlertsWidget() {
     const [alerts, setAlerts] = useState<Alert[]>([])
     const [loading, setLoading] = useState(true)
+    const [showTriggered, setShowTriggered] = useState(false)
 
     const fetchAlerts = async () => {
         try {
@@ -53,64 +54,123 @@ export function AlertsWidget() {
         }
     }
 
-    // Unified list: active first, then inactive
-    const sortedAlerts = [...alerts].sort((a, b) => {
-        if (a.is_active === b.is_active) return 0
-        return a.is_active ? -1 : 1
-    })
+    const activeAlerts = alerts.filter(a => a.is_active)
+    const triggeredAlerts = alerts.filter(a => !a.is_active)
 
     return (
-        <div className="h-full flex flex-col">
-            {/* Unified list — no tabs */}
-            <div className="flex-1 overflow-y-auto space-y-2">
+        <div className="h-full flex flex-col gap-4">
+            {/* Header with Search/Actions */}
+            <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-2">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 bg-zinc-900 px-2 py-0.5 rounded-full border border-zinc-800">
+                        {activeAlerts.length} Active
+                    </span>
+                    {triggeredAlerts.length > 0 && (
+                        <button 
+                            onClick={() => setShowTriggered(!showTriggered)}
+                            className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border transition-colors ${showTriggered ? 'bg-zinc-800 text-zinc-300 border-zinc-700' : 'text-zinc-500 border-zinc-800 hover:border-zinc-700'}`}
+                        >
+                            {triggeredAlerts.length} Historial
+                        </button>
+                    )}
+                </div>
+
+                <CreateAlertDialog onCreated={fetchAlerts}>
+                    <button className="flex items-center gap-2 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/20 px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all duration-[var(--transition-base)]">
+                        <Plus className="w-3.5 h-3.5" /> Nueva Alerta
+                    </button>
+                </CreateAlertDialog>
+            </div>
+
+            {/* Content Area */}
+            <div className="flex-1 overflow-y-auto min-h-[400px] max-h-[600px] space-y-6 pr-2 -mr-2 scrollbar-thin scrollbar-thumb-zinc-800 scrollbar-track-transparent">
                 {loading ? (
-                    <div className="text-center py-8 text-zinc-500 text-xs">Cargando alertas...</div>
-                ) : sortedAlerts.length === 0 ? (
-                    <div className="text-center py-10 flex flex-col items-center justify-center gap-3">
-                        <div className="w-12 h-12 rounded-full bg-[var(--widget-bg)] border border-[var(--widget-border)] flex items-center justify-center">
-                            <Bell className="w-5 h-5 text-[var(--text-muted)]" />
+                    <div className="text-center py-20 text-zinc-500 text-xs">
+                        <Loader2 className="w-5 h-5 animate-spin mx-auto mb-2 opacity-50" />
+                        Cargando alertas...
+                    </div>
+                ) : activeAlerts.length === 0 && triggeredAlerts.length === 0 ? (
+                    <div className="text-center py-16 flex flex-col items-center justify-center gap-4 bg-zinc-900/20 rounded-2xl border border-dashed border-zinc-800">
+                        <div className="w-14 h-14 rounded-full bg-zinc-900 border border-zinc-800 flex items-center justify-center shadow-inner">
+                            <Bell className="w-6 h-6 text-zinc-600" />
                         </div>
-                        <div className="space-y-1">
-                            <span className="text-[var(--text-secondary)] text-sm font-medium block">Sin alertas configuradas</span>
-                            <span className="text-[var(--text-muted)] text-xs block">Recibí notificaciones cuando un activo alcance tu precio objetivo.</span>
+                        <div className="space-y-1 max-w-[240px]">
+                            <span className="text-zinc-200 text-sm font-bold block">Sin alertas</span>
+                            <span className="text-zinc-500 text-xs block leading-relaxed">Configura avisos de precio para actuar rápido ante movimientos del mercado.</span>
                         </div>
                     </div>
                 ) : (
-                    sortedAlerts.map(alert => (
-                        <div key={alert.id} className={`bg-[var(--widget-bg)] border border-[var(--widget-border)] rounded-lg p-3 flex items-center justify-between group transition-opacity ${!alert.is_active ? 'opacity-40' : ''}`}>
-                            <div className="flex items-center gap-3">
-                                <div className={`w-8 h-8 rounded-full flex items-center justify-center ${alert.condition === 'ABOVE' ? 'bg-green-500/10 text-green-500' : 'bg-red-500/10 text-red-500'}`}>
-                                    {alert.condition === 'ABOVE' ? <ArrowUp className="w-4 h-4" /> : <ArrowDown className="w-4 h-4" />}
+                    <>
+                        {/* Active Alerts Section */}
+                        <div className="space-y-3">
+                            {activeAlerts.length > 0 ? (
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                    {activeAlerts.map(alert => (
+                                        <div key={alert.id} className="bg-zinc-900/50 border border-zinc-800/80 rounded-xl p-3.5 flex items-center justify-between group transition-all hover:border-emerald-500/40 hover:bg-zinc-900 shadow-sm hover:shadow-emerald-500/5">
+                                            <div className="flex items-center gap-3">
+                                                <div className={`w-10 h-10 rounded-xl flex items-center justify-center border ${alert.condition === 'ABOVE' ? 'bg-green-500/5 text-green-500 border-green-500/10' : 'bg-red-500/5 text-red-500 border-red-500/10'}`}>
+                                                    {alert.condition === 'ABOVE' ? <ArrowUp className="w-5 h-5" /> : <ArrowDown className="w-5 h-5" />}
+                                                </div>
+                                                <div>
+                                                    <div className="flex items-center gap-2">
+                                                        <span className="font-bold text-sm tracking-wide text-white">{alert.symbol}</span>
+                                                        <span className={`w-1.5 h-1.5 rounded-full animate-pulse ${alert.condition === 'ABOVE' ? 'bg-green-500' : 'bg-red-500'}`}></span>
+                                                    </div>
+                                                    <div className="text-[11px] text-zinc-500 font-medium">
+                                                        {alert.condition === 'ABOVE' ? 'Al superar' : 'Al caer de'} <span className="text-zinc-300 font-mono tracking-tight">${new Intl.NumberFormat('en-US').format(alert.target_price)}</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <button
+                                                onClick={(e) => handleDelete(alert.id, e)}
+                                                className="opacity-0 group-hover:opacity-100 transition-all p-2 text-zinc-600 hover:text-red-400 hover:bg-red-500/5 rounded-lg"
+                                            >
+                                                <Trash2 className="w-4 h-4" />
+                                            </button>
+                                        </div>
+                                    ))}
                                 </div>
-                                <div>
-                                    <div className="flex items-center gap-2">
-                                        <span className="font-bold text-sm tracking-wide">{alert.symbol}</span>
-                                        {!alert.is_active && (
-                                            <span className="text-[9px] uppercase tracking-wider font-bold text-[var(--text-muted)] bg-[var(--widget-header-bg)] px-1.5 py-0.5 rounded">Disparada</span>
-                                        )}
-                                    </div>
-                                    <div className="text-xs text-zinc-500">
-                                        {alert.condition === 'ABOVE' ? 'Mayor a' : 'Menor a'} <span className="text-white font-mono">${alert.target_price}</span>
-                                    </div>
+                            ) : (
+                                <div className="text-center py-10 bg-zinc-900/10 rounded-xl border border-dashed border-zinc-800/50 text-zinc-600 text-[11px] uppercase tracking-widest font-bold">
+                                    No hay alertas activas
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Triggered Alerts History */}
+                        {showTriggered && triggeredAlerts.length > 0 && (
+                            <div className="pt-6 border-t border-zinc-800 animate-in fade-in slide-in-from-top-4 duration-500">
+                                <div className="flex items-center justify-between mb-4">
+                                    <h4 className="text-[10px] uppercase font-bold text-zinc-500 tracking-[0.2em]">Historial de Disparos</h4>
+                                    <span className="text-[10px] text-zinc-600 italic">Auto-archivadas</span>
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                                    {triggeredAlerts.map(alert => (
+                                        <div key={alert.id} className="bg-zinc-950/40 border border-zinc-900 rounded-lg px-3 py-2.5 flex items-center justify-between group grayscale hover:grayscale-0 transition-all duration-300 opacity-60 hover:opacity-100">
+                                            <div className="flex items-center gap-3">
+                                                <div className="text-zinc-700 group-hover:text-zinc-500 transition-colors">
+                                                    {alert.condition === 'ABOVE' ? <ArrowUp className="w-3.5 h-3.5" /> : <ArrowDown className="w-3.5 h-3.5" />}
+                                                </div>
+                                                <div>
+                                                    <span className="font-bold text-xs text-zinc-500 group-hover:text-zinc-400 transition-colors">{alert.symbol}</span>
+                                                    <div className="text-[10px] text-zinc-600 font-mono tracking-tight">
+                                                        Meta: ${new Intl.NumberFormat('en-US').format(alert.target_price)}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <button
+                                                onClick={(e) => handleDelete(alert.id, e)}
+                                                className="opacity-0 group-hover:opacity-100 transition-all p-1.5 text-zinc-700 hover:text-red-400"
+                                            >
+                                                <Trash2 className="w-3.5 h-3.5" />
+                                            </button>
+                                        </div>
+                                    ))}
                                 </div>
                             </div>
-                            <button
-                                onClick={(e) => handleDelete(alert.id, e)}
-                                className="opacity-0 group-hover:opacity-100 transition-opacity p-2 text-zinc-600 hover:text-red-400"
-                            >
-                                <Trash2 className="w-4 h-4" />
-                            </button>
-                        </div>
-                    ))
+                        )}
+                    </>
                 )}
-            </div>
-
-            <div className="pt-[var(--space-4)] border-t border-[var(--widget-border)] mt-auto">
-                <CreateAlertDialog onCreated={fetchAlerts}>
-                    <button className="w-full flex items-center justify-center gap-2 bg-[var(--btn-bg-default)] hover:bg-[var(--btn-bg-hover)] border border-[var(--btn-border-default)] text-[var(--btn-text-default)] py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all duration-[var(--transition-base)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--btn-focus-ring)]">
-                        <Plus className="w-3 h-3" /> Nueva Alerta
-                    </button>
-                </CreateAlertDialog>
             </div>
         </div>
     )
