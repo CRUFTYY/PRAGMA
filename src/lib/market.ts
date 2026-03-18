@@ -5,7 +5,7 @@ export type MarketAsset = {
     exchange?: string;
 }
 
-// Cache for crypto symbols to avoid hitting API limits and latency
+// Cache for crypto symbols
 let globalCryptoCache: MarketAsset[] | null = null;
 let lastCacheUpdate = 0;
 const CACHE_DURATION = 1000 * 60 * 60; // 1 hour
@@ -84,7 +84,43 @@ export async function searchAssets(query: string, typeFilter?: 'STOCK' | 'CRYPTO
             .slice(0, 50); // increased limit for crypto exploration
     }
 
-    // 2. Stock Search (Finnhub Live API)
+    // 2. Bond Search via Financial Modeling Prep (FMP)
+    // FMP offers excellent global bond and ADR/BA exchange coverage for free.
+    if (typeFilter === 'BOND') {
+        const fmpKey = process.env.FMP_API_KEY;
+        if (!fmpKey) {
+            console.error("FMP_API_KEY no detectada. Por favor regístrate en financialmodelingprep.com y añade la key al '.env' como FMP_API_KEY=");
+            return [];
+        }
+
+        try {
+            const res = await fetch(`https://financialmodelingprep.com/api/v3/search?query=${encodeURIComponent(query)}&apikey=${fmpKey}`);
+            const data = await res.json();
+            
+            if (!Array.isArray(data)) return [];
+
+            return data
+                .filter(item => {
+                    // For bonds, we accept Argentinian specific exchanges or ETF/Trusts representing US/Global bonds
+                    const isArgentine = item.exchangeShortName === 'BUE' || item.exchangeShortName === 'BCBA';
+                    const isBondETF = item.type && ['etf', 'trust', 'fund', 'mutual fund'].includes(item.type.toLowerCase());
+                    return isArgentine || isBondETF;
+                })
+                .map((item: any) => ({
+                    symbol: item.symbol,
+                    name: item.name || item.symbol,
+                    type: 'BOND' as const,
+                    exchange: item.exchangeShortName || item.stockExchange
+                }))
+                .slice(0, 15);
+
+        } catch (e) {
+            console.error("FMP Bond Search Error:", e);
+            return [];
+        }
+    }
+
+    // 3. Stock Search (Finnhub Live API)
     try {
         const urlSafeQuery = encodeURIComponent(query);
         const res = await fetch(`https://finnhub.io/api/v1/search?q=${urlSafeQuery}&token=${apiKey}`);
@@ -94,14 +130,8 @@ export async function searchAssets(query: string, typeFilter?: 'STOCK' | 'CRYPTO
             .map((item: any) => {
                 let assetType: 'STOCK' | 'CRYPTO' | 'BOND' = 'STOCK';
                 
-                // If user specifically requested BOND, force the results to be categorized as BOND
-                // so they aren't filtered out and are saved correctly in the DB
-                if (typeFilter === 'BOND') {
-                    assetType = 'BOND';
-                } else if (item.type && (item.type.toLowerCase().includes('crypto') || item.type.toLowerCase().includes('digital currency'))) {
+                if (item.type && (item.type.toLowerCase().includes('crypto') || item.type.toLowerCase().includes('digital currency'))) {
                     assetType = 'CRYPTO';
-                } else if (item.type && item.type.toLowerCase().includes('bond')) {
-                    assetType = 'BOND';
                 }
 
                 return {
@@ -112,7 +142,7 @@ export async function searchAssets(query: string, typeFilter?: 'STOCK' | 'CRYPTO
                 };
             })
             .filter((asset: MarketAsset) => typeFilter ? asset.type === typeFilter : true)
-            .slice(0, 10);
+            .slice(0, 15);
     } catch (error) {
         console.error("Market Search Error:", error);
         return [];
