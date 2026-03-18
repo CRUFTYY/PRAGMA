@@ -204,25 +204,73 @@ export async function searchAssets(query: string, typeFilter?: 'STOCK' | 'CRYPTO
 const quoteCache = new Map<string, { price: number, timestamp: number }>();
 const QUOTE_CACHE_DURATION = 1000 * 30; // 30 seconds
 
+// Cache for Bonistas data
+let bonistasCache: any[] | null = null;
+let lastBonistasUpdate = 0;
+const BONISTAS_CACHE_DURATION = 1000 * 60 * 5; // 5 minutes
+
+async function fetchBonistasData(): Promise<any[]> {
+    if (bonistasCache && (Date.now() - lastBonistasUpdate < BONISTAS_CACHE_DURATION)) {
+        return bonistasCache;
+    }
+
+    try {
+        console.log("Fetching live bond data from Bonistas...");
+        const res = await fetch('https://bonistas.com', {
+            headers: {
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36'
+            },
+            next: { revalidate: 300 }
+        });
+
+        if (!res.ok) return bonistasCache || [];
+
+        const html = await res.text();
+        const nextDataMatch = html.match(/<script id="__NEXT_DATA__" type="application\/json">([^<]+)<\/script>/);
+        
+        if (nextDataMatch) {
+            const nextData = JSON.parse(nextDataMatch[1]);
+            const bondData = nextData.props.pageProps.bondData;
+            if (Array.isArray(bondData)) {
+                bonistasCache = bondData;
+                lastBonistasUpdate = Date.now();
+                return bondData;
+            }
+        }
+    } catch (e) {
+        console.error("Error scraping Bonistas:", e);
+    }
+    return bonistasCache || [];
+}
+
 export async function getLiveQuote(symbol: string): Promise<number> {
     if (!symbol) return 0;
     
     const symbolUpper = symbol.toUpperCase();
 
-    // Check cache
+    // Check in-memory cache first
     const cached = quoteCache.get(symbolUpper);
     if (cached && (Date.now() - cached.timestamp < QUOTE_CACHE_DURATION)) {
         return cached.price;
     }
 
-    // 1. Handle Argentine Assets via Yahoo Finance (.BA)
+    // 1. Handle Argentine Assets via Bonistas Scraper (Priority for .BA)
     if (symbolUpper.endsWith('.BA')) {
+        const ticker = symbolUpper.replace('.BA', '');
+        const bonistasData = await fetchBonistasData();
+        const bond = bonistasData.find(b => b.ticker === ticker);
+        
+        if (bond && bond.last_price > 0) {
+            quoteCache.set(symbolUpper, { price: bond.last_price, timestamp: Date.now() });
+            return bond.last_price;
+        }
+
+        // Fallback to Yahoo Finance if Bonistas fails or ticker not found
         try {
             const yfHeaders = {
                 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
                 'Accept': 'application/json'
             };
-            // Use range=1d and interval=1m to get the most recent regularMarketPrice
             const res = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${symbolUpper}?interval=1m&range=1d`, { 
                 headers: yfHeaders,
                 next: { revalidate: 60 } 
