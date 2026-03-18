@@ -10,6 +10,9 @@ let globalCryptoCache: MarketAsset[] | null = null;
 let lastCacheUpdate = 0;
 const CACHE_DURATION = 1000 * 60 * 60; // 1 hour
 
+import { ARGENTINE_SOVEREIGN_BONDS, getBondBySymbol } from './bonds';
+
+
 async function getCryptoSymbols(apiKey: string): Promise<MarketAsset[]> {
     // Return cache if valid
     if (globalCryptoCache && (Date.now() - lastCacheUpdate < CACHE_DURATION)) {
@@ -94,6 +97,17 @@ export async function searchAssets(query: string, typeFilter?: 'STOCK' | 'CRYPTO
             'Accept': 'application/json'
         };
 
+        // 0. Internal Metadata Search (Highest Priority)
+        const matchedBonds = ARGENTINE_SOVEREIGN_BONDS.filter(b => 
+            b.symbol.includes(queryUpper) || b.name.toUpperCase().includes(queryUpper)
+        ).map(b => ({
+            symbol: b.symbol + (b.currency === 'USD' ? 'D.BA' : '.BA'),
+            name: b.name,
+            type: 'BOND' as const,
+            exchange: 'BCBA'
+        }));
+        results.push(...matchedBonds);
+
         try {
             // First: Standard Yahoo Finance Search
             const yfSearchRes = await fetch(`https://query2.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(query)}&quotesCount=10&newsCount=0`, { headers: yfHeaders });
@@ -137,7 +151,7 @@ export async function searchAssets(query: string, typeFilter?: 'STOCK' | 'CRYPTO
         } catch (e) {
             console.error("Yahoo Chart API error (.BA):", e);
         }
-            
+
         try {
             // Also check for 'D' suffix (USD equivalent)
             if (!queryUpper.endsWith('D')) {
@@ -174,7 +188,7 @@ export async function searchAssets(query: string, typeFilter?: 'STOCK' | 'CRYPTO
         return (data.result || [])
             .map((item: any) => {
                 let assetType: 'STOCK' | 'CRYPTO' | 'BOND' = 'STOCK';
-                
+
                 if (item.type && (item.type.toLowerCase().includes('crypto') || item.type.toLowerCase().includes('digital currency'))) {
                     assetType = 'CRYPTO';
                 }
