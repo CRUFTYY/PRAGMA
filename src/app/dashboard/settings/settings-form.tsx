@@ -3,12 +3,14 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toggleTelemetry, deleteAccount, cancelSubscription } from './actions'
-import { Shield, Download, Trash2, CheckSquare, Square, CheckCircle2, Sparkles, RefreshCw, XCircle } from 'lucide-react'
+import { Shield, Download, Trash2, CheckSquare, Square, CheckCircle2, Sparkles, RefreshCw, XCircle, Activity } from 'lucide-react'
 import { toast } from 'sonner'
 import { createClient } from '@/lib/supabase'
 import { motion, AnimatePresence } from 'framer-motion'
+import { useSettings } from '@/context/price-context'
 
 export function SettingsForm({ initialTelemetry, profile }: { initialTelemetry: boolean, profile: any }) {
+    const { refreshInterval, setRefreshInterval } = useSettings()
     const [telemetry, setTelemetry] = useState(initialTelemetry)
     const [loading, setLoading] = useState(false)
     const [deleting, setDeleting] = useState(false)
@@ -226,6 +228,44 @@ export function SettingsForm({ initialTelemetry, profile }: { initialTelemetry: 
                         <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${telemetry ? 'translate-x-6' : 'translate-x-1'}`} />
                     </button>
 
+                </div>
+            </div>
+
+            {/* Market Data Section */}
+            <div className="bg-zinc-950/40 backdrop-blur-md border border-white/5 rounded-2xl overflow-hidden hover:border-white/10 transition-colors shadow-2xl mb-6">
+                <div className="p-5 md:p-7 border-b border-white/5 bg-white/[0.02] flex items-center gap-3">
+                    <Activity className="w-5 h-5 text-zinc-400" />
+                    <h2 className="text-lg font-bold text-white tracking-tight">Datos de Mercado</h2>
+                </div>
+                <div className="p-5 md:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                    <div>
+                        <h3 className="text-sm font-semibold text-zinc-200">Frecuencia de Actualización</h3>
+                        <p className="text-xs text-zinc-500 mt-1.5 max-w-md leading-relaxed">
+                            Controla cada cuántos segundos PRAGMA consulta los precios en vivo de tus activos. 
+                            Una mayor frecuencia consume más recursos pero mantiene tu dashboard sincronizado al segundo.
+                        </p>
+                    </div>
+
+                    <div className="flex flex-col items-end gap-2">
+                        {!profile?.is_pro && (
+                            <span className="text-[10px] text-blue-400 font-bold uppercase tracking-widest bg-blue-500/10 px-2 py-0.5 rounded border border-blue-500/20">
+                                Solo Pro
+                            </span>
+                        )}
+                        <select
+                            value={refreshInterval}
+                            onChange={(e) => setRefreshInterval(Number(e.target.value))}
+                            disabled={!profile?.is_pro}
+                            className={`bg-zinc-900 border border-white/10 text-white text-sm rounded-lg block p-2.5 outline-none transition-colors ${!profile?.is_pro ? 'opacity-50 cursor-not-allowed' : 'hover:border-white/20 focus:border-emerald-500/50'}`}
+                        >
+                            <option value="3">3 segundos</option>
+                            <option value="5">5 segundos</option>
+                            <option value="10">10 segundos</option>
+                            <option value="15">15 segundos (Por defecto)</option>
+                            <option value="30">30 segundos</option>
+                            <option value="60">60 segundos</option>
+                        </select>
+                    </div>
                 </div>
             </div>
 

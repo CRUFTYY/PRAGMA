@@ -37,7 +37,7 @@ export async function GET(req: Request) {
         }
 
         // Group by symbol to batch fetch (optimization)
-        const symbols = [...new Set(activeAlerts.map(a => a.symbol))]
+        const symbols: string[] = Array.from(new Set(activeAlerts.map((a: any) => String(a.symbol))))
         const prices: Record<string, number> = {}
 
         for (const symbol of symbols) {
@@ -77,14 +77,18 @@ export async function GET(req: Request) {
 
                 // Send email notification
                 if (profile?.email) {
-                    sendPriceAlertEmail(
-                        profile.email,
-                        profile.full_name || 'Trader',
-                        alert.symbol,
-                        currentPrice,
-                        alert.target_price.toNumber(),
-                        alert.condition
-                    ).catch(err => console.error('Failed to send alert email async:', err));
+                    try {
+                        await sendPriceAlertEmail(
+                            profile.email,
+                            profile.full_name || 'Trader',
+                            alert.symbol,
+                            currentPrice,
+                            alert.target_price.toNumber(),
+                            alert.condition
+                        );
+                    } catch (err) {
+                        console.error('Failed to send alert email:', err);
+                    }
                 }
             }
         }
