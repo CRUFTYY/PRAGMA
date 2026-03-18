@@ -56,7 +56,7 @@ export function WidgetCard({
         className
     )
 
-    const LayoutComponent = ({ isItem = false }: { isItem?: boolean }) => (
+    const layoutContent = (
         <>
             {/* Header */}
             <div className="flex items-center justify-between p-4 border-b border-[var(--widget-border)] bg-[var(--widget-header-bg)]">
@@ -106,7 +106,7 @@ export function WidgetCard({
                 data-widget-card
                 className={cardClassName}
             >
-                <LayoutComponent isItem={true} />
+                {layoutContent}
             </Reorder.Item>
         )
     }
@@ -117,7 +117,7 @@ export function WidgetCard({
             data-widget-card
             className={cardClassName}
         >
-            <LayoutComponent />
+            {layoutContent}
         </motion.div>
     )
 }
