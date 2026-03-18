@@ -84,39 +84,73 @@ export async function searchAssets(query: string, typeFilter?: 'STOCK' | 'CRYPTO
             .slice(0, 50); // increased limit for crypto exploration
     }
 
-    // 2. Bond Search via Financial Modeling Prep (FMP)
-    // FMP offers excellent global bond and ADR/BA exchange coverage for free.
+    // 2. Bond Hybrid Search via Yahoo Finance (Search + Dynamic .BA Check)
+    // Completely un-hardcoded. Uses Yahoo for US bonds and dynamically checks for Argentine counterparts.
     if (typeFilter === 'BOND') {
-        const fmpKey = process.env.FMP_API_KEY;
-        if (!fmpKey) {
-            console.error("FMP_API_KEY no detectada. Por favor regístrate en financialmodelingprep.com y añade la key al '.env' como FMP_API_KEY=");
-            return [];
-        }
+        const queryUpper = query.toUpperCase();
+        const results: MarketAsset[] = [];
 
         try {
-            const res = await fetch(`https://financialmodelingprep.com/api/v3/search?query=${encodeURIComponent(query)}&apikey=${fmpKey}`);
-            const data = await res.json();
+            // First: Standard Yahoo Finance Search (Finds US Bonds like TLT, IEF, etc.)
+            const yfSearchRes = await fetch(`https://query2.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(query)}&quotesCount=10&newsCount=0`);
+            const yfSearchData = await yfSearchRes.json();
             
-            if (!Array.isArray(data)) return [];
+            if (yfSearchData.quotes && Array.isArray(yfSearchData.quotes)) {
+                yfSearchData.quotes.forEach((q: any) => {
+                    if (q.quoteType === 'ETF' || q.quoteType === 'MUTUALFUND' || q.typeDisp?.toLowerCase().includes('bond')) {
+                        results.push({
+                            symbol: q.symbol,
+                            name: q.shortname || q.longname || q.symbol,
+                            type: 'BOND' as const,
+                            exchange: q.exchange
+                        });
+                    }
+                });
+            }
 
-            return data
-                .filter(item => {
-                    // For bonds, we accept Argentinian specific exchanges or ETF/Trusts representing US/Global bonds
-                    const isArgentine = item.exchangeShortName === 'BUE' || item.exchangeShortName === 'BCBA';
-                    const isBondETF = item.type && ['etf', 'trust', 'fund', 'mutual fund'].includes(item.type.toLowerCase());
-                    return isArgentine || isBondETF;
-                })
-                .map((item: any) => ({
-                    symbol: item.symbol,
-                    name: item.name || item.symbol,
-                    type: 'BOND' as const,
-                    exchange: item.exchangeShortName || item.stockExchange
-                }))
-                .slice(0, 15);
+            // Second: Dynamic Argentine Bond Check (.BA)
+            // If the user types "AL30" we check if "AL30.BA" exists on the market.
+            const baSymbol = `${queryUpper}.BA`;
+            const yfChartRes = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${baSymbol}?interval=1d`);
+            const yfChartData = await yfChartRes.json();
+
+            if (yfChartData.chart?.result?.[0]?.meta) {
+                const meta = yfChartData.chart.result[0].meta;
+                // Double check if we didn't already add it
+                if (!results.find(r => r.symbol === baSymbol)) {
+                    results.unshift({
+                        symbol: baSymbol,
+                        name: meta.shortName || meta.longName || baSymbol,
+                        type: 'BOND' as const,
+                        exchange: meta.exchangeName || 'BCBA'
+                    });
+                }
+            }
+            
+            // Also check for 'D' suffix (USD equivalent, e.g. AL30D.BA) if they searched the base name
+            if (!queryUpper.endsWith('D')) {
+                const baDSymbol = `${queryUpper}D.BA`;
+                const yfDChartRes = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${baDSymbol}?interval=1d`);
+                const yfDChartData = await yfDChartRes.json();
+
+                if (yfDChartData.chart?.result?.[0]?.meta) {
+                    const metaD = yfDChartData.chart.result[0].meta;
+                    if (!results.find(r => r.symbol === baDSymbol)) {
+                        results.push({
+                            symbol: baDSymbol,
+                            name: metaD.shortName || metaD.longName || baDSymbol,
+                            type: 'BOND' as const,
+                            exchange: metaD.exchangeName || 'BCBA'
+                        });
+                    }
+                }
+            }
+
+            return results.slice(0, 15);
 
         } catch (e) {
-            console.error("FMP Bond Search Error:", e);
-            return [];
+            console.error("Yahoo Finance Bond Search Error:", e);
+            return results; // Return whatever we managed to fetch
         }
     }
 
