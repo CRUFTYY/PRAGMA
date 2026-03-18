@@ -4,22 +4,11 @@ export async function GET(request: Request) {
     try {
         const { searchParams } = new URL(request.url)
         const symbolsParam = searchParams.get('symbols')
-        const categoryParam = searchParams.get('category')
 
         let newsItems: any[] = []
         let rawQuery = 'finance' // Default fallback
 
-        if (categoryParam && categoryParam !== 'Mis Activos') {
-            const categoryMap: Record<string, string> = {
-                'Cripto': 'cryptocurrency bitcoin ethereum',
-                'Acciones': 'stock market equities USA',
-                'Bonos': 'bonds fixed income treasury',
-                'Tecnología': 'technology stocks tech',
-                'Energía': 'energy price stocks oil gas',
-                'Salud': 'healthcare stocks pharma',
-            }
-            rawQuery = categoryMap[categoryParam] || categoryParam
-        } else if (symbolsParam) {
+        if (symbolsParam) {
             // Fetch news for specific symbols if no category or if category is 'Mis Activos'
             const symbols = symbolsParam.split(',').map(s => s.trim()).slice(0, 5)
             rawQuery = symbols.join(' ')
