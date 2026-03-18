@@ -17,7 +17,7 @@ export function estimateTIR(price: number, metadata: BondMetadata): number {
     if (yearsToMaturity <= 0) return 0;
     
     const faceValue = metadata.residualValue * 100;
-    const annualCoupon = 0.75; // Simplified fixed coupon for estimation
+    const annualCoupon = metadata.currentCoupon * 100;
     
     const numerator = annualCoupon + (faceValue - price) / yearsToMaturity;
     const denominator = (faceValue + price) / 2;
