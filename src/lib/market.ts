@@ -207,12 +207,41 @@ const QUOTE_CACHE_DURATION = 1000 * 30; // 30 seconds
 export async function getLiveQuote(symbol: string): Promise<number> {
     if (!symbol) return 0;
     
+    const symbolUpper = symbol.toUpperCase();
+
     // Check cache
-    const cached = quoteCache.get(symbol);
+    const cached = quoteCache.get(symbolUpper);
     if (cached && (Date.now() - cached.timestamp < QUOTE_CACHE_DURATION)) {
         return cached.price;
     }
 
+    // 1. Handle Argentine Assets via Yahoo Finance (.BA)
+    if (symbolUpper.endsWith('.BA')) {
+        try {
+            const yfHeaders = {
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+                'Accept': 'application/json'
+            };
+            // Use range=1d and interval=1m to get the most recent regularMarketPrice
+            const res = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${symbolUpper}?interval=1m&range=1d`, { 
+                headers: yfHeaders,
+                next: { revalidate: 60 } 
+            });
+            
+            if (res.ok) {
+                const data = await res.json();
+                const price = data.chart?.result?.[0]?.meta?.regularMarketPrice || 0;
+                if (price > 0) {
+                    quoteCache.set(symbolUpper, { price, timestamp: Date.now() });
+                    return price;
+                }
+            }
+        } catch (e) {
+            console.error("Yahoo Live Quote Error:", e);
+        }
+    }
+
+    // 2. Fallback to Finnhub for US Stocks/Other
     const apiKey = process.env.FINNHUB_API_KEY;
     if (!apiKey) return 0;
 
@@ -220,7 +249,7 @@ export async function getLiveQuote(symbol: string): Promise<number> {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 5000); // 5s timeout
 
-        const res = await fetch(`https://finnhub.io/api/v1/quote?symbol=${symbol}&token=${apiKey}`, {
+        const res = await fetch(`https://finnhub.io/api/v1/quote?symbol=${symbolUpper}&token=${apiKey}`, {
             signal: controller.signal,
             next: { revalidate: 60 }
         });
@@ -231,7 +260,9 @@ export async function getLiveQuote(symbol: string): Promise<number> {
         const price = data.c || 0;
         
         // Update cache
-        quoteCache.set(symbol, { price, timestamp: Date.now() });
+        if (price > 0) {
+            quoteCache.set(symbolUpper, { price, timestamp: Date.now() });
+        }
         
         return price;
     } catch (error) {

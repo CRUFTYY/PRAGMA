@@ -10,6 +10,7 @@ export const ARGENTINE_SOVEREIGN_BONDS: BondMetadata[] = [
         couponsPerYear: 2,
         nextPaymentDate: '2026-07-09',
         residualValue: 0.84, // Amortized 4% in Jul24, Jan25, Jul25, Jan26
+        currentCoupon: 0.0075,
         amortizationSchedule: [
             { date: '2026-07-09', amount: 0.08 },
             { date: '2027-01-09', amount: 0.08 },
@@ -34,6 +35,7 @@ export const ARGENTINE_SOVEREIGN_BONDS: BondMetadata[] = [
         couponsPerYear: 2,
         nextPaymentDate: '2026-07-09',
         residualValue: 0.84,
+        currentCoupon: 0.0075,
         amortizationSchedule: [
             { date: '2026-07-09', amount: 0.08 },
             { date: '2027-01-09', amount: 0.08 },
@@ -58,6 +60,7 @@ export const ARGENTINE_SOVEREIGN_BONDS: BondMetadata[] = [
         couponsPerYear: 2,
         nextPaymentDate: '2026-07-09',
         residualValue: 0.80,
+        currentCoupon: 0.01,
         amortizationSchedule: [],
         couponSchedule: []
     },
@@ -70,6 +73,7 @@ export const ARGENTINE_SOVEREIGN_BONDS: BondMetadata[] = [
         couponsPerYear: 2,
         nextPaymentDate: '2026-07-09',
         residualValue: 1.0,
+        currentCoupon: 0.03625,
         amortizationSchedule: [],
         couponSchedule: []
     }
