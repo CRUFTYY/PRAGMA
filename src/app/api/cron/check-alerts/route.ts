@@ -48,6 +48,7 @@ export async function GET(req: Request) {
         const notifications = []
         const triggeredAlertIds = []
 
+
         for (const alert of activeAlerts) {
             const currentPrice = prices[alert.symbol]
             if (!currentPrice) continue
