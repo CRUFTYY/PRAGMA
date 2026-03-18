@@ -19,7 +19,17 @@ interface SmartSearchProps {
 }
 
 export function SmartSearch({ onSelect, defaultValue = '', filterType }: SmartSearchProps) {
-    const [query, setQuery] = useState(defaultValue)
+    const formatSymbolDisplay = (sym: string, type?: string) => {
+        if (type === 'CRYPTO' && sym.startsWith('BINANCE:')) {
+            const pair = sym.replace('BINANCE:', '');
+            if (pair.endsWith('USDT')) return pair.replace('USDT', '/USDT');
+            if (pair.endsWith('USD')) return pair.replace('USD', '/USD');
+            return pair;
+        }
+        return sym;
+    }
+
+    const [query, setQuery] = useState(formatSymbolDisplay(defaultValue, filterType))
     const [results, setResults] = useState<MarketAsset[]>([])
     const [isLoading, setIsLoading] = useState(false)
     const [isOpen, setIsOpen] = useState(false)
@@ -90,7 +100,7 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType }: SmartSe
                                 className="w-full flex items-center justify-between p-[var(--space-4)] hover:bg-[var(--btn-bg-hover)] transition-colors duration-[var(--transition-base)] text-left group focus-visible:bg-[var(--btn-bg-hover)] focus-visible:outline-none"
                                 onClick={() => {
                                     onSelect(asset)
-                                    setQuery(asset.symbol)
+                                    setQuery(formatSymbolDisplay(asset.symbol, asset.type))
                                     setIsOpen(false)
                                 }}
                             >

@@ -149,11 +149,18 @@ export default function AddTransactionForm() {
                     <div className="space-y-3">
                         <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Portafolio Destino</label>
                         <select
-                            className="w-full bg-[var(--btn-bg-disabled)] border border-[var(--btn-border-default)] rounded-xl p-3 text-white focus:border-blue-500/50 outline-none transition-colors"
+                            className="w-full bg-zinc-900 border border-zinc-700/50 rounded-xl p-3 text-white focus:border-blue-500/50 outline-none transition-colors"
                             value={portfolioId}
-                            onChange={e => setPortfolioId(e.target.value)}
+                            onChange={e => {
+                                if (e.target.value === 'CREATE_NEW') {
+                                    router.push('/dashboard/portfolios/new')
+                                } else {
+                                    setPortfolioId(e.target.value)
+                                }
+                            }}
                         >
-                            {portfolios.map(p => <option key={p.id} value={p.id}>{p.name} ({p.currency})</option>)}
+                            {portfolios.map(p => <option key={p.id} value={p.id} className="bg-zinc-950 text-white">{p.name} ({p.currency})</option>)}
+                            <option value="CREATE_NEW" className="bg-zinc-900 text-emerald-400 font-bold">+ Crear Nuevo Portafolio</option>
                         </select>
                     </div>
                     <div className="space-y-3">
@@ -171,13 +178,14 @@ export default function AddTransactionForm() {
                     <div className="space-y-3">
                         <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Categoría</label>
                         <select
-                            className="w-full bg-[var(--btn-bg-disabled)] border border-[var(--btn-border-default)] rounded-xl p-3 text-white focus:border-blue-500/50 outline-none transition-colors"
+                            className="w-full bg-zinc-900 border border-zinc-700/50 rounded-xl p-3 text-white focus:border-blue-500/50 outline-none transition-colors"
                             value={assetType}
                             onChange={e => setAssetType(e.target.value)}
                         >
-                            <option value="CRYPTO">Criptoactivos</option>
-                            <option value="STOCK">Acciones / ETFs</option>
-                            <option value="FIAT">Divisas / Liquidez</option>
+                            <option value="CRYPTO" className="bg-zinc-950 text-white">Criptoactivos</option>
+                            <option value="STOCK" className="bg-zinc-950 text-white">Acciones / ETFs</option>
+                            <option value="BOND" className="bg-zinc-950 text-white cursor-pointer hover:bg-zinc-800">Bonos</option>
+                            <option value="FIAT" className="bg-zinc-950 text-white">Divisas / Liquidez</option>
                         </select>
                     </div>
                     <div className="space-y-3 md:col-span-2">
@@ -221,15 +229,15 @@ export default function AddTransactionForm() {
                     <div className="space-y-3">
                         <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-blue-400">Tipo Operación</label>
                         <select
-                            className="w-full bg-[var(--btn-bg-disabled)] border border-[var(--btn-border-default)] rounded-xl p-3 text-white focus:border-blue-400/50 outline-none transition-colors"
+                            className="w-full bg-zinc-900 border border-zinc-700/50 rounded-xl p-3 text-white focus:border-blue-400/50 outline-none transition-colors"
                             value={txType}
                             onChange={e => setTxType(e.target.value)}
                         >
-                            <option value="BUY">Comprar</option>
-                            <option value="SELL">Vender</option>
-                            <option value="DEPOSIT">Depósito</option>
-                            <option value="WITHDRAWAL">Retiro</option>
-                            <option value="DIVIDEND">Dividendo</option>
+                            <option value="BUY" className="bg-zinc-950 text-white">Comprar</option>
+                            <option value="SELL" className="bg-zinc-950 text-white">Vender</option>
+                            <option value="DEPOSIT" className="bg-zinc-950 text-white">Depósito</option>
+                            <option value="WITHDRAWAL" className="bg-zinc-950 text-white">Retiro</option>
+                            <option value="DIVIDEND" className="bg-zinc-950 text-white">Dividendo</option>
                         </select>
                     </div>
                     <div className="space-y-3">
@@ -278,7 +286,7 @@ export default function AddTransactionForm() {
                 <button
                     type="submit"
                     disabled={loading}
-                    className="w-full py-5 bg-[var(--text-primary)] text-[var(--bg-primary)] font-extrabold uppercase tracking-[0.3em] text-xs hover:opacity-90 active:scale-[0.98] transition-all rounded-2xl shadow-[var(--widget-shadow-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--btn-focus-ring)]"
+                    className="w-full py-5 bg-white text-black font-extrabold uppercase tracking-[0.3em] text-xs hover:bg-zinc-200 active:scale-[0.98] transition-all rounded-2xl shadow-[var(--widget-shadow-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
                 >
                     {loading ? 'Confirmando en el Ledger...' : 'Ejecutar Transacción'}
                 </button>

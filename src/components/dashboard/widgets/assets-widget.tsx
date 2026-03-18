@@ -15,7 +15,7 @@ interface AssetsWidgetProps {
 
 type SortKey = 'symbol' | 'value' | 'pnl'
 type SortDir = 'asc' | 'desc'
-type TypeFilter = 'ALL' | 'CRYPTO' | 'STOCK' | 'FIAT'
+type TypeFilter = 'ALL' | 'CRYPTO' | 'STOCK' | 'FIAT' | 'BOND'
 
 export const AssetsWidget = memo(function AssetsWidget({ positions, currency, getRate, extendedPrices = {} }: AssetsWidgetProps) {
     const [sortKey, setSortKey] = useState<SortKey>('value')
@@ -78,6 +78,7 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
         { key: 'ALL', label: 'Todo' },
         { key: 'CRYPTO', label: 'Cripto' },
         { key: 'STOCK', label: 'Acciones' },
+        { key: 'BOND', label: 'Bonos' },
         { key: 'FIAT', label: 'Cash' },
     ]
 
