@@ -12,7 +12,7 @@ export async function GET(request: Request) {
 
     const { searchParams } = new URL(request.url);
     const q = searchParams.get('q');
-    const type = searchParams.get('type') as 'STOCK' | 'CRYPTO' | null;
+    const type = searchParams.get('type') as 'STOCK' | 'CRYPTO' | 'BOND' | null;
 
     if (!q) return NextResponse.json([]);
 

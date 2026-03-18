@@ -1,7 +1,7 @@
 export type MarketAsset = {
     symbol: string;
     name: string;
-    type: 'STOCK' | 'CRYPTO';
+    type: 'STOCK' | 'CRYPTO' | 'BOND';
     exchange?: string;
 }
 
@@ -47,7 +47,7 @@ async function getCryptoSymbols(apiKey: string): Promise<MarketAsset[]> {
     }
 }
 
-export async function searchAssets(query: string, typeFilter?: 'STOCK' | 'CRYPTO'): Promise<MarketAsset[]> {
+export async function searchAssets(query: string, typeFilter?: 'STOCK' | 'CRYPTO' | 'BOND'): Promise<MarketAsset[]> {
     if (!query || query.length < 1) return [];
 
     const apiKey = process.env.FINNHUB_API_KEY;
@@ -92,11 +92,18 @@ export async function searchAssets(query: string, typeFilter?: 'STOCK' | 'CRYPTO
 
         return (data.result || [])
             .map((item: any) => {
-                let assetType: 'STOCK' | 'CRYPTO' = 'STOCK';
-                // Basic detection for fallback
-                if (item.type && (item.type.toLowerCase().includes('crypto') || item.type.toLowerCase().includes('digital currency'))) {
+                let assetType: 'STOCK' | 'CRYPTO' | 'BOND' = 'STOCK';
+                
+                // If user specifically requested BOND, force the results to be categorized as BOND
+                // so they aren't filtered out and are saved correctly in the DB
+                if (typeFilter === 'BOND') {
+                    assetType = 'BOND';
+                } else if (item.type && (item.type.toLowerCase().includes('crypto') || item.type.toLowerCase().includes('digital currency'))) {
                     assetType = 'CRYPTO';
+                } else if (item.type && item.type.toLowerCase().includes('bond')) {
+                    assetType = 'BOND';
                 }
+
                 return {
                     symbol: item.symbol,
                     name: item.description,
