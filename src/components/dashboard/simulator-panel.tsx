@@ -56,7 +56,7 @@ export function SimulatorPanel({ initialPositions }: SimulatorPanelProps) {
     // Sync input with slider (External Updates) only when NOT editing
     useEffect(() => {
         if (!isEditing) {
-            const currentPrice = Math.round(basePrice * (1 + (adjustments['USD_RATE'] || 0) / 100))
+            const currentPrice = adjustments['USD_RATE'] > 0 ? adjustments['USD_RATE'] : Math.round(basePrice)
             setInputValue(currentPrice.toString())
         }
     }, [adjustments['USD_RATE'], basePrice, isEditing])
@@ -66,10 +66,10 @@ export function SimulatorPanel({ initialPositions }: SimulatorPanelProps) {
         setInputValue(newVal)
 
         const targetPrice = parseFloat(newVal)
-        if (!isNaN(targetPrice) && basePrice > 0) {
-            const newPct = ((targetPrice / basePrice) - 1) * 100
-            // Update the slider/simulation live
-            setAdjustment('USD_RATE', Math.round(newPct))
+        if (!isNaN(targetPrice) && targetPrice > 0) {
+            setAdjustment('USD_RATE', targetPrice)
+        } else if (newVal === '') {
+            setAdjustment('USD_RATE', 0)
         }
     }
 
@@ -139,35 +139,26 @@ export function SimulatorPanel({ initialPositions }: SimulatorPanelProps) {
                                 <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-2">Variables Macro</p>
 
                                 <div className="space-y-1">
-                                    <div className="flex justify-between items-center">
-                                        <div className="flex items-center gap-2 text-xs font-medium text-zinc-300">
-                                            <div className="p-1 rounded bg-white/5"><DollarSign className="w-3.5 h-3.5 text-emerald-400" /></div>
-                                            Dólar (FX)
+                                    <div className="flex justify-between items-center mb-1">
+                                        <div className="flex flex-col">
+                                            <div className="flex items-center gap-2 text-xs font-medium text-zinc-300">
+                                                <div className="p-1 rounded bg-white/5"><DollarSign className="w-3.5 h-3.5 text-emerald-400" /></div>
+                                                Dólar (FX)
+                                            </div>
+                                            {adjustments['USD_RATE'] > 0 && <span className="text-[10px] text-emerald-500/70 ml-8 mt-0.5">Valor forzado manualmente</span>}
                                         </div>
-                                        <div className="flex items-center gap-2">
-                                            <div className="relative group">
-                                                <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] text-zinc-500">$</span>
-                                                <input
-                                                    type="number"
-                                                    value={inputValue}
-                                                    onFocus={() => setIsEditing(true)}
-                                                    onBlur={() => setIsEditing(false)}
-                                                    onChange={handleInputChange}
-                                                    className="w-16 bg-zinc-900 border border-white/10 rounded text-right text-xs font-mono font-bold text-emerald-400 py-1 pr-1 pl-4 focus:outline-none focus:border-emerald-500/50 focus:scale-[1.015] focus:-translate-y-[2px] focus:ring-1 focus:ring-emerald-500/50 transition-all duration-300 ease-out"
-                                                />
-                                            </div>
-                                            <div className={cn("font-mono text-xs font-bold bg-white/5 px-1.5 py-1 rounded min-w-[3rem] text-center", adjustments['USD_RATE'] !== 0 ? "text-emerald-400" : "text-zinc-600")}>
-                                                {adjustments['USD_RATE'] > 0 ? '+' : ''}{adjustments['USD_RATE']}%
-                                            </div>
+                                        <div className="relative group">
+                                            <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] text-zinc-500">$</span>
+                                            <input
+                                                type="number"
+                                                value={inputValue}
+                                                onFocus={() => setIsEditing(true)}
+                                                onBlur={() => setIsEditing(false)}
+                                                onChange={handleInputChange}
+                                                className="w-20 bg-zinc-900 border border-white/10 rounded-lg text-right text-xs font-mono font-bold text-emerald-400 py-1.5 pr-2 pl-4 focus:outline-none focus:border-emerald-500/50 focus:scale-[1.02] focus:ring-1 focus:ring-emerald-500/50 transition-all duration-300 ease-out"
+                                            />
                                         </div>
                                     </div>
-                                    <SimulationSlider
-                                        value={adjustments['USD_RATE'] || 0}
-                                        onChange={(v) => setAdjustment('USD_RATE', v)}
-                                        colorClass="emerald"
-                                        compact={true} // Use compact mode for slider since we have custom header
-                                        hideHeader={true} // New prop to hide default header
-                                    />
                                 </div>
 
                                 <SimulationSlider
@@ -224,6 +215,9 @@ interface SimulationSliderProps {
 }
 
 function SimulationSlider({ icon, label, value, onChange, colorClass, compact = false, hideHeader = false }: SimulationSliderProps) {
+    const [isEditing, setIsEditing] = useState(false)
+    const [editValue, setEditValue] = useState('')
+
     const colors = {
         blue: 'accent-blue-500 text-blue-400 bg-blue-500',
         emerald: 'accent-emerald-500 text-emerald-400 bg-emerald-500',
@@ -238,14 +232,36 @@ function SimulationSlider({ icon, label, value, onChange, colorClass, compact = 
     return (
         <div className={cn("space-y-2", compact ? "space-y-1" : "")}>
             {(!compact && !hideHeader) && (
-                <div className="flex justify-between items-center">
+                <div className="flex justify-between items-center mb-1">
                     <div className="flex items-center gap-2 text-xs font-medium text-zinc-300">
                         {icon && <div className="p-1 rounded bg-white/5">{icon}</div>}
                         {label}
                     </div>
-                    <div className={cn("font-mono text-xs font-bold bg-white/5 px-1.5 py-0.5 rounded", value !== 0 ? textColor : "text-zinc-600")}>
-                        {value > 0 ? '+' : ''}{value}%
-                    </div>
+                    {isEditing ? (
+                         <input
+                             autoFocus
+                             type="number"
+                             value={editValue}
+                             onChange={(e) => setEditValue(e.target.value)}
+                             onBlur={() => {
+                                 setIsEditing(false)
+                                 const parsed = parseInt(editValue)
+                                 if (!isNaN(parsed)) onChange(parsed)
+                             }}
+                             onKeyDown={(e) => {
+                                 if (e.key === 'Enter') e.currentTarget.blur()
+                             }}
+                             className={cn("w-14 bg-black/50 border border-white/20 rounded text-right text-xs font-mono font-bold px-1.5 py-0.5 outline-none focus:border-white/50", textColor)}
+                         />
+                    ) : (
+                        <div 
+                            title="Haz clic para escribir un número manual"
+                            onClick={() => { setIsEditing(true); setEditValue(value.toString()) }}
+                            className={cn("font-mono text-xs font-bold bg-white/5 px-1.5 py-0.5 rounded cursor-pointer hover:bg-white/10 transition-colors", value !== 0 ? textColor : "text-zinc-600")}
+                        >
+                            {value > 0 ? '+' : ''}{value}%
+                        </div>
+                    )}
                 </div>
             )}
 
@@ -277,8 +293,32 @@ function SimulationSlider({ icon, label, value, onChange, colorClass, compact = 
                 />
 
                 {compact && (
-                    <div className={cn("absolute right-0 font-mono text-[10px] font-bold pointer-events-none", value !== 0 ? textColor : "text-zinc-600")}>
-                        {value > 0 ? '+' : ''}{value}%
+                    <div className={cn("absolute right-0 z-20", isEditing ? "w-12 -top-1" : "top-1/2 -translate-y-1/2")}>
+                        {isEditing ? (
+                            <input
+                                autoFocus
+                                type="number"
+                                value={editValue}
+                                onChange={(e) => setEditValue(e.target.value)}
+                                onBlur={() => {
+                                    setIsEditing(false)
+                                    const parsed = parseInt(editValue)
+                                    if (!isNaN(parsed)) onChange(parsed)
+                                }}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter') e.currentTarget.blur()
+                                }}
+                                className={cn("w-full bg-black/80 border border-white/20 rounded text-right text-[10px] font-mono font-bold px-1 py-0.5 outline-none focus:border-white/50", textColor)}
+                            />
+                        ) : (
+                            <div 
+                                title="Editar"
+                                onClick={() => { setIsEditing(true); setEditValue(value.toString()) }}
+                                className={cn("font-mono text-[10px] font-bold cursor-pointer hover:underline bg-[#050505] px-1 rounded", value !== 0 ? textColor : "text-zinc-600")}
+                            >
+                                {value > 0 ? '+' : ''}{value}%
+                            </div>
+                        )}
                     </div>
                 )}
             </div>
