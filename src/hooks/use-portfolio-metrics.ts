@@ -42,7 +42,7 @@ export function usePortfolioMetrics({
             return dolarRates?.blue?.venta || 1200
         }
 
-        const usdRateMult = simActive ? 1 + (adjustments['USD_RATE'] || 0) / 100 : 1
+        const usdOverride = simActive && adjustments['USD_RATE'] > 0 ? adjustments['USD_RATE'] : null
         const inflationMult = simActive ? 1 + (adjustments['INFLATION'] || 0) / 100 : 1
 
         const valued = currentPositions.map((pos: SerializedAssetPosition) => {
@@ -63,7 +63,7 @@ export function usePortfolioMetrics({
             // ARS Conversion per asset type
             const originalRate = getRateRaw(pos.type)
             // Simulated rate applies ONLY to current value, not historical cost
-            const simRate = simActive ? originalRate * usdRateMult : originalRate
+            const simRate = (simActive && usdOverride !== null) ? usdOverride : originalRate
 
             const valueARS = valueUSD.times(simRate)
             const posTotalCostARS = posTotalCostUSD.times(originalRate) // Cost is historical — always original rate
