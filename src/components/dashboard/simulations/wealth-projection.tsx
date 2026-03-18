@@ -1,7 +1,7 @@
 
 'use client'
 
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo, useEffect, useRef } from 'react'
 import { calculateCompoundInterest } from '@/lib/simulation-engine'
 import { useRates } from '@/context/price-context'
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts'
@@ -85,10 +85,18 @@ export function WealthProjection({ initialWealth, currency = 'USD' }: WealthProj
     const [years, setYears] = useState(10)
     const [rate, setRate] = useState(8)
 
-    // Sync inputWealth with initialWealth when it changes from props, rounding it
+    // Initialize inputWealth only once or when it was 0, to avoid overwriting user edits on live price ticks
+    const hasInitialized = useRef(false)
+    const lastCurrency = useRef(currency)
+    
     useEffect(() => {
-        setInputWealth(Math.round(initialWealth))
-    }, [initialWealth])
+        // Update if it's the first time we get a valid value, OR if the currency changed.
+        if ((!hasInitialized.current && initialWealth > 0) || lastCurrency.current !== currency) {
+            setInputWealth(Math.round(initialWealth))
+            hasInitialized.current = true
+            lastCurrency.current = currency
+        }
+    }, [initialWealth, currency])
 
     const data = useMemo(() => {
         return calculateCompoundInterest(inputWealth, monthlyContribution, rate, years)
