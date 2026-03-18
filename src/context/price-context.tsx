@@ -37,6 +37,8 @@ type SettingsContextType = {
     isConnected: boolean
     privacyMode: boolean
     togglePrivacyMode: () => void
+    refreshInterval: number
+    setRefreshInterval: (interval: number) => void
 }
 
 const LivePricesContext = createContext<LivePricesContextType>({ prices: {}, extendedPrices: {} })
@@ -44,7 +46,9 @@ const RatesContext = createContext<RatesContextType>({ exchangeRates: DEFAULT_RA
 const SettingsContext = createContext<SettingsContextType>({
     isConnected: false,
     privacyMode: false,
-    togglePrivacyMode: () => { }
+    togglePrivacyMode: () => { },
+    refreshInterval: 15,
+    setRefreshInterval: () => { }
 })
 
 // ─── HOOKS ────────────────────────────────────────────────────
@@ -94,8 +98,20 @@ export function PriceProvider({ children, initialPrices, initialRates, symbols, 
     const [dolarRates, setDolarRates] = useState<Record<string, DolarRate>>({})
     const [isConnected, setIsConnected] = useState(false)
     const [privacyMode, setPrivacyMode] = useState(initialPrivacyMode)
+    const [refreshInterval, setRefreshInterval] = useState(15) // Default 15s for free users
     const socketRef = useRef<WebSocket | null>(null)
     const symbolsKey = useMemo(() => symbols.join(','), [symbols])
+
+    // Load initial interval from localStorage
+    useEffect(() => {
+        const saved = localStorage.getItem('pragma_refresh_interval')
+        if (saved) setRefreshInterval(Number(saved))
+    }, [])
+
+    const handleSetRefreshInterval = useCallback((val: number) => {
+        setRefreshInterval(val)
+        localStorage.setItem('pragma_refresh_interval', val.toString())
+    }, [])
 
     const togglePrivacyMode = useCallback(() => {
         setPrivacyMode(prev => !prev)
@@ -185,16 +201,16 @@ export function PriceProvider({ children, initialPrices, initialRates, symbols, 
         }
 
         fetchLivePrices()
-        // Poll every 5 seconds
-        const interval = setInterval(fetchLivePrices, 5 * 1000)
+        // Poll every refreshInterval seconds
+        const interval = setInterval(fetchLivePrices, refreshInterval * 1000)
         return () => clearInterval(interval)
-    }, [symbolsKey])
+    }, [symbolsKey, refreshInterval])
 
 
     // ─── MEMOIZED VALUES (one per context) ────────────────────
     const livePricesValue = useMemo(() => ({ prices, extendedPrices }), [prices, extendedPrices])
     const ratesValue = useMemo(() => ({ exchangeRates, dolarRates }), [exchangeRates, dolarRates])
-    const settingsValue = useMemo(() => ({ isConnected, privacyMode, togglePrivacyMode }), [isConnected, privacyMode, togglePrivacyMode])
+    const settingsValue = useMemo(() => ({ isConnected, privacyMode, togglePrivacyMode, refreshInterval, setRefreshInterval: handleSetRefreshInterval }), [isConnected, privacyMode, togglePrivacyMode, refreshInterval, handleSetRefreshInterval])
 
     return (
         <SettingsContext.Provider value={settingsValue}>
