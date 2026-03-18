@@ -1,12 +1,10 @@
 'use client'
 
-import { memo, useEffect, useState, useMemo, useRef, useCallback } from 'react'
-import { Newspaper, RefreshCw } from 'lucide-react'
+import { memo, useEffect, useState, useMemo, useCallback } from 'react'
+import { Newspaper, RefreshCw, Search } from 'lucide-react'
 import { formatDistanceToNow } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { cn } from '@/lib/utils'
-
-const CATEGORIES = ['Mis Activos', 'Cripto', 'Acciones', 'Bonos', 'Tecnología', 'Energía', 'Salud']
 
 interface NewsItem {
     uuid: string
@@ -23,94 +21,148 @@ interface NewsWidgetProps {
 }
 
 export const NewsWidget = memo(function NewsWidget({ symbols }: NewsWidgetProps) {
-    const [news, setNews] = useState<NewsItem[]>([])
-    const [loading, setLoading] = useState(true)
+    // Cache stores data per tab to allow instant switching
+    const [newsCache, setNewsCache] = useState<Record<string, { data: NewsItem[], timestamp: number }>>({})
+    const [isFetching, setIsFetching] = useState(true)
     const [error, setError] = useState<string | null>(null)
-    const [activeCategory, setActiveCategory] = useState(CATEGORIES[0])
+    const [activeTab, setActiveTab] = useState('Mercado Global')
+    
+    // Manual search state
+    const [searchMode, setSearchMode] = useState(false)
+    const [searchValue, setSearchValue] = useState('')
+    const [searchedSymbol, setSearchedSymbol] = useState('')
 
-    // Non-reactive guard for the news fetch
-    const lastFetchRef = useRef<{time: number, sig: string}>({ time: 0, sig: '' })
-    const symbolsRef = useRef(symbols)
-    symbolsRef.current = symbols
+    // Dynamic tabs based on user's portfolio and active search
+    const tabs = useMemo(() => {
+        const base = ['Mercado Global', ...[...symbols].sort()]
+        if (searchedSymbol && !base.includes(searchedSymbol)) {
+            base.push(searchedSymbol)
+        }
+        return base
+    }, [symbols, searchedSymbol])
 
-    const fetchNews = useCallback(async (isManual = false) => {
-        const currentSymbols = symbolsRef.current
-        const sig = `${activeCategory}-${[...currentSymbols].sort().join(',')}`
+    const fetchNews = useCallback(async (tab: string, force = false) => {
+        const cached = newsCache[tab]
         const now = Date.now()
-
-        // 30 minute lock for news unless manual refresh
-        if (!isManual && sig === lastFetchRef.current.sig && (now - lastFetchRef.current.time < 15 * 60 * 1000)) {
-            return
+        
+        // Cache valid for 15 minutes unless forced refresh
+        if (!force && cached && (now - cached.timestamp < 15 * 60 * 1000)) {
+            return;
         }
 
         try {
-            setLoading(true)
+            // Only show hard loading skeleton if we have NO cached data for this tab at all
+            if (!cached?.data?.length) setIsFetching(true)
             setError(null)
             
             let url = '/api/news'
-            if (activeCategory === 'Mis Activos') {
-                const topSymbols = currentSymbols.slice(0, 5).join(',')
+            if (tab === 'Mercado Global') {
+                const topSymbols = symbols.slice(0, 5).join(',')
                 url = topSymbols ? `/api/news?symbols=${topSymbols}` : '/api/news'
             } else {
-                url = `/api/news?category=${activeCategory}`
+                // Specific symbol tab
+                url = `/api/news?symbols=${tab}`
             }
             
             const res = await fetch(url)
             if (!res.ok) throw new Error('Failed to fetch')
             
             const data = await res.json()
-            setNews(data.news || [])
-            lastFetchRef.current = { time: now, sig: sig }
+            setNewsCache(prev => ({
+                ...prev,
+                [tab]: { data: data.news || [], timestamp: now }
+            }))
         } catch (err) {
             console.error(err)
             setError('No se pudieron cargar las noticias.')
         } finally {
-            setLoading(false)
+            setIsFetching(false)
         }
-    }, [activeCategory])
+    }, [symbols, newsCache])
 
-    const symbolsKey = useMemo(() => [...symbols].sort().join(','), [symbols])
-
+    // Trigger fetch on tab change (cache handling inside fetchNews)
     useEffect(() => {
-        fetchNews(false)
-        const interval = setInterval(() => fetchNews(false), 30 * 60 * 1000)
+        fetchNews(activeTab)
+    }, [activeTab, fetchNews])
+
+    // Background refresh for active tab every 15 mins
+    useEffect(() => {
+        const interval = setInterval(() => fetchNews(activeTab, true), 15 * 60 * 1000)
         return () => clearInterval(interval)
-    }, [symbolsKey, fetchNews])
+    }, [activeTab, fetchNews])
+
+    const handleSearch = (e: React.FormEvent) => {
+        e.preventDefault()
+        if (searchValue.trim()) {
+            const sym = searchValue.trim().toUpperCase()
+            setSearchedSymbol(sym)
+            setActiveTab(sym)
+            setSearchMode(false)
+            setSearchValue('')
+        }
+    }
+
+    const currentNews = newsCache[activeTab]?.data || []
+    const showSkeleton = isFetching && currentNews.length === 0
 
     return (
         <div className="w-full relative">
             <div className="absolute top-[-36px] right-2 z-10">
                 <button 
-                    onClick={() => fetchNews(true)}
-                    disabled={loading}
+                    onClick={() => fetchNews(activeTab, true)}
+                    disabled={isFetching}
                     className="p-1.5 text-zinc-500 hover:text-white rounded-md transition-colors disabled:opacity-50"
-                    title="Actualizar noticias"
+                    title="Actualizar noticias actuales"
                 >
-                    <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+                    <RefreshCw className={cn("w-3.5 h-3.5", isFetching && "animate-spin text-emerald-400")} />
                 </button>
             </div>
             
             <div className="px-4 pb-4">
-                {/* Horizontal Category Filters */}
-                <div className="flex gap-2 mb-4 overflow-x-auto pb-2 scrollbar-none snap-x relative mask-fade-right">
-                    {CATEGORIES.map(cat => (
+                {/* TradingView-style symbol tabs */}
+                <div className="flex gap-2 mb-4 overflow-x-auto pb-2 scrollbar-none snap-x relative mask-fade-right items-center">
+                    {tabs.map(tab => (
                         <button
-                            key={cat}
-                            onClick={() => setActiveCategory(cat)}
+                            key={tab}
+                            onClick={() => setActiveTab(tab)}
                             className={cn(
                                 "px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-300 snap-start border shrink-0",
-                                activeCategory === cat 
+                                activeTab === tab 
                                     ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30 shadow-[0_0_15px_rgba(16,185,129,0.15)]" 
                                     : "bg-zinc-900/50 text-zinc-400 border-white/5 hover:bg-zinc-800 hover:text-zinc-200"
                             )}
                         >
-                            {cat}
+                            {tab}
                         </button>
                     ))}
+                    
+                    {/* Search Field for arbitrary tickers */}
+                    {searchMode ? (
+                        <form onSubmit={handleSearch} className="flex items-center shrink-0 animate-in fade-in slide-in-from-right-4 duration-300">
+                            <input
+                                autoFocus
+                                type="text"
+                                placeholder="Ticker (ej. AAPL)"
+                                value={searchValue}
+                                onChange={e => setSearchValue(e.target.value)}
+                                onBlur={() => !searchValue && setSearchMode(false)}
+                                className="w-32 bg-zinc-950 border border-emerald-500/50 rounded-full text-xs font-mono font-bold text-white px-3 py-1.5 outline-none focus:ring-2 focus:ring-emerald-500/20"
+                            />
+                        </form>
+                    ) : (
+                        <button
+                            onClick={() => setSearchMode(true)}
+                            className="px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-300 snap-start border shrink-0 bg-zinc-900/30 text-zinc-500 border-white/5 hover:bg-zinc-800 hover:text-white flex items-center gap-1.5 ml-1"
+                            title="Buscar noticias por Símbolo"
+                        >
+                            <Search className="w-3.5 h-3.5" />
+                            Buscar...
+                        </button>
+                    )}
                 </div>
 
-                <div className="space-y-4 max-h-[350px] overflow-y-auto pr-2 custom-scrollbar">
-                    {loading && news.length === 0 ? (
+                <div className={cn("space-y-4 max-h-[350px] overflow-y-auto pr-2 custom-scrollbar transition-opacity duration-300", isFetching ? "opacity-60" : "opacity-100")}>
+                    {showSkeleton ? (
                         <div className="space-y-3">
                             {[1, 2, 3].map(i => (
                                 <div key={i} className="animate-pulse flex gap-4 p-3 rounded-xl bg-white/[0.02] border border-white/5">
@@ -128,11 +180,11 @@ export const NewsWidget = memo(function NewsWidget({ symbols }: NewsWidgetProps)
                         </div>
                     ) : error ? (
                         <div className="text-sm text-zinc-500 text-center py-8">{error}</div>
-                    ) : news.length === 0 ? (
-                        <div className="text-sm text-zinc-500 text-center py-8">No hay noticias recientes para tus activos.</div>
+                    ) : currentNews.length === 0 ? (
+                        <div className="text-sm text-zinc-500 text-center py-8">No hay noticias recientes para {activeTab}.</div>
                     ) : (
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            {news.map((item) => (
+                            {currentNews.map((item) => (
                                 <a 
                                     key={item.uuid} 
                                     href={item.link} 
@@ -141,7 +193,7 @@ export const NewsWidget = memo(function NewsWidget({ symbols }: NewsWidgetProps)
                                     className="group flex gap-4 p-3 rounded-xl bg-white/[0.01] border border-white/5 hover:border-zinc-700 hover:bg-white/[0.03] transition-all duration-300 hover:shadow-lg hover:shadow-black/50"
                                 >
                                     {item.thumbnail ? (
-                                        <div className="w-20 h-20 shrink-0 overflow-hidden rounded-lg bg-zinc-900">
+                                        <div className="w-20 h-20 shrink-0 overflow-hidden rounded-lg bg-zinc-900 border border-white/5">
                                             <img 
                                                 src={item.thumbnail} 
                                                 alt={item.title} 
@@ -166,7 +218,7 @@ export const NewsWidget = memo(function NewsWidget({ symbols }: NewsWidgetProps)
                                             </div>
                                             <div className="flex gap-1.5 overflow-hidden">
                                                 {item.relatedTickers?.slice(0, 3).map(ticker => (
-                                                    <span key={ticker} className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400">
+                                                    <span key={ticker} className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-zinc-800/80 text-zinc-400">
                                                         {ticker}
                                                     </span>
                                                 ))}
