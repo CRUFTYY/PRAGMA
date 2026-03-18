@@ -1,16 +1,14 @@
-export type MarketAsset = {
-    symbol: string;
-    name: string;
-    type: 'STOCK' | 'CRYPTO' | 'BOND';
-    exchange?: string;
-}
+import { MarketAsset, BondMetadata } from './types';
+export type { MarketAsset, BondMetadata };
+
 
 // Cache for crypto symbols
 let globalCryptoCache: MarketAsset[] | null = null;
 let lastCacheUpdate = 0;
 const CACHE_DURATION = 1000 * 60 * 60; // 1 hour
 
-import { ARGENTINE_SOVEREIGN_BONDS, getBondBySymbol } from './bonds';
+import { ARGENTINE_SOVEREIGN_BONDS } from '@/lib/bonds_data';
+
 
 
 async function getCryptoSymbols(apiKey: string): Promise<MarketAsset[]> {
@@ -98,9 +96,9 @@ export async function searchAssets(query: string, typeFilter?: 'STOCK' | 'CRYPTO
         };
 
         // 0. Internal Metadata Search (Highest Priority)
-        const matchedBonds = ARGENTINE_SOVEREIGN_BONDS.filter(b => 
+        const matchedBonds = ARGENTINE_SOVEREIGN_BONDS.filter((b: BondMetadata) => 
             b.symbol.includes(queryUpper) || b.name.toUpperCase().includes(queryUpper)
-        ).map(b => ({
+        ).map((b: BondMetadata) => ({
             symbol: b.symbol + (b.currency === 'USD' ? 'D.BA' : '.BA'),
             name: b.name,
             type: 'BOND' as const,
@@ -108,11 +106,17 @@ export async function searchAssets(query: string, typeFilter?: 'STOCK' | 'CRYPTO
         }));
         results.push(...matchedBonds);
 
+        // Parallelize all Yahoo Finance requests
         try {
-            // First: Standard Yahoo Finance Search
-            const yfSearchRes = await fetch(`https://query2.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(query)}&quotesCount=10&newsCount=0`, { headers: yfHeaders });
-            if (yfSearchRes.ok) {
-                const yfSearchData = await yfSearchRes.json();
+            const [searchRes, chartRes, dChartRes] = await Promise.allSettled([
+                fetch(`https://query2.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(query)}&quotesCount=10&newsCount=0`, { headers: yfHeaders }),
+                fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${queryUpper}.BA?interval=1d`, { headers: yfHeaders }),
+                !queryUpper.endsWith('D') ? fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${queryUpper}D.BA?interval=1d`, { headers: yfHeaders }) : Promise.resolve(null)
+            ]);
+
+            // Handle Search Results
+            if (searchRes.status === 'fulfilled' && searchRes.value?.ok) {
+                const yfSearchData = await searchRes.value.json();
                 if (yfSearchData.quotes && Array.isArray(yfSearchData.quotes)) {
                     yfSearchData.quotes.forEach((q: any) => {
                         if (q.quoteType === 'ETF' || q.quoteType === 'MUTUALFUND' || q.typeDisp?.toLowerCase().includes('bond')) {
@@ -126,18 +130,13 @@ export async function searchAssets(query: string, typeFilter?: 'STOCK' | 'CRYPTO
                     });
                 }
             }
-        } catch (e) {
-            console.error("Yahoo Search API error:", e);
-        }
 
-        try {
-            // Second: Dynamic Argentine Bond Check (.BA)
-            const baSymbol = `${queryUpper}.BA`;
-            const yfChartRes = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${baSymbol}?interval=1d`, { headers: yfHeaders });
-            if (yfChartRes.ok) {
-                const yfChartData = await yfChartRes.json();
+            // Handle .BA Chart Results
+            if (chartRes.status === 'fulfilled' && chartRes.value?.ok) {
+                const yfChartData = await chartRes.value.json();
                 if (yfChartData.chart?.result?.[0]?.meta) {
                     const meta = yfChartData.chart.result[0].meta;
+                    const baSymbol = `${queryUpper}.BA`;
                     if (!results.find(r => r.symbol === baSymbol)) {
                         results.unshift({
                             symbol: baSymbol,
@@ -148,32 +147,25 @@ export async function searchAssets(query: string, typeFilter?: 'STOCK' | 'CRYPTO
                     }
                 }
             }
-        } catch (e) {
-            console.error("Yahoo Chart API error (.BA):", e);
-        }
 
-        try {
-            // Also check for 'D' suffix (USD equivalent)
-            if (!queryUpper.endsWith('D')) {
-                const baDSymbol = `${queryUpper}D.BA`;
-                const yfDChartRes = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${baDSymbol}?interval=1d`, { headers: yfHeaders });
-                if (yfDChartRes.ok) {
-                    const yfDChartData = await yfDChartRes.json();
-                    if (yfDChartData.chart?.result?.[0]?.meta) {
-                        const metaD = yfDChartData.chart.result[0].meta;
-                        if (!results.find(r => r.symbol === baDSymbol)) {
-                            results.push({
-                                symbol: baDSymbol,
-                                name: metaD.shortName || metaD.longName || baDSymbol,
-                                type: 'BOND' as const,
-                                exchange: metaD.exchangeName || 'BCBA'
-                            });
-                        }
+            // Handle D.BA Chart Results
+            if (dChartRes.status === 'fulfilled' && dChartRes.value && dChartRes.value.ok) {
+                const yfDChartData = await dChartRes.value.json();
+                if (yfDChartData.chart?.result?.[0]?.meta) {
+                    const metaD = yfDChartData.chart.result[0].meta;
+                    const baDSymbol = `${queryUpper}D.BA`;
+                    if (!results.find(r => r.symbol === baDSymbol)) {
+                        results.push({
+                            symbol: baDSymbol,
+                            name: metaD.shortName || metaD.longName || baDSymbol,
+                            type: 'BOND' as const,
+                            exchange: metaD.exchangeName || 'BCBA'
+                        });
                     }
                 }
             }
         } catch (e) {
-            console.error("Yahoo Chart API error (D.BA):", e);
+            console.error("Yahoo API Parallel Error:", e);
         }
 
         return results.slice(0, 15);
@@ -208,7 +200,19 @@ export async function searchAssets(query: string, typeFilter?: 'STOCK' | 'CRYPTO
     }
 }
 
+// Cache for quotes
+const quoteCache = new Map<string, { price: number, timestamp: number }>();
+const QUOTE_CACHE_DURATION = 1000 * 30; // 30 seconds
+
 export async function getLiveQuote(symbol: string): Promise<number> {
+    if (!symbol) return 0;
+    
+    // Check cache
+    const cached = quoteCache.get(symbol);
+    if (cached && (Date.now() - cached.timestamp < QUOTE_CACHE_DURATION)) {
+        return cached.price;
+    }
+
     const apiKey = process.env.FINNHUB_API_KEY;
     if (!apiKey) return 0;
 
@@ -224,7 +228,12 @@ export async function getLiveQuote(symbol: string): Promise<number> {
 
         if (!res.ok) return 0;
         const data = await res.json();
-        return data.c || 0;
+        const price = data.c || 0;
+        
+        // Update cache
+        quoteCache.set(symbol, { price, timestamp: Date.now() });
+        
+        return price;
     } catch (error) {
         return 0;
     }

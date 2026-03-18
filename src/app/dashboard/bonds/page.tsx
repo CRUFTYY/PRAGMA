@@ -1,11 +1,16 @@
 import { Suspense } from 'react';
 import { ScrollText, TrendingUp, DollarSign, Wallet } from 'lucide-react';
-import { ARGENTINE_SOVEREIGN_BONDS, calculateParity, estimateTIR } from '@/lib/bonds';
+import { calculateParity, estimateTIR } from '@/lib/bonds';
+import { ARGENTINE_SOVEREIGN_BONDS } from '@/lib/bonds_data';
+import { BondMetadata } from '@/lib/types';
 import { getCurrentPrice } from '@/lib/market';
 
-async function BondRow({ bond }: { bond: any }) {
-    const ticker = bond.symbol + (bond.currency === 'USD' ? 'D.BA' : '.BA');
-    const price = await getCurrentPrice(ticker);
+interface BondRowProps {
+    bond: BondMetadata;
+    price: number;
+}
+
+function BondRow({ bond, price }: BondRowProps) {
     const tir = estimateTIR(price, bond);
     const parity = calculateParity(price, bond.residualValue);
 
@@ -48,6 +53,15 @@ async function BondRow({ bond }: { bond: any }) {
 }
 
 export default async function BondsPage() {
+    // Parallelize all price requests at once to avoid waterfalls and speed up the page
+    const bondData = await Promise.all(
+        ARGENTINE_SOVEREIGN_BONDS.map(async (bond) => {
+            const ticker = bond.symbol + (bond.currency === 'USD' ? 'D.BA' : '.BA');
+            const price = await getCurrentPrice(ticker);
+            return { bond, price };
+        })
+    );
+
     return (
         <div className="p-8 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
             <div className="flex flex-col gap-2">
@@ -103,10 +117,8 @@ export default async function BondsPage() {
                             </tr>
                         </thead>
                         <tbody>
-                            {ARGENTINE_SOVEREIGN_BONDS.map((bond) => (
-                                <Suspense key={bond.symbol} fallback={<tr className="h-16 animate-pulse bg-white/5" />}>
-                                    <BondRow bond={bond} />
-                                </Suspense>
+                            {bondData.map(({ bond, price }) => (
+                                <BondRow key={bond.symbol} bond={bond} price={price} />
                             ))}
                         </tbody>
                     </table>
