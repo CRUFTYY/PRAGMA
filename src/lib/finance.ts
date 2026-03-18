@@ -160,6 +160,16 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
             const withdrawValueUSD = normalizeToUSD(tx.quantity, tx.currency || 'USD', rates);
             cashPosition.qty = cashPosition.qty.minus(withdrawValueUSD);
             cashPosition.totalCost = cashPosition.totalCost.minus(withdrawValueUSD); // Reduce Total Deposited
+        } else if (type === 'DIVIDEND') {
+            // Dividends add cash to the portfolio. 
+            // If price_per_unit is provided and > 0, use txValueUSD. Else assume quantity is the total cash amount.
+            const dividendValueUSD = (tx.price_per_unit && tx.price_per_unit > 0) 
+                 ? txValueUSD 
+                 : normalizeToUSD(tx.quantity, tx.currency || 'USD', rates);
+            
+            cashPosition.qty = cashPosition.qty.plus(dividendValueUSD);
+            // We DO NOT add to cashPosition.totalCost because dividends are generated internally, 
+            // not external capital injected by the user. Decreasing cost or untouched cost is correct.
         }
     }
 
