@@ -27,6 +27,19 @@ Este documento contiene las ideas y propuestas de mejora para evolucionar la pla
 Poder elegir cada cuántos segundos se actualiza la cotización de los activos. En rangos (1 cada x segundos) de 3,5,10,15,30,60 segundos.
 
 ## 6. Que la alerta te la envíe al gmail sin importar si estás o no en la app, ni bien el precio ejecute la orden.
+
+## 7. mejora en el apartado de noticias, poder filtrar las noticias por empresas que tengo en mi portafolio. Filtrar por sectores, por ejemplo, tecnología, energía, salud, etc. Y también poder filtrar por noticias de acciones, bonos, criptomonedas, etc. Mejorar la UI y UX de este apartado de noticias.
+
+## 8. añadir un apartado de bonos, poder ver los bonos que tengo en mi portafolio y poder ver los bonos que tengo en mi wishlist. Que se integre como una operación más, antes estaba compra, venta, depósito, retiro y dividendo, ahora quiero que esté compra, venta, depósito, retiro, dividendo y bonos. Los bonos deben ser un apartado muy importante, ya que es una parte fundamental para muchos portafolios.
+
+## 9. Integrar mejor el pago de dividendos, ahora no se refleja en el portafolio, solo en el historial de operaciones. Y tampoco se agrega a al desglose de activos. 
+
+## 10. Mejorar el apartado de "Operaciones" para que sea más intuitivo y fácil de usar. Al seleccionar criptoactivos aparece, por ejemplo "BINANCE:BTCUSDT" y no "BTC/USDT". 
+
+## 11. En el apartado de "Operaciones" el boton de confirmar o lo que sea que diga, está completamente en blanco y no se lee, lo mismo con "Tipo Operación", donde el texto es ilegible. En este mismo apartado de "Operaciones" que se pueda también crear un Portafolio al hacer click en "Portafolio Destino" debajo del todo que la opcion sea crear un portafolio. 
+
+
+
 ---
 
 > [!NOTE]

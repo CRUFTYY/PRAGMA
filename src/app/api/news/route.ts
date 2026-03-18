@@ -4,29 +4,33 @@ export async function GET(request: Request) {
     try {
         const { searchParams } = new URL(request.url)
         const symbolsParam = searchParams.get('symbols')
+        const categoryParam = searchParams.get('category')
 
         let newsItems: any[] = []
+        let rawQuery = 'finance' // Default fallback
 
-        if (symbolsParam) {
-            // Fetch news for specific symbols
-            // Yahoo Finance search can take a query string like "AAPL,TSLA"
-            const symbols = symbolsParam.split(',').map(s => s.trim()).slice(0, 5) // Limit to top 5 to avoid heavy requests
-            
-            // We can search for the symbols to get related news
-            const query = encodeURIComponent(symbols.join(' '))
-            const res = await fetch(`https://query2.finance.yahoo.com/v1/finance/search?q=${query}&newsCount=10&quotesCount=0`)
-            if (!res.ok) throw new Error('Finance API error')
-            const result = await res.json()
-            
-            newsItems = result.news || []
-        } else {
-            // Fetch general market news if no symbols provided (e.g., fallback)
-            const res = await fetch(`https://query2.finance.yahoo.com/v1/finance/search?q=finance&newsCount=10&quotesCount=0`)
-            if (!res.ok) throw new Error('Finance API error')
-            const result = await res.json()
-            
-            newsItems = result.news || []
+        if (categoryParam && categoryParam !== 'Mis Activos') {
+            const categoryMap: Record<string, string> = {
+                'Cripto': 'cryptocurrency bitcoin ethereum',
+                'Acciones': 'stock market equities USA',
+                'Bonos': 'bonds fixed income treasury',
+                'Tecnología': 'technology stocks tech',
+                'Energía': 'energy price stocks oil gas',
+                'Salud': 'healthcare stocks pharma',
+            }
+            rawQuery = categoryMap[categoryParam] || categoryParam
+        } else if (symbolsParam) {
+            // Fetch news for specific symbols if no category or if category is 'Mis Activos'
+            const symbols = symbolsParam.split(',').map(s => s.trim()).slice(0, 5)
+            rawQuery = symbols.join(' ')
         }
+
+        const query = encodeURIComponent(rawQuery)
+        const res = await fetch(`https://query2.finance.yahoo.com/v1/finance/search?q=${query}&newsCount=15&quotesCount=0`)
+        if (!res.ok) throw new Error('Finance API error')
+        const result = await res.json()
+        
+        newsItems = result.news || []
 
         // Clean up and format the news data
         const formattedNews = newsItems.map(item => ({
