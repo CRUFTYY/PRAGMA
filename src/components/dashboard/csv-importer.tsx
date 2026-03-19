@@ -5,7 +5,7 @@ import { DragDropZone } from './import/drag-drop-zone'
 import { ImportPreview } from './import/import-preview'
 import { parseCSV, ParsedTransaction } from '@/lib/csv-parsers'
 import { createClient } from '@/lib/supabase'
-import { toast } from 'sonner'
+import { sileo as toast } from 'sileo'
 import { useRouter } from 'next/navigation'
 import { Loader2, X } from 'lucide-react'
 import { transactionSchema } from '@/lib/validations/transaction'
@@ -31,25 +31,26 @@ export function CsvImporter({ portfolios, onClose }: CsvImporterProps) {
         try {
             const result = await parseCSV(file)
             if (result.errors.length > 0) {
-                toast.error('Error al leer el archivo', {
+                toast.error({
+                    title: 'Error al leer el archivo',
                     description: result.errors[0] // Show first error
                 })
                 return
             }
             if (result.data.length === 0) {
-                toast.warning('El archivo parece estar vacío')
+                toast.warning({ title: 'El archivo parece estar vacío' })
                 return
             }
             setParsedData(result.data)
             setStep('preview')
         } catch (error) {
-            toast.error('Error procesando el archivo CSV')
+            toast.error({ title: 'Error procesando el archivo CSV' })
         }
     }
 
     const handleConfirmImport = async () => {
         if (!selectedPortfolio) {
-            toast.error('Debes seleccionar un portafolio destino')
+            toast.error({ title: 'Debes seleccionar un portafolio destino' })
             return
         }
 
@@ -94,12 +95,13 @@ export function CsvImporter({ portfolios, onClose }: CsvImporterProps) {
 
             if (error) throw error
 
-            toast.success(`${toInsert.length} transacciones importadas con éxito`)
+            toast.success({ title: `${toInsert.length} transacciones importadas con éxito` })
             router.refresh()
             onClose()
         } catch (error: any) {
             console.error(error)
-            toast.error('Error al importar', {
+            toast.error({
+                title: 'Error al importar',
                 description: error.message || 'Error al guardar en base de datos'
             })
             setStep('preview')

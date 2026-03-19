@@ -4,7 +4,7 @@ import { useActionState, useEffect } from 'react'
 import { Mail, MapPin, Send, Loader2 } from 'lucide-react'
 import { LegalHeader } from '@/components/legal-header'
 import Link from 'next/link'
-import { toast } from 'sonner'
+import { sileo as toast } from 'sileo'
 import { motion, AnimatePresence } from 'framer-motion'
 import { submitContactForm, ContactFormState } from './actions'
 
@@ -36,10 +36,10 @@ export default function ContactPage() {
 
     useEffect(() => {
         if (state.success === true) {
-            toast.success(state.message || 'Mensaje enviado correctamente')
+            toast.success({ title: state.message || 'Mensaje enviado correctamente' })
             // Opcionalmente limpiar el formulario acá si tuviésemos un ref
         } else if (state.success === false) {
-            toast.error(state.message || 'Hubo un error al enviar el formulario')
+            toast.error({ title: state.message || 'Hubo un error al enviar el formulario' })
         }
     }, [state])
     return (

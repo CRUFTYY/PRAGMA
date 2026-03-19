@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { Bell, Trash2, ArrowUp, ArrowDown, Plus, Loader2 } from 'lucide-react'
 import { CreateAlertDialog } from '../alerts/create-alert-dialog'
-import { toast } from 'sonner'
+import { sileo as toast } from 'sileo'
 
 interface Alert {
     id: string
@@ -47,9 +47,9 @@ export function AlertsWidget() {
 
         try {
             await fetch(`/api/alerts/${id}`, { method: 'DELETE' })
-            toast.success('Alerta eliminada')
+            toast.success({ title: 'Alerta eliminada' })
         } catch (error) {
-            toast.error('Error al eliminar')
+            toast.error({ title: 'Error al eliminar' })
             fetchAlerts()
         }
     }

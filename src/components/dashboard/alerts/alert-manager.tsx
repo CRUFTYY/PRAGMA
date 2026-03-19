@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useRef } from 'react'
 import { usePrices } from '@/context/price-context'
-import { toast } from 'sonner'
+import { sileo as toast } from 'sileo'
 
 interface PriceAlert {
     id: string
@@ -82,10 +82,11 @@ export function AlertManager() {
         // Start effects
         playSound()
         setIsFlashing(true)
-        toast.error(`ALERTA: ${alert.symbol} llegó a ${currentPrice}`, {
-            duration: Infinity, // Stay until clicked
-            action: {
-                label: 'Ver',
+        toast.error({
+            title: `ALERTA: ${alert.symbol} llegó a ${currentPrice}`,
+            duration: null, // Stay until clicked
+            button: {
+                title: 'Ver',
                 onClick: () => {
                     setIsFlashing(false)
                     // Scroll to alerts widget

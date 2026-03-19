@@ -2,7 +2,8 @@ import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import './globals.css'
 import { cn } from '@/lib/utils'
-import { Toaster } from 'sonner'
+import { Toaster } from 'sileo'
+import 'sileo/styles.css'
 import { Analytics } from "@vercel/analytics/react"
 import Script from 'next/script'
 import CookieBanner from '@/components/cookie-banner'
@@ -64,7 +65,7 @@ export default function RootLayout({
             <body className={cn(inter.className, "min-h-screen antialiased bg-black text-white")} suppressHydrationWarning>
                 {children}
                 {process.env.NODE_ENV === 'production' && <Analytics />}
-                <Toaster theme="dark" richColors position="bottom-right" />
+                <Toaster />
                 <Script
                     src="https://sdk.mercadopago.com/js/v2"
                     strategy="lazyOnload"
