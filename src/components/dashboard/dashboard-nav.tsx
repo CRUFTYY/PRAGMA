@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Home, PlusCircle, History, LogOut, Menu, X, TrendingUp, RefreshCw, Settings, Shield, Crown, PieChart, ScrollText } from 'lucide-react'
+import { Home, PlusCircle, History, LogOut, Menu, X, TrendingUp, RefreshCw, Settings, Shield, Crown, PieChart, ScrollText, TrendingDown } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -29,6 +29,7 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
         { label: 'Registrar Operación', href: `${basePath}/transactions/add`, icon: PlusCircle, id: 'tour-nav-add' },
         { label: 'Historial', href: `${basePath}/transactions`, icon: History, id: 'tour-nav-history' },
         { label: 'Bonos', href: `${basePath}/bonds`, icon: ScrollText, id: 'tour-nav-bonds' },
+        { label: 'Leak Finder', href: `${basePath}/leak-finder`, icon: TrendingDown, id: 'tour-nav-leak' },
         { label: 'Mercados', href: `${basePath}/analysis`, icon: TrendingUp, id: 'tour-nav-markets' },
         { label: 'Exposición', href: `${basePath}/exposure`, icon: PieChart, id: 'tour-nav-exposure' },
         { label: 'Configuración', href: `${basePath}/settings`, icon: Settings, id: 'tour-nav-settings' },

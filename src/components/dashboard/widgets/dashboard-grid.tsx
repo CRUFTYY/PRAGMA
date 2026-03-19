@@ -6,7 +6,7 @@ import { WidgetCard } from './widget-card'
 import { AssetsWidget } from './assets-widget'
 import { ChartsRowWidget } from './charts-row-widget'
 import Link from 'next/link'
-import { Plus, BarChart3, Clock, Activity, Bell, FolderOpen } from 'lucide-react'
+import { Plus, BarChart3, Clock, Activity, Bell, FolderOpen, TrendingDown } from 'lucide-react'
 import dynamic from 'next/dynamic'
 
 // Dynamic imports for heavy content
@@ -43,7 +43,7 @@ interface DashboardGridProps {
 
 const DEFAULT_ORDER = ['charts_row', 'assets', 'analysis', 'news']
 
-type AnalysisTab = 'benchmark' | 'projection' | 'stress' | 'alerts' | 'portfolios'
+type AnalysisTab = 'benchmark' | 'projection' | 'stress' | 'alerts' | 'portfolios' | 'leaks'
 
 export const DashboardGrid = memo(function DashboardGrid({ metricsData, allocationData, radarData, assetsData, currency, getRate, isDraggable, positions, extendedPrices }: DashboardGridProps) {
     const [order, setOrder] = useState(DEFAULT_ORDER)
@@ -86,6 +86,7 @@ export const DashboardGrid = memo(function DashboardGrid({ metricsData, allocati
         { key: 'benchmark', label: 'Rendimiento', icon: <BarChart3 className="w-3.5 h-3.5" /> },
         { key: 'projection', label: 'Proyección', icon: <Clock className="w-3.5 h-3.5" /> },
         { key: 'stress', label: 'Stress Test', icon: <Activity className="w-3.5 h-3.5" /> },
+        { key: 'leaks', label: 'Leak Finder', icon: <TrendingDown className="w-3.5 h-3.5" /> },
         { key: 'alerts', label: 'Alertas', icon: <Bell className="w-3.5 h-3.5" /> },
         { key: 'portfolios', label: 'Portafolios', icon: <FolderOpen className="w-3.5 h-3.5" /> },
     ]
@@ -158,6 +159,25 @@ export const DashboardGrid = memo(function DashboardGrid({ metricsData, allocati
                                     </div>
                                     <div role="tabpanel" style={{ display: analysisTab === 'stress' ? 'block' : 'none' }}>
                                         <StressTest positions={positions} />
+                                    </div>
+                                    <div role="tabpanel" style={{ display: analysisTab === 'leaks' ? 'block' : 'none' }}>
+                                        <div className="space-y-6">
+                                            <div className="flex items-center justify-between">
+                                                <h4 className="text-xs font-bold uppercase tracking-widest text-[#22c55e]">Análisis de Fugas</h4>
+                                                <Link href="/dashboard/leak-finder" className="text-[10px] font-bold uppercase tracking-widest text-zinc-500 hover:text-white transition-colors">
+                                                    Abrir Herramienta Full →
+                                                </Link>
+                                            </div>
+                                            <div className="p-8 rounded-2xl bg-[#22c55e]/5 border border-[#22c55e]/10 text-center space-y-4">
+                                                <p className="text-sm text-zinc-400">
+                                                    Detecta gastos recurrentes que están erosionando tu riqueza a largo plazo. 
+                                                    ¿Sabías que $50/mes se convierten en <span className="text-white font-bold">$9,000</span> en 10 años?
+                                                </p>
+                                                <Link href="/dashboard/leak-finder" className="inline-block bg-[#22c55e] text-black px-6 py-2 rounded-full text-[10px] font-black uppercase tracking-widest hover:bg-[#1db954] transition-all">
+                                                    Empezar Análisis
+                                                </Link>
+                                            </div>
+                                        </div>
                                     </div>
                                     <div role="tabpanel" style={{ display: analysisTab === 'alerts' ? 'block' : 'none' }}>
                                         <AlertsWidget />
