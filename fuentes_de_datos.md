@@ -1,6 +1,6 @@
 # Fuentes de Datos y Frecuencia de Actualización
 
-Este documento detalla el origen y la frecuencia de actualización de los datos utilizados en los diferentes componentes y módulos de la plataforma PRAGMA.
+Este documento detalla el origen y la frecuencia de actualización de los datos utilizados en los diferentes componentes y módulos de la plataforma PRAGMA.investments.
 
 ## 1. Dólar vs Inflación
 - **Fuente de Datos:** API pública de [ArgentinaDatos](https://api.argentinadatos.com).

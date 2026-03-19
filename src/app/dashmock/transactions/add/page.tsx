@@ -11,12 +11,12 @@ export default function MockAddTransactionPage() {
             <h1 className="text-3xl font-bold mb-4">Empezá a construir tu Portafolio</h1>
 
             <p className="text-zinc-400 text-lg mb-8">
-                El motor de PRAGMA necesita conocer tus operaciones para poder auditar tu gobernanza de capital.
+                El motor de PRAGMA.investments necesita conocer tus operaciones para poder auditar tu gobernanza de capital.
                 Ingresá tus compras, ventas y dividendos para tener visibilidad total sobre tu riesgo.
             </p>
 
             <Link href="/" className="group flex items-center gap-2 bg-white text-black px-6 py-3 rounded-full font-bold hover:bg-zinc-200 transition-all">
-                Crear cuenta en PRAGMA
+                Crear cuenta en PRAGMA.investments
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </Link>
         </div>

@@ -9,28 +9,28 @@ const buttonVariants = cva(
         "inline-flex items-center justify-center whitespace-nowrap rounded-md font-medium",
         "transition-all duration-[var(--transition-base)]",
         "active:scale-[0.98] active:transition-transform",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-        "disabled:pointer-events-none disabled:opacity-40 disabled:cursor-not-allowed",
+        "focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)]",
+        "disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-[var(--btn-bg-disabled)] disabled:text-[var(--btn-text-disabled)] disabled:border-[var(--btn-border-disabled)]",
     ].join(" "),
     {
         variants: {
             variant: {
                 default:
-                    "bg-primary text-primary-foreground hover:bg-primary/90 hover:shadow-[var(--btn-shadow-hover)]",
+                    "bg-primary text-primary-foreground border border-transparent hover:bg-primary/90 hover:shadow-[var(--btn-shadow-hover)]",
                 destructive:
-                    "bg-destructive text-destructive-foreground hover:bg-destructive/90 hover:shadow-[var(--btn-shadow-hover)]",
+                    "bg-destructive text-destructive-foreground border border-transparent hover:bg-destructive/90 hover:shadow-[var(--btn-shadow-hover)]",
                 outline:
                     "border border-[var(--btn-border-default)] bg-background hover:bg-[var(--btn-bg-hover)] hover:border-[var(--btn-border-hover)] hover:text-accent-foreground hover:shadow-[var(--btn-shadow-hover)]",
                 secondary:
-                    "bg-secondary text-secondary-foreground hover:bg-secondary/80 hover:shadow-[var(--btn-shadow-hover)]",
+                    "bg-secondary text-secondary-foreground border border-transparent hover:bg-secondary/80 hover:shadow-[var(--btn-shadow-hover)]",
                 ghost:
-                    "hover:bg-[var(--btn-bg-hover)] hover:text-accent-foreground",
+                    "border border-transparent hover:bg-[var(--btn-bg-hover)] hover:border-[var(--btn-border-hover)] hover:text-accent-foreground",
                 link: "text-primary underline-offset-4 hover:underline",
             },
             size: {
-                default: "h-10 px-4 py-2 text-sm",
-                sm: "h-9 rounded-md px-3 text-xs",
-                lg: "h-11 rounded-md px-8 text-base",
+                default: "h-10 px-6 py-2.5 text-sm",
+                sm: "h-9 rounded-md px-5 py-2 text-xs",
+                lg: "h-11 rounded-md px-8 py-3 text-base",
                 icon: "h-10 w-10",
             },
         },

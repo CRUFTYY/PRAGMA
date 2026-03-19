@@ -46,7 +46,7 @@ async function main() {
                 currency: 'ARS',
                 method: 'Mercado Pago (Manual Fix)',
                 external_id: paymentId,
-                external_ref: 'PRAGMA PRO RECONCILE'
+                external_ref: 'PRAGMA.investments PRO RECONCILE'
             }
         });
         console.log(`Payment record created for ${paymentId}.`);

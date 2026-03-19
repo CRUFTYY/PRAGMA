@@ -8,11 +8,11 @@
 
 ## 1. Introducción y Visión
 
-**PRAGMA** es un sistema de gobernanza de capital diseñado para inversores que buscan alinear su ejecución financiera con una tesis lógica y estructurada. Más que un simple tracker de portafolio, actúa como un **filtro de racionalidad** en un mercado saturado de ruido.
+**PRAGMA.investments** es un sistema de gobernanza de capital diseñado para inversores que buscan alinear su ejecución financiera con una tesis lógica y estructurada. Más que un simple tracker de portafolio, actúa como un **filtro de racionalidad** en un mercado saturado de ruido.
 
 ### La Filosofía
 "Inteligencia Narrativa sobre tu Dinero."
-El mercado financiero moderno empuja a la acción constante y emocional. PRAGMA fuerza la pausa y la reflexión:
+El mercado financiero moderno empuja a la acción constante y emocional. PRAGMA.investments fuerza la pausa y la reflexión:
 - **Centraliza** la visión (dónde estoy parado).
 - **Audita** la decisión (por qué hice esto).
 - **Proyecta** el futuro (qué pasa si...).

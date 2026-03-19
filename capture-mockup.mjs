@@ -22,7 +22,7 @@ if (!existsSync(captureDir)) {
 }
 
 (async () => {
-    console.log('🚀 Iniciando Puppeteer para capturar PRAGMA...');
+    console.log('🚀 Iniciando Puppeteer para capturar PRAGMA.investments...');
     const browser = await puppeteer.launch({
         headless: "new"
     });
@@ -77,7 +77,7 @@ if (!existsSync(captureDir)) {
                   display: flex;
                   align-items: center;
                   justify-content: center;
-                  /* Hermoso Gradiente estilo PRAGMA (Azul a Esmeralda oscuro) */
+                  /* Hermoso Gradiente estilo PRAGMA.investments (Azul a Esmeralda oscuro) */
                   background: linear-gradient(135deg, #020617 0%, #0f172a 25%, #064e3b 75%, #022c22 100%);
               }
               .mockup-container {

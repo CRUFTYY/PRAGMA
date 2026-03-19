@@ -1,6 +1,6 @@
-# Guía de Métricas Financieras en PRAGMA
+# Guía de Métricas Financieras en PRAGMA.investments
 
-Esta guía detalla la metodología y fórmulas utilizadas para calcular los indicadores de riesgo y rendimiento en el módulo de Backtesting de PRAGMA.
+Esta guía detalla la metodología y fórmulas utilizadas para calcular los indicadores de riesgo y rendimiento en el módulo de Backtesting de PRAGMA.investments.
 
 ---
 
@@ -45,6 +45,6 @@ El **Max. Drawdown** representa la caída máxima (de pico a valle) que ha sufri
 ---
 
 ## Notas Técnicas
-- **Periodo de Análisis:** Por defecto, PRAGMA calcula estas métricas sobre una ventana histórica de **1 año (252 días hábiles)**.
+- **Periodo de Análisis:** Por defecto, PRAGMA.investments calcula estas métricas sobre una ventana histórica de **1 año (252 días hábiles)**.
 - **Ponderación:** El rendimiento del portafolio es un promedio ponderado por el costo total de tus posiciones activas (excluyendo liquidez fiat).
 - **Frecuencia:** Los cálculos se basan en precios de cierre diarios.

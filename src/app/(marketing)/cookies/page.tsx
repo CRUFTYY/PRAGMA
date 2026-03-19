@@ -3,7 +3,7 @@ import { LegalHeader } from '@/components/legal-header'
 
 export const metadata: Metadata = {
     title: 'Política de Cookies',
-    description: 'Información sobre el uso de cookies en PRAGMA.',
+    description: 'Información sobre el uso de cookies en PRAGMA.investments.',
 }
 
 export default function CookiesPage() {
@@ -45,7 +45,7 @@ export default function CookiesPage() {
                     <section>
                         <h2 className="text-2xl font-semibold text-white mb-4">3. Cookies de terceros</h2>
                         <p>
-                            PRAGMA utiliza servicios de terceros (como Supabase para la autenticación y base de datos) que pueden instalar cookies técnicas necesarias para el funcionamiento del servicio. No utilizamos cookies publicitarias de terceros.
+                            PRAGMA.investments utiliza servicios de terceros (como Supabase para la autenticación y base de datos) que pueden instalar cookies técnicas necesarias para el funcionamiento del servicio. No utilizamos cookies publicitarias de terceros.
                         </p>
                     </section>
 
@@ -61,7 +61,7 @@ export default function CookiesPage() {
                             <li>Microsoft Edge</li>
                         </ul>
                         <p className="mt-4">
-                            Tenga en cuenta que si bloquea las cookies técnicas, es posible que algunas funciones de PRAGMA no estén disponibles o no funcionen correctamente.
+                            Tenga en cuenta que si bloquea las cookies técnicas, es posible que algunas funciones de PRAGMA.investments no estén disponibles o no funcionen correctamente.
                         </p>
                     </section>
                 </div>

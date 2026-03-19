@@ -12,7 +12,7 @@ export default function MockAnalysisPage() {
 
             <p className="text-zinc-400 text-lg mb-8">
                 Esta es una vista previa del <strong>Mercado de Valores</strong> y <strong>Cripto</strong> en tiempo real.
-                Para acceder a las métricas avanzadas, gráficos heurísticos y radares de análisis, creá tu cuenta en PRAGMA ahora mismo.
+                Para acceder a las métricas avanzadas, gráficos heurísticos y radares de análisis, creá tu cuenta en PRAGMA.investments ahora mismo.
             </p>
 
             <Link href="/" className="group flex items-center gap-2 bg-white text-black px-6 py-3 rounded-full font-bold hover:bg-zinc-200 transition-all">

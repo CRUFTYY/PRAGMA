@@ -27,7 +27,7 @@
 }
 
 /* ═══════════════════════════════════════════════════════════
-   PRAGMA DESIGN TOKEN SYSTEM
+   PRAGMA.investments DESIGN TOKEN SYSTEM
    Strict, mathematically-derived tokens for global consistency
    ═══════════════════════════════════════════════════════════ */
 
@@ -107,18 +107,63 @@
     --space-16: 4rem;
     /* 64px */
 
-    /* ── Shadow Scale (elevated for dark UI depth) ── */
-    --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.5);
-    --shadow-sm: 0 2px 4px -1px rgba(0, 0, 0, 0.6), 0 1px 3px -1px rgba(0, 0, 0, 0.4);
-    --shadow-md: 0 4px 12px -2px rgba(0, 0, 0, 0.6), 0 2px 6px -2px rgba(0, 0, 0, 0.4);
-    --shadow-lg: 0 12px 24px -4px rgba(0, 0, 0, 0.7), 0 4px 8px -4px rgba(0, 0, 0, 0.5);
-    --shadow-xl: 0 24px 48px -8px rgba(0, 0, 0, 0.8), 0 8px 16px -6px rgba(0, 0, 0, 0.6);
+    /* ── Heading Typography (premium compact) ── */
+    --heading-letter-spacing: -0.025em;  /* -2.5% */
+    --heading-letter-spacing-tight: -0.03em; /* -3% for hero/display */
+    --heading-line-height-lg: 1.1;       /* text-3xl+ */
+    --heading-line-height-md: 1.2;       /* text-xl – text-2xl */
+    --heading-line-height-sm: 1.3;       /* text-lg */
+
+    /* ── Brand Primary Scale (Emerald) ── */
+    --brand-50: #ecfdf5;
+    --brand-100: #d1fae5;
+    --brand-200: #a7f3d0;
+    --brand-300: #6ee7b7;
+    --brand-400: #34d399;
+    --brand-500: #10b981;
+    --brand-600: #059669;
+    --brand-700: #047857;
+    --brand-800: #065f46;
+    --brand-900: #064e3b;
+    --brand-950: #022c22;
+
+    /* ── Strict Semantic Colors ── */
+    --color-danger: #f87171;              /* red-400 — ONLY danger/urgency */
+    --color-danger-light: #fca5a5;        /* red-300 */
+    --color-danger-dark: #dc2626;         /* red-600 */
+    --color-danger-bg: rgba(248, 113, 113, 0.1);
+    --color-danger-border: rgba(248, 113, 113, 0.2);
+    --color-success: #34d399;             /* emerald-400 — ONLY success */
+    --color-success-light: #6ee7b7;       /* emerald-300 */
+    --color-success-dark: #059669;        /* emerald-600 */
+    --color-success-bg: rgba(52, 211, 153, 0.1);
+    --color-success-border: rgba(52, 211, 153, 0.2);
+    --color-trust: #60a5fa;               /* blue-400 — ONLY trust/info */
+    --color-trust-light: #93c5fd;         /* blue-300 */
+    --color-trust-dark: #2563eb;          /* blue-600 */
+    --color-trust-bg: rgba(96, 165, 250, 0.1);
+    --color-trust-border: rgba(96, 165, 250, 0.2);
+
+    /* ── Shadow Scale — Dark Mode ──
+       Uses border-contrast reduction + subtly lighter surfaces
+       instead of heavy dark rgba shadows (per dark mode rule) */
+    --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.04);
+    --shadow-sm: 0 2px 4px -1px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.05);
+    --shadow-md: 0 4px 12px -2px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.06);
+    --shadow-lg: 0 8px 24px -4px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.07);
+    --shadow-xl: 0 16px 48px -8px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.08);
     --shadow-glow-sm: 0 0 10px rgba(255, 255, 255, 0.06), 0 0 2px rgba(255, 255, 255, 0.1);
     --shadow-glow-md: 0 0 20px rgba(255, 255, 255, 0.08), 0 0 4px rgba(255, 255, 255, 0.12);
     --shadow-glow-emerald: 0 0 15px rgba(52, 211, 153, 0.2), 0 0 3px rgba(52, 211, 153, 0.3);
     --shadow-glow-blue: 0 0 15px rgba(59, 130, 246, 0.2), 0 0 3px rgba(59, 130, 246, 0.3);
-    --shadow-card: 0 4px 16px -2px rgba(0, 0, 0, 0.5), 0 0 1px rgba(255, 255, 255, 0.06);
-    --shadow-card-hover: 0 8px 30px -4px rgba(0, 0, 0, 0.7), 0 0 1px rgba(255, 255, 255, 0.1), 0 0 20px rgba(255, 255, 255, 0.03);
+
+    /* ── Elevation Z-Axis System (Dark Mode) ──
+       Level 1: Static cards · Level 2: Hovered cards · Level 3: Floating (dropdowns, dialogs) */
+    --elevation-1: 0 0 0 1px rgba(255, 255, 255, 0.06);
+    --elevation-2: 0 4px 16px -2px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.10), 0 0 12px rgba(255, 255, 255, 0.02);
+    --elevation-3: 0 8px 30px -4px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.12), 0 0 20px rgba(255, 255, 255, 0.03);
+    --shadow-card: var(--elevation-1);
+    --shadow-card-hover: var(--elevation-2);
 
     /* ── Transition Tokens (GPU-safe) ── */
     --transition-fast: 150ms ease;
@@ -132,28 +177,35 @@
     --btn-bg-hover: rgba(255, 255, 255, 0.14);
     --btn-bg-active: rgba(255, 255, 255, 0.10);
     --btn-bg-disabled: rgba(255, 255, 255, 0.03);
-    --btn-text-default: #a1a1aa;
-    /* zinc-400 */
+    --btn-text-default: #a1a1aa;          /* zinc-400 */
     --btn-text-hover: #ffffff;
-    --btn-text-disabled: #52525b;
-    /* zinc-600 */
+    --btn-text-disabled: #52525b;         /* zinc-600 */
     --btn-border-default: rgba(255, 255, 255, 0.10);
     --btn-border-hover: rgba(255, 255, 255, 0.20);
-    --btn-border-focus: rgba(161, 161, 170, 0.5);
-    /* zinc-400/50 — WCAG visible */
+    --btn-border-focus: rgba(161, 161, 170, 0.5); /* zinc-400/50 — WCAG visible */
     --btn-border-disabled: rgba(255, 255, 255, 0.04);
-    --btn-shadow-hover: var(--shadow-md);
+    --btn-shadow-hover: var(--elevation-2);
     --btn-scale-active: scale(0.98);
     --btn-focus-ring: 0 0 0 2px #09090b, 0 0 0 4px var(--btn-border-focus);
+
+    /* ── Interactive State Tokens — Inputs ── */
+    --input-border-default: rgba(255, 255, 255, 0.10);
+    --input-border-hover: rgba(255, 255, 255, 0.20);
+    --input-border-focus: rgba(96, 165, 250, 0.5);    /* trust/blue */
+    --input-border-error: rgba(248, 113, 113, 0.5);    /* danger/red */
+    --input-bg-default: rgba(255, 255, 255, 0.03);
+    --input-bg-hover: rgba(255, 255, 255, 0.05);
+    --input-bg-disabled: rgba(255, 255, 255, 0.02);
+    --input-text-disabled: #52525b;       /* zinc-600 */
+    --input-focus-ring: 0 0 0 2px #09090b, 0 0 0 4px var(--input-border-focus);
+    --input-error-ring: 0 0 0 2px #09090b, 0 0 0 4px var(--input-border-error);
 
     /* ── Interactive State Tokens — Tabs ── */
     --tab-bg-default: transparent;
     --tab-bg-hover: rgba(255, 255, 255, 0.06);
     --tab-bg-active: rgba(255, 255, 255, 0.10);
-    --tab-text-default: #71717a;
-    /* zinc-500 */
-    --tab-text-hover: #e4e4e7;
-    /* zinc-200 */
+    --tab-text-default: #71717a;          /* zinc-500 */
+    --tab-text-hover: #e4e4e7;            /* zinc-200 */
     --tab-text-active: #ffffff;
     --tab-shadow-active: 0 1px 3px rgba(0, 0, 0, 0.4), 0 0 8px rgba(255, 255, 255, 0.04);
 
@@ -171,53 +223,36 @@
     --widget-border-hover: rgba(255, 255, 255, 0.14);
     --widget-header-bg: rgba(255, 255, 255, 0.03);
     --widget-radius: 1rem;
-    --widget-shadow: var(--shadow-card);
-    --widget-shadow-hover: var(--shadow-card-hover);
+    --widget-shadow: var(--elevation-1);
+    --widget-shadow-hover: var(--elevation-2);
 
     /* ── Layout Tokens ── */
-    --sidebar-width: 16rem;
-    /* 256px */
-    --content-max-width: 80rem;
-    /* 1280px — 7xl */
+    --sidebar-width: 16rem;              /* 256px */
+    --content-max-width: 80rem;          /* 1280px — 7xl */
     --grid-gap: var(--space-6);
     --grid-gap-lg: var(--space-8);
 
     /* ── 12-Column Grid System ── */
     --grid-columns: 12;
-    --grid-gutter: var(--space-6);
-    /* 24px gutter */
-    --grid-margin: var(--space-6);
-    /* 24px outer margin */
+    --grid-gutter: var(--space-6);       /* 24px gutter */
+    --grid-margin: var(--space-6);       /* 24px outer margin */
 
     /* ── Content Width Breakpoints ── */
-    --content-sm: 40rem;
-    /* 640px */
-    --content-md: 48rem;
-    /* 768px */
-    --content-lg: 64rem;
-    /* 1024px */
-    --content-xl: 80rem;
-    /* 1280px */
+    --content-sm: 40rem;                 /* 640px */
+    --content-md: 48rem;                 /* 768px */
+    --content-lg: 64rem;                 /* 1024px */
+    --content-xl: 80rem;                 /* 1280px */
 
-    /* ── Semantic Spacing Aliases (8pt grid) ── */
-    --section-gap: var(--space-16);
-    /* 64px — between major sections */
-    --section-gap-sm: var(--space-10);
-    /* 40px — between sub-sections */
-    --card-padding: var(--space-4);
-    /* 16px — compact card padding */
-    --card-padding-md: var(--space-5);
-    /* 20px — standard card padding */
-    --card-padding-lg: var(--space-6);
-    /* 24px — spacious card padding */
-    --table-cell-padding: var(--space-4);
-    /* 16px — table cell padding */
-    --input-height: 2.5rem;
-    /* 40px — standard input height */
-    --input-height-sm: 2rem;
-    /* 32px — compact input */
-    --input-height-lg: 2.75rem;
-    /* 44px — large input */
+    /* ── Semantic Spacing Aliases (4pt grid) ── */
+    --section-gap: var(--space-16);      /* 64px — between major sections */
+    --section-gap-sm: var(--space-10);   /* 40px — between sub-sections */
+    --card-padding: var(--space-4);      /* 16px — compact card padding */
+    --card-padding-md: var(--space-5);   /* 20px — standard card padding */
+    --card-padding-lg: var(--space-6);   /* 24px — spacious card padding */
+    --table-cell-padding: var(--space-4); /* 16px — table cell padding */
+    --input-height: 2.5rem;              /* 40px — standard input height */
+    --input-height-sm: 2rem;             /* 32px — compact input */
+    --input-height-lg: 2.75rem;          /* 44px — large input */
 
     /* ── Semantic Color Aliases ── */
     --surface-primary: var(--widget-bg);
@@ -226,21 +261,16 @@
     --border-subtle: var(--widget-border);
     --border-default: var(--widget-border-hover);
     --text-primary: #ffffff;
-    --text-secondary: #a1a1aa;
-    /* zinc-400 */
-    --text-tertiary: #71717a;
-    /* zinc-500 */
-    --text-muted: #52525b;
-    /* zinc-600 */
-    --accent-positive: #34d399;
-    /* emerald-400 */
-    --accent-negative: #f87171;
-    /* red-400 */
-    --accent-info: #60a5fa;
-    /* blue-400 */
+    --text-secondary: #a1a1aa;           /* zinc-400 */
+    --text-tertiary: #71717a;            /* zinc-500 */
+    --text-muted: #52525b;               /* zinc-600 */
+    --accent-positive: #34d399;          /* emerald-400 */
+    --accent-negative: #f87171;          /* red-400 */
+    --accent-info: #60a5fa;              /* blue-400 */
   }
 
   .light {
+    /* ── Base Theme Tokens (Light) ── */
     --background: 0 0% 100%;
     --foreground: 240 10% 3.9%;
     --card: 0 0% 100%;
@@ -260,6 +290,102 @@
     --border: 240 5.9% 90%;
     --input: 240 5.9% 90%;
     --ring: 240 10% 3.9%;
+
+    /* ── Brand Primary Scale (Light) ── */
+    --brand-50: #ecfdf5;
+    --brand-500: #10b981;
+    --brand-600: #059669;
+    --brand-900: #064e3b;
+
+    /* ── Semantic Colors (Light) ── */
+    --color-danger: #dc2626;
+    --color-danger-bg: rgba(220, 38, 38, 0.08);
+    --color-danger-border: rgba(220, 38, 38, 0.2);
+    --color-success: #059669;
+    --color-success-bg: rgba(5, 150, 105, 0.08);
+    --color-success-border: rgba(5, 150, 105, 0.2);
+    --color-trust: #2563eb;
+    --color-trust-bg: rgba(37, 99, 235, 0.08);
+    --color-trust-border: rgba(37, 99, 235, 0.2);
+
+    /* ── Shadow Scale (Light Mode) ──
+       Subtle opacity, wide blur radius */
+    --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.06);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.06), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
+    --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.07), 0 10px 10px -5px rgba(0, 0, 0, 0.03);
+
+    /* ── Elevation Z-Axis System (Light Mode) ── */
+    --elevation-1: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.06);
+    --elevation-2: 0 4px 12px -2px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+    --elevation-3: 0 12px 28px -4px rgba(0, 0, 0, 0.12), 0 4px 8px -2px rgba(0, 0, 0, 0.06);
+    --shadow-card: var(--elevation-1);
+    --shadow-card-hover: var(--elevation-2);
+
+    /* ── Interactive States (Light) ── */
+    --btn-bg-default: rgba(0, 0, 0, 0.04);
+    --btn-bg-hover: rgba(0, 0, 0, 0.08);
+    --btn-bg-active: rgba(0, 0, 0, 0.12);
+    --btn-bg-disabled: rgba(0, 0, 0, 0.02);
+    --btn-text-default: #52525b;
+    --btn-text-hover: #18181b;
+    --btn-text-disabled: #a1a1aa;
+    --btn-border-default: rgba(0, 0, 0, 0.10);
+    --btn-border-hover: rgba(0, 0, 0, 0.20);
+    --btn-border-focus: rgba(37, 99, 235, 0.5);
+    --btn-border-disabled: rgba(0, 0, 0, 0.04);
+    --btn-shadow-hover: var(--elevation-2);
+    --btn-focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px var(--btn-border-focus);
+
+    /* ── Input States (Light) ── */
+    --input-border-default: rgba(0, 0, 0, 0.12);
+    --input-border-hover: rgba(0, 0, 0, 0.20);
+    --input-border-focus: rgba(37, 99, 235, 0.5);
+    --input-border-error: rgba(220, 38, 38, 0.5);
+    --input-bg-default: rgba(0, 0, 0, 0.02);
+    --input-bg-hover: rgba(0, 0, 0, 0.04);
+    --input-bg-disabled: rgba(0, 0, 0, 0.03);
+    --input-text-disabled: #a1a1aa;
+    --input-focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px var(--input-border-focus);
+    --input-error-ring: 0 0 0 2px #ffffff, 0 0 0 4px var(--input-border-error);
+
+    /* ── Widget Card Tokens (Light) ── */
+    --widget-bg: rgba(255, 255, 255, 0.8);
+    --widget-bg-hover: rgba(255, 255, 255, 0.95);
+    --widget-border: rgba(0, 0, 0, 0.08);
+    --widget-border-hover: rgba(0, 0, 0, 0.15);
+    --widget-header-bg: rgba(0, 0, 0, 0.02);
+    --widget-shadow: var(--elevation-1);
+    --widget-shadow-hover: var(--elevation-2);
+
+    /* ── Nav Links (Light) ── */
+    --nav-bg-active: rgba(0, 0, 0, 0.08);
+    --nav-bg-hover: rgba(0, 0, 0, 0.04);
+    --nav-text-default: #52525b;
+    --nav-text-active: #18181b;
+    --nav-shadow-active: 0 1px 3px rgba(0, 0, 0, 0.08);
+
+    /* ── Tabs (Light) ── */
+    --tab-bg-hover: rgba(0, 0, 0, 0.04);
+    --tab-bg-active: rgba(0, 0, 0, 0.08);
+    --tab-text-default: #71717a;
+    --tab-text-hover: #3f3f46;
+    --tab-text-active: #18181b;
+
+    /* ── Semantic Surface Colors (Light) ── */
+    --surface-primary: var(--widget-bg);
+    --surface-elevated: var(--widget-bg-hover);
+    --surface-overlay: rgba(0, 0, 0, 0.4);
+    --border-subtle: var(--widget-border);
+    --border-default: var(--widget-border-hover);
+    --text-primary: #18181b;
+    --text-secondary: #52525b;
+    --text-tertiary: #71717a;
+    --text-muted: #a1a1aa;
+    --accent-positive: #059669;
+    --accent-negative: #dc2626;
+    --accent-info: #2563eb;
   }
 }
 
@@ -448,16 +574,30 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* ── Headings Baseline Alignment ── */
+  /* ── Headings — Premium Compact Typography ── */
   h1,
   h2,
   h3,
   h4,
   h5,
   h6 {
-    line-height: calc(1ex / 0.32);
-    /* Align headings to baseline grid */
+    letter-spacing: var(--heading-letter-spacing);
     margin-bottom: var(--space-4);
+  }
+
+  h1,
+  h2 {
+    line-height: var(--heading-line-height-lg);
+  }
+
+  h3,
+  h4 {
+    line-height: var(--heading-line-height-md);
+  }
+
+  h5,
+  h6 {
+    line-height: var(--heading-line-height-sm);
   }
 
   /* Retro Mode Override on Body */
@@ -554,6 +694,47 @@
   height: 100%;
   background: rgba(0, 0, 0, 0.1);
   animation: flicker 0.2s infinite;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   OVERLAY UTILITIES — Text-on-Image Legibility (Rule 11)
+   ═══════════════════════════════════════════════════════════ */
+
+.overlay-gradient {
+  position: relative;
+}
+
+.overlay-gradient::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.3) 40%, transparent 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.overlay-gradient>* {
+  position: relative;
+  z-index: 2;
+}
+
+.overlay-blur {
+  position: relative;
+}
+
+.overlay-blur::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  backdrop-filter: blur(8px) saturate(180%);
+  background: rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.overlay-blur>* {
+  position: relative;
+  z-index: 2;
 }
 
 /* ═══════════════════════════════════════════════════════════

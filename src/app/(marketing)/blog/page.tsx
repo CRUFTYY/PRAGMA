@@ -3,7 +3,7 @@ import { LegalHeader } from '@/components/legal-header'
 import Link from 'next/link'
 
 export const metadata: Metadata = {
-    title: 'Blog de Inteligencia Narrativa y Finanzas | PRAGMA',
+    title: 'Blog de Inteligencia Narrativa y Finanzas | PRAGMA.investments',
     description: 'Explora nuestros artículos expertos sobre gobernanza de capital, estrategias de inversión sistemática, y cómo tomar el control analítico de tu patrimonio.',
     keywords: ['finanzas', 'gobernanza de capital', 'tracker de portafolio', 'inversiones', 'educación financiera']
 }

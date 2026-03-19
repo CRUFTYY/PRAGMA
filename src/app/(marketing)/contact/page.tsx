@@ -51,7 +51,7 @@ export default function ContactPage() {
             <div className="max-w-5xl mx-auto relative z-10">
                 <div className="text-center mb-16">
                     <h1 className="text-4xl md:text-5xl font-bold mb-4 tracking-tight">Contacto</h1>
-                    <p className="text-zinc-400 text-lg">Estamos acá para ayudarte. Ponte en contacto con el equipo de PRAGMA.</p>
+                    <p className="text-zinc-400 text-lg">Estamos acá para ayudarte. Ponte en contacto con el equipo de PRAGMA.investments.</p>
                 </div>
 
                 <div className="grid md:grid-cols-2 gap-12">
@@ -215,19 +215,19 @@ export default function ContactPage() {
                                                 {state.errors?.message && <p className="text-red-400 text-xs mt-1">{state.errors.message[0]}</p>}
                                             </div>
 
-                                             <div className="flex items-start gap-3 py-2">
-                                                 <input
-                                                     type="checkbox"
-                                                     id="rgpd-consent"
-                                                     required
-                                                     className="mt-1 w-4 h-4 bg-zinc-900 border-zinc-800 rounded text-blue-500 focus:ring-blue-500/50 transition-all cursor-pointer"
-                                                 />
-                                                 <label htmlFor="rgpd-consent" className="text-xs text-zinc-400 cursor-pointer leading-relaxed">
-                                                     He leído y acepto la <Link href="/privacy" className="text-blue-400 hover:text-blue-300 underline underline-offset-4 decoration-blue-500/30">Política de Privacidad</Link> y el consentimiento para el tratamiento de mis datos personales.
-                                                 </label>
-                                             </div>
+                                            <div className="flex items-start gap-3 py-2">
+                                                <input
+                                                    type="checkbox"
+                                                    id="rgpd-consent"
+                                                    required
+                                                    className="mt-1 w-4 h-4 bg-zinc-900 border-zinc-800 rounded text-blue-500 focus:ring-blue-500/50 transition-all cursor-pointer"
+                                                />
+                                                <label htmlFor="rgpd-consent" className="text-xs text-zinc-400 cursor-pointer leading-relaxed">
+                                                    He leído y acepto la <Link href="/privacy" className="text-blue-400 hover:text-blue-300 underline underline-offset-4 decoration-blue-500/30">Política de Privacidad</Link> y el consentimiento para el tratamiento de mis datos personales.
+                                                </label>
+                                            </div>
 
-                                             <SubmitButton />
+                                            <SubmitButton />
                                         </fieldset>
                                     </form>
                                 </motion.div>

@@ -89,12 +89,12 @@ export async function updateSystemSetting(key: string, value: string) {
 const DEFAULT_TEMPLATE = `
 <div style="font-family: sans-serif; background: #050505; color: white; padding: 40px; border-radius: 20px; border: 1px solid #1f1f1f;">
     <h1 style="color: #6366f1;">Hola {{name}}!</h1>
-    <p>Te informamos que el precio de la suscripción de PRAGMA se ha actualizado.</p>
+    <p>Te informamos que el precio de la suscripción de PRAGMA.investments se ha actualizado.</p>
     <p style="font-size: 24px; font-weight: bold; margin: 20px 0; color: #fff;">Nuevo Precio: \${{price}} USD</p>
     <p>Tu próxima fecha de débito será el <strong>{{date}}</strong>.</p>
     <p>Gracias por seguir confiando en nuestra tecnología.</p>
     <hr style="border: 0; border-top: 1px solid #1f1f1f; margin: 30px 0;" />
-    <p style="font-size: 12px; color: #666;">Equipo de PRAGMA</p>
+    <p style="font-size: 12px; color: #666;">Equipo de PRAGMA.investments</p>
 </div>
 `
 
@@ -136,9 +136,9 @@ async function broadcastPriceUpdate(newPrice: string) {
 
             try {
                 await transporter.sendMail({
-                    from: `"PRAGMA" <${process.env.EMAIL_USER}>`,
+                    from: `"PRAGMA.investments" <${process.env.EMAIL_USER}>`,
                     to: user.email,
-                    subject: 'Actualización de Precio - PRAGMA Premium',
+                    subject: 'Actualización de Precio - PRAGMA.investments Premium',
                     html
                 })
                 console.log(`[Broadcast] Success sending to ${user.email}`)
@@ -195,9 +195,9 @@ export async function sendWelcomeEmail(userId: string, email: string, name: stri
         `
 
         await transporter.sendMail({
-            from: `"PRAGMA" <${process.env.EMAIL_USER}>`,
+            from: `"PRAGMA.investments" <${process.env.EMAIL_USER}>`,
             to: email,
-            subject: '¡Bienvenido a PRAGMA PRO! 🚀 Tu acceso premium está listo',
+            subject: '¡Bienvenido a PRAGMA.investments PRO! 🚀 Tu acceso premium está listo',
             html
         })
         console.log(`[WelcomeEmail] Success sending to ${email}`)

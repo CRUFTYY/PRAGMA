@@ -3,8 +3,8 @@ import { LegalHeader } from '@/components/legal-header'
 import { Check, X } from 'lucide-react'
 
 export const metadata: Metadata = {
-    title: 'La Mejor Alternativa a Delta App | Tracker Financiero PRAGMA',
-    description: 'Si buscas una alternativa a Delta, PRAGMA ofrece gobernanza sistémica, Simulaciones de Stress Testing y Bitácoras de Tesis que ningún otro Tracker incluye. Evaluamos las diferencias acá.',
+    title: 'La Mejor Alternativa a Delta App | Tracker Financiero PRAGMA.investments',
+    description: 'Si buscas una alternativa a Delta, PRAGMA.investments ofrece gobernanza sistémica, Simulaciones de Stress Testing y Bitácoras de Tesis que ningún otro Tracker incluye. Evaluamos las diferencias acá.',
 }
 
 export default function ComparativaDelta() {
@@ -19,10 +19,10 @@ export default function ComparativaDelta() {
                         Comparativas de Software
                     </div>
                     <h1 className="text-4xl md:text-6xl font-black tracking-tight mb-6 leading-[1.1]">
-                        Por qué PRAGMA es la alternativa definitiva a Delta App
+                        Por qué PRAGMA.investments es la alternativa definitiva a Delta App
                     </h1>
                     <p className="text-xl text-zinc-400 leading-relaxed font-light max-w-2xl mx-auto">
-                        Delta es excelente para conocer el precio de una moneda. PRAGMA es esencial para gobernar tu estrategia financiera a largo plazo.
+                        Delta es excelente para conocer el precio de una moneda. PRAGMA.investments es esencial para gobernar tu estrategia financiera a largo plazo.
                     </p>
                 </header>
 
@@ -30,7 +30,7 @@ export default function ComparativaDelta() {
                     <div className="grid grid-cols-3 border-b border-white/5 bg-zinc-900/30">
                         <div className="p-4 md:p-6 font-semibold text-zinc-400">Funcionalidad Básica</div>
                         <div className="p-4 md:p-6 font-bold text-center border-l border-white/5">Delta App</div>
-                        <div className="p-4 md:p-6 font-bold text-center border-l border-white/5 text-blue-400">PRAGMA</div>
+                        <div className="p-4 md:p-6 font-bold text-center border-l border-white/5 text-blue-400">PRAGMA.investments</div>
                     </div>
                     <div className="grid grid-cols-3 border-b border-white/5 hover:bg-zinc-900/20 transition-colors">
                         <div className="p-4 md:p-6 text-sm text-zinc-300">Rastreo de Precios Cripto y Acciones</div>
@@ -60,7 +60,7 @@ export default function ComparativaDelta() {
                         Apps como Delta o Blockfolio hicieron un trabajo excepcional democratizando el seguimiento de criptomonedas y, más tarde, acciones. Sin embargo, su enfoque radica primariamente en notificar al usuario sobre el precio del mercado. Esto alimenta la <strong>dopamina transaccional</strong> y promueve mirar la pantalla decenas de veces al día sin ejecutar un plan real.
                     </p>
                     <p>
-                        PRAGMA, al integrar el mercado cambiario paralelo (Ej: Dólar CCL / MEP en Argentina) con un motor de simulación profundo, permite pasar de un rol pasivo a un rol auditable.
+                        PRAGMA.investments, al integrar el mercado cambiario paralelo (Ej: Dólar CCL / MEP en Argentina) con un motor de simulación profundo, permite pasar de un rol pasivo a un rol auditable.
                     </p>
                 </div>
             </article>

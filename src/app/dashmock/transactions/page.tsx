@@ -12,7 +12,7 @@ export default function MockHistoryPage() {
 
             <p className="text-zinc-400 text-lg mb-8">
                 El historial completo guarda un registro inmutable de tus decisiones, incluyendo el impacto de tus tesis sobre el ROI total.
-                Creá tu cuenta en PRAGMA para empezar a registrar.
+                Creá tu cuenta en PRAGMA.investments para empezar a registrar.
             </p>
 
             <Link href="/" className="group flex items-center gap-2 bg-white text-black px-6 py-3 rounded-full font-bold hover:bg-zinc-200 transition-all">

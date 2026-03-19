@@ -9,7 +9,9 @@ const Card = React.forwardRef<
     <div
         ref={ref}
         className={cn(
-            "rounded-lg border bg-card text-card-foreground shadow-sm",
+            "rounded-[var(--widget-radius)] border border-[var(--widget-border)] bg-[var(--widget-bg)] text-card-foreground shadow-[var(--elevation-1)]",
+            "transition-[border-color,box-shadow] duration-[var(--transition-base)]",
+            "hover:border-[var(--widget-border-hover)] hover:shadow-[var(--elevation-2)]",
             className
         )}
         {...props}
@@ -23,7 +25,7 @@ const CardHeader = React.forwardRef<
 >(({ className, ...props }, ref) => (
     <div
         ref={ref}
-        className={cn("flex flex-col space-y-1.5 p-6", className)}
+        className={cn("flex flex-col space-y-1.5 p-[var(--card-padding-lg)]", className)}
         {...props}
     />
 ))
@@ -36,7 +38,7 @@ const CardTitle = React.forwardRef<
     <h3
         ref={ref}
         className={cn(
-            "text-2xl font-semibold leading-none tracking-tight",
+            "text-2xl font-semibold leading-none",
             className
         )}
         {...props}
@@ -60,7 +62,7 @@ const CardContent = React.forwardRef<
     HTMLDivElement,
     React.HTMLAttributes<HTMLDivElement>
 >(({ className, ...props }, ref) => (
-    <div ref={ref} className={cn("p-6 pt-0", className)} {...props} />
+    <div ref={ref} className={cn("p-[var(--card-padding-lg)] pt-0", className)} {...props} />
 ))
 CardContent.displayName = "CardContent"
 
@@ -70,7 +72,7 @@ const CardFooter = React.forwardRef<
 >(({ className, ...props }, ref) => (
     <div
         ref={ref}
-        className={cn("flex items-center p-6 pt-0", className)}
+        className={cn("flex items-center p-[var(--card-padding-lg)] pt-0", className)}
         {...props}
     />
 ))

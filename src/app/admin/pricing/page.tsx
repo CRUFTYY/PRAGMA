@@ -28,7 +28,7 @@ export default async function AdminPricingPage() {
                             <div className="space-y-3">
                                 <h4 className="text-sm font-bold text-zinc-300">¿Cómo funciona la conversión?</h4>
                                 <p className="text-xs text-zinc-500 leading-relaxed">
-                                    PRAGMA utiliza una lógica de 2 capas:
+                                    PRAGMA.investments utiliza una lógica de 2 capas:
                                 </p>
                                 <ul className="space-y-2">
                                     <li className="flex items-center gap-2 text-[10px] text-zinc-400 font-medium">
@@ -56,7 +56,7 @@ export default async function AdminPricingPage() {
                         </div>
                         <h3 className="text-sm font-bold text-white mb-2">Previsualización de Email</h3>
                         <p className="text-[10px] text-zinc-500 leading-relaxed mb-4 italic">
-                            "Hola! Te escribimos para contarte que hemos actualizado el precio de PRAGMA PRO a ${currentPrice} USD..."
+                            "Hola! Te escribimos para contarte que hemos actualizado el precio de PRAGMA.investments PRO a ${currentPrice} USD..."
                         </p>
                         <TemplateEditor initialTemplate={emailTemplate} />
                     </div>

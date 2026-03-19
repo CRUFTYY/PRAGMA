@@ -73,12 +73,12 @@ export async function submitContactForm(
             from: process.env.EMAIL_USER,
             to: 'help.pragma@gmail.com',
             replyTo: data.email, // safe to use original for headers
-            subject: `[PRAGMA Contacto] ${data.name}: ${data.subject}`, // safe to use original for plain text headers
-            text: `Recibiste un nuevo mensaje de contacto desde la plataforma PRAGMA.\n\nNombre: ${data.name}\nEmail: ${data.email}\nAsunto: ${data.subject}\n\nMensaje:\n${data.message}`,
+            subject: `[PRAGMA.investments Contacto] ${data.name}: ${data.subject}`, // safe to use original for plain text headers
+            text: `Recibiste un nuevo mensaje de contacto desde la plataforma PRAGMA.investments.\n\nNombre: ${data.name}\nEmail: ${data.email}\nAsunto: ${data.subject}\n\nMensaje:\n${data.message}`,
             html: `
                 <div style="font-family: 'Inter', Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; background-color: #0c0c0e; border: 1px solid #27272a; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.5);">
                     <div style="background-color: #18181b; padding: 24px 32px; border-bottom: 1px solid #27272a; display: flex; align-items: center;">
-                        <h2 style="margin: 0; font-size: 20px; font-weight: 600; color: #fafafa; letter-spacing: -0.5px;">PRAGMA<span style="color: #52525b; margin: 0 8px;">|</span><span style="color: #3b82f6; font-weight: 500;">Soporte Técnico</span></h2>
+                        <h2 style="margin: 0; font-size: 20px; font-weight: 600; color: #fafafa; letter-spacing: -0.5px;">PRAGMA.investments<span style="color: #52525b; margin: 0 8px;">|</span><span style="color: #3b82f6; font-weight: 500;">Soporte Técnico</span></h2>
                     </div>
                     <div style="padding: 32px;">
                         <div style="margin-bottom: 24px;">
@@ -105,7 +105,7 @@ export async function submitContactForm(
                         </div>
                     </div>
                     <div style="background-color: #09090b; padding: 16px 32px; border-top: 1px solid #27272a; text-align: center;">
-                        <p style="margin: 0; color: #71717a; font-size: 12px;">Enviado desde el formulario de contacto de PRAGMA.</p>
+                        <p style="margin: 0; color: #71717a; font-size: 12px;">Enviado desde el formulario de contacto de PRAGMA.investments.</p>
                     </div>
                 </div>
             `,

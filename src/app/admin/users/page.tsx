@@ -45,7 +45,7 @@ export default async function AdminUsersPage({
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                     <h1 className="text-3xl font-black text-white tracking-tight mb-2">Gestión de Usuarios</h1>
-                    <p className="text-zinc-500 text-sm">Monitorea y administra la base de usuarios de PRAGMA.</p>
+                    <p className="text-zinc-500 text-sm">Monitorea y administra la base de usuarios de PRAGMA.investments.</p>
                 </div>
 
                 <form action="/admin/users" className="relative group w-full md:w-80">

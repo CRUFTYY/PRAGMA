@@ -4,16 +4,16 @@
 **Inteligencia Narrativa sobre tu Dinero.**
 
 <div align="center">
-  <img src="public/logo.svg" alt="PRAGMA Logo" width="200" />
+  <img src="public/logo.svg" alt="PRAGMA.investments Logo" width="200" />
 </div>
 
 ---
 
 ## Introducción
 
-**PRAGMA** no es solo un tracker de portafolios. Es un sistema integral de gobernanza de capital diseñado para inversores que buscan alinear su ejecución financiera con una tesis lógica y estructurada.
+**PRAGMA.investments** no es solo un tracker de portafolios. Es un sistema integral de gobernanza de capital diseñado para inversores que buscan alinear su ejecución financiera con una tesis lógica y estructurada.
 
-En un mercado saturado de ruido y volatilidad, PRAGMA actúa como un **filtro de racionalidad**:
+En un mercado saturado de ruido y volatilidad, PRAGMA.investments actúa como un **filtro de racionalidad**:
 - **Centraliza** la visión financiera (Cripto, Acciones, Liquidez).
 - **Audita** decisiones de inversión (Registro de Tesis vs. Apuestas).
 - **Calcula** la deriva de portafolio (Desviación del plan original).
@@ -35,7 +35,7 @@ En un mercado saturado de ruido y volatilidad, PRAGMA actúa como un **filtro de
 Centro de control con **Net Worth Global** consolidado. Soporte multimoneda (USD/ARS), tickers en vivo (Dólar Blue, MEP, Crypto) y gráficos de distribución de activos en tiempo real.
 
 ### Bitácora de Tesis
-La funcionalidad estrella. Cada transacción exige una **justificación lógica**. PRAGMA audita tus decisiones: ¿Fue inversión a largo plazo o especulación? Aprendé de tus aciertos y errores con un diario de trading integrado.
+La funcionalidad estrella. Cada transacción exige una **justificación lógica**. PRAGMA.investments audita tus decisiones: ¿Fue inversión a largo plazo o especulación? Aprendé de tus aciertos y errores con un diario de trading integrado.
 
 ### Simulador de Escenarios (Sandbox)
 Herramienta de proyección financiera con **Stress Tests**. Simulá variaciones macroeconómicas (ej: subida del dólar + caída de BTC) y visualizá el impacto en tu patrimonio antes de que suceda.
@@ -67,7 +67,7 @@ El proyecto está construido sobre una arquitectura moderna, robusta y escalable
 Vista general de la arquitectura de la aplicación:
 
 ```bash
-PRAGMA/
+PRAGMA.investments/
 ├── prisma/                 # Esquema y migraciones de base de datos
 │   └── schema.prisma       # Definición de modelos (Portfolio, Transaction, Asset, etc.)
 ├── public/                 # Archivos estáticos

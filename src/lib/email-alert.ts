@@ -52,9 +52,9 @@ export async function sendPriceAlertEmail(
         `
 
         await transporter.sendMail({
-            from: `"PRAGMA Alerts" <${process.env.EMAIL_USER}>`,
+            from: `"PRAGMA.investments Alerts" <${process.env.EMAIL_USER}>`,
             to: email,
-            subject: `🚨 Alerta PRAGMA: ${symbol} está en $${currentPrice.toFixed(2)}`,
+            subject: `🚨 Alerta PRAGMA.investments: ${symbol} está en $${currentPrice.toFixed(2)}`,
             html
         })
         console.log(`[AlertEmail] Success sending to ${email}`)

@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { Calculator } from 'lucide-react'
 
 export const metadata: Metadata = {
-    title: 'Herramientas Financieras Gratuitas | PRAGMA',
+    title: 'Herramientas Financieras Gratuitas | PRAGMA.investments',
     description: 'Calculadoras de riesgo, simuladores de portafolio y herramientas de análisis cuantitativo gratuitas para tomar el control de tu patrimonio.',
     keywords: ['calculadora de riesgo de inversion', 'simulador de portafolio', 'herramientas financieras', 'analisis cuantitativo gratis']
 }

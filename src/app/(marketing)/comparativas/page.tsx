@@ -3,8 +3,8 @@ import { LegalHeader } from '@/components/legal-header'
 import Link from 'next/link'
 
 export const metadata: Metadata = {
-    title: 'PRAGMA vs Alternativas | Comparativas de Software de Gestión Patrimonial',
-    description: 'Descubre por qué PRAGMA es la alternativa superior a Delta, Portfolio Performance, Excel y otras apps de finanzas. Comparativas técnicas y de features.',
+    title: 'PRAGMA.investments vs Alternativas | Comparativas de Software de Gestión Patrimonial',
+    description: 'Descubre por qué PRAGMA.investments es la alternativa superior a Delta, Portfolio Performance, Excel y otras apps de finanzas. Comparativas técnicas y de features.',
     keywords: ['alternativa a delta app', 'pragma vs portfolio performance', 'mejor tracker de crypto', 'software de gestión patrimonial argentina']
 }
 
@@ -37,7 +37,7 @@ export default function ComparativasIndex() {
 
             <div className="max-w-4xl mx-auto relative z-10">
                 <div className="text-center mb-16">
-                    <h1 className="text-4xl md:text-5xl font-black tracking-tight mb-4">PRAGMA vs Alternativas</h1>
+                    <h1 className="text-4xl md:text-5xl font-black tracking-tight mb-4">PRAGMA.investments vs Alternativas</h1>
                     <p className="text-zinc-400 text-lg max-w-2xl mx-auto">
                         Análisis exhaustivo, técnico y objetivo comparando nuestro motor de Gobernanza de Capital con los clásicos trackers del mercado.
                     </p>

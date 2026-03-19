@@ -25,7 +25,7 @@ export function OnboardingTour({ hasSeenOnboarding }: OnboardingTourProps) {
                 {
                     element: '#tour-welcome',
                     popover: {
-                        title: 'Bienvenido a PRAGMA',
+                        title: 'Bienvenido a PRAGMA.investments',
                         description: 'Tu centro de comando financiero. Vamos a ver las herramientas clave.',
                         side: 'bottom',
                         align: 'center'

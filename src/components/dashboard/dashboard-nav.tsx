@@ -41,9 +41,9 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
         <div className="flex flex-col h-full bg-[#050505] border-r border-white/[0.08] overflow-hidden shadow-[1px_0_20px_-4px_rgba(0,0,0,0.5)] w-64 min-w-[256px]">
             <div className="px-6 pt-6 pb-2">
                 <div className="flex items-center gap-3 mb-1">
-                    <img src="/logo.svg" alt="PRAGMA" className="w-8 h-8 pointer-events-none select-none" draggable={false} onContextMenu={(e) => e.preventDefault()} />
+                    <img src="/logo.svg" alt="PRAGMA.investments" className="w-8 h-8 pointer-events-none select-none" draggable={false} onContextMenu={(e) => e.preventDefault()} />
                     <h2 className="text-lg font-bold tracking-tighter bg-gradient-to-r from-white to-zinc-400 bg-clip-text text-transparent flex items-baseline gap-0.5 whitespace-nowrap overflow-hidden pr-2">
-                        PRAGMA<span className="text-[14px] lowercase opacity-70 font-medium tracking-normal">.investments</span>
+                        PRAGMA.investments<span className="text-[14px] lowercase opacity-70 font-medium tracking-normal">.investments</span>
                     </h2>
                 </div>
                 <p className="text-[10px] text-zinc-500 uppercase tracking-widest pl-11">Capital Governance</p>
@@ -69,12 +69,12 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
                                         await item.action()
                                     }
                                 }}
-                                className={`flex items-center gap-3 px-4 py-2 text-sm font-medium rounded-xl transition-colors duration-[var(--transition-base)] focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] ${isActive
+                                className={`flex items-center gap-3 px-4 py-2 text-sm font-medium rounded-xl transition-all duration-[var(--transition-base)] focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] ${isActive
                                     ? 'bg-[var(--nav-bg-active)] text-[var(--nav-text-active)] shadow-[var(--nav-shadow-active)]'
                                     : 'text-[var(--nav-text-default)] hover:bg-[var(--nav-bg-hover)] hover:text-[var(--btn-text-hover)]'
                                     }`}
                             >
-                                <Icon className="w-4 h-4" />
+                                <Icon className="w-5 h-5 shrink-0" />
                                 {item.label}
                             </Link>
                         </motion.div>
@@ -85,9 +85,9 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
                     <motion.div whileHover={{ x: 4 }} whileTap={{ scale: 0.95 }} className="pt-2 border-t border-white/5 mt-2">
                         <Link
                             href="/admin"
-                            className="flex items-center gap-3 px-4 py-2 text-sm font-black rounded-xl transition-all duration-300 border border-indigo-500/20 bg-indigo-500/5 text-indigo-400 hover:bg-indigo-500/10 hover:border-indigo-500/40 hover:text-indigo-300 shadow-[0_0_20px_-5px_rgba(99,102,241,0.2)]"
+                            className="flex items-center gap-3 px-4 py-2 text-sm font-black rounded-xl transition-all duration-300 border border-indigo-500/20 bg-indigo-500/5 text-indigo-400 hover:bg-indigo-500/10 hover:border-indigo-500/40 hover:text-indigo-300 shadow-[0_0_20px_-5px_rgba(99,102,241,0.2)] focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)]"
                         >
-                            <Shield className="w-4 h-4" />
+                            <Shield className="w-5 h-5 shrink-0" />
                             Panel Admin
                         </Link>
                     </motion.div>
@@ -145,17 +145,17 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
             {/* Mobile Header */}
             <header className="md:hidden flex items-center justify-between p-4 bg-[#050505] border-b border-white/5 sticky top-0 z-40">
                 <div className="flex items-center gap-3">
-                    <img src="/logo.svg" alt="PRAGMA" className="w-8 h-8 pointer-events-none select-none" draggable={false} onContextMenu={(e) => e.preventDefault()} />
+                    <img src="/logo.svg" alt="PRAGMA.investments" className="w-8 h-8 pointer-events-none select-none" draggable={false} onContextMenu={(e) => e.preventDefault()} />
                     <div className="text-base font-bold text-white/80 leading-tight uppercase tracking-tighter mt-1 flex items-baseline gap-0.5 whitespace-nowrap overflow-hidden pr-2">
-                        PRAGMA<span className="text-[12px] lowercase opacity-60 font-medium">.investments</span>
+                        PRAGMA.investments<span className="text-[12px] lowercase opacity-60 font-medium">.investments</span>
                     </div>
                 </div>
                 <button
                     onClick={() => setIsOpen(!isOpen)}
-                    className="p-2 text-zinc-400 hover:text-white transition-colors border border-white/5 rounded-lg bg-white/5"
+                    className="p-2 text-zinc-400 hover:text-white transition-all duration-[var(--transition-base)] border border-[var(--btn-border-default)] rounded-lg bg-[var(--btn-bg-default)] hover:bg-[var(--btn-bg-hover)] hover:border-[var(--btn-border-hover)] focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] active:scale-95"
                     aria-label={isOpen ? "Cerrar menú" : "Abrir menú"}
                 >
-                    {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+                    {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
                 </button>
             </header>
 
