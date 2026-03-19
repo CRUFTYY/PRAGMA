@@ -4,6 +4,7 @@ import { fetchExchangeRates } from '@/lib/exchange'
 import { getBulkPrices } from '@/lib/prices'
 import { cookies } from 'next/headers'
 import { PositionCard } from '@/components/dashboard/positions/position-card'
+import { PortfolioFilter } from '@/components/dashboard/positions/portfolio-filter'
 
 export default async function PositionsPage() {
     const supabase = await createClient()
@@ -64,36 +65,7 @@ export default async function PositionsPage() {
         <div className="p-4 md:p-8 max-w-7xl mx-auto flex flex-col gap-12">
             
             {/* INLINE PORTFOLIO SELECTOR */}
-            <div className="flex flex-col gap-3">
-                <h2 className="text-sm font-bold text-white uppercase tracking-widest opacity-80">Filtro de Portafolio</h2>
-                <div className="flex flex-wrap gap-2">
-                    <a 
-                        href="/dashboard/positions" 
-                        onClick={async (e) => {
-                            e.preventDefault();
-                            document.cookie = 'pragma_portfolio_id=; path=/; max-age=0;';
-                            window.location.reload();
-                        }}
-                        className={`px-4 py-2 rounded-xl text-xs font-bold transition-all duration-300 ${!validPortfolioId ? 'bg-indigo-500 text-white shadow-[0_0_15px_rgba(99,102,241,0.5)]' : 'bg-zinc-900 border border-white/10 text-zinc-400 hover:bg-zinc-800'}`}
-                    >
-                        GLOBAL (TODOS)
-                    </a>
-                    {allPortfolios?.map(p => (
-                        <a 
-                            key={p.id}
-                            href="#"
-                            onClick={async (e) => {
-                                e.preventDefault();
-                                document.cookie = `pragma_portfolio_id=${p.id}; path=/; max-age=31536000;`;
-                                window.location.reload();
-                            }}
-                            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all duration-300 ${validPortfolioId === p.id ? 'bg-indigo-500 text-white shadow-[0_0_15px_rgba(99,102,241,0.5)]' : 'bg-zinc-900 border border-white/10 text-zinc-400 hover:bg-zinc-800'}`}
-                        >
-                            {p.name.toUpperCase()}
-                        </a>
-                    ))}
-                </div>
-            </div>
+            <PortfolioFilter allPortfolios={allPortfolios} validPortfolioId={validPortfolioId} />
 
             <div>
                 <h1 className="text-3xl font-black tracking-tighter text-white mb-2">Posiciones Activas</h1>
