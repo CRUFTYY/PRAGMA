@@ -28,7 +28,7 @@ export default function LandingPage() {
                     __html: JSON.stringify({
                         "@context": "https://schema.org",
                         "@type": "SoftwareApplication",
-                        "name": "PRAGMA",
+                        "name": "PRAGMA.investments",
                         "applicationCategory": "BusinessApplication",
                         "operatingSystem": "Web",
                         "offers": {
@@ -51,9 +51,9 @@ export default function LandingPage() {
             <nav className="fixed top-0 w-full z-50 border-b border-white/5 bg-[#050505]/80">
                 <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                        <img src="/logo.svg" alt="PRAGMA Logo" width={32} height={32} className="w-8 h-8 pointer-events-none select-none" suppressHydrationWarning draggable={false} onContextMenu={(e) => e.preventDefault()} />
+                        <img src="/logo.svg" alt="PRAGMA.investments Logo" width={32} height={32} className="w-8 h-8 pointer-events-none select-none" suppressHydrationWarning draggable={false} onContextMenu={(e) => e.preventDefault()} />
                         <span className="font-bold tracking-tight text-sm text-zinc-300 flex items-baseline gap-0.5">
-                            PRAGMA<span className="text-[17px] lowercase opacity-60 font-medium">.investments</span>
+                            PRAGMA.investments<span className="text-[17px] lowercase opacity-60 font-medium">.investments</span>
                         </span>
                     </div>
                     <div className="flex items-center gap-6">
@@ -85,7 +85,7 @@ export default function LandingPage() {
                             initial={{ y: 30, opacity: 0 }}
                             animate={{ y: 0, opacity: 1 }}
                             transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
-                            className="text-5xl md:text-7xl lg:text-8xl font-black tracking-tighter mb-8 leading-[1.1]"
+                            className="text-5xl md:text-7xl lg:text-8xl font-black tracking-[-0.03em] mb-8 leading-[1.1]"
                         >
                             <span className="sr-only">Software de Gobernanza de Capital y Finanzas Personales. </span>
                             Todos tus brokers <br />
@@ -171,7 +171,7 @@ export default function LandingPage() {
                         whileInView={{ scale: 1, opacity: 1 }}
                         viewport={{ once: false, margin: "-15%" }}
                         transition={{ duration: 0.6, ease: "backOut" }}
-                        className="bg-black/40 border border-white/5 rounded-xl p-6 relative overflow-hidden group/board hover:border-emerald-500/20 transition-colors duration-500"
+                        className="bg-black/40 border border-[var(--widget-border)] rounded-xl p-6 relative overflow-hidden group/board hover:border-[var(--widget-border-hover)] transition-all duration-500"
                     >
                         <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 via-transparent to-transparent opacity-50 group-hover/board:opacity-100 transition-opacity duration-500"></div>
                         <div className="relative space-y-2 font-mono text-sm">
@@ -370,7 +370,7 @@ export default function LandingPage() {
                 className="py-20 border-t border-white/5 mt-20"
             >
                 <div className="max-w-4xl mx-auto text-center px-6">
-                    <h2 className="text-4xl md:text-5xl font-black tracking-tighter mb-8">
+                    <h2 className="text-4xl md:text-5xl font-black tracking-[-0.03em] mb-8">
                         Recuperá el control.
                     </h2>
                     <div className="flex flex-col items-center gap-6">

@@ -34,10 +34,10 @@ export function SettingsForm({ initialTelemetry, profile }: { initialTelemetry: 
     }
 
     const handleCancelSubscription = async () => {
-        if (!confirm('¿Estás seguro de que quieres cancelar la renovación automática de PRAGMA PRO? Mantendrás tus beneficios hasta el final del periodo actual.')) return
+        if (!confirm('¿Estás seguro de que quieres cancelar la renovación automática de PRAGMA.investments PRO? Mantendrás tus beneficios hasta el final del periodo actual.')) return
 
         setCancelling(true)
-        
+
         try {
             await toast.promise(cancelSubscription(), {
                 loading: { title: 'Cancelando suscripción...' },
@@ -94,7 +94,7 @@ export function SettingsForm({ initialTelemetry, profile }: { initialTelemetry: 
         if (confirmStr !== 'ELIMINAR') return
 
         setDeleting(true)
-        
+
         try {
             await toast.promise(deleteAccount(), {
                 loading: { title: 'Eliminando todos tus registros permanentemente...' },
@@ -128,7 +128,7 @@ export function SettingsForm({ initialTelemetry, profile }: { initialTelemetry: 
                                 </span>
 
                                 <h2 className="text-2xl md:text-3xl font-black bg-clip-text text-transparent bg-gradient-to-r from-blue-300 via-cyan-200 to-indigo-300 flex items-center gap-2 drop-shadow-sm tracking-tight">
-                                    PRAGMA PRO
+                                    PRAGMA.investments PRO
                                 </h2>
 
                                 <p className="text-sm md:text-base text-blue-100/60 mt-3 max-w-lg leading-relaxed">
@@ -144,7 +144,7 @@ export function SettingsForm({ initialTelemetry, profile }: { initialTelemetry: 
                                     }
 
                                     setLoading(true)
-                                    
+
                                     try {
                                         const checkoutPromise = (async () => {
                                             const res = await fetch('/api/checkout', {
@@ -196,7 +196,7 @@ export function SettingsForm({ initialTelemetry, profile }: { initialTelemetry: 
                     <div className="flex-1">
                         <h2 className="text-lg font-bold text-emerald-300 flex items-center gap-2 mb-1">
                             <CheckCircle2 className="w-5 h-5" />
-                            Suscripción Activa: PRAGMA PRO
+                            Suscripción Activa: PRAGMA.investments PRO
                         </h2>
                         <div className="flex flex-col gap-1">
                             <p className="text-sm text-emerald-400/60 mt-1">
@@ -233,7 +233,7 @@ export function SettingsForm({ initialTelemetry, profile }: { initialTelemetry: 
                     <div>
                         <h3 className="text-sm font-semibold text-zinc-200">Compartir Telemetría Anónima</h3>
                         <p className="text-xs text-zinc-500 mt-1.5 max-w-md leading-relaxed">
-                            Ayuda a PRAGMA a identificar errores (Sentry) y mejorar métricas de rendimiento (Analytics).
+                            Ayuda a PRAGMA.investments a identificar errores (Sentry) y mejorar métricas de rendimiento (Analytics).
                             Nunca recopilamos importes, transacciones o correos electrónicos para uso comercial.
                         </p>
                     </div>
@@ -241,9 +241,9 @@ export function SettingsForm({ initialTelemetry, profile }: { initialTelemetry: 
                     <button
                         onClick={handleToggleTelemetry}
                         disabled={loading}
-                        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${telemetry ? 'bg-blue-600' : 'bg-neutral-600'}`}
+                        className={`relative inline-flex h-7 w-12 items-center rounded-full transition-all duration-[var(--transition-base)] border ${telemetry ? 'bg-[var(--color-trust)] border-[var(--color-trust-border)]' : 'bg-neutral-700 border-[var(--input-border-default)] hover:border-[var(--input-border-hover)]'} focus-visible:outline-none focus-visible:shadow-[var(--input-focus-ring)]`}
                     >
-                        <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${telemetry ? 'translate-x-6' : 'translate-x-1'}`} />
+                        <span className={`inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform duration-[var(--transition-base)] ${telemetry ? 'translate-x-6' : 'translate-x-0.5'}`} />
                     </button>
 
                 </div>
@@ -259,7 +259,7 @@ export function SettingsForm({ initialTelemetry, profile }: { initialTelemetry: 
                     <div>
                         <h3 className="text-sm font-semibold text-zinc-200">Frecuencia de Actualización</h3>
                         <p className="text-xs text-zinc-500 mt-1.5 max-w-md leading-relaxed">
-                            Controla cada cuántos segundos PRAGMA consulta los precios en vivo de tus activos. 
+                            Controla cada cuántos segundos PRAGMA.investments consulta los precios en vivo de tus activos.
                             Una mayor frecuencia consume más recursos pero mantiene tu dashboard sincronizado al segundo.
                         </p>
                     </div>
@@ -274,7 +274,7 @@ export function SettingsForm({ initialTelemetry, profile }: { initialTelemetry: 
                             value={refreshInterval}
                             onChange={(e) => setRefreshInterval(Number(e.target.value))}
                             disabled={!profile?.is_pro}
-                            className={`bg-zinc-900 border border-white/10 text-white text-sm rounded-lg block p-2.5 outline-none transition-colors ${!profile?.is_pro ? 'opacity-50 cursor-not-allowed' : 'hover:border-white/20 focus:border-emerald-500/50'}`}
+                            className={`bg-[var(--input-bg-default)] border border-[var(--input-border-default)] text-white text-sm rounded-lg block p-2.5 outline-none transition-all duration-[var(--transition-base)] ${!profile?.is_pro ? 'opacity-50 cursor-not-allowed' : 'hover:border-[var(--input-border-hover)] hover:bg-[var(--input-bg-hover)] focus:border-[var(--input-border-focus)] focus:shadow-[var(--input-focus-ring)]'}`}
                         >
                             <option value="3">3 segundos</option>
                             <option value="5">5 segundos</option>
@@ -302,7 +302,7 @@ export function SettingsForm({ initialTelemetry, profile }: { initialTelemetry: 
                     </div>
                     <button
                         onClick={handleExport}
-                        className="px-6 py-2.5 bg-white/5 border border-white/10 text-zinc-300 rounded-xl font-bold tracking-widest uppercase text-[10px] hover:bg-white/10 hover:text-white transition-all w-full md:w-auto"
+                        className="px-6 py-2.5 bg-[var(--btn-bg-default)] border border-[var(--btn-border-default)] text-zinc-300 rounded-xl font-bold tracking-widest uppercase text-[10px] hover:bg-[var(--btn-bg-hover)] hover:border-[var(--btn-border-hover)] hover:text-white transition-all duration-[var(--transition-base)] focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] active:scale-[0.98] w-full md:w-auto"
                     >
                         Exportar JSON
                     </button>
@@ -362,7 +362,7 @@ export function SettingsForm({ initialTelemetry, profile }: { initialTelemetry: 
                                         </AnimatePresence>
                                     </div>
                                     <span className="text-sm text-red-400/80 leading-snug max-w-sm group-hover:text-red-300 transition-colors">
-                                        Entiendo que perderé irrevocablemente todo mi portafolio, historial y renuncio a cualquier reclamo de recuperación de datos a PRAGMA.
+                                        Entiendo que perderé irrevocablemente todo mi portafolio, historial y renuncio a cualquier reclamo de recuperación de datos a PRAGMA.investments.
                                     </span>
                                 </button>
                             </motion.div>

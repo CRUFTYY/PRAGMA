@@ -71,7 +71,7 @@ export async function POST(req: Request) {
             let subId = entityId
             let userId = ''
             let amount = 0
-            let reason = 'PRAGMA PRO'
+            let reason = 'PRAGMA.investments PRO'
 
             if (topic === 'subscription_authorized_payment') {
                 // Notificación de un cobro específico dentro de la suscripción
@@ -203,5 +203,5 @@ export async function POST(req: Request) {
 }
 
 export async function GET() {
-    return new NextResponse('PRAGMA MP Webhook Endpoint is Active', { status: 200 })
+    return new NextResponse('PRAGMA.investments MP Webhook Endpoint is Active', { status: 200 })
 }

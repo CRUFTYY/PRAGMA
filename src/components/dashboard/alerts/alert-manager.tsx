@@ -138,14 +138,14 @@ export function AlertManager() {
     // 5. Title Flashing
     useEffect(() => {
         if (!isFlashing) {
-            document.title = 'PRAGMA | Dashboard' // Restore
+            document.title = 'PRAGMA.investments | Dashboard' // Restore
             return
         }
 
         const originalTitle = document.title
         let on = false
         const interval = setInterval(() => {
-            document.title = on ? '🔔 ALERTA DE PRECIO' : '⚡ PRAGMA'
+            document.title = on ? '🔔 ALERTA DE PRECIO' : '⚡ PRAGMA.investments'
             on = !on
         }, 1000)
 
@@ -156,7 +156,7 @@ export function AlertManager() {
 
         return () => {
             clearInterval(interval)
-            document.title = 'PRAGMA | Dashboard'
+            document.title = 'PRAGMA.investments | Dashboard'
             window.removeEventListener('click', stop)
             window.removeEventListener('keydown', stop)
         }

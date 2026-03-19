@@ -1,25 +1,25 @@
 'use client';
 
 import React, { useState } from 'react';
-import { 
-  Shield, 
-  Palette, 
-  Type, 
-  Image as ImageIcon, 
-  Layout, 
-  FileText, 
+import {
+  Shield,
+  Palette,
+  Type,
+  Image as ImageIcon,
+  Layout,
+  FileText,
   MessageSquare,
   ChevronRight,
   Menu,
   X
 } from 'lucide-react';
-import { 
-  BrandDNA, 
-  VerbalIdentity, 
-  VisualIdentity, 
-  ColorSystem, 
-  Typography, 
-  BrandAssets 
+import {
+  BrandDNA,
+  VerbalIdentity,
+  VisualIdentity,
+  ColorSystem,
+  Typography,
+  BrandAssets
 } from '../../../components/admin/brand';
 
 const SECTIONS = [
@@ -44,7 +44,7 @@ export default function BrandBookPage() {
       case 'visual': return <VisualIdentity />;
       case 'colors': return <ColorSystem />;
       case 'typography': return <Typography />;
-      case 'photo': 
+      case 'photo':
       case 'apps':
       case 'grid':
         return <BrandAssets activeSection={activeSection} />;
@@ -63,7 +63,7 @@ export default function BrandBookPage() {
         <div className="p-8">
           <div className="flex items-center gap-3 mb-10">
             <div className="w-8 h-8 bg-[#22c55e] rounded-lg"></div>
-            <h1 className="text-xl font-bold tracking-tight">PRAGMA <span className="text-zinc-500 font-normal">Brand</span></h1>
+            <h1 className="text-xl font-bold tracking-tight">PRAGMA.investments <span className="text-zinc-500 font-normal">Brand</span></h1>
           </div>
 
           <nav className="space-y-1">
@@ -79,8 +79,8 @@ export default function BrandBookPage() {
                   }}
                   className={`
                     w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200
-                    ${isActive 
-                      ? 'bg-white/10 text-white shadow-lg shadow-black/20' 
+                    ${isActive
+                      ? 'bg-white/10 text-white shadow-lg shadow-black/20'
                       : 'text-zinc-500 hover:text-zinc-300 hover:bg-white/5'}
                   `}
                 >
@@ -92,7 +92,7 @@ export default function BrandBookPage() {
             })}
           </nav>
         </div>
-        
+
         <div className="absolute bottom-8 left-8 right-8">
           <div className="p-4 rounded-2xl bg-gradient-to-br from-[#22c55e]/10 to-transparent border border-[#22c55e]/20">
             <p className="text-xs text-[#22c55e] font-semibold mb-1 uppercase tracking-wider">Status</p>
@@ -107,9 +107,9 @@ export default function BrandBookPage() {
         <div className="lg:hidden p-4 border-b border-white/5 flex items-center justify-between bg-[#0a0a0a]/50 backdrop-blur-xl sticky top-0 z-40">
           <div className="flex items-center gap-2">
             <div className="w-6 h-6 bg-[#22c55e] rounded flex-shrink-0"></div>
-            <span className="font-bold text-sm">PRAGMA</span>
+            <span className="font-bold text-sm">PRAGMA.investments</span>
           </div>
-          <button 
+          <button
             onClick={() => setIsSidebarOpen(!isSidebarOpen)}
             className="p-2 text-zinc-400"
           >
@@ -122,7 +122,7 @@ export default function BrandBookPage() {
           <div className="max-w-6xl mx-auto p-6 lg:p-12">
             {/* Background Glow */}
             <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-[#22c55e]/5 blur-[120px] rounded-full -mr-64 -mt-64 pointer-events-none"></div>
-            
+
             <header className="mb-12 relative animate-fade-in">
               <div className="flex items-center gap-2 text-zinc-500 text-sm mb-4">
                 <span>Brand Book</span>

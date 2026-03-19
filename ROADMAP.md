@@ -1,6 +1,6 @@
 # Roadmap de PRAGMA.investments 🚀
 
-Este documento contiene las ideas y propuestas de mejora para evolucionar la plataforma PRAGMA hacia una solución de gestión patrimonial "Premium". Los puntos se irán implementando por módulos según sea necesario.
+Este documento contiene las ideas y propuestas de mejora para evolucionar la plataforma PRAGMA.investments hacia una solución de gestión patrimonial "Premium". Los puntos se irán implementando por módulos según sea necesario.
 
 ---
 
@@ -37,6 +37,8 @@ Poder elegir cada cuántos segundos se actualiza la cotización de los activos. 
 ## 10. Mejorar el apartado de "Operaciones" para que sea más intuitivo y fácil de usar. Al seleccionar criptoactivos aparece, por ejemplo "BINANCE:BTCUSDT" y no "BTC/USDT". 
 
 ## 11. En el apartado de "Operaciones" el boton de confirmar o lo que sea que diga, está completamente en blanco y no se lee, lo mismo con "Tipo Operación", donde el texto es ilegible. En este mismo apartado de "Operaciones" que se pueda también crear un Portafolio al hacer click en "Portafolio Destino" debajo del todo que la opcion sea crear un portafolio. 
+
+## 12. Mejorar que en el dashboard  
 
 
 

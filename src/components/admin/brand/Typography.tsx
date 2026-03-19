@@ -10,7 +10,7 @@ export default function Typography() {
           <Type className="w-6 h-6 text-[#22c55e]" />
           <h3 className="text-2xl font-bold">Fuente Principal: Inter</h3>
         </div>
-        
+
         <div className="p-10 rounded-[40px] bg-[#0a0a0a] border border-white/5 relative overflow-hidden group">
           <div className="absolute top-0 right-0 p-8 opacity-5 text-9xl font-bold select-none group-hover:opacity-10 transition-opacity">Aa</div>
           <div className="space-y-8 relative z-10">
@@ -44,7 +44,7 @@ export default function Typography() {
             </div>
             <ArrowDownRight className="w-8 h-8 text-[#22c55e] hidden md:block" />
           </div>
-          
+
           <div className="flex flex-col md:flex-row gap-6 md:items-end">
             <div className="flex-1">
               <h2 className="text-5xl font-bold tracking-tight">H2 Headline Title</h2>
@@ -65,7 +65,7 @@ export default function Typography() {
             <div>
               <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest mb-4 block">Body Text</span>
               <p className="text-base text-zinc-400 leading-relaxed">
-                Este es el cuerpo de texto estándar para PRAGMA. Utilizamos un tamaño base de 16px con un interlineado generoso (1.6) para asegurar que la lectura sea fluida en dashboards complejos.
+                Este es el cuerpo de texto estándar para PRAGMA.investments. Utilizamos un tamaño base de 16px con un interlineado generoso (1.6) para asegurar que la lectura sea fluida en dashboards complejos.
               </p>
             </div>
             <div>

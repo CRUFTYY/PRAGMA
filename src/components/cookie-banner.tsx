@@ -28,9 +28,9 @@ export default function CookieBanner() {
                     initial={{ y: 20, opacity: 0, scale: 0.95 }}
                     animate={{ y: 0, opacity: 1, scale: 1 }}
                     exit={{ y: 20, opacity: 0, scale: 0.95 }}
-                    transition={{ 
-                        type: "spring", 
-                        stiffness: 300, 
+                    transition={{
+                        type: "spring",
+                        stiffness: 300,
                         damping: 30,
                         mass: 1
                     }}
@@ -39,7 +39,7 @@ export default function CookieBanner() {
                     <div className="bg-black/90 backdrop-blur-2xl border border-white/10 p-5 rounded-[24px] shadow-[0_20px_50px_rgba(0,0,0,0.5)] relative overflow-hidden group">
                         {/* Subtle Sileo-like gradient/glow */}
                         <div className="absolute -top-12 -right-12 w-32 h-32 bg-emerald-500/5 blur-3xl rounded-full group-hover:bg-emerald-500/10 transition-colors duration-700 pointer-events-none" />
-                        
+
                         <div className="relative flex flex-col gap-4">
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-2.5">
@@ -48,7 +48,7 @@ export default function CookieBanner() {
                                     </div>
                                     <h3 className="text-sm font-bold text-white tracking-tight uppercase">Cookies</h3>
                                 </div>
-                                <button 
+                                <button
                                     onClick={() => setIsVisible(false)}
                                     className="p-1 text-zinc-500 hover:text-white transition-colors"
                                 >
@@ -57,7 +57,7 @@ export default function CookieBanner() {
                             </div>
 
                             <p className="text-[13px] text-zinc-400 leading-relaxed font-medium">
-                                Usamos cookies para optimizar tu experiencia y analizar el tráfico de <span className="text-white font-bold">PRAGMA</span>. Al continuar, aceptas nuestra <Link href="/cookies" className="text-white hover:text-emerald-400 underline underline-offset-4 decoration-white/20 transition-all font-bold">Política de Cookies</Link>.
+                                Usamos cookies para optimizar tu experiencia y analizar el tráfico de <span className="text-white font-bold">PRAGMA.investments</span>. Al continuar, aceptas nuestra <Link href="/cookies" className="text-white hover:text-emerald-400 underline underline-offset-4 decoration-white/20 transition-all font-bold">Política de Cookies</Link>.
                             </p>
 
                             <div className="flex gap-2.5 pt-1">

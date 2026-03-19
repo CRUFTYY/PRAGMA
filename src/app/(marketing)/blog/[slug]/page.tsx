@@ -2,7 +2,7 @@ import { Metadata } from 'next'
 import { LegalHeader } from '@/components/legal-header'
 
 export const metadata: Metadata = {
-    title: 'Por qué los inversores pierden dinero sin Gobernanza | PRAGMA',
+    title: 'Por qué los inversores pierden dinero sin Gobernanza | PRAGMA.investments',
     description: 'Análisis profundo de la gobernanza de capital y la inteligencia narrativa en las finanzas modernas. Evita la pérdida patrimonial con auditoría sistémica.',
 }
 
@@ -47,9 +47,9 @@ export default function BlogPost() {
                     </ul>
 
                     <div className="bg-zinc-900/50 border border-emerald-500/20 p-6 rounded-xl my-8">
-                        <h3 className="text-xl font-bold text-white mb-2 mt-0">La Solución de PRAGMA</h3>
+                        <h3 className="text-xl font-bold text-white mb-2 mt-0">La Solución de PRAGMA.investments</h3>
                         <p className="mb-0 text-zinc-400">
-                            PRAGMA fue diseñado exactamente para resolver este vacío. Integrando un motor de precios en tiempo real con un Simulador de Escenarios y una Bitácora de Tesis, transformamos datos crudos en inteligencia accionable, permitiendo una <em>gobernanza de capital</em> profunda e indiscutible.
+                            PRAGMA.investments fue diseñado exactamente para resolver este vacío. Integrando un motor de precios en tiempo real con un Simulador de Escenarios y una Bitácora de Tesis, transformamos datos crudos en inteligencia accionable, permitiendo una <em>gobernanza de capital</em> profunda e indiscutible.
                         </p>
                     </div>
                 </div>

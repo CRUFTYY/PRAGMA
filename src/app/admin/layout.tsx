@@ -35,8 +35,8 @@ export default async function AdminLayout({
                 {/* Admin Sidebar */}
                 <aside className="hidden md:flex flex-col border-r border-white/10 bg-black/40 backdrop-blur-3xl p-6 h-screen sticky top-0 overflow-y-auto">
                     <div className="flex items-center gap-3 mb-10">
-                        <img src="/logo.svg" alt="PRAGMA" className="w-8 h-8 pointer-events-none select-none" />
-                        <span className="text-white font-black tracking-tighter text-xl uppercase">PRAGMA <span className="text-[var(--nav-text-active)] text-[10px] font-bold tracking-widest ml-1 opacity-80">ADMIN</span></span>
+                        <img src="/logo.svg" alt="PRAGMA.investments" className="w-8 h-8 pointer-events-none select-none" />
+                        <span className="text-white font-black tracking-tighter text-xl uppercase">PRAGMA.investments <span className="text-[var(--nav-text-active)] text-[10px] font-bold tracking-widest ml-1 opacity-80">ADMIN</span></span>
                     </div>
 
                     <nav className="flex-1 space-y-2">
@@ -70,8 +70,8 @@ export default async function AdminLayout({
                 {/* Mobile Header */}
                 <header className="md:hidden flex items-center justify-between p-4 border-b border-white/10 bg-black/40 backdrop-blur-xl">
                     <div className="flex items-center gap-2">
-                        <img src="/logo.svg" alt="PRAGMA" className="w-6 h-6" />
-                        <span className="text-white font-black tracking-tighter text-lg uppercase">PRAGMA <span className="text-[var(--nav-text-active)] text-[8px] font-bold tracking-widest">ADMIN</span></span>
+                        <img src="/logo.svg" alt="PRAGMA.investments" className="w-6 h-6" />
+                        <span className="text-white font-black tracking-tighter text-lg uppercase">PRAGMA.investments <span className="text-[var(--nav-text-active)] text-[8px] font-bold tracking-widest">ADMIN</span></span>
                     </div>
                     <nav className="flex gap-4">
                         {navItems.map((item) => (

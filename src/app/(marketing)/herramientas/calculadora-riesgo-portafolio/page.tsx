@@ -3,7 +3,7 @@ import { LegalHeader } from '@/components/legal-header'
 import { RiskCalculatorClient } from '@/components/landing/risk-calculator-client'
 
 export const metadata: Metadata = {
-    title: 'Calculadora de Riesgo de Portafolio y Volatilidad | PRAGMA',
+    title: 'Calculadora de Riesgo de Portafolio y Volatilidad | PRAGMA.investments',
     description: 'Nuestra calculadora de riesgo gratuita te permite medir el "Maximum Drawdown" potencial de tus inversiones en criptomonedas y acciones ante colapsos del mercado.',
     keywords: ['calculadora de riesgo de portafolio', 'evaluación de riesgo financiero', 'simulador de drawdown', 'maximum drawdown']
 }
@@ -43,7 +43,7 @@ export default function RiskCalculatorPage() {
 
                     <div className="bg-zinc-900/50 p-6 rounded-xl border border-white/5 mt-8 text-center">
                         <h3 className="mt-0 pt-0">¿Quieres medir tu riesgo en Tiempo Real y sobre tus activos de Argentina y el Mundo reales?</h3>
-                        <p className="mb-0 text-zinc-400">Crea una cuenta gratuita en PRAGMA y utiliza nuestro Simulador de Escenarios (Stress Testing) profesional.</p>
+                        <p className="mb-0 text-zinc-400">Crea una cuenta gratuita en PRAGMA.investments y utiliza nuestro Simulador de Escenarios (Stress Testing) profesional.</p>
                     </div>
                 </div>
             </article>
