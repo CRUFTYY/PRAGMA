@@ -88,7 +88,11 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
                         <Link
                             href="/admin"
                             prefetch={true}
-                            className="flex items-center gap-3 px-4 py-2 text-sm font-black rounded-xl transition-all duration-300 border border-indigo-500/20 bg-indigo-500/5 text-indigo-400 hover:bg-indigo-500/10 hover:border-indigo-500/40 hover:text-indigo-300 shadow-[0_0_20px_-5px_rgba(99,102,241,0.2)] focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)]"
+                            className={`flex items-center gap-3 px-4 py-2 text-sm font-bold rounded-xl transition-all duration-300 ${
+                                pathname === '/admin'
+                                    ? 'bg-zinc-800 text-white border-l-2 border-emerald-500 rounded-l-none'
+                                    : 'text-zinc-400 hover:bg-zinc-800 hover:text-white'
+                            }`}
                         >
                             <Shield className="w-5 h-5 shrink-0" />
                             Panel Admin
@@ -96,7 +100,7 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
                     </motion.div>
                 )}
 
-                <div className="pt-4 border-t border-white/5 mt-4">
+                <div className="pt-8 border-t border-white/5 mt-8">
                     <SidebarPortfolios initialActiveId={activePortfolioId} />
                 </div>
             </nav>
