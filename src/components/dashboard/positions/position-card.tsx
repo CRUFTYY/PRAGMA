@@ -86,32 +86,35 @@ export function PositionCard({ position, portfolioId, isHistorical = false }: Pr
             <div className="relative overflow-hidden rounded-[1.5rem] border border-white/5 bg-gradient-to-br from-[#121212] to-[#080808] p-6 pb-6 shadow-xl flex flex-col gap-6 transition-all duration-300 group-hover:border-white/10 group-hover:shadow-[0_8px_30px_rgb(0,0,0,0.5)]">
                 <div className={`absolute -top-20 -right-20 w-40 h-40 blur-[80px] rounded-full opacity-[0.15] transition-opacity duration-300 group-hover:opacity-30 ${isPositive ? 'bg-emerald-500' : 'bg-[#FF6B6B]'}`} />
 
-                <div className="flex justify-between items-start z-10 w-full mb-4">
-                    <div className="flex items-center gap-4">
-                        {position.type === 'STOCK' ? (
-                             <img 
-                                 src={`https://eodhd.com/img/logos/US/${position.symbol}.png`}
-                                 onError={(e) => {
-                                     (e.target as HTMLImageElement).src = `https://ui-avatars.com/api/?name=${position.symbol}&background=202020&color=fff&size=96&font-size=0.3&bold=true&length=${Math.min(position.symbol.length, 4)}`;
-                                 }}
-                                 alt={position.symbol}
-                                 className="w-14 h-14 rounded-[14px] shadow-[0_0_20px_rgba(255,255,255,0.05)] border border-white/10 object-contain bg-white/5"
-                             />
-                        ) : (
-                             <div className="w-14 h-14 rounded-[14px] bg-zinc-900 border border-white/5 flex items-center justify-center shadow-[0_0_20px_rgba(255,255,255,0.05)]">
-                                  <span className="text-xl font-black text-white">{position.symbol.substring(0, 4)}</span>
-                             </div>
-                        )}
-                        <h3 className="text-3xl font-black text-white leading-none tracking-tight">{position.symbol}</h3>
-                    </div>
+                {/* Logo PRAGMA aislado (Imposible solapar) */}
+                <div className="flex justify-between items-center z-10 w-full mb-1">
+                     {isHistorical ? (
+                         <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-zinc-800 text-zinc-400 uppercase tracking-wider">Histórico</span>
+                     ) : (
+                         <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 uppercase tracking-wider shadow-[0_0_10px_rgba(99,102,241,0.2)]">Activo</span>
+                     )}
+                     <div className="flex items-center gap-1.5 opacity-40 mix-blend-plus-lighter pointer-events-none">
+                          <img src="/logo.svg" alt="PRAGMA" className="w-3.5 h-3.5 drop-shadow-[0_0_4px_rgba(255,255,255,0.6)]" />
+                          <span className="text-[9px] font-black tracking-widest uppercase text-zinc-300">PRAGMA<span className="lowercase inline tracking-normal text-[8px] opacity-80">.inv</span></span>
+                     </div>
                 </div>
 
-                {/* PRAGMA Logo Watermark */}
-                <div className="absolute top-6 right-6 flex flex-col items-end gap-1 opacity-[0.15] pointer-events-none z-0">
-                     <div className="flex items-center gap-1.5">
-                         <img src="/logo.svg" alt="PRAGMA" className="w-6 h-6 drop-shadow-[0_0_8px_rgba(255,255,255,0.8)]" />
-                         <span className="text-xs font-black tracking-widest uppercase bg-gradient-to-r from-white to-zinc-400 bg-clip-text text-transparent">PRAGMA<span className="lowercase inline tracking-normal text-[10px] opacity-80">.investments</span></span>
-                     </div>
+                <div className="flex items-center gap-4 z-10 w-full border-b border-white/5 pb-4 mb-2">
+                    {position.type === 'STOCK' ? (
+                         <img 
+                             src={`https://eodhd.com/img/logos/US/${position.symbol}.png`}
+                             onError={(e) => {
+                                 (e.target as HTMLImageElement).src = `https://ui-avatars.com/api/?name=${position.symbol}&background=202020&color=fff&size=96&font-size=0.3&bold=true&length=${Math.min(position.symbol.length, 4)}`;
+                             }}
+                             alt={position.symbol}
+                             className="w-14 h-14 rounded-[14px] shadow-[0_0_20px_rgba(255,255,255,0.05)] border border-white/10 object-contain bg-white/5"
+                         />
+                    ) : (
+                         <div className="w-14 h-14 rounded-[14px] bg-zinc-900 border border-white/5 flex items-center justify-center shadow-[0_0_20px_rgba(255,255,255,0.05)]">
+                              <span className="text-xl font-black text-white">{position.symbol.substring(0, 4)}</span>
+                         </div>
+                    )}
+                    <h3 className="text-3xl font-black text-white leading-none tracking-tight">{position.symbol}</h3>
                 </div>
 
                 <div className="z-10 flex flex-col gap-1.5">
