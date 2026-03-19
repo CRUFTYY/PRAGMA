@@ -63,6 +63,7 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
                             <Link
                                 id={item.id}
                                 href={item.href}
+                                prefetch={true}
                                 onClick={async (e) => {
                                     setIsOpen(false)
                                     if (item.action) {
@@ -85,6 +86,7 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
                     <motion.div whileHover={{ x: 4 }} whileTap={{ scale: 0.95 }} className="pt-2 border-t border-white/5 mt-2">
                         <Link
                             href="/admin"
+                            prefetch={true}
                             className="flex items-center gap-3 px-4 py-2 text-sm font-black rounded-xl transition-all duration-300 border border-indigo-500/20 bg-indigo-500/5 text-indigo-400 hover:bg-indigo-500/10 hover:border-indigo-500/40 hover:text-indigo-300 shadow-[0_0_20px_-5px_rgba(99,102,241,0.2)] focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)]"
                         >
                             <Shield className="w-5 h-5 shrink-0" />
@@ -147,7 +149,7 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
                 <div className="flex items-center gap-3">
                     <img src="/logo.svg" alt="PRAGMA.investments" className="w-8 h-8 pointer-events-none select-none" draggable={false} onContextMenu={(e) => e.preventDefault()} />
                     <div className="text-base font-bold text-white/80 leading-tight uppercase tracking-tighter mt-1 flex items-baseline gap-0.5 whitespace-nowrap overflow-hidden pr-2">
-                        PRAGMA.investments<span className="text-[12px] lowercase opacity-60 font-medium">.investments</span>
+                        PRAGMA<span className="text-[12px] lowercase opacity-60 font-medium">.investments</span>
                     </div>
                 </div>
                 <button

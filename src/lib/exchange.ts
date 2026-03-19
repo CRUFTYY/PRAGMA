@@ -30,16 +30,17 @@ export async function fetchExchangeRates(): Promise<ExchangeRates> {
     try {
         // Fallback to DolarAPI for basic ARS rates if needed, or implement generic API here
         // For now, let's just return defaults + maybe updated DolarAPI rates mapped to simple keys
-        const dolars = await fetchDolarRates();
+        // Run both dependent API calls in parallel to reduce load time waterfall
+        const [dolars, globalRates] = await Promise.all([
+            fetchDolarRates(),
+            fetchGlobalRates()
+        ]);
         const rates: ExchangeRates = { ...DEFAULT_RATES };
 
         if (dolars.blue) rates['blue'] = dolars.blue.venta;
         if (dolars.bolsa) rates['mep'] = dolars.bolsa.venta;
         if (dolars.oficial) rates['oficial'] = dolars.oficial.venta;
         if (dolars.cripto) rates['cripto'] = dolars.cripto.venta;
-
-        // Fetch Global Fiat Rates (BRL, EUR, PEN, etc.)
-        const globalRates = await fetchGlobalRates();
         // The API returns "Units per 1 USD" (e.g. BRL: 5.0).
         // Our system expects "USD per 1 Unit" (Multipliers) for D.times(rate).
         // So we invert them.
@@ -61,7 +62,15 @@ export async function fetchExchangeRates(): Promise<ExchangeRates> {
 
 async function fetchGlobalRates(): Promise<ExchangeRates> {
     try {
-        const res = await fetch('https://open.er-api.com/v6/latest/USD', { next: { revalidate: 3600 } });
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 3500);
+
+        const res = await fetch('https://open.er-api.com/v6/latest/USD', { 
+            next: { revalidate: 3600 },
+            signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+
         if (!res.ok) return {};
         const data = await res.json();
         return data.rates || {}; // Returns { "BRL": 5.0, "EUR": 0.92, ... }
@@ -74,7 +83,14 @@ async function fetchGlobalRates(): Promise<ExchangeRates> {
 export async function fetchDolarRates(): Promise<Record<string, DolarRate>> {
     try {
         console.log('Fetching DolarAPI...')
-        const response = await fetch(DOLAR_API_URL, { next: { revalidate: 300 } }) // Cache for 5 mins
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 3500);
+
+        const response = await fetch(DOLAR_API_URL, {
+            next: { revalidate: 300 }, // Cache for 5 mins
+            signal: controller.signal
+        })
+        clearTimeout(timeoutId);
 
         if (!response.ok) {
             console.error('DolarAPI fetch failed:', response.status, response.statusText)

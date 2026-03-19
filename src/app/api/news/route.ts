@@ -15,8 +15,15 @@ export async function GET(request: Request) {
         }
 
         const query = encodeURIComponent(rawQuery)
-        const res = await fetch(`https://query2.finance.yahoo.com/v1/finance/search?q=${query}&newsCount=15&quotesCount=0`)
-        if (!res.ok) throw new Error('Finance API error')
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 4500); // 4.5s internal timeout
+
+        const res = await fetch(`https://query2.finance.yahoo.com/v1/finance/search?q=${query}&newsCount=15&quotesCount=0`, {
+            signal: controller.signal
+        })
+        clearTimeout(timeoutId);
+
+        if (!res.ok) throw new Error('Yahoo news api failed')
         const result = await res.json()
         
         newsItems = result.news || []

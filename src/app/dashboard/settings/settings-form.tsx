@@ -20,13 +20,17 @@ export function SettingsForm({ initialTelemetry, profile }: { initialTelemetry: 
     const supabase = createClient()
 
     const handleToggleTelemetry = async () => {
+        // Optimistic UI: Update state immediately before awaiting the backend
+        const nextValue = !telemetry
+        setTelemetry(nextValue)
         setLoading(true)
+        
         try {
-            const nextValue = !telemetry
             await toggleTelemetry(nextValue)
-            setTelemetry(nextValue)
             toast.success({ title: nextValue ? 'Telemetría Activada' : 'Telemetría Desactivada' })
         } catch (e: any) {
+            // Revert state silently if backend failed
+            setTelemetry(!nextValue)
             toast.error({ title: 'Error al actualizar preferencias' })
         } finally {
             setLoading(false)
