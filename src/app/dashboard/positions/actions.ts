@@ -1,13 +1,13 @@
 'use server'
 
 import { createClient } from '@/lib/supabase-server'
+import { getAssetPrice } from '@/lib/prices'
 import { revalidatePath } from 'next/cache'
-import yahooFinance from 'yahoo-finance2'
 
 export async function getMarketPriceAction(symbol: string): Promise<number> {
     try {
-        const quote = await yahooFinance.quote(symbol);
-        return (quote as any).regularMarketPrice || 0;
+        const price = await getAssetPrice(symbol);
+        return price || 0;
     } catch (e) {
         console.error('Error fetching market price:', e);
         return 0;
