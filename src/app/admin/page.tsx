@@ -1,6 +1,7 @@
 import { getAdminMetrics } from './queries'
 import { Card } from '@/components/ui/card'
-import { Users, DollarSign, TrendingUp, Star, ArrowUpRight, Activity } from 'lucide-react'
+import { Users, DollarSign, TrendingUp, Star, ArrowUpRight, Activity, Palette } from 'lucide-react'
+import Link from 'next/link'
 
 export default async function AdminDashboardPage({
     searchParams
@@ -61,9 +62,18 @@ export default async function AdminDashboardPage({
 
     return (
         <div className="space-y-10">
-            <div>
-                <h1 className="text-3xl font-black text-white tracking-tight mb-2">Panel Ejecutivo</h1>
-                <p className="text-zinc-500 text-sm">Resumen en tiempo real del estado de PRAGMA.</p>
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h1 className="text-3xl font-black text-white tracking-tight mb-2">Panel Ejecutivo</h1>
+                    <p className="text-zinc-500 text-sm">Resumen en tiempo real del estado de PRAGMA.</p>
+                </div>
+                <Link 
+                    href="/admin/brand"
+                    className="flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#22c55e]/10 border border-[#22c55e]/20 text-[#22c55e] text-sm font-bold hover:bg-[#22c55e]/20 transition-all group"
+                >
+                    <Palette className="w-4 h-4 group-hover:rotate-12 transition-transform" />
+                    Manual de Marca
+                </Link>
             </div>
 
             {/* Quick Metrics */}
