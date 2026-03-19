@@ -1,9 +1,8 @@
 'use client'
 
-import React, { useRef, useState, useTransition } from 'react'
-import { toPng } from 'html-to-image'
+import React, { useState, useTransition } from 'react'
 import { motion } from 'framer-motion'
-import { Share2, Lock, Unlock } from 'lucide-react'
+import { Link2, Lock, Unlock, CheckCircle2 } from 'lucide-react'
 import { formatCurrency, SerializedAssetPosition } from '@/lib/finance'
 import { closePositionAction, getMarketPriceAction } from '@/app/dashboard/positions/actions'
 
@@ -14,9 +13,9 @@ interface Props {
 }
 
 export function PositionCard({ position, portfolioId, isHistorical = false }: Props) {
-    const cardRef = useRef<HTMLDivElement>(null)
     const [privacyMode, setPrivacyMode] = useState(false)
     const [isSharing, setIsSharing] = useState(false)
+    const [isCopied, setIsCopied] = useState(false)
     
     // Close Position State
     const [isClosing, setIsClosing] = useState(false)
@@ -30,21 +29,31 @@ export function PositionCard({ position, portfolioId, isHistorical = false }: Pr
         ? (position.totalCost > 0 ? (pnl / position.totalCost) * 100 : 0)
         : (position.unrealizedPLPercent || 0)
 
-    const handleShare = async () => {
-        if (!cardRef.current) return
-        try {
-            setIsSharing(true)
-            await new Promise(r => setTimeout(r, 50))
-            const dataUrl = await toPng(cardRef.current, { cacheBust: true, pixelRatio: 2 })
-            const link = document.createElement('a')
-            link.download = `pragma-position-${position.symbol}.png`
-            link.href = dataUrl
-            link.click()
-        } catch (err) {
-            console.error('Error generating image', err)
-        } finally {
-            setIsSharing(false)
+    const handleShare = () => {
+        setIsSharing(true)
+        const payload = {
+            s: position.symbol,
+            t: position.type,
+            q: position.quantity,
+            tc: position.totalCost,
+            ac: position.averageCost,
+            cv: position.currentValue,
+            upnl: position.unrealizedPL,
+            upnlp: position.unrealizedPLPercent,
+            rpnl: position.realizedPL,
+            h: isHistorical,
+            p: privacyMode
         }
+        const encoded = btoa(JSON.stringify(payload))
+        const url = `${window.location.origin}/shared/position?d=${encoded}`
+        
+        navigator.clipboard.writeText(url).then(() => {
+            setIsCopied(true)
+            setTimeout(() => {
+                setIsCopied(false)
+                setIsSharing(false)
+            }, 2000)
+        })
     }
 
     const handleFetchMarketPrice = async () => {
@@ -64,39 +73,52 @@ export function PositionCard({ position, portfolioId, isHistorical = false }: Pr
         })
     }
 
+    const symbolInitial = position.symbol.charAt(0)
+
     return (
         <motion.div 
-            initial={{ opacity: 0, y: 10 }} 
-            animate={{ opacity: 1, y: 0 }}
-            className="flex flex-col gap-3"
+            initial={{ opacity: 0, scale: 0.95 }} 
+            animate={{ opacity: 1, scale: 1 }}
+            whileHover={{ y: -4 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+            className="flex flex-col gap-3 group"
         >
-            <div 
-                ref={cardRef} 
-                className="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#111] to-[#0a0a0a] p-6 shadow-2xl flex flex-col gap-6"
-            >
-                <div className={`absolute -top-20 -right-20 w-40 h-40 blur-[80px] rounded-full opacity-20 ${isPositive ? 'bg-emerald-500' : 'bg-red-500'}`} />
+            <div className="relative overflow-hidden rounded-[1.5rem] border border-white/5 bg-gradient-to-br from-[#121212] to-[#080808] p-6 shadow-xl flex flex-col gap-6 transition-all duration-300 group-hover:border-white/10 group-hover:shadow-[0_8px_30px_rgb(0,0,0,0.5)]">
+                <div className={`absolute -top-20 -right-20 w-40 h-40 blur-[80px] rounded-full opacity-[0.15] transition-opacity duration-300 group-hover:opacity-30 ${isPositive ? 'bg-emerald-500' : 'bg-red-500'}`} />
 
-                <div className="flex justify-between items-start z-10">
-                    <div>
-                        <div className="flex items-center gap-2 mb-1">
-                            {isHistorical ? (
-                                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-zinc-800 text-zinc-400 uppercase tracking-wider">Histórico</span>
-                            ) : (
-                                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 uppercase tracking-wider">Activo</span>
-                            )}
+                <div className="flex justify-between items-start z-10 w-full">
+                    <div className="flex items-center gap-3">
+                        {position.type === 'STOCK' ? (
+                             <img 
+                                 src={`https://ui-avatars.com/api/?name=${position.symbol}&background=202020&color=fff&size=64&font-size=0.4&bold=true`}
+                                 alt={position.symbol}
+                                 className="w-10 h-10 rounded-xl"
+                             />
+                        ) : (
+                             <div className="w-10 h-10 rounded-xl bg-zinc-900 border border-white/5 flex items-center justify-center">
+                                  <span className="text-xl font-black text-white">{symbolInitial}</span>
+                             </div>
+                        )}
+                        <div className="flex flex-col">
+                            <div className="flex items-center gap-1.5 mb-0.5">
+                                {isHistorical ? (
+                                    <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-zinc-800 text-zinc-400 uppercase tracking-wider">Histórico</span>
+                                ) : (
+                                    <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 uppercase tracking-wider">Activo</span>
+                                )}
+                            </div>
+                            <h3 className="text-xl font-black text-white leading-none tracking-tight">{position.symbol}</h3>
                         </div>
-                        <h3 className="text-2xl font-black text-white">{position.symbol}</h3>
-                        <p className="text-xs text-zinc-500 uppercase tracking-widest">{position.type}</p>
                     </div>
                     
-                    <div className="flex items-center gap-2 opacity-50">
-                         <img src="/logo.svg" alt="PRAGMA" className="w-5 h-5 grayscale" />
-                         <span className="text-[10px] font-bold tracking-widest uppercase">PRAGMA</span>
+                    <div className="flex items-center gap-1.5 opacity-60">
+                         <img src="/logo.svg" alt="PRAGMA" className="w-4 h-4" />
+                         <span className="text-[9px] font-bold tracking-widest uppercase">PRAGMA<span className="lowercase text-[8px] opacity-70 inline tracking-normal">.investments</span></span>
                     </div>
                 </div>
 
                 <div className="z-10 flex flex-col gap-1">
-                    <p className="text-sm text-zinc-400 font-medium">Resultados {isHistorical ? 'Realizados' : 'No Realizados'}</p>
+                    <p className="text-xs text-zinc-500 font-medium">Retorno {isHistorical ? 'Realizado' : 'Flotante'}</p>
                     <div className="flex items-end gap-3">
                         <span className={`text-4xl font-light tracking-tight ${isPositive ? 'text-emerald-400' : 'text-red-400'}`}>
                             {isPositive ? '+' : ''}{pnlPercent.toFixed(2)}%
@@ -111,14 +133,14 @@ export function PositionCard({ position, portfolioId, isHistorical = false }: Pr
 
                 <div className="grid grid-cols-2 gap-4 pt-4 border-t border-white/5 z-10">
                     <div>
-                        <p className="text-[10px] text-zinc-500 uppercase tracking-widest mb-1">Precio Compra Promed</p>
-                        <p className="text-lg font-medium text-white">{formatCurrency(position.averageCost)}</p>
+                        <p className="text-[9px] text-zinc-500 uppercase tracking-widest mb-1">Costo Base</p>
+                        <p className="text-base font-medium text-white">{formatCurrency(position.averageCost)}</p>
                     </div>
                     <div>
-                        <p className="text-[10px] text-zinc-500 uppercase tracking-widest mb-1">
-                            {isHistorical ? 'Precio Venta Promed' : 'Mercado Actual'}
+                        <p className="text-[9px] text-zinc-500 uppercase tracking-widest mb-1">
+                            {isHistorical ? 'Salida' : 'Actual'}
                         </p>
-                        <p className="text-lg font-medium text-white">
+                        <p className="text-base font-medium text-white">
                             {isHistorical ? formatCurrency(position.averageCost + (pnl / (position.quantity || 1))) : formatCurrency(position.currentValue ? position.currentValue / position.quantity : 0)}
                         </p>
                     </div>
@@ -126,11 +148,11 @@ export function PositionCard({ position, portfolioId, isHistorical = false }: Pr
                     {!privacyMode && (
                         <>
                             <div>
-                                <p className="text-[10px] text-zinc-500 uppercase tracking-widest mb-1">Inversión ({position.quantity.toFixed(2)} nom.)</p>
+                                <p className="text-[9px] text-zinc-500 uppercase tracking-widest mb-1">Inversión <span className="lowercase opacity-60 text-[8px]">({position.quantity.toFixed(2)} nom.)</span></p>
                                 <p className="text-sm font-medium text-zinc-300">{formatCurrency(position.totalCost)}</p>
                             </div>
                             <div>
-                                <p className="text-[10px] text-zinc-500 uppercase tracking-widest mb-1">{isHistorical ? 'Retorno Total' : 'Valor Actual'}</p>
+                                <p className="text-[9px] text-zinc-500 uppercase tracking-widest mb-1">{isHistorical ? 'Capital Final' : 'Capitalización'}</p>
                                 <p className="text-sm font-medium text-zinc-300">
                                     {isHistorical ? formatCurrency(position.totalCost + pnl) : formatCurrency(position.currentValue)}
                                 </p>
@@ -138,77 +160,75 @@ export function PositionCard({ position, portfolioId, isHistorical = false }: Pr
                         </>
                     )}
                 </div>
-
-                {isSharing && (
-                    <div className="absolute bottom-[2px] w-full text-center opacity-30 left-0 right-0">
-                        <span className="text-[8px] tracking-widest uppercase">Generado en pragma.investments</span>
-                    </div>
-                )}
             </div>
 
-            <div className={`flex gap-2 ${isSharing ? 'hidden' : ''}`}>
+            <div className="flex gap-2">
                 <button 
                     onClick={() => setPrivacyMode(!privacyMode)}
-                    className="flex-1 flex items-center justify-center gap-2 py-2 text-xs font-medium text-zinc-400 bg-[#111] border border-white/5 rounded-lg hover:text-white hover:bg-white/5 transition-colors"
+                    className="flex-[2] flex items-center justify-center gap-2 py-2.5 text-xs font-medium text-zinc-400 bg-[#121212] border border-white/5 rounded-xl hover:text-white hover:bg-white/5 hover:border-white/10 transition-all duration-300 shadow-sm"
                 >
                     {privacyMode ? <Lock className="w-3.5 h-3.5" /> : <Unlock className="w-3.5 h-3.5" />}
-                    {privacyMode ? 'Mostrar Saldos' : 'Ocultar Saldos'}
+                    {privacyMode ? 'Mostrar' : 'Ocultar'}
                 </button>
                 <button 
                     onClick={handleShare}
-                    className="flex-1 flex items-center justify-center gap-2 py-2 text-xs font-medium text-zinc-400 bg-[#111] border border-white/5 rounded-lg hover:text-indigo-400 hover:border-indigo-500/30 hover:bg-indigo-500/10 transition-colors"
+                    className="flex-[3] flex items-center justify-center gap-2 py-2.5 text-xs font-medium text-indigo-400 bg-indigo-500/5 border border-indigo-500/20 rounded-xl hover:bg-indigo-500/15 hover:border-indigo-500/40 transition-all duration-300 shadow-[0_0_15px_-3px_rgba(99,102,241,0.1)] hover:shadow-[0_0_20px_-3px_rgba(99,102,241,0.2)]"
                 >
-                    <Share2 className="w-3.5 h-3.5" />
-                    Compartir
+                    {isCopied ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Link2 className="w-3.5 h-3.5" />}
+                    {isCopied ? 'Enlace Copiado' : 'Compartir Posición'}
                 </button>
             </div>
 
-            {!isHistorical && !isSharing && (
-                <div className="mt-2 text-center">
+            {!isHistorical && (
+                <div className="mt-1 text-center">
                     {!isClosing ? (
                          <button 
                              onClick={() => setIsClosing(true)}
-                             className="text-xs text-red-500/70 hover:text-red-400 font-medium transition-colors border-b border-transparent hover:border-red-500/50 pb-0.5"
+                             className="text-xs text-red-500/50 hover:text-red-400 font-medium transition-colors border-b border-transparent hover:border-red-500/30 pb-0.5"
                          >
                              Cerrar Posición Activa
                          </button>
                     ) : (
-                        <div className="bg-[#111] border border-red-500/20 rounded-xl p-4 flex flex-col gap-3 relative text-left">
+                        <motion.div 
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: 'auto' }}
+                            className="bg-[#121212] border border-red-500/20 rounded-[1rem] p-4 flex flex-col gap-3 relative text-left shadow-[0_8px_30px_rgba(239,68,68,0.1)]"
+                        >
                             <h4 className="text-sm font-semibold text-white">Cerrar Operación</h4>
-                            <p className="text-xs text-zinc-400">Vas a cerrar la posición completa ({position.quantity.toFixed(2)} nominales).</p>
+                            <p className="text-xs text-zinc-400 leading-relaxed">Vas a cerrar la posición completa de <strong className="text-zinc-200">{position.quantity.toFixed(2)}</strong> nominales. Esto no se puede deshacer.</p>
                             
                             <div className="flex gap-2">
                                 <input 
                                     type="number"
                                     value={closePrice}
                                     onChange={(e) => setClosePrice(Number(e.target.value))}
-                                    placeholder="Precio de mercado ($)"
-                                    className="flex-1 bg-black border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-red-500/50"
+                                    placeholder="Precio estimado unitario ($)"
+                                    className="flex-1 bg-black border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-red-500/50 transition-colors"
                                 />
                                 <button 
                                     onClick={handleFetchMarketPrice}
                                     disabled={isFetchingPrice}
-                                    className="px-3 py-2 bg-zinc-800 text-xs font-medium text-zinc-300 rounded-lg hover:bg-zinc-700 transition-colors"
+                                    className="px-4 py-2 bg-zinc-800 text-xs font-bold text-zinc-300 rounded-lg hover:bg-zinc-700 transition-colors"
                                 >
-                                    {isFetchingPrice ? '...' : 'API'}
+                                    {isFetchingPrice ? '...' : 'QUOTE'}
                                 </button>
                             </div>
                             <div className="flex gap-2">
                                 <button 
                                     onClick={() => setIsClosing(false)}
-                                    className="flex-1 py-2 text-xs font-medium text-zinc-400 hover:text-white transition-colors border border-white/5 rounded-lg"
+                                    className="flex-1 py-2.5 text-xs font-bold text-zinc-400 hover:text-white transition-colors border border-white/5 hover:border-white/10 rounded-lg"
                                 >
                                     Cancelar
                                 </button>
                                 <button 
                                     onClick={handleCloseSubmit}
                                     disabled={isPending || !closePrice}
-                                    className="flex-1 py-2 text-xs font-medium bg-red-500/20 text-red-400 rounded-lg hover:bg-red-500/30 transition-colors disabled:opacity-50"
+                                    className="flex-1 py-2.5 text-xs font-bold bg-red-500/10 text-red-400 rounded-lg hover:bg-red-500/20 hover:text-red-300 border border-red-500/20 hover:border-red-500/30 transition-all duration-300 disabled:opacity-50"
                                 >
                                     {isPending ? 'Cerrando...' : 'Confirmar Venta'}
                                 </button>
                             </div>
-                        </div>
+                        </motion.div>
                     )}
                 </div>
             )}
