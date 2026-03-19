@@ -1,5 +1,5 @@
 import React from 'react';
-import { Camera, Icons, Laptop, Smartphone, LayoutGrid, Layers } from 'lucide-react';
+import { Camera, Laptop, Smartphone, LayoutGrid, Layers } from 'lucide-react';
 
 interface BrandAssetsProps {
   activeSection: string;

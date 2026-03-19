@@ -8,18 +8,19 @@ import {
   Image as ImageIcon, 
   Layout, 
   FileText, 
-  Visual, 
   MessageSquare,
   ChevronRight,
   Menu,
   X
 } from 'lucide-react';
-import BrandDNA from '@/components/admin/brand/BrandDNA';
-import VerbalIdentity from '@/components/admin/brand/VerbalIdentity';
-import VisualIdentity from '@/components/admin/brand/VisualIdentity';
-import ColorSystem from '@/components/admin/brand/ColorSystem';
-import Typography from '@/components/admin/brand/Typography';
-import BrandAssets from '@/components/admin/brand/BrandAssets';
+import { 
+  BrandDNA, 
+  VerbalIdentity, 
+  VisualIdentity, 
+  ColorSystem, 
+  Typography, 
+  BrandAssets 
+} from '../../../components/admin/brand';
 
 const SECTIONS = [
   { id: 'dna', label: 'ADN de Marca', icon: Shield },
