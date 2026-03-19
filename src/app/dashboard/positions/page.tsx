@@ -10,19 +10,19 @@ export default async function PositionsPage() {
     const cookieStore = await cookies()
     const portfolioId = cookieStore.get('pragma_portfolio_id')?.value
 
-    if (!portfolioId) {
-        return (
-            <div className="p-8 flex items-center justify-center h-[50vh]">
-                <p className="text-zinc-500 text-sm">Selecciona o crea un portafolio para ver tus posiciones.</p>
-            </div>
-        )
-    }
+    const isValidUUID = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
+    const validPortfolioId = portfolioId && isValidUUID(portfolioId) ? portfolioId : undefined
 
-    const { data: transactions } = await supabase
+    let query = supabase
         .from('transactions')
         .select('*')
-        .eq('portfolio_id', portfolioId)
         .order('executed_at', { ascending: true })
+
+    if (validPortfolioId) {
+        query = query.eq('portfolio_id', validPortfolioId)
+    }
+
+    const { data: transactions } = await query
 
     const rates = await fetchExchangeRates()
     const rawPositions = processAllPositions((transactions as EnrichedTransaction[]) || [], rates).filter(p => p.type !== 'FIAT')
@@ -65,7 +65,7 @@ export default async function PositionsPage() {
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                         {activePositions.map(pos => (
-                            <PositionCard key={`active-${pos.symbol}`} position={pos} portfolioId={portfolioId} isHistorical={false} />
+                            <PositionCard key={`active-${pos.symbol}`} position={pos} portfolioId={validPortfolioId || 'global'} isHistorical={false} />
                         ))}
                     </div>
                 )}
@@ -82,7 +82,7 @@ export default async function PositionsPage() {
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                         {historicalPositions.map(pos => (
-                            <PositionCard key={`hist-${pos.symbol}`} position={pos} portfolioId={portfolioId} isHistorical={true} />
+                            <PositionCard key={`hist-${pos.symbol}`} position={pos} portfolioId={validPortfolioId || 'global'} isHistorical={true} />
                         ))}
                     </div>
                 )}
