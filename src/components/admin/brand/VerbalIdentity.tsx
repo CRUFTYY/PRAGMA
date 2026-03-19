@@ -78,7 +78,7 @@ export default function VerbalIdentity() {
 
       {/* Slogan Section */}
       <section className="p-12 rounded-[40px] bg-gradient-to-br from-[#0a0a0a] to-[#111] border border-white/5 text-center relative overflow-hidden">
-        <quote className="absolute top-0 left-0 text-[120px] text-white/5 font-serif pointer-events-none select-none ml-8 mt-4">"</quote>
+        <blockquote className="absolute top-0 left-0 text-[120px] text-white/5 font-serif pointer-events-none select-none ml-8 mt-4">"</blockquote>
         <span className="text-zinc-500 text-xs font-bold uppercase tracking-widest mb-6 block">Nuestro Eslogan</span>
         <h2 className="text-3xl lg:text-5xl font-bold italic tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-white via-zinc-400 to-zinc-600">
           "Gobernanza de Capital Sistémica."
