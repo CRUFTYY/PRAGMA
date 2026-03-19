@@ -276,12 +276,12 @@ export function SettingsForm({ initialTelemetry, profile }: { initialTelemetry: 
                             disabled={!profile?.is_pro}
                             className={`bg-[var(--input-bg-default)] border border-[var(--input-border-default)] text-white text-sm rounded-lg block p-2.5 outline-none transition-all duration-[var(--transition-base)] ${!profile?.is_pro ? 'opacity-50 cursor-not-allowed' : 'hover:border-[var(--input-border-hover)] hover:bg-[var(--input-bg-hover)] focus:border-[var(--input-border-focus)] focus:shadow-[var(--input-focus-ring)]'}`}
                         >
-                            <option value="3">3 segundos</option>
-                            <option value="5">5 segundos</option>
-                            <option value="10">10 segundos</option>
-                            <option value="15">15 segundos (Por defecto)</option>
-                            <option value="30">30 segundos</option>
-                            <option value="60">60 segundos</option>
+                            <option value="3" className="bg-zinc-900 text-white">3 segundos</option>
+                            <option value="5" className="bg-zinc-900 text-white">5 segundos</option>
+                            <option value="10" className="bg-zinc-900 text-white">10 segundos</option>
+                            <option value="15" className="bg-zinc-900 text-white">15 segundos (Por defecto)</option>
+                            <option value="30" className="bg-zinc-900 text-white">30 segundos</option>
+                            <option value="60" className="bg-zinc-900 text-white">60 segundos</option>
                         </select>
                     </div>
                 </div>
