@@ -43,7 +43,7 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
                 <div className="flex items-center gap-3 mb-1">
                     <img src="/logo.svg" alt="PRAGMA.investments" className="w-8 h-8 pointer-events-none select-none" draggable={false} onContextMenu={(e) => e.preventDefault()} />
                     <h2 className="text-lg font-bold tracking-tighter bg-gradient-to-r from-white to-zinc-400 bg-clip-text text-transparent flex items-baseline gap-0.5 whitespace-nowrap overflow-hidden pr-2">
-                        PRAGMA.investments<span className="text-[14px] lowercase opacity-70 font-medium tracking-normal">.investments</span>
+                        PRAGMA<span className="text-[14px] lowercase opacity-70 font-medium tracking-normal">.investments</span>
                     </h2>
                 </div>
                 <p className="text-[10px] text-zinc-500 uppercase tracking-widest pl-11">Capital Governance</p>

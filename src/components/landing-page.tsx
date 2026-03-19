@@ -53,7 +53,7 @@ export default function LandingPage() {
                     <div className="flex items-center gap-2">
                         <img src="/logo.svg" alt="PRAGMA.investments Logo" width={32} height={32} className="w-8 h-8 pointer-events-none select-none" suppressHydrationWarning draggable={false} onContextMenu={(e) => e.preventDefault()} />
                         <span className="font-bold tracking-tight text-sm text-zinc-300 flex items-baseline gap-0.5">
-                            PRAGMA.investments<span className="text-[17px] lowercase opacity-60 font-medium">.investments</span>
+                            PRAGMA<span className="text-[17px] lowercase opacity-60 font-medium">.investments</span>
                         </span>
                     </div>
                     <div className="flex items-center gap-6">
