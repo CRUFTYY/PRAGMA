@@ -86,17 +86,21 @@ export function PositionCard({ position, portfolioId, isHistorical = false }: Pr
             <div className="relative overflow-hidden rounded-[1.5rem] border border-white/5 bg-gradient-to-br from-[#121212] to-[#080808] p-6 pb-6 shadow-xl flex flex-col gap-6 transition-all duration-300 group-hover:border-white/10 group-hover:shadow-[0_8px_30px_rgb(0,0,0,0.5)]">
                 <div className={`absolute -top-20 -right-20 w-40 h-40 blur-[80px] rounded-full opacity-[0.15] transition-opacity duration-300 group-hover:opacity-30 ${isPositive ? 'bg-emerald-500' : 'bg-[#FF6B6B]'}`} />
 
-                {/* Logo PRAGMA aislado (Imposible solapar) */}
-                <div className="flex justify-between items-center z-10 w-full mb-1">
-                     {isHistorical ? (
-                         <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-zinc-800 text-zinc-400 uppercase tracking-wider">Histórico</span>
-                     ) : (
-                         <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 uppercase tracking-wider shadow-[0_0_10px_rgba(99,102,241,0.2)]">Activo</span>
-                     )}
-                     <div className="flex items-center gap-1.5 opacity-40 mix-blend-plus-lighter pointer-events-none">
-                          <img src="/logo.svg" alt="PRAGMA" className="w-3.5 h-3.5 drop-shadow-[0_0_4px_rgba(255,255,255,0.6)]" />
-                          <span className="text-[9px] font-black tracking-widest uppercase text-zinc-300">PRAGMA<span className="lowercase inline tracking-normal text-[8px] opacity-80">.inv</span></span>
+                {/* Logo PRAGMA Protagonista y Status minimizado */}
+                <div className="flex justify-between items-center z-10 w-full mb-3">
+                     <div className="flex items-center gap-2.5 opacity-90 mix-blend-plus-lighter pointer-events-none">
+                          <img src="/logo.svg" alt="PRAGMA" className="w-6 h-6 drop-shadow-[0_0_8px_rgba(255,255,255,0.6)]" />
+                          <span className="text-sm font-black tracking-widest uppercase bg-gradient-to-r from-white to-zinc-400 bg-clip-text text-transparent">PRAGMA<span className="lowercase inline tracking-normal text-[11px] font-bold opacity-80">.investments</span></span>
                      </div>
+                     {isHistorical ? (
+                         <span className="text-[9px] font-bold text-zinc-600 uppercase tracking-widest">Histórico</span>
+                     ) : (
+                         <span className="flex items-center gap-1.5 text-[9px] font-bold text-indigo-400/70 uppercase tracking-widest">
+                             <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 shadow-[0_0_8px_rgba(99,102,241,0.8)] absolute animate-ping opacity-50"></span>
+                             <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 shadow-[0_0_8px_rgba(99,102,241,0.8)] relative"></span>
+                             Activo
+                         </span>
+                     )}
                 </div>
 
                 <div className="flex items-center gap-4 z-10 w-full border-b border-white/5 pb-4 mb-2">

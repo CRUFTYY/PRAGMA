@@ -56,17 +56,21 @@ function SharedPositionContent() {
                 transition={{ duration: 0.5, ease: 'easeOut' }}
                 className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-br from-[#111] to-[#0a0a0a] p-8 md:p-10 shadow-2xl flex flex-col gap-8 w-full max-w-lg mb-20"
             >
-                {/* Logo PRAGMA totalmente aislado arriba */}
-                <div className="flex justify-between items-center z-10 w-full mb-2">
-                     {isHistorical ? (
-                         <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-zinc-800 text-zinc-400 uppercase tracking-wider">Histórico</span>
-                     ) : (
-                         <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 uppercase tracking-wider shadow-[0_0_10px_rgba(99,102,241,0.2)]">Activo</span>
-                     )}
-                     <div className="flex items-center gap-2 opacity-50 mix-blend-plus-lighter pointer-events-none">
-                          <img src="/logo.svg" alt="PRAGMA" className="w-4 h-4 drop-shadow-[0_0_4px_rgba(255,255,255,0.6)]" />
-                          <span className="text-[10px] font-black tracking-widest uppercase text-zinc-300">PRAGMA<span className="lowercase inline tracking-normal text-[9px] opacity-80">.inv</span></span>
+                {/* Logo PRAGMA Protagonista y Status minimizado */}
+                <div className="flex justify-between items-center z-10 w-full mb-3">
+                     <div className="flex items-center gap-3 opacity-90 mix-blend-plus-lighter pointer-events-none">
+                          <img src="/logo.svg" alt="PRAGMA" className="w-8 h-8 drop-shadow-[0_0_12px_rgba(255,255,255,0.6)]" />
+                          <span className="text-xl font-black tracking-widest uppercase bg-gradient-to-r from-white to-zinc-400 bg-clip-text text-transparent">PRAGMA<span className="lowercase inline tracking-normal text-sm font-bold opacity-80">.investments</span></span>
                      </div>
+                     {isHistorical ? (
+                         <span className="text-[11px] font-bold text-zinc-600 uppercase tracking-widest">Histórico</span>
+                     ) : (
+                         <span className="flex items-center gap-2 text-[11px] font-bold text-indigo-400/70 uppercase tracking-widest">
+                             <span className="w-2 h-2 rounded-full bg-indigo-500 shadow-[0_0_8px_rgba(99,102,241,0.8)] absolute animate-ping opacity-50"></span>
+                             <span className="w-2 h-2 rounded-full bg-indigo-400 shadow-[0_0_8px_rgba(99,102,241,0.8)] relative"></span>
+                             Activo
+                         </span>
+                     )}
                 </div>
 
                 <div className="flex items-center gap-5 z-10 w-full border-b border-white/5 pb-5 mb-3">
