@@ -25,7 +25,7 @@ export default async function PositionsPage() {
         .order('executed_at', { ascending: true })
 
     const rates = await fetchExchangeRates()
-    const rawPositions = processAllPositions((transactions as EnrichedTransaction[]) || [], rates)
+    const rawPositions = processAllPositions((transactions as EnrichedTransaction[]) || [], rates).filter(p => p.type !== 'FIAT')
     
     const activeSymbols = rawPositions.filter(p => !p.quantity.isZero()).map(p => p.symbol)
     const marketPrices = await getBulkPrices(activeSymbols)
