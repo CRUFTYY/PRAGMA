@@ -90,24 +90,28 @@ export function PositionCard({ position, portfolioId, isHistorical = false }: Pr
                     <div className="flex items-center gap-4">
                         {position.type === 'STOCK' ? (
                              <img 
-                                 src={`https://ui-avatars.com/api/?name=${position.symbol}&background=202020&color=fff&size=96&font-size=0.45&bold=true`}
+                                 src={`https://eodhd.com/img/logos/US/${position.symbol}.png`}
+                                 onError={(e) => {
+                                     (e.target as HTMLImageElement).src = `https://ui-avatars.com/api/?name=${position.symbol}&background=202020&color=fff&size=96&font-size=0.3&bold=true&length=${Math.min(position.symbol.length, 4)}`;
+                                 }}
                                  alt={position.symbol}
-                                 className="w-14 h-14 rounded-[14px] shadow-[0_0_20px_rgba(255,255,255,0.05)] border border-white/10"
+                                 className="w-14 h-14 rounded-[14px] shadow-[0_0_20px_rgba(255,255,255,0.05)] border border-white/10 object-contain bg-white/5"
                              />
                         ) : (
                              <div className="w-14 h-14 rounded-[14px] bg-zinc-900 border border-white/5 flex items-center justify-center shadow-[0_0_20px_rgba(255,255,255,0.05)]">
-                                  <span className="text-3xl font-black text-white">{symbolInitial}</span>
+                                  <span className="text-xl font-black text-white">{position.symbol.substring(0, 4)}</span>
                              </div>
                         )}
                         <h3 className="text-3xl font-black text-white leading-none tracking-tight">{position.symbol}</h3>
                     </div>
-                    
-                    <div className="flex flex-col items-end gap-1 opacity-90 mix-blend-plus-lighter pointer-events-none mt-1">
-                         <div className="flex items-center gap-1.5">
-                             <img src="/logo.svg" alt="PRAGMA" className="w-5 h-5 drop-shadow-[0_0_8px_rgba(255,255,255,0.6)]" />
-                             <span className="text-xs font-black tracking-widest uppercase bg-gradient-to-r from-white to-zinc-400 bg-clip-text text-transparent">PRAGMA<span className="lowercase inline tracking-normal text-[10px] opacity-80">.investments</span></span>
-                         </div>
-                    </div>
+                </div>
+
+                {/* PRAGMA Logo Watermark */}
+                <div className="absolute top-6 right-6 flex flex-col items-end gap-1 opacity-[0.15] pointer-events-none z-0">
+                     <div className="flex items-center gap-1.5">
+                         <img src="/logo.svg" alt="PRAGMA" className="w-6 h-6 drop-shadow-[0_0_8px_rgba(255,255,255,0.8)]" />
+                         <span className="text-xs font-black tracking-widest uppercase bg-gradient-to-r from-white to-zinc-400 bg-clip-text text-transparent">PRAGMA<span className="lowercase inline tracking-normal text-[10px] opacity-80">.investments</span></span>
+                     </div>
                 </div>
 
                 <div className="z-10 flex flex-col gap-1.5">
