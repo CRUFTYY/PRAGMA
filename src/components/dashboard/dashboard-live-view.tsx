@@ -14,7 +14,7 @@ import { usePortfolioMetrics } from '@/hooks/use-portfolio-metrics'
 import { motion } from 'framer-motion'
 import { MagneticWrapper } from '@/components/ui/magnetic-wrapper'
 import { generateDashboardPDF } from '@/lib/pdf-generator'
-import { toast } from 'sonner'
+import { sileo as toast } from 'sileo'
 
 const DashboardGrid = dynamic(
     () => import('./widgets/dashboard-grid').then(mod => mod.DashboardGrid),
@@ -43,16 +43,17 @@ export function DashboardLiveView({ initialPositions, transactions, portfolioNam
     const handleExportPDF = async () => {
         try {
             setIsExporting(true)
-            toast.loading('Generando reporte PDF...', { id: 'pdf-export' })
-            await generateDashboardPDF({
+            await toast.promise(generateDashboardPDF({
                 elementId: 'pdf-report-payload',
                 filenamePrefix: `PRAGMA_${portfolioName || 'General'}`,
                 theme: 'dark' // We can make this dynamic if the app supports light mode later
+            }), {
+                loading: { title: 'Generando reporte PDF...' },
+                success: { title: 'Reporte descargado correctamente' },
+                error: { title: 'Error al generar el reporte' }
             })
-            toast.success('Reporte descargado correctamente', { id: 'pdf-export' })
         } catch (error) {
             console.error(error)
-            toast.error('Error al generar el reporte', { id: 'pdf-export' })
         } finally {
             setIsExporting(false)
         }

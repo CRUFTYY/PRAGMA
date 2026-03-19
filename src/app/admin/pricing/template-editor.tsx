@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Eye, Save, Code, Loader2 } from 'lucide-react'
-import { toast } from 'sonner'
+import { sileo as toast } from 'sileo'
 import { updateSystemSetting } from '../actions'
 
 export function TemplateEditor({ initialTemplate }: { initialTemplate: string }) {
@@ -17,10 +17,10 @@ export function TemplateEditor({ initialTemplate }: { initialTemplate: string })
         setLoading(true)
         try {
             await updateSystemSetting('EMAIL_TEMPLATE_PRICE_UPDATE', template)
-            toast.success('Plantilla guardada correctamente')
+            toast.success({ title: 'Plantilla guardada correctamente' })
             setOpen(false)
         } catch (error) {
-            toast.error('Error al guardar la plantilla')
+            toast.error({ title: 'Error al guardar la plantilla' })
         } finally {
             setLoading(false)
         }

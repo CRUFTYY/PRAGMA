@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toggleTelemetry, deleteAccount, cancelSubscription } from './actions'
 import { Shield, Download, Trash2, CheckSquare, Square, CheckCircle2, Sparkles, RefreshCw, XCircle, Activity } from 'lucide-react'
-import { toast } from 'sonner'
+import { sileo as toast } from 'sileo'
 import { createClient } from '@/lib/supabase'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useSettings } from '@/context/price-context'
@@ -25,9 +25,9 @@ export function SettingsForm({ initialTelemetry, profile }: { initialTelemetry: 
             const nextValue = !telemetry
             await toggleTelemetry(nextValue)
             setTelemetry(nextValue)
-            toast.success(nextValue ? 'Telemetría Activada' : 'Telemetría Desactivada')
+            toast.success({ title: nextValue ? 'Telemetría Activada' : 'Telemetría Desactivada' })
         } catch (e: any) {
-            toast.error('Error al actualizar preferencias')
+            toast.error({ title: 'Error al actualizar preferencias' })
         } finally {
             setLoading(false)
         }
@@ -37,50 +37,56 @@ export function SettingsForm({ initialTelemetry, profile }: { initialTelemetry: 
         if (!confirm('¿Estás seguro de que quieres cancelar la renovación automática de PRAGMA PRO? Mantendrás tus beneficios hasta el final del periodo actual.')) return
 
         setCancelling(true)
-        toast.loading('Cancelando suscripción...', { id: 'cancel-sub' })
-
+        
         try {
-            await cancelSubscription()
-            toast.success('Suscripción cancelada. No se realizarán más cobros.', { id: 'cancel-sub' })
+            await toast.promise(cancelSubscription(), {
+                loading: { title: 'Cancelando suscripción...' },
+                success: { title: 'Suscripción cancelada. No se realizarán más cobros.' },
+                error: (e: any) => ({ title: e.message || 'Error al cancelar suscripción' })
+            })
             router.refresh()
         } catch (e: any) {
-            toast.error(e.message || 'Error al cancelar suscripción', { id: 'cancel-sub' })
+            // Already handled by promise toast
         } finally {
             setCancelling(false)
         }
     }
 
     const handleExport = async () => {
-        toast.loading('Generando exportación...', { id: 'export' })
         try {
             const { data: { user } } = await supabase.auth.getUser()
             if (!user) throw new Error("No user")
 
-            const res = await fetch('/api/sync/export') // We'll assume a generic export route, or just write a client-side exporter
-            const { data, error } = await supabase.from('transactions').select('*').eq('user_id', user.id)
+            const exportPromise = (async () => {
+                const { data, error } = await supabase.from('transactions').select('*').eq('user_id', user.id)
+                if (error) throw error
 
-            if (error) throw error
+                // Create a JSON blob and trigger download
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
+                const url = URL.createObjectURL(blob)
+                const a = document.createElement('a')
+                a.href = url
+                a.download = `pragma_export_${new Date().toISOString().split('T')[0]}.json`
+                document.body.appendChild(a)
+                a.click()
+                document.body.removeChild(a)
+                URL.revokeObjectURL(url)
+                return data
+            })()
 
-            // Create a JSON blob and trigger download
-            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
-            const url = URL.createObjectURL(blob)
-            const a = document.createElement('a')
-            a.href = url
-            a.download = `pragma_export_${new Date().toISOString().split('T')[0]}.json`
-            document.body.appendChild(a)
-            a.click()
-            document.body.removeChild(a)
-            URL.revokeObjectURL(url)
-
-            toast.success('Descarga completada', { id: 'export' })
+            await toast.promise(exportPromise, {
+                loading: { title: 'Generando exportación...' },
+                success: { title: 'Descarga completada' },
+                error: { title: 'Error exportando datos' }
+            })
         } catch (e) {
-            toast.error('Error exportando datos', { id: 'export' })
+            // Error managed by promise toast
         }
     }
 
     const handleDeleteAccount = async () => {
         if (!termsAccepted) {
-            toast.error('Debes aceptar los términos de la destrucción de datos antes de proceder.')
+            toast.error({ title: 'Debes aceptar los términos de la destrucción de datos antes de proceder.' })
             return
         }
 
@@ -88,14 +94,16 @@ export function SettingsForm({ initialTelemetry, profile }: { initialTelemetry: 
         if (confirmStr !== 'ELIMINAR') return
 
         setDeleting(true)
-        toast.loading('Eliminando todos tus registros permanentemente...', { id: 'delete' })
-
+        
         try {
-            await deleteAccount()
-            toast.success('Tu cuenta ha sido eliminada. Redirigiendo...', { id: 'delete' })
+            await toast.promise(deleteAccount(), {
+                loading: { title: 'Eliminando todos tus registros permanentemente...' },
+                success: { title: 'Tu cuenta ha sido eliminada. Redirigiendo...' },
+                error: { title: 'Ocurrió un error. Intenta de nuevo.' }
+            })
             window.location.href = '/' // Force fresh load
         } catch (e) {
-            toast.error('Ocurrió un error. Intenta de nuevo.', { id: 'delete' })
+            // Already handled
             setDeleting(false)
         }
     }
@@ -131,33 +139,43 @@ export function SettingsForm({ initialTelemetry, profile }: { initialTelemetry: 
                             <button
                                 onClick={async () => {
                                     if (!(window as any).MercadoPago) {
-                                        toast.error('MercadoPago no cargó correctamente. Reintenta en unos segundos.')
+                                        toast.error({ title: 'MercadoPago no cargó correctamente. Reintenta en unos segundos.' })
                                         return
                                     }
 
                                     setLoading(true)
-                                    toast.loading('Generando link de pago seguro...', { id: 'mp' })
+                                    
                                     try {
-                                        const res = await fetch('/api/checkout', {
-                                            method: 'POST',
-                                            headers: {
-                                                'Content-Type': 'application/json'
-                                            },
-                                            body: JSON.stringify({ plan: 'monthly' })
+                                        const checkoutPromise = (async () => {
+                                            const res = await fetch('/api/checkout', {
+                                                method: 'POST',
+                                                headers: {
+                                                    'Content-Type': 'application/json'
+                                                },
+                                                body: JSON.stringify({ plan: 'monthly' })
+                                            })
+
+                                            if (!res.ok) throw new Error('Error en el servidor de checkout')
+
+                                            const { init_point } = await res.json()
+                                            if (init_point) {
+                                                return init_point
+                                            } else {
+                                                throw new Error('No se recibió el punto de inicio')
+                                            }
+                                        })()
+
+                                        const init_point = await toast.promise(checkoutPromise, {
+                                            loading: { title: 'Generando link de pago seguro...' },
+                                            success: { title: 'Redirigiendo a MercadoPago...' },
+                                            error: (e: any) => ({ title: e.message || 'Error conectando a MercadoPago' })
                                         })
 
-                                        if (!res.ok) throw new Error('Error en el servidor de checkout')
-
-                                        const { init_point } = await res.json()
                                         if (init_point) {
-                                            toast.success('Redirigiendo a MercadoPago...', { id: 'mp' })
                                             window.location.href = init_point
-                                        } else {
-                                            throw new Error('No se recibió el punto de inicio')
                                         }
                                     } catch (e: any) {
                                         console.error('MP Checkout Error:', e)
-                                        toast.error(e.message || 'Error conectando a MercadoPago', { id: 'mp' })
                                     } finally {
                                         setLoading(false)
                                     }

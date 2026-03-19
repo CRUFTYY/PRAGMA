@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Plus, Loader2, Search } from 'lucide-react'
-import { toast } from 'sonner'
+import { sileo as toast } from 'sileo'
 import { useRouter } from 'next/navigation'
 
 import { useDebounce } from '@/hooks/use-debounce'
@@ -72,7 +72,7 @@ export function CreateAlertDialog({ children, onCreated }: { children: React.Rea
                 throw new Error(data.error || 'Failed to create alert')
             }
 
-            toast.success('Alerta creada correctamente')
+            toast.success({ title: 'Alerta creada correctamente' })
             setOpen(false)
             setStep('SYMBOL')
             setSymbol('')
@@ -81,7 +81,7 @@ export function CreateAlertDialog({ children, onCreated }: { children: React.Rea
             router.refresh()
             if (onCreated) onCreated()
         } catch (error: any) {
-            toast.error(error.message || 'Error al crear alerta')
+            toast.error({ title: error.message || 'Error al crear alerta' })
         } finally {
             setLoading(false)
         }

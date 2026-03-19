@@ -3,7 +3,7 @@
 import { useActionState, useEffect } from 'react'
 import { Settings, Save, AlertCircle, Loader2 } from 'lucide-react'
 import { savePriceAction } from '../actions'
-import { toast } from 'sonner'
+import { sileo as toast } from 'sileo'
 
 export function PricingForm({ currentPrice }: { currentPrice: string }) {
     // Initial state for the action
@@ -14,9 +14,9 @@ export function PricingForm({ currentPrice }: { currentPrice: string }) {
 
     useEffect(() => {
         if (state?.success) {
-            toast.success('Precio actualizado y notificaciones enviadas')
+            toast.success({ title: 'Precio actualizado y notificaciones enviadas' })
         } else if (state?.error) {
-            toast.error(state.error)
+            toast.error({ title: state.error })
         }
     }, [state])
 
