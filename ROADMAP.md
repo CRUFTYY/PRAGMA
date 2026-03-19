@@ -38,7 +38,9 @@ Poder elegir cada cuántos segundos se actualiza la cotización de los activos. 
 
 ## 11. En el apartado de "Operaciones" el boton de confirmar o lo que sea que diga, está completamente en blanco y no se lee, lo mismo con "Tipo Operación", donde el texto es ilegible. En este mismo apartado de "Operaciones" que se pueda también crear un Portafolio al hacer click en "Portafolio Destino" debajo del todo que la opcion sea crear un portafolio. 
 
-## 12. Mejorar que en el dashboard  
+## 12. Mejorar velocidad de carga de los componentes, por ejemplo: La carga del apartado de configuracion, tarda más de lo normal en cargar (1 segundo). El boton de Compartir Telemetría Anónima tarda más de lo normal en hacer la animación de que activó/desactivó (cerca de 2 segundos), hace parecer a la web lenta. Otro apartado a mejorar es la velocidad de carga del dashboard en general.
+
+## 13. Investigar y analizar para posteriormente arreglar: La página tarde muchísimo tiempo en cargar los endpoints de todo de forma local. Al ejecutarse de forma local tarde demasiado y casi que no se pueden probar las funcionalidades de forma local, la compilacion toma demasiado tiempo y es súper lenta en todo aspecto de forma local. 
 
 
 

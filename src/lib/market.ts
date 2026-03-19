@@ -216,12 +216,16 @@ async function fetchBonistasData(): Promise<any[]> {
 
     try {
         console.log("Fetching live bond data from Bonistas...");
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 2000); // reduced from implicit long wait to 2s
         const res = await fetch('https://bonistas.com', {
             headers: {
                 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36'
             },
+            signal: controller.signal,
             next: { revalidate: 300 }
         });
+        clearTimeout(timeoutId);
 
         if (!res.ok) return bonistasCache || [];
 
@@ -295,7 +299,7 @@ export async function getLiveQuote(symbol: string): Promise<number> {
 
     try {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 5000); // 5s timeout
+        const timeoutId = setTimeout(() => controller.abort(), 3000); // 3s timeout (reduced from 5s)
 
         const res = await fetch(`https://finnhub.io/api/v1/quote?symbol=${symbolUpper}&token=${apiKey}`, {
             signal: controller.signal,

@@ -35,26 +35,16 @@ export default async function DashboardLayout({
         redirect('/')
     }
 
-    // Fetch data for PriceProvider at Layout level
-    // Fetch transactions to know which symbols to track
-    const { data: transactions } = await supabase
-        .from('transactions')
-        .select('*')
+    // Parallelize all independent external fetches to eliminate waterfall pattern
+    const [transactionsRes, ratesRes, profileRes] = await Promise.allSettled([
+        supabase.from('transactions').select('*'),
+        fetchExchangeRates(),
+        supabase.from('profiles').select('*').eq('id', user.id).single()
+    ])
 
-    // Initial fetch of external data with fail-safe blocks
-    let initialRates = { ...DEFAULT_RATES }
-    try {
-        initialRates = await fetchExchangeRates()
-    } catch (e) {
-        console.error("Layout: Failed to fetch exchange rates, using defaults", e)
-    }
-
-    // Fetch user profile for settings
-    const { data: profile } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', user.id)
-        .single()
+    const transactions = transactionsRes.status === 'fulfilled' && transactionsRes.value?.data ? transactionsRes.value.data : []
+    const initialRates = ratesRes.status === 'fulfilled' && ratesRes.value ? ratesRes.value : { ...DEFAULT_RATES }
+    const profile = profileRes.status === 'fulfilled' && profileRes.value?.data ? profileRes.value.data : null
 
     // Self-healing: Update profile if name or email is missing
     if (profile && (!profile.full_name || !profile.email)) {

@@ -16,8 +16,17 @@ export async function getAssetPrice(symbol: string): Promise<number> {
 
 export async function getBulkPrices(symbols: string[]): Promise<Record<string, number>> {
     const prices: Record<string, number> = {};
-    // Process in parallel for high performance
-    const results = await Promise.all(symbols.map(async s => ({ symbol: s, price: await getAssetPrice(s) })));
-    results.forEach(r => prices[r.symbol] = r.price);
-    return prices;
+    // Wrap in a global timeout to prevent layout blockage (max 4.5s wait)
+    const timeoutPromise = new Promise<Record<string, number>>((resolve) => 
+        setTimeout(() => resolve(prices), 4500)
+    );
+
+    const fetchPromise = (async () => {
+        // Process in parallel for high performance
+        const results = await Promise.all(symbols.map(async s => ({ symbol: s, price: await getAssetPrice(s) })));
+        results.forEach(r => prices[r.symbol] = r.price);
+        return prices;
+    })();
+
+    return Promise.race([fetchPromise, timeoutPromise]);
 }
