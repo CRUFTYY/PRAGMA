@@ -29,6 +29,7 @@ export type SerializedAssetPosition = {
     currentValue?: number;
     unrealizedPL?: number;
     unrealizedPLPercent?: number;
+    realizedPL?: number;
 }
 
 export type AssetPosition = {
@@ -40,6 +41,7 @@ export type AssetPosition = {
     currentValue?: any;
     unrealizedPL?: any;
     unrealizedPLPercent?: any;
+    realizedPL?: any;
 }
 
 export function serializePositions(positions: AssetPosition[]): SerializedAssetPosition[] {
@@ -51,7 +53,8 @@ export function serializePositions(positions: AssetPosition[]): SerializedAssetP
         totalCost: p.totalCost.toNumber(),
         currentValue: p.currentValue ? p.currentValue.toNumber() : 0,
         unrealizedPL: p.unrealizedPL ? p.unrealizedPL.toNumber() : 0,
-        unrealizedPLPercent: p.unrealizedPLPercent ? p.unrealizedPLPercent.toNumber() : 0
+        unrealizedPLPercent: p.unrealizedPLPercent ? p.unrealizedPLPercent.toNumber() : 0,
+        realizedPL: p.realizedPL ? p.realizedPL.toNumber() : 0
     }));
 }
 
@@ -232,4 +235,76 @@ export const formatCurrency = (amount: any | number, currency = 'USD') => {
         maximumFractionDigits: 2
     });
     return Val.format(num);
+}
+
+export function processAllPositions(transactions: EnrichedTransaction[], rates: Record<string, number>): AssetPosition[] {
+    const sortedTx = [...transactions].sort((a, b) =>
+        new Date(a.executed_at).getTime() - new Date(b.executed_at).getTime()
+    );
+
+    const map = new Map<string, { qty: any, totalCost: any, type: string, realizedPL: any }>();
+
+    for (const tx of sortedTx) {
+        const type = tx.transaction_type || tx.type;
+        if (type === 'DEPOSIT' || type === 'WITHDRAWAL') continue;
+
+        const symbol = tx.asset_symbol || (tx as any).symbol;
+        if (!map.has(symbol)) {
+            map.set(symbol, { qty: new D(0), totalCost: new D(0), type: tx.asset_type || 'STOCK', realizedPL: new D(0) });
+        }
+
+        const position = map.get(symbol)!;
+        const txQty = new D(tx.quantity);
+        
+        position.type = tx.asset_type || position.type;
+        const txPriceInUSD = normalizeToUSD(tx.price_per_unit || 0, tx.currency || 'USD', rates);
+        const txValueUSD = txQty.times(txPriceInUSD);
+
+        if (type === 'BUY') {
+            position.qty = position.qty.plus(txQty);
+            position.totalCost = position.totalCost.plus(txValueUSD);
+        } else if (type === 'SELL') {
+            let avgCost = new D(0);
+            if (!position.qty.isZero()) {
+                avgCost = position.totalCost.div(position.qty);
+            }
+            const costRemoved = avgCost.times(txQty);
+            position.totalCost = position.totalCost.minus(costRemoved);
+            position.qty = position.qty.minus(txQty);
+            
+            const pl = txPriceInUSD.minus(avgCost).times(txQty);
+            position.realizedPL = position.realizedPL.plus(pl);
+        } else if (type === 'DIVIDEND') {
+            const dividendValueUSD = (tx.price_per_unit && tx.price_per_unit > 0) 
+                 ? txValueUSD 
+                 : normalizeToUSD(tx.quantity, tx.currency || 'USD', rates);
+            position.realizedPL = position.realizedPL.plus(dividendValueUSD);
+        }
+    }
+
+    const results: AssetPosition[] = [];
+
+    map.forEach((pos, symbol) => {
+        if (symbol === 'CASH') return;
+        
+        const safeQty = pos.qty;
+        let safeAvgCost = new D(0);
+        if (!safeQty.isZero()) {
+            safeAvgCost = pos.totalCost.div(safeQty);
+        }
+        if (!safeAvgCost.isFinite()) {
+            safeAvgCost = new D(0);
+        }
+
+        results.push({
+            symbol,
+            type: pos.type,
+            quantity: safeQty,
+            totalCost: pos.totalCost,
+            averageCost: safeAvgCost,
+            realizedPL: pos.realizedPL
+        });
+    });
+
+    return results;
 }

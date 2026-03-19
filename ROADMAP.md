@@ -42,7 +42,12 @@ Poder elegir cada cuántos segundos se actualiza la cotización de los activos. 
 
 ## 13. Investigar y analizar para posteriormente arreglar: La página tarde muchísimo tiempo en cargar los endpoints de todo de forma local. Al ejecutarse de forma local tarde demasiado y casi que no se pueden probar las funcionalidades de forma local, la compilacion toma demasiado tiempo y es súper lenta en todo aspecto de forma local. 
 
+## 14. Historial y Gestión de Posiciones (Posiciones Activas e Históricas)
 
+Añadir una sección de "Posiciones" o "Historial de Posiciones" dedicada a mostrar las posiciones activas e históricas de forma estética mediante tarjetas (cards).
+*   **Tarjetas Compartibles:** Opción para generar una imagen de la posición (con el logo de pragma.investments, porcentaje de PNL y nombre del activo). Posibilidad de elegir si mostrar los saldos reales (ej. posición valorada en $500) o modo privado (solo precio de compra, precio actual y si está abierta/cerrada).
+*   **Posiciones Activas e Históricas:** Diferenciar entre operaciones cerradas del historial y las que siguen abiertas (mostrando su precio promedio de compra y PNL).
+*   **Cierre Rápido de Posiciones:** En las posiciones activas, incluir un botón de "Cerrar Posición" que permita cargar el precio seleccionado por el usuario o usar el precio de mercado actual consultado automáticamente a la API al momento de cerrar.
 
 ---
 

@@ -27,6 +27,7 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
     const navItems = [
         { label: 'Resumen', href: basePath, icon: Home, action: () => switchPortfolio(null), id: 'tour-nav-home' },
         { label: 'Registrar Operación', href: `${basePath}/transactions/add`, icon: PlusCircle, id: 'tour-nav-add' },
+        { label: 'Posiciones', href: `${basePath}/positions`, icon: PieChart, id: 'tour-nav-positions' },
         { label: 'Historial', href: `${basePath}/transactions`, icon: History, id: 'tour-nav-history' },
         { label: 'Bonos', href: `${basePath}/bonds`, icon: ScrollText, id: 'tour-nav-bonds' },
         { label: 'Leak Finder', href: `${basePath}/leak-finder`, icon: TrendingDown, id: 'tour-nav-leak' },
