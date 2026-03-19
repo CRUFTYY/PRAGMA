@@ -56,29 +56,36 @@ function SharedPositionContent() {
                 transition={{ duration: 0.5, ease: 'easeOut' }}
                 className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-br from-[#111] to-[#0a0a0a] p-8 md:p-10 shadow-2xl flex flex-col gap-8 w-full max-w-lg mb-20"
             >
-                <div className="flex justify-between items-start z-10 w-full mb-2">
-                    <div className="flex items-center gap-4">
+                <div className="flex justify-between items-start z-10 w-full mb-4">
+                    <div className="flex items-center gap-5">
                         {data.t === 'STOCK' ? (
                              <img 
-                                 src={`https://ui-avatars.com/api/?name=${data.s}&background=202020&color=fff&size=128&font-size=0.4&bold=true`}
+                                 src={`https://ui-avatars.com/api/?name=${data.s}&background=202020&color=fff&size=128&font-size=0.45&bold=true`}
                                  alt={data.s}
-                                 className="w-16 h-16 rounded-2xl shadow-xl border border-white/10"
+                                 className="w-20 h-20 rounded-[20px] shadow-[0_0_30px_rgba(255,255,255,0.05)] border border-white/10"
                              />
                         ) : (
-                             <div className="w-16 h-16 rounded-2xl bg-zinc-900 border border-white/10 flex items-center justify-center shadow-xl">
-                                  <span className="text-2xl font-black text-white">{symbolInitial}</span>
+                             <div className="w-20 h-20 rounded-[20px] bg-zinc-900 border border-white/10 flex items-center justify-center shadow-[0_0_30px_rgba(255,255,255,0.05)]">
+                                  <span className="text-4xl font-black text-white">{symbolInitial}</span>
                              </div>
                         )}
                         <div className="flex flex-col">
-                            <div className="flex items-center gap-2 mb-1">
+                            <div className="flex items-center gap-2 mb-1.5">
                                 {isHistorical ? (
-                                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-zinc-800 text-zinc-400 uppercase tracking-wider">Histórico</span>
+                                    <span className="px-2.5 py-1 rounded text-xs font-bold bg-zinc-800 text-zinc-400 uppercase tracking-wider">Histórico</span>
                                 ) : (
-                                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 uppercase tracking-wider">Activo</span>
+                                    <span className="px-2.5 py-1 rounded-md text-xs font-bold bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 uppercase tracking-wider shadow-[0_0_15px_rgba(99,102,241,0.2)]">Activo</span>
                                 )}
                             </div>
-                            <h3 className="text-3xl font-black text-white tracking-tighter">{data.s}</h3>
+                            <h3 className="text-4xl font-black text-white tracking-tighter leading-none">{data.s}</h3>
                         </div>
+                    </div>
+                    
+                    <div className="flex flex-col items-end gap-1 opacity-90 mix-blend-plus-lighter pointer-events-none mt-2">
+                         <div className="flex items-center gap-2">
+                             <img src="/logo.svg" alt="PRAGMA" className="w-6 h-6 drop-shadow-[0_0_10px_rgba(255,255,255,0.6)]" />
+                             <span className="text-sm font-black tracking-widest uppercase bg-gradient-to-r from-white to-zinc-400 bg-clip-text text-transparent">PRAGMA<span className="lowercase inline tracking-normal text-xs opacity-80">.investments</span></span>
+                         </div>
                     </div>
                 </div>
 
@@ -124,11 +131,6 @@ function SharedPositionContent() {
                             </div>
                         </>
                     )}
-                </div>
-
-                <div className="absolute top-6 right-6 flex items-center gap-2 opacity-60">
-                     <img src="/logo.svg" alt="PRAGMA" className="w-5 h-5 drop-shadow-[0_0_8px_rgba(255,255,255,0.3)]" />
-                     <span className="text-[11px] font-bold tracking-widest uppercase bg-gradient-to-r from-white to-zinc-400 bg-clip-text text-transparent">PRAGMA<span className="lowercase inline tracking-normal text-[9px] opacity-70">.investments</span></span>
                 </div>
             </motion.div>
         </div>
