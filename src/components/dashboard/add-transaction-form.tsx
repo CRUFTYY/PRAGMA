@@ -9,6 +9,7 @@ import { AssetLogo } from '@/components/ui/asset-logo'
 import { ThesisInput } from './thesis-input'
 import { InvestmentThesis } from '@/types/thesis'
 import { transactionSchema } from '@/lib/validations/transaction'
+import { toast } from 'sonner' // Changed from 'sileo' to 'sonner' as 'sileo' might not exist or export toast
 
 type Portfolio = Database['public']['Tables']['portfolios']['Row']
 
@@ -49,12 +50,6 @@ export default function AddTransactionForm() {
         const { data: { user } } = await supabase.auth.getUser()
         if (!user) return
 
-        // Bimonetary Logic: 
-        // If currency != USD, we might want to store the USD equivalent at time of execution
-        // For MVP, we store the currency provided. The calculation engine will need to know exchange rates.
-        // In src/lib/prices.ts we added a mock for this.
-
-        // Input Validation
         const rawData = {
             portfolio_id: portfolioId,
             asset_symbol: assetSymbol,
@@ -69,7 +64,8 @@ export default function AddTransactionForm() {
 
         const parsed = transactionSchema.safeParse(rawData)
         if (!parsed.success) {
-            alert("Error de validación: " + parsed.error.issues.map(i => i.message).join(', '))
+            const message = parsed.error.issues.map(i => i.message).join(', ')
+            toast.error("Error de validación: " + message)
             setLoading(false)
             return
         }
@@ -90,7 +86,7 @@ export default function AddTransactionForm() {
         }).select().single()
 
         if (error) {
-            alert("Error: " + error.message)
+            toast.error("Error al registrar: " + error.message)
             setLoading(false)
             return
         }
@@ -108,18 +104,12 @@ export default function AddTransactionForm() {
 
             if (thesisError) {
                 console.error("Error saving thesis:", thesisError)
-                // We don't block the transaction success, but maybe warn
             }
         }
 
-        if (error) {
-            // This block is unreachable because we returned above, but kept structure to minimize diff noise if possible. 
-            // Better to remove it or restructure. The above block covers error handling.
-            // Let's refine the replacement to replace the whole block properly.
-        } else {
-            router.push('/dashboard/transactions')
-            router.refresh()
-        }
+        toast.success("Operación registrada exitosamente")
+        router.push('/dashboard/transactions')
+        router.refresh()
     }
 
     if (portfolios.length === 0) {
@@ -147,9 +137,10 @@ export default function AddTransactionForm() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-3">
-                        <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Portafolio Destino</label>
+                        <label htmlFor="portfolio-select" className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Portafolio Destino</label>
                         <select
-                            className="w-full bg-zinc-900 border border-zinc-700/50 rounded-xl p-3 text-white focus:border-blue-500/50 outline-none transition-colors"
+                            id="portfolio-select"
+                            className="w-full bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-xl p-3 text-white focus:border-[var(--input-border-focus)] outline-none transition-colors"
                             value={portfolioId}
                             onChange={e => {
                                 if (e.target.value === 'CREATE_NEW') {
@@ -164,10 +155,11 @@ export default function AddTransactionForm() {
                         </select>
                     </div>
                     <div className="space-y-3">
-                        <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Fecha de Ejecución</label>
+                        <label htmlFor="date-input" className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Fecha de Ejecución</label>
                         <input
+                            id="date-input"
                             type="datetime-local"
-                            className="w-full bg-[var(--btn-bg-disabled)] border border-[var(--btn-border-default)] rounded-xl p-3 text-white focus:border-blue-500/50 outline-none transition-colors"
+                            className="w-full bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-xl p-3 text-white focus:border-[var(--input-border-focus)] outline-none transition-colors"
                             value={date}
                             onChange={e => setDate(e.target.value)}
                         />
@@ -176,9 +168,10 @@ export default function AddTransactionForm() {
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div className="space-y-3">
-                        <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Categoría</label>
+                        <label htmlFor="category-select" className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Categoría</label>
                         <select
-                            className="w-full bg-zinc-900 border border-zinc-700/50 rounded-xl p-3 text-white focus:border-blue-500/50 outline-none transition-colors"
+                            id="category-select"
+                            className="w-full bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-xl p-3 text-white focus:border-[var(--input-border-focus)] outline-none transition-colors"
                             value={assetType}
                             onChange={e => setAssetType(e.target.value)}
                         >
@@ -192,12 +185,12 @@ export default function AddTransactionForm() {
                         <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Activo {assetType === 'FIAT' ? '(Moneda)' : '(Buscador Inteligente)'}</label>
                         {assetType === 'FIAT' ? (
                             <select
-                                className="w-full bg-[var(--btn-bg-disabled)] border border-[var(--btn-border-default)] rounded-xl p-3 text-white focus:border-blue-500/50 outline-none transition-colors"
+                                className="w-full bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-xl p-3 text-white focus:border-[var(--input-border-focus)] outline-none transition-colors"
                                 value={assetSymbol}
                                 onChange={e => {
                                     setAssetSymbol(e.target.value)
-                                    setPrice('1') // Fiat always 1:1 with itself
-                                    setCurrency(e.target.value) // Currency is the asset itself
+                                    setPrice('1')
+                                    setCurrency(e.target.value)
                                 }}
                             >
                                 <option value="" disabled>Seleccionar Moneda</option>
@@ -227,9 +220,10 @@ export default function AddTransactionForm() {
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-6 border border-zinc-800/50 rounded-2xl bg-[var(--widget-header-bg)] border-[var(--widget-border)]">
                     <div className="space-y-3">
-                        <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-blue-400">Tipo Operación</label>
+                        <label htmlFor="tx-type-select" className="text-[10px] uppercase tracking-[0.2em] font-bold text-blue-400">Tipo Operación</label>
                         <select
-                            className="w-full bg-zinc-900 border border-zinc-700/50 rounded-xl p-3 text-white focus:border-blue-400/50 outline-none transition-colors"
+                            id="tx-type-select"
+                            className="w-full bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-xl p-3 text-white focus:border-[var(--input-border-focus)] outline-none transition-colors"
                             value={txType}
                             onChange={e => setTxType(e.target.value)}
                         >
@@ -241,32 +235,35 @@ export default function AddTransactionForm() {
                         </select>
                     </div>
                     <div className="space-y-3">
-                        <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Cantidad</label>
+                        <label htmlFor="qty-input" className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Cantidad</label>
                         <input
+                            id="qty-input"
                             type="number" step="any" placeholder="0.00"
-                            className="w-full bg-[var(--btn-bg-disabled)] border border-[var(--btn-border-default)] rounded-xl p-3 text-white font-mono tabular-nums outline-none focus:border-white/20 transition-all"
+                            className="w-full bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-xl p-3 text-white font-mono tabular-nums outline-none focus:border-white/20 transition-all"
                             value={qty}
                             onChange={e => setQty(e.target.value)}
                             required
                         />
                     </div>
                     <div className="space-y-3">
-                        <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Precio de Ejecución</label>
+                        <label htmlFor="price-input" className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Precio de Ejecución</label>
                         <div className="relative">
                             <input
+                                id="price-input"
                                 type="number" step="any" placeholder="0.00"
-                                className={`w-full bg-[var(--btn-bg-disabled)] border border-[var(--btn-border-default)] rounded-xl p-3 pr-16 text-white font-mono tabular-nums outline-none focus:border-white/20 transition-all ${assetType === 'FIAT' ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                className={`w-full bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-xl p-3 pr-16 text-white font-mono tabular-nums outline-none focus:border-white/20 transition-all ${assetType === 'FIAT' ? 'opacity-50 cursor-not-allowed' : ''}`}
                                 value={price}
                                 onChange={e => setPrice(e.target.value)}
                                 disabled={assetType === 'FIAT'}
                             />
                             <select
-                                className={`absolute right-2 top-2 bottom-2 bg-[var(--btn-bg-disabled)] border border-[var(--btn-border-default)] rounded-lg px-2 text-[10px] font-bold text-zinc-400 ${assetType === 'FIAT' ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                aria-label="Moneda de ejecución"
+                                className={`absolute right-2 top-2 bottom-2 bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-lg px-2 text-[10px] font-bold text-zinc-400 ${assetType === 'FIAT' ? 'opacity-50 cursor-not-allowed' : ''}`}
                                 value={currency}
                                 onChange={e => setCurrency(e.target.value)}
                                 disabled={assetType === 'FIAT'}
                             >
-                                <option value={currency}>{currency}</option> {/* Show current only if fiat to avoid confusion or keep list but disable */}
+                                <option value={currency}>{currency}</option>
                                 {assetType !== 'FIAT' && (
                                     <>
                                         <option value="USD">USD</option>

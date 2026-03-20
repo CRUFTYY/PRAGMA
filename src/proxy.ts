@@ -1,7 +1,7 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
-export async function middleware(request: NextRequest) {
+export default async function proxy(request: NextRequest) {
     let response = NextResponse.next({
         request: {
             headers: request.headers,
@@ -12,6 +12,14 @@ export async function middleware(request: NextRequest) {
         process.env.NEXT_PUBLIC_SUPABASE_URL!,
         process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
         {
+            global: {
+                fetch: (url, options) => {
+                    const controller = new AbortController()
+                    const timeoutId = setTimeout(() => controller.abort(), 4000)
+                    return fetch(url, { ...options, signal: controller.signal })
+                        .finally(() => clearTimeout(timeoutId))
+                }
+            },
             cookies: {
                 get(name: string) {
                     return request.cookies.get(name)?.value

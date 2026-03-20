@@ -1,6 +1,12 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase-server'
 import { z } from 'zod'
+import { LRUCache } from 'lru-cache'
+
+const alertsCache = new LRUCache<string, any>({
+    max: 500,
+    ttl: 1000 * 30, // 30 seconds cache
+})
 
 const alertCreateSchema = z.object({
     symbol: z.string().min(1).max(20).regex(/^[A-Z0-9.:]+$/i, 'Invalid symbol format'),
@@ -17,6 +23,11 @@ export async function GET() {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
         }
 
+        const cacheKey = user.id
+        if (alertsCache.has(cacheKey)) {
+            return NextResponse.json(alertsCache.get(cacheKey))
+        }
+
         const { data: alerts, error } = await supabase
             .from('price_alerts')
             .select('*')
@@ -25,6 +36,7 @@ export async function GET() {
 
         if (error) throw error
 
+        alertsCache.set(cacheKey, alerts)
         return NextResponse.json(alerts)
     } catch (error) {
         console.error('Error fetching alerts:', error)
@@ -69,6 +81,9 @@ export async function POST(req: Request) {
             console.error('Supabase Error:', error)
             return NextResponse.json({ error: 'Failed to create alert' }, { status: 500 })
         }
+
+        // Invalidate cache since a new alert was created
+        alertsCache.delete(user.id)
 
         return NextResponse.json(alert)
     } catch (error) {

@@ -11,7 +11,9 @@ const nextConfig: NextConfig = {
       '@radix-ui/react-dialog',
       '@radix-ui/react-select',
       '@radix-ui/react-popover',
-      '@radix-ui/react-tooltip'
+      '@radix-ui/react-tooltip',
+      'gsap',
+      '@gsap/react'
     ],
   },
   async headers() {
@@ -61,4 +63,3 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
-

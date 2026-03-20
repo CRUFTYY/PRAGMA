@@ -1,3 +1,15 @@
+import { LRUCache } from 'lru-cache';
+
+const dolarCache = new LRUCache<string, Record<string, DolarRate>>({
+    max: 10,
+    ttl: 1000 * 60 * 5, // 5 minutes
+});
+
+const globalCache = new LRUCache<string, ExchangeRates>({
+    max: 10,
+    ttl: 1000 * 60 * 60, // 1 hour
+});
+
 export type ExchangeRates = {
     [key: string]: number;
 };
@@ -61,6 +73,11 @@ export async function fetchExchangeRates(): Promise<ExchangeRates> {
 }
 
 async function fetchGlobalRates(): Promise<ExchangeRates> {
+    const cacheKey = 'global_rates';
+    if (globalCache.has(cacheKey)) {
+        return globalCache.get(cacheKey)!;
+    }
+
     try {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 3500);
@@ -73,7 +90,9 @@ async function fetchGlobalRates(): Promise<ExchangeRates> {
 
         if (!res.ok) return {};
         const data = await res.json();
-        return data.rates || {}; // Returns { "BRL": 5.0, "EUR": 0.92, ... }
+        const rates = data.rates || {};
+        globalCache.set(cacheKey, rates);
+        return rates;
     } catch (e) {
         console.error('Error fetching global rates:', e);
         return {};
@@ -81,6 +100,11 @@ async function fetchGlobalRates(): Promise<ExchangeRates> {
 }
 
 export async function fetchDolarRates(): Promise<Record<string, DolarRate>> {
+    const cacheKey = 'dolar_rates';
+    if (dolarCache.has(cacheKey)) {
+        return dolarCache.get(cacheKey)!;
+    }
+
     try {
         console.log('Fetching DolarAPI...')
         const controller = new AbortController();
@@ -112,6 +136,7 @@ export async function fetchDolarRates(): Promise<Record<string, DolarRate>> {
             rates[rate.casa] = cleanRate // 'oficial', 'blue', 'bolsa' (MEP), 'contadoconliqui' (CCL), etc.
         })
 
+        dolarCache.set(cacheKey, rates);
         return rates
     } catch (error) {
         console.error('Error fetching dolar rates:', error)

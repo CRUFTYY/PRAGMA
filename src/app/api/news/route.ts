@@ -1,4 +1,10 @@
 import { NextResponse } from 'next/server'
+import { LRUCache } from 'lru-cache'
+
+const newsCache = new LRUCache<string, any>({
+    max: 100,
+    ttl: 1000 * 60 * 5, // 5 minutes cache
+})
 
 export async function GET(request: Request) {
     try {
@@ -15,6 +21,17 @@ export async function GET(request: Request) {
         }
 
         const query = encodeURIComponent(rawQuery)
+
+        if (newsCache.has(query)) {
+            return new NextResponse(JSON.stringify({ news: newsCache.get(query) }), {
+                status: 200,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400' 
+                }
+            });
+        }
+
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 4500); // 4.5s internal timeout
 
@@ -41,6 +58,8 @@ export async function GET(request: Request) {
 
         // Filter out items without links or titles
         const validNews = formattedNews.filter(item => item.title && item.link)
+
+        newsCache.set(query, validNews)
 
         // Return JSON explicitly
         return new NextResponse(JSON.stringify({ news: validNews }), {
