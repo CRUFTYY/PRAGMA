@@ -106,12 +106,17 @@ export function PositionCard({ position, portfolioId, isHistorical = false }: Pr
                 <div className="flex items-center gap-4 z-10 w-full border-b border-white/5 pb-4 mb-2">
                     {position.type === 'STOCK' ? (
                          <img 
-                             src={`https://eodhd.com/img/logos/US/${position.symbol}.png`}
+                             src={`https://storage.googleapis.com/iex/api/logos/${position.symbol}.png`}
                              onError={(e) => {
-                                 (e.target as HTMLImageElement).src = `https://ui-avatars.com/api/?name=${position.symbol}&background=202020&color=fff&size=96&font-size=0.3&bold=true&length=${Math.min(position.symbol.length, 4)}`;
+                                 const target = e.target as HTMLImageElement;
+                                 if (target.src.includes('iex')) {
+                                     target.src = `https://assets.parqet.com/logos/symbol/${position.symbol}?format=png`;
+                                 } else if (target.src.includes('parqet')) {
+                                     target.src = `https://ui-avatars.com/api/?name=${position.symbol}&background=202020&color=fff&size=96&font-size=0.3&bold=true&length=${Math.min(position.symbol.length, 4)}`;
+                                 }
                              }}
                              alt={position.symbol}
-                             className="w-14 h-14 rounded-[14px] shadow-[0_0_20px_rgba(255,255,255,0.05)] border border-white/10 object-contain bg-white/5"
+                             className="w-14 h-14 rounded-[14px] shadow-[0_0_20px_rgba(255,255,255,0.05)] border border-white/10 object-contain bg-white/5 p-1"
                          />
                     ) : (
                          <div className="w-14 h-14 rounded-[14px] bg-zinc-900 border border-white/5 flex items-center justify-center shadow-[0_0_20px_rgba(255,255,255,0.05)]">

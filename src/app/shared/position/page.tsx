@@ -76,12 +76,17 @@ function SharedPositionContent() {
                 <div className="flex items-center gap-5 z-10 w-full border-b border-white/5 pb-5 mb-3">
                     {data.t === 'STOCK' ? (
                          <img 
-                             src={`https://eodhd.com/img/logos/US/${data.s}.png`}
+                             src={`https://storage.googleapis.com/iex/api/logos/${data.s}.png`}
                              onError={(e) => {
-                                 (e.target as HTMLImageElement).src = `https://ui-avatars.com/api/?name=${data.s}&background=202020&color=fff&size=128&font-size=0.3&bold=true&length=${Math.min(data.s.length, 4)}`;
+                                 const target = e.target as HTMLImageElement;
+                                 if (target.src.includes('iex')) {
+                                     target.src = `https://assets.parqet.com/logos/symbol/${data.s}?format=png`;
+                                 } else if (target.src.includes('parqet')) {
+                                     target.src = `https://ui-avatars.com/api/?name=${data.s}&background=202020&color=fff&size=128&font-size=0.3&bold=true&length=${Math.min(data.s.length, 4)}`;
+                                 }
                              }}
                              alt={data.s}
-                             className="w-20 h-20 rounded-[20px] shadow-[0_0_30px_rgba(255,255,255,0.05)] border border-white/10 object-contain bg-white/5"
+                             className="w-20 h-20 rounded-[20px] shadow-[0_0_30px_rgba(255,255,255,0.05)] border border-white/10 object-contain bg-white/5 p-1.5"
                          />
                     ) : (
                          <div className="w-20 h-20 rounded-[20px] bg-zinc-900 border border-white/10 flex items-center justify-center shadow-[0_0_30px_rgba(255,255,255,0.05)]">
