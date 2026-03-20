@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import { Database } from '@/lib/database.types'
 import { SmartSearch, type MarketAsset } from './smart-search'
+import { toast } from 'sonner'
 
 type Portfolio = Database['public']['Tables']['portfolios']['Row']
 type Transaction = Database['public']['Tables']['transactions']['Row']
@@ -65,16 +66,17 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
             .eq('id', transaction.id)
 
         if (error) {
-            alert("Error: " + error.message)
+            toast.error("Error al actualizar: " + error.message)
             setLoading(false)
         } else {
+            toast.success("Operación actualizada")
             router.refresh()
             onClose()
         }
     }
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-[var(--space-4)] bg-black/60 overflow-y-auto pt-20 pb-20">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-[var(--space-4)] bg-black/60 overflow-y-auto pt-20 pb-20 backdrop-blur-sm">
             <div className="w-full max-w-2xl p-[var(--card-padding-lg)] bg-[var(--widget-bg)] border border-[var(--widget-border)] rounded-[var(--widget-radius)] shadow-[var(--shadow-2xl)] animate-in fade-in zoom-in-95 duration-200 my-auto">
                 <div className="mb-[var(--space-8)]">
                     <h2 className="text-xl font-bold text-white">Editar Operación</h2>
@@ -82,23 +84,24 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
                 </div>
 
                 <form onSubmit={handleSubmit} className="space-y-8">
-                    {/* ... fields ... */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div className="space-y-3">
-                            <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Portafolio Destino</label>
+                            <label htmlFor="edit-portfolio-select" className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Portafolio Destino</label>
                             <select
-                                className="w-full bg-[var(--btn-bg-disabled)] border border-[var(--btn-border-default)] rounded-xl p-3 text-white focus:border-blue-500/50 outline-none transition-colors"
+                                id="edit-portfolio-select"
+                                className="w-full bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-xl p-3 text-white focus:border-[var(--input-border-focus)] outline-none transition-colors"
                                 value={portfolioId}
                                 onChange={e => setPortfolioId(e.target.value)}
                             >
-                                {portfolios.map(p => <option key={p.id} value={p.id}>{p.name} ({p.currency})</option>)}
+                                {portfolios.map(p => <option key={p.id} value={p.id} className="bg-zinc-950 text-white">{p.name} ({p.currency})</option>)}
                             </select>
                         </div>
                         <div className="space-y-3">
-                            <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Fecha de Ejecución</label>
+                            <label htmlFor="edit-date-input" className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Fecha de Ejecución</label>
                             <input
+                                id="edit-date-input"
                                 type="datetime-local"
-                                className="w-full bg-[var(--btn-bg-disabled)] border border-[var(--btn-border-default)] rounded-xl p-3 text-white focus:border-blue-500/50 outline-none transition-colors"
+                                className="w-full bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-xl p-3 text-white focus:border-[var(--input-border-focus)] outline-none transition-colors"
                                 value={date}
                                 onChange={e => setDate(e.target.value)}
                             />
@@ -107,27 +110,28 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                         <div className="space-y-3">
-                            <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Categoría</label>
+                            <label htmlFor="edit-category-select" className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Categoría</label>
                             <select
-                                className="w-full bg-[var(--btn-bg-disabled)] border border-[var(--btn-border-default)] rounded-xl p-3 text-white focus:border-blue-500/50 outline-none transition-colors"
+                                id="edit-category-select"
+                                className="w-full bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-xl p-3 text-white focus:border-[var(--input-border-focus)] outline-none transition-colors"
                                 value={assetType}
                                 onChange={e => setAssetType(e.target.value as 'CRYPTO' | 'STOCK' | 'FIAT')}
                             >
-                                <option value="CRYPTO">Criptoactivos</option>
-                                <option value="STOCK">Acciones / ETFs</option>
-                                <option value="FIAT">Divisas / Liquidez</option>
+                                <option value="CRYPTO" className="bg-zinc-950 text-white">Criptoactivos</option>
+                                <option value="STOCK" className="bg-zinc-950 text-white">Acciones / ETFs</option>
+                                <option value="FIAT" className="bg-zinc-950 text-white">Divisas / Liquidez</option>
                             </select>
                         </div>
                         <div className="space-y-3 md:col-span-2">
                             <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Activo {assetType === 'FIAT' ? '(Moneda)' : '(Buscador Inteligente)'}</label>
                             {assetType === 'FIAT' ? (
                                 <select
-                                    className="w-full bg-[var(--btn-bg-disabled)] border border-[var(--btn-border-default)] rounded-xl p-3 text-white focus:border-blue-500/50 outline-none transition-colors"
+                                    className="w-full bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-xl p-3 text-white focus:border-[var(--input-border-focus)] outline-none transition-colors"
                                     value={assetSymbol}
                                     onChange={e => {
                                         setAssetSymbol(e.target.value)
-                                        setPrice('1') // Fiat always 1:1 with itself
-                                        setCurrency(e.target.value) // Currency is the asset itself
+                                        setPrice('1')
+                                        setCurrency(e.target.value)
                                     }}
                                 >
                                     <option value="" disabled>Seleccionar Moneda</option>
@@ -150,41 +154,45 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-6 border border-zinc-800/50 rounded-2xl bg-[var(--widget-header-bg)] border border-[var(--widget-border)]">
                         <div className="space-y-3">
-                            <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-blue-400">Tipo Operación</label>
+                            <label htmlFor="edit-tx-type" className="text-[10px] uppercase tracking-[0.2em] font-bold text-blue-400">Tipo Operación</label>
                             <select
-                                className="w-full bg-[var(--btn-bg-disabled)] border border-[var(--btn-border-default)] rounded-xl p-3 text-white focus:border-blue-400/50 outline-none transition-colors"
+                                id="edit-tx-type"
+                                className="w-full bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-xl p-3 text-white focus:border-blue-400/50 outline-none transition-colors"
                                 value={txType}
                                 onChange={e => setTxType(e.target.value as 'BUY' | 'SELL' | 'DIVIDEND' | 'DEPOSIT' | 'WITHDRAWAL')}
                             >
-                                <option value="BUY">Comprar</option>
-                                <option value="SELL">Vender</option>
-                                <option value="DEPOSIT">Depósito</option>
-                                <option value="WITHDRAWAL">Retiro</option>
-                                <option value="DIVIDEND">Dividendo</option>
+                                <option value="BUY" className="bg-zinc-950 text-white">Comprar</option>
+                                <option value="SELL" className="bg-zinc-950 text-white">Vender</option>
+                                <option value="DEPOSIT" className="bg-zinc-950 text-white">Depósito</option>
+                                <option value="WITHDRAWAL" className="bg-zinc-950 text-white">Retiro</option>
+                                <option value="DIVIDEND" className="bg-zinc-950 text-white">Dividendo</option>
                             </select>
                         </div>
                         <div className="space-y-3">
-                            <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Cantidad</label>
+                            <label htmlFor="edit-qty-input" className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Cantidad</label>
                             <input
+                                id="edit-qty-input"
                                 type="number" step="any" placeholder="0.00"
-                                className="w-full bg-[var(--btn-bg-disabled)] border border-[var(--btn-border-default)] rounded-xl p-3 text-white font-mono tabular-nums outline-none focus:border-white/20 transition-all"
+                                className="w-full bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-xl p-3 text-white font-mono tabular-nums outline-none focus:border-white/20 transition-all"
                                 value={qty}
                                 onChange={e => setQty(e.target.value)}
                                 required
                             />
                         </div>
                         <div className="space-y-3">
-                            <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Precio de Ejecución</label>
+                            <label htmlFor="edit-price-input" className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Precio de Ejecución</label>
                             <div className="relative">
                                 <input
+                                    id="edit-price-input"
                                     type="number" step="any" placeholder="0.00"
-                                    className={`w-full bg-[var(--btn-bg-disabled)] border border-[var(--btn-border-default)] rounded-xl p-3 pr-16 text-white font-mono tabular-nums outline-none focus:border-white/20 transition-all ${assetType === 'FIAT' ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                    className={`w-full bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-xl p-3 pr-16 text-white font-mono tabular-nums outline-none focus:border-white/20 transition-all ${assetType === 'FIAT' ? 'opacity-50 cursor-not-allowed' : ''}`}
                                     value={price}
                                     onChange={e => setPrice(e.target.value)}
                                     disabled={assetType === 'FIAT'}
                                 />
                                 <select
-                                    className={`absolute right-2 top-2 bottom-2 bg-[var(--btn-bg-disabled)] border border-[var(--btn-border-default)] rounded-lg px-2 text-[10px] font-bold text-zinc-400 ${assetType === 'FIAT' ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                    aria-label="Moneda de ejecución"
+                                    className={`absolute right-2 top-2 bottom-2 bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-lg px-2 text-[10px] font-bold text-zinc-400 ${assetType === 'FIAT' ? 'opacity-50 cursor-not-allowed' : ''}`}
                                     value={currency}
                                     onChange={e => setCurrency(e.target.value)}
                                     disabled={assetType === 'FIAT'}
@@ -203,11 +211,12 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
                     </div>
 
                     <div className="space-y-3">
-                        <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-green-400 flex items-center gap-2">
+                        <label htmlFor="edit-notes-area" className="text-[10px] uppercase tracking-[0.2em] font-bold text-green-400 flex items-center gap-2">
                             Tesis de Inversión <span className="text-[8px] bg-zinc-800 text-zinc-400 px-1.5 rounded">AI CONTEXT</span>
                         </label>
                         <textarea
-                            className="w-full bg-[var(--btn-bg-disabled)] border border-[var(--btn-border-default)] rounded-xl p-[var(--space-4)] text-green-400 font-mono text-sm focus:border-green-500/50 outline-none transition-colors h-24 resize-none placeholder-[var(--text-muted)]"
+                            id="edit-notes-area"
+                            className="w-full bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-xl p-[var(--space-4)] text-green-400 font-mono text-sm focus:border-green-500/50 outline-none transition-colors h-24 resize-none placeholder-[var(--text-muted)]"
                             placeholder="Documenta tu racional..."
                             value={notes}
                             onChange={e => setNotes(e.target.value)}

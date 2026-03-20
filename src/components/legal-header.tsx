@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { ArrowLeft } from 'lucide-react'
+import AuthButton from './auth-button'
 
 export function LegalHeader() {
     return (
@@ -11,16 +12,20 @@ export function LegalHeader() {
                 <Link href="/" className="flex items-center gap-[var(--space-2)] group transition-opacity hover:opacity-80">
                     <Image src="/logo.svg" alt="PRAGMA.investments Logo" width={32} height={32} className="w-8 h-8 pointer-events-none select-none" draggable={false} onContextMenu={(e) => e.preventDefault()} />
                     <span className="font-bold text-xl tracking-wider text-[var(--text-primary)] flex items-baseline gap-0.5">
-                        PRAGMA.investments<span className="text-[20px] lowercase opacity-70 font-medium">.investments</span>
+                        PRAGMA<span className="text-[20px] lowercase opacity-70 font-medium tracking-normal">.investments</span>
                     </span>
                 </Link>
-                <Link
-                    href="/"
-                    className="flex items-center gap-[var(--space-2)] text-sm font-medium text-[var(--text-secondary)] hover:text-white transition-colors duration-[var(--transition-base)] px-[var(--space-4)] py-[var(--space-2)] rounded-lg hover:bg-[var(--btn-bg-hover)]"
-                >
-                    <ArrowLeft className="w-4 h-4" />
-                    Volver al inicio
-                </Link>
+                
+                <div className="flex items-center gap-[var(--space-4)]">
+                    <Link
+                        href="/"
+                        className="hidden sm:flex items-center gap-[var(--space-2)] text-sm font-medium text-[var(--text-secondary)] hover:text-white transition-colors duration-[var(--transition-base)] px-[var(--space-4)] py-[var(--space-2)] rounded-lg hover:bg-[var(--btn-bg-hover)]"
+                    >
+                        <ArrowLeft className="w-4 h-4" />
+                        Volver al inicio
+                    </Link>
+                    <AuthButton />
+                </div>
             </div>
         </header>
     )

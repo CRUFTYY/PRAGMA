@@ -1,6 +1,12 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase-server'
 import { z } from 'zod'
+import { LRUCache } from 'lru-cache'
+
+const notificationsCache = new LRUCache<string, any>({
+    max: 500,
+    ttl: 1000 * 30, // 30 seconds cache
+})
 
 const patchNotificationsSchema = z.object({
     ids: z.array(z.string().uuid()).min(1).max(100),
@@ -15,6 +21,11 @@ export async function GET() {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
         }
 
+        const cacheKey = user.id
+        if (notificationsCache.has(cacheKey)) {
+            return NextResponse.json(notificationsCache.get(cacheKey))
+        }
+
         const { data: notifications, error } = await supabase
             .from('notifications')
             .select('*')
@@ -24,6 +35,7 @@ export async function GET() {
 
         if (error) throw error
 
+        notificationsCache.set(cacheKey, notifications)
         return NextResponse.json(notifications)
     } catch (error) {
         console.error('Error fetching notifications:', error)
@@ -61,6 +73,9 @@ export async function PATCH(req: Request) {
             .eq('user_id', user.id)
 
         if (error) throw error
+
+        // Invalidate cache since notifications were modified
+        notificationsCache.delete(user.id)
 
         return NextResponse.json({ status: 'OK' })
     } catch (error) {

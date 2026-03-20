@@ -2,6 +2,12 @@ import { NextResponse } from 'next/server'
 import DefaultYahooFinance from 'yahoo-finance2'
 const yahooFinance = new DefaultYahooFinance()
 import { createClient } from '@/lib/supabase-server'
+import { LRUCache } from 'lru-cache'
+
+const yahooCache = new LRUCache<string, any>({
+    max: 500,
+    ttl: 1000 * 60 * 5, // 5 minutes
+})
 
 export async function GET(request: Request) {
     const { searchParams } = new URL(request.url)
@@ -16,40 +22,52 @@ export async function GET(request: Request) {
 
     // Map Finnhub/Binance crypto format (BINANCE:BTCUSDT) to Yahoo Finance crypto format (BTC-USD)
     const yahooSymbolMap = new Map<string, string>() // <YahooSymbol, OriginalSymbol>
-    const yahooSymbols = requestedSymbols.map(sym => {
-        if (sym.startsWith('BINANCE:')) {
-            const cleanSym = sym.replace('BINANCE:', '').replace(/USDT$/, '')
-            const ySym = `${cleanSym}-USD`
-            yahooSymbolMap.set(ySym, sym)
-            return ySym
+    const symbolsToFetch: string[] = []
+
+    for (const sym of requestedSymbols) {
+        if (yahooCache.has(sym)) {
+            // Found in cache (cached using OriginalSymbol)
+            results[sym] = yahooCache.get(sym)
+        } else {
+            // Needs fetching
+            if (sym.startsWith('BINANCE:')) {
+                const cleanSym = sym.replace('BINANCE:', '').replace(/USDT$/, '')
+                const ySym = `${cleanSym}-USD`
+                yahooSymbolMap.set(ySym, sym)
+                symbolsToFetch.push(ySym)
+            } else {
+                yahooSymbolMap.set(sym, sym)
+                symbolsToFetch.push(sym)
+            }
         }
-        yahooSymbolMap.set(sym, sym)
-        return sym
-    })
+    }
 
     try {
-        const quotes = await yahooFinance.quote(yahooSymbols)
+        if (symbolsToFetch.length > 0) {
+            const quotes = await yahooFinance.quote(symbolsToFetch)
+            const quotesArray = Array.isArray(quotes) ? quotes as any[] : [quotes]
 
-        // Ensure quotes is an array for consistent processing
-        const quotesArray = Array.isArray(quotes) ? quotes as any[] : [quotes]
+            for (const quote of quotesArray) {
+                if (!quote || !quote.symbol) continue
 
-        for (const quote of quotesArray) {
-            if (!quote || !quote.symbol) continue
+                // Map back to the original requested symbol
+                const originalSymbol = yahooSymbolMap.get(quote.symbol) || quote.symbol
 
-            // Map back to the original requested symbol
-            const originalSymbol = yahooSymbolMap.get(quote.symbol) || quote.symbol
-
-            results[originalSymbol] = {
-                regularMarketPrice: quote.regularMarketPrice,
-                regularMarketChange: quote.regularMarketChange,
-                regularMarketChangePercent: quote.regularMarketChangePercent,
-                preMarketPrice: quote.preMarketPrice,
-                preMarketChange: quote.preMarketChange,
-                preMarketChangePercent: quote.preMarketChangePercent,
-                postMarketPrice: quote.postMarketPrice,
-                postMarketChange: quote.postMarketChange,
-                postMarketChangePercent: quote.postMarketChangePercent,
-                marketState: quote.marketState,
+                const quoteData = {
+                    regularMarketPrice: quote.regularMarketPrice,
+                    regularMarketChange: quote.regularMarketChange,
+                    regularMarketChangePercent: quote.regularMarketChangePercent,
+                    preMarketPrice: quote.preMarketPrice,
+                    preMarketChange: quote.preMarketChange,
+                    preMarketChangePercent: quote.preMarketChangePercent,
+                    postMarketPrice: quote.postMarketPrice,
+                    postMarketChange: quote.postMarketChange,
+                    postMarketChangePercent: quote.postMarketChangePercent,
+                    marketState: quote.marketState,
+                }
+                
+                results[originalSymbol] = quoteData
+                yahooCache.set(originalSymbol, quoteData)
             }
         }
 
@@ -59,3 +77,4 @@ export async function GET(request: Request) {
         return NextResponse.json({ error: 'Error interno o de limite de API' }, { status: 500 })
     }
 }
+

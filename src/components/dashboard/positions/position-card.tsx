@@ -81,21 +81,21 @@ export function PositionCard({ position, portfolioId, isHistorical = false }: Pr
             animate={{ opacity: 1, scale: 1 }}
             whileHover={{ y: -4 }}
             transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-            className="flex flex-col gap-3 group"
+            className="flex flex-col gap-[var(--space-3)] group"
         >
-            <div className="relative overflow-hidden rounded-[1.5rem] border border-white/5 bg-gradient-to-br from-[#121212] to-[#080808] p-6 pb-6 shadow-xl flex flex-col gap-6 transition-all duration-300 group-hover:border-white/10 group-hover:shadow-[0_8px_30px_rgb(0,0,0,0.5)]">
-                <div className={`absolute -top-20 -right-20 w-40 h-40 blur-[80px] rounded-full opacity-[0.15] transition-opacity duration-300 group-hover:opacity-30 ${isPositive ? 'bg-emerald-500' : 'bg-[#FF6B6B]'}`} />
+            <div className="relative overflow-hidden rounded-[var(--widget-radius)] border border-[var(--widget-border)] bg-gradient-to-br from-[var(--widget-bg)] to-black p-[var(--card-padding-lg)] shadow-[var(--shadow-xl)] flex flex-col gap-[var(--space-6)] transition-all duration-[var(--transition-base)] group-hover:border-[var(--widget-border-hover)] group-hover:shadow-[var(--widget-shadow-hover)]">
+                <div className={`absolute -top-20 -right-20 w-40 h-40 blur-[80px] rounded-full opacity-[0.15] transition-opacity duration-[var(--transition-slow)] group-hover:opacity-30 ${isPositive ? 'bg-[var(--accent-positive)]' : 'bg-[var(--color-danger)]'}`} />
 
                 {/* Logo PRAGMA Protagonista y Status minimizado */}
-                <div className="flex justify-between items-center z-10 w-full mb-3">
-                     <div className="flex items-center gap-2.5 opacity-90 mix-blend-plus-lighter pointer-events-none">
+                <div className="flex justify-between items-center z-10 w-full mb-[var(--space-3)]">
+                     <div className="flex items-center gap-[var(--space-2-5)] opacity-90 mix-blend-plus-lighter pointer-events-none">
                           <img src="/logo.svg" alt="PRAGMA" className="w-6 h-6 drop-shadow-[0_0_8px_rgba(255,255,255,0.6)]" />
-                          <span className="text-sm font-black tracking-widest uppercase bg-gradient-to-r from-white to-zinc-400 bg-clip-text text-transparent">PRAGMA<span className="lowercase inline tracking-normal text-[11px] font-bold opacity-80">.investments</span></span>
+                          <span className="text-sm font-black tracking-widest uppercase bg-gradient-to-r from-white to-[var(--text-secondary)] bg-clip-text text-transparent">PRAGMA<span className="text-[11px] lowercase opacity-70 font-bold tracking-normal inline">.investments</span></span>
                      </div>
                      {isHistorical ? (
-                         <span className="text-[9px] font-bold text-zinc-600 uppercase tracking-widest">Histórico</span>
+                         <span className="text-[9px] font-bold text-[var(--text-muted)] uppercase tracking-widest">Histórico</span>
                      ) : (
-                         <span className="flex items-center gap-1.5 text-[9px] font-bold text-indigo-400/70 uppercase tracking-widest">
+                         <span className="flex items-center gap-[var(--space-1-5)] text-[9px] font-bold text-indigo-400/70 uppercase tracking-widest">
                              <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 shadow-[0_0_8px_rgba(99,102,241,0.8)] absolute animate-ping opacity-50"></span>
                              <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 shadow-[0_0_8px_rgba(99,102,241,0.8)] relative"></span>
                              Activo
@@ -103,7 +103,7 @@ export function PositionCard({ position, portfolioId, isHistorical = false }: Pr
                      )}
                 </div>
 
-                <div className="flex items-center gap-4 z-10 w-full border-b border-white/5 pb-4 mb-2">
+                <div className="flex items-center gap-[var(--space-4)] z-10 w-full border-b border-[var(--widget-border)] pb-[var(--space-4)] mb-[var(--space-2)]">
                     {position.type === 'STOCK' ? (
                          <img 
                              src={`https://storage.googleapis.com/iex/api/logos/${position.symbol}.png`}
@@ -116,37 +116,37 @@ export function PositionCard({ position, portfolioId, isHistorical = false }: Pr
                                  }
                              }}
                              alt={position.symbol}
-                             className="w-14 h-14 rounded-[14px] shadow-[0_0_20px_rgba(255,255,255,0.05)] border border-white/10 object-contain bg-white/5 p-1"
+                             className="w-14 h-14 rounded-xl shadow-[var(--shadow-glow-sm)] border border-[var(--widget-border-hover)] object-contain bg-[var(--input-bg-default)] p-1"
                          />
                     ) : (
-                         <div className="w-14 h-14 rounded-[14px] bg-zinc-900 border border-white/5 flex items-center justify-center shadow-[0_0_20px_rgba(255,255,255,0.05)]">
+                         <div className="w-14 h-14 rounded-xl bg-[var(--widget-header-bg)] border border-[var(--widget-border)] flex items-center justify-center shadow-[var(--shadow-glow-sm)]">
                               <span className="text-xl font-black text-white">{position.symbol.substring(0, 4)}</span>
                          </div>
                     )}
                     <h3 className="text-3xl font-black text-white leading-none tracking-tight">{position.symbol}</h3>
                 </div>
 
-                <div className="z-10 flex flex-col gap-1.5">
-                    <p className="text-xs text-[#9CA3AF] tracking-[0.05em] uppercase font-bold">Retorno {isHistorical ? 'Realizado' : 'Flotante'}</p>
-                    <div className="flex items-center flex-wrap gap-x-3 gap-y-1">
-                        <span className={`text-4xl lg:text-5xl font-light tracking-tight ${isPositive ? 'text-emerald-400' : 'text-[#FF6B6B]'}`}>
+                <div className="z-10 flex flex-col gap-[var(--space-1)]">
+                    <p className="text-xs text-[var(--text-secondary)] tracking-[0.05em] uppercase font-bold">Retorno {isHistorical ? 'Realizado' : 'Flotante'}</p>
+                    <div className="flex items-center flex-wrap gap-x-[var(--space-3)] gap-y-[var(--space-1)]">
+                        <span className={`text-4xl lg:text-5xl font-light tracking-tight ${isPositive ? 'text-[var(--accent-positive)]' : 'text-[var(--color-danger)]'}`}>
                             {isPositive ? '+' : ''}{pnlPercent.toFixed(2)}%
                         </span>
                         {!privacyMode && (
-                            <span className={`text-xl font-medium ${isPositive ? 'text-emerald-500/80' : 'text-[#FF6B6B]/80'}`}>
+                            <span className={`text-xl font-medium ${isPositive ? 'text-[var(--accent-positive)]/80' : 'text-[var(--color-danger)]/80'}`}>
                                 {isPositive ? '+' : ''}{formatCurrency(pnl)}
                             </span>
                         )}
                     </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-y-5 gap-x-4 pt-5 border-t border-white/5 z-10">
+                <div className="grid grid-cols-2 gap-y-[var(--space-5)] gap-x-[var(--space-4)] pt-[var(--space-5)] border-t border-[var(--widget-border)] z-10">
                     <div>
-                        <p className="text-[10px] text-[#9CA3AF] uppercase tracking-[0.05em] mb-1.5 font-bold">Costo Base</p>
+                        <p className="text-[10px] text-[var(--text-tertiary)] uppercase tracking-[0.05em] mb-[var(--space-1-5)] font-bold">Costo Base</p>
                         <p className="text-base font-medium text-white">{formatCurrency(position.averageCost)}</p>
                     </div>
                     <div>
-                        <p className="text-[10px] text-[#9CA3AF] uppercase tracking-[0.05em] mb-1.5 font-bold">
+                        <p className="text-[10px] text-[var(--text-tertiary)] uppercase tracking-[0.05em] mb-[var(--space-1-5)] font-bold">
                             {isHistorical ? 'Salida' : 'Actual'}
                         </p>
                         <p className="text-base font-medium text-white">
