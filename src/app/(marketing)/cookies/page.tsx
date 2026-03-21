@@ -20,39 +20,50 @@ export default function CookiesPage() {
                 </div>
 
                 <div className="space-y-8 text-zinc-300 leading-relaxed font-light">
-                <div className="space-y-8 text-zinc-300 leading-relaxed font-light text-justify">
                     <section>
-                        <h2 className="text-2xl font-semibold text-white mb-4">1. Definición y Alcance Tecnológico</h2>
+                        <h2 className="text-2xl font-semibold text-white mb-4">1. ¿Qué son las cookies?</h2>
                         <p>
-                            Una cookie es un vector de datos de pequeña escala que se almacena en el terminal del usuario. En <span className="text-white font-medium">PRAGMA.investments</span>, utilizamos cookies y tecnologías de rastreo (Local Storage, Session Tokens) para asegurar la persistencia de la sesión y la integridad de los cálculos financieros en tiempo real.
+                            Una cookie es un fichero que se descarga en su ordenador al acceder a determinadas páginas web. Las cookies permiten a una página web, entre otras cosas, almacenar y recuperar información sobre los hábitos de navegación de un usuario o de su equipo y, dependiendo de la información que contengan y de la forma en que utilice su equipo, pueden utilizarse para reconocer al usuario.
                         </p>
                     </section>
 
                     <section>
-                        <h2 className="text-2xl font-semibold text-white mb-4">2. Inventario de Cookies y Almacenamiento</h2>
-                        <ul className="list-disc pl-6 space-y-4 text-zinc-400 text-sm">
+                        <h2 className="text-2xl font-semibold text-white mb-4">2. Tipos de cookies utilizadas</h2>
+                        <ul className="list-disc pl-6 space-y-4 text-zinc-400">
                             <li>
-                                <strong className="text-white">Cookies de Sesión Crítica (Propias):</strong> Indispensables para la autenticación vía Supabase JWT. Sin estas cookies, el acceso al dashboard y la protección RLS quedan inhabilitados.
+                                <strong className="text-white">Cookies técnicas:</strong> Son aquellas que permiten al usuario la navegación a través de una página web, plataforma o aplicación y la utilización de las diferentes opciones o servicios que en ella existan (ej. control de tráfico, identificación de sesión, acceso a partes restringidas).
                             </li>
                             <li>
-                                <strong className="text-white">Cookies de Preferencia:</strong> Almacenan localmente ajustes de moneda base (USD/ARS) y preferencias de visualización del Simulador para evitar la re-configuración constante.
+                                <strong className="text-white">Cookies de personalización:</strong> Permiten al usuario acceder al servicio con algunas características de carácter general predefinidas en función de una serie de criterios en el terminal del usuario (ej. idioma, tipo de navegador).
                             </li>
                             <li>
-                                <strong className="text-white">Cookies de Analítica de Rendimiento (Vercel/Third-party):</strong> Recopilan de forma anónima métricas de carga y estabilidad del sistema. No se utilizan para la creación de perfiles publicitarios ni rastreo inter-sitio.
+                                <strong className="text-white">Cookies de análisis:</strong> Son aquellas que, bien tratadas por nosotros o por terceros, nos permiten cuantificar el número de usuarios y así realizar la medición y análisis estadístico de la utilización que hacen los usuarios del servicio ofertado.
                             </li>
                         </ul>
                     </section>
 
                     <section>
-                        <h2 className="text-2xl font-semibold text-white mb-4">3. Gestión de Consentimiento Draconiano</h2>
+                        <h2 className="text-2xl font-semibold text-white mb-4">3. Cookies de terceros</h2>
                         <p>
-                            El usuario reconoce que al interactuar con las herramientas complejas de la plataforma, el bloqueo de cookies técnicas resultará en la degradación total de la funcionalidad. No obstante, usted conserva el derecho de configurar su navegador para alertar o bloquear estos ficheros. 
-                        </p>
-                        <p className="mt-4 italic text-sm text-zinc-500">
-                            Nota Legal: El vaciado de cookies no conlleva la eliminación de datos en nuestra infraestructura centralizada, proceso que debe gestionarse bajo los protocolos de la Política de Privacidad.
+                            PRAGMA.investments utiliza servicios de terceros (como Supabase para la autenticación y base de datos) que pueden instalar cookies técnicas necesarias para el funcionamiento del servicio. No utilizamos cookies publicitarias de terceros.
                         </p>
                     </section>
-                </div>
+
+                    <section>
+                        <h2 className="text-2xl font-semibold text-white mb-4">4. Cómo desactivar las cookies</h2>
+                        <p>
+                            Usted puede permitir, bloquear o eliminar las cookies instaladas en su equipo mediante la configuración de las opciones del navegador instalado en su ordenador:
+                        </p>
+                        <ul className="list-disc pl-6 mt-4 space-y-2 text-zinc-400 font-mono text-sm">
+                            <li>Google Chrome</li>
+                            <li>Mozilla Firefox</li>
+                            <li>Safari</li>
+                            <li>Microsoft Edge</li>
+                        </ul>
+                        <p className="mt-4">
+                            Tenga en cuenta que si bloquea las cookies técnicas, es posible que algunas funciones de PRAGMA.investments no estén disponibles o no funcionen correctamente.
+                        </p>
+                    </section>
                 </div>
             </div>
         </div>
