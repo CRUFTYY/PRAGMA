@@ -19,47 +19,48 @@ export default function LegalNoticePage() {
                     <p className="text-zinc-400 text-lg">Términos y condiciones de uso</p>
                 </div>
 
-                <div className="space-y-8 text-zinc-300 leading-relaxed font-light">
+                <div className="space-y-10 text-zinc-300 leading-relaxed font-light text-justify">
                     <section>
-                        <h2 className="text-2xl font-semibold text-white mb-4">1. Identidad del Titular</h2>
+                        <h2 className="text-2xl font-semibold text-white mb-4">1. Titularidad y Objeto</h2>
                         <p className="mb-4">
-                            En cumplimiento de los estándares de transparencia y seguridad, se facilitan los siguientes datos identificativos del titular del sitio web:
+                            En estricto cumplimiento del deber de información y transparencia, se establece que el presente ecosistema digital, incluyendo el dominio <span className="text-white font-medium">pragma.investments</span> y todas sus sub-extensiones, directorios y endpoints asociados, es propiedad exclusiva y está gestionado por <span className="text-white font-medium">PRAGMA.investments Project</span> (en adelante, "EL TITULAR"), representado legalmente por Elías Mateo, con domicilio operativo y centro de comando en la Ciudad Autónoma de Buenos Aires, República Argentina.
                         </p>
-                        <ul className="list-disc pl-6 space-y-2 text-zinc-400">
-                            <li><strong>Titular:</strong> PRAGMA.investments Project (Representado por Elías Mateo)</li>
-                            <li><strong>Correo electrónico:</strong> help.pragma@gmail.com</li>
-                            <li><strong>Sitio Web:</strong> pragma.investments</li>
-                        </ul>
+                        <p>
+                            Este Aviso Legal regula el acceso, navegación y utilización de la plataforma, la cual constituye un sistema de gobernanza de capital y análisis narrativo financiero. La mera navegación por el sitio web o el registro como usuario implica la aceptación plena, soberana y sin reservas de todas y cada una de las disposiciones incluidas en este Aviso, así como en los Términos de Servicio y la Política de Privacidad vinculados.
+                        </p>
                     </section>
 
                     <section>
-                        <h2 className="text-2xl font-semibold text-white mb-4">2. Propiedad Intelectual e Industrial</h2>
+                        <h2 className="text-2xl font-semibold text-white mb-4">2. Propiedad Intelectual e Industrial: Blindaje de Activos</h2>
                         <p>
-                            PRAGMA.investments es el titular de todos los derechos de propiedad intelectual e industrial de su página web, así como de los elementos contenidos en la misma (a título enunciativo: imágenes, sonido, audio, vídeo, software o textos; marcas o logotipos, combinaciones de colores, estructura y diseño, selección de materiales usados, programas de ordenador necesarios para su funcionamiento, acceso y uso, etc.).
+                            EL TITULAR es el propietario único o licenciatario legítimo de todos los derechos de propiedad intelectual e industrial sobre el software, código fuente, algoritmos de cálculo, arquitectura de base de datos, diseño de interfaz (UI/UX), textos, imágenes, logotipos y cualquier otro activo digital que componga la plataforma. 
                         </p>
                         <p className="mt-4">
-                            Queda expresamente prohibida la reproducción, distribución y comunicación pública, incluida su modalidad de puesta a disposición, de la totalidad o parte de los contenidos de esta página web, con fines comerciales, en cualquier soporte y por cualquier medio técnico, sin la autorización de PRAGMA.investments.
+                            Queda terminantemente prohibida cualquier forma de reproducción, distribución, comunicación pública, transformación o ingeniería inversa (reverse engineering) de la plataforma, ya sea total o parcial, sin la autorización previa, expresa y por escrito de EL TITULAR. Cualquier intento de extracción de datos no autorizado o uso de bots, scrapers o crawlers será perseguido bajo las leyes de delitos informáticos nacionales e internacionales.
                         </p>
                     </section>
 
                     <section>
-                        <h2 className="text-2xl font-semibold text-white mb-4">3. Exclusión de Responsabilidad</h2>
+                        <h2 className="text-2xl font-semibold text-white mb-4">3. Limitación de Responsabilidad y Exclusión de Garantías</h2>
+                        <p className="mb-4">
+                            PRAGMA.investments es una herramienta de visualización y simulación de datos. EL TITULAR no garantiza la exactitud, integridad ni actualización de las cotizaciones de mercado obtenidas vía APIs de terceros (CoinGecko, Binance, DolarSi, Yahoo Finance, etc.). 
+                        </p>
+                        <div className="p-5 border-l-2 border-red-500 bg-red-500/5 text-sm italic text-zinc-400">
+                            <strong>Cláusula de Indemnidad:</strong> EL TITULAR no será responsable bajo ninguna circunstancia por pérdidas financieras, lucro cesante o daños consecuentes derivados de decisiones de inversión tomadas por el usuario basadas en la información mostrada por la plataforma. El usuario asume de forma unilateral e irrevocable todo riesgo asociado a la volatilidad del mercado financiero.
+                        </div>
+                    </section>
+
+                    <section>
+                        <h2 className="text-2xl font-semibold text-white mb-4">4. Hipervínculos y Flujo de Datos a Terceros</h2>
                         <p>
-                            PRAGMA.investments no se hace responsable, en ningún caso, de los daños y perjuicios de cualquier naturaleza que pudieran ocasionar, a título enunciativo: errores u omisiones en los contenidos, falta de disponibilidad del portal o la transmisión de virus o programas maliciosos o lesivos en los contenidos, a pesar de haber adoptado todas las medidas tecnológicas necesarias para evitarlo.
+                            La plataforma puede integrar endpoints de terceros para procesamiento de pagos (MercadoPago) o analítica (Vercel). EL TITULAR no asume responsabilidad alguna sobre las políticas de seguridad o contenidos de estos terceros, quedando el usuario sujeto a los términos legales de dichos prestadores de servicio de forma simultánea.
                         </p>
                     </section>
 
                     <section>
-                        <h2 className="text-2xl font-semibold text-white mb-4">4. Modificaciones</h2>
+                        <h2 className="text-2xl font-semibold text-white mb-4">5. Jurisdicción y Ley Aplicable</h2>
                         <p>
-                            PRAGMA.investments se reserva el derecho de efectuar sin previo aviso las modificaciones que considere oportunas en su portal, pudiendo cambiar, suprimir o añadir tanto los contenidos y servicios que se presten a través de la misma como la forma en la que éstos aparezcan presentados o localizados en su portal.
-                        </p>
-                    </section>
-
-                    <section>
-                        <h2 className="text-2xl font-semibold text-white mb-4">5. Enlaces</h2>
-                        <p>
-                            En el caso de que en pragma.investments se dispusiesen enlaces o hipervínculos hacía otros sitios de Internet, PRAGMA.investments no ejercerá ningún tipo de control sobre dichos sitios y contenidos. En ningún caso PRAGMA.investments asumirá responsabilidad alguna por los contenidos de algún enlace perteneciente a un sitio web ajeno.
+                            Para la resolución de cualquier controversia, litigio o reclamo derivado del uso de PRAGMA.investments, las partes se someten irrevocablemente a la legislación vigente en la República Argentina, con renuncia expresa a cualquier otro fuero que pudiera corresponderles, quedando bajo la competencia exclusiva de los Tribunales Ordinarios en lo Civil y Comercial de la Ciudad Autónoma de Buenos Aires.
                         </p>
                     </section>
                 </div>
