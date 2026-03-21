@@ -3,65 +3,99 @@ import { LegalHeader } from '@/components/legal-header'
 
 export const metadata: Metadata = {
     title: 'Aviso Legal',
-    description: 'Información legal y propiedad de PRAGMA.investments.',
+    description: 'Información legal, titularidad y cumplimiento normativo de PRAGMA.investments.',
 }
 
 export default function LegalNoticePage() {
     return (
-        <div className="min-h-screen bg-black text-white pt-32 pb-16 px-6 relative selection:bg-blue-500/30">
+        <div className="min-h-screen bg-black text-white pt-32 pb-16 px-6 relative selection:bg-emerald-500/30">
             <LegalHeader />
-            {/* Background elements */}
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-blue-900/10 blur-[120px] rounded-full pointer-events-none" />
+            {/* Ambient Background */}
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-emerald-900/5 blur-[120px] rounded-full pointer-events-none" />
 
             <div className="max-w-3xl mx-auto relative z-10">
-                <div className="mb-12">
-                    <h1 className="text-4xl md:text-5xl font-bold mb-4 tracking-tight">Aviso Legal</h1>
-                    <p className="text-zinc-400 text-lg">Términos y condiciones de uso</p>
+                <div className="mb-16 border-b border-white/5 pb-10">
+                    <div className="flex items-center gap-3 mb-6">
+                        <div className="h-px w-8 bg-emerald-500" />
+                        <span className="text-[10px] uppercase font-black tracking-[0.3em] text-emerald-500">Legal Compliance</span>
+                    </div>
+                    <h1 className="text-5xl md:text-6xl font-black mb-6 tracking-tighter italic uppercase underline decoration-emerald-500/20 underline-offset-8">Aviso Legal</h1>
+                    <p className="text-zinc-500 text-sm font-medium uppercase tracking-widest">Transparencia y Titularidad · BA, Argentina</p>
                 </div>
 
-                <div className="space-y-8 text-zinc-300 leading-relaxed font-light">
+                <div className="space-y-12 text-zinc-400 leading-relaxed font-medium text-[15px]">
+                    <section className="group">
+                        <h2 className="text-sm font-black text-white mb-6 uppercase tracking-[0.2em] flex items-center gap-3 group-hover:text-emerald-400 transition-colors">
+                            <span className="text-emerald-500/50 italic">01.</span> Identidad del Titular
+                        </h2>
+                        <div className="bg-white/5 border border-white/5 p-8 rounded-[32px] space-y-4 shadow-2xl">
+                            <p>En cumplimiento de los estándares internacionales de transparencia y la normativa vigente en la República Argentina, se informan los datos del titular:</p>
+                            <ul className="space-y-3 font-bold text-white">
+                                <li className="flex items-start gap-3">
+                                    <span className="text-emerald-500 text-xs mt-1.5">●</span>
+                                    <div>
+                                        <span className="text-zinc-500 text-[10px] uppercase block tracking-widest mb-1">Titular Responsable</span>
+                                        PRAGMA.investments Project (Representado por Elías Mateo)
+                                    </div>
+                                </li>
+                                <li className="flex items-start gap-3 border-t border-white/5 pt-3">
+                                    <span className="text-emerald-500 text-xs mt-1.5">●</span>
+                                    <div>
+                                        <span className="text-zinc-500 text-[10px] uppercase block tracking-widest mb-1">C.U.I.T. / Identificación</span>
+                                        [Completar con CUIT/DNI según corresponda]
+                                    </div>
+                                </li>
+                                <li className="flex items-start gap-3 border-t border-white/5 pt-3">
+                                    <span className="text-emerald-500 text-xs mt-1.5">●</span>
+                                    <div>
+                                        <span className="text-zinc-500 text-[10px] uppercase block tracking-widest mb-1">Sede Operativa</span>
+                                        Ciudad Autónoma de Buenos Aires, Argentina.
+                                    </div>
+                                </li>
+                                <li className="flex items-start gap-3 border-t border-white/5 pt-3">
+                                    <span className="text-emerald-500 text-xs mt-1.5">●</span>
+                                    <div>
+                                        <span className="text-zinc-500 text-[10px] uppercase block tracking-widest mb-1">Contacto Directo</span>
+                                        help.pragma@gmail.com
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </section>
+
                     <section>
-                        <h2 className="text-2xl font-semibold text-white mb-4">1. Identidad del Titular</h2>
+                        <h2 className="text-sm font-black text-white mb-4 uppercase tracking-[0.2em] flex items-center gap-3">
+                            <span className="text-emerald-500/50 italic">02.</span> Propiedad Intelectual de Activos UI/UX
+                        </h2>
                         <p className="mb-4">
-                            En cumplimiento de los estándares de transparencia y seguridad, se facilitan los siguientes datos identificativos del titular del sitio web:
+                            Todo el ecosistema visual, incluyendo pero no limitado a: <span className="text-white">arquitectura de la información, diseño de interfaces (UI/UX), lógica algorítmica de los widgets, tipografía personalizada, paletas cromáticas y activos multimedia</span>, es propiedad exclusiva de PRAGMA.investments.
                         </p>
-                        <ul className="list-disc pl-6 space-y-2 text-zinc-400">
-                            <li><strong>Titular:</strong> PRAGMA.investments Project (Representado por Elías Mateo)</li>
-                            <li><strong>Correo electrónico:</strong> help.pragma@gmail.com</li>
-                            <li><strong>Sitio Web:</strong> pragma.investments</li>
-                        </ul>
-                    </section>
-
-                    <section>
-                        <h2 className="text-2xl font-semibold text-white mb-4">2. Propiedad Intelectual e Industrial</h2>
-                        <p>
-                            PRAGMA.investments es el titular de todos los derechos de propiedad intelectual e industrial de su página web, así como de los elementos contenidos en la misma (a título enunciativo: imágenes, sonido, audio, vídeo, software o textos; marcas o logotipos, combinaciones de colores, estructura y diseño, selección de materiales usados, programas de ordenador necesarios para su funcionamiento, acceso y uso, etc.).
-                        </p>
-                        <p className="mt-4">
-                            Queda expresamente prohibida la reproducción, distribución y comunicación pública, incluida su modalidad de puesta a disposición, de la totalidad o parte de los contenidos de esta página web, con fines comerciales, en cualquier soporte y por cualquier medio técnico, sin la autorización de PRAGMA.investments.
+                        <p className="bg-zinc-900/50 p-6 rounded-2xl border-l-2 border-emerald-500 text-sm italic">
+                            Queda estrictamente prohibida la ingeniería inversa, el scraping automatizado de las APIs de visualización o la reproducción total/parcial de la estética de la plataforma con fines comerciales o competitivos sin previa autorización escrita.
                         </p>
                     </section>
 
                     <section>
-                        <h2 className="text-2xl font-semibold text-white mb-4">3. Exclusión de Responsabilidad</h2>
+                        <h2 className="text-sm font-black text-white mb-4 uppercase tracking-[0.2em] flex items-center gap-3">
+                            <span className="text-emerald-500/50 italic">03.</span> Exclusión de Responsabilidad Técnica
+                        </h2>
                         <p>
-                            PRAGMA.investments no se hace responsable, en ningún caso, de los daños y perjuicios de cualquier naturaleza que pudieran ocasionar, a título enunciativo: errores u omisiones en los contenidos, falta de disponibilidad del portal o la transmisión de virus o programas maliciosos o lesivos en los contenidos, a pesar de haber adoptado todas las medidas tecnológicas necesarias para evitarlo.
+                            PRAGMA.investments no garantiza la infalibilidad técnica absoluta frente a ataques externos o interrupciones de servicios de terceros (como Supabase o Vercel). No obstante, se compromete a mantener estándares de seguridad de grado industrial (RLS, cifrado TLS 1.3) para mitigar riesgos de vulnerabilidades.
                         </p>
                     </section>
 
                     <section>
-                        <h2 className="text-2xl font-semibold text-white mb-4">4. Modificaciones</h2>
+                        <h2 className="text-sm font-black text-white mb-4 uppercase tracking-[0.2em] flex items-center gap-3">
+                            <span className="text-emerald-500/50 italic">04.</span> Enlaces a Terceros
+                        </h2>
                         <p>
-                            PRAGMA.investments se reserva el derecho de efectuar sin previo aviso las modificaciones que considere oportunas en su portal, pudiendo cambiar, suprimir o añadir tanto los contenidos y servicios que se presten a través de la misma como la forma en la que éstos aparezcan presentados o localizados en su portal.
+                            La plataforma puede integrar enlaces a entidades bancarias, brókers o ALyC. PRAGMA.investments no asume responsabilidad por la integridad, seguridad o veracidad de los entornos web de dichas terceras partes, operando estas de forma independiente a nuestro stack tecnológico.
                         </p>
                     </section>
 
-                    <section>
-                        <h2 className="text-2xl font-semibold text-white mb-4">5. Enlaces</h2>
-                        <p>
-                            En el caso de que en pragma.investments se dispusiesen enlaces o hipervínculos hacía otros sitios de Internet, PRAGMA.investments no ejercerá ningún tipo de control sobre dichos sitios y contenidos. En ningún caso PRAGMA.investments asumirá responsabilidad alguna por los contenidos de algún enlace perteneciente a un sitio web ajeno.
-                        </p>
-                    </section>
+                    <div className="pt-12 border-t border-white/5 text-[10px] text-zinc-600 font-black uppercase tracking-widest text-center">
+                        PRAGMA © {new Date().getFullYear()} · Todos los derechos reservados
+                    </div>
                 </div>
             </div>
         </div>
