@@ -4,9 +4,9 @@ import './globals.css'
 import { cn } from '@/lib/utils'
 import { Toaster } from 'sileo'
 import 'sileo/styles.css'
-import { Analytics } from "@vercel/analytics/react"
-import Script from 'next/script'
 import CookieBanner from '@/components/cookie-banner'
+import { ConsentProvider } from '@/components/consent-context'
+import { ConsentScripts } from '@/components/consent-scripts'
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -63,14 +63,12 @@ export default function RootLayout({
                 <meta name="darkreader-lock" />
             </head>
             <body className={cn(inter.className, "min-h-screen antialiased bg-black text-white")} suppressHydrationWarning>
-                {children}
-                {process.env.NODE_ENV === 'production' && <Analytics />}
-                <Toaster />
-                <Script
-                    src="https://sdk.mercadopago.com/js/v2"
-                    strategy="lazyOnload"
-                />
-                <CookieBanner />
+                <ConsentProvider>
+                    {children}
+                    <ConsentScripts />
+                    <Toaster />
+                    <CookieBanner />
+                </ConsentProvider>
             </body>
         </html>
     )

@@ -3,65 +3,90 @@ import { LegalHeader } from '@/components/legal-header'
 
 export const metadata: Metadata = {
     title: 'Política de Cookies',
-    description: 'Información sobre el uso de cookies en PRAGMA.investments.',
+    description: 'Auditoría técnica de trackers y cookies de PRAGMA.investments.',
 }
 
 export default function CookiesPage() {
     return (
-        <div className="min-h-screen bg-black text-white pt-32 pb-16 px-6 relative selection:bg-emerald-500/30">
+        <div className="min-h-screen bg-black text-white pt-32 pb-16 px-6 relative selection:bg-emerald-500/30 font-light">
             <LegalHeader />
-            {/* Background elements */}
-            <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-emerald-900/10 blur-[150px] rounded-full pointer-events-none" />
+            {/* Ambient Background */}
+            <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-emerald-900/5 blur-[150px] rounded-full pointer-events-none" />
 
             <div className="max-w-3xl mx-auto relative z-10">
-                <div className="mb-12">
-                    <h1 className="text-4xl md:text-5xl font-bold mb-4 tracking-tight">Política de Cookies</h1>
-                    <p className="text-zinc-400 text-lg">Última actualización: Febrero 2026</p>
+                <div className="mb-16 border-b border-white/5 pb-10">
+                    <div className="flex items-center gap-3 mb-6">
+                        <div className="h-px w-8 bg-emerald-500" />
+                        <span className="text-[10px] uppercase font-black tracking-[0.3em] text-emerald-500">Technical Audit</span>
+                    </div>
+                    <h1 className="text-5xl md:text-6xl font-black mb-6 tracking-tighter uppercase italic">Política de Cookies</h1>
+                    <p className="text-zinc-500 text-sm font-medium uppercase tracking-widest leading-loose">Gestión de Trackers y Almacenamiento Local</p>
                 </div>
 
-                <div className="space-y-8 text-zinc-300 leading-relaxed font-light">
+                <div className="space-y-12 text-zinc-400 leading-relaxed text-[15px]">
                     <section>
-                        <h2 className="text-2xl font-semibold text-white mb-4">1. ¿Qué son las cookies?</h2>
+                        <h2 className="text-sm font-black text-white mb-6 uppercase tracking-[0.2em]">1. Definición Técnica</h2>
                         <p>
-                            Una cookie es un fichero que se descarga en su ordenador al acceder a determinadas páginas web. Las cookies permiten a una página web, entre otras cosas, almacenar y recuperar información sobre los hábitos de navegación de un usuario o de su equipo y, dependiendo de la información que contengan y de la forma en que utilice su equipo, pueden utilizarse para reconocer al usuario.
+                            PRAGMA.investments utiliza cookies y tecnologías de almacenamiento (localStorage/sessionStorage) para garantizar la integridad de la sesión, analizar el rendimiento del árbol DOM y personalizar la experiencia financiera.
                         </p>
                     </section>
 
                     <section>
-                        <h2 className="text-2xl font-semibold text-white mb-4">2. Tipos de cookies utilizadas</h2>
-                        <ul className="list-disc pl-6 space-y-4 text-zinc-400">
-                            <li>
-                                <strong className="text-white">Cookies técnicas:</strong> Son aquellas que permiten al usuario la navegación a través de una página web, plataforma o aplicación y la utilización de las diferentes opciones o servicios que en ella existan (ej. control de tráfico, identificación de sesión, acceso a partes restringidas).
-                            </li>
-                            <li>
-                                <strong className="text-white">Cookies de personalización:</strong> Permiten al usuario acceder al servicio con algunas características de carácter general predefinidas en función de una serie de criterios en el terminal del usuario (ej. idioma, tipo de navegador).
-                            </li>
-                            <li>
-                                <strong className="text-white">Cookies de análisis:</strong> Son aquellas que, bien tratadas por nosotros o por terceros, nos permiten cuantificar el número de usuarios y así realizar la medición y análisis estadístico de la utilización que hacen los usuarios del servicio ofertado.
-                            </li>
-                        </ul>
+                        <h2 className="text-sm font-black text-white mb-6 uppercase tracking-[0.2em]">2. Inventario de Trackers</h2>
+                        <div className="overflow-x-auto rounded-[32px] border border-white/5 bg-white/5 p-1">
+                            <table className="w-full text-[11px] text-left">
+                                <thead className="text-[9px] uppercase font-black tracking-widest text-zinc-500 border-b border-white/5">
+                                    <tr>
+                                        <th className="px-6 py-4">Cookie / ID</th>
+                                        <th className="px-6 py-4">Propósito</th>
+                                        <th className="px-6 py-4">Origen</th>
+                                        <th className="px-6 py-4">Caducidad</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-white/5 font-medium">
+                                    <tr>
+                                        <td className="px-6 py-4 text-white font-bold">sb-access-token</td>
+                                        <td className="px-6 py-4">Autenticación (JWT)</td>
+                                        <td className="px-6 py-4 italic">Supabase</td>
+                                        <td className="px-6 py-4">Sesión</td>
+                                    </tr>
+                                    <tr>
+                                        <td className="px-6 py-4 text-white font-bold">_ga</td>
+                                        <td className="px-6 py-4">Analítica de Tráfico</td>
+                                        <td className="px-6 py-4 italic">Google</td>
+                                        <td className="px-6 py-4">2 Años</td>
+                                    </tr>
+                                    <tr>
+                                        <td className="px-6 py-4 text-white font-bold">_mp_v2</td>
+                                        <td className="px-6 py-4">Prevención Fraude</td>
+                                        <td className="px-6 py-4 italic">Mercado Pago</td>
+                                        <td className="px-6 py-4">Persistente</td>
+                                    </tr>
+                                    <tr>
+                                        <td className="px-6 py-4 text-white font-bold">pragma_consent</td>
+                                        <td className="px-6 py-4">Preferencias de Privacidad</td>
+                                        <td className="px-6 py-4 italic">Propia</td>
+                                        <td className="px-6 py-4">1 Año</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </section>
 
-                    <section>
-                        <h2 className="text-2xl font-semibold text-white mb-4">3. Cookies de terceros</h2>
-                        <p>
-                            PRAGMA.investments utiliza servicios de terceros (como Supabase para la autenticación y base de datos) que pueden instalar cookies técnicas necesarias para el funcionamiento del servicio. No utilizamos cookies publicitarias de terceros.
+                    <section className="bg-emerald-500/5 p-8 rounded-[32px] border border-emerald-500/10">
+                        <h2 className="text-sm font-black text-white mb-4 uppercase tracking-[0.2em]">3. Gestión de Consentimiento Granular</h2>
+                        <p className="mb-4">
+                            Implementamos un sistema de bloqueo preventivo. Hasta que usted no otorgue su conformidad explícita en el <span className="text-white font-bold">Panel de Configuración</span>, los scripts de analítica (Google/Vercel) y marketing no se inyectarán en su navegador.
+                        </p>
+                        <p className="text-xs text-zinc-500 italic">
+                            Nota: Las cookies técnicas son estrictamente necesarias para el funcionamiento del dashboard y no dependen de la aceptación del usuario.
                         </p>
                     </section>
 
                     <section>
-                        <h2 className="text-2xl font-semibold text-white mb-4">4. Cómo desactivar las cookies</h2>
+                        <h2 className="text-sm font-black text-white mb-4 uppercase tracking-[0.2em]">4. Revocación</h2>
                         <p>
-                            Usted puede permitir, bloquear o eliminar las cookies instaladas en su equipo mediante la configuración de las opciones del navegador instalado en su ordenador:
-                        </p>
-                        <ul className="list-disc pl-6 mt-4 space-y-2 text-zinc-400 font-mono text-sm">
-                            <li>Google Chrome</li>
-                            <li>Mozilla Firefox</li>
-                            <li>Safari</li>
-                            <li>Microsoft Edge</li>
-                        </ul>
-                        <p className="mt-4">
-                            Tenga en cuenta que si bloquea las cookies técnicas, es posible que algunas funciones de PRAGMA.investments no estén disponibles o no funcionen correctamente.
+                            Usted puede resetear sus preferencias legales borrando el almacenamiento local del navegador (localStorage) para el dominio <span className="text-white italic">pragma.investments</span> o mediante la herramienta de configuración integrada en el pie de página.
                         </p>
                     </section>
                 </div>
