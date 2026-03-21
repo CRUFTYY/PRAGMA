@@ -20,52 +20,71 @@ export default function PrivacyPolicyPage() {
                 </div>
 
                 <div className="space-y-8 text-zinc-300 leading-relaxed font-light">
-                <div className="space-y-8 text-zinc-300 leading-relaxed font-light text-justify">
-                    <section>
-                        <h2 className="text-2xl font-semibold text-white mb-4">1. Responsable del Tratamiento y Delegado de Protección de Datos (DPO)</h2>
-                        <p className="mb-4">
-                            El responsable del tratamiento de sus datos personales es <span className="text-white font-medium">PRAGMA.investments Project</span>. Debido a la naturaleza sensible de la información financiera procesada, hemos designado un protocolo de supervisión técnica que actúa como oficina de privacidad. Para ejercer sus derechos, puede contactar a nuestro DPO en <span className="text-white underline decoration-blue-500/50">help.pragma@gmail.com</span>.
-                        </p>
-                    </section>
+                    <div className="space-y-8 text-zinc-300 leading-relaxed font-light">
+                        <section>
+                            <h2 className="text-2xl font-semibold text-white mb-4">1. Responsable del Tratamiento</h2>
+                            <p className="mb-4">
+                                El responsable del tratamiento de sus datos personales es PRAGMA.investments Project. Puede ponerse en contacto con nosotros a través del correo electrónico <span className="text-white font-medium">help.pragma@gmail.com</span> para cualquier consulta relacionada con su privacidad.
+                            </p>
+                        </section>
 
-                    <section>
-                        <h2 className="text-2xl font-semibold text-white mb-4">2. Inventario Quirúrgico de Datos y Finalidades</h2>
-                        <p className="mb-4 text-sm text-zinc-400">
-                            Procesamos datos bajo las bases legales de ejecución contractual (Art. 6.1.b RGPD) y cumplimiento de obligaciones legales. El flujo de datos se categoriza en:
-                        </p>
-                        <ul className="list-disc pl-6 space-y-4 text-zinc-400 text-sm">
-                            <li><strong className="text-white">Nodos de Identidad:</strong> Correo electrónico y metadatos de sesión obtenidos vía Google OAuth para la creación persistente del perfil de usuario único.</li>
-                            <li><strong className="text-white">Nodos de Patrimonio:</strong> Registros de activos, cantidades, precios de adquisición y "Tesis de Inversión". Estos datos son cifrados en reposo y asociados a un ID de usuario mediante RLS (Row Level Security).</li>
-                            <li><strong className="text-white">Tokens y Telemetría:</strong> Captura de tokens de sesión JWT, dirección IP (anonimizada), huella de dispositivo y logs de errores para garantizar la integridad operativa y prevenir el arbitraje hostil.</li>
-                        </ul>
-                    </section>
+                        <section>
+                            <h2 className="text-2xl font-semibold text-white mb-4">2. Finalidad y Base Legal</h2>
+                            <p className="mb-4">
+                                En cumplimiento del Reglamento General de Protección de Datos (RGPD), le informamos que tratamos sus datos con las siguientes finalidades:
+                            </p>
+                            <ul className="list-disc pl-6 space-y-2 text-zinc-400">
+                                <li><strong>Ejecución de un contrato:</strong> Para gestionar su cuenta de usuario y proporcionarle acceso a las herramientas de PRAGMA.investments.</li>
+                                <li><strong>Consentimiento:</strong> Para responder a sus consultas enviadas a través de nuestro formulario de contacto.</li>
+                                <li><strong>Interés legítimo:</strong> Para mejorar la seguridad de nuestra plataforma y realizar análisis estadísticos anónimos.</li>
+                            </ul>
+                        </section>
 
-                    <section>
-                        <h2 className="text-2xl font-semibold text-white mb-4">3. Infraestructura de Encriptación y Transferencias Internacionales</h2>
-                        <p>
-                            Sus datos no residen de forma local. Se transfieren y almacenan en infraestructuras de clase mundial con cumplimiento certificado:
-                        </p>
-                        <ul className="list-disc pl-6 mt-4 space-y-2 text-zinc-400 text-sm">
-                            <li><strong className="text-white">Supabase/AWS (Región us-west-2):</strong> Almacenamiento centralizado con encriptación AES-256.</li>
-                            <li><strong className="text-white">Vercel Edge:</strong> Procesamiento de lógica de negocio en el borde para mínima latencia y máxima seguridad de red.</li>
-                            <li><strong className="text-white">MercadoPago:</strong> Procesamiento de transacciones financieras bajo estándares PCI-DSS. PRAGMA.investments no almacena datos de tarjetas de crédito.</li>
-                        </ul>
-                    </section>
+                        <section>
+                            <h2 className="text-2xl font-semibold text-white mb-4">3. Tipos de Datos Recopilados</h2>
+                            <ul className="list-disc pl-6 space-y-2 text-zinc-400">
+                                <li><strong>Identificativos:</strong> Nombre y correo electrónico (vía proveedores de OAuth como Google).</li>
+                                <li><strong>Financieros:</strong> Cartera de activos y transacciones que usted introduce voluntariamente. PRAGMA.investments nunca tiene acceso a sus cuentas bancarias reales.</li>
+                                <li><strong>Técnicos:</strong> Dirección IP, tipo de dispositivo y métricas de uso necesarias para la estabilidad del sistema.</li>
+                            </ul>
+                        </section>
 
-                    <section>
-                        <h2 className="text-2xl font-semibold text-white mb-4">4. Política de Retención y Derecho al Olvido</h2>
-                        <p>
-                            Los datos se conservarán mientras la cuenta permanezca activa. Tras una solicitud de baja, se procederá a la **destrucción criptográfica** de los registros vinculados en un plazo máximo de 30 días, salvo aquellos datos que debamos conservar por imperativo legal o fiscal bajo un estado de bloqueo.
-                        </p>
-                    </section>
+                        <section>
+                            <h2 className="text-2xl font-semibold text-white mb-4">4. Plazo de Conservación</h2>
+                            <p>
+                                Conservaremos sus datos personales mientras se mantenga la relación comercial y usted no solicite su supresión. En caso de cierre de cuenta, los datos serán eliminados o anonimizados de forma segura, salvo obligación legal de conservación.
+                            </p>
+                        </section>
 
-                    <section>
-                        <h2 className="text-2xl font-semibold text-white mb-4">5. Blindaje de Derechos ARCO+</h2>
-                        <p>
-                            Usted mantiene control absoluto sobre sus datos. Puede solicitar el Acceso, Rectificación, Cancelación, Oposición, Portabilidad y Limitación del tratamiento. Cualquier solicitud será procesada con verificación de identidad de doble factor para evitar el secuestro de información (identity hijacking).
-                        </p>
-                    </section>
-                </div>
+                        <section>
+                            <h2 className="text-2xl font-semibold text-white mb-4">5. Destinatarios de sus Datos</h2>
+                            <p>
+                                PRAGMA.investments no vende sus datos a terceros. Compartimos información únicamente con proveedores esenciales:
+                            </p>
+                            <ul className="list-disc pl-6 space-y-2 mt-4 text-zinc-400">
+                                <li><strong>Supabase:</strong> Para el almacenamiento de datos y autenticación (infraestructura segura con RLS).</li>
+                                <li><strong>Vercel:</strong> Para el alojamiento y despliegue de la aplicación.</li>
+                            </ul>
+                        </section>
+
+                        <section>
+                            <h2 className="text-2xl font-semibold text-white mb-4">6. Sus Derechos (ARCO+)</h2>
+                            <p className="mb-4">
+                                Usted tiene derecho a:
+                            </p>
+                            <ul className="list-disc pl-6 space-y-2 text-zinc-400">
+                                <li>Acceder a sus datos personales.</li>
+                                <li>Rectificar datos inexactos.</li>
+                                <li>Solicitar la supresión de sus datos (derecho al olvido).</li>
+                                <li>Limitar el tratamiento de sus datos.</li>
+                                <li>Portabilidad de sus datos.</li>
+                                <li>Oponerse al tratamiento.</li>
+                            </ul>
+                            <p className="mt-4">
+                                Para ejercer cualquiera de estos derechos, envíe un correo a <span className="text-white italic">help.pragma@gmail.com</span> describiendo su solicitud. Para proteger su privacidad, podríamos requerir una verificación de identidad adicional antes de procesar la solicitud.
+                            </p>
+                        </section>
+                    </div>
                 </div>
             </div>
         </div>
