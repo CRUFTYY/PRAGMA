@@ -114,10 +114,10 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
 
     return (
         <div className="lg:h-[420px] group relative">
-            {/* 1. VISUAL CARD LAYER (Handles clipping) */}
+            {/* 1. VISUAL CARD LAYER */}
             <div className="absolute inset-0 bg-[#121212] border border-white/5 rounded-xl shadow-lg hover:border-white/10 transition-all overflow-hidden z-0">
-                {/* SVG 1: Chart Data (Line and Gradient) - NATURALLY CLIPPED by parent overflow-hidden */}
-                <div className="absolute inset-0 pointer-events-none mt-[88px] ml-[80px] mr-6 mb-8">
+                {/* Visual Chart (Line/Shadow/Grid) - EXACT SAME MARGINS AS INTERACTIVE AREA */}
+                <div className="absolute inset-0 pointer-events-none mt-[88px] ml-[80px] mr-6 mb-8 overflow-hidden">
                     <svg className="w-full h-full" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none">
                         <defs>
                             <linearGradient id="chartGradientPos" x1="0" y1="0" x2="0" y2="1">
@@ -156,7 +156,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                     </svg>
                 </div>
 
-                {/* Grid Background */}
+                {/* Grid - EXACTLY ALIGNED */}
                 <div className="absolute inset-0 mt-[88px] ml-[80px] mr-6 mb-8 flex flex-col justify-between pointer-events-none opacity-20 z-[-1]">
                     <div className="w-full h-[1px] bg-white/[0.1]"></div>
                     <div className="w-full h-[1px] bg-white/[0.1]"></div>
@@ -165,7 +165,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                 </div>
             </div>
 
-            {/* 2. INTERACTIVE AND CONTENT LAYER (Handles overflow) */}
+            {/* 2. INTERACTIVE AND CONTENT LAYER */}
             <div className="relative h-full flex flex-col z-10 pointer-events-none">
                 {isPending && (
                     <div className="absolute inset-0 bg-black/20 backdrop-blur-[1px] z-50 flex items-center justify-center rounded-xl pointer-events-auto">
@@ -202,7 +202,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                 </div>
 
                 <div className="flex-1 relative w-full h-full flex flex-col justify-end mt-4 px-6 pb-6">
-                    {/* Y-Axis Labels */}
+                    {/* Y-Axis Labels - FIXED POSITIONING */}
                     <div className="absolute left-6 top-[88px] h-[calc(100%-120px)] w-12 flex flex-col justify-between text-[9px] font-mono text-zinc-600 font-bold z-0 pointer-events-none">
                         <span>{formatCurrency(maxPrice)}</span>
                         <span>{formatCurrency(minPrice + (rangePrice * 0.66))}</span>
@@ -210,7 +210,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                         <span>{formatCurrency(minPrice)}</span>
                     </div>
 
-                    {/* Area for selection events */}
+                    {/* Area for selection events - OVERFLOW VISIBLE BUT LINES CONSTRAINED */}
                     <div 
                         ref={containerRef}
                         className="absolute inset-0 mt-[88px] ml-[80px] mr-6 mb-8 touch-none cursor-crosshair overscroll-none pointer-events-auto overflow-visible"
@@ -241,11 +241,11 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                                         return (
                                             <g key={`select-marker-${idx}-${i}`}>
                                                 <line 
-                                                    x1={x} y1="-120" x2={x} y2={height + 120}
+                                                    x1={x} y1="0" x2={x} y2={height}
                                                     stroke={neonColor}
                                                     strokeWidth="1"
                                                     strokeDasharray="4,4"
-                                                    strokeOpacity="0.4"
+                                                    strokeOpacity="0.6"
                                                 />
                                                 <circle 
                                                     cx={x} cy={y} r="5"
@@ -261,7 +261,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                             )}
                         </svg>
 
-                        {/* Tooltip floating above everything */}
+                        {/* Tooltip positioned inside but overflowing boundaries */}
                         <AnimatePresence>
                             {selection && selection.start !== selection.end && (
                                 <motion.div 
