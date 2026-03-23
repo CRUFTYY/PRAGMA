@@ -102,26 +102,26 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
             </div>
 
             <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm min-w-[600px]">
+                <table className="w-full text-left text-[10px] md:text-sm">
                     <thead className="bg-[var(--widget-header-bg)] text-[var(--text-tertiary)] uppercase tracking-widest text-[10px] font-bold">
                         <tr>
                             <th
-                                className="p-4 font-bold text-white cursor-pointer hover:text-zinc-300 transition-colors select-none"
+                                className="px-2 py-3 md:p-4 font-bold text-white cursor-pointer hover:text-zinc-300 transition-colors select-none"
                                 onClick={() => handleSort('symbol')}
                             >
                                 Activo <SortIcon column="symbol" />
                             </th>
-                            <th className="p-4 text-right">Cantidad</th>
-                            <th className="p-4 text-right">Precio Prom.</th>
-                            <th className="p-4 text-right font-mono">Mercado</th>
+                            <th className="px-2 py-3 md:p-4 text-right">Cantidad</th>
+                            <th className="px-2 py-3 md:p-4 text-right">Precio Prom.</th>
+                            <th className="px-2 py-3 md:p-4 text-right font-mono">Mercado</th>
                             <th
-                                className="p-4 text-right cursor-pointer hover:text-zinc-300 transition-colors select-none"
+                                className="px-2 py-3 md:p-4 text-right cursor-pointer hover:text-zinc-300 transition-colors select-none"
                                 onClick={() => handleSort('value')}
                             >
                                 Valor ({currency}) <SortIcon column="value" />
                             </th>
                             <th
-                                className="p-4 text-right cursor-pointer hover:text-zinc-300 transition-colors select-none"
+                                className="px-2 py-3 md:p-4 text-right cursor-pointer hover:text-zinc-300 transition-colors select-none"
                                 onClick={() => handleSort('pnl')}
                             >
                                 PNL % <SortIcon column="pnl" />
@@ -147,18 +147,18 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
 
                             return (
                                 <tr key={pos.symbol} className="hover:bg-[var(--btn-bg-hover)] transition-colors duration-[var(--transition-base)] group">
-                                    <td className="p-4 font-bold text-white uppercase flex items-center gap-3">
+                                    <td className="px-1.5 py-3 md:p-4 font-bold text-white uppercase flex items-center gap-1.5 md:gap-3">
                                         {isCash ?
-                                            <div className="w-8 h-8 rounded-lg bg-green-500/20 text-green-400 flex items-center justify-center font-bold">$</div>
-                                            : <AssetLogo symbol={pos.symbol} type={pos.type as 'STOCK' | 'CRYPTO' | 'FIAT'} className="w-8 h-8 rounded-lg" />
+                                            <div className="w-6 h-6 md:w-8 md:h-8 rounded md:rounded-lg bg-green-500/20 text-green-400 flex items-center justify-center font-bold">$</div>
+                                            : <AssetLogo symbol={pos.symbol} type={pos.type as 'STOCK' | 'CRYPTO' | 'FIAT'} className="w-6 h-6 md:w-8 md:h-8 rounded md:rounded-lg" />
                                         }
-                                        {pos.symbol}
+                                        <span className="truncate max-w-[40px] md:max-w-none">{pos.symbol}</span>
                                     </td>
-                                    <td className="p-4 text-right font-mono text-zinc-300">{isCash ? '-' : <PrivacyMask value={String(pos.quantity)} />}</td>
-                                    <td className="p-4 text-right font-mono text-zinc-500">
+                                    <td className="px-1.5 py-3 md:p-4 text-right font-mono text-zinc-300">{isCash ? '-' : <PrivacyMask value={String(pos.quantity)} />}</td>
+                                    <td className="px-1.5 py-3 md:p-4 text-right font-mono text-zinc-500">
                                         {isCash ? '-' : <PrivacyMask value={formatCurrency(displayCost, currency)} blur={false} />}
                                     </td>
-                                    <td className="p-4 text-right font-mono text-zinc-300">
+                                    <td className="px-1.5 py-3 md:p-4 text-right font-mono text-zinc-300">
                                         <div className="flex flex-col items-end">
                                             {isCash ? '1.00' : formatCurrency(displayPrice, currency)}
                                             {!isCash && !isRegularMarket && extendedPrice && (
@@ -168,10 +168,10 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                                             )}
                                         </div>
                                     </td>
-                                    <td className="p-4 text-right font-mono text-white font-bold">
+                                    <td className="px-1.5 py-3 md:p-4 text-right font-mono text-white font-bold">
                                         <PrivacyMask value={formatMoney(displayValue)} />
                                     </td>
-                                    <td className={`p-4 text-right font-mono`}>
+                                    <td className={`px-1.5 py-3 md:p-4 text-right font-mono`}>
                                         <div className="flex flex-col items-end">
                                             <div className={pos.unrealizedPLPercent >= 0 ? 'text-green-400' : 'text-red-400'}>
                                                 {isCash ? '-' : <>{pos.unrealizedPLPercent >= 0 ? '+' : ''}{pos.unrealizedPLPercent?.toFixed(2)}%</>}
