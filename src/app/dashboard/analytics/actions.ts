@@ -23,8 +23,10 @@ interface ChartDataResponse {
 
 export async function fetchAssetChartData(symbol: string, range: TimeRange): Promise<ChartDataResponse> {
     const yfHeaders = {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-        'Accept': 'application/json'
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
+        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
+        'Accept-Language': 'en-US,en;q=0.9',
+        'Cache-Control': 'max-age=0'
     };
 
     let yfRange = '1d';
@@ -62,7 +64,7 @@ export async function fetchAssetChartData(symbol: string, range: TimeRange): Pro
                 headers: yfHeaders,
                 next: { revalidate: 60 } // cache for 60s
             }),
-            fetch(`https://query1.finance.yahoo.com/v7/finance/quote?symbols=${fetchSymbol}`, { 
+            fetch(`https://query2.finance.yahoo.com/v7/finance/quote?symbols=${fetchSymbol}`, { 
                 headers: yfHeaders,
                 next: { revalidate: 60 } 
             })

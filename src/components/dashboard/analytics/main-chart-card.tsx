@@ -36,8 +36,8 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
     if (prices.length > 0) {
         const points = prices.map((p: number, i: number) => {
             const x = (i / (prices.length - 1)) * 100
-            // give 5% padding top and bottom
-            const y = 95 - (((p - minPrice) / rangePrice) * 90)
+            // give 15% padding bottom and 5% top to avoid cutoff
+            const y = 85 - (((p - minPrice) / rangePrice) * 75)
             return `${x},${y}`
         })
         
@@ -72,7 +72,11 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                         <button 
                             key={t} 
                             onClick={() => handleRangeChange(t)}
-                            className={`px-2 py-1 text-[10px] font-bold rounded ${range === t ? 'text-[#bef264] bg-white/5' : 'text-zinc-600 hover:text-white transition-colors'}`}
+                            className={`px-3 py-1.5 text-[10px] font-black rounded-md uppercase tracking-wider transition-all duration-300 ${
+                                range === t 
+                                ? 'text-[#bef264] bg-[#bef264]/10 border border-[#bef264]/30 shadow-[0_0_12px_rgba(190,242,100,0.15)]' 
+                                : 'text-zinc-600 hover:text-white border border-transparent'
+                            }`}
                         >
                             {t}
                         </button>
@@ -103,11 +107,13 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                     <svg className="absolute inset-0 w-full h-full" preserveAspectRatio="none" viewBox="0 0 100 100">
                         <defs>
                             <linearGradient id="chartGradientPos" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stopColor="#bef264" stopOpacity="0.15" />
+                                <stop offset="0%" stopColor="#bef264" stopOpacity="0.3" />
+                                <stop offset="50%" stopColor="#bef264" stopOpacity="0.1" />
                                 <stop offset="100%" stopColor="#bef264" stopOpacity="0" />
                             </linearGradient>
                             <linearGradient id="chartGradientNeg" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stopColor="#f43f5e" stopOpacity="0.15" />
+                                <stop offset="0%" stopColor="#f43f5e" stopOpacity="0.3" />
+                                <stop offset="50%" stopColor="#f43f5e" stopOpacity="0.1" />
                                 <stop offset="100%" stopColor="#f43f5e" stopOpacity="0" />
                             </linearGradient>
                         </defs>
