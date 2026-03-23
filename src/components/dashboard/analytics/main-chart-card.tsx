@@ -10,10 +10,26 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
     const [data, setData] = useState(initialData)
     const [isPending, startTransition] = useTransition()
     
-    // Selection state
     const [selection, setSelection] = useState<{ start: number, end: number } | null>(null)
     const [isSelecting, setIsSelecting] = useState(false)
+    const [dimensions, setDimensions] = useState({ width: 0, height: 0 })
     const containerRef = useRef<HTMLDivElement>(null)
+
+    // Sync dimensions
+    useEffect(() => {
+        if (!containerRef.current) return
+        const observer = new ResizeObserver((entries) => {
+            const entry = entries[0]
+            if (entry) {
+                setDimensions({
+                    width: entry.contentRect.width,
+                    height: entry.contentRect.height
+                })
+            }
+        })
+        observer.observe(containerRef.current)
+        return () => observer.disconnect()
+    }, [])
 
     // Sync data when symbol changes (new asset selected)
     useEffect(() => {
@@ -83,19 +99,21 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
     const maxPrice = Math.max(...prices)
     const rangePrice = maxPrice - minPrice || 1
 
-    let pathD = "M 0 100 L 100 100 Z"
+    let pathD = ""
     let lineD = ""
 
-    if (prices.length > 0) {
+    const { width, height } = dimensions
+
+    if (prices.length > 1 && width > 0) {
         const points = prices.map((p: number, i: number) => {
-            const x = (i / (prices.length - 1)) * 100
+            const x = (i / (prices.length - 1)) * width
             // give 15% padding bottom and 5% top to avoid cutoff
-            const y = 85 - (((p - minPrice) / rangePrice) * 75)
-            return `${x},${y}`
+            const y = (height * 0.85) - (((p - minPrice) / rangePrice) * (height * 0.75))
+            return `${x.toFixed(2)},${y.toFixed(2)}`
         })
         
         lineD = `M ${points.join(' L ')}`
-        pathD = `${lineD} L 100 100 L 0 100 Z`
+        pathD = `${lineD} L ${width} ${height} L 0 ${height} Z`
     }
 
     const neonColor = isPositive ? '#bef264' : '#f43f5e'
@@ -167,7 +185,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                     </div>
 
                     {/* SVG Chart */}
-                    <svg className="absolute inset-0 w-full h-full" preserveAspectRatio="none" viewBox="0 0 100 100">
+                    <svg className="absolute inset-0 w-full h-full" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none">
                         <defs>
                             <linearGradient id="chartGradientPos" x1="0" y1="0" x2="0" y2="1">
                                 <stop offset="0%" stopColor="#bef264" stopOpacity="0.3" />
@@ -180,14 +198,14 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                                 <stop offset="100%" stopColor="#f43f5e" stopOpacity="0" />
                             </linearGradient>
                         </defs>
-                        {prices.length > 0 && (
+                        {prices.length > 0 && width > 0 && (
                             <>
                                 <motion.path 
                                     d={pathD}
                                     fill={`url(#${isPositive ? 'chartGradientPos' : 'chartGradientNeg'})`}
-                                    initial={{ opacity: 0, y: 50 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    key={`fill-${range}-${symbol}`}
+                                    initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1 }}
+                                    key={`fill-${range}-${symbol}-${width}`}
                                     transition={{ duration: 0.5, ease: "easeOut" }}
                                 />
                                 <path 
@@ -206,34 +224,34 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                                     <>
                                         {/* Highlight Area */}
                                         <rect 
-                                            x={Math.min((selection.start / (prices.length - 1)) * 100, (selection.end / (prices.length - 1)) * 100)}
+                                            x={Math.min((selection.start / (prices.length - 1)) * width, (selection.end / (prices.length - 1)) * width)}
                                             y="0"
-                                            width={Math.abs(((selection.end - selection.start) / (prices.length - 1)) * 100)}
-                                            height="100"
+                                            width={Math.abs(((selection.end - selection.start) / (prices.length - 1)) * width)}
+                                            height={height}
                                             fill={neonColor}
-                                            fillOpacity="0.05"
+                                            fillOpacity="0.08"
                                         />
 
                                         {/* Boundary Lines */}
                                         {[selection.start, selection.end].map((idx, i) => {
-                                            const x = (idx / (prices.length - 1)) * 100
+                                            const x = (idx / (prices.length - 1)) * width
                                             const p = prices[idx]
-                                            const y = 85 - (((p - minPrice) / rangePrice) * 75)
+                                            const y = (height * 0.85) - (((p - minPrice) / rangePrice) * (height * 0.75))
                                             return (
                                                 <g key={`select-${idx}-${i}`}>
                                                     <line 
-                                                        x1={x} y1="0" x2={x} y2="100"
+                                                        x1={x} y1="0" x2={x} y2={height}
                                                         stroke={neonColor}
-                                                        strokeWidth="0.5"
-                                                        strokeDasharray="2,2"
-                                                        strokeOpacity="0.5"
+                                                        strokeWidth="1.5"
+                                                        strokeDasharray="4,4"
+                                                        strokeOpacity="0.6"
                                                     />
                                                     <circle 
-                                                        cx={x} cy={y} r="3"
+                                                        cx={x} cy={y} r="5"
                                                         fill={neonColor}
-                                                        stroke="black"
-                                                        strokeWidth="1"
-                                                        style={{ filter: `drop-shadow(0px 0px 4px ${neonColor})` }}
+                                                        stroke="#000"
+                                                        strokeWidth="2"
+                                                        style={{ filter: `drop-shadow(0px 0px 8px ${neonColor})` }}
                                                     />
                                                 </g>
                                             )
@@ -254,7 +272,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                             exit={{ opacity: 0, scale: 0.95 }}
                             className="absolute z-30 pointer-events-none"
                             style={{ 
-                                left: `${64 + (Math.min(selection.start, selection.end) + Math.abs(selection.start - selection.end)/2) / (prices.length - 1) * (containerRef.current?.getBoundingClientRect().width || 0)}px`,
+                                left: `${64 + (Math.min(selection.start, selection.end) + Math.abs(selection.start - selection.end)/2) / (prices.length - 1) * width}px`,
                                 top: '20px',
                                 transform: 'translateX(-50%)'
                             }}
