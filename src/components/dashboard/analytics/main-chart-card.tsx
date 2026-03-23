@@ -16,6 +16,12 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
     const [dimensions, setDimensions] = useState({ width: 0, height: 0 })
     const containerRef = useRef<HTMLDivElement>(null)
 
+    // Layout configuration
+    const CHART_TOP = "mt-[104px]" // Was 88px, increased to give header space
+    const CHART_LEFT = "ml-[80px]"
+    const CHART_RIGHT = "mr-6"
+    const CHART_BOTTOM = "mb-8"
+
     // Sync dimensions using ResizeObserver
     useEffect(() => {
         if (!containerRef.current) return
@@ -63,7 +69,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
         const index = getIndexFromX(clientX)
         if (index === -1) return
         setIsSelecting(true)
-        setSelection({ start: index, end: index })
+        setSelection({ start: index, index })
     }
 
     const handleMouseMove = (e: React.MouseEvent | React.TouchEvent) => {
@@ -117,7 +123,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
             {/* LAYER 0: VISUAL BACKGROUND & CLIPPED CHART */}
             <div className="absolute inset-0 bg-[#121212] border border-white/5 rounded-xl shadow-lg hover:border-white/10 transition-all overflow-hidden z-0">
                 {/* Visual SVG - CLIPPED by parent overflow-hidden */}
-                <div className="absolute inset-0 mt-[88px] ml-[80px] mr-6 mb-8 pointer-events-none">
+                <div className={`absolute inset-0 pointer-events-none ${CHART_TOP} ${CHART_LEFT} ${CHART_RIGHT} ${CHART_BOTTOM} overflow-hidden`}>
                     <svg className="w-full h-full" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none">
                         <defs>
                             <linearGradient id="chartGradientPos" x1="0" y1="0" x2="0" y2="1">
@@ -156,15 +162,15 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                 </div>
 
                 {/* Grid Background */}
-                <div className="absolute inset-0 mt-[88px] ml-[80px] mr-6 mb-8 flex flex-col justify-between pointer-events-none opacity-20">
+                <div className={`absolute inset-0 ${CHART_TOP} ${CHART_LEFT} ${CHART_RIGHT} ${CHART_BOTTOM} flex flex-col justify-between pointer-events-none opacity-20`}>
                     <div className="w-full h-[1px] bg-white/[0.1]"></div>
                     <div className="w-full h-[1px] bg-white/[0.1]"></div>
                     <div className="w-full h-[1px] bg-white/[0.1]"></div>
                     <div className="w-full h-[1px] bg-white/[0.1]"></div>
                 </div>
 
-                {/* Y-Axis Labels - FIXED POSITIONING */}
-                <div className="absolute left-6 top-[88px] h-[calc(100%-120px)] w-12 flex flex-col justify-between text-[9px] font-mono text-zinc-600 font-bold z-0 pointer-events-none">
+                {/* Y-Axis Labels */}
+                <div className={`absolute left-6 ${CHART_TOP} h-[calc(100%-136px)] w-12 flex flex-col justify-between text-[9px] font-mono text-zinc-600 font-bold z-0 pointer-events-none`}>
                     <span>{formatCurrency(maxPrice)}</span>
                     <span>{formatCurrency(minPrice + (rangePrice * 0.66))}</span>
                     <span>{formatCurrency(minPrice + (rangePrice * 0.33))}</span>
@@ -172,8 +178,8 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                 </div>
             </div>
 
-            {/* LAYER 10: TEXT CONTENT & INTERACTIVE UI (Buttons/Price) */}
-            <div className="relative h-full flex flex-col z-10 pointer-events-none p-6">
+            {/* LAYER 10: TEXT CONTENT & INTERACTIVE UI (Elevated to z-30 for clickability) */}
+            <div className="relative h-full flex flex-col z-30 pointer-events-none p-6">
                 {isPending && (
                     <div className="absolute inset-0 bg-black/20 backdrop-blur-[1px] z-50 flex items-center justify-center rounded-xl pointer-events-auto">
                         <div className="w-8 h-8 rounded-full border-2 border-t-[#00ffa3] border-r-[#00ffa3] border-transparent animate-spin"></div>
@@ -191,16 +197,16 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                         </div>
                     </div>
                     
-                    <div className="flex gap-1 md:gap-2">
+                    <div className="flex gap-1 md:gap-2 mb-2">
                         {(['1H', '1D', '1W', '1M', 'ALL'] as TimeRange[]).map((t) => (
                             <button 
                                 key={t} 
                                 onClick={() => handleRangeChange(t)}
-                                className={`px-3 py-1.5 text-[10px] font-black rounded-md uppercase tracking-wider transition-all duration-300 ${
+                                className={`px-3 py-1.5 text-[10px] font-black rounded-md uppercase tracking-wider transition-all duration-300 relative ${
                                     range === t 
-                                    ? 'text-[#00ffa3] bg-[#00ffa3]/10 border border-[#00ffa3]/30 shadow-[0_0_12px_rgba(0,255,163,0.15)]' 
-                                    : 'text-zinc-600 hover:text-white border border-transparent'
-                                }`}
+                                    ? 'text-[#00ffa3] bg-[#00ffa3]/10 border border-[#00ffa3]/30 shadow-[0_0_12px_rgba(0,255,163,0.15)] z-40' 
+                                    : 'text-zinc-600 hover:text-white border border-transparent z-40'
+                                } pointer-events-auto`}
                             >
                                 {t}
                             </button>
@@ -209,12 +215,11 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                 </div>
             </div>
 
-            {/* LAYER 20: INTERACTION & SELECTION (OVERFLOW VISIBLE) */}
+            {/* LAYER 20: INTERACTION & SELECTION (z-20, Below UI) */}
             <div className="absolute inset-0 z-20 pointer-events-none overflow-visible">
-                {/* Reference Area for ResizeObserver and Selection Events */}
                 <div 
                     ref={containerRef}
-                    className="absolute inset-0 mt-[88px] ml-[80px] mr-6 mb-8 touch-none cursor-crosshair overscroll-none pointer-events-auto overflow-visible"
+                    className={`absolute inset-0 ${CHART_TOP} ${CHART_LEFT} ${CHART_RIGHT} ${CHART_BOTTOM} touch-none cursor-crosshair overscroll-none pointer-events-auto overflow-visible`}
                     onMouseDown={handleMouseDown}
                     onMouseMove={handleMouseMove}
                     onMouseUp={stopSelecting}
@@ -262,7 +267,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                         )}
                     </svg>
 
-                    {/* Tooltip positioned inside Layer 20 area but floating */}
+                    {/* Tooltip */}
                     <AnimatePresence>
                         {selection && selection.start !== selection.end && (
                             <motion.div 

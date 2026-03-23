@@ -11,54 +11,70 @@ import { fetchExchangeRates } from '@/lib/exchange'
 
 export default async function AnalyticsPage(props: { searchParams: Promise<{ symbol?: string }> }) {
     const searchParams = await props.searchParams;
-    const symbol = searchParams.symbol || 'BTC-USD'
+    let symbol = searchParams.symbol;
     
-    // Fetch initial 1D data on server
+    // Fetch user and exchange rates once
+    const supabase = await createClient();
+    const { data: userData } = await supabase.auth.getUser();
+    const rates = await fetchExchangeRates();
+    
+    let positionData = null;
+    let currentSymbolTxs: EnrichedTransaction[] = [];
+
+    // 1. Determine default symbol if none provided
+    if (!symbol && userData?.user?.id) {
+        const { data: allTxs } = await supabase
+            .from('transactions')
+            .select('*')
+            .order('executed_at', { ascending: true });
+
+        if (allTxs && allTxs.length > 0) {
+            const rawPositions = processAllPositions(allTxs as EnrichedTransaction[], rates);
+            const serialized = serializePositions(rawPositions);
+            // Sort by current value to find the "top asset"
+            const sorted = [...serialized].sort((a, b) => b.currentValue - a.currentValue);
+            if (sorted.length > 0) {
+                symbol = sorted[0].symbol;
+                positionData = sorted[0];
+                currentSymbolTxs = (allTxs as EnrichedTransaction[]).filter(t => t.asset_symbol === symbol);
+            }
+        }
+    }
+
+    // Final fallback
+    symbol = symbol || 'BTC-USD'
+
+    // 2. If we already have positionData, skip re-fetching txs for this symbol. 
+    // Otherwise, if a symbol was provided, fetch its specific txs.
+    if (!positionData && userData?.user?.id) {
+        const { data: txs } = await supabase
+            .from('transactions')
+            .select('*')
+            .eq('asset_symbol', symbol)
+            .order('executed_at', { ascending: true });
+
+        if (txs && txs.length > 0) {
+            const rawPositions = processAllPositions(txs as EnrichedTransaction[], rates);
+            const serialized = serializePositions(rawPositions);
+            positionData = serialized.find(p => p.symbol === symbol) || null;
+        }
+    }
+    
+    // Fetch initial 1D data for the final symbol
     const initialData = await fetchAssetChartData(symbol, '1D')
     
-    // Derived stats from Yahoo Finance meta
     const meta = initialData.meta || {}
     const volume = meta.regularMarketVolume ? formatCompactNumber(meta.regularMarketVolume) : 'N/A'
     const marketCap = meta.marketCap ? formatCompactNumber(meta.marketCap) : 'N/A'
     
-    // Dominance only for major cryptos
     const showDominance = symbol.includes('BTC') || symbol.includes('ETH')
     const dominance = symbol.includes('BTC') ? '52.1%' : (symbol.includes('ETH') ? '17.3%' : 'N/A')
 
-    // Fetch User's Real Position
-    let positionData = null;
-    try {
-        const supabase = await createClient();
-        const { data: userData } = await supabase.auth.getUser();
-        
-        if (userData?.user?.id) {
-            // we don't strictly need user_id in the query because RLS policies handle it, but it's safe
-            const { data: txs } = await supabase
-                .from('transactions')
-                .select('*')
-                .eq('asset_symbol', symbol)
-                .order('executed_at', { ascending: true });
-
-            if (txs && txs.length > 0) {
-                const rates = await fetchExchangeRates();
-                const rawPositions = processAllPositions(txs as EnrichedTransaction[], rates);
-                const serialized = serializePositions(rawPositions);
-                positionData = serialized.find(p => p.symbol === symbol) || null;
-            }
-        }
-    } catch (e) {
-        console.error("Error fetching user position:", e);
-    }
-
     return (
         <div className="flex-1 w-full max-w-7xl mx-auto flex flex-col pt-8 md:pt-12 px-6 pb-24">
-            {/* Header / Search */}
             <AnalyticsHeader symbol={symbol} />
 
-            {/* Main Grid */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                
-                {/* Left Column */}
                 <div className="lg:col-span-5 xl:col-span-4 flex flex-col gap-5">
                     <AssetSummaryCard symbol={symbol} initialData={initialData} positionData={positionData} />
                     <OrderVelocityCard 
@@ -67,7 +83,6 @@ export default async function AnalyticsPage(props: { searchParams: Promise<{ sym
                     />
                 </div>
 
-                {/* Right Column */}
                 <div className="lg:col-span-7 xl:col-span-8 flex flex-col gap-5">
                     <MainChartCard symbol={symbol} initialData={initialData} />
                     
@@ -84,7 +99,6 @@ export default async function AnalyticsPage(props: { searchParams: Promise<{ sym
                         )}
                     </div>
                 </div>
-
             </div>
         </div>
     )
