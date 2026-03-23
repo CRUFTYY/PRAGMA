@@ -2,10 +2,10 @@
 
 import React, { useState, useTransition } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Link2, Lock, Unlock, CheckCircle2, ChevronDown, AlertTriangle, History } from 'lucide-react'
+import { Link2, Lock, Unlock, CheckCircle2, ChevronDown, AlertTriangle, History, ArrowRight } from 'lucide-react'
 import { formatCurrency, SerializedAssetPosition } from '@/lib/finance'
-import { closePositionAction, getMarketPriceAction } from '@/app/dashboard/positions/actions'
 import { PrivacyMask } from '@/components/ui/privacy-mask'
+import { PositionDetailPanel } from '@/components/dashboard/positions/position-detail-panel'
 
 interface Props {
     position: SerializedAssetPosition
@@ -18,13 +18,7 @@ export function PositionCard({ position, portfolioId, isHistorical = false, hist
     const [privacyMode, setPrivacyMode] = useState(false)
     const [isSharing, setIsSharing] = useState(false)
     const [isCopied, setIsCopied] = useState(false)
-    const [showHistory, setShowHistory] = useState(false)
-    
-    // Close Position State
-    const [isClosing, setIsClosing] = useState(false)
-    const [closePrice, setClosePrice] = useState<number | ''>('')
-    const [isFetchingPrice, setIsFetchingPrice] = useState(false)
-    const [isPending, startTransition] = useTransition()
+    const [isDetailOpen, setIsDetailOpen] = useState(false)
 
     const pnl = isHistorical ? (position.realizedPL || 0) : (position.unrealizedPL || 0)
     const isPositive = pnl >= 0
@@ -56,23 +50,6 @@ export function PositionCard({ position, portfolioId, isHistorical = false, hist
                 setIsCopied(false)
                 setIsSharing(false)
             }, 2000)
-        })
-    }
-
-    const handleFetchMarketPrice = async () => {
-        setIsFetchingPrice(true)
-        const price = await getMarketPriceAction(position.symbol)
-        setClosePrice(price)
-        setIsFetchingPrice(false)
-    }
-
-    const handleCloseSubmit = () => {
-        if (!closePrice || isNaN(Number(closePrice))) return
-        startTransition(() => {
-            closePositionAction(portfolioId, position.symbol, position.quantity, Number(closePrice), position.type)
-                .then(() => {
-                    setIsClosing(false)
-                })
         })
     }
 
@@ -220,15 +197,11 @@ export function PositionCard({ position, portfolioId, isHistorical = false, hist
                     </button>
                     
                     <button 
-                        onClick={() => setShowHistory(!showHistory)}
-                        className={`flex-1 py-2.5 flex items-center justify-center gap-1.5 text-[9px] md:text-[10px] uppercase tracking-widest font-bold border rounded-xl transition-all duration-300 ${
-                            showHistory 
-                                ? 'bg-white/[0.05] text-white border-white/10 shadow-[0_4px_12px_rgba(255,255,255,0.05)]' 
-                                : 'text-zinc-400 bg-white/[0.03] border-white/[0.05] hover:text-white hover:bg-white/[0.08] hover:border-white/10'
-                        }`}
+                        onClick={() => setIsDetailOpen(true)}
+                        className="flex-1 py-2.5 flex items-center justify-center gap-1.5 text-[9px] md:text-[10px] uppercase tracking-widest font-bold border rounded-xl transition-all duration-300 text-zinc-400 bg-white/[0.03] border-white/[0.05] hover:text-white hover:bg-white/[0.08] hover:border-white/10"
                     >
-                        <History className="w-3 h-3" />
-                        Historial
+                        <ArrowRight className="w-3 h-3" />
+                        Detalles
                     </button>
 
                     <button 
@@ -239,134 +212,16 @@ export function PositionCard({ position, portfolioId, isHistorical = false, hist
                         {isCopied ? 'Copiado' : 'Share'}
                     </button>
                 </div>
-
-                {!isHistorical && portfolioId !== 'global' && (
-                    <button 
-                        onClick={() => setIsClosing(!isClosing)}
-                        className={`w-full py-2.5 text-[11px] uppercase tracking-widest font-bold rounded-xl border transition-all duration-300 flex items-center justify-center gap-2 ${
-                            isClosing 
-                                ? 'bg-white/[0.05] text-white border-white/10 hover:bg-white/10' 
-                                : 'bg-transparent text-rose-500/80 border-rose-500/20 hover:text-rose-400 hover:bg-rose-500/10 hover:border-rose-500/30'
-                        }`}
-                    >
-                        {isClosing ? 'Cancelar Cierre' : 'Cerrar Posición Activa'}
-                        {!isClosing && <AlertTriangle className="w-3.5 h-3.5" />}
-                    </button>
-                )}
-
-                {/* Closing Form */}
-                <AnimatePresence>
-                    {!isHistorical && portfolioId !== 'global' && isClosing && (
-                        <motion.div 
-                            initial={{ opacity: 0, height: 0, marginTop: 0 }}
-                            animate={{ opacity: 1, height: 'auto', marginTop: 8 }}
-                            exit={{ opacity: 0, height: 0, marginTop: 0 }}
-                            className="overflow-hidden"
-                        >
-                            <div className="bg-[#121213] border border-rose-500/20 rounded-2xl p-4 flex flex-col gap-3 relative shadow-[0_8px_30px_rgba(244,63,94,0.05)]">
-                                <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                                    <AlertTriangle className="w-4 h-4 text-rose-500" />
-                                    Cerrar Operación
-                                </h4>
-                                <p className="text-[11px] text-zinc-400 leading-relaxed">
-                                    Estás a punto de liquidar la posición entera de <strong className="text-white bg-white/10 px-1 py-0.5 rounded">{position.quantity.toFixed(4)}</strong> nominales. Esta acción es irreversible.
-                                </p>
-                                
-                                <div className="flex gap-2">
-                                    <input 
-                                        type="number"
-                                        value={closePrice}
-                                        onChange={(e) => setClosePrice(Number(e.target.value))}
-                                        placeholder="Precio unitario ($)"
-                                        className="flex-1 bg-black border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-rose-500/50 transition-colors placeholder:text-zinc-600"
-                                    />
-                                    <button 
-                                        onClick={handleFetchMarketPrice}
-                                        disabled={isFetchingPrice}
-                                        className="px-3 py-2 bg-white/5 border border-white/10 text-[11px] uppercase tracking-widest font-bold text-zinc-300 rounded-xl hover:bg-white/10 transition-colors whitespace-nowrap"
-                                    >
-                                        {isFetchingPrice ? '...' : 'Último'}
-                                    </button>
-                                </div>
-                                <div className="pt-1">
-                                    <button 
-                                        onClick={handleCloseSubmit}
-                                        disabled={isPending || !closePrice}
-                                        className="w-full py-2.5 text-xs font-bold bg-rose-500/90 text-white rounded-xl hover:bg-rose-500 hover:shadow-[0_0_20px_rgba(244,63,94,0.4)] border border-rose-500 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
-                                    >
-                                        {isPending ? 'Cerrando...' : 'Confirmar Venta'}
-                                    </button>
-                                </div>
-                            </div>
-                        </motion.div>
-                    )}
-                </AnimatePresence>
-
-                {/* History Panel */}
-                <AnimatePresence>
-                    {showHistory && (
-                        <motion.div 
-                            initial={{ opacity: 0, height: 0, marginTop: 0 }}
-                            animate={{ opacity: 1, height: 'auto', marginTop: 8 }}
-                            exit={{ opacity: 0, height: 0, marginTop: 0 }}
-                            className="overflow-hidden"
-                        >
-                            <div className="bg-[#121213] border border-white/[0.08] rounded-2xl p-4 flex flex-col gap-3 relative shadow-[0_8px_30px_rgba(0,0,0,0.5)]">
-                                <h4 className="text-sm font-bold text-white flex items-center gap-2 mb-1">
-                                    <History className="w-4 h-4 text-zinc-400" />
-                                    Actividad Reciente
-                                </h4>
-                                <div className="flex flex-col gap-2 max-h-48 overflow-y-auto pr-1">
-                                    {history.map((tx, idx) => {
-                                        const type = tx.transaction_type || tx.type;
-                                        const isBuy = type === 'BUY' || type === 'DEPOSIT';
-                                        const isSell = type === 'SELL' || type === 'WITHDRAWAL';
-                                        const isDiv = type === 'DIVIDEND';
-                                        
-                                        return (
-                                            <div key={tx.id || idx} className="flex justify-between items-center bg-white/[0.02] border border-white/[0.02] rounded-xl p-3">
-                                                <div className="flex flex-col gap-1">
-                                                    <div className="flex items-center gap-2">
-                                                        <span className={`text-[8px] sm:text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-widest ${
-                                                            isBuy ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' 
-                                                            : isSell ? 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
-                                                            : 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20'
-                                                        }`}>
-                                                            {type === 'BUY' ? 'Compra' : type === 'SELL' ? 'Venta' : type === 'DIVIDEND' ? 'Dividendo' : type}
-                                                        </span>
-                                                        <span className="text-[10px] text-zinc-500 font-medium whitespace-nowrap">
-                                                            {new Date(tx.executed_at).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: '2-digit'})}
-                                                        </span>
-                                                    </div>
-                                                    <div className="text-[11px] text-zinc-400 flex items-center gap-1 flex-wrap">
-                                                        <strong className="text-white">{tx.quantity}</strong> <span>nom.</span>
-                                                        <span className="text-zinc-600 px-0.5">@</span>
-                                                        <span className="text-white font-mono">{formatCurrency(tx.price_per_unit || 0)}</span>
-                                                    </div>
-                                                </div>
-                                                <div className="text-right flex flex-col items-end flex-shrink-0">
-                                                    <span className="text-[11px] sm:text-xs font-bold font-mono text-white">
-                                                        {formatCurrency((tx.quantity || 0) * (tx.price_per_unit || 0))}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        )
-                                    })}
-                                    {history.length === 0 && (
-                                        <p className="text-xs text-zinc-500 text-center py-4">No hay actividad registrada.</p>
-                                    )}
-                                </div>
-                            </div>
-                        </motion.div>
-                    )}
-                </AnimatePresence>
-
-                {!isHistorical && portfolioId === 'global' && (
-                    <div className="mt-2 text-center p-3 rounded-xl bg-white/[0.02] border border-dashed border-white/10">
-                        <p className="text-[10px] text-zinc-500 font-medium">Debes seleccionar un portafolio específico para realizar un cierre.</p>
-                    </div>
-                )}
             </div>
+
+            <PositionDetailPanel 
+                isOpen={isDetailOpen} 
+                onClose={() => setIsDetailOpen(false)} 
+                position={position} 
+                portfolioId={portfolioId} 
+                isHistorical={isHistorical} 
+                history={history} 
+            />
         </motion.div>
     )
 }

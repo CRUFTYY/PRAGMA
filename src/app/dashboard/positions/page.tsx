@@ -5,6 +5,7 @@ import { getBulkPrices } from '@/lib/prices'
 import { cookies } from 'next/headers'
 import { PositionCard } from '@/components/dashboard/positions/position-card'
 import { PortfolioFilter } from '@/components/dashboard/positions/portfolio-filter'
+import { HistoryList } from '@/components/dashboard/positions/history-list'
 
 export default async function PositionsPage() {
     const supabase = await createClient()
@@ -112,6 +113,9 @@ export default async function PositionsPage() {
                     </div>
                 )}
             </div>
+
+            {/* Global History Feed */}
+            <HistoryList transactions={transactions as EnrichedTransaction[]} />
         </div>
     )
 }
