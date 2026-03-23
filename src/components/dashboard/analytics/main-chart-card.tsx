@@ -122,6 +122,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
         <div className="lg:h-[420px] group relative h-full">
             {/* LAYER 0: VISUAL BACKGROUND & CLIPPED CHART */}
             <div className="absolute inset-0 bg-[#121212] border border-white/5 rounded-xl shadow-lg hover:border-white/10 transition-all overflow-hidden z-0">
+                {/* Visual SVG - CLIPPED by parent overflow-hidden */}
                 <div className={`absolute inset-0 pointer-events-none ${CHART_TOP} ${CHART_LEFT} ${CHART_RIGHT} ${CHART_BOTTOM} overflow-hidden`}>
                     <svg className="w-full h-full" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none">
                         <defs>
@@ -160,6 +161,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                     </svg>
                 </div>
 
+                {/* Grid Background */}
                 <div className={`absolute inset-0 ${CHART_TOP} ${CHART_LEFT} ${CHART_RIGHT} ${CHART_BOTTOM} flex flex-col justify-between pointer-events-none opacity-20`}>
                     <div className="w-full h-[1px] bg-white/[0.1]"></div>
                     <div className="w-full h-[1px] bg-white/[0.1]"></div>
@@ -167,12 +169,37 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                     <div className="w-full h-[1px] bg-white/[0.1]"></div>
                 </div>
 
-                <div className={`absolute left-6 ${CHART_TOP} h-[calc(100%-136px)] w-12 flex flex-col justify-between text-[9px] font-mono text-zinc-600 font-bold z-0 pointer-events-none`}>
+                {/* Fixed Y-Axis Labels */}
+                <div className={`absolute left-6 ${CHART_TOP} h-[calc(100%-136px)] w-12 flex flex-col justify-between text-[9px] font-mono text-zinc-600 font-bold z-0 pointer-events-none transition-opacity duration-300 ${selection ? 'opacity-20' : 'opacity-100'}`}>
                     <span>{formatCurrency(maxPrice)}</span>
                     <span>{formatCurrency(minPrice + (rangePrice * 0.66))}</span>
                     <span>{formatCurrency(minPrice + (rangePrice * 0.33))}</span>
                     <span>{formatCurrency(minPrice)}</span>
                 </div>
+
+                {/* DYNAMIC Y-Axis Labels (Selection) */}
+                <AnimatePresence>
+                    {selection && (
+                        <div className={`absolute left-4 ${CHART_TOP} h-[calc(100%-136px)] w-14 z-50 pointer-events-none`}>
+                            {[selection.start, selection.end].map((idx, i) => {
+                                const p = prices[idx]
+                                const y = (height * 0.85) - (((p - minPrice) / rangePrice) * (height * 0.75))
+                                return (
+                                    <motion.div 
+                                        key={`dynamic-label-${idx}-${i}`}
+                                        initial={{ opacity: 0, x: -10 }}
+                                        animate={{ opacity: 1, x: 0 }}
+                                        exit={{ opacity: 0, x: -10 }}
+                                        className="absolute bg-[#00ffa3] text-black text-[9px] font-black font-mono px-1.5 py-0.5 rounded shadow-[0_0_10px_rgba(0,255,163,0.5)] whitespace-nowrap"
+                                        style={{ top: `${y}px`, transform: 'translateY(-50%)' }}
+                                    >
+                                        {formatCurrency(p)}
+                                    </motion.div>
+                                )
+                            })}
+                        </div>
+                    )}
+                </AnimatePresence>
             </div>
 
             <div className="relative h-full flex flex-col z-30 pointer-events-none p-6">
@@ -270,7 +297,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                                 className="absolute z-[100] pointer-events-none"
                                 style={{ 
                                     left: `${(Math.min(selection.start, selection.end) + Math.abs(selection.start - selection.end)/2) / (prices.length - 1) * width}px`,
-                                    top: '44px', // Lowered significantly to stay below buttons
+                                    top: '44px',
                                     transform: 'translateX(-50%)'
                                 }}
                             >
