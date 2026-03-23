@@ -113,70 +113,12 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
     const neonColor = isPositive ? '#bef264' : '#f43f5e'
 
     return (
-        <div className="bg-[#121212] border border-white/5 rounded-xl flex flex-col shadow-lg lg:h-[420px] hover:border-white/10 transition-all group relative">
-            {isPending && (
-                <div className="absolute inset-0 bg-black/20 backdrop-blur-[1px] z-50 flex items-center justify-center rounded-xl">
-                    <div className="w-8 h-8 rounded-full border-2 border-t-[#bef264] border-r-[#bef264] border-transparent animate-spin"></div>
-                </div>
-            )}
-            
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-4 z-10 p-6 pb-0">
-                <div className="flex flex-col">
-                    <span className="text-[10px] text-zinc-500 uppercase tracking-widest font-bold mb-2">Global Liquidity Index</span>
-                    <div className="flex items-baseline gap-4">
-                        <h2 className="text-3xl lg:text-4xl font-black text-white font-mono tracking-tighter">{formatCurrency(price)}</h2>
-                        <span className={`text-sm lg:text-base font-bold font-mono ${isPositive ? 'text-[#bef264]' : 'text-rose-500'}`}>
-                            {isPositive ? '+' : ''}{formatCurrency(change)} ({isPositive ? '+' : ''}{changePercent.toFixed(2)}%)
-                        </span>
-                    </div>
-                </div>
-                
-                <div className="flex gap-1 md:gap-2">
-                    {(['1H', '1D', '1W', '1M', 'ALL'] as TimeRange[]).map((t) => (
-                        <button 
-                            key={t} 
-                            onClick={() => handleRangeChange(t)}
-                            className={`px-3 py-1.5 text-[10px] font-black rounded-md uppercase tracking-wider transition-all duration-300 ${
-                                range === t 
-                                ? 'text-[#bef264] bg-[#bef264]/10 border border-[#bef264]/30 shadow-[0_0_12px_rgba(190,242,100,0.15)]' 
-                                : 'text-zinc-600 hover:text-white border border-transparent'
-                            }`}
-                        >
-                            {t}
-                        </button>
-                    ))}
-                </div>
-            </div>
-
-            <div className="flex-1 relative w-full h-full flex flex-col justify-end mt-4 px-6 pb-6">
-                {/* Y-Axis scale pseudo-labels */}
-                <div className="absolute left-6 top-0 h-full w-12 flex flex-col justify-between text-[9px] font-mono text-zinc-600 font-bold z-0 pb-6 pointer-events-none">
-                    <span>{formatCurrency(maxPrice)}</span>
-                    <span>{formatCurrency(minPrice + (rangePrice * 0.66))}</span>
-                    <span>{formatCurrency(minPrice + (rangePrice * 0.33))}</span>
-                    <span>{formatCurrency(minPrice)}</span>
-                </div>
-
-                <div 
-                    ref={containerRef}
-                    className="absolute inset-0 w-full h-full mt-10 flex items-end ml-16 mr-6 mb-6 touch-none cursor-crosshair overscroll-none"
-                    onMouseDown={handleMouseDown}
-                    onMouseMove={handleMouseMove}
-                    onMouseUp={stopSelecting}
-                    onMouseLeave={stopSelecting}
-                    onTouchStart={handleMouseDown}
-                    onTouchMove={handleMouseMove}
-                    onTouchEnd={stopSelecting}
-                >
-                    <div className="absolute inset-0 flex flex-col justify-between pointer-events-none opacity-20">
-                        <div className="w-full h-[1px] bg-white/[0.1]"></div>
-                        <div className="w-full h-[1px] bg-white/[0.1]"></div>
-                        <div className="w-full h-[1px] bg-white/[0.1]"></div>
-                        <div className="w-full h-[1px] bg-white/[0.1]"></div>
-                    </div>
-
-                    {/* SVG 1: Chart Data (Line and Gradient) - CLIPPED */}
-                    <svg className="absolute inset-0 w-full h-full overflow-hidden" viewBox={`0 0 ${width} ${height}`}>
+        <div className="lg:h-[420px] group relative">
+            {/* 1. VISUAL CARD LAYER (Handles clipping) */}
+            <div className="absolute inset-0 bg-[#121212] border border-white/5 rounded-xl shadow-lg hover:border-white/10 transition-all overflow-hidden z-0">
+                {/* SVG 1: Chart Data (Line and Gradient) - NATURALLY CLIPPED by parent overflow-hidden */}
+                <div className="absolute inset-0 pointer-events-none mt-[88px] ml-[80px] mr-6 mb-8">
+                    <svg className="w-full h-full" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none">
                         <defs>
                             <linearGradient id="chartGradientPos" x1="0" y1="0" x2="0" y2="1">
                                 <stop offset="0%" stopColor="#bef264" stopOpacity="0.3" />
@@ -212,88 +154,157 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                             </>
                         )}
                     </svg>
-
-                    {/* SVG 2: Selection Overlay - OVERFLOW VISIBLE */}
-                    <svg className="absolute inset-0 w-full h-full overflow-visible pointer-events-none" viewBox={`0 0 ${width} ${height}`}>
-                        {selection && width > 0 && (
-                            <>
-                                <rect 
-                                    x={Math.min((selection.start / (prices.length - 1)) * width, (selection.end / (prices.length - 1)) * width)}
-                                    y="0"
-                                    width={Math.abs(((selection.end - selection.start) / (prices.length - 1)) * width)}
-                                    height={height}
-                                    fill={neonColor}
-                                    fillOpacity="0.1"
-                                />
-                                {[selection.start, selection.end].map((idx, i) => {
-                                    const x = (idx / (prices.length - 1)) * width
-                                    const p = prices[idx]
-                                    const y = (height * 0.85) - (((p - minPrice) / rangePrice) * (height * 0.75))
-                                    return (
-                                        <g key={`select-marker-${idx}-${i}`}>
-                                            <line 
-                                                x1={x} y1="-30" x2={x} y2={height + 30}
-                                                stroke={neonColor}
-                                                strokeWidth="1.5"
-                                                strokeDasharray="4,4"
-                                                strokeOpacity="0.6"
-                                            />
-                                            <circle 
-                                                cx={x} cy={y} r="5"
-                                                fill={neonColor}
-                                                stroke="#000"
-                                                strokeWidth="2"
-                                                style={{ filter: `drop-shadow(0px 0px 8px ${neonColor})` }}
-                                            />
-                                        </g>
-                                    )
-                                })}
-                            </>
-                        )}
-                    </svg>
                 </div>
 
-                <AnimatePresence>
-                    {selection && selection.start !== selection.end && (
-                        <motion.div 
-                            initial={{ opacity: 0, scale: 0.95 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0, scale: 0.95 }}
-                            className="absolute z-[100] pointer-events-none"
-                            style={{ 
-                                left: `${64 + (Math.min(selection.start, selection.end) + Math.abs(selection.start - selection.end)/2) / (prices.length - 1) * width}px`,
-                                top: '10px', // Adjusted to be inside card but visible
-                                transform: 'translateX(-50%)'
-                            }}
-                        >
-                            <div className="bg-black/95 border border-[#bef264]/30 backdrop-blur-xl rounded-lg px-3 py-2 shadow-[0_0_30px_rgba(0,0,0,0.5)] flex items-center gap-3 whitespace-nowrap overflow-visible">
-                                {(() => {
-                                    const p1 = prices[selection.start]
-                                    const p2 = prices[selection.end]
-                                    const diff = p2 - p1
-                                    const perc = (p2 / p1 - 1) * 100
-                                    const d1 = new Date(data.timestamps[selection.start])
-                                    const d2 = new Date(data.timestamps[selection.end])
-                                    const isUp = diff >= 0
-                                    const formatDate = (d: Date) => d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
+                {/* Grid Background */}
+                <div className="absolute inset-0 mt-[88px] ml-[80px] mr-6 mb-8 flex flex-col justify-between pointer-events-none opacity-20 z-[-1]">
+                    <div className="w-full h-[1px] bg-white/[0.1]"></div>
+                    <div className="w-full h-[1px] bg-white/[0.1]"></div>
+                    <div className="w-full h-[1px] bg-white/[0.1]"></div>
+                    <div className="w-full h-[1px] bg-white/[0.1]"></div>
+                </div>
+            </div>
 
-                                    return (
-                                        <>
-                                            <div className={`flex items-center gap-1.5 font-mono font-bold text-sm ${isUp ? 'text-[#bef264]' : 'text-rose-500'}`}>
-                                                <span>{isUp ? '+' : ''}{formatCurrency(diff)} ({isUp ? '+' : ''}{perc.toFixed(2)}%)</span>
-                                                <span className="text-xs">{isUp ? '↑' : '↓'}</span>
-                                            </div>
-                                            <div className="h-4 w-[1px] bg-white/10" />
-                                            <div className="text-[10px] font-bold text-zinc-400 uppercase tracking-tight">
-                                                {formatDate(d1)} — {formatDate(d2)}
-                                            </div>
-                                        </>
-                                    )
-                                })()}
-                            </div>
-                        </motion.div>
-                    )}
-                </AnimatePresence>
+            {/* 2. INTERACTIVE AND CONTENT LAYER (Handles overflow) */}
+            <div className="relative h-full flex flex-col z-10 pointer-events-none">
+                {isPending && (
+                    <div className="absolute inset-0 bg-black/20 backdrop-blur-[1px] z-50 flex items-center justify-center rounded-xl pointer-events-auto">
+                        <div className="w-8 h-8 rounded-full border-2 border-t-[#bef264] border-r-[#bef264] border-transparent animate-spin"></div>
+                    </div>
+                )}
+                
+                <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 p-6 pb-0 pointer-events-auto">
+                    <div className="flex flex-col">
+                        <span className="text-[10px] text-zinc-500 uppercase tracking-widest font-bold mb-2">Global Liquidity Index</span>
+                        <div className="flex items-baseline gap-4">
+                            <h2 className="text-3xl lg:text-4xl font-black text-white font-mono tracking-tighter">{formatCurrency(price)}</h2>
+                            <span className={`text-sm lg:text-base font-bold font-mono ${isPositive ? 'text-[#bef264]' : 'text-rose-500'}`}>
+                                {isPositive ? '+' : ''}{formatCurrency(change)} ({isPositive ? '+' : ''}{changePercent.toFixed(2)}%)
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div className="flex gap-1 md:gap-2">
+                        {(['1H', '1D', '1W', '1M', 'ALL'] as TimeRange[]).map((t) => (
+                            <button 
+                                key={t} 
+                                onClick={() => handleRangeChange(t)}
+                                className={`px-3 py-1.5 text-[10px] font-black rounded-md uppercase tracking-wider transition-all duration-300 ${
+                                    range === t 
+                                    ? 'text-[#bef264] bg-[#bef264]/10 border border-[#bef264]/30 shadow-[0_0_12px_rgba(190,242,100,0.15)]' 
+                                    : 'text-zinc-600 hover:text-white border border-transparent'
+                                }`}
+                            >
+                                {t}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+
+                <div className="flex-1 relative w-full h-full flex flex-col justify-end mt-4 px-6 pb-6">
+                    {/* Y-Axis Labels */}
+                    <div className="absolute left-6 top-[88px] h-[calc(100%-120px)] w-12 flex flex-col justify-between text-[9px] font-mono text-zinc-600 font-bold z-0 pointer-events-none">
+                        <span>{formatCurrency(maxPrice)}</span>
+                        <span>{formatCurrency(minPrice + (rangePrice * 0.66))}</span>
+                        <span>{formatCurrency(minPrice + (rangePrice * 0.33))}</span>
+                        <span>{formatCurrency(minPrice)}</span>
+                    </div>
+
+                    {/* Area for selection events */}
+                    <div 
+                        ref={containerRef}
+                        className="absolute inset-0 mt-[88px] ml-[80px] mr-6 mb-8 touch-none cursor-crosshair overscroll-none pointer-events-auto overflow-visible"
+                        onMouseDown={handleMouseDown}
+                        onMouseMove={handleMouseMove}
+                        onMouseUp={stopSelecting}
+                        onMouseLeave={stopSelecting}
+                        onTouchStart={handleMouseDown}
+                        onTouchMove={handleMouseMove}
+                        onTouchEnd={stopSelecting}
+                    >
+                        {/* SVG 2: Selection Markers - OVERFLOW VISIBLE */}
+                        <svg className="absolute inset-0 w-full h-full overflow-visible pointer-events-none" viewBox={`0 0 ${width} ${height}`}>
+                            {selection && width > 0 && (
+                                <>
+                                    <rect 
+                                        x={Math.min((selection.start / (prices.length - 1)) * width, (selection.end / (prices.length - 1)) * width)}
+                                        y="0"
+                                        width={Math.abs(((selection.end - selection.start) / (prices.length - 1)) * width)}
+                                        height={height}
+                                        fill={neonColor}
+                                        fillOpacity="0.1"
+                                    />
+                                    {[selection.start, selection.end].map((idx, i) => {
+                                        const x = (idx / (prices.length - 1)) * width
+                                        const p = prices[idx]
+                                        const y = (height * 0.85) - (((p - minPrice) / rangePrice) * (height * 0.75))
+                                        return (
+                                            <g key={`select-marker-${idx}-${i}`}>
+                                                <line 
+                                                    x1={x} y1="-120" x2={x} y2={height + 120}
+                                                    stroke={neonColor}
+                                                    strokeWidth="1"
+                                                    strokeDasharray="4,4"
+                                                    strokeOpacity="0.4"
+                                                />
+                                                <circle 
+                                                    cx={x} cy={y} r="5"
+                                                    fill={neonColor}
+                                                    stroke="#000"
+                                                    strokeWidth="2"
+                                                    style={{ filter: `drop-shadow(0px 0px 8px ${neonColor})` }}
+                                                />
+                                            </g>
+                                        )
+                                    })}
+                                </>
+                            )}
+                        </svg>
+
+                        {/* Tooltip floating above everything */}
+                        <AnimatePresence>
+                            {selection && selection.start !== selection.end && (
+                                <motion.div 
+                                    initial={{ opacity: 0, scale: 0.95 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    exit={{ opacity: 0, scale: 0.95 }}
+                                    className="absolute z-[100] pointer-events-none"
+                                    style={{ 
+                                        left: `${(Math.min(selection.start, selection.end) + Math.abs(selection.start - selection.end)/2) / (prices.length - 1) * width}px`,
+                                        top: '-40px',
+                                        transform: 'translateX(-50%)'
+                                    }}
+                                >
+                                    <div className="bg-black/95 border border-[#bef264]/30 backdrop-blur-xl rounded-lg px-3 py-2 shadow-[0_0_30px_rgba(0,0,0,0.5)] flex items-center gap-3 whitespace-nowrap">
+                                        {(() => {
+                                            const p1 = prices[selection.start]
+                                            const p2 = prices[selection.end]
+                                            const diff = p2 - p1
+                                            const perc = (p2 / p1 - 1) * 100
+                                            const d1 = new Date(data.timestamps[selection.start])
+                                            const d2 = new Date(data.timestamps[selection.end])
+                                            const isUp = diff >= 0
+                                            const formatDate = (d: Date) => d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
+
+                                            return (
+                                                <>
+                                                    <div className={`flex items-center gap-1.5 font-mono font-bold text-sm ${isUp ? 'text-[#bef264]' : 'text-rose-500'}`}>
+                                                        <span>{isUp ? '+' : ''}{formatCurrency(diff)} ({isUp ? '+' : ''}{perc.toFixed(2)}%)</span>
+                                                        <span className="text-xs">{isUp ? '↑' : '↓'}</span>
+                                                    </div>
+                                                    <div className="h-4 w-[1px] bg-white/10" />
+                                                    <div className="text-[10px] font-bold text-zinc-400 uppercase tracking-tight">
+                                                        {formatDate(d1)} — {formatDate(d2)}
+                                                    </div>
+                                                </>
+                                            )
+                                        })()}
+                                    </div>
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
+                    </div>
+                </div>
             </div>
         </div>
     )
