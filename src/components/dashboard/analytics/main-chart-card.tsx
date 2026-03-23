@@ -1,7 +1,7 @@
 'use client'
 
-import { useState, useEffect, useTransition } from 'react'
-import { motion } from 'framer-motion'
+import { useState, useEffect, useTransition, useRef } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
 import { fetchAssetChartData, TimeRange } from '@/app/dashboard/analytics/actions'
 import { formatCurrency } from '@/lib/finance'
 
@@ -9,6 +9,11 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
     const [range, setRange] = useState<TimeRange>('1D')
     const [data, setData] = useState(initialData)
     const [isPending, startTransition] = useTransition()
+    
+    // Selection state
+    const [selection, setSelection] = useState<{ start: number, end: number } | null>(null)
+    const [isSelecting, setIsSelecting] = useState(false)
+    const containerRef = useRef<HTMLDivElement>(null)
 
     // Sync data when symbol changes (new asset selected)
     useEffect(() => {
@@ -18,11 +23,53 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
 
     const handleRangeChange = (newRange: TimeRange) => {
         setRange(newRange)
+        setSelection(null) // clear on range change
         startTransition(async () => {
             const newData = await fetchAssetChartData(symbol, newRange)
             setData(newData)
         })
     }
+
+    const getIndexFromX = (clientX: number) => {
+        if (!containerRef.current) return -1
+        const rect = containerRef.current.getBoundingClientRect()
+        const x = Math.max(0, Math.min(clientX - rect.left, rect.width))
+        const prices = data?.prices || []
+        if (prices.length < 2) return 0
+        const index = Math.round((x / rect.width) * (prices.length - 1))
+        return index
+    }
+
+    const handleMouseDown = (e: React.MouseEvent | React.TouchEvent) => {
+        const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX
+        const index = getIndexFromX(clientX)
+        if (index === -1) return
+        
+        setIsSelecting(true)
+        setSelection({ start: index, end: index })
+    }
+
+    const handleMouseMove = (e: React.MouseEvent | React.TouchEvent) => {
+        if (!isSelecting) return
+        const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX
+        const index = getIndexFromX(clientX)
+        if (index === -1) return
+        
+        setSelection(prev => prev ? { ...prev, end: index } : null)
+    }
+
+    const stopSelecting = () => {
+        setIsSelecting(false)
+    }
+
+    // Also clear selection on click outside or escape
+    useEffect(() => {
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') setSelection(null)
+        }
+        window.addEventListener('keydown', handleKeyDown)
+        return () => window.removeEventListener('keydown', handleKeyDown)
+    }, [])
 
     const price = data?.meta?.regularMarketPrice || 0
     const prevClose = data?.meta?.previousClose || price
@@ -100,7 +147,17 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                     <span>{formatCurrency(minPrice)}</span>
                 </div>
 
-                <div className="absolute inset-0 w-full h-full mt-10 overflow-hidden flex items-end ml-16 mr-6 mb-6">
+                <div 
+                    ref={containerRef}
+                    className="absolute inset-0 w-full h-full mt-10 overflow-hidden flex items-end ml-16 mr-6 mb-6 touch-none cursor-crosshair"
+                    onMouseDown={handleMouseDown}
+                    onMouseMove={handleMouseMove}
+                    onMouseUp={stopSelecting}
+                    onMouseLeave={stopSelecting}
+                    onTouchStart={handleMouseDown}
+                    onTouchMove={handleMouseMove}
+                    onTouchEnd={stopSelecting}
+                >
                     {/* Background Grid Lines */}
                     <div className="absolute inset-0 flex flex-col justify-between pointer-events-none">
                         <div className="w-full h-[1px] bg-white/[0.02]"></div>
@@ -143,10 +200,94 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                                     vectorEffect="non-scaling-stroke"
                                     style={{ filter: `drop-shadow(0px 0px 10px ${neonColor}aa)` }}
                                 />
+
+                                {/* Selection Overlay */}
+                                {selection && (
+                                    <>
+                                        {/* Highlight Area */}
+                                        <rect 
+                                            x={Math.min((selection.start / (prices.length - 1)) * 100, (selection.end / (prices.length - 1)) * 100)}
+                                            y="0"
+                                            width={Math.abs(((selection.end - selection.start) / (prices.length - 1)) * 100)}
+                                            height="100"
+                                            fill={neonColor}
+                                            fillOpacity="0.05"
+                                        />
+
+                                        {/* Boundary Lines */}
+                                        {[selection.start, selection.end].map((idx, i) => {
+                                            const x = (idx / (prices.length - 1)) * 100
+                                            const p = prices[idx]
+                                            const y = 85 - (((p - minPrice) / rangePrice) * 75)
+                                            return (
+                                                <g key={`select-${idx}-${i}`}>
+                                                    <line 
+                                                        x1={x} y1="0" x2={x} y2="100"
+                                                        stroke={neonColor}
+                                                        strokeWidth="0.5"
+                                                        strokeDasharray="2,2"
+                                                        strokeOpacity="0.5"
+                                                    />
+                                                    <circle 
+                                                        cx={x} cy={y} r="3"
+                                                        fill={neonColor}
+                                                        stroke="black"
+                                                        strokeWidth="1"
+                                                        style={{ filter: `drop-shadow(0px 0px 4px ${neonColor})` }}
+                                                    />
+                                                </g>
+                                            )
+                                        })}
+                                    </>
+                                )}
                             </>
                         )}
                     </svg>
                 </div>
+
+                {/* Range Tooltip */}
+                <AnimatePresence>
+                    {selection && selection.start !== selection.end && (
+                        <motion.div 
+                            initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.95 }}
+                            className="absolute z-30 pointer-events-none"
+                            style={{ 
+                                left: `${64 + (Math.min(selection.start, selection.end) + Math.abs(selection.start - selection.end)/2) / (prices.length - 1) * (containerRef.current?.getBoundingClientRect().width || 0)}px`,
+                                top: '20px',
+                                transform: 'translateX(-50%)'
+                            }}
+                        >
+                            <div className="bg-black/90 border border-[#bef264]/30 backdrop-blur-md rounded-lg px-3 py-2 shadow-2xl flex items-center gap-3 whitespace-nowrap">
+                                {(() => {
+                                    const p1 = prices[selection.start]
+                                    const p2 = prices[selection.end]
+                                    const diff = p2 - p1
+                                    const perc = (p2 / p1 - 1) * 100
+                                    const d1 = new Date(data.timestamps[selection.start])
+                                    const d2 = new Date(data.timestamps[selection.end])
+                                    const isUp = diff >= 0
+                                    
+                                    const formatDate = (d: Date) => d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
+
+                                    return (
+                                        <>
+                                            <div className={`flex items-center gap-1.5 font-mono font-bold text-sm ${isUp ? 'text-[#bef264]' : 'text-rose-500'}`}>
+                                                <span>{isUp ? '+' : ''}{formatCurrency(diff)} ({isUp ? '+' : ''}{perc.toFixed(2)}%)</span>
+                                                <span className="text-xs">{isUp ? '↑' : '↓'}</span>
+                                            </div>
+                                            <div className="h-4 w-[1px] bg-white/10" />
+                                            <div className="text-[10px] font-bold text-zinc-400 uppercase tracking-tight">
+                                                {formatDate(d1)} — {formatDate(d2)}
+                                            </div>
+                                        </>
+                                    )
+                                })()}
+                            </div>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
             </div>
         </div>
     )
