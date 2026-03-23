@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState, useEffect, useTransition } from 'react'
 import { motion } from 'framer-motion'
 import { fetchAssetChartData, TimeRange } from '@/app/dashboard/analytics/actions'
 import { formatCurrency } from '@/lib/finance'
@@ -9,6 +9,12 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
     const [range, setRange] = useState<TimeRange>('1D')
     const [data, setData] = useState(initialData)
     const [isPending, startTransition] = useTransition()
+
+    // Sync data when symbol changes (new asset selected)
+    useEffect(() => {
+        setData(initialData)
+        setRange('1D')
+    }, [symbol, initialData])
 
     const handleRangeChange = (newRange: TimeRange) => {
         setRange(newRange)
@@ -84,7 +90,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                 </div>
             </div>
 
-            {/* Simulated Chart Area using SVG */}
+            {/* Chart Area using SVG */}
             <div className="flex-1 relative w-full h-full flex flex-col justify-end mt-4 px-6 pb-6">
                 {/* Y-Axis scale pseudo-labels */}
                 <div className="absolute left-6 top-0 h-full w-12 flex flex-col justify-between text-[9px] font-mono text-zinc-600 font-bold z-0 pb-6 pointer-events-none">
