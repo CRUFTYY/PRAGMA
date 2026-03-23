@@ -15,7 +15,9 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
     const [isSelecting, setIsSelecting] = useState(false)
     const [dimensions, setDimensions] = useState({ width: 0, height: 0 })
     
-    // The ref strictly maps to the SVG drawing container for accurate getBoundingClientRect mapping
+    // Ref for the entire card to detect clicks outside
+    const cardRef = useRef<HTMLDivElement>(null)
+    // The ref strictly maps to the SVG drawing container for accurate coordinate mapping
     const chartAreaRef = useRef<HTMLDivElement>(null)
 
     // Sync dimensions using ResizeObserver
@@ -61,6 +63,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
     }
 
     const handleMouseDown = (e: React.MouseEvent | React.TouchEvent) => {
+        // Prevent event propagation during chart interaction to avoid triggering "click outside" listeners if nested
         const clientX = 'touches' in e ? e.touches[0].clientX : (e as React.MouseEvent).clientX
         const index = getIndexFromX(clientX)
         if (index === -1) return
@@ -78,13 +81,31 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
 
     const stopSelecting = () => setIsSelecting(false)
 
+    // Keydown and Click-Outside Listeners for Selection Cleanup
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
             if (e.key === 'Escape') setSelection(null)
         }
+
+        const handleClickOutside = (e: MouseEvent | TouchEvent) => {
+            // Only clear selection if we ARE NOT currently selecting (dragging)
+            // and the click actually happened OUTSIDE the entire component card.
+            if (!isSelecting && cardRef.current && !cardRef.current.contains(e.target as Node)) {
+                setSelection(null)
+            }
+        }
+
         window.addEventListener('keydown', handleKeyDown)
-        return () => window.removeEventListener('keydown', handleKeyDown)
-    }, [])
+        // Using mousedown/touchstart for faster response than 'click'
+        document.addEventListener('mousedown', handleClickOutside)
+        document.addEventListener('touchstart', handleClickOutside)
+        
+        return () => {
+            window.removeEventListener('keydown', handleKeyDown)
+            document.removeEventListener('mousedown', handleClickOutside)
+            document.removeEventListener('touchstart', handleClickOutside)
+        }
+    }, [isSelecting]) // Re-run if selection state changes to ensure closure has latest state
 
     const price = data?.meta?.regularMarketPrice || 0
     const prevClose = data?.meta?.previousClose || price
@@ -105,7 +126,6 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
     if (prices.length > 1 && width > 0) {
         const points = prices.map((p: number, i: number) => {
             const x = (i / (prices.length - 1)) * width
-            // Map values between height * 0.1 and height * 0.85 
             const y = (height * 0.85) - (((p - minPrice) / rangePrice) * (height * 0.75))
             return `${x.toFixed(2)},${y.toFixed(2)}`
         })
@@ -126,7 +146,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
             const formatDate = (date: Date) => date.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
             return (
                 <>
-                    <div className={`font-mono font-bold text-sm text-[var(--text-primary)]`}>
+                    <div className={`font-mono font-bold text-sm text-white`}>
                         {formatCurrency(p)}
                     </div>
                     <div className="h-4 w-[1px] bg-white/10 mx-2 md:mx-3" />
@@ -137,7 +157,6 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
             );
         }
 
-        // Processing range tooltip
         const p1 = prices[selection.start]
         const p2 = prices[selection.end]
         const diff = p2 - p1
@@ -162,7 +181,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
     }
 
     return (
-        <div className="min-h-[450px] md:min-h-[420px] lg:h-[420px] w-full bg-[#121212] overflow-hidden border border-white/5 rounded-xl shadow-lg hover:border-white/10 transition-all p-4 md:p-6 flex flex-col relative group">
+        <div ref={cardRef} className="min-h-[450px] md:min-h-[420px] lg:h-[420px] w-full bg-[#121212] overflow-hidden border border-white/5 rounded-xl shadow-lg hover:border-white/10 transition-all p-4 md:p-6 flex flex-col relative group">
             
             {/* Loading Overlay */}
             {isPending && (
@@ -171,7 +190,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                 </div>
             )}
 
-            {/* HEADER AREA (FLEX, Responsive, Stacking correctly avoiding overlays) */}
+            {/* HEADER AREA */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 z-30 mb-6 w-full">
                 <div className="flex flex-col w-full md:w-auto">
                     <span className="text-[10px] text-zinc-500 uppercase tracking-widest font-bold mb-2">Global Liquidity Index</span>
@@ -187,7 +206,11 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                     {(['1H', '1D', '1W', '1M', 'ALL'] as TimeRange[]).map((t) => (
                         <button 
                             key={t} 
-                            onClick={() => handleRangeChange(t)}
+                            onClick={(e) => {
+                                // Prevent triggering the click-outside cleanup
+                                e.stopPropagation();
+                                handleRangeChange(t);
+                            }}
                             className={`px-3 py-1.5 text-[10px] md:text-xs font-black rounded-md uppercase tracking-wider transition-all duration-300 relative ${
                                 range === t 
                                 ? 'text-[#00ffa3] bg-[#00ffa3]/10 border border-[#00ffa3]/30 shadow-[0_0_12px_rgba(0,255,163,0.15)] z-40' 
@@ -211,14 +234,12 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                     <span>{formatCurrency(minPrice)}</span>
                 </div>
 
-                {/* Dynamic Y-Axis Labels (Overlaid strictly above the fixed Y-Axis space) */}
+                {/* Dynamic Y-Axis Labels */}
                 <AnimatePresence>
                     {selection && (
                         <div className="absolute left-0 top-0 h-full w-[56px] md:w-[76px] z-50 pointer-events-none">
                             {[selection.start, selection.end].map((idx, i) => {
-                                // If start === end, we only render ONE marker, avoid dupes.
                                 if (selection.start === selection.end && i === 1) return null;
-
                                 const p = prices[idx]
                                 const y = (height * 0.85) - (((p - minPrice) / rangePrice) * (height * 0.75))
                                 return (
@@ -250,7 +271,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                     onTouchMove={handleMouseMove}
                     onTouchEnd={stopSelecting}
                 >
-                    {/* Background Grid Lines rendering over area */}
+                    {/* Background Grid Lines */}
                     <div className="absolute inset-0 top-0 h-[calc(100%-24px)] flex flex-col justify-between pointer-events-none opacity-20 z-0">
                         <div className="w-full h-[1px] bg-white/[0.1]"></div>
                         <div className="w-full h-[1px] bg-white/[0.1]"></div>
@@ -295,7 +316,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                         )}
                     </svg>
 
-                    {/* Selection Visual Overlays - Rectangles, Dots, Lines */}
+                    {/* Selection Visual Overlays */}
                     <svg className="absolute inset-0 w-full h-full overflow-visible pointer-events-none z-20" viewBox={`0 0 ${width} ${height}`}>
                         {selection && width > 0 && (
                             <>
@@ -311,7 +332,6 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                                 )}
                                 {[selection.start, selection.end].map((idx, i) => {
                                     if (selection.start === selection.end && i === 1) return null;
-                                    
                                     const x = (idx / (prices.length - 1)) * width
                                     const p = prices[idx]
                                     const y = (height * 0.85) - (((p - minPrice) / rangePrice) * (height * 0.75))
@@ -338,7 +358,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                         )}
                     </svg>
 
-                    {/* Central Tooltip relative to the selection position rendering above drawing plane */}
+                    {/* Central Tooltip */}
                     <AnimatePresence>
                         {selection && (
                             <motion.div 
@@ -347,9 +367,8 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                                 exit={{ opacity: 0, scale: 0.95 }}
                                 className="absolute z-[100] pointer-events-none"
                                 style={{ 
-                                    // Calculate center of selection X. If single tap, it's just the point.
                                     left: `${(Math.min(selection.start, selection.end) + Math.abs(selection.start - selection.end)/2) / (prices.length - 1) * width}px`,
-                                    top: '10px', // Safely positioned 10px below the header text
+                                    top: '10px',
                                     transform: 'translateX(-50%)'
                                 }}
                             >
@@ -359,7 +378,6 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                             </motion.div>
                         )}
                     </AnimatePresence>
-
                 </div>
             </div>
         </div>
