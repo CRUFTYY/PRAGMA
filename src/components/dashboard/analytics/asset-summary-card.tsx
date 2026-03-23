@@ -1,5 +1,6 @@
 import { MoreVertical, Copy, ArrowUpRight, BarChart2 } from 'lucide-react'
 import { formatCurrency } from '@/lib/finance'
+import { AssetLogo } from '@/components/ui/asset-logo'
 
 export function AssetSummaryCard({ symbol, initialData, positionData }: { symbol: string, initialData: any, positionData?: any }) {
     const meta = initialData?.meta || {}
@@ -17,20 +18,28 @@ export function AssetSummaryCard({ symbol, initialData, positionData }: { symbol
     const unrealizedPnlPct = avgPrice > 0 ? (unrealizedPnl / (holdingAmount * avgPrice)) * 100 : 0
     const isPnlPositive = unrealizedPnl >= 0
 
-    // Mock Volatility
-    const volatility = (Math.abs(changePercent) * 2.5).toFixed(2)
+    // Real Volatility approximation or 52W Range
+    const low52 = meta.fiftyTwoWeekLow || 0
+    const high52 = meta.fiftyTwoWeekHigh || 0
+    const range52 = high52 - low52
+    const currentPosPct = range52 > 0 ? ((price - low52) / range52) * 100 : 0
+    const volatility = meta.fiftyTwoWeekLow ? `${currentPosPct.toFixed(1)}%` : 'N/A'
 
     return (
         <div className="bg-[#121212] border border-white/5 rounded-xl flex flex-col shadow-lg overflow-hidden group hover:border-white/10 transition-colors">
             {/* Header */}
             <div className="p-6 border-b border-white/5 flex justify-between items-start">
                 <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-black border border-white/10 rounded-lg flex items-center justify-center flex-shrink-0 shadow-inner">
-                        <span className="text-[#bef264] text-xl font-black font-serif">₿</span>
-                    </div>
+                    <AssetLogo 
+                        symbol={symbol} 
+                        type={symbol.includes('-') || symbol.length > 5 ? 'CRYPTO' : 'STOCK'} 
+                        className="w-12 h-12 shadow-inner" 
+                    />
                     <div className="flex flex-col">
                         <div className="flex items-baseline gap-2">
-                            <h2 className="text-xl font-bold text-white tracking-tight">{symbol.split('-')[0]}</h2>
+                            <h2 className="text-xl font-bold text-white tracking-tight truncate max-w-[180px]">
+                                {meta.shortName || meta.longName || symbol.split('-')[0]}
+                            </h2>
                             <span className="text-[10px] text-zinc-500 font-mono font-bold bg-white/5 px-1.5 py-0.5 rounded">{symbol}</span>
                         </div>
                         <div className="flex items-center gap-2 mt-1">
@@ -75,9 +84,11 @@ export function AssetSummaryCard({ symbol, initialData, positionData }: { symbol
                     </span>
                 </div>
                 <div className="p-6 border-white/5 flex flex-col gap-1 hover:bg-white/[0.02]">
-                    <span className="text-[9px] text-zinc-500 uppercase tracking-widest font-bold">Volatility (30D)</span>
-                    <span className="text-xl font-black text-white font-mono">{volatility}%</span>
-                    <span className="text-xs text-zinc-600 font-mono tracking-tight uppercase">Est. Risk Band</span>
+                    <span className="text-[9px] text-zinc-500 uppercase tracking-widest font-bold">52W Position</span>
+                    <span className="text-xl font-black text-white font-mono">{volatility}</span>
+                    <span className="text-xs text-zinc-600 font-mono tracking-tight uppercase">
+                        {low52 > 0 ? `${formatCurrency(low52)} - ${formatCurrency(high52)}` : 'Est. Risk Band'}
+                    </span>
                 </div>
             </div>
 
