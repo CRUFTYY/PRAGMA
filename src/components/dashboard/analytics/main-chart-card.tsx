@@ -10,12 +10,13 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
     const [data, setData] = useState(initialData)
     const [isPending, startTransition] = useTransition()
     
+    // Selection and Dimensions state
     const [selection, setSelection] = useState<{ start: number, end: number } | null>(null)
     const [isSelecting, setIsSelecting] = useState(false)
     const [dimensions, setDimensions] = useState({ width: 0, height: 0 })
     const containerRef = useRef<HTMLDivElement>(null)
 
-    // Sync dimensions
+    // Sync dimensions using ResizeObserver
     useEffect(() => {
         if (!containerRef.current) return
         const observer = new ResizeObserver((entries) => {
@@ -31,15 +32,16 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
         return () => observer.disconnect()
     }, [])
 
-    // Sync data when symbol changes (new asset selected)
+    // Sync data when symbol changes
     useEffect(() => {
         setData(initialData)
         setRange('1D')
+        setSelection(null)
     }, [symbol, initialData])
 
     const handleRangeChange = (newRange: TimeRange) => {
         setRange(newRange)
-        setSelection(null) // clear on range change
+        setSelection(null)
         startTransition(async () => {
             const newData = await fetchAssetChartData(symbol, newRange)
             setData(newData)
@@ -47,7 +49,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
     }
 
     const getIndexFromX = (clientX: number) => {
-        if (!containerRef.current) return -1
+        if (!containerRef.current || dimensions.width === 0) return -1
         const rect = containerRef.current.getBoundingClientRect()
         const x = Math.max(0, Math.min(clientX - rect.left, rect.width))
         const prices = data?.prices || []
@@ -57,28 +59,23 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
     }
 
     const handleMouseDown = (e: React.MouseEvent | React.TouchEvent) => {
-        const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX
+        const clientX = 'touches' in e ? e.touches[0].clientX : (e as React.MouseEvent).clientX
         const index = getIndexFromX(clientX)
         if (index === -1) return
-        
         setIsSelecting(true)
         setSelection({ start: index, end: index })
     }
 
     const handleMouseMove = (e: React.MouseEvent | React.TouchEvent) => {
         if (!isSelecting) return
-        const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX
+        const clientX = 'touches' in e ? e.touches[0].clientX : (e as React.MouseEvent).clientX
         const index = getIndexFromX(clientX)
         if (index === -1) return
-        
         setSelection(prev => prev ? { ...prev, end: index } : null)
     }
 
-    const stopSelecting = () => {
-        setIsSelecting(false)
-    }
+    const stopSelecting = () => setIsSelecting(false)
 
-    // Also clear selection on click outside or escape
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
             if (e.key === 'Escape') setSelection(null)
@@ -93,25 +90,22 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
     const changePercent = prevClose > 0 ? (change / prevClose) * 100 : 0
     const isPositive = change >= 0
 
-    // Build SVG Path
+    // Build SVG Path in Pixels
     const prices = data?.prices || []
     const minPrice = Math.min(...prices)
     const maxPrice = Math.max(...prices)
     const rangePrice = maxPrice - minPrice || 1
+    const { width, height } = dimensions
 
     let pathD = ""
     let lineD = ""
 
-    const { width, height } = dimensions
-
     if (prices.length > 1 && width > 0) {
         const points = prices.map((p: number, i: number) => {
             const x = (i / (prices.length - 1)) * width
-            // give 15% padding bottom and 5% top to avoid cutoff
             const y = (height * 0.85) - (((p - minPrice) / rangePrice) * (height * 0.75))
             return `${x.toFixed(2)},${y.toFixed(2)}`
         })
-        
         lineD = `M ${points.join(' L ')}`
         pathD = `${lineD} L ${width} ${height} L 0 ${height} Z`
     }
@@ -119,9 +113,9 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
     const neonColor = isPositive ? '#bef264' : '#f43f5e'
 
     return (
-        <div className="bg-[#121212] border border-white/5 rounded-xl flex flex-col shadow-lg lg:h-[420px] hover:border-white/10 transition-colors group relative overflow-hidden">
+        <div className="bg-[#121212] border border-white/5 rounded-xl flex flex-col shadow-lg lg:h-[420px] hover:border-white/10 transition-all group relative">
             {isPending && (
-                <div className="absolute inset-0 bg-black/20 backdrop-blur-[1px] z-20 flex items-center justify-center rounded-xl">
+                <div className="absolute inset-0 bg-black/20 backdrop-blur-[1px] z-50 flex items-center justify-center rounded-xl">
                     <div className="w-8 h-8 rounded-full border-2 border-t-[#bef264] border-r-[#bef264] border-transparent animate-spin"></div>
                 </div>
             )}
@@ -137,7 +131,6 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                     </div>
                 </div>
                 
-                {/* Time Selectors */}
                 <div className="flex gap-1 md:gap-2">
                     {(['1H', '1D', '1W', '1M', 'ALL'] as TimeRange[]).map((t) => (
                         <button 
@@ -155,9 +148,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                 </div>
             </div>
 
-            {/* Chart Area using SVG */}
             <div className="flex-1 relative w-full h-full flex flex-col justify-end mt-4 px-6 pb-6">
-                {/* Y-Axis scale pseudo-labels */}
                 <div className="absolute left-6 top-0 h-full w-12 flex flex-col justify-between text-[9px] font-mono text-zinc-600 font-bold z-0 pb-6 pointer-events-none">
                     <span>{formatCurrency(maxPrice)}</span>
                     <span>{formatCurrency(minPrice + (rangePrice * 0.66))}</span>
@@ -167,7 +158,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
 
                 <div 
                     ref={containerRef}
-                    className="absolute inset-0 w-full h-full mt-10 overflow-hidden flex items-end ml-16 mr-6 mb-6 touch-none cursor-crosshair"
+                    className="absolute inset-0 w-full h-full mt-10 flex items-end ml-16 mr-6 mb-6 touch-none cursor-crosshair overscroll-none"
                     onMouseDown={handleMouseDown}
                     onMouseMove={handleMouseMove}
                     onMouseUp={stopSelecting}
@@ -176,16 +167,14 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                     onTouchMove={handleMouseMove}
                     onTouchEnd={stopSelecting}
                 >
-                    {/* Background Grid Lines */}
-                    <div className="absolute inset-0 flex flex-col justify-between pointer-events-none">
-                        <div className="w-full h-[1px] bg-white/[0.02]"></div>
-                        <div className="w-full h-[1px] bg-white/[0.02]"></div>
-                        <div className="w-full h-[1px] bg-white/[0.02]"></div>
-                        <div className="w-full h-[1px] bg-white/[0.02]"></div>
+                    <div className="absolute inset-0 flex flex-col justify-between pointer-events-none opacity-20">
+                        <div className="w-full h-[1px] bg-white/[0.1]"></div>
+                        <div className="w-full h-[1px] bg-white/[0.1]"></div>
+                        <div className="w-full h-[1px] bg-white/[0.1]"></div>
+                        <div className="w-full h-[1px] bg-white/[0.1]"></div>
                     </div>
 
-                    {/* SVG Chart */}
-                    <svg className="absolute inset-0 w-full h-full" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none">
+                    <svg className="absolute inset-0 w-full h-full overflow-visible" viewBox={`0 0 ${width} ${height}`}>
                         <defs>
                             <linearGradient id="chartGradientPos" x1="0" y1="0" x2="0" y2="1">
                                 <stop offset="0%" stopColor="#bef264" stopOpacity="0.3" />
@@ -206,7 +195,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                                     initial={{ opacity: 0 }}
                                     animate={{ opacity: 1 }}
                                     key={`fill-${range}-${symbol}-${width}`}
-                                    transition={{ duration: 0.5, ease: "easeOut" }}
+                                    transition={{ duration: 0.5 }}
                                 />
                                 <path 
                                     d={lineD}
@@ -219,10 +208,8 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                                     style={{ filter: `drop-shadow(0px 0px 10px ${neonColor}aa)` }}
                                 />
 
-                                {/* Selection Overlay */}
                                 {selection && (
                                     <>
-                                        {/* Highlight Area */}
                                         <rect 
                                             x={Math.min((selection.start / (prices.length - 1)) * width, (selection.end / (prices.length - 1)) * width)}
                                             y="0"
@@ -231,8 +218,6 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                                             fill={neonColor}
                                             fillOpacity="0.08"
                                         />
-
-                                        {/* Boundary Lines */}
                                         {[selection.start, selection.end].map((idx, i) => {
                                             const x = (idx / (prices.length - 1)) * width
                                             const p = prices[idx]
@@ -240,7 +225,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                                             return (
                                                 <g key={`select-${idx}-${i}`}>
                                                     <line 
-                                                        x1={x} y1="0" x2={x} y2={height}
+                                                        x1={x} y1="-20" x2={x} y2={height + 20}
                                                         stroke={neonColor}
                                                         strokeWidth="1.5"
                                                         strokeDasharray="4,4"
@@ -263,21 +248,20 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                     </svg>
                 </div>
 
-                {/* Range Tooltip */}
                 <AnimatePresence>
                     {selection && selection.start !== selection.end && (
                         <motion.div 
-                            initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            initial={{ opacity: 0, scale: 0.95 }}
+                            animate={{ opacity: 1, scale: 1 }}
                             exit={{ opacity: 0, scale: 0.95 }}
-                            className="absolute z-30 pointer-events-none"
+                            className="absolute z-[100] pointer-events-none"
                             style={{ 
                                 left: `${64 + (Math.min(selection.start, selection.end) + Math.abs(selection.start - selection.end)/2) / (prices.length - 1) * width}px`,
-                                top: '20px',
+                                top: '-20px', // Move it higher to avoid clipping
                                 transform: 'translateX(-50%)'
                             }}
                         >
-                            <div className="bg-black/90 border border-[#bef264]/30 backdrop-blur-md rounded-lg px-3 py-2 shadow-2xl flex items-center gap-3 whitespace-nowrap">
+                            <div className="bg-black/95 border border-[#bef264]/30 backdrop-blur-xl rounded-lg px-3 py-2 shadow-[0_0_30px_rgba(0,0,0,0.5)] flex items-center gap-3 whitespace-nowrap border-glow">
                                 {(() => {
                                     const p1 = prices[selection.start]
                                     const p2 = prices[selection.end]
@@ -286,7 +270,6 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                                     const d1 = new Date(data.timestamps[selection.start])
                                     const d2 = new Date(data.timestamps[selection.end])
                                     const isUp = diff >= 0
-                                    
                                     const formatDate = (d: Date) => d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
 
                                     return (
