@@ -154,16 +154,16 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                                         }
                                         {pos.symbol}
                                     </td>
-                                    <td className="p-4 text-right font-mono text-zinc-300 hidden md:table-cell">{isCash ? '-' : pos.quantity}</td>
+                                    <td className="p-4 text-right font-mono text-zinc-300 hidden md:table-cell">{isCash ? '-' : <PrivacyMask value={String(pos.quantity)} />}</td>
                                     <td className="p-4 text-right font-mono text-zinc-500 hidden lg:table-cell">
                                         {isCash ? '-' : <PrivacyMask value={formatCurrency(displayCost, currency)} blur={false} />}
                                     </td>
                                     <td className="p-4 text-right font-mono text-zinc-300 hidden lg:table-cell">
                                         <div className="flex flex-col items-end">
-                                            {isCash ? '1.00' : <PrivacyMask value={formatCurrency(displayPrice, currency)} blur={false} />}
+                                            {isCash ? '1.00' : formatCurrency(displayPrice, currency)}
                                             {!isCash && !isRegularMarket && extendedPrice && (
                                                 <span className="text-[10px] text-zinc-500 font-medium">
-                                                    {marketLabel}: <PrivacyMask value={formatCurrency(extendedPrice, currency)} blur={false} />
+                                                    {marketLabel}: {formatCurrency(extendedPrice, currency)}
                                                 </span>
                                             )}
                                         </div>
@@ -176,8 +176,13 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                                             <div className={pos.unrealizedPLPercent >= 0 ? 'text-green-400' : 'text-red-400'}>
                                                 {isCash ? '-' : <>{pos.unrealizedPLPercent >= 0 ? '+' : ''}{pos.unrealizedPLPercent?.toFixed(2)}%</>}
                                             </div>
+                                            {!isCash && pos.unrealizedPL !== undefined && (
+                                                <span className={`text-[10px] font-medium ${pos.unrealizedPL >= 0 ? 'text-green-500/70' : 'text-red-500/70'} mt-0.5`}>
+                                                    <PrivacyMask value={`${pos.unrealizedPL > 0 ? '+' : ''}${formatMoney(pos.unrealizedPL)}`} />
+                                                </span>
+                                            )}
                                             {!isCash && !isRegularMarket && extendedChange !== undefined && (
-                                                <span className={`text-[10px] font-medium ${extendedChange >= 0 ? 'text-green-500/70' : 'text-red-500/70'}`}>
+                                                <span className={`text-[10px] font-medium ${extendedChange >= 0 ? 'text-green-500/70' : 'text-red-500/70'} mt-0.5`}>
                                                     {extendedChange >= 0 ? '+' : ''}{extendedChange.toFixed(2)}%
                                                 </span>
                                             )}
