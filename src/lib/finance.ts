@@ -308,3 +308,12 @@ export function processAllPositions(transactions: EnrichedTransaction[], rates: 
 
     return results;
 }
+
+export function formatCompactNumber(number: number): string {
+    return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        notation: 'compact',
+        maximumFractionDigits: 2
+    }).format(number);
+}

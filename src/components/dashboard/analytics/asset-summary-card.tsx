@@ -1,7 +1,7 @@
 import { MoreVertical, Copy, ArrowUpRight, BarChart2 } from 'lucide-react'
 import { formatCurrency } from '@/lib/finance'
 
-export function AssetSummaryCard({ symbol, initialData }: { symbol: string, initialData: any }) {
+export function AssetSummaryCard({ symbol, initialData, positionData }: { symbol: string, initialData: any, positionData?: any }) {
     const meta = initialData?.meta || {}
     const price = meta.regularMarketPrice || 0
     const prevClose = meta.previousClose || price
@@ -9,11 +9,11 @@ export function AssetSummaryCard({ symbol, initialData }: { symbol: string, init
     const changePercent = prevClose > 0 ? (change / prevClose) * 100 : 0
     const isPositive = change >= 0
 
-    // Mock Holdings data (in a real app, this comes from DB)
-    const holdingAmount = symbol.includes('BTC') ? 1.4285 : (symbol.includes('ETH') ? 14.5 : 0)
-    const holdingValue = holdingAmount * price
-    const avgPrice = symbol.includes('BTC') ? 42105 : (symbol.includes('ETH') ? 2100 : price)
-    const unrealizedPnl = holdingValue - (holdingAmount * avgPrice)
+    // Holdings data from DB
+    const holdingAmount = positionData?.quantity || 0
+    const holdingValue = positionData?.currentValue || (holdingAmount * price)
+    const avgPrice = positionData?.averageCost || 0
+    const unrealizedPnl = positionData?.unrealizedPL || (holdingValue - (holdingAmount * avgPrice))
     const unrealizedPnlPct = avgPrice > 0 ? (unrealizedPnl / (holdingAmount * avgPrice)) * 100 : 0
     const isPnlPositive = unrealizedPnl >= 0
 

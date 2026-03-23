@@ -48,14 +48,14 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
     const neonColor = isPositive ? '#bef264' : '#f43f5e'
 
     return (
-        <div className="bg-[#121212] border border-white/5 rounded-xl p-6 flex flex-col shadow-lg lg:h-[420px] hover:border-white/10 transition-colors group relative">
+        <div className="bg-[#121212] border border-white/5 rounded-xl flex flex-col shadow-lg lg:h-[420px] hover:border-white/10 transition-colors group relative overflow-hidden">
             {isPending && (
                 <div className="absolute inset-0 bg-black/20 backdrop-blur-[1px] z-20 flex items-center justify-center rounded-xl">
                     <div className="w-8 h-8 rounded-full border-2 border-t-[#bef264] border-r-[#bef264] border-transparent animate-spin"></div>
                 </div>
             )}
             
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-8 z-10">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-4 z-10 p-6 pb-0">
                 <div className="flex flex-col">
                     <span className="text-[10px] text-zinc-500 uppercase tracking-widest font-bold mb-2">Global Liquidity Index</span>
                     <div className="flex items-baseline gap-4">
@@ -81,16 +81,16 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
             </div>
 
             {/* Simulated Chart Area using SVG */}
-            <div className="flex-1 relative w-full h-full flex flex-col justify-end mt-4">
+            <div className="flex-1 relative w-full h-full flex flex-col justify-end mt-4 px-6 pb-6">
                 {/* Y-Axis scale pseudo-labels */}
-                <div className="absolute left-0 top-0 h-full w-12 flex flex-col justify-between text-[9px] font-mono text-zinc-600 font-bold z-0 pb-6">
+                <div className="absolute left-6 top-0 h-full w-12 flex flex-col justify-between text-[9px] font-mono text-zinc-600 font-bold z-0 pb-6 pointer-events-none">
                     <span>{formatCurrency(maxPrice)}</span>
                     <span>{formatCurrency(minPrice + (rangePrice * 0.66))}</span>
                     <span>{formatCurrency(minPrice + (rangePrice * 0.33))}</span>
                     <span>{formatCurrency(minPrice)}</span>
                 </div>
 
-                <div className="relative w-full h-full ml-14 overflow-hidden flex items-end">
+                <div className="absolute inset-0 w-full h-full mt-10 overflow-hidden flex items-end ml-16 mr-6 mb-6">
                     {/* Background Grid Lines */}
                     <div className="absolute inset-0 flex flex-col justify-between pointer-events-none">
                         <div className="w-full h-[1px] bg-white/[0.02]"></div>
