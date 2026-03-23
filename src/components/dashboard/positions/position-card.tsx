@@ -131,11 +131,11 @@ export function PositionCard({ position, portfolioId, isHistorical = false }: Pr
                 <div className={`px-2.5 py-1 rounded-full text-[9px] font-bold uppercase tracking-widest flex items-center gap-1.5 border backdrop-blur-md transition-colors ${
                     isHistorical 
                         ? 'bg-zinc-500/10 text-zinc-400 border-white/5' 
-                        : 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20 shadow-[0_0_15px_rgba(99,102,241,0.15)]'
+                        : 'bg-white/[0.05] text-white border-white/10'
                 }`}>
                     {!isHistorical && (
-                        <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 relative flex items-center justify-center">
-                            <span className="absolute animate-ping w-full h-full rounded-full bg-indigo-400 opacity-75"></span>
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 relative flex items-center justify-center">
+                            <span className="absolute animate-ping w-full h-full rounded-full bg-emerald-400 opacity-75"></span>
                         </span>
                     )}
                     {isHistorical ? 'Histórico' : 'Activo'}
@@ -167,7 +167,7 @@ export function PositionCard({ position, portfolioId, isHistorical = false }: Pr
             </div>
 
             {/* METRICS GRID */}
-            <div className="relative z-10 grid grid-cols-2 md:grid-cols-4 gap-2 mb-6">
+            <div className="relative z-10 grid grid-cols-2 gap-2 mb-6">
                 <div className="bg-white/[0.02] border border-white/[0.04] rounded-xl p-3 flex flex-col justify-between hover:bg-white/[0.04] transition-colors">
                     <p className="text-[9px] text-zinc-500 uppercase tracking-widest font-bold mb-1.5">Costo Base</p>
                     <p className="text-sm font-bold text-white font-mono leading-none tracking-tight">
@@ -219,7 +219,7 @@ export function PositionCard({ position, portfolioId, isHistorical = false }: Pr
                     
                     <button 
                         onClick={handleShare}
-                        className="flex-1 py-2.5 flex items-center justify-center gap-2 text-[11px] uppercase tracking-widest font-bold text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 rounded-xl hover:bg-indigo-500/20 hover:border-indigo-500/40 hover:shadow-[0_0_15px_-3px_rgba(99,102,241,0.2)] transition-all duration-300"
+                        className="flex-1 py-2.5 flex items-center justify-center gap-2 text-[11px] uppercase tracking-widest font-bold text-zinc-400 bg-white/[0.03] border border-white/[0.05] rounded-xl hover:text-white hover:bg-white/[0.08] hover:border-white/10 transition-all duration-300"
                     >
                         {isCopied ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Link2 className="w-3.5 h-3.5" />}
                         {isCopied ? 'Copiado' : 'Compartir'}

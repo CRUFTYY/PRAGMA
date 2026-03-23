@@ -18,7 +18,7 @@ export function PortfolioFilter({
                         document.cookie = 'pragma_portfolio_id=; path=/; max-age=0;';
                         window.location.reload();
                     }}
-                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all duration-300 ${!validPortfolioId ? 'bg-indigo-500 text-white shadow-[0_0_15px_rgba(99,102,241,0.5)]' : 'bg-zinc-900 border border-white/10 text-zinc-400 hover:bg-zinc-800'}`}
+                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all duration-300 ${!validPortfolioId ? 'bg-white text-black shadow-[0_0_15px_rgba(255,255,255,0.2)]' : 'bg-zinc-900 border border-white/10 text-zinc-400 hover:bg-zinc-800'}`}
                 >
                     GLOBAL (TODOS)
                 </a>
@@ -31,7 +31,7 @@ export function PortfolioFilter({
                             document.cookie = `pragma_portfolio_id=${p.id}; path=/; max-age=31536000;`;
                             window.location.reload();
                         }}
-                        className={`px-4 py-2 rounded-xl text-xs font-bold transition-all duration-300 ${validPortfolioId === p.id ? 'bg-indigo-500 text-white shadow-[0_0_15px_rgba(99,102,241,0.5)]' : 'bg-zinc-900 border border-white/10 text-zinc-400 hover:bg-zinc-800'}`}
+                        className={`px-4 py-2 rounded-xl text-xs font-bold transition-all duration-300 ${validPortfolioId === p.id ? 'bg-white text-black shadow-[0_0_15px_rgba(255,255,255,0.2)]' : 'bg-zinc-900 border border-white/10 text-zinc-400 hover:bg-zinc-800'}`}
                     >
                         {p.name.toUpperCase()}
                     </a>
