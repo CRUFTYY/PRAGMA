@@ -11,6 +11,7 @@ interface ChartDataResponse {
         previousClose: number;
         regularMarketVolume: number;
         currency: string;
+        marketCap?: number;
     };
     error?: string;
 }
@@ -51,19 +52,31 @@ export async function fetchAssetChartData(symbol: string, range: TimeRange): Pro
     let fetchSymbol = symbol.toUpperCase()
 
     try {
-        const response = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${fetchSymbol}?interval=${yfInterval}&range=${yfRange}`, { 
-            headers: yfHeaders,
-            next: { revalidate: 60 } // cache for 60s
-        });
+        const [chartRes, quoteRes] = await Promise.all([
+            fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${fetchSymbol}?interval=${yfInterval}&range=${yfRange}`, { 
+                headers: yfHeaders,
+                next: { revalidate: 60 } // cache for 60s
+            }),
+            fetch(`https://query1.finance.yahoo.com/v7/finance/quote?symbols=${fetchSymbol}`, { 
+                headers: yfHeaders,
+                next: { revalidate: 60 } 
+            })
+        ]);
 
-        if (!response.ok) {
-            throw new Error(`Failed to fetch chart data: ${response.status}`);
+        if (!chartRes.ok) {
+            throw new Error(`Failed to fetch chart data: ${chartRes.status}`);
         }
 
-        const data = await response.json();
+        const data = await chartRes.json();
         const result = data.chart?.result?.[0];
 
         if (!result) throw new Error("No chart result");
+
+        let marketCap: number | undefined = undefined;
+        if (quoteRes.ok) {
+            const quoteData = await quoteRes.json();
+            marketCap = quoteData.quoteResponse?.result?.[0]?.marketCap || undefined;
+        }
 
         const meta = result.meta;
         const timestamps = result.timestamp || [];
@@ -88,7 +101,8 @@ export async function fetchAssetChartData(symbol: string, range: TimeRange): Pro
                 regularMarketPrice: meta.regularMarketPrice || cleanPrices[cleanPrices.length - 1] || 0,
                 previousClose: meta.chartPreviousClose || cleanPrices[0] || 0,
                 regularMarketVolume: meta.regularMarketVolume || 0,
-                currency: meta.currency || 'USD'
+                currency: meta.currency || 'USD',
+                marketCap: marketCap || meta.marketCap || undefined
             }
         };
 
