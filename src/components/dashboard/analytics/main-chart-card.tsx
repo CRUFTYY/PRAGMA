@@ -198,7 +198,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                             <button 
                                 key={t} 
                                 onClick={() => handleRangeChange(t)}
-                                className={`px-3 py-1.5 text-[10px] font-black rounded-md uppercase tracking-wider transition-all duration-300 relative ${
+                                className={`px-3 py-1.5 text-xs font-black rounded-md uppercase tracking-wider transition-all duration-300 relative ${
                                     range === t 
                                     ? 'text-[#00ffa3] bg-[#00ffa3]/10 border border-[#00ffa3]/30 shadow-[0_0_12px_rgba(0,255,163,0.15)] z-40' 
                                     : 'text-zinc-600 hover:text-white border border-transparent z-40'
@@ -270,11 +270,11 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                                 className="absolute z-[100] pointer-events-none"
                                 style={{ 
                                     left: `${(Math.min(selection.start, selection.end) + Math.abs(selection.start - selection.end)/2) / (prices.length - 1) * width}px`,
-                                    top: '-40px',
+                                    top: '44px', // Lowered significantly to stay below buttons
                                     transform: 'translateX(-50%)'
                                 }}
                             >
-                                <div className="bg-black/95 border border-[#00ffa3]/30 backdrop-blur-xl rounded-lg px-3 py-2 shadow-[0_0_30px_rgba(0,0,0,0.5)] flex items-center gap-3 whitespace-nowrap">
+                                <div className="bg-[#0b0b0b] border border-[#00ffa3]/50 rounded-lg px-3 py-2 shadow-[0_0_30px_rgba(0,0,0,0.8)] flex items-center gap-3 whitespace-nowrap">
                                     {(() => {
                                         const p1 = prices[selection.start]
                                         const p2 = prices[selection.end]
