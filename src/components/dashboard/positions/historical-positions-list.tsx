@@ -1,0 +1,106 @@
+'use client'
+
+import { SerializedAssetPosition, formatCurrency } from '@/lib/finance'
+
+export function HistoricalPositionsList({ positions }: { positions: SerializedAssetPosition[] }) {
+    if (positions.length === 0) return null;
+
+    return (
+        <div className="w-full mt-4">
+            <div className="flex justify-between items-center mb-6 pb-4 border-b border-zinc-800">
+                <div className="flex flex-col gap-1">
+                    <h2 className="text-xl font-bold text-white tracking-tight">Historial de Posiciones</h2>
+                    <p className="text-[11px] text-zinc-500 uppercase tracking-widest font-bold">Rendimiento de posiciones cerradas</p>
+                </div>
+                <span className="px-3 py-1 rounded-full bg-white/[0.05] border border-white/10 text-xs font-semibold text-zinc-300">
+                    {positions.length} cerradas
+                </span>
+            </div>
+
+            <div className="flex flex-col gap-2">
+                {positions.map((pos) => {
+                    const symbol = pos.symbol;
+                    // For historical, unrealizedPL is 0 or null, realizedPL has the final PNL.
+                    const pnl = pos.realizedPL || 0;
+                    const isPositive = pnl >= 0;
+                    // Total return % based on the cost base
+                    const pnlPercent = pos.totalCost > 0 ? (pnl / pos.totalCost) * 100 : 0;
+                    const finalCap = pos.totalCost + pnl;
+
+                    return (
+                        <div key={`hist-${symbol}`} className="grid grid-cols-2 md:grid-cols-5 items-center px-4 py-4 md:py-5 bg-[#121215] border border-white/[0.05] hover:bg-[#18181C] hover:border-white/10 rounded-2xl transition-all shadow-lg hover:shadow-[0_8px_30px_rgba(0,0,0,0.4)]">
+                            
+                            {/* Asset Info */}
+                            <div className="flex items-center gap-4 col-span-2 md:col-span-1">
+                                {pos.type !== 'FIAT' ? (
+                                    <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center overflow-hidden flex-shrink-0 shadow-inner">
+                                        <img 
+                                            src={`https://storage.googleapis.com/iex/api/logos/${symbol}.png`}
+                                            alt={symbol}
+                                            className="w-full h-full object-contain p-1.5"
+                                            onError={(e) => {
+                                                const target = e.target as HTMLImageElement;
+                                                target.src = `https://ui-avatars.com/api/?name=${symbol}&background=121212&color=fff&size=64`;
+                                            }}
+                                        />
+                                    </div>
+                                ) : (
+                                    <div className="w-10 h-10 rounded-full bg-zinc-800 border border-white/10 flex items-center justify-center flex-shrink-0 text-xs font-bold text-white shadow-inner">
+                                        FIAT
+                                    </div>
+                                )}
+                                <div className="flex flex-col">
+                                    <span className="font-bold text-white text-lg tracking-tight leading-none">{symbol}</span>
+                                    <span className="text-[10px] text-zinc-500 uppercase tracking-widest font-bold mt-1">Pragma Asset</span>
+                                </div>
+                            </div>
+
+                            {/* PnL % Chip */}
+                            <div className="flex justify-end md:justify-center col-span-2 md:col-span-1 mt-3 md:mt-0">
+                                <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border backdrop-blur-md shadow-inner ${
+                                    isPositive 
+                                        ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' 
+                                        : 'bg-rose-500/10 text-rose-400 border-rose-500/20'
+                                }`}>
+                                    <span className="text-sm font-bold tracking-tight">
+                                        {isPositive ? '+' : ''}{pnlPercent.toFixed(2)}%
+                                    </span>
+                                </div>
+                            </div>
+
+                            {/* Capital Flow (Inversión -> Salida) */}
+                            <div className="hidden md:flex justify-center items-center gap-4 font-mono text-sm col-span-2">
+                                <div className="text-zinc-500 flex flex-col items-end">
+                                    <span className="text-[9px] uppercase tracking-widest font-bold mb-0.5 text-zinc-600">Inversión</span>
+                                    <span>{formatCurrency(pos.totalCost)}</span>
+                                </div>
+                                <div className="w-8 h-[1px] bg-zinc-700/50 relative">
+                                    <div className="absolute right-0 top-1/2 -translate-y-1/2 w-1.5 h-1.5 border-t border-r border-zinc-700/50 rotate-45"></div>
+                                </div>
+                                <div className="text-white flex flex-col items-start">
+                                    <span className="text-[9px] uppercase tracking-widest font-bold mb-0.5 text-zinc-500">Capital Final</span>
+                                    <span>{formatCurrency(finalCap)}</span>
+                                </div>
+                            </div>
+
+                            {/* Net Realized PNL */}
+                            <div className="hidden md:flex justify-end items-center font-mono text-lg font-bold col-span-1">
+                                <span className={isPositive ? 'text-emerald-400' : 'text-rose-500'}>
+                                    {isPositive ? '+' : ''}{formatCurrency(pnl)}
+                                </span>
+                            </div>
+                            
+                            {/* Mobile only Net PNL row */}
+                            <div className="md:hidden col-span-2 flex justify-between items-center mt-3 pt-3 border-t border-white/5 font-mono text-sm">
+                                <span className="text-[10px] uppercase font-bold text-zinc-500 tracking-widest font-sans">Ganancia Neta</span>
+                                <span className={`font-bold ${isPositive ? 'text-emerald-400' : 'text-rose-500'}`}>
+                                    {isPositive ? '+' : ''}{formatCurrency(pnl)}
+                                </span>
+                            </div>
+                        </div>
+                    )
+                })}
+            </div>
+        </div>
+    )
+}

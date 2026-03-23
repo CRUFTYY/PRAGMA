@@ -6,6 +6,7 @@ import { cookies } from 'next/headers'
 import { PositionCard } from '@/components/dashboard/positions/position-card'
 import { PortfolioFilter } from '@/components/dashboard/positions/portfolio-filter'
 import { HistoryList } from '@/components/dashboard/positions/history-list'
+import { HistoricalPositionsList } from '@/components/dashboard/positions/historical-positions-list'
 
 export default async function PositionsPage() {
     const supabase = await createClient()
@@ -91,28 +92,7 @@ export default async function PositionsPage() {
                 )}
             </div>
 
-            <div>
-                <h1 className="text-2xl font-bold tracking-tighter text-white mb-2">Historial de Posiciones</h1>
-                <p className="text-sm text-zinc-400 mb-8">Operaciones que ya han sido cerradas completamente, guardadas para evaluar su rendimiento.</p>
-                
-                {historicalPositions.length === 0 ? (
-                    <div className="p-8 border border-white/5 border-dashed rounded-2xl text-center">
-                        <p className="text-zinc-500 text-sm">Aún no has cerrado ninguna posición.</p>
-                    </div>
-                ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                        {historicalPositions.map(pos => (
-                            <PositionCard 
-                                key={`hist-${pos.symbol}`} 
-                                position={pos} 
-                                portfolioId={validPortfolioId || 'global'} 
-                                isHistorical={true} 
-                                history={(transactions || []).filter((t: any) => (t.asset_symbol || t.symbol) === pos.symbol)}
-                            />
-                        ))}
-                    </div>
-                )}
-            </div>
+            <HistoricalPositionsList positions={historicalPositions} />
 
             {/* Global History Feed */}
             <HistoryList transactions={transactions as EnrichedTransaction[]} />
