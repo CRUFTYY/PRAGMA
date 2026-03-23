@@ -1,24 +1,80 @@
 'use client'
 
+import { useState, useTransition } from 'react'
 import { motion } from 'framer-motion'
+import { fetchAssetChartData, TimeRange } from '@/app/dashboard/analytics/actions'
+import { formatCurrency } from '@/lib/finance'
 
-export function MainChartCard() {
+export function MainChartCard({ symbol, initialData }: { symbol: string, initialData: any }) {
+    const [range, setRange] = useState<TimeRange>('1D')
+    const [data, setData] = useState(initialData)
+    const [isPending, startTransition] = useTransition()
+
+    const handleRangeChange = (newRange: TimeRange) => {
+        setRange(newRange)
+        startTransition(async () => {
+            const newData = await fetchAssetChartData(symbol, newRange)
+            setData(newData)
+        })
+    }
+
+    const price = data?.meta?.regularMarketPrice || 0
+    const prevClose = data?.meta?.previousClose || price
+    const change = price - prevClose
+    const changePercent = prevClose > 0 ? (change / prevClose) * 100 : 0
+    const isPositive = change >= 0
+
+    // Build SVG Path
+    const prices = data?.prices || []
+    const minPrice = Math.min(...prices)
+    const maxPrice = Math.max(...prices)
+    const rangePrice = maxPrice - minPrice || 1
+
+    let pathD = "M 0 100 L 100 100 Z"
+    let lineD = ""
+
+    if (prices.length > 0) {
+        const points = prices.map((p: number, i: number) => {
+            const x = (i / (prices.length - 1)) * 100
+            // give 5% padding top and bottom
+            const y = 95 - (((p - minPrice) / rangePrice) * 90)
+            return `${x},${y}`
+        })
+        
+        lineD = `M ${points.join(' L ')}`
+        pathD = `${lineD} L 100 100 L 0 100 Z`
+    }
+
+    const neonColor = isPositive ? '#bef264' : '#f43f5e'
+
     return (
-        <div className="bg-[#121212] border border-white/5 rounded-xl p-6 flex flex-col shadow-lg lg:h-[420px] hover:border-white/10 transition-colors group">
+        <div className="bg-[#121212] border border-white/5 rounded-xl p-6 flex flex-col shadow-lg lg:h-[420px] hover:border-white/10 transition-colors group relative">
+            {isPending && (
+                <div className="absolute inset-0 bg-black/20 backdrop-blur-[1px] z-20 flex items-center justify-center rounded-xl">
+                    <div className="w-8 h-8 rounded-full border-2 border-t-[#bef264] border-r-[#bef264] border-transparent animate-spin"></div>
+                </div>
+            )}
+            
             <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-8 z-10">
                 <div className="flex flex-col">
                     <span className="text-[10px] text-zinc-500 uppercase tracking-widest font-bold mb-2">Global Liquidity Index</span>
                     <div className="flex items-baseline gap-4">
-                        <h2 className="text-3xl lg:text-4xl font-black text-white font-mono tracking-tighter">$64,281.42</h2>
-                        <span className="text-sm lg:text-base font-bold font-mono text-[#bef264]">+$1,204.10 (1.82%)</span>
+                        <h2 className="text-3xl lg:text-4xl font-black text-white font-mono tracking-tighter">{formatCurrency(price)}</h2>
+                        <span className={`text-sm lg:text-base font-bold font-mono ${isPositive ? 'text-[#bef264]' : 'text-rose-500'}`}>
+                            {isPositive ? '+' : ''}{formatCurrency(change)} ({isPositive ? '+' : ''}{changePercent.toFixed(2)}%)
+                        </span>
                     </div>
                 </div>
                 
                 {/* Time Selectors */}
                 <div className="flex gap-1 md:gap-2">
-                    {['1H', '1D', '1W', '1M', 'ALL'].map((time, idx) => (
-                        <button key={time} className={`px-2 py-1 text-[10px] font-bold rounded ${idx === 1 ? 'text-[#bef264] bg-white/5' : 'text-zinc-600 hover:text-white transition-colors'}`}>
-                            {time}
+                    {(['1H', '1D', '1W', '1M', 'ALL'] as TimeRange[]).map((t) => (
+                        <button 
+                            key={t} 
+                            onClick={() => handleRangeChange(t)}
+                            className={`px-2 py-1 text-[10px] font-bold rounded ${range === t ? 'text-[#bef264] bg-white/5' : 'text-zinc-600 hover:text-white transition-colors'}`}
+                        >
+                            {t}
                         </button>
                     ))}
                 </div>
@@ -27,14 +83,14 @@ export function MainChartCard() {
             {/* Simulated Chart Area using SVG */}
             <div className="flex-1 relative w-full h-full flex flex-col justify-end mt-4">
                 {/* Y-Axis scale pseudo-labels */}
-                <div className="absolute left-0 top-0 h-full w-8 flex flex-col justify-between text-[8px] font-mono text-zinc-700 font-bold z-0 pb-6">
-                    <span>$65k</span>
-                    <span>$64k</span>
-                    <span>$63k</span>
-                    <span>$62k</span>
+                <div className="absolute left-0 top-0 h-full w-12 flex flex-col justify-between text-[9px] font-mono text-zinc-600 font-bold z-0 pb-6">
+                    <span>{formatCurrency(maxPrice)}</span>
+                    <span>{formatCurrency(minPrice + (rangePrice * 0.66))}</span>
+                    <span>{formatCurrency(minPrice + (rangePrice * 0.33))}</span>
+                    <span>{formatCurrency(minPrice)}</span>
                 </div>
 
-                <div className="relative w-full h-full ml-10 overflow-hidden flex items-end">
+                <div className="relative w-full h-full ml-14 overflow-hidden flex items-end">
                     {/* Background Grid Lines */}
                     <div className="absolute inset-0 flex flex-col justify-between pointer-events-none">
                         <div className="w-full h-[1px] bg-white/[0.02]"></div>
@@ -43,43 +99,43 @@ export function MainChartCard() {
                         <div className="w-full h-[1px] bg-white/[0.02]"></div>
                     </div>
 
-                    {/* Gradient under the line */}
+                    {/* SVG Chart */}
                     <svg className="absolute inset-0 w-full h-full" preserveAspectRatio="none" viewBox="0 0 100 100">
                         <defs>
-                            <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
+                            <linearGradient id="chartGradientPos" x1="0" y1="0" x2="0" y2="1">
                                 <stop offset="0%" stopColor="#bef264" stopOpacity="0.15" />
                                 <stop offset="100%" stopColor="#bef264" stopOpacity="0" />
                             </linearGradient>
+                            <linearGradient id="chartGradientNeg" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stopColor="#f43f5e" stopOpacity="0.15" />
+                                <stop offset="100%" stopColor="#f43f5e" stopOpacity="0" />
+                            </linearGradient>
                         </defs>
-                        <motion.path 
-                            d="M 0 60 C 20 50, 30 70, 50 20 C 70 80, 80 80, 100 0 L 100 100 L 0 100 Z"
-                            fill="url(#chartGradient)"
-                            initial={{ opacity: 0, y: 50 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.8, ease: "easeOut" }}
-                        />
-                        {/* Neon Line */}
-                        <motion.path 
-                            d="M 0 60 C 20 50, 30 70, 50 20 C 70 80, 80 80, 100 0"
-                            fill="none"
-                            stroke="#bef264"
-                            strokeWidth="1.5"
-                            vectorEffect="non-scaling-stroke"
-                            style={{ filter: 'drop-shadow(0px 0px 8px rgba(190,242,100,0.4))' }}
-                            initial={{ pathLength: 0 }}
-                            animate={{ pathLength: 1 }}
-                            transition={{ duration: 1.5, ease: "easeInOut" }}
-                        />
+                        {prices.length > 0 && (
+                            <>
+                                <motion.path 
+                                    d={pathD}
+                                    fill={`url(#${isPositive ? 'chartGradientPos' : 'chartGradientNeg'})`}
+                                    initial={{ opacity: 0, y: 50 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    key={`fill-${range}-${symbol}`}
+                                    transition={{ duration: 0.5, ease: "easeOut" }}
+                                />
+                                <motion.path 
+                                    d={lineD}
+                                    fill="none"
+                                    stroke={neonColor}
+                                    strokeWidth="1.5"
+                                    vectorEffect="non-scaling-stroke"
+                                    style={{ filter: `drop-shadow(0px 0px 8px ${neonColor}88)` }}
+                                    initial={{ pathLength: 0 }}
+                                    animate={{ pathLength: 1 }}
+                                    key={`line-${range}-${symbol}`}
+                                    transition={{ duration: 1, ease: "easeOut" }}
+                                />
+                            </>
+                        )}
                     </svg>
-
-                    {/* X-Axis scale */}
-                    <div className="absolute bottom-0 left-0 w-full flex justify-between text-[8px] font-mono text-zinc-700 font-bold -mb-4">
-                        <span>08:00</span>
-                        <span>12:00</span>
-                        <span>16:00</span>
-                        <span>20:00</span>
-                        <span>00:00</span>
-                    </div>
                 </div>
             </div>
         </div>

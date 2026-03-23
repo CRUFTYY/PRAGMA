@@ -1,6 +1,6 @@
 import { Info } from 'lucide-react'
 
-export function OrderVelocityCard() {
+export function OrderVelocityCard({ isPositive }: { isPositive?: boolean }) {
     return (
         <div className="bg-[#121212] border border-white/5 rounded-xl p-6 flex flex-col shadow-lg relative overflow-hidden group hover:border-white/10 transition-colors">
             <div className="flex justify-between items-center mb-6">
