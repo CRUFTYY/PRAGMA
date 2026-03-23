@@ -1,0 +1,248 @@
+'use client'
+
+import React, { useState, useTransition } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { X, AlertTriangle } from 'lucide-react'
+import { formatCurrency, SerializedAssetPosition, EnrichedTransaction } from '@/lib/finance'
+import { closePositionAction, getMarketPriceAction } from '@/app/dashboard/positions/actions'
+import { PrivacyMask } from '@/components/ui/privacy-mask'
+
+interface Props {
+    position: SerializedAssetPosition
+    portfolioId: string
+    isHistorical: boolean
+    history: any[]
+    isOpen: boolean
+    onClose: () => void
+}
+
+export function PositionDetailPanel({ position, portfolioId, isHistorical, history, isOpen, onClose }: Props) {
+    const [isClosing, setIsClosing] = useState(false)
+    const [closePrice, setClosePrice] = useState<number | ''>('')
+    const [isFetchingPrice, setIsFetchingPrice] = useState(false)
+    const [isPending, startTransition] = useTransition()
+
+    const pnl = isHistorical ? (position.realizedPL || 0) : (position.unrealizedPL || 0)
+    const isPositive = pnl >= 0
+    const pnlPercent = isHistorical 
+        ? (position.totalCost > 0 ? (pnl / position.totalCost) * 100 : 0)
+        : (position.unrealizedPLPercent || 0)
+
+    const currentPrice = isHistorical 
+        ? position.averageCost + (pnl / (position.quantity || 1)) 
+        : position.currentValue && position.quantity ? position.currentValue / position.quantity : 0
+
+    const handleFetchMarketPrice = async () => {
+        setIsFetchingPrice(true)
+        const price = await getMarketPriceAction(position.symbol)
+        setClosePrice(price)
+        setIsFetchingPrice(false)
+    }
+
+    const handleCloseSubmit = () => {
+        if (!closePrice || isNaN(Number(closePrice))) return
+        startTransition(() => {
+            closePositionAction(portfolioId, position.symbol, position.quantity, Number(closePrice), position.type)
+                .then(() => {
+                    setIsClosing(false)
+                    onClose() // close panel after sell
+                })
+        })
+    }
+
+    // prevent body scroll when open
+    React.useEffect(() => {
+        if (isOpen) document.body.style.overflow = 'hidden'
+        else document.body.style.overflow = 'unset'
+        return () => { document.body.style.overflow = 'unset' }
+    }, [isOpen])
+
+    return (
+        <AnimatePresence>
+            {isOpen && (
+                <>
+                    {/* Backdrop */}
+                    <motion.div 
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        onClick={onClose}
+                        className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50"
+                    />
+
+                    {/* Side Panel */}
+                    <motion.div 
+                        initial={{ x: '100%' }}
+                        animate={{ x: 0 }}
+                        exit={{ x: '100%' }}
+                        transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+                        className="fixed right-0 top-0 h-full w-full sm:w-[400px] bg-[#121215] border-l border-white/5 shadow-2xl z-50 flex flex-col overflow-y-auto"
+                    >
+                        <div className="p-6 flex-1 flex flex-col">
+                            {/* Header */}
+                            <div className="flex justify-between items-start mb-8">
+                                <div className="flex items-center gap-4">
+                                    {position.type === 'STOCK' ? (
+                                        <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center overflow-hidden flex-shrink-0">
+                                            <img 
+                                                src={`https://storage.googleapis.com/iex/api/logos/${position.symbol}.png`}
+                                                onError={(e) => {
+                                                    const target = e.target as HTMLImageElement;
+                                                    target.src = `https://ui-avatars.com/api/?name=${position.symbol}&background=121212&color=fff&size=64`;
+                                                }}
+                                                alt={position.symbol}
+                                                className="w-full h-full object-contain p-2"
+                                            />
+                                        </div>
+                                    ) : (
+                                        <div className="w-12 h-12 rounded-full bg-zinc-800 border border-white/10 flex items-center justify-center flex-shrink-0">
+                                            <span className="text-lg font-black text-white">{position.symbol.substring(0, 4)}</span>
+                                        </div>
+                                    )}
+                                    <div className="flex flex-col">
+                                        <h2 className="text-xl font-bold text-white leading-tight">{position.symbol}</h2>
+                                        <span className="text-xs text-zinc-500 font-medium">Pragma Asset</span>
+                                    </div>
+                                </div>
+                                <button onClick={onClose} className="p-2 rounded-full bg-white/[0.03] hover:bg-white/[0.08] transition-colors border border-white/5 group">
+                                    <X className="w-4 h-4 text-zinc-400 group-hover:text-white" />
+                                </button>
+                            </div>
+
+                            {/* Valor Total */}
+                            <div className="mb-6">
+                                <p className="text-[10px] text-zinc-500 uppercase tracking-widest font-bold mb-2">Valor Total</p>
+                                <h3 className="text-3xl font-mono font-black text-white tracking-tighter mb-1">
+                                    <PrivacyMask value={formatCurrency(isHistorical ? position.totalCost + pnl : (position.currentValue || 0))} />
+                                </h3>
+                                <p className={`text-sm font-bold flex items-center tracking-tight ${isPositive ? 'text-[#A3E635]' : 'text-rose-500'}`}>
+                                    {isPositive ? '+' : ''}<PrivacyMask value={formatCurrency(pnl)} /> 
+                                    <span className="opacity-80 ml-1">({isPositive ? '+' : ''}{pnlPercent.toFixed(2)}%)</span>
+                                </p>
+                            </div>
+
+                            {/* Grid Metrics */}
+                            <div className="grid grid-cols-2 gap-3 mb-8">
+                                <div className="bg-[#1A1A1F] border border-white/[0.03] rounded-xl p-4 flex flex-col justify-between">
+                                    <p className="text-[9px] uppercase tracking-widest text-zinc-500 font-bold mb-2">Costo Promedio</p>
+                                    <p className="text-sm font-mono font-bold text-white tracking-tight"><PrivacyMask value={formatCurrency(position.averageCost)} /></p>
+                                </div>
+                                <div className="bg-[#1A1A1F] border border-white/[0.03] rounded-xl p-4 flex flex-col justify-between">
+                                    <p className="text-[9px] uppercase tracking-widest text-zinc-500 font-bold mb-2">Precio Actual</p>
+                                    <p className="text-sm font-mono font-bold text-white tracking-tight"><PrivacyMask value={formatCurrency(currentPrice)} /></p>
+                                </div>
+                                <div className="bg-[#1A1A1F] border border-white/[0.03] rounded-xl p-4 flex flex-col justify-between">
+                                    <p className="text-[9px] uppercase tracking-widest text-zinc-500 font-bold mb-2">Inversión</p>
+                                    <p className="text-sm font-mono font-bold text-white tracking-tight"><PrivacyMask value={formatCurrency(position.totalCost)} /></p>
+                                </div>
+                                <div className="bg-[#1A1A1F] border border-white/[0.03] rounded-xl p-4 flex flex-col justify-between">
+                                    <p className="text-[9px] uppercase tracking-widest text-zinc-500 font-bold mb-2">Acciones</p>
+                                    <p className="text-sm font-mono font-bold text-white tracking-tight"><PrivacyMask value={position.quantity.toFixed(4)} /></p>
+                                </div>
+                            </div>
+
+                            {/* Actividad Reciente List */}
+                            <div className="flex flex-col flex-1">
+                                <h4 className="text-[13px] font-bold text-white mb-4 pb-3 border-b border-white/[0.08]">Actividad Reciente</h4>
+                                <div className="flex flex-col gap-6">
+                                    {history.slice(0, 10).map((tx, idx) => {
+                                        const type = tx.transaction_type || tx.type;
+                                        const isBuy = type === 'BUY' || type === 'DEPOSIT';
+                                        
+                                        return (
+                                            <div key={tx.id || idx} className="flex justify-between items-start">
+                                                <div className="flex flex-col">
+                                                    <span className="text-xs font-semibold text-zinc-200 mb-0.5">{isBuy ? 'Compra' : 'Venta'}</span>
+                                                    <span className="text-[10px] font-mono text-zinc-500">
+                                                        {new Date(tx.executed_at).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric'})}
+                                                    </span>
+                                                </div>
+                                                <div className="flex flex-col items-end text-right">
+                                                    <span className="text-xs font-semibold font-mono text-white mb-0.5">
+                                                        {tx.quantity} a {formatCurrency(tx.price_per_unit || 0)}
+                                                    </span>
+                                                    <span className="text-[10px] font-mono text-zinc-500">
+                                                        {formatCurrency((tx.quantity || 0) * (tx.price_per_unit || 0))}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        )
+                                    })}
+                                    {history.length === 0 && (
+                                        <p className="text-[11px] text-zinc-500 py-2">No tienes transacciones para este activo.</p>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Sticky Bottom Actions */}
+                        <div className="p-6 bg-[#121215] border-t border-white/[0.05] mt-auto">
+                            {!isHistorical && portfolioId !== 'global' && isClosing && (
+                                <motion.div 
+                                    initial={{ opacity: 0, height: 0, marginBottom: 0 }}
+                                    animate={{ opacity: 1, height: 'auto', marginBottom: 20 }}
+                                    exit={{ opacity: 0, height: 0, marginBottom: 0 }}
+                                    className="overflow-hidden"
+                                >
+                                    <div className="bg-[#1A1A1F] border border-rose-500/20 rounded-2xl p-4 flex flex-col gap-3 relative shadow-2xl">
+                                        <div className="flex justify-between items-center mb-1">
+                                            <h4 className="text-sm font-bold text-white flex items-center gap-2">
+                                                <AlertTriangle className="w-4 h-4 text-rose-500" />
+                                                Cerrar Operación
+                                            </h4>
+                                            <button onClick={() => setIsClosing(false)} className="text-zinc-500 hover:text-white"><X className="w-4 h-4"/></button>
+                                        </div>
+                                        <p className="text-[11px] text-zinc-400 leading-relaxed">
+                                            Estás a punto de liquidar la posición entera de <strong className="text-white bg-white/10 px-1 py-0.5 rounded">{position.quantity.toFixed(4)}</strong> nominales.
+                                        </p>
+                                        <div className="flex gap-2">
+                                            <input 
+                                                type="number"
+                                                value={closePrice}
+                                                onChange={(e) => setClosePrice(Number(e.target.value))}
+                                                placeholder="Precio ($)"
+                                                className="flex-1 bg-black border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-rose-500/50"
+                                            />
+                                            <button 
+                                                onClick={handleFetchMarketPrice}
+                                                disabled={isFetchingPrice}
+                                                className="px-3 py-2 bg-white/5 border border-white/10 text-[10px] uppercase tracking-widest font-bold text-zinc-300 rounded-xl"
+                                            >
+                                                {isFetchingPrice ? '...' : 'Último'}
+                                            </button>
+                                        </div>
+                                        <button 
+                                            onClick={handleCloseSubmit}
+                                            disabled={isPending || !closePrice}
+                                            className="w-full mt-1 py-2.5 text-xs font-bold bg-rose-500/90 text-white rounded-xl hover:bg-rose-500 disabled:opacity-50"
+                                        >
+                                            {isPending ? 'Cerrando...' : 'Confirmar Venta'}
+                                        </button>
+                                    </div>
+                                </motion.div>
+                            )}
+
+                            <div className="grid grid-cols-2 gap-3">
+                                <button 
+                                    onClick={() => {
+                                        if (portfolioId === 'global') alert('Selecciona un portafolio para operar.')
+                                        else setIsClosing(!isClosing)
+                                    }}
+                                    className={`py-3.5 rounded-xl text-[13px] font-bold transition-all border ${isClosing ? 'bg-white/5 border-white/10 text-white' : 'bg-[#1A1A1F] border-white/5 text-zinc-300 hover:text-white hover:border-white/20'}`}
+                                >
+                                    Vender
+                                </button>
+                                <button 
+                                    className="py-3.5 rounded-xl bg-[#A3E635] text-[#121215] border border-[#bef264]/50 shadow-[0_0_20px_rgba(163,230,53,0.2)] hover:bg-[#bef264] hover:shadow-[0_0_25px_rgba(163,230,53,0.3)] text-[13px] font-extrabold transition-all"
+                                >
+                                    Comprar
+                                </button>
+                            </div>
+                        </div>
+
+                    </motion.div>
+                </>
+            )}
+        </AnimatePresence>
+    )
+}
