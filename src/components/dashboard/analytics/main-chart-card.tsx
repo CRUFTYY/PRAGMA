@@ -17,7 +17,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
     const containerRef = useRef<HTMLDivElement>(null)
 
     // Layout configuration
-    const CHART_TOP = "mt-[104px]" // Was 88px, increased to give header space
+    const CHART_TOP = "mt-[104px]"
     const CHART_LEFT = "ml-[80px]"
     const CHART_RIGHT = "mr-6"
     const CHART_BOTTOM = "mb-8"
@@ -69,7 +69,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
         const index = getIndexFromX(clientX)
         if (index === -1) return
         setIsSelecting(true)
-        setSelection({ start: index, index })
+        setSelection({ start: index, end: index })
     }
 
     const handleMouseMove = (e: React.MouseEvent | React.TouchEvent) => {
@@ -122,7 +122,6 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
         <div className="lg:h-[420px] group relative h-full">
             {/* LAYER 0: VISUAL BACKGROUND & CLIPPED CHART */}
             <div className="absolute inset-0 bg-[#121212] border border-white/5 rounded-xl shadow-lg hover:border-white/10 transition-all overflow-hidden z-0">
-                {/* Visual SVG - CLIPPED by parent overflow-hidden */}
                 <div className={`absolute inset-0 pointer-events-none ${CHART_TOP} ${CHART_LEFT} ${CHART_RIGHT} ${CHART_BOTTOM} overflow-hidden`}>
                     <svg className="w-full h-full" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none">
                         <defs>
@@ -161,7 +160,6 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                     </svg>
                 </div>
 
-                {/* Grid Background */}
                 <div className={`absolute inset-0 ${CHART_TOP} ${CHART_LEFT} ${CHART_RIGHT} ${CHART_BOTTOM} flex flex-col justify-between pointer-events-none opacity-20`}>
                     <div className="w-full h-[1px] bg-white/[0.1]"></div>
                     <div className="w-full h-[1px] bg-white/[0.1]"></div>
@@ -169,7 +167,6 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                     <div className="w-full h-[1px] bg-white/[0.1]"></div>
                 </div>
 
-                {/* Y-Axis Labels */}
                 <div className={`absolute left-6 ${CHART_TOP} h-[calc(100%-136px)] w-12 flex flex-col justify-between text-[9px] font-mono text-zinc-600 font-bold z-0 pointer-events-none`}>
                     <span>{formatCurrency(maxPrice)}</span>
                     <span>{formatCurrency(minPrice + (rangePrice * 0.66))}</span>
@@ -178,7 +175,6 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                 </div>
             </div>
 
-            {/* LAYER 10: TEXT CONTENT & INTERACTIVE UI (Elevated to z-30 for clickability) */}
             <div className="relative h-full flex flex-col z-30 pointer-events-none p-6">
                 {isPending && (
                     <div className="absolute inset-0 bg-black/20 backdrop-blur-[1px] z-50 flex items-center justify-center rounded-xl pointer-events-auto">
@@ -215,7 +211,6 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                 </div>
             </div>
 
-            {/* LAYER 20: INTERACTION & SELECTION (z-20, Below UI) */}
             <div className="absolute inset-0 z-20 pointer-events-none overflow-visible">
                 <div 
                     ref={containerRef}
@@ -228,7 +223,6 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                     onTouchMove={handleMouseMove}
                     onTouchEnd={stopSelecting}
                 >
-                    {/* SVG 2: Selection Markers */}
                     <svg className="absolute inset-0 w-full h-full overflow-visible pointer-events-none" viewBox={`0 0 ${width} ${height}`}>
                         {selection && width > 0 && (
                             <>
@@ -267,7 +261,6 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                         )}
                     </svg>
 
-                    {/* Tooltip */}
                     <AnimatePresence>
                         {selection && selection.start !== selection.end && (
                             <motion.div 
