@@ -2,7 +2,7 @@
 
 import React, { useState, useTransition } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Link2, Lock, Unlock, CheckCircle2, ChevronDown, AlertTriangle } from 'lucide-react'
+import { Link2, Lock, Unlock, CheckCircle2, ChevronDown, AlertTriangle, History } from 'lucide-react'
 import { formatCurrency, SerializedAssetPosition } from '@/lib/finance'
 import { closePositionAction, getMarketPriceAction } from '@/app/dashboard/positions/actions'
 import { PrivacyMask } from '@/components/ui/privacy-mask'
@@ -11,12 +11,14 @@ interface Props {
     position: SerializedAssetPosition
     portfolioId: string
     isHistorical?: boolean
+    history?: any[]
 }
 
-export function PositionCard({ position, portfolioId, isHistorical = false }: Props) {
+export function PositionCard({ position, portfolioId, isHistorical = false, history = [] }: Props) {
     const [privacyMode, setPrivacyMode] = useState(false)
     const [isSharing, setIsSharing] = useState(false)
     const [isCopied, setIsCopied] = useState(false)
+    const [showHistory, setShowHistory] = useState(false)
     
     // Close Position State
     const [isClosing, setIsClosing] = useState(false)
@@ -211,18 +213,30 @@ export function PositionCard({ position, portfolioId, isHistorical = false }: Pr
                 <div className="flex gap-2">
                     <button 
                         onClick={() => setPrivacyMode(!privacyMode)}
-                        className="flex-1 py-2.5 flex items-center justify-center gap-2 text-[11px] uppercase tracking-widest font-bold text-zinc-400 bg-white/[0.03] border border-white/[0.05] rounded-xl hover:text-white hover:bg-white/[0.08] hover:border-white/10 transition-all duration-300"
+                        className="flex-1 py-2.5 flex items-center justify-center gap-1.5 text-[9px] md:text-[10px] uppercase tracking-widest font-bold text-zinc-400 bg-white/[0.03] border border-white/[0.05] rounded-xl hover:text-white hover:bg-white/[0.08] hover:border-white/10 transition-all duration-300"
                     >
-                        {privacyMode ? <Lock className="w-3.5 h-3.5" /> : <Unlock className="w-3.5 h-3.5" />}
+                        {privacyMode ? <Lock className="w-3 h-3" /> : <Unlock className="w-3 h-3" />}
                         {privacyMode ? 'Mostrar' : 'Ocultar'}
                     </button>
                     
                     <button 
-                        onClick={handleShare}
-                        className="flex-1 py-2.5 flex items-center justify-center gap-2 text-[11px] uppercase tracking-widest font-bold text-zinc-400 bg-white/[0.03] border border-white/[0.05] rounded-xl hover:text-white hover:bg-white/[0.08] hover:border-white/10 transition-all duration-300"
+                        onClick={() => setShowHistory(!showHistory)}
+                        className={`flex-1 py-2.5 flex items-center justify-center gap-1.5 text-[9px] md:text-[10px] uppercase tracking-widest font-bold border rounded-xl transition-all duration-300 ${
+                            showHistory 
+                                ? 'bg-white/[0.05] text-white border-white/10 shadow-[0_4px_12px_rgba(255,255,255,0.05)]' 
+                                : 'text-zinc-400 bg-white/[0.03] border-white/[0.05] hover:text-white hover:bg-white/[0.08] hover:border-white/10'
+                        }`}
                     >
-                        {isCopied ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Link2 className="w-3.5 h-3.5" />}
-                        {isCopied ? 'Copiado' : 'Compartir'}
+                        <History className="w-3 h-3" />
+                        Historial
+                    </button>
+
+                    <button 
+                        onClick={handleShare}
+                        className="flex-1 py-2.5 flex items-center justify-center gap-1.5 text-[9px] md:text-[10px] uppercase tracking-widest font-bold text-zinc-400 bg-white/[0.03] border border-white/[0.05] rounded-xl hover:text-white hover:bg-white/[0.08] hover:border-white/10 transition-all duration-300"
+                    >
+                        {isCopied ? <CheckCircle2 className="w-3 h-3" /> : <Link2 className="w-3 h-3" />}
+                        {isCopied ? 'Copiado' : 'Share'}
                     </button>
                 </div>
 
@@ -282,6 +296,65 @@ export function PositionCard({ position, portfolioId, isHistorical = false }: Pr
                                     >
                                         {isPending ? 'Cerrando...' : 'Confirmar Venta'}
                                     </button>
+                                </div>
+                            </div>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
+
+                {/* History Panel */}
+                <AnimatePresence>
+                    {showHistory && (
+                        <motion.div 
+                            initial={{ opacity: 0, height: 0, marginTop: 0 }}
+                            animate={{ opacity: 1, height: 'auto', marginTop: 8 }}
+                            exit={{ opacity: 0, height: 0, marginTop: 0 }}
+                            className="overflow-hidden"
+                        >
+                            <div className="bg-[#121213] border border-white/[0.08] rounded-2xl p-4 flex flex-col gap-3 relative shadow-[0_8px_30px_rgba(0,0,0,0.5)]">
+                                <h4 className="text-sm font-bold text-white flex items-center gap-2 mb-1">
+                                    <History className="w-4 h-4 text-zinc-400" />
+                                    Actividad Reciente
+                                </h4>
+                                <div className="flex flex-col gap-2 max-h-48 overflow-y-auto pr-1">
+                                    {history.map((tx, idx) => {
+                                        const type = tx.transaction_type || tx.type;
+                                        const isBuy = type === 'BUY' || type === 'DEPOSIT';
+                                        const isSell = type === 'SELL' || type === 'WITHDRAWAL';
+                                        const isDiv = type === 'DIVIDEND';
+                                        
+                                        return (
+                                            <div key={tx.id || idx} className="flex justify-between items-center bg-white/[0.02] border border-white/[0.02] rounded-xl p-3">
+                                                <div className="flex flex-col gap-1">
+                                                    <div className="flex items-center gap-2">
+                                                        <span className={`text-[8px] sm:text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-widest ${
+                                                            isBuy ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' 
+                                                            : isSell ? 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
+                                                            : 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20'
+                                                        }`}>
+                                                            {type === 'BUY' ? 'Compra' : type === 'SELL' ? 'Venta' : type === 'DIVIDEND' ? 'Dividendo' : type}
+                                                        </span>
+                                                        <span className="text-[10px] text-zinc-500 font-medium whitespace-nowrap">
+                                                            {new Date(tx.executed_at).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: '2-digit'})}
+                                                        </span>
+                                                    </div>
+                                                    <div className="text-[11px] text-zinc-400 flex items-center gap-1 flex-wrap">
+                                                        <strong className="text-white">{tx.quantity}</strong> <span>nom.</span>
+                                                        <span className="text-zinc-600 px-0.5">@</span>
+                                                        <span className="text-white font-mono">{formatCurrency(tx.price_per_unit || 0)}</span>
+                                                    </div>
+                                                </div>
+                                                <div className="text-right flex flex-col items-end flex-shrink-0">
+                                                    <span className="text-[11px] sm:text-xs font-bold font-mono text-white">
+                                                        {formatCurrency((tx.quantity || 0) * (tx.price_per_unit || 0))}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        )
+                                    })}
+                                    {history.length === 0 && (
+                                        <p className="text-xs text-zinc-500 text-center py-4">No hay actividad registrada.</p>
+                                    )}
                                 </div>
                             </div>
                         </motion.div>

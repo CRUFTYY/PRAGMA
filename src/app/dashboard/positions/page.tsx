@@ -78,7 +78,13 @@ export default async function PositionsPage() {
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                         {activePositions.map(pos => (
-                            <PositionCard key={`active-${pos.symbol}`} position={pos} portfolioId={validPortfolioId || 'global'} isHistorical={false} />
+                            <PositionCard 
+                                key={`active-${pos.symbol}`} 
+                                position={pos} 
+                                portfolioId={validPortfolioId || 'global'} 
+                                isHistorical={false} 
+                                history={(transactions || []).filter((t: any) => (t.asset_symbol || t.symbol) === pos.symbol)}
+                            />
                         ))}
                     </div>
                 )}
@@ -95,7 +101,13 @@ export default async function PositionsPage() {
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                         {historicalPositions.map(pos => (
-                            <PositionCard key={`hist-${pos.symbol}`} position={pos} portfolioId={validPortfolioId || 'global'} isHistorical={true} />
+                            <PositionCard 
+                                key={`hist-${pos.symbol}`} 
+                                position={pos} 
+                                portfolioId={validPortfolioId || 'global'} 
+                                isHistorical={true} 
+                                history={(transactions || []).filter((t: any) => (t.asset_symbol || t.symbol) === pos.symbol)}
+                            />
                         ))}
                     </div>
                 )}
