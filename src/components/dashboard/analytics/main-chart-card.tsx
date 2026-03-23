@@ -149,6 +149,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
             </div>
 
             <div className="flex-1 relative w-full h-full flex flex-col justify-end mt-4 px-6 pb-6">
+                {/* Y-Axis scale pseudo-labels */}
                 <div className="absolute left-6 top-0 h-full w-12 flex flex-col justify-between text-[9px] font-mono text-zinc-600 font-bold z-0 pb-6 pointer-events-none">
                     <span>{formatCurrency(maxPrice)}</span>
                     <span>{formatCurrency(minPrice + (rangePrice * 0.66))}</span>
@@ -174,7 +175,8 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                         <div className="w-full h-[1px] bg-white/[0.1]"></div>
                     </div>
 
-                    <svg className="absolute inset-0 w-full h-full overflow-visible" viewBox={`0 0 ${width} ${height}`}>
+                    {/* SVG 1: Chart Data (Line and Gradient) - CLIPPED */}
+                    <svg className="absolute inset-0 w-full h-full overflow-hidden" viewBox={`0 0 ${width} ${height}`}>
                         <defs>
                             <linearGradient id="chartGradientPos" x1="0" y1="0" x2="0" y2="1">
                                 <stop offset="0%" stopColor="#bef264" stopOpacity="0.3" />
@@ -207,42 +209,45 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                                     vectorEffect="non-scaling-stroke"
                                     style={{ filter: `drop-shadow(0px 0px 10px ${neonColor}aa)` }}
                                 />
+                            </>
+                        )}
+                    </svg>
 
-                                {selection && (
-                                    <>
-                                        <rect 
-                                            x={Math.min((selection.start / (prices.length - 1)) * width, (selection.end / (prices.length - 1)) * width)}
-                                            y="0"
-                                            width={Math.abs(((selection.end - selection.start) / (prices.length - 1)) * width)}
-                                            height={height}
-                                            fill={neonColor}
-                                            fillOpacity="0.08"
-                                        />
-                                        {[selection.start, selection.end].map((idx, i) => {
-                                            const x = (idx / (prices.length - 1)) * width
-                                            const p = prices[idx]
-                                            const y = (height * 0.85) - (((p - minPrice) / rangePrice) * (height * 0.75))
-                                            return (
-                                                <g key={`select-${idx}-${i}`}>
-                                                    <line 
-                                                        x1={x} y1="-20" x2={x} y2={height + 20}
-                                                        stroke={neonColor}
-                                                        strokeWidth="1.5"
-                                                        strokeDasharray="4,4"
-                                                        strokeOpacity="0.6"
-                                                    />
-                                                    <circle 
-                                                        cx={x} cy={y} r="5"
-                                                        fill={neonColor}
-                                                        stroke="#000"
-                                                        strokeWidth="2"
-                                                        style={{ filter: `drop-shadow(0px 0px 8px ${neonColor})` }}
-                                                    />
-                                                </g>
-                                            )
-                                        })}
-                                    </>
-                                )}
+                    {/* SVG 2: Selection Overlay - OVERFLOW VISIBLE */}
+                    <svg className="absolute inset-0 w-full h-full overflow-visible pointer-events-none" viewBox={`0 0 ${width} ${height}`}>
+                        {selection && width > 0 && (
+                            <>
+                                <rect 
+                                    x={Math.min((selection.start / (prices.length - 1)) * width, (selection.end / (prices.length - 1)) * width)}
+                                    y="0"
+                                    width={Math.abs(((selection.end - selection.start) / (prices.length - 1)) * width)}
+                                    height={height}
+                                    fill={neonColor}
+                                    fillOpacity="0.1"
+                                />
+                                {[selection.start, selection.end].map((idx, i) => {
+                                    const x = (idx / (prices.length - 1)) * width
+                                    const p = prices[idx]
+                                    const y = (height * 0.85) - (((p - minPrice) / rangePrice) * (height * 0.75))
+                                    return (
+                                        <g key={`select-marker-${idx}-${i}`}>
+                                            <line 
+                                                x1={x} y1="-30" x2={x} y2={height + 30}
+                                                stroke={neonColor}
+                                                strokeWidth="1.5"
+                                                strokeDasharray="4,4"
+                                                strokeOpacity="0.6"
+                                            />
+                                            <circle 
+                                                cx={x} cy={y} r="5"
+                                                fill={neonColor}
+                                                stroke="#000"
+                                                strokeWidth="2"
+                                                style={{ filter: `drop-shadow(0px 0px 8px ${neonColor})` }}
+                                            />
+                                        </g>
+                                    )
+                                })}
                             </>
                         )}
                     </svg>
@@ -257,11 +262,11 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                             className="absolute z-[100] pointer-events-none"
                             style={{ 
                                 left: `${64 + (Math.min(selection.start, selection.end) + Math.abs(selection.start - selection.end)/2) / (prices.length - 1) * width}px`,
-                                top: '-20px', // Move it higher to avoid clipping
+                                top: '10px', // Adjusted to be inside card but visible
                                 transform: 'translateX(-50%)'
                             }}
                         >
-                            <div className="bg-black/95 border border-[#bef264]/30 backdrop-blur-xl rounded-lg px-3 py-2 shadow-[0_0_30px_rgba(0,0,0,0.5)] flex items-center gap-3 whitespace-nowrap border-glow">
+                            <div className="bg-black/95 border border-[#bef264]/30 backdrop-blur-xl rounded-lg px-3 py-2 shadow-[0_0_30px_rgba(0,0,0,0.5)] flex items-center gap-3 whitespace-nowrap overflow-visible">
                                 {(() => {
                                     const p1 = prices[selection.start]
                                     const p2 = prices[selection.end]
