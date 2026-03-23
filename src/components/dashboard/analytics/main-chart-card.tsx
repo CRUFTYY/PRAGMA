@@ -127,17 +127,15 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                                     key={`fill-${range}-${symbol}`}
                                     transition={{ duration: 0.5, ease: "easeOut" }}
                                 />
-                                <motion.path 
+                                <path 
                                     d={lineD}
                                     fill="none"
                                     stroke={neonColor}
                                     strokeWidth="2"
+                                    strokeLinejoin="round"
+                                    strokeLinecap="round"
                                     vectorEffect="non-scaling-stroke"
-                                    style={{ filter: `drop-shadow(0px 0px 8px ${neonColor}88)` }}
-                                    initial={{ pathLength: 0 }}
-                                    animate={{ pathLength: 1 }}
-                                    key={`line-${range}-${symbol}`}
-                                    transition={{ duration: 1, ease: "easeOut" }}
+                                    style={{ filter: `drop-shadow(0px 0px 10px ${neonColor}aa)` }}
                                 />
                             </>
                         )}
