@@ -18,7 +18,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
 
     // Layout configuration
     const CHART_TOP = "mt-[104px]"
-    const CHART_LEFT = "ml-[80px]"
+    const CHART_LEFT = "ml-[84px]" // Slightly wider to accommodate larger text
     const CHART_RIGHT = "mr-6"
     const CHART_BOTTOM = "mb-8"
 
@@ -169,18 +169,18 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                     <div className="w-full h-[1px] bg-white/[0.1]"></div>
                 </div>
 
-                {/* Fixed Y-Axis Labels */}
-                <div className={`absolute left-6 ${CHART_TOP} h-[calc(100%-136px)] w-12 flex flex-col justify-between text-[9px] font-mono text-zinc-600 font-bold z-0 pointer-events-none transition-opacity duration-300 ${selection ? 'opacity-20' : 'opacity-100'}`}>
+                {/* Fixed Y-Axis Labels - ENLARGED */}
+                <div className={`absolute left-4 ${CHART_TOP} h-[calc(100%-136px)] w-14 flex flex-col justify-between text-[11px] font-mono text-zinc-600 font-bold z-0 pointer-events-none transition-opacity duration-300 ${selection ? 'opacity-10' : 'opacity-100'}`}>
                     <span>{formatCurrency(maxPrice)}</span>
                     <span>{formatCurrency(minPrice + (rangePrice * 0.66))}</span>
                     <span>{formatCurrency(minPrice + (rangePrice * 0.33))}</span>
                     <span>{formatCurrency(minPrice)}</span>
                 </div>
 
-                {/* DYNAMIC Y-Axis Labels (Selection) */}
+                {/* DYNAMIC Y-Axis Labels (Selection) - ENLARGED & CONTRASTED */}
                 <AnimatePresence>
                     {selection && (
-                        <div className={`absolute left-4 ${CHART_TOP} h-[calc(100%-136px)] w-14 z-50 pointer-events-none`}>
+                        <div className={`absolute left-2.5 ${CHART_TOP} h-[calc(100%-136px)] w-18 z-50 pointer-events-none`}>
                             {[selection.start, selection.end].map((idx, i) => {
                                 const p = prices[idx]
                                 const y = (height * 0.85) - (((p - minPrice) / rangePrice) * (height * 0.75))
@@ -190,7 +190,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                                         initial={{ opacity: 0, x: -10 }}
                                         animate={{ opacity: 1, x: 0 }}
                                         exit={{ opacity: 0, x: -10 }}
-                                        className="absolute bg-[#00ffa3] text-black text-[9px] font-black font-mono px-1.5 py-0.5 rounded shadow-[0_0_10px_rgba(0,255,163,0.5)] whitespace-nowrap"
+                                        className="absolute bg-[#00ffa3] text-black text-xs font-black font-mono px-2 py-0.5 rounded shadow-[0_0_15px_rgba(0,255,163,0.6)] whitespace-nowrap z-50"
                                         style={{ top: `${y}px`, transform: 'translateY(-50%)' }}
                                     >
                                         {formatCurrency(p)}
