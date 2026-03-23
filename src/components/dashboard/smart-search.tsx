@@ -35,11 +35,19 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType }: SmartSe
     const [isOpen, setIsOpen] = useState(false)
     const debouncedQuery = useDebounce(query, 300)
     const dropdownRef = useRef<HTMLDivElement>(null)
+    const isInitialMount = useRef(true) // To prevent auto-opening on page load
 
     useEffect(() => {
         const fetchResults = async () => {
-            if (!debouncedQuery || debouncedQuery.length < 2) {
+            if (!debouncedQuery || debouncedQuery.length < 1) {
                 setResults([])
+                setIsOpen(false)
+                return
+            }
+
+            // If it's the initial load with the default value, don't fetch or open
+            if (isInitialMount.current && debouncedQuery === formatSymbolDisplay(defaultValue, filterType)) {
+                isInitialMount.current = false
                 return
             }
 
@@ -49,11 +57,16 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType }: SmartSe
                 const res = await fetch(`/api/market/search?q=${encodeURIComponent(debouncedQuery)}${typeParam}`)
                 const data = await res.json()
                 setResults(data)
-                setIsOpen(true)
+                
+                // Only open if the user has actually interacted or typed
+                if (!isInitialMount.current) {
+                    setIsOpen(true)
+                }
             } catch (error) {
                 console.error("Search fetch error:", error)
             } finally {
                 setIsLoading(false)
+                isInitialMount.current = false
             }
         }
 
@@ -81,9 +94,14 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType }: SmartSe
                     value={query}
                     onChange={(e) => {
                         setQuery(e.target.value)
-                        setIsOpen(true)
+                        // This allows subsequent results (e.g., when the user types) to open the dropdown
+                        isInitialMount.current = false 
                     }}
-                    onFocus={() => query.length >= 2 && setIsOpen(true)}
+                    onFocus={() => {
+                        if (query.length >= 1) {
+                            setIsOpen(true)
+                        }
+                    }}
                 />
                 <div className="absolute left-[var(--space-3)] top-1/2 -translate-y-1/2 text-[var(--text-tertiary)]">
                     {isLoading ? <Loader2 className="w-4 h-4 animate-spin text-blue-400" /> : <Search className="w-4 h-4" />}
