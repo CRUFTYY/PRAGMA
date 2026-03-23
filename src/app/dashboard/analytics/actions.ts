@@ -21,6 +21,35 @@ interface ChartDataResponse {
     error?: string;
 }
 
+/**
+ * Sanitizes symbols to be Yahoo-Finance-friendly.
+ * Converts BINANCE:BTCUSDT -> BTC-USD, etc.
+ */
+function sanitizeSymbolForYahoo(symbol: string): string {
+    let s = symbol.toUpperCase();
+    
+    // Remove BINANCE: prefix
+    if (s.startsWith('BINANCE:')) {
+        s = s.replace('BINANCE:', '');
+    }
+    
+    // Handle USDT/USDC -> USD
+    if (s.endsWith('USDT')) {
+        s = s.replace('USDT', '-USD');
+    } else if (s.endsWith('USDC')) {
+        s = s.replace('USDC', '-USD');
+    }
+    
+    // Ensure crypto symbols have -USD (e.g. BTC -> BTC-USD)
+    // Common cryptos list or regex
+    const commonCryptos = ['BTC', 'ETH', 'SOL', 'BNB', 'XRP', 'ADA', 'DOGE', 'AVAX', 'DOT', 'MATIC'];
+    if (commonCryptos.includes(s)) {
+        s = `${s}-USD`;
+    }
+
+    return s;
+}
+
 export async function fetchAssetChartData(symbol: string, range: TimeRange): Promise<ChartDataResponse> {
     const yfHeaders = {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
@@ -55,16 +84,16 @@ export async function fetchAssetChartData(symbol: string, range: TimeRange): Pro
             break;
     }
 
-    const fetchSymbol = symbol.toUpperCase()
+    const fetchSymbol = sanitizeSymbolForYahoo(symbol);
 
     try {
-        // Fetch chart and quote in parallel
+        // Using query1 for both as it's typically more resilient
         const [chartRes, quoteRes] = await Promise.all([
             fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${fetchSymbol}?interval=${yfInterval}&range=${yfRange}`, { 
                 headers: yfHeaders,
                 next: { revalidate: 60 } 
             }),
-            fetch(`https://query2.finance.yahoo.com/v7/finance/quote?symbols=${fetchSymbol}`, { 
+            fetch(`https://query1.finance.yahoo.com/v7/finance/quote?symbols=${fetchSymbol}`, { 
                 headers: yfHeaders,
                 next: { revalidate: 60 } 
             })
@@ -79,10 +108,6 @@ export async function fetchAssetChartData(symbol: string, range: TimeRange): Pro
         let quoteData: any = null;
         if (quoteRes.ok) {
             quoteData = await quoteRes.json();
-        } else {
-            // Fallback for quote if query2 is down
-            const fallbackQuoteRes = await fetch(`https://query1.finance.yahoo.com/v7/finance/quote?symbols=${fetchSymbol}`, { headers: yfHeaders });
-            if (fallbackQuoteRes.ok) quoteData = await fallbackQuoteRes.json();
         }
 
         const quote = quoteData?.quoteResponse?.result?.[0] || {};
@@ -107,6 +132,7 @@ export async function fetchAssetChartData(symbol: string, range: TimeRange): Pro
         });
 
         // Use quote data primarily, then fallback to chart meta
+        // For crypto, marketCap is sometimes null even if available, we check both
         return {
             timestamps: cleanTimestamps,
             prices: cleanPrices,
@@ -116,12 +142,13 @@ export async function fetchAssetChartData(symbol: string, range: TimeRange): Pro
                 previousClose: quote.regularMarketPreviousClose || meta.chartPreviousClose || cleanPrices[0] || 0,
                 regularMarketVolume: quote.regularMarketVolume || meta.regularMarketVolume || 0,
                 currency: meta.currency || 'USD',
-                marketCap: quote.marketCap || undefined,
+                // Fallbacks for Market Cap & 52W Range
+                marketCap: quote.marketCap || quote.marketStateCap || undefined,
                 shortName: quote.shortName || meta.shortName || undefined,
                 longName: quote.longName || undefined,
                 averageDailyVolume3Month: quote.averageDailyVolume3Month || undefined,
-                fiftyTwoWeekLow: quote.fiftyTwoWeekLow || undefined,
-                fiftyTwoWeekHigh: quote.fiftyTwoWeekHigh || undefined
+                fiftyTwoWeekLow: quote.fiftyTwoWeekLow || meta.fiftyTwoWeekLow || undefined,
+                fiftyTwoWeekHigh: quote.fiftyTwoWeekHigh || meta.fiftyTwoWeekHigh || undefined
             }
         };
 
