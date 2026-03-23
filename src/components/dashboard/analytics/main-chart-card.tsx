@@ -14,17 +14,13 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
     const [selection, setSelection] = useState<{ start: number, end: number } | null>(null)
     const [isSelecting, setIsSelecting] = useState(false)
     const [dimensions, setDimensions] = useState({ width: 0, height: 0 })
-    const containerRef = useRef<HTMLDivElement>(null)
-
-    // Layout configuration
-    const CHART_TOP = "mt-[104px]"
-    const CHART_LEFT = "ml-[92px]"
-    const CHART_RIGHT = "mr-6"
-    const CHART_BOTTOM = "mb-8"
+    
+    // The ref strictly maps to the SVG drawing container for accurate getBoundingClientRect mapping
+    const chartAreaRef = useRef<HTMLDivElement>(null)
 
     // Sync dimensions using ResizeObserver
     useEffect(() => {
-        if (!containerRef.current) return
+        if (!chartAreaRef.current) return
         const observer = new ResizeObserver((entries) => {
             const entry = entries[0]
             if (entry) {
@@ -34,7 +30,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                 })
             }
         })
-        observer.observe(containerRef.current)
+        observer.observe(chartAreaRef.current)
         return () => observer.disconnect()
     }, [])
 
@@ -55,8 +51,8 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
     }
 
     const getIndexFromX = (clientX: number) => {
-        if (!containerRef.current || dimensions.width === 0) return -1
-        const rect = containerRef.current.getBoundingClientRect()
+        if (!chartAreaRef.current || dimensions.width === 0) return -1
+        const rect = chartAreaRef.current.getBoundingClientRect()
         const x = Math.max(0, Math.min(clientX - rect.left, rect.width))
         const prices = data?.prices || []
         if (prices.length < 2) return 0
@@ -109,6 +105,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
     if (prices.length > 1 && width > 0) {
         const points = prices.map((p: number, i: number) => {
             const x = (i / (prices.length - 1)) * width
+            // Map values between height * 0.1 and height * 0.85 
             const y = (height * 0.85) - (((p - minPrice) / rangePrice) * (height * 0.75))
             return `${x.toFixed(2)},${y.toFixed(2)}`
         })
@@ -118,13 +115,151 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
 
     const neonColor = isPositive ? '#00ffa3' : '#f43f5e'
 
+    const renderTooltipContent = () => {
+        if (!selection || !data) return null;
+        
+        const isSinglePoint = selection.start === selection.end;
+        
+        if (isSinglePoint) {
+            const p = prices[selection.start];
+            const d = new Date(data.timestamps[selection.start]);
+            const formatDate = (date: Date) => date.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+            return (
+                <>
+                    <div className={`font-mono font-bold text-sm text-[var(--text-primary)]`}>
+                        {formatCurrency(p)}
+                    </div>
+                    <div className="h-4 w-[1px] bg-white/10 mx-2 md:mx-3" />
+                    <div className="text-[10px] md:text-xs font-bold text-zinc-400 uppercase tracking-tight">
+                        {formatDate(d)}
+                    </div>
+                </>
+            );
+        }
+
+        // Processing range tooltip
+        const p1 = prices[selection.start]
+        const p2 = prices[selection.end]
+        const diff = p2 - p1
+        const perc = (p2 / p1 - 1) * 100
+        const d1 = new Date(data.timestamps[selection.start])
+        const d2 = new Date(data.timestamps[selection.end])
+        const isUp = diff >= 0
+        const formatDate = (date: Date) => date.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
+        
+        return (
+            <>
+                <div className={`flex items-center gap-1.5 font-mono font-bold text-xs md:text-sm ${isUp ? 'text-[#00ffa3]' : 'text-rose-500'}`}>
+                    <span>{isUp ? '+' : ''}{formatCurrency(diff)} ({isUp ? '+' : ''}{perc.toFixed(2)}%)</span>
+                    <span className="text-xs">{isUp ? '↑' : '↓'}</span>
+                </div>
+                <div className="h-4 w-[1px] bg-white/10 mx-2 md:mx-3" />
+                <div className="text-[9px] md:text-[10px] font-bold text-zinc-400 uppercase tracking-tight">
+                    {formatDate(d1)} — {formatDate(d2)}
+                </div>
+            </>
+        )
+    }
+
     return (
-        <div className="lg:h-[420px] group relative h-full">
-            {/* LAYER 0: VISUAL BACKGROUND & CLIPPED CHART */}
-            <div className="absolute inset-0 bg-[#121212] border border-white/5 rounded-xl shadow-lg hover:border-white/10 transition-all overflow-hidden z-0">
-                {/* Visual SVG - CLIPPED by parent overflow-hidden */}
-                <div className={`absolute inset-0 pointer-events-none ${CHART_TOP} ${CHART_LEFT} ${CHART_RIGHT} ${CHART_BOTTOM} overflow-hidden`}>
-                    <svg className="w-full h-full" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none">
+        <div className="min-h-[450px] md:min-h-[420px] lg:h-[420px] w-full bg-[#121212] overflow-hidden border border-white/5 rounded-xl shadow-lg hover:border-white/10 transition-all p-4 md:p-6 flex flex-col relative group">
+            
+            {/* Loading Overlay */}
+            {isPending && (
+                <div className="absolute inset-0 bg-black/20 backdrop-blur-[1px] z-50 flex items-center justify-center rounded-xl pointer-events-auto">
+                    <div className="w-8 h-8 rounded-full border-2 border-t-[#00ffa3] border-r-[#00ffa3] border-transparent animate-spin"></div>
+                </div>
+            )}
+
+            {/* HEADER AREA (FLEX, Responsive, Stacking correctly avoiding overlays) */}
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 z-30 mb-6 w-full">
+                <div className="flex flex-col w-full md:w-auto">
+                    <span className="text-[10px] text-zinc-500 uppercase tracking-widest font-bold mb-2">Global Liquidity Index</span>
+                    <div className="flex items-baseline gap-2 md:gap-4 flex-wrap w-full">
+                        <h2 className="text-3xl md:text-4xl font-black text-white font-mono tracking-tighter">{formatCurrency(price)}</h2>
+                        <span className={`text-sm md:text-base font-bold font-mono ${isPositive ? 'text-[#00ffa3]' : 'text-rose-500'}`}>
+                            {isPositive ? '+' : ''}{formatCurrency(change)} ({isPositive ? '+' : ''}{changePercent.toFixed(2)}%)
+                        </span>
+                    </div>
+                </div>
+                
+                <div className="flex flex-wrap gap-1 md:gap-2 w-full md:w-auto mt-2 md:mt-0">
+                    {(['1H', '1D', '1W', '1M', 'ALL'] as TimeRange[]).map((t) => (
+                        <button 
+                            key={t} 
+                            onClick={() => handleRangeChange(t)}
+                            className={`px-3 py-1.5 text-[10px] md:text-xs font-black rounded-md uppercase tracking-wider transition-all duration-300 relative ${
+                                range === t 
+                                ? 'text-[#00ffa3] bg-[#00ffa3]/10 border border-[#00ffa3]/30 shadow-[0_0_12px_rgba(0,255,163,0.15)] z-40' 
+                                : 'text-zinc-600 hover:text-white border border-transparent z-40'
+                            } pointer-events-auto flex-1 md:flex-none text-center`}
+                        >
+                            {t}
+                        </button>
+                    ))}
+                </div>
+            </div>
+
+            {/* CHART INTERACTIVE FLEX-1 AREA */}
+            <div className="flex-1 w-full relative flex z-20 touch-none">
+                
+                {/* Fixed Y-Axis Container */}
+                <div className={`w-[56px] md:w-[76px] h-[calc(100%-24px)] flex flex-col justify-between text-[11px] md:text-[14px] font-mono text-zinc-600 font-bold z-10 pointer-events-none transition-opacity duration-300 ${selection ? 'opacity-10' : 'opacity-100'} pb-2 shrink-0 pr-2`}>
+                    <span>{formatCurrency(maxPrice)}</span>
+                    <span>{formatCurrency(minPrice + (rangePrice * 0.66))}</span>
+                    <span>{formatCurrency(minPrice + (rangePrice * 0.33))}</span>
+                    <span>{formatCurrency(minPrice)}</span>
+                </div>
+
+                {/* Dynamic Y-Axis Labels (Overlaid strictly above the fixed Y-Axis space) */}
+                <AnimatePresence>
+                    {selection && (
+                        <div className="absolute left-0 top-0 h-full w-[56px] md:w-[76px] z-50 pointer-events-none">
+                            {[selection.start, selection.end].map((idx, i) => {
+                                // If start === end, we only render ONE marker, avoid dupes.
+                                if (selection.start === selection.end && i === 1) return null;
+
+                                const p = prices[idx]
+                                const y = (height * 0.85) - (((p - minPrice) / rangePrice) * (height * 0.75))
+                                return (
+                                    <motion.div 
+                                        key={`dynamic-label-${idx}-${i}`}
+                                        initial={{ opacity: 0, x: -10 }}
+                                        animate={{ opacity: 1, x: 0 }}
+                                        exit={{ opacity: 0, x: -10 }}
+                                        className="absolute bg-[#00ffa3] text-black text-[12px] md:text-[15px] font-black font-mono px-1 md:px-2 py-0.5 rounded-md shadow-[0_0_15px_rgba(0,255,163,0.6)] whitespace-nowrap z-50 left-0"
+                                        style={{ top: `${y}px`, transform: 'translateY(-50%)' }}
+                                    >
+                                        {formatCurrency(p)}
+                                    </motion.div>
+                                )
+                            })}
+                        </div>
+                    )}
+                </AnimatePresence>
+
+                {/* SVG Chart Core Drawing Area */}
+                <div 
+                    ref={chartAreaRef}
+                    className="flex-1 h-full relative cursor-crosshair overflow-visible touch-none z-20"
+                    onMouseDown={handleMouseDown}
+                    onMouseMove={handleMouseMove}
+                    onMouseUp={stopSelecting}
+                    onMouseLeave={stopSelecting}
+                    onTouchStart={handleMouseDown}
+                    onTouchMove={handleMouseMove}
+                    onTouchEnd={stopSelecting}
+                >
+                    {/* Background Grid Lines rendering over area */}
+                    <div className="absolute inset-0 top-0 h-[calc(100%-24px)] flex flex-col justify-between pointer-events-none opacity-20 z-0">
+                        <div className="w-full h-[1px] bg-white/[0.1]"></div>
+                        <div className="w-full h-[1px] bg-white/[0.1]"></div>
+                        <div className="w-full h-[1px] bg-white/[0.1]"></div>
+                        <div className="w-full h-[1px] bg-white/[0.1]"></div>
+                    </div>
+
+                    {/* Colored Fill and Stroke Area */}
+                    <svg className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none z-10" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none">
                         <defs>
                             <linearGradient id="chartGradientPos" x1="0" y1="0" x2="0" y2="1">
                                 <stop offset="0%" stopColor="#00ffa3" stopOpacity="0.3" />
@@ -159,109 +294,24 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                             </>
                         )}
                     </svg>
-                </div>
 
-                {/* Grid Background */}
-                <div className={`absolute inset-0 ${CHART_TOP} ${CHART_LEFT} ${CHART_RIGHT} ${CHART_BOTTOM} flex flex-col justify-between pointer-events-none opacity-20`}>
-                    <div className="w-full h-[1px] bg-white/[0.1]"></div>
-                    <div className="w-full h-[1px] bg-white/[0.1]"></div>
-                    <div className="w-full h-[1px] bg-white/[0.1]"></div>
-                    <div className="w-full h-[1px] bg-white/[0.1]"></div>
-                </div>
-
-                {/* Fixed Y-Axis Labels */}
-                <div className={`absolute left-4 ${CHART_TOP} h-[calc(100%-136px)] w-20 flex flex-col justify-between text-[14px] font-mono text-zinc-600 font-bold z-0 pointer-events-none transition-opacity duration-300 ${selection ? 'opacity-10' : 'opacity-100'}`}>
-                    <span>{formatCurrency(maxPrice)}</span>
-                    <span>{formatCurrency(minPrice + (rangePrice * 0.66))}</span>
-                    <span>{formatCurrency(minPrice + (rangePrice * 0.33))}</span>
-                    <span>{formatCurrency(minPrice)}</span>
-                </div>
-
-                {/* DYNAMIC Y-Axis Labels (Selection) - Rounded-md to match timeframe buttons */}
-                <AnimatePresence>
-                    {selection && (
-                        <div className={`absolute left-2.5 ${CHART_TOP} h-[calc(100%-136px)] w-20 z-50 pointer-events-none`}>
-                            {[selection.start, selection.end].map((idx, i) => {
-                                const p = prices[idx]
-                                const y = (height * 0.85) - (((p - minPrice) / rangePrice) * (height * 0.75))
-                                return (
-                                    <motion.div 
-                                        key={`dynamic-label-${idx}-${i}`}
-                                        initial={{ opacity: 0, x: -10 }}
-                                        animate={{ opacity: 1, x: 0 }}
-                                        exit={{ opacity: 0, x: -10 }}
-                                        className="absolute bg-[#00ffa3] text-black text-[15px] font-black font-mono px-2 py-0.5 rounded-md shadow-[0_0_15px_rgba(0,255,163,0.6)] whitespace-nowrap z-50"
-                                        style={{ top: `${y}px`, transform: 'translateY(-50%)' }}
-                                    >
-                                        {formatCurrency(p)}
-                                    </motion.div>
-                                )
-                            })}
-                        </div>
-                    )}
-                </AnimatePresence>
-            </div>
-
-            <div className="relative h-full flex flex-col z-30 pointer-events-none p-6">
-                {isPending && (
-                    <div className="absolute inset-0 bg-black/20 backdrop-blur-[1px] z-50 flex items-center justify-center rounded-xl pointer-events-auto">
-                        <div className="w-8 h-8 rounded-full border-2 border-t-[#00ffa3] border-r-[#00ffa3] border-transparent animate-spin"></div>
-                    </div>
-                )}
-                
-                <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 pointer-events-auto">
-                    <div className="flex flex-col">
-                        <span className="text-[10px] text-zinc-500 uppercase tracking-widest font-bold mb-2">Global Liquidity Index</span>
-                        <div className="flex items-baseline gap-4">
-                            <h2 className="text-3xl lg:text-4xl font-black text-white font-mono tracking-tighter">{formatCurrency(price)}</h2>
-                            <span className={`text-sm lg:text-base font-bold font-mono ${isPositive ? 'text-[#00ffa3]' : 'text-rose-500'}`}>
-                                {isPositive ? '+' : ''}{formatCurrency(change)} ({isPositive ? '+' : ''}{changePercent.toFixed(2)}%)
-                            </span>
-                        </div>
-                    </div>
-                    
-                    <div className="flex gap-1 md:gap-2 mb-2">
-                        {(['1H', '1D', '1W', '1M', 'ALL'] as TimeRange[]).map((t) => (
-                            <button 
-                                key={t} 
-                                onClick={() => handleRangeChange(t)}
-                                className={`px-3 py-1.5 text-xs font-black rounded-md uppercase tracking-wider transition-all duration-300 relative ${
-                                    range === t 
-                                    ? 'text-[#00ffa3] bg-[#00ffa3]/10 border border-[#00ffa3]/30 shadow-[0_0_12px_rgba(0,255,163,0.15)] z-40' 
-                                    : 'text-zinc-600 hover:text-white border border-transparent z-40'
-                                } pointer-events-auto`}
-                            >
-                                {t}
-                            </button>
-                        ))}
-                    </div>
-                </div>
-            </div>
-
-            <div className="absolute inset-0 z-20 pointer-events-none overflow-visible">
-                <div 
-                    ref={containerRef}
-                    className={`absolute inset-0 ${CHART_TOP} ${CHART_LEFT} ${CHART_RIGHT} ${CHART_BOTTOM} touch-none cursor-crosshair overscroll-none pointer-events-auto overflow-visible`}
-                    onMouseDown={handleMouseDown}
-                    onMouseMove={handleMouseMove}
-                    onMouseUp={stopSelecting}
-                    onMouseLeave={stopSelecting}
-                    onTouchStart={handleMouseDown}
-                    onTouchMove={handleMouseMove}
-                    onTouchEnd={stopSelecting}
-                >
-                    <svg className="absolute inset-0 w-full h-full overflow-visible pointer-events-none" viewBox={`0 0 ${width} ${height}`}>
+                    {/* Selection Visual Overlays - Rectangles, Dots, Lines */}
+                    <svg className="absolute inset-0 w-full h-full overflow-visible pointer-events-none z-20" viewBox={`0 0 ${width} ${height}`}>
                         {selection && width > 0 && (
                             <>
-                                <rect 
-                                    x={Math.min((selection.start / (prices.length - 1)) * width, (selection.end / (prices.length - 1)) * width)}
-                                    y="0"
-                                    width={Math.abs(((selection.end - selection.start) / (prices.length - 1)) * width)}
-                                    height={height}
-                                    fill={neonColor}
-                                    fillOpacity="0.1"
-                                />
+                                {selection.start !== selection.end && (
+                                    <rect 
+                                        x={Math.min((selection.start / (prices.length - 1)) * width, (selection.end / (prices.length - 1)) * width)}
+                                        y="0"
+                                        width={Math.abs(((selection.end - selection.start) / (prices.length - 1)) * width)}
+                                        height={height}
+                                        fill={neonColor}
+                                        fillOpacity="0.1"
+                                    />
+                                )}
                                 {[selection.start, selection.end].map((idx, i) => {
+                                    if (selection.start === selection.end && i === 1) return null;
+                                    
                                     const x = (idx / (prices.length - 1)) * width
                                     const p = prices[idx]
                                     const y = (height * 0.85) - (((p - minPrice) / rangePrice) * (height * 0.75))
@@ -288,47 +338,28 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                         )}
                     </svg>
 
+                    {/* Central Tooltip relative to the selection position rendering above drawing plane */}
                     <AnimatePresence>
-                        {selection && selection.start !== selection.end && (
+                        {selection && (
                             <motion.div 
                                 initial={{ opacity: 0, scale: 0.95 }}
                                 animate={{ opacity: 1, scale: 1 }}
                                 exit={{ opacity: 0, scale: 0.95 }}
                                 className="absolute z-[100] pointer-events-none"
                                 style={{ 
+                                    // Calculate center of selection X. If single tap, it's just the point.
                                     left: `${(Math.min(selection.start, selection.end) + Math.abs(selection.start - selection.end)/2) / (prices.length - 1) * width}px`,
-                                    top: '44px',
+                                    top: '10px', // Safely positioned 10px below the header text
                                     transform: 'translateX(-50%)'
                                 }}
                             >
-                                <div className="bg-[#0b0b0b] border border-[#00ffa3]/50 rounded-lg px-3 py-2 shadow-[0_0_30px_rgba(0,0,0,0.8)] flex items-center gap-3 whitespace-nowrap">
-                                    {(() => {
-                                        const p1 = prices[selection.start]
-                                        const p2 = prices[selection.end]
-                                        const diff = p2 - p1
-                                        const perc = (p2 / p1 - 1) * 100
-                                        const d1 = new Date(data.timestamps[selection.start])
-                                        const d2 = new Date(data.timestamps[selection.end])
-                                        const isUp = diff >= 0
-                                        const formatDate = (d: Date) => d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
-
-                                        return (
-                                            <>
-                                                <div className={`flex items-center gap-1.5 font-mono font-bold text-sm ${isUp ? 'text-[#00ffa3]' : 'text-rose-500'}`}>
-                                                    <span>{isUp ? '+' : ''}{formatCurrency(diff)} ({isUp ? '+' : ''}{perc.toFixed(2)}%)</span>
-                                                    <span className="text-xs">{isUp ? '↑' : '↓'}</span>
-                                                </div>
-                                                <div className="h-4 w-[1px] bg-white/10" />
-                                                <div className="text-[10px] font-bold text-zinc-400 uppercase tracking-tight">
-                                                    {formatDate(d1)} — {formatDate(d2)}
-                                                </div>
-                                            </>
-                                        )
-                                    })()}
+                                <div className="bg-[#0b0b0b] border border-[#00ffa3]/50 rounded-lg px-2 md:px-3 py-1 md:py-2 shadow-[0_0_30px_rgba(0,0,0,0.8)] flex flex-row items-center justify-center whitespace-nowrap overflow-hidden">
+                                    {renderTooltipContent()}
                                 </div>
                             </motion.div>
                         )}
                     </AnimatePresence>
+
                 </div>
             </div>
         </div>
