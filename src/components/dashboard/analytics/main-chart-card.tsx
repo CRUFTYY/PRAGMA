@@ -131,7 +131,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                                     d={lineD}
                                     fill="none"
                                     stroke={neonColor}
-                                    strokeWidth="1.5"
+                                    strokeWidth="2"
                                     vectorEffect="non-scaling-stroke"
                                     style={{ filter: `drop-shadow(0px 0px 8px ${neonColor}88)` }}
                                     initial={{ pathLength: 0 }}
