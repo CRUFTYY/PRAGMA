@@ -19,7 +19,6 @@ export default async function AnalyticsPage(props: { searchParams: Promise<{ sym
     const rates = await fetchExchangeRates();
     
     let positionData = null;
-    let currentSymbolTxs: EnrichedTransaction[] = [];
 
     // 1. Determine default symbol if none provided
     if (!symbol && userData?.user?.id) {
@@ -32,11 +31,11 @@ export default async function AnalyticsPage(props: { searchParams: Promise<{ sym
             const rawPositions = processAllPositions(allTxs as EnrichedTransaction[], rates);
             const serialized = serializePositions(rawPositions);
             // Sort by current value to find the "top asset"
-            const sorted = [...serialized].sort((a, b) => b.currentValue - a.currentValue);
+            // Fix: ensure currentValue is a number for sorting to avoid TS error
+            const sorted = [...serialized].sort((a, b) => (b.currentValue || 0) - (a.currentValue || 0));
             if (sorted.length > 0) {
                 symbol = sorted[0].symbol;
                 positionData = sorted[0];
-                currentSymbolTxs = (allTxs as EnrichedTransaction[]).filter(t => t.asset_symbol === symbol);
             }
         }
     }
