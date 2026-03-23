@@ -45,13 +45,13 @@ export function AssetSummaryCard({ symbol, initialData, positionData }: { symbol
                         <div className="flex items-center gap-2 mt-1">
                             {/* Mock Sparkline bars */}
                             <div className="flex items-end gap-[2px] h-3 opacity-80">
-                                <div className={`w-1 ${isPositive ? 'bg-[#A3E635]' : 'bg-rose-500'} h-[30%]`}></div>
-                                <div className={`w-1 ${isPositive ? 'bg-[#A3E635]' : 'bg-rose-500'} h-[50%]`}></div>
-                                <div className={`w-1 ${isPositive ? 'bg-[#A3E635]' : 'bg-rose-500'} h-[40%]`}></div>
-                                <div className={`w-1 ${isPositive ? 'bg-[#A3E635]' : 'bg-rose-500'} h-[80%]`}></div>
-                                <div className={`w-1 ${isPositive ? 'bg-[#A3E635]' : 'bg-rose-500'} h-[100%] shadow-[0_0_8px_rgba(163,230,53,0.8)]`}></div>
+                                <div className={`w-1 ${isPositive ? 'bg-[#00ffa3]' : 'bg-rose-500'} h-[30%]`}></div>
+                                <div className={`w-1 ${isPositive ? 'bg-[#00ffa3]' : 'bg-rose-500'} h-[50%]`}></div>
+                                <div className={`w-1 ${isPositive ? 'bg-[#00ffa3]' : 'bg-rose-500'} h-[40%]`}></div>
+                                <div className={`w-1 ${isPositive ? 'bg-[#00ffa3]' : 'bg-rose-500'} h-[80%]`}></div>
+                                <div className={`w-1 ${isPositive ? 'bg-[#00ffa3]' : 'bg-rose-500'} h-[100%] shadow-[0_0_8px_rgba(0,255,163,0.8)]`}></div>
                             </div>
-                            <span className={`${isPositive ? 'text-[#A3E635]' : 'text-rose-500'} text-xs font-bold font-mono`}>
+                            <span className={`${isPositive ? 'text-[#00ffa3]' : 'text-rose-500'} text-xs font-bold font-mono`}>
                                 {isPositive ? '+' : ''}{changePercent.toFixed(2)}%
                             </span>
                         </div>
@@ -76,10 +76,10 @@ export function AssetSummaryCard({ symbol, initialData, positionData }: { symbol
                 </div>
                 <div className="p-6 border-r border-white/5 flex flex-col gap-1 hover:bg-white/[0.02] bg-white/[0.01]">
                     <span className="text-[9px] text-zinc-500 uppercase tracking-widest font-bold">Unrealized P/L</span>
-                    <span className={`text-xl font-black font-mono ${holdingAmount > 0 ? (isPnlPositive ? 'text-[#bef264] shadow-[0_0_15px_rgba(190,242,100,0.1)]' : 'text-rose-500') : 'text-zinc-600'}`}>
+                    <span className={`text-xl font-black font-mono ${holdingAmount > 0 ? (isPnlPositive ? 'text-[#00ffa3] shadow-[0_0_15px_rgba(0,255,163,0.1)]' : 'text-rose-500') : 'text-zinc-600'}`}>
                         {holdingAmount > 0 ? (isPnlPositive ? '+' : '') + formatCurrency(unrealizedPnl) : '-'}
                     </span>
-                    <span className={`text-xs font-mono opacity-80 ${isPnlPositive ? 'text-[#bef264]' : 'text-rose-500'}`}>
+                    <span className={`text-xs font-mono opacity-80 ${isPnlPositive ? 'text-[#00ffa3]' : 'text-rose-500'}`}>
                         {holdingAmount > 0 ? (isPnlPositive ? '+' : '') + unrealizedPnlPct.toFixed(2) + '%' : ''}
                     </span>
                 </div>

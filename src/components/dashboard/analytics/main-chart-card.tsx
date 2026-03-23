@@ -110,20 +110,20 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
         pathD = `${lineD} L ${width} ${height} L 0 ${height} Z`
     }
 
-    const neonColor = isPositive ? '#bef264' : '#f43f5e'
+    const neonColor = isPositive ? '#00ffa3' : '#f43f5e'
 
     return (
         <div className="lg:h-[420px] group relative">
             {/* 1. VISUAL CARD LAYER */}
             <div className="absolute inset-0 bg-[#121212] border border-white/5 rounded-xl shadow-lg hover:border-white/10 transition-all overflow-hidden z-0">
-                {/* Visual Chart (Line/Shadow/Grid) - EXACT SAME MARGINS AS INTERACTIVE AREA */}
+                {/* Visual Chart */}
                 <div className="absolute inset-0 pointer-events-none mt-[88px] ml-[80px] mr-6 mb-8 overflow-hidden">
                     <svg className="w-full h-full" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none">
                         <defs>
                             <linearGradient id="chartGradientPos" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stopColor="#bef264" stopOpacity="0.3" />
-                                <stop offset="50%" stopColor="#bef264" stopOpacity="0.1" />
-                                <stop offset="100%" stopColor="#bef264" stopOpacity="0" />
+                                <stop offset="0%" stopColor="#00ffa3" stopOpacity="0.3" />
+                                <stop offset="50%" stopColor="#00ffa3" stopOpacity="0.1" />
+                                <stop offset="100%" stopColor="#00ffa3" stopOpacity="0" />
                             </linearGradient>
                             <linearGradient id="chartGradientNeg" x1="0" y1="0" x2="0" y2="1">
                                 <stop offset="0%" stopColor="#f43f5e" stopOpacity="0.3" />
@@ -156,7 +156,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                     </svg>
                 </div>
 
-                {/* Grid - EXACTLY ALIGNED */}
+                {/* Grid */}
                 <div className="absolute inset-0 mt-[88px] ml-[80px] mr-6 mb-8 flex flex-col justify-between pointer-events-none opacity-20 z-[-1]">
                     <div className="w-full h-[1px] bg-white/[0.1]"></div>
                     <div className="w-full h-[1px] bg-white/[0.1]"></div>
@@ -169,7 +169,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
             <div className="relative h-full flex flex-col z-10 pointer-events-none">
                 {isPending && (
                     <div className="absolute inset-0 bg-black/20 backdrop-blur-[1px] z-50 flex items-center justify-center rounded-xl pointer-events-auto">
-                        <div className="w-8 h-8 rounded-full border-2 border-t-[#bef264] border-r-[#bef264] border-transparent animate-spin"></div>
+                        <div className="w-8 h-8 rounded-full border-2 border-t-[#00ffa3] border-r-[#00ffa3] border-transparent animate-spin"></div>
                     </div>
                 )}
                 
@@ -178,7 +178,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                         <span className="text-[10px] text-zinc-500 uppercase tracking-widest font-bold mb-2">Global Liquidity Index</span>
                         <div className="flex items-baseline gap-4">
                             <h2 className="text-3xl lg:text-4xl font-black text-white font-mono tracking-tighter">{formatCurrency(price)}</h2>
-                            <span className={`text-sm lg:text-base font-bold font-mono ${isPositive ? 'text-[#bef264]' : 'text-rose-500'}`}>
+                            <span className={`text-sm lg:text-base font-bold font-mono ${isPositive ? 'text-[#00ffa3]' : 'text-rose-500'}`}>
                                 {isPositive ? '+' : ''}{formatCurrency(change)} ({isPositive ? '+' : ''}{changePercent.toFixed(2)}%)
                             </span>
                         </div>
@@ -191,7 +191,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                                 onClick={() => handleRangeChange(t)}
                                 className={`px-3 py-1.5 text-[10px] font-black rounded-md uppercase tracking-wider transition-all duration-300 ${
                                     range === t 
-                                    ? 'text-[#bef264] bg-[#bef264]/10 border border-[#bef264]/30 shadow-[0_0_12px_rgba(190,242,100,0.15)]' 
+                                    ? 'text-[#00ffa3] bg-[#00ffa3]/10 border border-[#00ffa3]/30 shadow-[0_0_12px_rgba(0,255,163,0.15)]' 
                                     : 'text-zinc-600 hover:text-white border border-transparent'
                                 }`}
                             >
@@ -202,7 +202,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                 </div>
 
                 <div className="flex-1 relative w-full h-full flex flex-col justify-end mt-4 px-6 pb-6">
-                    {/* Y-Axis Labels - FIXED POSITIONING */}
+                    {/* Y-Axis Labels */}
                     <div className="absolute left-6 top-[88px] h-[calc(100%-120px)] w-12 flex flex-col justify-between text-[9px] font-mono text-zinc-600 font-bold z-0 pointer-events-none">
                         <span>{formatCurrency(maxPrice)}</span>
                         <span>{formatCurrency(minPrice + (rangePrice * 0.66))}</span>
@@ -210,7 +210,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                         <span>{formatCurrency(minPrice)}</span>
                     </div>
 
-                    {/* Area for selection events - OVERFLOW VISIBLE BUT LINES CONSTRAINED */}
+                    {/* Area for selection events */}
                     <div 
                         ref={containerRef}
                         className="absolute inset-0 mt-[88px] ml-[80px] mr-6 mb-8 touch-none cursor-crosshair overscroll-none pointer-events-auto overflow-visible"
@@ -222,7 +222,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                         onTouchMove={handleMouseMove}
                         onTouchEnd={stopSelecting}
                     >
-                        {/* SVG 2: Selection Markers - OVERFLOW VISIBLE */}
+                        {/* SVG 2: Selection Markers */}
                         <svg className="absolute inset-0 w-full h-full overflow-visible pointer-events-none" viewBox={`0 0 ${width} ${height}`}>
                             {selection && width > 0 && (
                                 <>
@@ -261,7 +261,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                             )}
                         </svg>
 
-                        {/* Tooltip positioned inside but overflowing boundaries */}
+                        {/* Tooltip */}
                         <AnimatePresence>
                             {selection && selection.start !== selection.end && (
                                 <motion.div 
@@ -275,7 +275,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                                         transform: 'translateX(-50%)'
                                     }}
                                 >
-                                    <div className="bg-black/95 border border-[#bef264]/30 backdrop-blur-xl rounded-lg px-3 py-2 shadow-[0_0_30px_rgba(0,0,0,0.5)] flex items-center gap-3 whitespace-nowrap">
+                                    <div className="bg-black/95 border border-[#00ffa3]/30 backdrop-blur-xl rounded-lg px-3 py-2 shadow-[0_0_30px_rgba(0,0,0,0.5)] flex items-center gap-3 whitespace-nowrap">
                                         {(() => {
                                             const p1 = prices[selection.start]
                                             const p2 = prices[selection.end]
@@ -288,7 +288,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
 
                                             return (
                                                 <>
-                                                    <div className={`flex items-center gap-1.5 font-mono font-bold text-sm ${isUp ? 'text-[#bef264]' : 'text-rose-500'}`}>
+                                                    <div className={`flex items-center gap-1.5 font-mono font-bold text-sm ${isUp ? 'text-[#00ffa3]' : 'text-rose-500'}`}>
                                                         <span>{isUp ? '+' : ''}{formatCurrency(diff)} ({isUp ? '+' : ''}{perc.toFixed(2)}%)</span>
                                                         <span className="text-xs">{isUp ? '↑' : '↓'}</span>
                                                     </div>
