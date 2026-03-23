@@ -1,0 +1,76 @@
+import { MoreVertical, Copy, ArrowUpRight, BarChart2 } from 'lucide-react'
+
+export function AssetSummaryCard() {
+    return (
+        <div className="bg-[#121212] border border-white/5 rounded-xl flex flex-col shadow-lg overflow-hidden group hover:border-white/10 transition-colors">
+            {/* Header */}
+            <div className="p-6 border-b border-white/5 flex justify-between items-start">
+                <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 bg-black border border-white/10 rounded-lg flex items-center justify-center flex-shrink-0 shadow-inner">
+                        <span className="text-[#bef264] text-xl font-black font-serif">₿</span>
+                    </div>
+                    <div className="flex flex-col">
+                        <div className="flex items-baseline gap-2">
+                            <h2 className="text-xl font-bold text-white tracking-tight">Bitcoin</h2>
+                            <span className="text-[10px] text-zinc-500 font-mono font-bold bg-white/5 px-1.5 py-0.5 rounded">BTC/USD</span>
+                        </div>
+                        <div className="flex items-center gap-2 mt-1">
+                            {/* Mock Sparkline bars */}
+                            <div className="flex items-end gap-[2px] h-3 opacity-80">
+                                <div className="w-1 bg-[#A3E635] h-[30%]"></div>
+                                <div className="w-1 bg-[#A3E635] h-[50%]"></div>
+                                <div className="w-1 bg-[#A3E635] h-[40%]"></div>
+                                <div className="w-1 bg-[#A3E635] h-[80%]"></div>
+                                <div className="w-1 bg-[#A3E635] h-[100%] shadow-[0_0_8px_rgba(163,230,53,0.8)]"></div>
+                            </div>
+                            <span className="text-[#A3E635] text-xs font-bold font-mono">+4.2%</span>
+                        </div>
+                    </div>
+                </div>
+                <button className="text-zinc-600 hover:text-white transition-colors">
+                    <MoreVertical className="w-5 h-5" />
+                </button>
+            </div>
+
+            {/* Grid 2x2 */}
+            <div className="grid grid-cols-2">
+                <div className="p-6 border-b border-r border-white/5 flex flex-col gap-1 hover:bg-white/[0.02]">
+                    <span className="text-[9px] text-zinc-500 uppercase tracking-widest font-bold">Total Holding</span>
+                    <span className="text-xl font-black text-white font-mono">1.428500</span>
+                    <span className="text-xs text-zinc-600 font-mono">≈ $91,424.12</span>
+                </div>
+                <div className="p-6 border-b border-white/5 flex flex-col gap-1 hover:bg-white/[0.02]">
+                    <span className="text-[9px] text-zinc-500 uppercase tracking-widest font-bold">Average Price</span>
+                    <span className="text-xl font-black text-white font-mono">$42,105.00</span>
+                    <span className="text-xs text-rose-500 font-mono opacity-80">-1.2% VS MKT</span>
+                </div>
+                <div className="p-6 border-r border-white/5 flex flex-col gap-1 hover:bg-white/[0.02] bg-[#A3E635]/[0.02]">
+                    <span className="text-[9px] text-zinc-500 uppercase tracking-widest font-bold">Unrealized P/L</span>
+                    <span className="text-xl font-black text-[#bef264] font-mono shadow-[0_0_15px_rgba(190,242,100,0.1)]">+$32,492.10</span>
+                    <span className="text-xs text-[#bef264] font-mono opacity-80">+52.4% ALL TIME</span>
+                </div>
+                <div className="p-6 border-white/5 flex flex-col gap-1 hover:bg-white/[0.02]">
+                    <span className="text-[9px] text-zinc-500 uppercase tracking-widest font-bold">Volatility (30D)</span>
+                    <span className="text-xl font-black text-white font-mono">2.41%</span>
+                    <span className="text-xs text-zinc-600 font-mono tracking-tight uppercase">Low Risk Band</span>
+                </div>
+            </div>
+
+            {/* Footer Actions */}
+            <div className="p-4 border-t border-white/5 bg-[#161616] flex justify-between items-center group-hover:bg-[#1A1A1A] transition-colors">
+                <button className="flex items-center gap-2 text-[10px] text-zinc-400 font-bold uppercase tracking-widest hover:text-white transition-colors">
+                    <BarChart2 className="w-3.5 h-3.5" />
+                    Detailed Report
+                </button>
+                <div className="flex gap-2">
+                    <button className="w-7 h-7 rounded bg-white/5 border border-white/10 flex items-center justify-center hover:bg-white/10 hover:text-white text-zinc-400 transition-colors">
+                        <span className="text-sm font-bold leading-none">+</span>
+                    </button>
+                    <button className="w-7 h-7 rounded bg-white/5 border border-white/10 flex items-center justify-center hover:bg-white/10 hover:text-white text-zinc-400 transition-colors">
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                    </button>
+                </div>
+            </div>
+        </div>
+    )
+}
