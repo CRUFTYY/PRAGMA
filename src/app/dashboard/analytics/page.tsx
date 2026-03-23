@@ -36,7 +36,7 @@ export default async function AnalyticsPage(props: { searchParams: Promise<{ sym
             const { data: txs } = await supabase
                 .from('transactions')
                 .select('*')
-                .or(`asset_symbol.eq.${symbol},symbol.eq.${symbol}`)
+                .eq('asset_symbol', symbol)
                 .order('executed_at', { ascending: true });
 
             if (txs && txs.length > 0) {
