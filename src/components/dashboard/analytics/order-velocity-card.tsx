@@ -13,7 +13,7 @@ export function OrderVelocityCard({ volume, avgVolume }: { volume?: number, avgV
         <div className="bg-[#121212] border border-white/5 rounded-xl p-6 flex flex-col shadow-lg relative overflow-hidden group hover:border-white/10 transition-colors">
             <div className="flex justify-between items-center mb-6">
                 <div className="flex items-center gap-2">
-                    <Activity className="w-4 h-4 text-[#bef264]" />
+                    <Activity className="w-4 h-4 text-[#00ffa3]" />
                     <h3 className="text-sm font-bold text-white tracking-tight">Market Activity</h3>
                 </div>
                 <Info className="w-4 h-4 text-zinc-600 cursor-pointer hover:text-white transition-colors" />
@@ -23,14 +23,14 @@ export function OrderVelocityCard({ volume, avgVolume }: { volume?: number, avgV
                 <div className="flex flex-col gap-2">
                     <div className="flex justify-between items-center text-xs font-semibold">
                         <span className="text-zinc-400">Volume Velocity</span>
-                        <span className={isHigh ? 'text-[#bef264]' : (hasData ? 'text-zinc-500' : 'text-zinc-600')}>
+                        <span className={isHigh ? 'text-[#00ffa3]' : (hasData ? 'text-zinc-500' : 'text-zinc-600')}>
                             {hasData ? `${ratio.toFixed(1)}% of Avg` : 'No Data'}
                         </span>
                     </div>
                     {/* Velocity Bar */}
                     <div className="w-full h-1.5 rounded-full overflow-hidden bg-zinc-900 border border-white/5">
                         <div 
-                            className={`h-full transition-all duration-1000 ${isHigh ? 'bg-[#bef264] shadow-[0_0_10px_rgba(190,242,100,0.5)]' : (hasData ? 'bg-zinc-700' : 'bg-transparent')}`} 
+                            className={`h-full transition-all duration-1000 ${isHigh ? 'bg-[#00ffa3] shadow-[0_0_10px_rgba(0,255,163,0.5)]' : (hasData ? 'bg-zinc-700' : 'bg-transparent')}`} 
                             style={{ width: `${hasData ? ratio : 0}%` }}
                         ></div>
                     </div>
