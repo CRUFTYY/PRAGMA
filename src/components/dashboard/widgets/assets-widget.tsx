@@ -111,9 +111,9 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                             >
                                 Activo <SortIcon column="symbol" />
                             </th>
-                            <th className="p-4 text-right hidden md:table-cell">Cantidad</th>
-                            <th className="p-4 text-right hidden lg:table-cell">Precio Prom.</th>
-                            <th className="p-4 text-right font-mono hidden lg:table-cell">Mercado</th>
+                            <th className="p-4 text-right">Cantidad</th>
+                            <th className="p-4 text-right">Precio Prom.</th>
+                            <th className="p-4 text-right font-mono">Mercado</th>
                             <th
                                 className="p-4 text-right cursor-pointer hover:text-zinc-300 transition-colors select-none"
                                 onClick={() => handleSort('value')}
@@ -154,11 +154,11 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                                         }
                                         {pos.symbol}
                                     </td>
-                                    <td className="p-4 text-right font-mono text-zinc-300 hidden md:table-cell">{isCash ? '-' : <PrivacyMask value={String(pos.quantity)} />}</td>
-                                    <td className="p-4 text-right font-mono text-zinc-500 hidden lg:table-cell">
+                                    <td className="p-4 text-right font-mono text-zinc-300">{isCash ? '-' : <PrivacyMask value={String(pos.quantity)} />}</td>
+                                    <td className="p-4 text-right font-mono text-zinc-500">
                                         {isCash ? '-' : <PrivacyMask value={formatCurrency(displayCost, currency)} blur={false} />}
                                     </td>
-                                    <td className="p-4 text-right font-mono text-zinc-300 hidden lg:table-cell">
+                                    <td className="p-4 text-right font-mono text-zinc-300">
                                         <div className="flex flex-col items-end">
                                             {isCash ? '1.00' : formatCurrency(displayPrice, currency)}
                                             {!isCash && !isRegularMarket && extendedPrice && (
