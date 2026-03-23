@@ -12,6 +12,11 @@ interface ChartDataResponse {
         regularMarketVolume: number;
         currency: string;
         marketCap?: number;
+        shortName?: string;
+        longName?: string;
+        averageDailyVolume3Month?: number;
+        fiftyTwoWeekLow?: number;
+        fiftyTwoWeekHigh?: number;
     };
     error?: string;
 }
@@ -73,9 +78,21 @@ export async function fetchAssetChartData(symbol: string, range: TimeRange): Pro
         if (!result) throw new Error("No chart result");
 
         let marketCap: number | undefined = undefined;
+        let shortName: string | undefined = undefined;
+        let longName: string | undefined = undefined;
+        let avgVol: number | undefined = undefined;
+        let low52: number | undefined = undefined;
+        let high52: number | undefined = undefined;
+
         if (quoteRes.ok) {
             const quoteData = await quoteRes.json();
-            marketCap = quoteData.quoteResponse?.result?.[0]?.marketCap || undefined;
+            const quote = quoteData.quoteResponse?.result?.[0] || {};
+            marketCap = quote.marketCap || undefined;
+            shortName = quote.shortName || undefined;
+            longName = quote.longName || undefined;
+            avgVol = quote.averageDailyVolume3Month || undefined;
+            low52 = quote.fiftyTwoWeekLow || undefined;
+            high52 = quote.fiftyTwoWeekHigh || undefined;
         }
 
         const meta = result.meta;
@@ -102,7 +119,12 @@ export async function fetchAssetChartData(symbol: string, range: TimeRange): Pro
                 previousClose: meta.chartPreviousClose || cleanPrices[0] || 0,
                 regularMarketVolume: meta.regularMarketVolume || 0,
                 currency: meta.currency || 'USD',
-                marketCap: marketCap || meta.marketCap || undefined
+                marketCap: marketCap || meta.marketCap || undefined,
+                shortName: shortName || meta.shortName || undefined,
+                longName: longName || meta.longName || undefined,
+                averageDailyVolume3Month: avgVol || undefined,
+                fiftyTwoWeekLow: low52 || undefined,
+                fiftyTwoWeekHigh: high52 || undefined
             }
         };
 

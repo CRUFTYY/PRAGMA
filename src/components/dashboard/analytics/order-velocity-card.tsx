@@ -1,31 +1,41 @@
-import { Info } from 'lucide-react'
+import { Info, Activity } from 'lucide-react'
 
-export function OrderVelocityCard({ isPositive }: { isPositive?: boolean }) {
+export function OrderVelocityCard({ volume, avgVolume }: { volume?: number, avgVolume?: number }) {
+    const vol = volume || 0
+    const avg = avgVolume || 1 // Avoid division by zero
+    const ratio = Math.min((vol / avg) * 100, 100)
+    const isHigh = vol > avg
+
     return (
         <div className="bg-[#121212] border border-white/5 rounded-xl p-6 flex flex-col shadow-lg relative overflow-hidden group hover:border-white/10 transition-colors">
             <div className="flex justify-between items-center mb-6">
-                <h3 className="text-sm font-bold text-white tracking-tight">Order Velocity</h3>
+                <div className="flex items-center gap-2">
+                    <Activity className="w-4 h-4 text-[#bef264]" />
+                    <h3 className="text-sm font-bold text-white tracking-tight">Market Activity</h3>
+                </div>
                 <Info className="w-4 h-4 text-zinc-600 cursor-pointer hover:text-white transition-colors" />
             </div>
 
             <div className="flex flex-col gap-5">
-                {/* Buy Orders */}
                 <div className="flex flex-col gap-2">
                     <div className="flex justify-between items-center text-xs font-semibold">
-                        <span className="text-zinc-400">Buy Orders</span>
-                        <span className="text-[#A3E635]">62.4%</span>
+                        <span className="text-zinc-400">Volume Velocity</span>
+                        <span className={isHigh ? 'text-[#bef264]' : 'text-zinc-500'}>
+                            {ratio.toFixed(1)}% of Avg
+                        </span>
                     </div>
-                    {/* Integrated Progress Bar (matching screenshot style) */}
-                    <div className="w-full h-1.5 flex gap-1 rounded-full overflow-hidden bg-zinc-900 border border-white/5">
-                        <div className="h-full bg-[#bef264] shadow-[0_0_10px_rgba(190,242,100,0.5)]" style={{ width: '62.4%' }}></div>
-                        <div className="h-full bg-rose-500 shadow-[0_0_10px_rgba(244,63,94,0.3)]" style={{ width: '37.6%' }}></div>
+                    {/* Velocity Bar */}
+                    <div className="w-full h-1.5 rounded-full overflow-hidden bg-zinc-900 border border-white/5">
+                        <div 
+                            className={`h-full transition-all duration-1000 ${isHigh ? 'bg-[#bef264] shadow-[0_0_10px_rgba(190,242,100,0.5)]' : 'bg-zinc-700'}`} 
+                            style={{ width: `${ratio}%` }}
+                        ></div>
                     </div>
                 </div>
 
-                {/* Sell Orders */}
-                <div className="flex justify-between items-center text-xs font-semibold">
-                    <span className="text-zinc-500">Sell Orders</span>
-                    <span className="text-rose-500 opacity-80">37.6%</span>
+                <div className="flex justify-between items-center text-[10px] font-bold uppercase tracking-wider text-zinc-600">
+                    <span>3M AVG BENCHMARK</span>
+                    <span className="text-zinc-400">{isHigh ? 'ABOVE AVERAGE' : 'NORMAL'}</span>
                 </div>
             </div>
         </div>

@@ -19,13 +19,10 @@ export default async function AnalyticsPage(props: { searchParams: Promise<{ sym
     // Derived stats from Yahoo Finance meta
     const meta = initialData.meta || {}
     const volume = meta.regularMarketVolume ? formatCompactNumber(meta.regularMarketVolume) : 'N/A'
+    const marketCap = meta.marketCap ? formatCompactNumber(meta.marketCap) : 'N/A'
     
-    // Calculate Market Cap if not provided (Usually Volume * Price is not market cap. Price * Circulating Supply is. 
-    // We will just fetch it directly or format it better. Let's fallback to N/A if missing from meta). 
-    // Wait, let's just make sure to use formatCompactNumber for market cap if we have it.
-    const marketCap = meta.marketCap ? formatCompactNumber(meta.marketCap) : (meta.regularMarketPrice && meta.regularMarketVolume 
-        ? formatCompactNumber(meta.regularMarketPrice * (meta.regularMarketVolume / 100)) 
-        : 'N/A')
+    // Dominance only for major cryptos
+    const showDominance = symbol.includes('BTC') || symbol.includes('ETH')
     const dominance = symbol.includes('BTC') ? '52.1%' : (symbol.includes('ETH') ? '17.3%' : 'N/A')
 
     // Fetch User's Real Position
@@ -64,7 +61,10 @@ export default async function AnalyticsPage(props: { searchParams: Promise<{ sym
                 {/* Left Column */}
                 <div className="lg:col-span-5 xl:col-span-4 flex flex-col gap-5">
                     <AssetSummaryCard symbol={symbol} initialData={initialData} positionData={positionData} />
-                    <OrderVelocityCard isPositive={initialData.meta?.regularMarketPrice >= initialData.meta?.previousClose} />
+                    <OrderVelocityCard 
+                        volume={meta.regularMarketVolume} 
+                        avgVolume={meta.averageDailyVolume3Month} 
+                    />
                 </div>
 
                 {/* Right Column */}
@@ -74,7 +74,14 @@ export default async function AnalyticsPage(props: { searchParams: Promise<{ sym
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                         <StatCard label="24H VOLUME" value={volume} />
                         <StatCard label="MARKET CAP" value={marketCap} />
-                        <StatCard label="DOMINANCE" value={dominance} />
+                        {showDominance ? (
+                            <StatCard label="DOMINANCE" value={dominance} />
+                        ) : (
+                            <StatCard 
+                                label="52W RANGE" 
+                                value={meta.fiftyTwoWeekLow ? `${formatCurrency(meta.fiftyTwoWeekLow)} - ${formatCurrency(meta.fiftyTwoWeekHigh || 0)}` : 'N/A'} 
+                            />
+                        )}
                     </div>
                 </div>
 
