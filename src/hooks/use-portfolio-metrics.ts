@@ -100,7 +100,7 @@ export function usePortfolioMetrics({
         const gUnrealizedPL = currentNetWorth.minus(currentTotalCost)
         const gROI = currentTotalCost.isZero() ? 0 : gUnrealizedPL.div(currentTotalCost).times(100).toNumber()
 
-        // Radar Data
+        // Radar Data (Coherence & Balance)
         const typeValues = valued.reduce((acc, pos) => {
             const type = pos.type || 'STOCK';
             if (!acc[type]) acc[type] = new Decimal(0);
@@ -113,13 +113,22 @@ export function usePortfolioMetrics({
         const stockPct = (typeValues['STOCK'] || new Decimal(0)).div(totalValueUSD).times(100).toNumber();
         const fiatPct = (typeValues['FIAT'] || new Decimal(0)).div(totalValueUSD).times(100).toNumber();
 
-        const riskScore = cryptoPct * 0.8 + Math.min(Math.abs(gROI), 20);
+        // New Coherence Rule: Crypto Balance
+        // Optimal exposure <= 15%. Penalty drops score to 0 at 45% exposure.
+        // Penalty factor: (100 / (45 - 15)) = 3.33 per 1%
+        const cryptoBalanceScore = cryptoPct <= 15 
+            ? 100 
+            : Math.max(0, 100 - (cryptoPct - 15) * 3.33);
+
+        // Risk weighting (increased sensitivity to high crypto exposure)
+        const cryptoRiskFactor = cryptoPct > 15 ? 1.2 : 0.8;
+        const riskScore = cryptoPct * cryptoRiskFactor + Math.min(Math.abs(gROI), 20);
 
         const radar = [
-            { subject: 'Cripto', A: cryptoPct, fullMark: 100 },
-            { subject: 'Acciones', A: stockPct, fullMark: 100 },
-            { subject: 'Liquidez', A: fiatPct, fullMark: 100 },
-            { subject: 'Riesgo', A: Math.min(riskScore, 100), fullMark: 100 },
+            { subject: 'Balance Cripto', A: Math.round(cryptoBalanceScore), fullMark: 100 },
+            { subject: 'Acciones', A: Math.min(stockPct * 1.5, 100), fullMark: 100 }, // Scaled for better visualization
+            { subject: 'Liquidez', A: Math.min(fiatPct * 2, 100), fullMark: 100 },   // Scaled for better visualization
+            { subject: 'Riesgo Controlado', A: Math.max(0, 100 - riskScore), fullMark: 100 }, // Inverted for "Coherence"
             { subject: 'Retorno', A: Math.min(Math.max(gROI, 0), 100), fullMark: 100 },
         ]
 
