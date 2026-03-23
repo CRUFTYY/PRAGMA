@@ -101,14 +101,19 @@ export async function fetchAssetChartData(symbol: string, range: TimeRange): Pro
         const timestamps = result.timestamp || [];
         const prices = result.indicators?.quote?.[0]?.close || [];
 
-        // Clean nulls
+        // Clean nulls with Interpolation
         const cleanTimestamps: number[] = [];
         const cleanPrices: number[] = [];
+        let lastValidPrice: number | null = null;
         
         prices.forEach((p: number | null, i: number) => {
-            if (p !== null && timestamps[i]) {
-                cleanTimestamps.push(timestamps[i] * 1000); // ms
-                cleanPrices.push(p);
+            if (timestamps[i]) {
+                const currentPrice = p !== null ? p : lastValidPrice;
+                if (currentPrice !== null) {
+                    cleanTimestamps.push(timestamps[i] * 1000); // ms
+                    cleanPrices.push(currentPrice);
+                    if (p !== null) lastValidPrice = p;
+                }
             }
         });
 
