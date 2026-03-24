@@ -25,11 +25,17 @@ export default function NewPortfolioPage() {
         const { data: { user } } = await supabase.auth.getUser()
         if (!user) return
 
-        await supabase.from('portfolios').insert({
+        const { error } = await supabase.from('portfolios').insert({
             user_id: user.id,
             name: parsedName.data,
             currency
         })
+
+        if (error) {
+            console.error('[NewPortfolio] Error creating portfolio:', error)
+            alert('Error al crear portafolio: ' + (error.message || 'Error desconocido'))
+            return
+        }
 
         router.push('/dashboard')
         router.refresh()
