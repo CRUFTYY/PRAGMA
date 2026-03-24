@@ -25,7 +25,7 @@ export default function AddTransactionForm() {
 
     const [portfolioId, setPortfolioId] = useState('')
     const [assetSymbol, setAssetSymbol] = useState('')
-    const [assetType, setAssetType] = useState('CRYPTO')
+    const [assetType, setAssetType] = useState('STOCK')
     const [txType, setTxType] = useState('BUY')
     const [qty, setQty] = useState('')
     const [price, setPrice] = useState('')
