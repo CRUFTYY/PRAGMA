@@ -134,8 +134,8 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
                                         setCurrency(e.target.value)
                                     }}
                                 >
-                                    <option value="" disabled>Seleccionar Moneda</option>
-                                    {FIAT_CURRENCIES.map(c => <option key={c} value={c}>{c}</option>)}
+                                    <option value="" disabled className="bg-zinc-950 text-white">Seleccionar Moneda</option>
+                                    {FIAT_CURRENCIES.map(c => <option key={c} value={c} className="bg-zinc-950 text-white">{c}</option>)}
                                 </select>
                             ) : (
                                 <SmartSearch
@@ -197,12 +197,12 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
                                     onChange={e => setCurrency(e.target.value)}
                                     disabled={assetType === 'FIAT'}
                                 >
-                                    <option value={currency}>{currency}</option>
+                                    <option value={currency} className="bg-zinc-950 text-white">{currency}</option>
                                     {assetType !== 'FIAT' && (
                                         <>
-                                            <option value="USD">USD</option>
-                                            <option value="EUR">EUR</option>
-                                            <option value="ARS">ARS</option>
+                                            <option value="USD" className="bg-zinc-950 text-white">USD</option>
+                                            <option value="EUR" className="bg-zinc-950 text-white">EUR</option>
+                                            <option value="ARS" className="bg-zinc-950 text-white">ARS</option>
                                         </>
                                     )}
                                 </select>
