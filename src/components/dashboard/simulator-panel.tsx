@@ -151,6 +151,7 @@ export function SimulatorPanel({ initialPositions }: SimulatorPanelProps) {
                                             <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] text-zinc-500">$</span>
                                             <input
                                                 type="number"
+                                                step="any"
                                                 value={inputValue}
                                                 onFocus={() => setIsEditing(true)}
                                                 onBlur={() => setIsEditing(false)}
@@ -174,20 +175,46 @@ export function SimulatorPanel({ initialPositions }: SimulatorPanelProps) {
                             <div className="pt-2">
                                 <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-3">Impacto en Top Activos</p>
                                 <div className="space-y-3">
-                                    {topAssets.map(asset => (
-                                        <div key={asset.symbol} className="bg-white/5 rounded-xl p-3 border border-white/5 hover:border-white/10 transition-colors">
-                                            <div className="flex items-center gap-2 mb-3">
-                                                <AssetLogo symbol={asset.symbol} type={asset.type as any} className="w-5 h-5 rounded-full" />
-                                                <span className="text-xs font-bold text-zinc-200">{asset.symbol}</span>
+                                    {topAssets.map(asset => {
+                                        const currentPrice = prices[asset.symbol] || asset.averageCost || 0
+                                        const targetPrice = currentPrice * (1 + (adjustments[asset.symbol] || 0) / 100)
+                                        
+                                        return (
+                                            <div key={asset.symbol} className="bg-white/5 rounded-xl p-3 border border-white/5 hover:border-white/10 transition-colors">
+                                                <div className="flex items-center justify-between mb-3">
+                                                    <div className="flex items-center gap-2">
+                                                        <AssetLogo symbol={asset.symbol} type={asset.type as any} className="w-5 h-5 rounded-full" />
+                                                        <span className="text-xs font-bold text-zinc-200">{asset.symbol}</span>
+                                                    </div>
+                                                    <div className="flex items-center gap-2">
+                                                        <span className="text-[9px] text-zinc-500 font-mono uppercase">Precio Obj.</span>
+                                                        <div className="relative">
+                                                            <span className="absolute left-1.5 top-1/2 -translate-y-1/2 text-[8px] text-zinc-600">$</span>
+                                                            <input
+                                                                type="number"
+                                                                step="any"
+                                                                value={targetPrice.toFixed(2)}
+                                                                onChange={(e) => {
+                                                                    const val = parseFloat(e.target.value)
+                                                                    if (!isNaN(val) && currentPrice > 0) {
+                                                                        const pct = ((val / currentPrice) - 1) * 100
+                                                                        setAdjustment(asset.symbol, pct)
+                                                                    }
+                                                                }}
+                                                                className="w-20 bg-black/40 border border-white/10 rounded-md text-right text-[10px] font-mono font-bold text-blue-400 py-0.5 pr-1.5 pl-4 focus:outline-none focus:border-blue-500/50 transition-all"
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <SimulationSlider
+                                                    value={adjustments[asset.symbol] || 0}
+                                                    onChange={(v) => setAdjustment(asset.symbol, v)}
+                                                    colorClass="blue"
+                                                    compact
+                                                />
                                             </div>
-                                            <SimulationSlider
-                                                value={adjustments[asset.symbol] || 0}
-                                                onChange={(v) => setAdjustment(asset.symbol, v)}
-                                                colorClass="blue"
-                                                compact
-                                            />
-                                        </div>
-                                    ))}
+                                        )
+                                    })}
                                 </div>
                             </div>
 
@@ -241,11 +268,12 @@ function SimulationSlider({ icon, label, value, onChange, colorClass, compact = 
                          <input
                              autoFocus
                              type="number"
+                             step="any"
                              value={editValue}
                              onChange={(e) => setEditValue(e.target.value)}
                              onBlur={() => {
                                  setIsEditing(false)
-                                 const parsed = parseInt(editValue)
+                                 const parsed = parseFloat(editValue)
                                  if (!isNaN(parsed)) onChange(parsed)
                              }}
                              onKeyDown={(e) => {
@@ -259,7 +287,7 @@ function SimulationSlider({ icon, label, value, onChange, colorClass, compact = 
                             onClick={() => { setIsEditing(true); setEditValue(value.toString()) }}
                             className={cn("font-mono text-xs font-bold bg-white/5 px-1.5 py-0.5 rounded cursor-pointer hover:bg-white/10 transition-colors", value !== 0 ? textColor : "text-zinc-600")}
                         >
-                            {value > 0 ? '+' : ''}{value}%
+                            {value > 0 ? '+' : ''}{value.toFixed(1)}%
                         </div>
                     )}
                 </div>
@@ -280,11 +308,11 @@ function SimulationSlider({ icon, label, value, onChange, colorClass, compact = 
                     }}
                 />
 
-                <input
+                 <input
                     type="range"
-                    min="-100" max="100" step="1"
+                    min="-100" max="100" step="0.1"
                     value={value || 0}
-                    onChange={(e) => onChange(parseInt(e.target.value))}
+                    onChange={(e) => onChange(parseFloat(e.target.value))}
                     className={cn(
                         "w-full h-6 appearance-none bg-transparent cursor-pointer z-10 relative focus:outline-none",
                         "[&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:shadow-lg [&::-webkit-slider-thumb]:transition-transform [&::-webkit-slider-thumb]:hover:scale-125",
@@ -295,14 +323,15 @@ function SimulationSlider({ icon, label, value, onChange, colorClass, compact = 
                 {compact && (
                     <div className={cn("absolute right-0 z-20", isEditing ? "w-12 -top-1" : "top-1/2 -translate-y-1/2")}>
                         {isEditing ? (
-                            <input
+                             <input
                                 autoFocus
                                 type="number"
+                                step="any"
                                 value={editValue}
                                 onChange={(e) => setEditValue(e.target.value)}
                                 onBlur={() => {
                                     setIsEditing(false)
-                                    const parsed = parseInt(editValue)
+                                    const parsed = parseFloat(editValue)
                                     if (!isNaN(parsed)) onChange(parsed)
                                 }}
                                 onKeyDown={(e) => {
@@ -316,7 +345,7 @@ function SimulationSlider({ icon, label, value, onChange, colorClass, compact = 
                                 onClick={() => { setIsEditing(true); setEditValue(value.toString()) }}
                                 className={cn("font-mono text-[10px] font-bold cursor-pointer hover:underline bg-[#050505] px-1 rounded", value !== 0 ? textColor : "text-zinc-600")}
                             >
-                                {value > 0 ? '+' : ''}{value}%
+                                {value > 0 ? '+' : ''}{value.toFixed(1)}%
                             </div>
                         )}
                     </div>
