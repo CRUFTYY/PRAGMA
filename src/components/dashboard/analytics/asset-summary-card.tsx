@@ -95,15 +95,13 @@ export function AssetSummaryCard({ symbol, initialData, positionData }: { symbol
 
             {/* Footer Actions */}
             <div className="p-4 border-t border-white/5 bg-[#161616] flex justify-between items-center group-hover:bg-[#1A1A1A] transition-colors">
-                <a 
-                    href={`https://finance.yahoo.com/quote/${symbol}`} 
-                    target="_blank" 
-                    rel="noopener noreferrer"
+                <Link 
+                    href={`/dashboard/analytics?symbol=${symbol}`}
                     className="flex items-center gap-2 text-[10px] text-zinc-400 font-bold uppercase tracking-widest hover:text-[#00ffa3] transition-colors"
                 >
                     <BarChart2 className="w-3.5 h-3.5" />
                     Detailed Report
-                </a>
+                </Link>
                 <div className="flex gap-2">
                     <Link 
                         href={`/dashboard/transactions/add?symbol=${symbol}`}
@@ -112,15 +110,13 @@ export function AssetSummaryCard({ symbol, initialData, positionData }: { symbol
                     >
                         <Plus className="w-4 h-4" />
                     </Link>
-                    <a 
-                        href={`https://finance.yahoo.com/quote/${symbol}`} 
-                        target="_blank" 
-                        rel="noopener noreferrer"
+                    <Link 
+                        href={`/dashboard/analytics?symbol=${symbol}`}
                         className="w-7 h-7 rounded bg-white/5 border border-white/10 flex items-center justify-center hover:bg-white/10 hover:text-white text-zinc-400 transition-colors"
-                        title="Ver en Yahoo Finance"
+                        title="Ver Análisis Detallado"
                     >
                         <ArrowUpRight className="w-3.5 h-3.5" />
-                    </a>
+                    </Link>
                 </div>
             </div>
         </div>
