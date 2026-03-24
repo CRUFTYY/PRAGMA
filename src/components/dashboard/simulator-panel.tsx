@@ -24,6 +24,7 @@ export function SimulatorPanel({ initialPositions }: SimulatorPanelProps) {
         if (!initialPositions) return []
 
         return initialPositions
+            .filter(pos => pos.type !== 'FIAT')
             .map(pos => {
                 const price = prices[pos.symbol] || pos.averageCost || 0
                 const value = new Decimal(pos.quantity).times(price).toNumber()
