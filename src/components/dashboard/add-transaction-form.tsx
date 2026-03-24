@@ -17,15 +17,18 @@ const FIAT_CURRENCIES = [
     'USD', 'ARS', 'EUR', 'BRL', 'PEN', 'CLP', 'UYU', 'MXN', 'COP', 'GBP', 'CHF', 'JPY', 'CNY'
 ]
 
-export default function AddTransactionForm() {
+export default function AddTransactionForm({ initialSymbol }: { initialSymbol?: string }) {
     const supabase = createClient()
     const router = useRouter()
     const [loading, setLoading] = useState(false)
     const [portfolios, setPortfolios] = useState<Portfolio[]>([])
 
     const [portfolioId, setPortfolioId] = useState('')
-    const [assetSymbol, setAssetSymbol] = useState('')
-    const [assetType, setAssetType] = useState('STOCK')
+    const [assetSymbol, setAssetSymbol] = useState(initialSymbol || '')
+    const [assetType, setAssetType] = useState(() => {
+        if (!initialSymbol) return 'STOCK'
+        return (initialSymbol.includes('-') || initialSymbol.length > 5) ? 'CRYPTO' : 'STOCK'
+    })
     const [txType, setTxType] = useState('BUY')
     const [qty, setQty] = useState('')
     const [price, setPrice] = useState('')
