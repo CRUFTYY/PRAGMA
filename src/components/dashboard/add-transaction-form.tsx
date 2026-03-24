@@ -17,7 +17,7 @@ const FIAT_CURRENCIES = [
     'USD', 'ARS', 'EUR', 'BRL', 'PEN', 'CLP', 'UYU', 'MXN', 'COP', 'GBP', 'CHF', 'JPY', 'CNY'
 ]
 
-export default function AddTransactionForm({ initialSymbol }: { initialSymbol?: string }) {
+export default function AddTransactionForm({ initialSymbol, onSuccess }: { initialSymbol?: string; onSuccess?: () => void }) {
     const supabase = createClient()
     const router = useRouter()
     const [loading, setLoading] = useState(false)
@@ -111,6 +111,7 @@ export default function AddTransactionForm({ initialSymbol }: { initialSymbol?: 
         }
 
         toast.success("Operación registrada exitosamente")
+        onSuccess?.()
         router.push('/dashboard/transactions')
         router.refresh()
     }
