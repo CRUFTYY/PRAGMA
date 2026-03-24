@@ -1,6 +1,7 @@
-import { MoreVertical, Copy, ArrowUpRight, BarChart2 } from 'lucide-react'
+import { MoreVertical, Copy, ArrowUpRight, BarChart2, Plus } from 'lucide-react'
 import { formatCurrency } from '@/lib/finance'
 import { AssetLogo } from '@/components/ui/asset-logo'
+import Link from 'next/link'
 
 export function AssetSummaryCard({ symbol, initialData, positionData }: { symbol: string, initialData: any, positionData?: any }) {
     const meta = initialData?.meta || {}
@@ -94,17 +95,32 @@ export function AssetSummaryCard({ symbol, initialData, positionData }: { symbol
 
             {/* Footer Actions */}
             <div className="p-4 border-t border-white/5 bg-[#161616] flex justify-between items-center group-hover:bg-[#1A1A1A] transition-colors">
-                <button className="flex items-center gap-2 text-[10px] text-zinc-400 font-bold uppercase tracking-widest hover:text-white transition-colors">
+                <a 
+                    href={`https://finance.yahoo.com/quote/${symbol}`} 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 text-[10px] text-zinc-400 font-bold uppercase tracking-widest hover:text-[#00ffa3] transition-colors"
+                >
                     <BarChart2 className="w-3.5 h-3.5" />
                     Detailed Report
-                </button>
+                </a>
                 <div className="flex gap-2">
-                    <button className="w-7 h-7 rounded bg-white/5 border border-white/10 flex items-center justify-center hover:bg-white/10 hover:text-white text-zinc-400 transition-colors">
-                        <span className="text-sm font-bold leading-none">+</span>
-                    </button>
-                    <button className="w-7 h-7 rounded bg-white/5 border border-white/10 flex items-center justify-center hover:bg-white/10 hover:text-white text-zinc-400 transition-colors">
+                    <Link 
+                        href={`/dashboard/transactions/add?symbol=${symbol}`}
+                        className="w-7 h-7 rounded bg-white/5 border border-white/10 flex items-center justify-center hover:bg-[#00ffa3]/10 hover:text-[#00ffa3] hover:border-[#00ffa3]/30 text-zinc-400 transition-all active:scale-95"
+                        title="Registrar Operación"
+                    >
+                        <Plus className="w-4 h-4" />
+                    </Link>
+                    <a 
+                        href={`https://finance.yahoo.com/quote/${symbol}`} 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="w-7 h-7 rounded bg-white/5 border border-white/10 flex items-center justify-center hover:bg-white/10 hover:text-white text-zinc-400 transition-colors"
+                        title="Ver en Yahoo Finance"
+                    >
                         <ArrowUpRight className="w-3.5 h-3.5" />
-                    </button>
+                    </a>
                 </div>
             </div>
         </div>
