@@ -66,21 +66,31 @@ export function NotificationBell() {
                     )}
                 </button>
             </PopoverTrigger>
-            <PopoverContent className="w-80 p-0 bg-[var(--widget-bg)] border-[var(--widget-border)] shadow-[var(--shadow-xl)]" align="end">
-                <div className="p-[var(--space-3)] border-b border-[var(--widget-border)] font-bold text-sm text-[var(--text-primary)] flex justify-between items-center">
+            <PopoverContent className="w-80 p-0 bg-zinc-950 border-white/10 shadow-2xl backdrop-blur-xl" align="end">
+                <div className="p-4 border-b border-white/5 bg-white/5 font-bold text-[10px] text-white flex justify-between items-center uppercase tracking-widest">
                     <span>Notificaciones</span>
-                    {unreadCount > 0 && <span className="text-[10px] bg-purple-500 px-1.5 rounded text-white">{unreadCount} nuevas</span>}
+                    {unreadCount > 0 && (
+                        <span className="text-[9px] bg-[#00ffa3] px-2 py-0.5 rounded-full text-black font-black animate-pulse">
+                            {unreadCount} NUEVAS
+                        </span>
+                    )}
                 </div>
-                <div className="max-h-[300px] overflow-y-auto p-[var(--space-1)]">
+                <div className="max-h-[350px] overflow-y-auto p-2 custom-scrollbar">
                     {notifications.length === 0 ? (
-                        <div className="py-[var(--space-8)] text-center text-[var(--text-tertiary)] text-xs">
-                            Nada por acá.
+                        <div className="py-12 text-center text-zinc-600 text-xs italic">
+                            No tienes notificaciones pendientes.
                         </div>
                     ) : (
                         notifications.map(n => (
-                            <div key={n.id} className={`p-[var(--space-3)] rounded-md mb-[var(--space-1)] ${!n.is_read ? 'bg-[var(--btn-bg-hover)]' : 'hover:bg-[var(--btn-bg-hover)]/50'}`}>
-                                <h4 className="font-bold text-xs text-[var(--text-secondary)]">{n.title}</h4>
-                                <p className="text-xs text-[var(--text-tertiary)] mt-[var(--space-1)]">{n.message}</p>
+                            <div 
+                                key={n.id} 
+                                className={`p-4 rounded-2xl mb-1 transition-all border ${!n.is_read ? 'bg-white/5 border-white/10' : 'hover:bg-white/5 border-transparent opacity-60 hover:opacity-100'}`}
+                            >
+                                <h4 className="font-bold text-xs text-zinc-200">{n.title}</h4>
+                                <p className="text-[11px] text-zinc-500 mt-1 leading-relaxed">{n.message}</p>
+                                <div className="mt-2 text-[8px] text-zinc-700 font-bold uppercase tracking-tighter">
+                                    {new Date(n.created_at).toLocaleDateString()}
+                                </div>
                             </div>
                         ))
                     )}
