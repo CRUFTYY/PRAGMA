@@ -132,9 +132,9 @@ export function CsvImporter({ portfolios, onClose }: CsvImporterProps) {
                             onChange={(e) => setSelectedPortfolio(e.target.value)}
                             className="w-full bg-[var(--btn-bg-disabled)] border border-[var(--btn-border-default)] rounded-xl p-[var(--space-3)] text-white outline-none transition-colors duration-[var(--transition-base)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--btn-focus-ring)]"
                         >
-                            <option value="" disabled>Selecciona un portafolio</option>
+                            <option value="" disabled className="bg-zinc-950 text-white">Selecciona un portafolio</option>
                             {portfolios.map(p => (
-                                <option key={p.id} value={p.id}>{p.name}</option>
+                                <option key={p.id} value={p.id} className="bg-zinc-950 text-white">{p.name}</option>
                             ))}
                         </select>
                     </div>

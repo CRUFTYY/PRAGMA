@@ -78,9 +78,9 @@ export function EditPortfolioForm({ portfolio, isOpen, onClose }: EditPortfolioF
                             value={currency}
                             onChange={e => setCurrency(e.target.value)}
                         >
-                            <option value="USD">USD - Dólar Estadounidense</option>
-                            <option value="EUR">EUR - Euro</option>
-                            <option value="ARS">ARS - Peso Argentino</option>
+                            <option value="USD" className="bg-zinc-950 text-white">USD - Dólar Estadounidense</option>
+                            <option value="EUR" className="bg-zinc-950 text-white">EUR - Euro</option>
+                            <option value="ARS" className="bg-zinc-950 text-white">ARS - Peso Argentino</option>
                         </select>
                     </div>
 

@@ -116,9 +116,9 @@ export default function LeakFinderPage() {
                     onChange={e => setNewFreq(e.target.value as Frequency)}
                     className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#22c55e]/50 transition-colors appearance-none"
                   >
-                    <option value="monthly">Mensual</option>
-                    <option value="yearly">Anual</option>
-                    <option value="weekly">Semanal</option>
+                    <option value="monthly" className="bg-zinc-950 text-white">Mensual</option>
+                    <option value="yearly" className="bg-zinc-950 text-white">Anual</option>
+                    <option value="weekly" className="bg-zinc-950 text-white">Semanal</option>
                   </select>
                 </div>
                 <button type="submit" className="md:col-span-4 mt-2 bg-[#22c55e] text-black font-bold py-4 rounded-2xl hover:bg-[#1db954] transition-all shadow-lg shadow-[#22c55e]/10">
