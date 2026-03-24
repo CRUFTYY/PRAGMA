@@ -55,9 +55,9 @@ export function ThesisInput({ value, onChange }: ThesisInputProps) {
                         onChange={(e) => updateField('strategy', e.target.value)}
                         className="w-full bg-[var(--btn-bg-disabled)] border border-[var(--btn-border-default)] rounded-lg p-2 text-sm text-white focus:ring-1 focus:ring-green-500 outline-none"
                     >
-                        <option value="" disabled>Seleccionar...</option>
+                        <option value="" disabled className="bg-zinc-950 text-white">Seleccionar...</option>
                         {Object.entries(STRATEGY_LABELS).map(([key, label]) => (
-                            <option key={key} value={key}>{label}</option>
+                            <option key={key} value={key} className="bg-zinc-950 text-white">{label}</option>
                         ))}
                     </select>
                 </div>
@@ -70,9 +70,9 @@ export function ThesisInput({ value, onChange }: ThesisInputProps) {
                         onChange={(e) => updateField('horizon', e.target.value)}
                         className="w-full bg-[var(--btn-bg-disabled)] border border-[var(--btn-border-default)] rounded-lg p-2 text-sm text-white focus:ring-1 focus:ring-green-500 outline-none"
                     >
-                        <option value="" disabled>Seleccionar...</option>
+                        <option value="" disabled className="bg-zinc-950 text-white">Seleccionar...</option>
                         {Object.entries(HORIZON_LABELS).map(([key, label]) => (
-                            <option key={key} value={key}>{label}</option>
+                            <option key={key} value={key} className="bg-zinc-950 text-white">{label}</option>
                         ))}
                     </select>
                 </div>
