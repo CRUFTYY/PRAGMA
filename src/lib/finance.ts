@@ -104,14 +104,16 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
     map.set('CASH', { qty: new D(0), totalCost: new D(0), type: 'FIAT' });
 
     for (const tx of sortedTx) {
-        const symbol = tx.asset_symbol || (tx as any).symbol;
+        const symbol = (tx.asset_symbol || (tx as any).symbol || '').toUpperCase();
+        if (!symbol) continue;
+
         if (!map.has(symbol)) {
             // Treat stablecoins as FIAT for liquidity tracking
-            const isStable = ['USDT', 'USDC', 'DAI', 'BUSD', 'UST'].includes(symbol.toUpperCase());
+            const isStable = ['USDT', 'USDC', 'DAI', 'BUSD', 'UST'].includes(symbol);
             map.set(symbol, { 
                 qty: new D(0), 
                 totalCost: new D(0), 
-                type: isStable ? 'FIAT' : (tx.asset_type || 'STOCK') 
+                type: isStable ? 'FIAT' : (tx.asset_type?.toUpperCase() || 'STOCK') 
             });
         }
 
@@ -119,8 +121,9 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
         const cashPosition = map.get('CASH')!; // Always exists
         const txQty = new D(tx.quantity);
 
-        // Update type if needed
-        position.type = tx.asset_type || position.type;
+        // Update type if needed (normalize to upper)
+        const currentTxType = tx.asset_type?.toUpperCase() || position.type;
+        position.type = currentTxType;
 
         // Use dynamic rates
         const txPriceInUSD = normalizeToUSD(tx.price_per_unit || 0, tx.currency || 'USD', rates);
@@ -156,7 +159,8 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
             position.qty = position.qty.minus(txQty);
 
             // Route proceeds: Crypto -> USDT, everything else -> CASH
-            const liqSymbol = position.type === 'CRYPTO' ? 'USDT' : 'CASH';
+            // Normalizing position.type to ensure routing works regardless of DB casing
+            const liqSymbol = position.type.toUpperCase() === 'CRYPTO' ? 'USDT' : 'CASH';
             if (!map.has(liqSymbol)) {
                 map.set(liqSymbol, { qty: new D(0), totalCost: new D(0), type: 'FIAT' });
             }
