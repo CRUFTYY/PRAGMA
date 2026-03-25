@@ -151,31 +151,25 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
             // Stock Qty -> 1. Stock Cost -> 100.
             // Total Portfolio Cost = 100. Correct.
         } else if (type === 'SELL') {
-            if (!position.qty.isZero()) {
-                const avgCost = position.totalCost.div(position.qty);
-                const costRemoved = avgCost.times(txQty);
-                position.totalCost = position.totalCost.minus(costRemoved);
-            }
-            position.qty = position.qty.minus(txQty);
-
-            // Route proceeds: Crypto -> USDT, everything else -> CASH
-            // Normalizing position.type to ensure routing works regardless of DB casing
-            const liqSymbol = position.type.toUpperCase() === 'CRYPTO' ? 'USDT' : 'CASH';
+            const assetType = (position.type || '').toUpperCase();
+            const liqSymbol = assetType === 'CRYPTO' ? 'USDT' : 'CASH';
+            
             if (!map.has(liqSymbol)) {
                 map.set(liqSymbol, { qty: new D(0), totalCost: new D(0), type: 'FIAT' });
             }
             const liqPos = map.get(liqSymbol)!;
 
-            // Add to Liquid Position (Realized Value)
-            liqPos.qty = liqPos.qty.plus(txValueUSD);
-            
-            // The cost basis of the liquidity should only increase by the cost basis of the shares sold.
-            // This ensures profit stays as Unrealized PNL in the Liquid position.
-            if (!position.qty.isZero() || txQty.gt(0)) {
-                const avgCost = position.totalCost.div(position.qty.isZero() ? txQty : position.qty);
-                const costRemoved = avgCost.times(txQty);
-                liqPos.totalCost = liqPos.totalCost.plus(costRemoved);
+            let costRemoved = new D(0);
+            if (!position.qty.isZero()) {
+                const avgCost = position.totalCost.div(position.qty);
+                costRemoved = avgCost.times(txQty);
+                position.totalCost = position.totalCost.minus(costRemoved);
             }
+
+            // Now safely update quantities
+            position.qty = position.qty.minus(txQty);
+            liqPos.qty = liqPos.qty.plus(txValueUSD);
+            liqPos.totalCost = liqPos.totalCost.plus(costRemoved);
         } else if (type === 'DEPOSIT') {
             // Add to CASH
             // Quantity for Deposit is usually the amount of money
