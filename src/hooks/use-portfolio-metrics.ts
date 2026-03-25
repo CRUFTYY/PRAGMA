@@ -48,9 +48,23 @@ export function usePortfolioMetrics({
 
         const STABLECOINS = ['USDT', 'USDC', 'DAI', 'BUSD', 'UST'];
         
-        const valued = currentPositions.map((pos: SerializedAssetPosition) => {
+        const liquidGroup = {
+            symbol: 'Liquidez',
+            type: 'FIAT',
+            quantity: 0,
+            averageCost: 1,
+            totalCost: 0,
+            currentPrice: 1,
+            currentValue: 0,
+            currentValueARS: 0,
+            unrealizedPL: 0,
+            unrealizedPLPercent: 0
+        };
+
+        const otherPositions: any[] = [];
+
+        currentPositions.forEach((pos: SerializedAssetPosition) => {
             const isLiquid = pos.symbol === 'CASH' || STABLECOINS.includes(pos.symbol.toUpperCase());
-            const displaySymbol = isLiquid ? 'Liquidez' : pos.symbol;
             
             let price = isLiquid ? 1 : (prices[pos.symbol] || pos.averageCost || 0);
 
@@ -75,19 +89,27 @@ export function usePortfolioMetrics({
 
             const vUSD = valueUSD.toNumber();
             const vARS = valueARS.toNumber();
-            const pl = currency === 'USD' ? vUSD - pos.totalCost : vARS - posTotalCostARS.toNumber();
             
-            return {
-                ...pos,
-                symbol: displaySymbol,
-                type: isLiquid ? 'FIAT' : pos.type,
-                currentPrice: price,
-                currentValue: vUSD,
-                currentValueARS: vARS,
-                unrealizedPL: pl,
-                unrealizedPLPercent: pos.totalCost === 0 ? 0 : (pl / pos.totalCost) * 100
-            };
+            if (isLiquid) {
+                liquidGroup.currentValue += vUSD;
+                liquidGroup.currentValueARS += vARS;
+                liquidGroup.totalCost += pos.totalCost;
+                liquidGroup.quantity += pos.quantity;
+            } else {
+                const pl = currency === 'USD' ? vUSD - pos.totalCost : vARS - posTotalCostARS.toNumber();
+                otherPositions.push({
+                    ...pos,
+                    currentPrice: price,
+                    currentValue: vUSD,
+                    currentValueARS: vARS,
+                    unrealizedPL: pl,
+                    unrealizedPLPercent: pos.totalCost === 0 ? 0 : (pl / pos.totalCost) * 100
+                });
+            }
         });
+
+        // Add Liquidez group if it has value
+        const valued = liquidGroup.currentValue > 0 ? [liquidGroup, ...otherPositions] : otherPositions;
 
         const currentNetWorth = currency === 'USD' ? nwUSD : nwARS;
         const currentTotalCost = currency === 'USD' ? tcUSD : tcARS;
