@@ -48,10 +48,6 @@ export function usePortfolioMetrics({
 
         const STABLECOINS = ['USDT', 'USDC', 'DAI', 'BUSD', 'UST'];
         
-        const valuedMap = new Map<string, any>();
-
-        const STABLECOINS = ['USDT', 'USDC', 'DAI', 'BUSD', 'UST'];
-        
         const valued = currentPositions.map((pos: SerializedAssetPosition) => {
             const isLiquid = pos.symbol === 'CASH' || STABLECOINS.includes(pos.symbol.toUpperCase());
             const displaySymbol = isLiquid ? 'Liquidez' : pos.symbol;
@@ -93,6 +89,9 @@ export function usePortfolioMetrics({
             };
         });
 
+        const currentNetWorth = currency === 'USD' ? nwUSD : nwARS;
+        const currentTotalCost = currency === 'USD' ? tcUSD : tcARS;
+
         const allocation = valued.map((p) => ({
             name: p.symbol,
             value: (currency === 'USD' ? p.currentValue : p.currentValueARS)
@@ -107,7 +106,7 @@ export function usePortfolioMetrics({
             if (!acc[t]) acc[t] = new Decimal(0);
             acc[t] = acc[t].plus(new Decimal(pos.currentValue));
             return acc;
-        }, {} as Record<string, Decimal>);
+        }, {} as Record<string, any>);
 
         const totalValueUSD = nwUSD.isZero() ? new Decimal(1) : nwUSD;
         // Ensure FIAT includes everything marked as FIAT
