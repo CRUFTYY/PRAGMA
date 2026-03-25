@@ -19,8 +19,17 @@ interface Props {
 export function PositionDetailPanel({ position, portfolioId, isHistorical, history, isOpen, onClose }: Props) {
     const [isClosing, setIsClosing] = useState(false)
     const [closePrice, setClosePrice] = useState<number | ''>('')
+    const [sellQuantity, setSellQuantity] = useState<number | ''>(position.quantity)
     const [isFetchingPrice, setIsFetchingPrice] = useState(false)
     const [isPending, startTransition] = useTransition()
+
+    // Reset fields when opening/closing the sell form
+    React.useEffect(() => {
+        if (isClosing) {
+            setSellQuantity(position.quantity)
+            setClosePrice('')
+        }
+    }, [isClosing, position.quantity])
 
     const pnl = isHistorical ? (position.realizedPL || 0) : (position.unrealizedPL || 0)
     const isPositive = pnl >= 0
@@ -41,8 +50,10 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
 
     const handleCloseSubmit = () => {
         if (!closePrice || isNaN(Number(closePrice))) return
+        if (!sellQuantity || isNaN(Number(sellQuantity)) || Number(sellQuantity) <= 0) return
+        
         startTransition(() => {
-            closePositionAction(portfolioId, position.symbol, position.quantity, Number(closePrice), position.type)
+            closePositionAction(portfolioId, position.symbol, Number(sellQuantity), Number(closePrice), position.type)
                 .then(() => {
                     setIsClosing(false)
                     onClose() // close panel after sell
@@ -192,32 +203,73 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
                                             </h4>
                                             <button onClick={() => setIsClosing(false)} className="text-zinc-500 hover:text-white"><X className="w-4 h-4"/></button>
                                         </div>
+                                        
                                         <p className="text-[11px] text-zinc-400 leading-relaxed">
-                                            Estás a punto de liquidar la posición entera de <strong className="text-white bg-white/10 px-1 py-0.5 rounded">{position.quantity.toFixed(4)}</strong> nominales.
+                                            {Number(sellQuantity) === position.quantity 
+                                                ? `Liquidando posición entera de ` 
+                                                : `Liquidando parcial de `}
+                                            <strong className="text-white bg-white/10 px-1 py-0.5 rounded">{sellQuantity}</strong> nominales.
                                         </p>
+
+                                        {/* Quick Selection Buttons */}
                                         <div className="flex gap-2">
-                                            <input 
-                                                type="number"
-                                                value={closePrice}
-                                                onChange={(e) => setClosePrice(Number(e.target.value))}
-                                                placeholder="Precio ($)"
-                                                className="flex-1 bg-black border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-rose-500/50"
-                                            />
-                                            <button 
-                                                onClick={handleFetchMarketPrice}
-                                                disabled={isFetchingPrice}
-                                                className="px-3 py-2 bg-white/5 border border-white/10 text-[10px] uppercase tracking-widest font-bold text-zinc-300 rounded-xl"
-                                            >
-                                                {isFetchingPrice ? '...' : 'Último'}
-                                            </button>
+                                            {[25, 50, 75, 100].map((percent) => (
+                                                <button
+                                                    key={percent}
+                                                    onClick={() => setSellQuantity((position.quantity * percent) / 100)}
+                                                    className="flex-1 py-1.5 text-[10px] font-bold bg-white/5 border border-white/10 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition-colors"
+                                                >
+                                                    {percent}%
+                                                </button>
+                                            ))}
                                         </div>
+
+                                        <div className="grid grid-cols-2 gap-2">
+                                            <div className="flex flex-col gap-1.5">
+                                                <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest ml-1 flex justify-between">
+                                                    <span>Cantidad</span>
+                                                    <span className="opacity-50 lowercase tracking-normal">Disp: {position.quantity.toFixed(2)}</span>
+                                                </label>
+                                                <input 
+                                                    type="number"
+                                                    step="any"
+                                                    value={sellQuantity}
+                                                    onChange={(e) => setSellQuantity(e.target.value === '' ? '' : Number(e.target.value))}
+                                                    placeholder="Cantidad"
+                                                    className="w-full bg-black border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-rose-500/50"
+                                                />
+                                            </div>
+                                            <div className="flex flex-col gap-1.5">
+                                                <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest ml-1">Precio ($)</label>
+                                                <div className="relative flex">
+                                                    <input 
+                                                        type="number"
+                                                        value={closePrice}
+                                                        onChange={(e) => setClosePrice(e.target.value === '' ? '' : Number(e.target.value))}
+                                                        placeholder="Precio"
+                                                        className="w-full bg-black border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-rose-500/50 pr-12"
+                                                    />
+                                                    <button 
+                                                        onClick={handleFetchMarketPrice}
+                                                        disabled={isFetchingPrice}
+                                                        className="absolute right-1 top-1 bottom-1 px-2 bg-white/5 border-l border-white/10 text-[9px] uppercase font-bold text-zinc-400 rounded-lg hover:text-white"
+                                                    >
+                                                        {isFetchingPrice ? '...' : 'Market'}
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+
                                         <button 
                                             onClick={handleCloseSubmit}
-                                            disabled={isPending || !closePrice}
+                                            disabled={isPending || !closePrice || !sellQuantity || Number(sellQuantity) > position.quantity}
                                             className="w-full mt-1 py-2.5 text-xs font-bold bg-rose-500/90 text-white rounded-xl hover:bg-rose-500 disabled:opacity-50"
                                         >
                                             {isPending ? 'Cerrando...' : 'Confirmar Venta'}
                                         </button>
+                                        {Number(sellQuantity) > position.quantity && (
+                                            <p className="text-[9px] text-rose-500 font-bold text-center">No puedes vender más de lo que tienes.</p>
+                                        )}
                                     </div>
                                 </motion.div>
                             )}
