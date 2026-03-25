@@ -151,7 +151,15 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
 
             // Add to CASH (Realized Value)
             cashPosition.qty = cashPosition.qty.plus(txValueUSD);
-            cashPosition.totalCost = cashPosition.totalCost.plus(txValueUSD); // INCREASE COST BASIS OF CASH
+            
+            // The cost basis of the cash should only increase by the cost basis of the shares sold.
+            // This ensures that profit from the sale shows up as Unrealized PNL in the CASH position
+            // and the total portfolio cost basis accurately reflects only external deposits.
+            if (!position.qty.isZero() || txQty.gt(0)) {
+                const avgCost = position.totalCost.div(position.qty.isZero() ? txQty : position.qty);
+                const costRemoved = avgCost.times(txQty);
+                cashPosition.totalCost = cashPosition.totalCost.plus(costRemoved);
+            }
         } else if (type === 'DEPOSIT') {
             // Add to CASH
             // Quantity for Deposit is usually the amount of money
