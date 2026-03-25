@@ -46,7 +46,7 @@ export function usePortfolioMetrics({
         const usdOverride = simActive && adjustments['USD_RATE'] > 0 ? adjustments['USD_RATE'] : null
         const inflationMult = simActive ? 1 + (adjustments['INFLATION'] || 0) / 100 : 1
 
-        const STABLECOINS = ['USDT', 'USDC', 'DAI', 'BUSD', 'UST'];
+        const STABLECOINS = ['USD', 'USDT', 'USDC', 'DAI', 'BUSD', 'UST'];
         
         const liquidGroup = {
             symbol: 'Liquidez',

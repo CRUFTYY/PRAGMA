@@ -123,42 +123,61 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
         const symbol = (tx.asset_symbol || (tx as any).symbol || '').toUpperCase().trim();
         if (!symbol) continue;
 
-        if (!map.has(symbol)) {
-            map.set(symbol, { 
+        // UNIFIED LIQUIDITY: Treat all stablecoins/USD variants as physical CASH for accounting.
+        // This ensures buying power is pooled and ROI calculations are correct.
+        const STABLECOINS = ['USD', 'USDT', 'USDC', 'DAI', 'BUSD', 'UST'];
+        const isLiquid = symbol === 'CASH' || STABLECOINS.includes(symbol);
+
+        const targetSymbol = isLiquid ? 'CASH' : symbol;
+        const targetType = isLiquid ? 'FIAT' : (tx.asset_type?.toUpperCase() || 'STOCK');
+
+        if (!map.has(targetSymbol)) {
+            map.set(targetSymbol, { 
                 qty: new D(0), 
                 totalCost: new D(0), 
-                type: (tx.asset_type?.toUpperCase() || 'STOCK') 
+                type: targetType
             });
         }
 
-        const position = map.get(symbol)!;
+        const position = map.get(targetSymbol)!;
         const txQty = new D(tx.quantity);
         const txPriceInUSD = normalizeToUSD(tx.price_per_unit || 0, tx.currency || 'USD', rates);
         const txValueUSD = txQty.times(txPriceInUSD);
         const type = (tx.transaction_type || tx.type || '').toUpperCase();
 
-        // Unified Liquidity Position (CASH)
+        // CASH Position (The only source of buying power)
         const cashPosition = map.get('CASH')!;
 
         if (type === 'BUY') {
-            position.qty = position.qty.plus(txQty);
-            position.totalCost = position.totalCost.plus(txValueUSD);
-            cashPosition.qty = cashPosition.qty.minus(txValueUSD);
-            cashPosition.totalCost = cashPosition.totalCost.minus(txValueUSD);
-        } else if (type === 'SELL') {
-            // Calculate cost basis BEFORE removing quantity
-            let costOfSharesSold = new D(0);
-            if (!position.qty.isZero()) {
-                const avgCost = position.totalCost.div(position.qty);
-                costOfSharesSold = avgCost.times(txQty);
-                position.totalCost = position.totalCost.minus(costOfSharesSold);
+            if (isLiquid) {
+                // If buying a stablecoin, we just increase cash (it's a form of deposit/exchange)
+                cashPosition.qty = cashPosition.qty.plus(txQty);
+                // We DON'T affect totalCost here because it's handled by the implicit deposit balancer
+            } else {
+                position.qty = position.qty.plus(txQty);
+                position.totalCost = position.totalCost.plus(txValueUSD);
+                cashPosition.qty = cashPosition.qty.minus(txValueUSD);
             }
-            
-            position.qty = position.qty.minus(txQty);
-            
-            // Proceeds ALWAYS go to CASH for mathematical consistency
-            cashPosition.qty = cashPosition.qty.plus(txValueUSD);
-            cashPosition.totalCost = cashPosition.totalCost.plus(costOfSharesSold);
+        } else if (type === 'SELL') {
+            if (isLiquid) {
+                // If selling a stablecoin, we just decrease cash
+                cashPosition.qty = cashPosition.qty.minus(txQty);
+            } else {
+                // Calculate cost basis BEFORE removing quantity
+                let costOfSharesSold = new D(0);
+                if (!position.qty.isZero()) {
+                    const avgCost = position.totalCost.div(position.qty);
+                    costOfSharesSold = avgCost.times(txQty);
+                    position.totalCost = position.totalCost.minus(costOfSharesSold);
+                }
+                
+                position.qty = position.qty.minus(txQty);
+                
+                // Proceeds ALWAYS go to CASH for mathematical consistency
+                cashPosition.qty = cashPosition.qty.plus(txValueUSD);
+                // Important: we DON'T add costOfSharesSold to cash totalCost 
+                // because cash.totalCost should only grow via DEPOSITs or implicit funding.
+            }
         } else if (type === 'DEPOSIT') {
             const val = normalizeToUSD(tx.quantity, tx.currency || 'USD', rates);
             cashPosition.qty = cashPosition.qty.plus(val);
