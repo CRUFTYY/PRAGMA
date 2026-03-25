@@ -155,29 +155,18 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
             const val = (tx.price_per_unit && tx.price_per_unit > 0) ? txValueUSD : normalizeToUSD(tx.quantity, tx.currency || 'USD', rates);
             cashPosition.qty = cashPosition.qty.plus(val);
         }
+
+        // Continuous Auto-Balancing:
+        // If an operation (BUY/WITHDRAWAL) made cash negative, we assume an implicit deposit.
+        // This ensures sales always add to a non-negative base.
+        if (cashPosition.qty.isNegative()) {
+            const deficit = cashPosition.qty.abs();
+            cashPosition.qty = new D(0);
+            cashPosition.totalCost = cashPosition.totalCost.plus(deficit);
+        }
     }
 
     const results: AssetPosition[] = [];
-
-    // Auto-Balancing Logic:
-    // If Cash goes below zero at any point (e.g. buying without depositing), we assume implicit funding.
-    // Calculate the lowest point of cash balance.
-    // Note: This simple check on final balance isn't enough for full history replay, 
-    // but here we just check final state for display.
-    // If current Cash < 0, we add an adjustment.
-
-    const finalCash = map.get('CASH')!;
-    if (finalCash.qty.isNegative()) {
-        const deficit = finalCash.qty.abs();
-        // Assume this deficit was funded by an external deposit at cost basis 1:1
-        // We add it to Total Cost (Deposited Capital) so ROI calculations are correct.
-        // And we zero out the Cash balance (or just add the deficit to make it 0).
-
-        finalCash.totalCost = finalCash.totalCost.plus(deficit);
-        finalCash.qty = finalCash.qty.plus(deficit);
-
-        // This effectively treats "Buying power used" as "Deposited".
-    }
 
     map.forEach((pos, symbol) => {
         // Include CASH if not zero, or if it has history (to show available liquidity)
