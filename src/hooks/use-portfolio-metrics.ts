@@ -37,7 +37,7 @@ export function usePortfolioMetrics({
 
         // Helper for rate access inside loop
         const getRateRaw = (type: string) => {
-            const t = type.toUpperCase();
+            const t = (type || '').toUpperCase();
             if (t === 'CRYPTO') return dolarRates?.cripto?.venta || 1300
             if (t === 'STOCK' || t === 'ETF') return dolarRates?.contadoconliqui?.venta || 1250
             return dolarRates?.blue?.venta || 1200
