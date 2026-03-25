@@ -106,7 +106,13 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
     for (const tx of sortedTx) {
         const symbol = tx.asset_symbol || (tx as any).symbol;
         if (!map.has(symbol)) {
-            map.set(symbol, { qty: new D(0), totalCost: new D(0), type: tx.asset_type || 'STOCK' });
+            // Treat stablecoins as FIAT for liquidity tracking
+            const isStable = ['USDT', 'USDC', 'DAI', 'BUSD', 'UST'].includes(symbol.toUpperCase());
+            map.set(symbol, { 
+                qty: new D(0), 
+                totalCost: new D(0), 
+                type: isStable ? 'FIAT' : (tx.asset_type || 'STOCK') 
+            });
         }
 
         const position = map.get(symbol)!;
@@ -149,16 +155,22 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
             }
             position.qty = position.qty.minus(txQty);
 
-            // Add to CASH (Realized Value)
-            cashPosition.qty = cashPosition.qty.plus(txValueUSD);
+            // Route proceeds: Crypto -> USDT, everything else -> CASH
+            const liqSymbol = position.type === 'CRYPTO' ? 'USDT' : 'CASH';
+            if (!map.has(liqSymbol)) {
+                map.set(liqSymbol, { qty: new D(0), totalCost: new D(0), type: 'FIAT' });
+            }
+            const liqPos = map.get(liqSymbol)!;
+
+            // Add to Liquid Position (Realized Value)
+            liqPos.qty = liqPos.qty.plus(txValueUSD);
             
-            // The cost basis of the cash should only increase by the cost basis of the shares sold.
-            // This ensures that profit from the sale shows up as Unrealized PNL in the CASH position
-            // and the total portfolio cost basis accurately reflects only external deposits.
+            // The cost basis of the liquidity should only increase by the cost basis of the shares sold.
+            // This ensures profit stays as Unrealized PNL in the Liquid position.
             if (!position.qty.isZero() || txQty.gt(0)) {
                 const avgCost = position.totalCost.div(position.qty.isZero() ? txQty : position.qty);
                 const costRemoved = avgCost.times(txQty);
-                cashPosition.totalCost = cashPosition.totalCost.plus(costRemoved);
+                liqPos.totalCost = liqPos.totalCost.plus(costRemoved);
             }
         } else if (type === 'DEPOSIT') {
             // Add to CASH
