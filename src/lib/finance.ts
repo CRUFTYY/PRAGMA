@@ -119,7 +119,7 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
         const txQty = new D(tx.quantity);
         const txPriceInUSD = normalizeToUSD(tx.price_per_unit || 0, tx.currency || 'USD', rates);
         const txValueUSD = txQty.times(txPriceInUSD);
-        const type = tx.transaction_type || tx.type;
+        const type = (tx.transaction_type || tx.type || '').toUpperCase();
 
         // Unified Liquidity Position (CASH)
         const cashPosition = map.get('CASH')!;
@@ -155,7 +155,6 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
             const val = (tx.price_per_unit && tx.price_per_unit > 0) ? txValueUSD : normalizeToUSD(tx.quantity, tx.currency || 'USD', rates);
             cashPosition.qty = cashPosition.qty.plus(val);
         }
-    }
     }
 
     const results: AssetPosition[] = [];
