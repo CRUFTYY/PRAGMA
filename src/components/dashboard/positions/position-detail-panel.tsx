@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useTransition } from 'react'
+import { useRouter } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import { X, AlertTriangle } from 'lucide-react'
 import { formatCurrency, SerializedAssetPosition, EnrichedTransaction } from '@/lib/finance'
@@ -22,6 +23,7 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
     const [sellQuantity, setSellQuantity] = useState<number | ''>(position.quantity)
     const [isFetchingPrice, setIsFetchingPrice] = useState(false)
     const [isPending, startTransition] = useTransition()
+    const router = useRouter()
 
     // Reset fields when opening/closing the sell form
     React.useEffect(() => {
@@ -56,6 +58,7 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
             closePositionAction(portfolioId, position.symbol, Number(sellQuantity), Number(closePrice), position.type)
                 .then(() => {
                     setIsClosing(false)
+                    router.refresh()
                     onClose() // close panel after sell
                 })
         })
