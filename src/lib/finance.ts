@@ -104,94 +104,58 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
     map.set('CASH', { qty: new D(0), totalCost: new D(0), type: 'FIAT' });
 
     for (const tx of sortedTx) {
-        const symbol = (tx.asset_symbol || (tx as any).symbol || '').toUpperCase();
+        const symbol = (tx.asset_symbol || (tx as any).symbol || '').toUpperCase().trim();
         if (!symbol) continue;
 
         if (!map.has(symbol)) {
-            // Treat stablecoins as FIAT for liquidity tracking
-            const isStable = ['USDT', 'USDC', 'DAI', 'BUSD', 'UST'].includes(symbol);
             map.set(symbol, { 
                 qty: new D(0), 
                 totalCost: new D(0), 
-                type: isStable ? 'FIAT' : (tx.asset_type?.toUpperCase() || 'STOCK') 
+                type: (tx.asset_type?.toUpperCase() || 'STOCK') 
             });
         }
 
         const position = map.get(symbol)!;
-        const cashPosition = map.get('CASH')!; // Always exists
         const txQty = new D(tx.quantity);
-
-        // Update type if needed (normalize to upper)
-        const currentTxType = tx.asset_type?.toUpperCase() || position.type;
-        position.type = currentTxType;
-
-        // Use dynamic rates
         const txPriceInUSD = normalizeToUSD(tx.price_per_unit || 0, tx.currency || 'USD', rates);
-
-        // Normalize Transaction Value to USD for Cash movements
-        // If I buy AAPL for 100 USD, I spent 100 USD.
-        // If I buy AAPL for 1000 ARS, I spent (1000/Rate) USD.
-        // The `txPriceInUSD` is unit price. Total value = qty * price.
         const txValueUSD = txQty.times(txPriceInUSD);
-
         const type = tx.transaction_type || tx.type;
 
+        // Unified Liquidity Position (CASH)
+        const cashPosition = map.get('CASH')!;
+
         if (type === 'BUY') {
-            const cost = txValueUSD;
             position.qty = position.qty.plus(txQty);
-            position.totalCost = position.totalCost.plus(cost);
-
-            // Deduct from CASH
-            cashPosition.qty = cashPosition.qty.minus(cost);
-            cashPosition.totalCost = cashPosition.totalCost.minus(cost); // REDUCE COST BASIS OF CASH
-
-            // Logic:
-            // If I have $100 Cash (Cost $100) and Buy $100 Stock.
-            // Cash Qty -> 0. Cash Cost -> 0.
-            // Stock Qty -> 1. Stock Cost -> 100.
-            // Total Portfolio Cost = 100. Correct.
+            position.totalCost = position.totalCost.plus(txValueUSD);
+            cashPosition.qty = cashPosition.qty.minus(txValueUSD);
+            cashPosition.totalCost = cashPosition.totalCost.minus(txValueUSD);
         } else if (type === 'SELL') {
-            const assetType = (position.type || '').toUpperCase();
-            const liqSymbol = assetType === 'CRYPTO' ? 'USDT' : 'CASH';
-            
-            if (!map.has(liqSymbol)) {
-                map.set(liqSymbol, { qty: new D(0), totalCost: new D(0), type: 'FIAT' });
-            }
-            const liqPos = map.get(liqSymbol)!;
-
-            let costRemoved = new D(0);
+            // Calculate cost basis BEFORE removing quantity
+            let costOfSharesSold = new D(0);
             if (!position.qty.isZero()) {
                 const avgCost = position.totalCost.div(position.qty);
-                costRemoved = avgCost.times(txQty);
-                position.totalCost = position.totalCost.minus(costRemoved);
+                costOfSharesSold = avgCost.times(txQty);
+                position.totalCost = position.totalCost.minus(costOfSharesSold);
             }
-
-            // Now safely update quantities
-            position.qty = position.qty.minus(txQty);
-            liqPos.qty = liqPos.qty.plus(txValueUSD);
-            liqPos.totalCost = liqPos.totalCost.plus(costRemoved);
-        } else if (type === 'DEPOSIT') {
-            // Add to CASH
-            // Quantity for Deposit is usually the amount of money
-            // We assume 'quantity' is the amount in 'currency'
-            const depositValueUSD = normalizeToUSD(tx.quantity, tx.currency || 'USD', rates);
-            cashPosition.qty = cashPosition.qty.plus(depositValueUSD);
-            cashPosition.totalCost = cashPosition.totalCost.plus(depositValueUSD); // Track Total Deposited
-        } else if (type === 'WITHDRAWAL') {
-            const withdrawValueUSD = normalizeToUSD(tx.quantity, tx.currency || 'USD', rates);
-            cashPosition.qty = cashPosition.qty.minus(withdrawValueUSD);
-            cashPosition.totalCost = cashPosition.totalCost.minus(withdrawValueUSD); // Reduce Total Deposited
-        } else if (type === 'DIVIDEND') {
-            // Dividends add cash to the portfolio. 
-            // If price_per_unit is provided and > 0, use txValueUSD. Else assume quantity is the total cash amount.
-            const dividendValueUSD = (tx.price_per_unit && tx.price_per_unit > 0) 
-                 ? txValueUSD 
-                 : normalizeToUSD(tx.quantity, tx.currency || 'USD', rates);
             
-            cashPosition.qty = cashPosition.qty.plus(dividendValueUSD);
-            // We DO NOT add to cashPosition.totalCost because dividends are generated internally, 
-            // not external capital injected by the user. Decreasing cost or untouched cost is correct.
+            position.qty = position.qty.minus(txQty);
+            
+            // Proceeds ALWAYS go to CASH for mathematical consistency
+            cashPosition.qty = cashPosition.qty.plus(txValueUSD);
+            cashPosition.totalCost = cashPosition.totalCost.plus(costOfSharesSold);
+        } else if (type === 'DEPOSIT') {
+            const val = normalizeToUSD(tx.quantity, tx.currency || 'USD', rates);
+            cashPosition.qty = cashPosition.qty.plus(val);
+            cashPosition.totalCost = cashPosition.totalCost.plus(val);
+        } else if (type === 'WITHDRAWAL') {
+            const val = normalizeToUSD(tx.quantity, tx.currency || 'USD', rates);
+            cashPosition.qty = cashPosition.qty.minus(val);
+            cashPosition.totalCost = cashPosition.totalCost.minus(val);
+        } else if (type === 'DIVIDEND') {
+            const val = (tx.price_per_unit && tx.price_per_unit > 0) ? txValueUSD : normalizeToUSD(tx.quantity, tx.currency || 'USD', rates);
+            cashPosition.qty = cashPosition.qty.plus(val);
         }
+    }
     }
 
     const results: AssetPosition[] = [];

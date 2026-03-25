@@ -50,31 +50,27 @@ export function usePortfolioMetrics({
         
         const valuedMap = new Map<string, any>();
 
-        currentPositions.forEach((pos: SerializedAssetPosition) => {
+        const STABLECOINS = ['USDT', 'USDC', 'DAI', 'BUSD', 'UST'];
+        
+        const valued = currentPositions.map((pos: SerializedAssetPosition) => {
             const isLiquid = pos.symbol === 'CASH' || STABLECOINS.includes(pos.symbol.toUpperCase());
             const displaySymbol = isLiquid ? 'Liquidez' : pos.symbol;
             
-            // For liquidity, price is always 1 USD. For others, use live price or avg cost.
             let price = isLiquid ? 1 : (prices[pos.symbol] || pos.averageCost || 0);
 
-            // Apply Asset adjustment if exists
+            // Apply Asset adjustment
             if (simActive) {
                 const adj = adjustments[pos.symbol];
-                if (adj) {
-                    price = price * (1 + adj / 100);
-                }
+                if (adj) price = price * (1 + adj / 100);
             }
 
-            const quantity = new Decimal(pos.quantity);
+            const valueUSD = new Decimal(pos.quantity).times(price);
             const posTotalCostUSD = new Decimal(pos.totalCost);
-            const valueUSD = quantity.times(price);
 
             // ARS Conversion per asset type
-            const originalRate = getRateRaw(pos.type);
-            const simRate = (simActive && usdOverride !== null) ? usdOverride : originalRate;
-
-            const valueARS = valueUSD.times(simRate);
-            const posTotalCostARS = posTotalCostUSD.times(originalRate);
+            const rate = getRateRaw(pos.type);
+            const valueARS = valueUSD.times((simActive && usdOverride !== null) ? usdOverride : rate);
+            const posTotalCostARS = posTotalCostUSD.times(rate);
 
             nwUSD = nwUSD.plus(valueUSD);
             tcUSD = tcUSD.plus(posTotalCostUSD);
@@ -84,60 +80,40 @@ export function usePortfolioMetrics({
             const vUSD = valueUSD.toNumber();
             const vARS = valueARS.toNumber();
             const pl = currency === 'USD' ? vUSD - pos.totalCost : vARS - posTotalCostARS.toNumber();
-            const plPct = pos.totalCost === 0 ? 0 : (pl / pos.totalCost) * 100;
-
-            if (valuedMap.has(displaySymbol)) {
-                const existing = valuedMap.get(displaySymbol);
-                existing.quantity += pos.quantity;
-                existing.totalCost += pos.totalCost;
-                existing.currentValue += vUSD;
-                existing.currentValueARS += vARS;
-                existing.unrealizedPL += pl;
-                // Average the percentage or recalculate it? Recalculate is better.
-                existing.unrealizedPLPercent = existing.totalCost === 0 ? 0 : (existing.unrealizedPL / existing.totalCost) * 100;
-            } else {
-                valuedMap.set(displaySymbol, {
-                    ...pos,
-                    symbol: displaySymbol,
-                    currentPrice: price,
-                    currentValue: vUSD,
-                    currentValueARS: vARS,
-                    unrealizedPL: pl,
-                    unrealizedPLPercent: plPct
-                });
-            }
+            
+            return {
+                ...pos,
+                symbol: displaySymbol,
+                type: isLiquid ? 'FIAT' : pos.type,
+                currentPrice: price,
+                currentValue: vUSD,
+                currentValueARS: vARS,
+                unrealizedPL: pl,
+                unrealizedPLPercent: pos.totalCost === 0 ? 0 : (pl / pos.totalCost) * 100
+            };
         });
-
-        const valued = Array.from(valuedMap.values());
-
-        let currentNetWorth = currency === 'USD' ? nwUSD : nwARS
-        const currentTotalCost = currency === 'USD' ? tcUSD : tcARS
-
-        // Inflation adjustment (Simulated Real Net Worth)
-        if (simActive && inflationMult !== 1) {
-            // Optional: Implement real term adjustment if needed
-        }
 
         const allocation = valued.map((p) => ({
             name: p.symbol,
             value: (currency === 'USD' ? p.currentValue : p.currentValueARS)
-        })).sort((a, b) => b.value - a.value).slice(0, 5)
+        })).sort((a, b) => b.value - a.value).slice(0, 5);
 
-        const gUnrealizedPL = currentNetWorth.minus(currentTotalCost)
-        const gROI = currentTotalCost.isZero() ? 0 : gUnrealizedPL.div(currentTotalCost).times(100).toNumber()
+        const gUnrealizedPL = currentNetWorth.minus(currentTotalCost);
+        const gROI = currentTotalCost.isZero() ? 0 : gUnrealizedPL.div(currentTotalCost).times(100).toNumber();
 
         // Radar Data (Coherence & Balance)
         const typeValues = valued.reduce((acc, pos) => {
-            const type = pos.type || 'STOCK';
-            if (!acc[type]) acc[type] = new Decimal(0);
-            acc[type] = acc[type].plus(new Decimal(pos.currentValue));
+            const t = (pos.type || 'STOCK').toUpperCase();
+            if (!acc[t]) acc[t] = new Decimal(0);
+            acc[t] = acc[t].plus(new Decimal(pos.currentValue));
             return acc;
-        }, {} as Record<string, any>);
+        }, {} as Record<string, Decimal>);
 
         const totalValueUSD = nwUSD.isZero() ? new Decimal(1) : nwUSD;
+        // Ensure FIAT includes everything marked as FIAT
+        const fiatPct = (typeValues['FIAT'] || new Decimal(0)).div(totalValueUSD).times(100).toNumber();
         const cryptoPct = (typeValues['CRYPTO'] || new Decimal(0)).div(totalValueUSD).times(100).toNumber();
         const stockPct = (typeValues['STOCK'] || new Decimal(0)).div(totalValueUSD).times(100).toNumber();
-        const fiatPct = (typeValues['FIAT'] || new Decimal(0)).div(totalValueUSD).times(100).toNumber();
 
         // New Coherence Rule: Crypto Balance
         // Optimal exposure <= 15%. Penalty drops score to 0 at 45% exposure.
