@@ -83,12 +83,28 @@ export async function getPortfolioHistory(positions: SerializedAssetPosition[]) 
 }
 
 export function normalizeToUSD(amount: number | any, fromCurrency: string, rates: Record<string, number>): any {
-    if (!rates) {
-        console.error('Rates is undefined in normalizeToUSD')
-        return new D(amount);
+    const cur = (fromCurrency || 'USD').toUpperCase();
+    const val = new D(amount || 0);
+
+    // 1:1 Currencies (Dollar variants that represent USD amounts in the system)
+    if (cur === 'USD' || cur === 'MEP' || cur === 'BLUE' || cur === 'CCL' || cur === 'USDT' || cur === 'USDC') {
+        return val;
     }
-    const rate = rates[fromCurrency.toUpperCase()] || 1.0;
-    return new D(amount || 0).times(rate);
+
+    if (!rates) return val;
+
+    // For ARS and others, use the multiplier or divider correctly
+    const rate = rates[cur];
+    
+    if (!rate || rate === 1) return val;
+
+    // Robust logic: If the rate looks like "Pesos per Dollar" (e.g. 1000), DIVIDE.
+    // If it looks like "Dollars per Peso" (e.g. 0.001), MULTIPLY.
+    if (rate > 10) {
+        return val.div(rate);
+    }
+    
+    return val.times(rate);
 }
 
 export type EnrichedTransaction = Transaction & { symbol?: string };
