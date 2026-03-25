@@ -45,44 +45,69 @@ export function usePortfolioMetrics({
         const usdOverride = simActive && adjustments['USD_RATE'] > 0 ? adjustments['USD_RATE'] : null
         const inflationMult = simActive ? 1 + (adjustments['INFLATION'] || 0) / 100 : 1
 
-        const valued = currentPositions.map((pos: SerializedAssetPosition) => {
-            let price = prices[pos.symbol] || pos.averageCost || 0
+        const STABLECOINS = ['USDT', 'USDC', 'DAI', 'BUSD', 'UST'];
+        
+        const valuedMap = new Map<string, any>();
+
+        currentPositions.forEach((pos: SerializedAssetPosition) => {
+            const isLiquid = pos.symbol === 'CASH' || STABLECOINS.includes(pos.symbol.toUpperCase());
+            const displaySymbol = isLiquid ? 'Liquidez' : pos.symbol;
+            
+            // For liquidity, price is always 1 USD. For others, use live price or avg cost.
+            let price = isLiquid ? 1 : (prices[pos.symbol] || pos.averageCost || 0);
 
             // Apply Asset adjustment if exists
             if (simActive) {
-                const adj = adjustments[pos.symbol]
+                const adj = adjustments[pos.symbol];
                 if (adj) {
-                    price = price * (1 + adj / 100)
+                    price = price * (1 + adj / 100);
                 }
             }
 
-            const quantity = new Decimal(pos.quantity)
-            const posTotalCostUSD = new Decimal(pos.totalCost)
-            const valueUSD = quantity.times(price)
+            const quantity = new Decimal(pos.quantity);
+            const posTotalCostUSD = new Decimal(pos.totalCost);
+            const valueUSD = quantity.times(price);
 
             // ARS Conversion per asset type
-            const originalRate = getRateRaw(pos.type)
-            // Simulated rate applies ONLY to current value, not historical cost
-            const simRate = (simActive && usdOverride !== null) ? usdOverride : originalRate
+            const originalRate = getRateRaw(pos.type);
+            const simRate = (simActive && usdOverride !== null) ? usdOverride : originalRate;
 
-            const valueARS = valueUSD.times(simRate)
-            const posTotalCostARS = posTotalCostUSD.times(originalRate) // Cost is historical — always original rate
+            const valueARS = valueUSD.times(simRate);
+            const posTotalCostARS = posTotalCostUSD.times(originalRate);
 
-            nwUSD = nwUSD.plus(valueUSD)
-            tcUSD = tcUSD.plus(posTotalCostUSD)
-            nwARS = nwARS.plus(valueARS)
-            tcARS = tcARS.plus(posTotalCostARS)
+            nwUSD = nwUSD.plus(valueUSD);
+            tcUSD = tcUSD.plus(posTotalCostUSD);
+            nwARS = nwARS.plus(valueARS);
+            tcARS = tcARS.plus(posTotalCostARS);
 
-            return {
-                ...pos,
-                symbol: pos.symbol === 'CASH' ? 'Liquidez' : pos.symbol,
-                currentPrice: price,
-                currentValue: valueUSD.toNumber(),
-                currentValueARS: valueARS.toNumber(),
-                unrealizedPL: currency === 'USD' ? valueUSD.minus(posTotalCostUSD).toNumber() : valueARS.minus(posTotalCostARS).toNumber(),
-                unrealizedPLPercent: posTotalCostUSD.isZero() ? 0 : (valueUSD.minus(posTotalCostUSD)).div(posTotalCostUSD).times(100).toNumber()
+            const vUSD = valueUSD.toNumber();
+            const vARS = valueARS.toNumber();
+            const pl = currency === 'USD' ? vUSD - pos.totalCost : vARS - posTotalCostARS.toNumber();
+            const plPct = pos.totalCost === 0 ? 0 : (pl / pos.totalCost) * 100;
+
+            if (valuedMap.has(displaySymbol)) {
+                const existing = valuedMap.get(displaySymbol);
+                existing.quantity += pos.quantity;
+                existing.totalCost += pos.totalCost;
+                existing.currentValue += vUSD;
+                existing.currentValueARS += vARS;
+                existing.unrealizedPL += pl;
+                // Average the percentage or recalculate it? Recalculate is better.
+                existing.unrealizedPLPercent = existing.totalCost === 0 ? 0 : (existing.unrealizedPL / existing.totalCost) * 100;
+            } else {
+                valuedMap.set(displaySymbol, {
+                    ...pos,
+                    symbol: displaySymbol,
+                    currentPrice: price,
+                    currentValue: vUSD,
+                    currentValueARS: vARS,
+                    unrealizedPL: pl,
+                    unrealizedPLPercent: plPct
+                });
             }
-        })
+        });
+
+        const valued = Array.from(valuedMap.values());
 
         let currentNetWorth = currency === 'USD' ? nwUSD : nwARS
         const currentTotalCost = currency === 'USD' ? tcUSD : tcARS
