@@ -21,6 +21,7 @@ export async function closePositionAction(
     price: number,
     type: string
 ) {
+    if (quantity <= 0) throw new Error('Quantity must be greater than zero')
     const supabase = await createClient()
 
     const { data: { user } } = await supabase.auth.getUser()
