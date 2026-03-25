@@ -218,6 +218,13 @@ export function DashboardLiveView({ initialPositions, transactions, portfolioNam
                 positions={valuedPositions}
                 extendedPrices={extendedPrices}
             />
+            {/* DEBUG SECTION */}
+            <div className="mt-8 p-4 bg-black/40 border border-white/5 rounded-2xl overflow-hidden">
+                <p className="text-[10px] font-bold text-zinc-500 mb-2 uppercase tracking-widest">Debug Console (Raw Liquidity)</p>
+                <pre className="text-[10px] text-emerald-400 font-mono overflow-auto max-h-40">
+                    {JSON.stringify(valuedPositions.find(v => v.symbol === 'Liquidez'), null, 2)}
+                </pre>
+            </div>
         </div>
     )
 }
