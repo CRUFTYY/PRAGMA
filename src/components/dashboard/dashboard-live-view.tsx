@@ -218,30 +218,6 @@ export function DashboardLiveView({ initialPositions, transactions, portfolioNam
                 positions={valuedPositions}
                 extendedPrices={extendedPrices}
             />
-            {/* FULL AUDIT SECTION */}
-            <div className="mt-8 p-4 bg-black/40 border border-white/5 rounded-2xl overflow-hidden">
-                <p className="text-[10px] font-bold text-zinc-500 mb-2 uppercase tracking-widest">Full Portfolio Audit (All Events)</p>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <p className="text-[9px] text-zinc-600 mb-1 uppercase font-bold">Processed Rows</p>
-                        <pre className="text-[10px] text-emerald-400 font-mono overflow-auto max-h-60">
-                            {JSON.stringify(valuedPositions.map(v => ({ s: v.symbol, q: v.quantity, tc: v.totalCost, v: v.currentValue })), null, 2)}
-                        </pre>
-                    </div>
-                    <div>
-                        <p className="text-[9px] text-zinc-600 mb-1 uppercase font-bold">Raw TX Log (Simplified)</p>
-                        <pre className="text-[10px] text-amber-500 font-mono overflow-auto max-h-60">
-                            {JSON.stringify(transactions.map(t => ({ 
-                                type: (t.transaction_type || t.type), 
-                                sym: t.asset_symbol, 
-                                q: t.quantity, 
-                                p: t.price_per_unit, 
-                                cur: t.currency 
-                            })), null, 2)}
-                        </pre>
-                    </div>
-                </div>
-            </div>
         </div>
     )
 }

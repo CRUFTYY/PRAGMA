@@ -112,7 +112,6 @@ export async function fetchDolarRates(): Promise<Record<string, DolarRate>> {
     }
 
     try {
-        console.log('Fetching DolarAPI...')
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 3500);
 
@@ -128,8 +127,7 @@ export async function fetchDolarRates(): Promise<Record<string, DolarRate>> {
         }
 
         const data: any[] = await response.json()
-        console.log('DolarAPI data received:', data.length, 'items')
-
+        
         // Transform to map for easier access
         const rates: Record<string, DolarRate> = {}
         data.forEach(rate => {
