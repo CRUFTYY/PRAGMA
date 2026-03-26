@@ -155,7 +155,10 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
             } else {
                 position.qty = position.qty.plus(txQty);
                 position.totalCost = position.totalCost.plus(txValueUSD);
+                
+                // When buying, we TRANSFER cost basis from CASH to the asset
                 cashPosition.qty = cashPosition.qty.minus(txValueUSD);
+                cashPosition.totalCost = cashPosition.totalCost.minus(txValueUSD);
             }
         } else if (type === 'SELL') {
             if (isLiquid) {
@@ -172,10 +175,11 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
                 
                 position.qty = position.qty.minus(txQty);
                 
-                // Proceeds ALWAYS go to CASH for mathematical consistency
+                // Proceeds (Value) go to CASH Qty
                 cashPosition.qty = cashPosition.qty.plus(txValueUSD);
-                // Important: we DON'T add costOfSharesSold to cash totalCost 
-                // because cash.totalCost should only grow via DEPOSITs or implicit funding.
+                
+                // Original Cost Basis returns to CASH TotalCost to keep total portfolio cost stable
+                cashPosition.totalCost = cashPosition.totalCost.plus(costOfSharesSold);
             }
         } else if (type === 'DEPOSIT') {
             const val = normalizeToUSD(tx.quantity, tx.currency || 'USD', rates);
