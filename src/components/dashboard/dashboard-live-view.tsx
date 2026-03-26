@@ -221,15 +221,25 @@ export function DashboardLiveView({ initialPositions, transactions, portfolioNam
             {/* DEBUG SECTION */}
             <div className="mt-8 p-4 bg-black/40 border border-white/5 rounded-2xl overflow-hidden">
                 <p className="text-[10px] font-bold text-zinc-500 mb-2 uppercase tracking-widest">Full Portfolio Audit (Raw Stats)</p>
-                <pre className="text-[10px] text-emerald-400 font-mono overflow-auto max-h-80">
-                    {JSON.stringify(valuedPositions.map(v => ({ 
-                        s: v.symbol, 
-                        q: v.quantity, 
-                        tc: v.totalCost, 
-                        vUSD: v.currentValue,
-                        pUSD: v.currentPrice
-                    })), null, 2)}
-                </pre>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <p className="text-[9px] text-zinc-600 mb-1 uppercase font-bold">Processed Metrics</p>
+                        <pre className="text-[10px] text-emerald-400 font-mono overflow-auto max-h-60">
+                            {JSON.stringify(valuedPositions.map(v => ({ 
+                                s: v.symbol, 
+                                q: v.quantity, 
+                                tc: v.totalCost, 
+                                vUSD: v.currentValue
+                            })), null, 2)}
+                        </pre>
+                    </div>
+                    <div>
+                        <p className="text-[9px] text-zinc-600 mb-1 uppercase font-bold">Raw CVX SELL TX</p>
+                        <pre className="text-[10px] text-amber-500 font-mono overflow-auto max-h-60">
+                            {JSON.stringify(transactions.filter(t => t.asset_symbol === 'CVX' && (t.transaction_type === 'SELL' || t.type === 'SELL')), null, 2)}
+                        </pre>
+                    </div>
+                </div>
             </div>
         </div>
     )
