@@ -218,6 +218,19 @@ export function DashboardLiveView({ initialPositions, transactions, portfolioNam
                 positions={valuedPositions}
                 extendedPrices={extendedPrices}
             />
+            {/* DEBUG SECTION */}
+            <div className="mt-8 p-4 bg-black/40 border border-white/5 rounded-2xl overflow-hidden">
+                <p className="text-[10px] font-bold text-zinc-500 mb-2 uppercase tracking-widest">Full Portfolio Audit (Raw Stats)</p>
+                <pre className="text-[10px] text-emerald-400 font-mono overflow-auto max-h-80">
+                    {JSON.stringify(valuedPositions.map(v => ({ 
+                        s: v.symbol, 
+                        q: v.quantity, 
+                        tc: v.totalCost, 
+                        vUSD: v.currentValue,
+                        pUSD: v.currentPrice
+                    })), null, 2)}
+                </pre>
+            </div>
         </div>
     )
 }
