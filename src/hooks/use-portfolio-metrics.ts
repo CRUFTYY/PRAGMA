@@ -69,7 +69,7 @@ export function usePortfolioMetrics({
             // Standard price is 1 for USD/stables, but for ARS we must use its actual rate to get USD value
             let price = isLiquid ? 1 : (prices[pos.symbol] || pos.averageCost || 0);
             if (pos.symbol.toUpperCase() === 'ARS') {
-                price = (1 / (dolarRates?.blue?.venta || 1200));
+                price = (1 / (dolarRates?.bolsa?.venta || 1200));
             }
 
             // Apply Asset adjustment
