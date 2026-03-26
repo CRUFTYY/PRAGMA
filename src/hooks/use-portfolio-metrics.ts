@@ -101,13 +101,14 @@ export function usePortfolioMetrics({
                 liquidGroup.quantity += pos.quantity;
             } else {
                 const pl = currency === 'USD' ? vUSD - pos.totalCost : vARS - posTotalCostARS.toNumber();
+                const costBasis = currency === 'USD' ? pos.totalCost : posTotalCostARS.toNumber();
                 otherPositions.push({
                     ...pos,
                     currentPrice: price,
                     currentValue: vUSD,
                     currentValueARS: vARS,
                     unrealizedPL: pl,
-                    unrealizedPLPercent: pos.totalCost === 0 ? 0 : (pl / pos.totalCost) * 100
+                    unrealizedPLPercent: costBasis === 0 ? 0 : (pl / costBasis) * 100
                 });
             }
         });
