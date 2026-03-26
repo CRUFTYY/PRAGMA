@@ -85,27 +85,18 @@ export async function getPortfolioHistory(positions: SerializedAssetPosition[]) 
 export function normalizeToUSD(amount: number | any, fromCurrency: string, rates: Record<string, number>): any {
     const cur = (fromCurrency || 'USD').toUpperCase().trim();
     const val = new D(amount || 0);
-    
-    // TRACE
-    if (cur === 'USD') console.log('TRACE_USD_NORM:', { amount, rate: rates?.['USD'] });
 
     // TOTAL IMMUNITY: If it looks like a dollar, it IS a dollar. 1:1.
-    if (cur.includes('USD') || cur.includes('MEP') || cur.includes('BLUE') || cur.includes('CCL') || cur.includes('DAI')) {
+    if (cur === 'USD' || cur === 'USDT' || cur === 'USDC' || cur === 'DAI' || cur === 'MEP' || cur === 'CCL' || cur === 'BLUE') {
+        if (cur === 'USD') console.log('TRACE_USD_FINAL:', { amount, result: val.toNumber() });
         return val;
     }
 
     if (!rates) return val;
-
-    // For ARS and others, use the rate
     const rate = rates[cur];
     if (!rate || rate === 1) return val;
 
-    // If rate > 10, it's "Pesos per Dollar" (e.g. 1000). We DIVIDE to get USD.
-    if (rate > 10) {
-        return val.div(rate);
-    }
-    
-    // If rate < 10 but > 0, it's "Dollars per Peso" (e.g. 0.0008). We MULTIPLY.
+    if (rate > 10) return val.div(rate);
     return val.times(rate);
 }
 
@@ -205,6 +196,9 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
             cashPosition.qty = new D(0);
             cashPosition.totalCost = cashPosition.totalCost.plus(deficit);
         }
+
+        // PER-STEP TRACE
+        console.log(`STEP ${symbol} ${type}: CashQty=${cashPosition.qty.toNumber()} CashTC=${cashPosition.totalCost.toNumber()}`);
     }
 
     const results: AssetPosition[] = [];
