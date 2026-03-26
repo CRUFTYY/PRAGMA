@@ -83,27 +83,26 @@ export async function getPortfolioHistory(positions: SerializedAssetPosition[]) 
 }
 
 export function normalizeToUSD(amount: number | any, fromCurrency: string, rates: Record<string, number>): any {
-    const cur = (fromCurrency || 'USD').toUpperCase();
+    const cur = (fromCurrency || 'USD').toUpperCase().trim();
     const val = new D(amount || 0);
 
-    // 1:1 Currencies (Dollar variants that represent USD amounts in the system)
-    if (cur === 'USD' || cur === 'MEP' || cur === 'BLUE' || cur === 'CCL' || cur === 'USDT' || cur === 'USDC') {
+    // TOTAL IMMUNITY: If it looks like a dollar, it IS a dollar. 1:1.
+    if (cur.includes('USD') || cur.includes('MEP') || cur.includes('BLUE') || cur.includes('CCL') || cur.includes('DAI')) {
         return val;
     }
 
     if (!rates) return val;
 
-    // For ARS and others, use the multiplier or divider correctly
+    // For ARS and others, use the rate
     const rate = rates[cur];
-    
     if (!rate || rate === 1) return val;
 
-    // Robust logic: If the rate looks like "Pesos per Dollar" (e.g. 1000), DIVIDE.
-    // If it looks like "Dollars per Peso" (e.g. 0.001), MULTIPLY.
+    // If rate > 10, it's "Pesos per Dollar" (e.g. 1000). We DIVIDE to get USD.
     if (rate > 10) {
         return val.div(rate);
     }
     
+    // If rate < 10 but > 0, it's "Dollars per Peso" (e.g. 0.0008). We MULTIPLY.
     return val.times(rate);
 }
 
