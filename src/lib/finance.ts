@@ -88,7 +88,6 @@ export function normalizeToUSD(amount: number | any, fromCurrency: string, rates
 
     // TOTAL IMMUNITY: If it looks like a dollar, it IS a dollar. 1:1.
     if (cur === 'USD' || cur === 'USDT' || cur === 'USDC' || cur === 'DAI' || cur === 'MEP' || cur === 'CCL' || cur === 'BLUE') {
-        if (cur === 'USD') console.log('TRACE_USD_FINAL:', { amount, result: val.toNumber() });
         return val;
     }
 
@@ -196,9 +195,6 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
             cashPosition.qty = new D(0);
             cashPosition.totalCost = cashPosition.totalCost.plus(deficit);
         }
-
-        // PER-STEP TRACE
-        console.log(`STEP ${symbol} ${type}: CashQty=${cashPosition.qty.toNumber()} CashTC=${cashPosition.totalCost.toNumber()}`);
     }
 
     const results: AssetPosition[] = [];

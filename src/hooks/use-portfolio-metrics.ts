@@ -21,8 +21,7 @@ export function usePortfolioMetrics({
     simActive,
     adjustments
 }: UsePortfolioMetricsProps) {
-    console.log('PRAGMA_DIAGNOSTIC_RATES:', exchangeRates);
-
+    
     // 1. Process Raw Transactions into Positions
     const currentPositions = useMemo(() => {
         const processed = processPortfolio(transactions, exchangeRates)
@@ -47,7 +46,7 @@ export function usePortfolioMetrics({
         const usdOverride = simActive && adjustments['USD_RATE'] > 0 ? adjustments['USD_RATE'] : null
         const inflationMult = simActive ? 1 + (adjustments['INFLATION'] || 0) / 100 : 1
 
-        const STABLECOINS = ['USD', 'USDT', 'USDC', 'DAI', 'BUSD', 'UST'];
+        const STABLECOINS = ['USD', 'USDT', 'USDC', 'DAI', 'BUSD', 'UST', 'ARS'];
         
         const liquidGroup = {
             symbol: 'Liquidez',
