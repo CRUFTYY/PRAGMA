@@ -89,7 +89,7 @@ async function fetchGlobalRates(): Promise<ExchangeRates> {
         const timeoutId = setTimeout(() => controller.abort(), 3500);
 
         const res = await fetch('https://open.er-api.com/v6/latest/USD', { 
-            next: { revalidate: 3600 },
+            cache: 'no-store',
             signal: controller.signal
         });
         clearTimeout(timeoutId);
@@ -117,7 +117,7 @@ export async function fetchDolarRates(): Promise<Record<string, DolarRate>> {
         const timeoutId = setTimeout(() => controller.abort(), 3500);
 
         const response = await fetch(DOLAR_API_URL, {
-            next: { revalidate: 300 }, // Cache for 5 mins
+            cache: 'no-store',
             signal: controller.signal
         })
         clearTimeout(timeoutId);
