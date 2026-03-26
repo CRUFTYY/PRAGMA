@@ -21,6 +21,7 @@ export function usePortfolioMetrics({
     simActive,
     adjustments
 }: UsePortfolioMetricsProps) {
+    console.log('PRAGMA_DIAGNOSTIC_RATES:', exchangeRates);
 
     // 1. Process Raw Transactions into Positions
     const currentPositions = useMemo(() => {

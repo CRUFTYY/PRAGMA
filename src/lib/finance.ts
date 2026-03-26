@@ -85,6 +85,9 @@ export async function getPortfolioHistory(positions: SerializedAssetPosition[]) 
 export function normalizeToUSD(amount: number | any, fromCurrency: string, rates: Record<string, number>): any {
     const cur = (fromCurrency || 'USD').toUpperCase().trim();
     const val = new D(amount || 0);
+    
+    // TRACE
+    if (cur === 'USD') console.log('TRACE_USD_NORM:', { amount, rate: rates?.['USD'] });
 
     // TOTAL IMMUNITY: If it looks like a dollar, it IS a dollar. 1:1.
     if (cur.includes('USD') || cur.includes('MEP') || cur.includes('BLUE') || cur.includes('CCL') || cur.includes('DAI')) {
