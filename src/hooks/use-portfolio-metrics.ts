@@ -66,7 +66,11 @@ export function usePortfolioMetrics({
         currentPositions.forEach((pos: SerializedAssetPosition) => {
             const isLiquid = pos.symbol === 'CASH' || STABLECOINS.includes(pos.symbol.toUpperCase());
             
+            // Standard price is 1 for USD/stables, but for ARS we must use its actual rate to get USD value
             let price = isLiquid ? 1 : (prices[pos.symbol] || pos.averageCost || 0);
+            if (pos.symbol.toUpperCase() === 'ARS') {
+                price = (1 / (dolarRates?.blue?.venta || 1200));
+            }
 
             // Apply Asset adjustment
             if (simActive) {
