@@ -65,6 +65,12 @@ export async function fetchExchangeRates(): Promise<ExchangeRates> {
         // Update ARS relative to Blue
         if (rates['blue']) rates['ARS'] = 1 / rates['blue'];
 
+        // FINAL SANITY CHECK: USD is the base currency, it must ALWAYS be 1.0.
+        // This prevents external APIs or loop errors from creating a 0.8 factor.
+        rates['USD'] = 1.0;
+        rates['USDT'] = 1.0;
+        rates['USDC'] = 1.0;
+
         return rates;
     } catch (error) {
         console.error('Error fetching exchange rates:', error);

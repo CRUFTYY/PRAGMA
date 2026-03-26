@@ -58,8 +58,7 @@ export function usePortfolioMetrics({
             currentValue: 0,
             currentValueARS: 0,
             unrealizedPL: 0,
-            unrealizedPLPercent: 0,
-            debug_trace: [] as string[]
+            unrealizedPLPercent: 0
         };
 
         const otherPositions: any[] = [];
@@ -96,11 +95,6 @@ export function usePortfolioMetrics({
                 liquidGroup.currentValueARS += vARS;
                 liquidGroup.totalCost += pos.totalCost;
                 liquidGroup.quantity += pos.quantity;
-                
-                // Add trace if it's the recent sale
-                if (pos.quantity > 0) {
-                    liquidGroup.debug_trace.push(`Asset ${pos.symbol}: Qty=${pos.quantity.toFixed(2)}, Value=${vUSD.toFixed(2)}`);
-                }
             } else {
                 const pl = currency === 'USD' ? vUSD - pos.totalCost : vARS - posTotalCostARS.toNumber();
                 otherPositions.push({
