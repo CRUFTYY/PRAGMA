@@ -49,6 +49,13 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
         })
     }, [supabase])
 
+    useEffect(() => {
+        if (txType === 'ADJUSTMENT') {
+            setAssetType('FIAT')
+            if (!assetSymbol) setAssetSymbol('USD')
+        }
+    }, [txType])
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
         setLoading(true)
@@ -243,6 +250,7 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
                             <option value="DEPOSIT" className="bg-zinc-950 text-white">Depósito</option>
                             <option value="WITHDRAWAL" className="bg-zinc-950 text-white">Retiro</option>
                             <option value="DIVIDEND" className="bg-zinc-950 text-white">Dividendo</option>
+                            <option value="ADJUSTMENT" className="bg-zinc-950 text-white">Ajuste de Saldo (Histórico)</option>
                         </select>
                     </div>
                     <div className="space-y-3">
