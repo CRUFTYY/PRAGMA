@@ -119,7 +119,7 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
         // UNIFIED LIQUIDITY: Treat all stablecoins/USD variants as physical CASH for accounting.
         // This ensures buying power is pooled and ROI calculations are correct.
         const STABLECOINS = ['USD', 'USDT', 'USDC', 'DAI', 'BUSD', 'UST'];
-        const isLiquid = symbol === 'CASH' || STABLECOINS.includes(symbol);
+        const isLiquid = symbol === 'CASH' || STABLECOINS.includes(symbol) || tx.asset_type === 'FIAT';
 
         const targetSymbol = isLiquid ? 'CASH' : symbol;
         const targetType = isLiquid ? 'FIAT' : (tx.asset_type?.toUpperCase() || 'STOCK');
