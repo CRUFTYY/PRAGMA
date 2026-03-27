@@ -9,7 +9,9 @@ import { AssetLogo } from '@/components/ui/asset-logo'
 import { ThesisInput } from './thesis-input'
 import { InvestmentThesis } from '@/types/thesis'
 import { transactionSchema } from '@/lib/validations/transaction'
-import { toast } from 'sonner' // Changed from 'sileo' to 'sonner' as 'sileo' might not exist or export toast
+import { toast } from 'sonner'
+import { Check, Info } from 'lucide-react'
+import { cn } from '@/lib/utils'
 
 type Portfolio = Database['public']['Tables']['portfolios']['Row']
 
@@ -35,6 +37,7 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
     const [currency, setCurrency] = useState('USD')
     const [date, setDate] = useState(new Date().toISOString().slice(0, 16))
     const [notes, setNotes] = useState('')
+    const [deductFromCash, setDeductFromCash] = useState(true)
     const [thesis, setThesis] = useState<Partial<InvestmentThesis>>({})
 
     useEffect(() => {
@@ -62,7 +65,8 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
             price_per_unit: price ? parseFloat(price) : undefined,
             currency: currency,
             executed_at: new Date(date).toISOString(),
-            notes: notes || undefined
+            notes: notes || undefined,
+            deduct_from_cash: deductFromCash
         }
 
         const parsed = transactionSchema.safeParse(rawData)
@@ -86,6 +90,7 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
             currency: validData.currency,
             executed_at: validData.executed_at,
             notes: validData.notes ?? null,
+            deduct_from_cash: validData.deduct_from_cash
         }).select().single()
 
         if (error) {
@@ -186,7 +191,9 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
                         </select>
                     </div>
                     <div className="space-y-3 md:col-span-2">
-                        <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Activo {assetType === 'FIAT' ? '(Moneda)' : '(Buscador Inteligente)'}</label>
+                        <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">
+                            {assetType === 'FIAT' ? 'Activo (Moneda)' : 'Activo (Buscador Inteligente)'}
+                        </label>
                         {assetType === 'FIAT' ? (
                             <select
                                 className="w-full bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-xl p-3 text-white focus:border-[var(--input-border-focus)] outline-none transition-colors"
@@ -279,6 +286,29 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
                         </div>
                     </div>
                 </div>
+
+                {txType === 'BUY' && assetType !== 'FIAT' && (
+                    <div 
+                        className="group flex items-start gap-4 p-5 rounded-2xl bg-zinc-900/30 border border-zinc-800/50 hover:border-zinc-700/50 transition-all cursor-pointer"
+                        onClick={() => setDeductFromCash(!deductFromCash)}
+                    >
+                        <div className={cn(
+                            "w-6 h-6 rounded-lg border-2 flex items-center justify-center transition-all mt-0.5",
+                            deductFromCash ? "bg-white border-white text-black" : "border-zinc-700 group-hover:border-zinc-600"
+                        )}>
+                            {deductFromCash && <Check className="w-4 h-4" />}
+                        </div>
+                        <div className="flex-1 space-y-1">
+                            <div className="flex items-center gap-2">
+                                <span className="text-sm font-bold text-white">Descontar de la liquidez</span>
+                                <Info className="w-3.5 h-3.5 text-zinc-500" />
+                            </div>
+                            <p className="text-xs text-zinc-500 leading-relaxed">
+                                Usa el saldo disponible en tu cuenta para financiar esta compra.
+                            </p>
+                        </div>
+                    </div>
+                )}
 
                 <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 delay-100">
                     <ThesisInput value={thesis} onChange={setThesis} />

@@ -9,7 +9,8 @@ export const transactionSchema = z.object({
     price_per_unit: z.number().nonnegative("Price cannot be negative").optional(),
     currency: z.string().default("USD"),
     executed_at: z.string().datetime(),
-    notes: z.string().optional()
+    notes: z.string().optional(),
+    deduct_from_cash: z.boolean().default(true)
 });
 
 export type TransactionInput = z.infer<typeof transactionSchema>;
