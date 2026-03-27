@@ -54,6 +54,7 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
             setAssetType('FIAT')
             if (!assetSymbol) setAssetSymbol('USD')
             setPrice('1')
+            setDeductFromCash(false) // Default to ROI memory only
         }
     }, [txType])
 
@@ -312,7 +313,7 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
                     )}
                 </div>
 
-                {txType === 'BUY' && assetType !== 'FIAT' && (
+                {((txType === 'BUY' && assetType !== 'FIAT') || txType === 'ADJUSTMENT') && (
                     <div className="space-y-3">
                         <div 
                             className="group flex items-start gap-4 p-5 rounded-2xl bg-zinc-900/30 border border-zinc-800/50 hover:border-zinc-700/50 transition-all cursor-pointer"
@@ -326,16 +327,20 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
                             </div>
                             <div className="flex-1 space-y-1">
                                 <div className="flex items-center gap-2">
-                                    <span className="text-sm font-bold text-white">Descontar de la liquidez</span>
+                                    <span className="text-sm font-bold text-white">
+                                        {txType === 'ADJUSTMENT' ? 'Sumar al saldo de liquidez actual' : 'Descontar de la liquidez'}
+                                    </span>
                                     <Info className="w-3.5 h-3.5 text-zinc-500" />
                                 </div>
                                 <p className="text-xs text-zinc-500 leading-relaxed">
-                                    Usa el saldo disponible en tu cuenta para financiar esta compra.
+                                    {txType === 'ADJUSTMENT' 
+                                        ? 'Si se activa, el ajuste se sumará como efectivo disponible en tu billetera. Si no, solo afectará el ROI histórico.'
+                                        : 'Usa el saldo disponible en tu cuenta para financiar esta compra.'}
                                 </p>
                             </div>
                         </div>
 
-                        {deductFromCash && qty && price && (
+                        {txType === 'BUY' && deductFromCash && qty && price && (
                             <div className="p-4 rounded-xl bg-black/40 border border-white/5 space-y-2 animate-in fade-in slide-in-from-top-2 duration-300">
                                 <div className="flex justify-between items-center">
                                     <span className="text-[10px] uppercase tracking-widest text-zinc-500 font-bold">Costo Estimado</span>
