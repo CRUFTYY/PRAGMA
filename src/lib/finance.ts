@@ -17,6 +17,7 @@ export type Transaction = {
     price_per_unit: number;
     currency: string;
     executed_at: string;
+    deduct_from_cash?: boolean;
 }
 
 // Serialized types for Client Component transport
@@ -149,9 +150,11 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
                 position.qty = position.qty.plus(txQty);
                 position.totalCost = position.totalCost.plus(txValueUSD);
                 
-                // When buying, we TRANSFER cost basis from CASH to the asset
-                cashPosition.qty = cashPosition.qty.minus(txValueUSD);
-                cashPosition.totalCost = cashPosition.totalCost.minus(txValueUSD);
+                // When buying, we TRANSFER cost basis from CASH to the asset IF requested
+                if (tx.deduct_from_cash !== false) {
+                    cashPosition.qty = cashPosition.qty.minus(txValueUSD);
+                    cashPosition.totalCost = cashPosition.totalCost.minus(txValueUSD);
+                }
             }
         } else if (type === 'SELL') {
             if (isLiquid) {
