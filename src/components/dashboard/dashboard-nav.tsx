@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Home, PlusCircle, History, LogOut, Menu, X, TrendingUp, RefreshCw, Settings, Shield, Crown, PieChart, ScrollText, TrendingDown, BarChart2 } from 'lucide-react'
+import { Home, PlusCircle, History, LogOut, Menu, X, TrendingUp, RefreshCw, Settings, Shield, Crown, PieChart, ScrollText, TrendingDown, BarChart2, LayoutGrid } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -33,6 +33,7 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
         { label: 'Analytics', href: `${basePath}/analytics`, icon: BarChart2, id: 'tour-nav-analytics' },
         { label: 'Leak Finder', href: `${basePath}/leak-finder`, icon: TrendingDown, id: 'tour-nav-leak' },
         { label: 'Mercados', href: `${basePath}/analysis`, icon: TrendingUp, id: 'tour-nav-markets' },
+        { label: 'Mapa de Calor', href: `${basePath}/heatmap`, icon: LayoutGrid, id: 'tour-nav-heatmap' },
         { label: 'Exposición', href: `${basePath}/exposure`, icon: PieChart, id: 'tour-nav-exposure' },
         { label: 'Configuración', href: `${basePath}/settings`, icon: Settings, id: 'tour-nav-settings' },
     ]
