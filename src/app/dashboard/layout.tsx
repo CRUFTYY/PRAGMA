@@ -80,6 +80,9 @@ export default async function DashboardLayout({
         }
     }
 
+    // Update last_seen for active user tracking (fire-and-forget, non-blocking)
+    supabase.from('profiles').update({ last_seen: new Date().toISOString() }).eq('id', user.id).then()
+
     // Calculate symbols from portfolio
     const positions = processPortfolio(transactions || [], initialRates)
     const symbols = positions.map(p => p.symbol)
