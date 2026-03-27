@@ -23,7 +23,7 @@ model profiles {
   mp_subscription_id  String?
   pro_expires_at      DateTime?  @db.Timestamptz(6)
   has_seen_onboarding Boolean    @default(false)
-  payments           payments[]
+  payments            payments[]
 
   @@map("profiles")
 }

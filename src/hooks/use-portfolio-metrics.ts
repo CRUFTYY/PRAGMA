@@ -173,9 +173,9 @@ export function usePortfolioMetrics({
 
         const radar = [
             { subject: 'Balance Cripto', A: Math.round(cryptoBalanceScore), fullMark: 100 },
-            { subject: 'Acciones', A: Math.min(stockPct * 1.5, 100), fullMark: 100 }, // Scaled for better visualization
-            { subject: 'Liquidez', A: Math.min(fiatPct * 2, 100), fullMark: 100 },   // Scaled for better visualization
-            { subject: 'Riesgo Controlado', A: Math.max(0, 100 - riskScore), fullMark: 100 }, // Inverted for "Coherence"
+            { subject: 'Acciones', A: Math.min(stockPct, 100), fullMark: 100 }, 
+            { subject: 'Liquidez', A: Math.min(fiatPct, 100), fullMark: 100 },   
+            { subject: 'Riesgo Controlado', A: Math.max(0, 100 - riskScore), fullMark: 100 }, 
             { subject: 'Retorno', A: Math.min(Math.max(gROI, 0), 100), fullMark: 100 },
         ]
 
