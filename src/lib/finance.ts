@@ -149,7 +149,8 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
                 // If buying a fiat/stablecoin, normalize the quantity to USD before adding to cash
                 const normalizedQty = normalizeToUSD(txQty, tx.currency || 'USD', rates);
                 cashPosition.qty = cashPosition.qty.plus(normalizedQty);
-                // We DON'T affect totalCost here because it's handled by the implicit deposit balancer
+                // Unified Liquidity cost tracking: increase totalInverted by the cost of the cash acquired
+                cashPosition.totalCost = cashPosition.totalCost.plus(normalizedQty);
             } else {
                 position.qty = position.qty.plus(txQty);
                 position.totalCost = position.totalCost.plus(txValueUSD);
@@ -165,6 +166,7 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
                 // If selling a fiat/stablecoin, normalize the quantity to USD before subtracting from cash
                 const normalizedQty = normalizeToUSD(txQty, tx.currency || 'USD', rates);
                 cashPosition.qty = cashPosition.qty.minus(normalizedQty);
+                cashPosition.totalCost = cashPosition.totalCost.minus(normalizedQty);
             } else {
                 // Calculate cost basis BEFORE removing quantity
                 let costOfSharesSold = new D(0);
