@@ -44,10 +44,30 @@ export default async function DashboardLayout({
 
     const transactions = transactionsRes.status === 'fulfilled' && transactionsRes.value?.data ? transactionsRes.value.data : []
     const initialRates = ratesRes.status === 'fulfilled' && ratesRes.value ? ratesRes.value : { ...DEFAULT_RATES }
-    const profile = profileRes.status === 'fulfilled' && profileRes.value?.data ? profileRes.value.data : null
+    // Self-healing: Create profile if it doesn't exist (e.g. after DB reset)
+    let profile = profileRes.status === 'fulfilled' && profileRes.value?.data ? profileRes.value.data : null
 
-    // Self-healing: Update profile if name or email is missing
-    if (profile && (!profile.full_name || !profile.email)) {
+    if (!profile) {
+        const metadata = user.user_metadata || {}
+        const name = metadata.full_name || metadata.name || user.email?.split('@')[0] || 'Usuario'
+        const email = user.email
+
+        const { data: newProfile } = await supabase.from('profiles').upsert({
+            id: user.id,
+            full_name: name,
+            email: email,
+            avatar_url: metadata.avatar_url || null,
+            username: metadata.preferred_username || null,
+            updated_at: new Date().toISOString(),
+            is_pro: false,
+            privacy_mode: false,
+            telemetry_enabled: true,
+            has_seen_onboarding: false,
+        }, { onConflict: 'id' }).select().single()
+
+        profile = newProfile
+    } else if (!profile.full_name || !profile.email) {
+        // Self-healing: Update profile if name or email is missing
         const metadata = user.user_metadata
         const name = metadata?.full_name || metadata?.name || profile.full_name || 'Usuario'
         const email = user.email || profile.email
