@@ -53,6 +53,7 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
         if (txType === 'ADJUSTMENT') {
             setAssetType('FIAT')
             if (!assetSymbol) setAssetSymbol('USD')
+            setPrice('1')
         }
     }, [txType])
 
@@ -252,22 +253,6 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
                             <option value="DIVIDEND" className="bg-zinc-950 text-white">Dividendo</option>
                             <option value="ADJUSTMENT" className="bg-zinc-950 text-white">Ajuste de Saldo (Histórico)</option>
                         </select>
-
-                        {txType === 'ADJUSTMENT' && (
-                            <div className="absolute left-0 right-0 mt-4 p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex gap-3 animate-in fade-in slide-in-from-top-2 duration-300 z-10 shadow-xl backdrop-blur-md">
-                                <div className="shrink-0 p-2 rounded-xl bg-indigo-500/10 h-fit">
-                                    <Info className="w-4 h-4 text-indigo-400" />
-                                </div>
-                                <div className="space-y-1">
-                                    <p className="text-[10px] font-bold text-indigo-300 uppercase tracking-widest">Memoria de ROI</p>
-                                    <p className="text-[10px] text-zinc-400 leading-relaxed">
-                                        Usá esto para <strong>migrar tu ganancia ya realizada</strong>. 
-                                        Ingresá el monto total que ya hayas ganado (o perdido con -) antes de usar PRAGMA. 
-                                        Esto ajustará tu ROI total sin inflar tu costo invertido inicial.
-                                    </p>
-                                </div>
-                            </div>
-                        )}
                     </div>
                     <div className="space-y-3">
                         <label htmlFor="qty-input" className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Cantidad</label>
@@ -309,6 +294,22 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
                             </select>
                         </div>
                     </div>
+
+                    {txType === 'ADJUSTMENT' && (
+                        <div className="md:col-span-3 mt-2 p-5 rounded-2xl bg-indigo-500/5 border border-indigo-500/10 flex gap-4 animate-in fade-in slide-in-from-top-2 duration-500">
+                            <div className="shrink-0 p-2 rounded-xl bg-indigo-500/10 h-fit">
+                                <Info className="w-5 h-5 text-indigo-400" />
+                            </div>
+                            <div className="space-y-1">
+                                <h4 className="text-[10px] font-black text-indigo-300 uppercase tracking-widest">Sincronización de ROI Histórico</h4>
+                                <p className="text-[11px] text-zinc-400 leading-relaxed">
+                                    Utilizá este ajuste para <strong>migrar tus ganancias previas</strong>. 
+                                    Ingresá el monto de beneficio acumulado que ya hayas cobrado. 
+                                    Esto calibrará tu ROI para que sea exacto sin distorsionar tu capital invertido inicial.
+                                </p>
+                            </div>
+                        </div>
+                    )}
                 </div>
 
                 {txType === 'BUY' && assetType !== 'FIAT' && (
@@ -334,7 +335,6 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
                             </div>
                         </div>
 
-                        {/* Smart Broker: Estimated Cost Feedback */}
                         {deductFromCash && qty && price && (
                             <div className="p-4 rounded-xl bg-black/40 border border-white/5 space-y-2 animate-in fade-in slide-in-from-top-2 duration-300">
                                 <div className="flex justify-between items-center">
@@ -343,14 +343,6 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
                                         ${(parseFloat(qty) * parseFloat(price)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {currency}
                                     </span>
                                 </div>
-                                {currency !== 'USD' && (
-                                    <div className="flex justify-between items-center pt-1 border-t border-white/5">
-                                        <span className="text-[10px] uppercase tracking-widest text-zinc-500 font-bold">Equivalente USD</span>
-                                        <span className="text-xs font-mono text-zinc-400">
-                                            ~ Conversión automática al tipo de cambio vigente
-                                        </span>
-                                    </div>
-                                )}
                             </div>
                         )}
                     </div>
