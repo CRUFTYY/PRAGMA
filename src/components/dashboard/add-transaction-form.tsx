@@ -16,7 +16,7 @@ import { cn } from '@/lib/utils'
 type Portfolio = Database['public']['Tables']['portfolios']['Row']
 
 const FIAT_CURRENCIES = [
-    'USD', 'ARS', 'EUR', 'BRL', 'PEN', 'CLP', 'UYU', 'MXN', 'COP', 'GBP', 'CHF', 'JPY', 'CNY'
+    'USD', 'USDT', 'USDC', 'DAI', 'ARS', 'EUR', 'BRL', 'PEN', 'CLP', 'UYU', 'MXN', 'COP', 'GBP', 'CHF', 'JPY', 'CNY'
 ]
 
 export default function AddTransactionForm({ initialSymbol, onSuccess }: { initialSymbol?: string; onSuccess?: () => void }) {
