@@ -197,8 +197,23 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
             cashPosition.qty = cashPosition.qty.plus(val);
         } else if (type === 'ADJUSTMENT') {
             const val = normalizeToUSD(txQty, tx.currency || 'USD', rates);
-            cashPosition.qty = cashPosition.qty.plus(val);
-            // We specifically DO NOT touch totalCost to allow ROI manipulation via "Old Profits"
+            // If deduct_from_cash is TRUE for an ADJUSTMENT, it means the user WANTS to sum it to balance.
+            // If FALSE (default), it's just ROI memory.
+            if (tx.deduct_from_cash) {
+                cashPosition.qty = cashPosition.qty.plus(val);
+            } else {
+                // Historical Memory: Add to a special hidden symbol that won't show in lists
+                const histSymbol = '_HIST_PROFIT_';
+                if (!map.has(histSymbol)) {
+                    map.set(histSymbol, {
+                        type: 'FIAT',
+                        qty: new D(0),
+                        totalCost: new D(0)
+                    });
+                }
+                const histPos = map.get(histSymbol)!;
+                histPos.qty = histPos.qty.plus(val);
+            }
         }
 
         // Continuous Auto-Balancing:

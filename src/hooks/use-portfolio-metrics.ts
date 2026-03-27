@@ -61,10 +61,18 @@ export function usePortfolioMetrics({
             unrealizedPLPercent: 0
         };
 
+        let adjUSD = new Decimal(0);
         const otherPositions: any[] = [];
 
         currentPositions.forEach((pos: SerializedAssetPosition) => {
             const sym = pos.symbol.toUpperCase();
+            
+            // 0. Handle Historical Adjustment Memory (Hidden)
+            if (sym === '_HIST_PROFIT_') {
+                adjUSD = adjUSD.plus(new Decimal(pos.quantity));
+                return;
+            }
+
             const isLiquid = sym === 'CASH' || STABLECOINS.includes(sym);
             
             // 1. Get Base USD Price
@@ -129,7 +137,13 @@ export function usePortfolioMetrics({
             value: (currency === 'USD' ? p.currentValue : p.currentValueARS)
         })).sort((a, b) => b.value - a.value).slice(0, 5);
 
-        const gUnrealizedPL = currentNetWorth.minus(currentTotalCost);
+        // Global ROI Math including Historical Performance
+        const historicalMemoryUSD = adjUSD;
+        const historicalMemoryARS = adjUSD.times(getRateRaw('FIAT')); // Simplified conversion for ROI memory
+        
+        const memoryOffset = currency === 'USD' ? historicalMemoryUSD : historicalMemoryARS;
+
+        const gUnrealizedPL = currentNetWorth.plus(memoryOffset).minus(currentTotalCost);
         const gROI = currentTotalCost.isZero() ? 0 : gUnrealizedPL.div(currentTotalCost).times(100).toNumber();
 
         // Radar Data (Coherence & Balance)
