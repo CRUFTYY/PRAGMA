@@ -87,15 +87,18 @@ export function normalizeToUSD(amount: number | any, fromCurrency: string, rates
     const cur = (fromCurrency || 'USD').toUpperCase().trim();
     const val = new D(amount || 0);
 
-    // TOTAL IMMUNITY: If it looks like a dollar, it IS a dollar. 1:1.
-    if (cur === 'USD' || cur === 'USDT' || cur === 'USDC' || cur === 'DAI' || cur === 'MEP' || cur === 'CCL' || cur === 'BLUE') {
+    // Standard USD-equivalent stablecoins bypass conversion.
+    if (cur === 'USD' || cur === 'USDT' || cur === 'USDC' || cur === 'DAI' || cur === 'UST' || cur === 'BUSD') {
         return val;
     }
 
     if (!rates) return val;
-    const rate = rates[cur];
+    
+    // Look up rate using multiple keys (case-insensitive for 'blue', 'mep', etc. from exchange.ts)
+    const rate = rates[cur] || rates[cur.toLowerCase()];
     if (!rate || rate === 1) return val;
 
+    // Smart Conversion: Handles both multipliers (USD per Unit) and divisors (Units per USD)
     if (rate > 10) return val.div(rate);
     return val.times(rate);
 }

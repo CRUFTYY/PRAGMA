@@ -50,9 +50,17 @@ export async function fetchExchangeRates(): Promise<ExchangeRates> {
         const rates: ExchangeRates = { ...DEFAULT_RATES };
 
         if (dolars.blue) rates['blue'] = dolars.blue.venta;
-        if (dolars.bolsa) rates['mep'] = dolars.bolsa.venta;
+        if (dolars.bolsa) {
+            rates['mep'] = dolars.bolsa.venta;
+            rates['bolsa'] = dolars.bolsa.venta;
+        }
         if (dolars.oficial) rates['oficial'] = dolars.oficial.venta;
         if (dolars.cripto) rates['cripto'] = dolars.cripto.venta;
+        if (dolars.contadoconliqui) {
+            rates['ccl'] = dolars.contadoconliqui.venta;
+            rates['contadoconliqui'] = dolars.contadoconliqui.venta;
+        }
+
         // The API returns "Units per 1 USD" (e.g. BRL: 5.0).
         // Our system expects "USD per 1 Unit" (Multipliers) for D.times(rate).
         // So we invert them.
@@ -62,8 +70,11 @@ export async function fetchExchangeRates(): Promise<ExchangeRates> {
             }
         }
 
-        // Update ARS relative to Blue
-        if (rates['blue']) rates['ARS'] = 1 / rates['blue'];
+        // Update ARS based on Blue (as the most liquid and realistic rate)
+        if (rates['blue']) {
+            rates['ARS'] = 1 / rates['blue'];
+            rates['BLUE'] = rates['blue']; // Also available as divisor
+        }
 
         // FINAL SANITY CHECK: USD is the base currency, it must ALWAYS be 1.0.
         // This prevents external APIs or loop errors from creating a 0.8 factor.

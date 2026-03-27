@@ -46,7 +46,7 @@ export function usePortfolioMetrics({
         const usdOverride = simActive && adjustments['USD_RATE'] > 0 ? adjustments['USD_RATE'] : null
         const inflationMult = simActive ? 1 + (adjustments['INFLATION'] || 0) / 100 : 1
 
-        const STABLECOINS = ['USD', 'USDT', 'USDC', 'DAI', 'BUSD', 'UST', 'ARS'];
+        const STABLECOINS = ['USD', 'USDT', 'USDC', 'DAI', 'BUSD', 'UST'];
         
         const liquidGroup = {
             symbol: 'Liquidez',
@@ -64,12 +64,17 @@ export function usePortfolioMetrics({
         const otherPositions: any[] = [];
 
         currentPositions.forEach((pos: SerializedAssetPosition) => {
-            const isLiquid = pos.symbol === 'CASH' || STABLECOINS.includes(pos.symbol.toUpperCase());
+            const sym = pos.symbol.toUpperCase();
+            const isLiquid = sym === 'CASH' || STABLECOINS.includes(sym);
             
-            // Standard price is 1 for USD/stables, but for ARS we must use its actual rate to get USD value
+            // 1. Get Base USD Price
             let price = isLiquid ? 1 : (prices[pos.symbol] || pos.averageCost || 0);
-            if (pos.symbol.toUpperCase() === 'ARS') {
-                price = (1 / (dolarRates?.bolsa?.venta || 1200));
+            
+            // 2. Override for ARS or other Fiat currencies if we have a rate
+            const rateLookup = exchangeRates[pos.symbol] || exchangeRates[pos.symbol.toLowerCase()];
+            if (sym === 'ARS' || (pos.type === 'FIAT' && !isLiquid && rateLookup)) {
+                const r = rateLookup || 1200;
+                price = r > 10 ? 1 / r : r;
             }
 
             // Apply Asset adjustment
