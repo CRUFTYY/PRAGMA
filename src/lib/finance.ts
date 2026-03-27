@@ -146,8 +146,9 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
 
         if (type === 'BUY') {
             if (isLiquid) {
-                // If buying a stablecoin, we just increase cash (it's a form of deposit/exchange)
-                cashPosition.qty = cashPosition.qty.plus(txQty);
+                // If buying a fiat/stablecoin, normalize the quantity to USD before adding to cash
+                const normalizedQty = normalizeToUSD(txQty, tx.currency || 'USD', rates);
+                cashPosition.qty = cashPosition.qty.plus(normalizedQty);
                 // We DON'T affect totalCost here because it's handled by the implicit deposit balancer
             } else {
                 position.qty = position.qty.plus(txQty);
@@ -161,8 +162,9 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
             }
         } else if (type === 'SELL') {
             if (isLiquid) {
-                // If selling a stablecoin, we just decrease cash
-                cashPosition.qty = cashPosition.qty.minus(txQty);
+                // If selling a fiat/stablecoin, normalize the quantity to USD before subtracting from cash
+                const normalizedQty = normalizeToUSD(txQty, tx.currency || 'USD', rates);
+                cashPosition.qty = cashPosition.qty.minus(normalizedQty);
             } else {
                 // Calculate cost basis BEFORE removing quantity
                 let costOfSharesSold = new D(0);
