@@ -139,6 +139,7 @@ enum transaction_type {
   DIVIDEND
   DEPOSIT
   WITHDRAWAL
+  ADJUSTMENT
 }
 
 enum payment_status {

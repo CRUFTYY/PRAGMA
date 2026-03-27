@@ -195,6 +195,10 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
         } else if (type === 'DIVIDEND') {
             const val = (tx.price_per_unit && tx.price_per_unit > 0) ? txValueUSD : normalizeToUSD(tx.quantity, tx.currency || 'USD', rates);
             cashPosition.qty = cashPosition.qty.plus(val);
+        } else if (type === 'ADJUSTMENT') {
+            const val = normalizeToUSD(txQty, tx.currency || 'USD', rates);
+            cashPosition.qty = cashPosition.qty.plus(val);
+            // We specifically DO NOT touch totalCost to allow ROI manipulation via "Old Profits"
         }
 
         // Continuous Auto-Balancing:
