@@ -252,6 +252,22 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
                             <option value="DIVIDEND" className="bg-zinc-950 text-white">Dividendo</option>
                             <option value="ADJUSTMENT" className="bg-zinc-950 text-white">Ajuste de Saldo (Histórico)</option>
                         </select>
+
+                        {txType === 'ADJUSTMENT' && (
+                            <div className="absolute left-0 right-0 mt-4 p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex gap-3 animate-in fade-in slide-in-from-top-2 duration-300 z-10 shadow-xl backdrop-blur-md">
+                                <div className="shrink-0 p-2 rounded-xl bg-indigo-500/10 h-fit">
+                                    <Info className="w-4 h-4 text-indigo-400" />
+                                </div>
+                                <div className="space-y-1">
+                                    <p className="text-[10px] font-bold text-indigo-300 uppercase tracking-widest">Memoria de ROI</p>
+                                    <p className="text-[10px] text-zinc-400 leading-relaxed">
+                                        Usá esto para <strong>migrar tu ganancia ya realizada</strong>. 
+                                        Ingresá el monto total que ya hayas ganado (o perdido con -) antes de usar PRAGMA. 
+                                        Esto ajustará tu ROI total sin inflar tu costo invertido inicial.
+                                    </p>
+                                </div>
+                            </div>
+                        )}
                     </div>
                     <div className="space-y-3">
                         <label htmlFor="qty-input" className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Cantidad</label>
