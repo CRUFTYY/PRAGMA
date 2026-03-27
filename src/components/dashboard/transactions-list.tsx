@@ -92,10 +92,23 @@ export function TransactionsList({ transactions, portfolios }: TransactionsListP
                                             {tx.quantity}
                                         </td>
                                         <td className="p-4 md:p-5 text-right font-mono text-zinc-500 tabular-nums">
-                                            {tx.price_per_unit ? <PrivacyMask value={formatCurrency(tx.price_per_unit)} blur={false} /> : '-'}
+                                            {tx.price_per_unit ? (
+                                                <PrivacyMask 
+                                                    value={tx.currency === 'USD' 
+                                                        ? formatCurrency(tx.price_per_unit) 
+                                                        : `${tx.price_per_unit.toLocaleString()} ${tx.currency}`} 
+                                                    blur={false} 
+                                                />
+                                            ) : '-'}
                                         </td>
                                         <td className="p-4 md:p-5 text-right font-mono text-white tabular-nums font-bold">
-                                            {tx.price_per_unit ? <PrivacyMask value={formatCurrency(tx.quantity * tx.price_per_unit)} /> : '-'}
+                                            {tx.price_per_unit ? (
+                                                <PrivacyMask 
+                                                    value={tx.currency === 'USD' 
+                                                        ? formatCurrency(tx.quantity * tx.price_per_unit) 
+                                                        : `${(tx.quantity * tx.price_per_unit).toLocaleString()} ${tx.currency}`} 
+                                                />
+                                            ) : '-'}
                                         </td>
                                         <td className="p-4 md:p-5 text-zinc-500 text-xs">
                                             <div className="truncate max-w-[100px]">{tx.portfolios?.name}</div>
