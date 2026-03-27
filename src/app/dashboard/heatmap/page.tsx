@@ -31,8 +31,10 @@ export default async function HeatmapPage() {
     const prices = await getBulkPrices(symbols).catch(() => ({} as Record<string, number>))
 
     // Map to HeatmapAsset structure
+    // CASH quantity IS the USD value (price = 1), other assets use market price
     const totalNetWorth = positions.reduce((acc, pos) => {
-        const p = prices[pos.symbol] || pos.averageCost?.toNumber?.() || 0
+        const isCash = pos.symbol === 'CASH'
+        const p = isCash ? 1 : (prices[pos.symbol] || pos.averageCost?.toNumber?.() || 0)
         return acc + (pos.quantity.toNumber() * p)
     }, 0)
 
