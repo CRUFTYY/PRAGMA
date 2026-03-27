@@ -288,25 +288,47 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
                 </div>
 
                 {txType === 'BUY' && assetType !== 'FIAT' && (
-                    <div 
-                        className="group flex items-start gap-4 p-5 rounded-2xl bg-zinc-900/30 border border-zinc-800/50 hover:border-zinc-700/50 transition-all cursor-pointer"
-                        onClick={() => setDeductFromCash(!deductFromCash)}
-                    >
-                        <div className={cn(
-                            "w-6 h-6 rounded-lg border-2 flex items-center justify-center transition-all mt-0.5",
-                            deductFromCash ? "bg-white border-white text-black" : "border-zinc-700 group-hover:border-zinc-600"
-                        )}>
-                            {deductFromCash && <Check className="w-4 h-4" />}
-                        </div>
-                        <div className="flex-1 space-y-1">
-                            <div className="flex items-center gap-2">
-                                <span className="text-sm font-bold text-white">Descontar de la liquidez</span>
-                                <Info className="w-3.5 h-3.5 text-zinc-500" />
+                    <div className="space-y-3">
+                        <div 
+                            className="group flex items-start gap-4 p-5 rounded-2xl bg-zinc-900/30 border border-zinc-800/50 hover:border-zinc-700/50 transition-all cursor-pointer"
+                            onClick={() => setDeductFromCash(!deductFromCash)}
+                        >
+                            <div className={cn(
+                                "w-6 h-6 rounded-lg border-2 flex items-center justify-center transition-all mt-0.5",
+                                deductFromCash ? "bg-white border-white text-black" : "border-zinc-700 group-hover:border-zinc-600"
+                            )}>
+                                {deductFromCash && <Check className="w-4 h-4" />}
                             </div>
-                            <p className="text-xs text-zinc-500 leading-relaxed">
-                                Usa el saldo disponible en tu cuenta para financiar esta compra.
-                            </p>
+                            <div className="flex-1 space-y-1">
+                                <div className="flex items-center gap-2">
+                                    <span className="text-sm font-bold text-white">Descontar de la liquidez</span>
+                                    <Info className="w-3.5 h-3.5 text-zinc-500" />
+                                </div>
+                                <p className="text-xs text-zinc-500 leading-relaxed">
+                                    Usa el saldo disponible en tu cuenta para financiar esta compra.
+                                </p>
+                            </div>
                         </div>
+
+                        {/* Smart Broker: Estimated Cost Feedback */}
+                        {deductFromCash && qty && price && (
+                            <div className="p-4 rounded-xl bg-black/40 border border-white/5 space-y-2 animate-in fade-in slide-in-from-top-2 duration-300">
+                                <div className="flex justify-between items-center">
+                                    <span className="text-[10px] uppercase tracking-widest text-zinc-500 font-bold">Costo Estimado</span>
+                                    <span className="text-sm font-mono font-bold text-white">
+                                        ${(parseFloat(qty) * parseFloat(price)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {currency}
+                                    </span>
+                                </div>
+                                {currency !== 'USD' && (
+                                    <div className="flex justify-between items-center pt-1 border-t border-white/5">
+                                        <span className="text-[10px] uppercase tracking-widest text-zinc-500 font-bold">Equivalente USD</span>
+                                        <span className="text-xs font-mono text-zinc-400">
+                                            ~ Conversión automática al tipo de cambio vigente
+                                        </span>
+                                    </div>
+                                )}
+                            </div>
+                        )}
                     </div>
                 )}
 
