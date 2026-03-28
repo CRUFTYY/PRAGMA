@@ -115,7 +115,11 @@ export default async function AnalyticsPage(props: { searchParams: Promise<{ sym
                         {/* CHART + HISTORY */}
                         <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
                             <div className="xl:col-span-2">
-                                <MainChartCard symbol={symbol} initialData={initialData} />
+                                <MainChartCard 
+                                    symbol={symbol} 
+                                    initialData={initialData} 
+                                    averageCost={currentPosition?.averageCost} 
+                                />
                             </div>
                             <div className="xl:col-span-1">
                                 <TransactionHistory transactions={symbolTxs} />

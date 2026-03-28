@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { fetchAssetChartData, TimeRange } from '@/app/dashboard/analytics/actions'
 import { formatCurrency } from '@/lib/finance'
 
-export function MainChartCard({ symbol, initialData }: { symbol: string, initialData: any }) {
+export function MainChartCard({ symbol, initialData, averageCost }: { symbol: string, initialData: any, averageCost?: number }) {
     const [range, setRange] = useState<TimeRange>('1D')
     const [data, setData] = useState(initialData)
     const [isPending, startTransition] = useTransition()
@@ -224,7 +224,7 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
             </div>
 
             {/* CHART INTERACTIVE FLEX-1 AREA */}
-            <div className="flex-1 w-full relative flex z-20 touch-none">
+            <div className="flex-1 min-h-[250px] w-full relative flex z-20 touch-none">
                 
                 {/* Fixed Y-Axis Container */}
                 <div className={`w-[56px] md:w-[76px] h-[calc(100%-24px)] flex flex-col justify-between text-[11px] md:text-[14px] font-mono text-zinc-600 font-bold z-10 pointer-events-none transition-opacity duration-300 ${selection ? 'opacity-10' : 'opacity-100'} pb-2 shrink-0 pr-2`}>
@@ -312,6 +312,31 @@ export function MainChartCard({ symbol, initialData }: { symbol: string, initial
                                     strokeLinecap="round"
                                     vectorEffect="non-scaling-stroke"
                                 />
+                                {averageCost !== undefined && averageCost > 0 && width > 0 && (
+                                    <g className="pointer-events-none transition-all duration-300">
+                                        <line 
+                                            x1="0" 
+                                            y1={(height * 0.85) - (((averageCost - minPrice) / rangePrice) * (height * 0.75))} 
+                                            x2={width} 
+                                            y2={(height * 0.85) - (((averageCost - minPrice) / rangePrice) * (height * 0.75))} 
+                                            stroke="#fcd34d" 
+                                            strokeWidth="1.5" 
+                                            strokeDasharray="4 4" 
+                                            strokeOpacity="0.8"
+                                        />
+                                        <text 
+                                            x="10" 
+                                            y={(height * 0.85) - (((averageCost - minPrice) / rangePrice) * (height * 0.75)) - 8} 
+                                            fill="#fcd34d" 
+                                            fontSize="11" 
+                                            fontFamily="monospace" 
+                                            fontWeight="bold"
+                                            opacity="0.9"
+                                        >
+                                            Precio Prom. de Compra: {formatCurrency(averageCost)}
+                                        </text>
+                                    </g>
+                                )}
                             </>
                         )}
                     </svg>
