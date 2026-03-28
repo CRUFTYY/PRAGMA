@@ -343,8 +343,10 @@ export async function getLiveQuotes(symbols: string[]): Promise<Record<string, n
     });
 
     const yfHeaders = {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-        'Accept': 'application/json'
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36',
+        'Accept': '*/*',
+        'Referer': 'https://finance.yahoo.com/',
+        'Origin': 'https://finance.yahoo.com'
     };
 
     const results: Record<string, number> = {};
@@ -360,13 +362,21 @@ export async function getLiveQuotes(symbols: string[]): Promise<Record<string, n
             const quotes = data.quoteResponse?.result || [];
             
             quotes.forEach((q: any) => {
-                const price = q.regularMarketPrice || 0;
-                // Use the explicit mapping to get back the original symbol
-                const originalSymbol = symbolMap[q.symbol];
+                const quoteSym = q.symbol.toUpperCase();
+                const price = q.regularMarketPrice || q.postMarketPrice || q.preMarketPrice || 0;
+                
+                // 1. Try exact match from our map
+                let originalSymbol = symbolMap[quoteSym];
+                
+                // 2. Fuzzy match: if not found, check if our requested symbols are contained in Yahoo's response symbol
+                if (!originalSymbol) {
+                    const matchedSanitized = Object.keys(symbolMap).find(s => quoteSym.includes(s) || s.includes(quoteSym));
+                    if (matchedSanitized) originalSymbol = symbolMap[matchedSanitized];
+                }
+
                 if (originalSymbol) {
                     results[originalSymbol] = price;
                 } else {
-                    // Fallback: store with Yahoo symbol
                     results[q.symbol] = price;
                 }
             });
@@ -377,6 +387,7 @@ export async function getLiveQuotes(symbols: string[]): Promise<Record<string, n
 
     return results;
 }
+
 
 
 // Alias for getLiveQuote to satisfy other consumers
