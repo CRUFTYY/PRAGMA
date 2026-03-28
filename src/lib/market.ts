@@ -377,8 +377,8 @@ export async function getLiveQuotes(symbols: string[]): Promise<Record<string, n
     return results;
 }
 
-// Alias for getLiveQuote...
-
+// Alias for getLiveQuote to satisfy other consumers
+export const getCurrentPrice = getLiveQuote;
 export async function getStockMetrics(symbol: string): Promise<{ dividendPerShareAnnual: number }> {
     const apiKey = process.env.FINNHUB_API_KEY;
     if (!apiKey) return { dividendPerShareAnnual: 0 };
