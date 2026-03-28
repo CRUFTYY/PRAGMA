@@ -34,7 +34,7 @@ export default async function AnalyticsPage(props: { searchParams: Promise<{ sym
             const LIQUID_SYMBOLS = ['CASH', 'USD', 'USDT', 'USDC', 'DAI', 'BUSD', 'UST', 'ARS'];
             const sorted = [...serialized]
                 .filter(p => p.type !== 'FIAT' && !LIQUID_SYMBOLS.includes(p.symbol))
-                .sort((a, b) => (b.currentValue || 0) - (a.currentValue || 0));
+                .sort((a, b) => (b.currentValue || b.totalCost || 0) - (a.currentValue || a.totalCost || 0));
             
             if (sorted.length > 0) {
                 symbol = sorted[0].symbol;
