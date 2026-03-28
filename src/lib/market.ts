@@ -322,22 +322,36 @@ export async function getLiveQuote(symbol: string): Promise<number> {
     }
 }
 
-export async function getLiveQuotes(symbols: string[]): Promise<Record<string, number>> {
+/**
+ * Sanitizes symbols for Yahoo Finance.
+ */
+export function sanitizeSymbolForYahoo(symbol: string): string {
+    let sym = symbol.toUpperCase().trim();
+    if (sym.startsWith('BINANCE:')) sym = sym.replace('BINANCE:', '');
+    if (sym.endsWith('USDT')) sym = sym.replace('USDT', '-USD');
+    else if (sym.endsWith('USDC')) sym = sym.replace('USDC', '-USD');
+    
+    // Explicit crypto list for -USD suffix
+    const commonCryptos = ['BTC', 'ETH', 'SOL', 'BNB', 'XRP', 'ADA', 'DOGE', 'AVAX', 'DOT', 'MATIC'];
+    if (commonCryptos.includes(sym) && !sym.includes('-')) sym = `${sym}-USD`;
+    
+    return sym;
+}
+
+export type LiveMarketData = {
+    price: number;
+    shortName?: string;
+    currency?: string;
+}
+
+export async function getLiveQuotes(symbols: string[]): Promise<Record<string, LiveMarketData>> {
     if (!symbols || symbols.length === 0) return {};
 
-    // Build explicit mapping: sanitized Yahoo symbol -> original symbol
     const symbolMap: Record<string, string> = {};
     const cleanSymbolsSet = new Set<string>();
 
     symbols.forEach(s => {
-        let sym = s.toUpperCase().trim();
-        if (sym.startsWith('BINANCE:')) sym = sym.replace('BINANCE:', '');
-        if (sym.endsWith('USDT')) sym = sym.replace('USDT', '-USD');
-        else if (sym.endsWith('USDC')) sym = sym.replace('USDC', '-USD');
-        
-        const cryptos = ['BTC', 'ETH', 'SOL', 'BNB', 'XRP', 'ADA', 'DOGE', 'AVAX', 'DOT', 'MATIC'];
-        if (cryptos.includes(sym) && !sym.includes('-')) sym = `${sym}-USD`;
-        
+        const sym = sanitizeSymbolForYahoo(s);
         symbolMap[sym] = s; // Map sanitized -> original
         cleanSymbolsSet.add(sym);
     });
@@ -347,45 +361,48 @@ export async function getLiveQuotes(symbols: string[]): Promise<Record<string, n
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36',
         'Accept': '*/*',
         'Referer': 'https://finance.yahoo.com/',
-        'Origin': 'https://finance.yahoo.com',
-        'Cache-Control': 'no-cache',
-        'Pragma': 'no-cache'
+        'Origin': 'https://finance.yahoo.com'
     };
 
-    const results: Record<string, number> = {};
+    const results: Record<string, LiveMarketData> = {};
+
+    const fetchQuotes = async (url: string) => {
+        const res = await fetch(url, { headers: yfHeaders, cache: 'no-store' });
+        if (!res.ok) return null;
+        const data = await res.json();
+        return data.quoteResponse?.result || [];
+    };
 
     try {
-        // Use query2 for batch quotes with no-store cache to avoid persisting failed lookups
-        const res = await fetch(`https://query2.finance.yahoo.com/v7/finance/quote?symbols=${cleanSymbols.join(',')}`, { 
-            headers: yfHeaders,
-            cache: 'no-store'
-        });
+        // 1. Primary: query2 (often faster/more data)
+        let quotes = await fetchQuotes(`https://query2.finance.yahoo.com/v7/finance/quote?symbols=${cleanSymbols.join(',')}`);
+        
+        // 2. Fallback: query1 (more stable legacy endpoint)
+        if (!quotes || quotes.length === 0) {
+            console.log("Yahoo query2 failed, falling back to query1...");
+            quotes = await fetchQuotes(`https://query1.finance.yahoo.com/v7/finance/quote?symbols=${cleanSymbols.join(',')}`);
+        }
 
-        if (res.ok) {
-            const data = await res.json();
-            const quotes = data.quoteResponse?.result || [];
-            
+        if (quotes && Array.isArray(quotes)) {
             quotes.forEach((q: any) => {
                 const quoteSym = q.symbol.toUpperCase();
                 const price = q.regularMarketPrice || q.postMarketPrice || q.preMarketPrice || 0;
                 
-                // 1. Try exact match from our map
+                // Try reverse mapping
                 let originalSymbol = symbolMap[quoteSym];
-                
-                // 2. Fuzzy match: if not found, check if our requested symbols are contained in Yahoo's response symbol
                 if (!originalSymbol) {
-                    const matchedSanitized = Object.keys(symbolMap).find(s => quoteSym.includes(s) || s.includes(quoteSym));
+                    const matchedSanitized = Object.keys(symbolMap).find(s => quoteSym === s || quoteSym.includes(s) || s.includes(quoteSym));
                     if (matchedSanitized) originalSymbol = symbolMap[matchedSanitized];
                 }
 
                 if (originalSymbol) {
-                    results[originalSymbol] = price;
-                } else {
-                    results[q.symbol] = price;
+                    results[originalSymbol] = {
+                        price,
+                        shortName: q.shortName || q.longName,
+                        currency: q.currency
+                    };
                 }
             });
-        } else {
-            console.error(`Yahoo Batch Fetch Failed: ${res.status} ${res.statusText}`);
         }
     } catch (e) {
         console.error("Batch Yahoo Quote Error:", e);

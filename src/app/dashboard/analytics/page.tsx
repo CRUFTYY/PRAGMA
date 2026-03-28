@@ -54,7 +54,7 @@ export default async function AnalyticsPage(props: { searchParams: Promise<{ sym
     if (!symbolsToFetch.includes(symbol)) symbolsToFetch.push(symbol);
     
     const livePrices = await getLiveQuotes(symbolsToFetch);
-    const currentLivePrice = livePrices[symbol] || 0;
+    const currentLivePrice = livePrices[symbol]?.price || 0;
 
     // 6. Fetch chart data + meta for the selected symbol (moved up to provide fallback for the navigator)
     const initialData = await fetchAssetChartData(symbol, '1D');
@@ -67,7 +67,8 @@ export default async function AnalyticsPage(props: { searchParams: Promise<{ sym
     const navigatorPositions = serializedPositions.map(p => {
         // Fallback: if batch fetch fails (0/missing), and it's THE current asset, use the working effectiveLivePrice from meta
         const isCurrentAsset = p.symbol === symbol;
-        const rawBatchPrice = livePrices[p.symbol] || 0;
+        const marketData = livePrices[p.symbol];
+        const rawBatchPrice = marketData?.price || 0;
         const price = (rawBatchPrice > 0) ? rawBatchPrice : (isCurrentAsset ? effectiveLivePrice : 0);
 
         const value = price > 0 ? p.quantity * price : p.totalCost;
@@ -76,6 +77,7 @@ export default async function AnalyticsPage(props: { searchParams: Promise<{ sym
         
         return {
             ...p,
+            shortName: marketData?.shortName, // Inject name from live data if available
             currentValue: value,
             unrealizedPL: pnl,
             unrealizedPLPercent: pnlPct
