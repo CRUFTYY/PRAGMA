@@ -56,7 +56,14 @@ export default async function AnalyticsPage(props: { searchParams: Promise<{ sym
     const livePrices = await getLiveQuotes(symbolsToFetch);
     const currentLivePrice = livePrices[symbol] || 0;
 
-    // 6. Build enriched positions for the navigator sidebar
+    // 6. Fetch chart data + meta for the selected symbol (moved up to provide fallback for the navigator)
+    const initialData = await fetchAssetChartData(symbol, '1D');
+    const meta = initialData?.meta || {};
+    
+    // Use chart API price as fallback when batch quote fails
+    const effectiveLivePrice = currentLivePrice > 0 ? currentLivePrice : (meta.regularMarketPrice || 0);
+
+    // 7. Build enriched positions for the navigator sidebar
     const navigatorPositions = serializedPositions.map(p => {
         // Fallback: if batch fetch fails (0/missing), and it's THE current asset, use the working effectiveLivePrice from meta
         const isCurrentAsset = p.symbol === symbol;
@@ -75,12 +82,6 @@ export default async function AnalyticsPage(props: { searchParams: Promise<{ sym
         };
     }).sort((a, b) => b.currentValue - a.currentValue);
 
-    // 7. Fetch chart data + meta for the selected symbol
-    const initialData = await fetchAssetChartData(symbol, '1D');
-    const meta = initialData?.meta || {};
-    
-    // Use chart API price as fallback when batch quote fails
-    const effectiveLivePrice = currentLivePrice > 0 ? currentLivePrice : (meta.regularMarketPrice || 0);
 
     return (
         // Negative margin to break out of the dashboard layout's padding and max-width
