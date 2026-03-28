@@ -2,23 +2,26 @@
 
 import { createClient } from '@/lib/supabase'
 import { useEffect, useState, useRef } from 'react'
-import { Plus, Settings, ChevronDown, Wallet, Eye, EyeOff, Bell, ArrowRight, Activity, TrendingUp, DollarSign } from 'lucide-react'
+import { Plus, Settings, ChevronDown, Wallet, Eye, EyeOff, Bell, ArrowRight, Activity, TrendingUp, DollarSign, Download, FileJson, FileSpreadsheet } from 'lucide-react'
 import Link from 'next/link'
 import { Database } from '@/lib/database.types'
 import { useRouter, usePathname } from 'next/navigation'
 import { switchPortfolio, switchAssetClass } from '@/app/actions'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useSettings } from '@/context/price-context'
+import { sileo as toast } from 'sileo'
 import { QuickAddModal } from '@/components/dashboard/transactions/quick-add-modal'
+import { GlobalSettingsModal } from '@/components/dashboard/settings-modal'
 
 type Portfolio = Database['public']['Tables']['portfolios']['Row']
 
 interface TopHeaderProps {
     initialActiveId?: string | null
     initialAssetClass?: string | null
+    profile?: any
 }
 
-export function TopHeader({ initialActiveId = null, initialAssetClass = null }: TopHeaderProps) {
+export function TopHeader({ initialActiveId = null, initialAssetClass = null, profile }: TopHeaderProps) {
     const [portfolios, setPortfolios] = useState<Portfolio[]>([])
     const [activeId, setActiveId] = useState<string | null>(initialActiveId)
     const [assetClass, setAssetClass] = useState<string | null>(initialAssetClass)
@@ -26,12 +29,15 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null }: 
     const [isDropdownOpen, setIsDropdownOpen] = useState(false)
     const [isNotifOpen, setIsNotifOpen] = useState(false)
     const [isModalOpen, setIsModalOpen] = useState(false)
+    const [isSettingsOpen, setIsSettingsOpen] = useState(false)
+    const [isExportOpen, setIsExportOpen] = useState(false)
     
     const { privacyMode, togglePrivacyMode } = useSettings()
     const supabase = createClient()
     const pathname = usePathname()
     const dropdownRef = useRef<HTMLDivElement>(null)
     const notifRef = useRef<HTMLDivElement>(null)
+    const exportRef = useRef<HTMLDivElement>(null)
 
     useEffect(() => setActiveId(initialActiveId), [initialActiveId])
     useEffect(() => setAssetClass(initialAssetClass), [initialAssetClass])
@@ -43,6 +49,9 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null }: 
             }
             if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
                 setIsNotifOpen(false)
+            }
+            if (exportRef.current && !exportRef.current.contains(e.target as Node)) {
+                setIsExportOpen(false)
             }
         }
         document.addEventListener('mousedown', handleClickOutside)
@@ -80,6 +89,71 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null }: 
         }
         fetchPortfolios()
     }, [supabase, pathname])
+
+    const fetchExportData = async () => {
+        const { data: { user } } = await supabase.auth.getUser()
+        if (!user) throw new Error("No user")
+        const { data, error } = await supabase.from('transactions').select('*').eq('user_id', user.id)
+        if (error) throw error
+        return data
+    }
+
+    const handleExportJSON = async () => {
+        setIsExportOpen(false)
+        try {
+            await toast.promise((async () => {
+                const data = await fetchExportData()
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
+                const url = URL.createObjectURL(blob)
+                const a = document.createElement('a')
+                a.href = url
+                a.download = `pragma_export_${new Date().toISOString().split('T')[0]}.json`
+                document.body.appendChild(a)
+                a.click()
+                document.body.removeChild(a)
+                URL.revokeObjectURL(url)
+            })(), {
+                loading: { title: 'Generando JSON...' },
+                success: { title: 'Exportación completada' },
+                error: { title: 'Error exportando JSON' }
+            })
+        } catch (e) { }
+    }
+
+    const handleExportCSV = async () => {
+        setIsExportOpen(false)
+        try {
+            await toast.promise((async () => {
+                const data = await fetchExportData()
+                if (!data || data.length === 0) throw new Error("Sin datos")
+                
+                const headers = Object.keys(data[0])
+                const rows = data.map(row => headers.map(header => {
+                    const val = row[header]
+                    // Escape quotes and commas
+                    if (typeof val === 'string') {
+                        return `"${val.replace(/"/g, '""')}"`
+                    }
+                    return val
+                }).join(','))
+                
+                const csvContent = [headers.join(','), ...rows].join('\n')
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
+                const url = URL.createObjectURL(blob)
+                const a = document.createElement('a')
+                a.href = url
+                a.download = `pragma_export_${new Date().toISOString().split('T')[0]}.csv`
+                document.body.appendChild(a)
+                a.click()
+                document.body.removeChild(a)
+                URL.revokeObjectURL(url)
+            })(), {
+                loading: { title: 'Generando CSV...' },
+                success: { title: 'Exportación completada' },
+                error: { title: 'Error exportando CSV' }
+            })
+        } catch (e) { }
+    }
 
     const activePortfolioName = activeId ? portfolios.find(p => p.id === activeId)?.name || 'Cargando...' : 'Todas las cuentas'
 
@@ -214,6 +288,7 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null }: 
                                     initial={{ opacity: 0, y: 10, scale: 0.95 }}
                                     animate={{ opacity: 1, y: 0, scale: 1 }}
                                     exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                                    transition={{ duration: 0.15 }}
                                     className="absolute right-0 top-[calc(100%+8px)] w-72 bg-[#121212] border border-white/10 rounded-xl shadow-2xl overflow-hidden z-50 flex flex-col items-center justify-center p-8 text-center"
                                 >
                                     <div className="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center mb-3">
@@ -225,6 +300,68 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null }: 
                             )}
                         </AnimatePresence>
                     </div>
+
+                    {/* Export / Download */}
+                    <div className="relative" ref={exportRef}>
+                        <button 
+                            onClick={() => setIsExportOpen(!isExportOpen)}
+                            className="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/5 transition-colors"
+                            title="Descargar Resumen"
+                        >
+                            <Download className="w-4 h-4" />
+                        </button>
+
+                        <AnimatePresence>
+                            {isExportOpen && (
+                                <motion.div 
+                                    initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                                    exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                                    transition={{ duration: 0.15 }}
+                                    className="absolute right-0 top-[calc(100%+8px)] w-48 bg-[#121212] border border-white/10 rounded-xl shadow-2xl overflow-hidden z-50 flex flex-col p-2"
+                                >
+                                    <h4 className="text-[10px] font-bold uppercase tracking-widest text-zinc-500 mb-2 px-2 mt-1">Exportar Data</h4>
+                                    
+                                    <button
+                                        onClick={handleExportCSV}
+                                        className="w-full flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-white/5 transition-colors group text-left"
+                                    >
+                                        <div className="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center shrink-0 border border-emerald-500/20">
+                                            <FileSpreadsheet className="w-4 h-4 text-emerald-400 group-hover:scale-110 transition-transform" />
+                                        </div>
+                                        <div className="flex flex-col">
+                                            <span className="text-xs font-bold text-zinc-300 group-hover:text-white">Formato CSV</span>
+                                            <span className="text-[10px] text-zinc-500 leading-tight">Para Excel</span>
+                                        </div>
+                                    </button>
+
+                                    <button
+                                        onClick={handleExportJSON}
+                                        className="w-full flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-white/5 transition-colors group text-left mt-1"
+                                    >
+                                        <div className="w-8 h-8 rounded-lg bg-sky-500/10 flex items-center justify-center shrink-0 border border-sky-500/20">
+                                            <FileJson className="w-4 h-4 text-sky-400 group-hover:scale-110 transition-transform" />
+                                        </div>
+                                        <div className="flex flex-col">
+                                            <span className="text-xs font-bold text-zinc-300 group-hover:text-white">Formato JSON</span>
+                                            <span className="text-[10px] text-zinc-500 leading-tight">Datos Estructurales</span>
+                                        </div>
+                                    </button>
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
+                    </div>
+
+                    {/* Settings Gear */}
+                    <button 
+                        onClick={() => setIsSettingsOpen(true)}
+                        className="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/5 transition-colors"
+                        title="Configuración"
+                    >
+                        <Settings className="w-4 h-4" />
+                    </button>
+
+                    <div className="w-[1px] h-6 bg-white/10 mx-1 md:mx-2 hidden md:block" />
 
                     {/* Quick Operation Button */}
                     <button 
@@ -243,6 +380,13 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null }: 
                 isOpen={isModalOpen} 
                 onClose={() => setIsModalOpen(false)} 
                 activePortfolioId={activeId}
+            />
+
+            {/* Global Settings Modal */}
+            <GlobalSettingsModal
+                isOpen={isSettingsOpen}
+                onClose={() => setIsSettingsOpen(false)}
+                profile={profile}
             />
         </>
     )

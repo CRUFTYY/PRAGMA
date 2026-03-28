@@ -3,6 +3,7 @@
 import { cookies } from 'next/headers'
 import { createClient } from '@/lib/supabase-server'
 import { revalidatePath } from 'next/cache'
+import prisma from '@/lib/prisma'
 
 export async function persistPrivacyMode(mode: boolean) {
     const supabase = await createClient()
@@ -82,5 +83,82 @@ export async function completeOnboarding() {
 
     if (error) {
         console.error('completeOnboarding error:', error)
+    }
+}
+
+export async function toggleTelemetry(enabled: boolean) {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+
+    if (!user) throw new Error("Unauthorized")
+
+    const { error } = await supabase
+        .from('profiles')
+        .update({ telemetry_enabled: enabled })
+        .eq('id', user.id)
+
+    if (error) {
+        console.error("AccountActions: Error al actualizar telemetría en Supabase", error)
+        throw new Error("Failed to update preferences")
+    }
+
+    revalidatePath('/dashboard')
+}
+
+export async function deleteAccount() {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+
+    if (!user) throw new Error("Unauthorized")
+
+    await prisma.$transaction([
+        prisma.transactions.deleteMany({ where: { user_id: user.id } }),
+        prisma.portfolios.deleteMany({ where: { user_id: user.id } }),
+        prisma.price_alerts.deleteMany({ where: { user_id: user.id } }),
+        prisma.notifications.deleteMany({ where: { user_id: user.id } }),
+        prisma.profiles.delete({ where: { id: user.id } })
+    ])
+
+    await supabase.auth.signOut()
+    revalidatePath('/')
+}
+
+export async function cancelSubscription() {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+
+    if (!user) throw new Error("Unauthorized")
+
+    const profile = await prisma.profiles.findUnique({
+        where: { id: user.id },
+        select: { mp_subscription_id: true }
+    })
+
+    if (!profile?.mp_subscription_id) {
+        throw new Error("No active subscription found to cancel")
+    }
+
+    try {
+        const { MercadoPagoConfig, PreApproval } = await import('mercadopago')
+        const client = new MercadoPagoConfig({ accessToken: process.env.MERCADOPAGO_ACCESS_TOKEN || '' })
+        const preApproval = new PreApproval(client)
+
+        await preApproval.update({
+            id: profile.mp_subscription_id,
+            body: {
+                status: 'cancelled'
+            }
+        })
+
+        await prisma.profiles.update({
+            where: { id: user.id },
+            data: { mp_subscription_id: null }
+        })
+
+        revalidatePath('/dashboard')
+        return { success: true }
+    } catch (error: any) {
+        console.error("CancelSubscription Error:", error)
+        throw new Error(error.message || "Failed to cancel subscription")
     }
 }
