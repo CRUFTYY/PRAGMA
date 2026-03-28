@@ -1,11 +1,14 @@
 'use client'
 
 import { useState } from 'react'
-import { X, Shield, Activity, Sparkles, CheckCircle2, RefreshCw, XCircle, Trash2, CheckSquare } from 'lucide-react'
+import { X, Shield, Activity, Sparkles, CheckCircle2, RefreshCw, XCircle, Trash2, CheckSquare, Download, Loader2 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toggleTelemetry, deleteAccount, cancelSubscription } from '@/app/actions'
 import { sileo as toast } from 'sileo'
 import { useSettings } from '@/context/price-context'
+import { fetchExportData, downloadJSON, downloadCSV } from '@/lib/data-management'
+import { checkImportDuplicates, syncImportedTransactions } from '@/app/import-actions'
+import { createClient } from '@/lib/supabase'
 
 interface SettingsModalProps {
     isOpen: boolean
@@ -13,7 +16,7 @@ interface SettingsModalProps {
     profile: any
 }
 
-type Tab = 'general' | 'subscription' | 'danger'
+type Tab = 'general' | 'subscription' | 'data' | 'danger'
 
 export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalProps) {
     const [activeTab, setActiveTab] = useState<Tab>('general')
@@ -104,6 +107,142 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
         } catch (e) { setDeleting(false) }
     }
 
+    const handleExportJSON = async () => {
+        try {
+            await toast.promise((async () => {
+                const data = await fetchExportData()
+                downloadJSON(data, `pragma_export_${new Date().toISOString().split('T')[0]}.json`)
+            })(), {
+                loading: { title: 'Generando JSON...' },
+                success: { title: 'Exportación completada' },
+                error: { title: 'Error exportando JSON' }
+            })
+        } catch (e) {}
+    }
+
+    const handleExportCSV = async () => {
+        try {
+            await toast.promise((async () => {
+                const data = await fetchExportData()
+                downloadCSV(data, `pragma_export_${new Date().toISOString().split('T')[0]}.csv`)
+            })(), {
+                loading: { title: 'Generando CSV...' },
+                success: { title: 'Exportación completada' },
+                error: { title: 'Error exportando CSV' }
+            })
+        } catch (e) {}
+    }
+
+    // Import Flow states
+    const [importFile, setImportFile] = useState<File | null>(null)
+    const [parsedData, setParsedData] = useState<any[] | null>(null)
+    const [analyzing, setAnalyzing] = useState(false)
+    const [importing, setImporting] = useState(false)
+    
+    // Duplicates Conflict
+    const [isConflictOpen, setIsConflictOpen] = useState(false)
+    const [conflictStats, setConflictStats] = useState({ validCount: 0, duplicateCount: 0 })
+
+    const parseCSV = (text: string) => {
+        const lines = text.trim().split('\n')
+        if (lines.length < 2) throw new Error("Archivo CSV vacío o sin cabeceras")
+        
+        // This regex correctly parses CSV commas ignoring commas inside double quotes.
+        const parseLine = (line: string) => {
+            const result = []
+            let startValueBndry = 0
+            let insideQuotes = false
+            for (let i = 0; i < line.length; i++) {
+                if (line[i] === '"') insideQuotes = !insideQuotes
+                else if (line[i] === ',' && !insideQuotes) {
+                    let val = line.substring(startValueBndry, i)
+                    if (val.startsWith('"') && val.endsWith('"')) val = val.substring(1, val.length - 1)
+                    result.push(val)
+                    startValueBndry = i + 1
+                }
+            }
+            let val = line.substring(startValueBndry)
+            if (val.startsWith('"') && val.endsWith('"')) val = val.substring(1, val.length - 1)
+            result.push(val)
+            return result
+        }
+
+        const headers = parseLine(lines[0])
+        return lines.slice(1).map(line => {
+            const values = parseLine(line)
+            const obj: any = {}
+            headers.forEach((h, i) => obj[h] = values[i])
+            return obj
+        })
+    }
+
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (e.target.files && e.target.files.length > 0) {
+            setImportFile(e.target.files[0])
+            setParsedData(null)
+            toast.success({ title: `Archivo ${e.target.files[0].name} cargado.` })
+        }
+    }
+
+    const handleAnalyzeImport = async () => {
+        if (!importFile) return
+        setAnalyzing(true)
+        try {
+            const text = await importFile.text()
+            let data = []
+            if (importFile.name.endsWith('.json')) {
+                data = JSON.parse(text)
+            } else if (importFile.name.endsWith('.csv')) {
+                data = parseCSV(text)
+            } else {
+                throw new Error("Formato no soportado, usa .json o .csv")
+            }
+
+            if (!Array.isArray(data) || data.length === 0) throw new Error("El archivo no contiene un arreglo de transacciones válido.")
+            
+            // Re-type and clean just in case
+            setParsedData(data)
+            
+            // Check duplicates in DB through server action
+            const stats = await checkImportDuplicates(data)
+            setConflictStats(stats)
+
+            if (stats.duplicateCount > 0) {
+                setIsConflictOpen(true)
+            } else {
+                // Instantly upload
+                await executeImport('force')
+            }
+        } catch (e: any) {
+            toast.error({ title: "Error leyendo archivo", description: e.message })
+            setImportFile(null)
+            setParsedData(null)
+        } finally {
+            setAnalyzing(false)
+        }
+    }
+
+    const executeImport = async (resolution: 'skip' | 'force') => {
+        if (!parsedData) return
+        setImporting(true)
+        setIsConflictOpen(false)
+        try {
+            const res = await toast.promise(syncImportedTransactions(parsedData, resolution), {
+                loading: { title: 'Sincronizando operaciones en la nube...' },
+                success: { title: 'Importación Completada.' },
+                error: { title: 'Fallo crítico al inyectar operaciones.' }
+            })
+            // Terminado con exito
+            setImportFile(null)
+            setParsedData(null)
+            toast.success({ title: `Se han importado ${res.inserted} operaciones.` })
+        } catch (e) {
+            // failed
+        } finally {
+            setImporting(false)
+        }
+    }
+
     return (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
             <motion.div 
@@ -141,6 +280,14 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                     >
                         <Sparkles className="w-4 h-4" />
                         Suscripción PRO
+                    </button>
+
+                    <button 
+                        onClick={() => setActiveTab('data')}
+                        className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 font-medium text-sm border border-transparent ${activeTab === 'data' ? 'bg-sky-500/10 text-sky-400 shadow-[0_0_15px_rgba(14,165,233,0.1)] border-sky-500/20' : 'text-zinc-400 hover:text-white hover:bg-white/5'}`}
+                    >
+                        <Download className="w-4 h-4" />
+                        Gestión de Datos
                     </button>
 
                     <div className="md:mt-auto pt-4 md:border-none border-t border-white/5 hidden md:block" />
@@ -249,6 +396,62 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                             </motion.div>
                         )}
 
+                        {activeTab === 'data' && (
+                            <motion.div key="data" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} className="space-y-8 max-w-xl">
+                                <div>
+                                    <h3 className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-cyan-400 mb-2">Gestión de Datos</h3>
+                                    <p className="text-sm text-sky-200/60">Exporta e importa tu historial transaccional como CSV o JSON.</p>
+                                </div>
+                                
+                                <div className="bg-sky-950/20 border border-sky-900/40 rounded-3xl p-6">
+                                    <h4 className="text-lg font-bold text-white mb-4">Exportar Resumen</h4>
+                                    <div className="flex flex-col sm:flex-row gap-3">
+                                        <button onClick={handleExportCSV} className="flex-1 bg-white/5 hover:bg-sky-500/10 border border-white/10 hover:border-sky-500/30 text-white font-bold py-3 px-4 rounded-xl transition-all flex items-center justify-center gap-2">
+                                            <Download className="w-4 h-4 text-sky-400" />
+                                            .CSV Excel
+                                        </button>
+                                        <button onClick={handleExportJSON} className="flex-1 bg-white/5 hover:bg-sky-500/10 border border-white/10 hover:border-sky-500/30 text-white font-bold py-3 px-4 rounded-xl transition-all flex items-center justify-center gap-2">
+                                            <Download className="w-4 h-4 text-emerald-400" />
+                                            .JSON (Estructuras)
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div className="bg-white/[0.02] border border-white/5 rounded-3xl p-6">
+                                    <h4 className="text-lg font-bold text-white mb-2">Importar Registros</h4>
+                                    <p className="text-xs text-zinc-400 mb-4">Sube un archivo previo para sincronizar las cuentas. El sistema creará los portafolios automáticamente si no existen.</p>
+                                    
+                                    <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-white/10 border-dashed rounded-xl cursor-pointer hover:bg-white/5 transition-colors group relative overflow-hidden">
+                                        <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                                            <RefreshCw className="w-8 h-8 text-zinc-500 mb-3 group-hover:text-sky-400 transition-colors" />
+                                            <p className="text-sm text-zinc-500 group-hover:text-zinc-300">
+                                                <span className="font-semibold text-white">Click para subir</span> o arrastra
+                                            </p>
+                                        </div>
+                                        <input type="file" className="hidden" accept=".json,.csv" onChange={handleFileChange} />
+                                        {importFile && (
+                                            <div className="absolute inset-0 bg-sky-500/10 backdrop-blur-md flex flex-col items-center justify-center border border-sky-500/50 rounded-xl">
+                                                <CheckCircle2 className="w-8 h-8 text-sky-400 mb-1" />
+                                                <span className="text-xs font-bold text-white shadow-sm">{importFile.name} (Listo para validación)</span>
+                                            </div>
+                                        )}
+                                    </label>
+
+                                    {importFile && (
+                                        <button 
+                                            onClick={handleAnalyzeImport}
+                                            disabled={analyzing || importing}
+                                            className="w-full mt-4 bg-sky-600 hover:bg-sky-500 text-white font-bold py-3 rounded-xl text-sm transition-all focus:ring-2 disabled:opacity-50 flex items-center justify-center gap-2"
+                                        >
+                                            {(analyzing || importing) ? <Loader2 className="w-4 h-4 animate-spin"/> : <RefreshCw className="w-4 h-4"/>}
+                                            {analyzing ? 'Analizando Archivo...' : importing ? 'Sincronizando Nube...' : 'Analizar y Sincronizar'}
+                                        </button>
+                                    )}
+                                </div>
+
+                            </motion.div>
+                        )}
+
                         {activeTab === 'danger' && (
                             <motion.div key="danger" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} className="space-y-8 max-w-xl">
                                 <div>
@@ -278,6 +481,50 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                     </AnimatePresence>
                 </div>
             </motion.div>
+
+            {/* Duplicates Resolution Context Overlay */}
+            <AnimatePresence>
+                {isConflictOpen && (
+                    <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 pl-[var(--sidebar-width)]">
+                        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-black/80 backdrop-blur-sm" />
+                        
+                        <motion.div
+                            initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }}
+                            className="relative w-full max-w-md bg-zinc-950 border border-yellow-500/30 rounded-3xl p-8 shadow-2xl flex flex-col gap-4 text-center"
+                        >
+                            <div className="w-16 h-16 rounded-full bg-yellow-500/20 flex items-center justify-center mx-auto mb-2 border border-yellow-500/50">
+                                <Activity className="w-8 h-8 text-yellow-500" />
+                            </div>
+                            
+                            <h3 className="text-2xl font-black text-white">¡Conflictos Detectados!</h3>
+                            <p className="text-sm text-zinc-400 leading-relaxed">
+                                El archivo que intentas subir tiene <strong className="text-white">{conflictStats.duplicateCount} registros</strong> que coinciden exactamente con operaciones que ya existen en tu cuenta, además de <strong className="text-emerald-400">{conflictStats.validCount} operaciones nuevas</strong>.
+                            </p>
+                            
+                            <div className="bg-yellow-500/10 rounded-xl p-4 text-xs text-yellow-500/80 mb-4 text-left font-mono">
+                                Posiblemente exportaste un CSV antiguo y has vuelto a subirlo.
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-3 mt-2">
+                                <button 
+                                    onClick={() => executeImport('skip')}
+                                    className="bg-white/5 hover:bg-white/10 border border-white/10 text-white py-3 rounded-xl font-bold text-xs"
+                                >
+                                    Saltar Duplicados
+                                </button>
+                                <button 
+                                    onClick={() => executeImport('force')}
+                                    className="bg-red-500/20 hover:bg-red-500/30 border border-red-500/30 text-red-500 py-3 rounded-xl font-bold text-xs"
+                                >
+                                    Forzar y Duplicar
+                                </button>
+                            </div>
+                            
+                            <button onClick={() => setIsConflictOpen(false)} className="text-xs text-zinc-500 hover:text-white underline mt-2">Cancelar Subida</button>
+                        </motion.div>
+                    </div>
+                )}
+            </AnimatePresence>
         </div>
     )
 }
