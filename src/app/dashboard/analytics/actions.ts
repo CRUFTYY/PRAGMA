@@ -1,5 +1,7 @@
 'use server'
 
+import { sanitizeSymbolForYahoo } from '@/lib/market'
+
 export type TimeRange = '1H' | '1D' | '1W' | '1M' | 'ALL'
 
 interface ChartDataResponse {
@@ -21,21 +23,6 @@ interface ChartDataResponse {
     error?: string;
 }
 
-/**
- * Sanitizes symbols for Yahoo Finance.
- */
-function sanitizeSymbolForYahoo(symbol: string): string {
-    let s = symbol.toUpperCase();
-    if (s.startsWith('BINANCE:')) s = s.replace('BINANCE:', '');
-    if (s.endsWith('USDT')) s = s.replace('USDT', '-USD');
-    else if (s.endsWith('USDC')) s = s.replace('USDC', '-USD');
-    
-    // Explicit crypto list for -USD suffix
-    const commonCryptos = ['BTC', 'ETH', 'SOL', 'BNB', 'XRP', 'ADA', 'DOGE', 'AVAX', 'DOT', 'MATIC'];
-    if (commonCryptos.includes(s)) s = `${s}-USD`;
-    
-    return s;
-}
 
 export async function fetchAssetChartData(symbol: string, range: TimeRange): Promise<ChartDataResponse> {
     const yfHeaders = {
