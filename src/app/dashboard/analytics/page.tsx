@@ -30,12 +30,20 @@ export default async function AnalyticsPage(props: { searchParams: Promise<{ sym
         if (allTxs && allTxs.length > 0) {
             const rawPositions = processAllPositions(allTxs as EnrichedTransaction[], rates);
             const serialized = serializePositions(rawPositions);
-            // Sort by current value to find the "top asset"
-            // Fix: ensure currentValue is a number for sorting to avoid TS error
-            const sorted = [...serialized].sort((a, b) => (b.currentValue || 0) - (a.currentValue || 0));
+            // Sort by current value to find the "top asset", excluding FIAT/Liquidity
+            const LIQUID_SYMBOLS = ['CASH', 'USD', 'USDT', 'USDC', 'DAI', 'BUSD', 'UST', 'ARS'];
+            const sorted = [...serialized]
+                .filter(p => p.type !== 'FIAT' && !LIQUID_SYMBOLS.includes(p.symbol))
+                .sort((a, b) => (b.currentValue || 0) - (a.currentValue || 0));
+            
             if (sorted.length > 0) {
                 symbol = sorted[0].symbol;
                 positionData = sorted[0];
+            } else if (serialized.length > 0) {
+                // Fallback to any asset if no non-fiat ones exist
+                const backupSorted = [...serialized].sort((a, b) => (b.currentValue || 0) - (a.currentValue || 0));
+                symbol = backupSorted[0].symbol;
+                positionData = backupSorted[0];
             }
         }
     }

@@ -278,15 +278,21 @@ export function processAllPositions(transactions: EnrichedTransaction[], rates: 
         const type = tx.transaction_type || tx.type;
         if (type === 'DEPOSIT' || type === 'WITHDRAWAL') continue;
 
-        const symbol = tx.asset_symbol || (tx as any).symbol;
+        const symbol = (tx.asset_symbol || (tx as any).symbol || '').toUpperCase().trim();
+        if (!symbol) continue;
+
+        const STABLECOINS = ['USD', 'USDT', 'USDC', 'DAI', 'BUSD', 'UST'];
+        const isLiquid = symbol === 'CASH' || STABLECOINS.includes(symbol) || tx.asset_type === 'FIAT';
+        const targetType = isLiquid ? 'FIAT' : (tx.asset_type?.toUpperCase() || 'STOCK');
+
         if (!map.has(symbol)) {
-            map.set(symbol, { qty: new D(0), totalCost: new D(0), type: tx.asset_type || 'STOCK', realizedPL: new D(0) });
+            map.set(symbol, { qty: new D(0), totalCost: new D(0), type: targetType, realizedPL: new D(0) });
         }
 
         const position = map.get(symbol)!;
         const txQty = new D(tx.quantity);
         
-        position.type = tx.asset_type || position.type;
+        position.type = targetType;
         const txPriceInUSD = normalizeToUSD(tx.price_per_unit || 0, tx.currency || 'USD', rates);
         const txValueUSD = txQty.times(txPriceInUSD);
 
@@ -309,6 +315,16 @@ export function processAllPositions(transactions: EnrichedTransaction[], rates: 
                  ? txValueUSD 
                  : normalizeToUSD(tx.quantity, tx.currency || 'USD', rates);
             position.realizedPL = position.realizedPL.plus(dividendValueUSD);
+        } else if (type === 'ADJUSTMENT') {
+            // Include adjustments in analytics so they contribute to ROI and cost basis
+            if (tx.deduct_from_cash) {
+                // If it adds to balance, treat it like a buy of value
+                position.qty = position.qty.plus(txQty);
+                position.totalCost = position.totalCost.plus(txValueUSD);
+            } else {
+                // Just adds profit memory
+                position.realizedPL = position.realizedPL.plus(txValueUSD);
+            }
         }
     }
 
