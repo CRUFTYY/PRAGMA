@@ -347,6 +347,7 @@ export type LiveMarketData = {
 export async function getLiveQuotes(symbols: string[]): Promise<Record<string, LiveMarketData>> {
     if (!symbols || symbols.length === 0) return {};
 
+    const results: Record<string, LiveMarketData> = {};
     const symbolMap: Record<string, string> = {};
     const cleanSymbolsSet = new Set<string>();
 
@@ -364,23 +365,24 @@ export async function getLiveQuotes(symbols: string[]): Promise<Record<string, L
         'Origin': 'https://finance.yahoo.com'
     };
 
-    const results: Record<string, LiveMarketData> = {};
-
-    const fetchQuotes = async (url: string) => {
-        const res = await fetch(url, { headers: yfHeaders, cache: 'no-store' });
-        if (!res.ok) return null;
-        const data = await res.json();
-        return data.quoteResponse?.result || [];
+    const fetchBatch = async (url: string) => {
+        try {
+            const res = await fetch(url, { headers: yfHeaders, cache: 'no-store' });
+            if (!res.ok) return null;
+            const data = await res.json();
+            return data.quoteResponse?.result || [];
+        } catch (e) {
+            return null;
+        }
     };
 
     try {
-        // 1. Primary: query2 (often faster/more data)
-        let quotes = await fetchQuotes(`https://query2.finance.yahoo.com/v7/finance/quote?symbols=${cleanSymbols.join(',')}`);
+        // 1. Primary Batch Attempt: query2
+        let quotes = await fetchBatch(`https://query2.finance.yahoo.com/v7/finance/quote?symbols=${cleanSymbols.join(',')}`);
         
-        // 2. Fallback: query1 (more stable legacy endpoint)
+        // 2. Fallback Batch Attempt: query1
         if (!quotes || quotes.length === 0) {
-            console.log("Yahoo query2 failed, falling back to query1...");
-            quotes = await fetchQuotes(`https://query1.finance.yahoo.com/v7/finance/quote?symbols=${cleanSymbols.join(',')}`);
+            quotes = await fetchBatch(`https://query1.finance.yahoo.com/v7/finance/quote?symbols=${cleanSymbols.join(',')}`);
         }
 
         if (quotes && Array.isArray(quotes)) {
@@ -388,14 +390,15 @@ export async function getLiveQuotes(symbols: string[]): Promise<Record<string, L
                 const quoteSym = q.symbol.toUpperCase();
                 const price = q.regularMarketPrice || q.postMarketPrice || q.preMarketPrice || 0;
                 
-                // Try reverse mapping
+                // Try reverse mapping to requested symbols
                 let originalSymbol = symbolMap[quoteSym];
                 if (!originalSymbol) {
+                    // Fuzzy match: Yahoo sometimes appends things or we sanitized differently
                     const matchedSanitized = Object.keys(symbolMap).find(s => quoteSym === s || quoteSym.includes(s) || s.includes(quoteSym));
                     if (matchedSanitized) originalSymbol = symbolMap[matchedSanitized];
                 }
 
-                if (originalSymbol) {
+                if (originalSymbol && price > 0) {
                     results[originalSymbol] = {
                         price,
                         shortName: q.shortName || q.longName,
@@ -406,6 +409,39 @@ export async function getLiveQuotes(symbols: string[]): Promise<Record<string, L
         }
     } catch (e) {
         console.error("Batch Yahoo Quote Error:", e);
+    }
+
+    // 3. Proactive Individual Fallback:
+    // If some symbols are still missing from results, fetch them individually.
+    // This is slower but guarantees the "click-to-see" behavior is no longer needed.
+    const missingSymbols = symbols.filter(s => !results[s]);
+    if (missingSymbols.length > 0) {
+        await Promise.all(missingSymbols.map(async (s) => {
+            try {
+                // Try our existing individual fetcher
+                const price = await getLiveQuote(s);
+                if (price > 0) {
+                    results[s] = { price };
+                } else {
+                    // Final attempt: try individual Yahoo query1 for metadata too
+                    const sym = sanitizeSymbolForYahoo(s);
+                    const res = await fetch(`https://query1.finance.yahoo.com/v7/finance/quote?symbols=${sym}`, { headers: yfHeaders });
+                    if (res.ok) {
+                        const data = await res.json();
+                        const q = data.quoteResponse?.result?.[0];
+                        if (q) {
+                            results[s] = {
+                                price: q.regularMarketPrice || q.postMarketPrice || q.preMarketPrice || 0,
+                                shortName: q.shortName || q.longName,
+                                currency: q.currency
+                            };
+                        }
+                    }
+                }
+            } catch (err) {
+                // Silently skip if all fallbacks fail
+            }
+        }));
     }
 
     return results;
