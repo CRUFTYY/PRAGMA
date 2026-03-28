@@ -291,7 +291,7 @@ export function MainChartCard({ symbol, initialData, averageCost }: { symbol: st
                     </div>
 
                     {/* Colored Fill and Stroke Area */}
-                    <svg className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none z-10" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none">
+                    <svg className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none z-10" viewBox={`0 0 ${width} ${height}`}>
                         <defs>
                             <linearGradient id="chartGradientPos" x1="0" y1="0" x2="0" y2="1">
                                 <stop offset="0%" stopColor="#00ffa3" stopOpacity="0.3" />
@@ -321,7 +321,6 @@ export function MainChartCard({ symbol, initialData, averageCost }: { symbol: st
                                     strokeWidth="2"
                                     strokeLinejoin="round"
                                     strokeLinecap="round"
-                                    vectorEffect="non-scaling-stroke"
                                 />
                                 {averageCost !== undefined && averageCost > 0 && width > 0 && (
                                     <g className="pointer-events-none transition-all duration-300">
