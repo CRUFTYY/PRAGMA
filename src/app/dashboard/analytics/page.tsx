@@ -58,10 +58,15 @@ export default async function AnalyticsPage(props: { searchParams: Promise<{ sym
 
     // 6. Build enriched positions for the navigator sidebar
     const navigatorPositions = serializedPositions.map(p => {
-        const price = livePrices[p.symbol] || 0;
+        // Fallback: if batch fetch fails (0/missing), and it's THE current asset, use the working effectiveLivePrice from meta
+        const isCurrentAsset = p.symbol === symbol;
+        const rawBatchPrice = livePrices[p.symbol] || 0;
+        const price = (rawBatchPrice > 0) ? rawBatchPrice : (isCurrentAsset ? effectiveLivePrice : 0);
+
         const value = price > 0 ? p.quantity * price : p.totalCost;
         const pnl = price > 0 ? (p.quantity * price) - p.totalCost : 0;
         const pnlPct = price > 0 && p.totalCost > 0 ? (pnl / p.totalCost) * 100 : 0;
+        
         return {
             ...p,
             currentValue: value,
