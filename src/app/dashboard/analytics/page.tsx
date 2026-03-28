@@ -57,7 +57,10 @@ export default async function AnalyticsPage(props: { searchParams: Promise<{ sym
             
             if (sorted.length > 0) {
                 symbol = sorted[0].symbol;
-                positionData = sorted[0];
+                // Important: retrieve the original raw data for the winner from the 'serialized' array.
+                // This ensures we have the same fields (currentValue: 0) as a manual search,
+                // allowing AssetSummaryCard to calculate P&L correctly from specialized chart data.
+                positionData = serialized.find(p => p.symbol === symbol) || null;
             } else if (serialized.length > 0) {
                 // Fallback to total cost if prices failed or no non-liquid assets
                 const backupSorted = [...serialized].sort((a, b) => (b.currentValue || b.totalCost || 0) - (a.currentValue || a.totalCost || 0));
