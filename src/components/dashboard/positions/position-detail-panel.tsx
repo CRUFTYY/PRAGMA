@@ -280,8 +280,7 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
                             <div className="grid grid-cols-2 gap-3">
                                 <button 
                                     onClick={() => {
-                                        if (portfolioId === 'global') alert('Selecciona un portafolio para operar.')
-                                        else setIsClosing(!isClosing)
+                                        setIsClosing(!isClosing)
                                     }}
                                     className={`py-3.5 rounded-xl text-[13px] font-bold transition-all border ${isClosing ? 'bg-white/5 border-white/10 text-white' : 'bg-[#1A1A1F] border-white/5 text-zinc-300 hover:text-white hover:border-white/20'}`}
                                 >

@@ -23,6 +23,8 @@ export default async function PositionsPage() {
     let portfoliosQuery = supabase.from('portfolios').select('id, name')
     if (userId) portfoliosQuery = portfoliosQuery.eq('user_id', userId)
     const { data: allPortfolios } = await portfoliosQuery
+    const firstPortfolioId = allPortfolios && allPortfolios.length > 0 ? allPortfolios[0].id : undefined
+    const workingPortfolioId = validPortfolioId || firstPortfolioId || 'global'
 
     let query = supabase
         .from('transactions')
@@ -83,7 +85,7 @@ export default async function PositionsPage() {
                             <PositionCard 
                                 key={`active-${pos.symbol}`} 
                                 position={pos} 
-                                portfolioId={validPortfolioId || 'global'} 
+                                portfolioId={workingPortfolioId} 
                                 isHistorical={false} 
                                 history={(transactions || []).filter((t: any) => (t.asset_symbol || t.symbol) === pos.symbol)}
                             />

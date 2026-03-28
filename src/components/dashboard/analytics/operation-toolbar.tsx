@@ -23,10 +23,6 @@ export function OperationToolbar({ symbol, position, portfolioId }: Props) {
     const router = useRouter()
 
     const handleOpenSell = () => {
-        if (!portfolioId || portfolioId === 'global') {
-            alert('Selecciona un portafolio específico para realizar operaciones.')
-            return
-        }
         if (!position || position.quantity <= 0) {
             alert('No tienes posición activa para vender.')
             return

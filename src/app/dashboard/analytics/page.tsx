@@ -21,7 +21,12 @@ export default async function AnalyticsPage(props: { searchParams: Promise<{ sym
     
     const { data: userData } = await supabase.auth.getUser();
     const rates = await fetchExchangeRates();
-    
+
+    // 0. Resolve Working Portfolio (Auto-resolve if in 'Global' mode)
+    const { data: userPortfolios } = await supabase.from('portfolios').select('id, name').eq('user_id', userData.user?.id || '');
+    const firstPortfolioId = userPortfolios && userPortfolios.length > 0 ? userPortfolios[0].id : undefined;
+    const workingPortfolioId = (portfolioId && portfolioId !== 'global' && portfolioId) ? portfolioId : (firstPortfolioId || 'global');
+
     // 1. Fetch ALL transactions for the Terminal
     const { data: allTxs } = await supabase
         .from('transactions')
@@ -117,7 +122,7 @@ export default async function AnalyticsPage(props: { searchParams: Promise<{ sym
                         <OperationToolbar 
                             symbol={symbol} 
                             position={currentPosition} 
-                            portfolioId={portfolioId} 
+                            portfolioId={workingPortfolioId} 
                         />
                     </div>
                 </div>
