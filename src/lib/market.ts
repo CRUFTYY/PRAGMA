@@ -327,7 +327,7 @@ export async function getLiveQuotes(symbols: string[]): Promise<Record<string, n
 
     // Build explicit mapping: sanitized Yahoo symbol -> original symbol
     const symbolMap: Record<string, string> = {};
-    const cleanSymbols: string[] = [];
+    const cleanSymbolsSet = new Set<string>();
 
     symbols.forEach(s => {
         let sym = s.toUpperCase().trim();
@@ -339,22 +339,26 @@ export async function getLiveQuotes(symbols: string[]): Promise<Record<string, n
         if (cryptos.includes(sym) && !sym.includes('-')) sym = `${sym}-USD`;
         
         symbolMap[sym] = s; // Map sanitized -> original
-        cleanSymbols.push(sym);
+        cleanSymbolsSet.add(sym);
     });
 
+    const cleanSymbols = Array.from(cleanSymbolsSet);
     const yfHeaders = {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36',
         'Accept': '*/*',
         'Referer': 'https://finance.yahoo.com/',
-        'Origin': 'https://finance.yahoo.com'
+        'Origin': 'https://finance.yahoo.com',
+        'Cache-Control': 'no-cache',
+        'Pragma': 'no-cache'
     };
 
     const results: Record<string, number> = {};
 
     try {
+        // Use query2 for batch quotes with no-store cache to avoid persisting failed lookups
         const res = await fetch(`https://query2.finance.yahoo.com/v7/finance/quote?symbols=${cleanSymbols.join(',')}`, { 
             headers: yfHeaders,
-            next: { revalidate: 60 } 
+            cache: 'no-store'
         });
 
         if (res.ok) {
@@ -380,6 +384,8 @@ export async function getLiveQuotes(symbols: string[]): Promise<Record<string, n
                     results[q.symbol] = price;
                 }
             });
+        } else {
+            console.error(`Yahoo Batch Fetch Failed: ${res.status} ${res.statusText}`);
         }
     } catch (e) {
         console.error("Batch Yahoo Quote Error:", e);
@@ -387,6 +393,7 @@ export async function getLiveQuotes(symbols: string[]): Promise<Record<string, n
 
     return results;
 }
+
 
 
 
