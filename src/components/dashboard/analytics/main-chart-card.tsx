@@ -114,22 +114,25 @@ export function MainChartCard({ symbol, initialData, averageCost }: { symbol: st
     const isPositive = change >= 0
 
     // Build SVG Path in Pixels
-    const prices = data?.prices || []
-    const minPrice = Math.min(...prices)
-    const maxPrice = Math.max(...prices)
+    const rawPrices = data?.prices || []
+    const validPrices = rawPrices.filter((p: any) => p != null && !isNaN(p) && Math.abs(p) !== Infinity)
+    
+    // We must have at least 2 valid points to draw a path
+    const minPrice = validPrices.length > 0 ? Math.min(...validPrices) : 0
+    const maxPrice = validPrices.length > 0 ? Math.max(...validPrices) : 0
     const rangePrice = maxPrice - minPrice || 1
     const { width, height } = dimensions
 
     let pathD = ""
     let lineD = ""
 
-    if (prices.length > 1 && width > 0 && height > 0) {
+    if (validPrices.length > 1 && width > 0 && height > 0) {
         // Filter out nulls/NaNs to prevent SVG crashing entirely
         const points: string[] = []
-        for (let i = 0; i < prices.length; i++) {
-            const p = prices[i];
+        for (let i = 0; i < validPrices.length; i++) {
+            const p = validPrices[i];
             if (p != null && !isNaN(p) && Math.abs(p) !== Infinity) {
-                const x = (i / (prices.length - 1)) * width
+                const x = (i / (validPrices.length - 1)) * width
                 const safeRangePrice = rangePrice || 1;
                 let y = (height * 0.85) - (((p - minPrice) / safeRangePrice) * (height * 0.75))
                 // Prevent infinite values in coordinates just in case
@@ -152,7 +155,7 @@ export function MainChartCard({ symbol, initialData, averageCost }: { symbol: st
         const isSinglePoint = selection.start === selection.end;
         
         if (isSinglePoint) {
-            const p = prices[selection.start];
+            const p = validPrices[selection.start];
             const d = new Date(data.timestamps[selection.start]);
             const formatDate = (date: Date) => date.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
             return (
@@ -168,8 +171,8 @@ export function MainChartCard({ symbol, initialData, averageCost }: { symbol: st
             );
         }
 
-        const p1 = prices[selection.start]
-        const p2 = prices[selection.end]
+        const p1 = validPrices[selection.start]
+        const p2 = validPrices[selection.end]
         const diff = p2 - p1
         const perc = (p2 / p1 - 1) * 100
         const d1 = new Date(data.timestamps[selection.start])
@@ -251,7 +254,7 @@ export function MainChartCard({ symbol, initialData, averageCost }: { symbol: st
                         <div className="absolute left-0 top-0 h-full w-[56px] md:w-[76px] z-50 pointer-events-none">
                             {[selection.start, selection.end].map((idx, i) => {
                                 if (selection.start === selection.end && i === 1) return null;
-                                const p = prices[idx]
+                                const p = validPrices[idx]
                                 const y = (height * 0.85) - (((p - minPrice) / rangePrice) * (height * 0.75))
                                 return (
                                     <motion.div 
@@ -273,7 +276,7 @@ export function MainChartCard({ symbol, initialData, averageCost }: { symbol: st
                 {/* SVG Chart Core Drawing Area */}
                 <div 
                     ref={chartAreaRef}
-                    className="flex-1 min-w-0 w-full h-full relative cursor-crosshair overflow-visible touch-none z-20"
+                    className="flex-1 min-w-0 min-h-[250px] w-full h-full relative cursor-crosshair overflow-visible touch-none z-20"
                     onMouseDown={handleMouseDown}
                     onMouseMove={handleMouseMove}
                     onMouseUp={stopSelecting}
@@ -304,14 +307,14 @@ export function MainChartCard({ symbol, initialData, averageCost }: { symbol: st
                                 <stop offset="100%" stopColor="#f43f5e" stopOpacity="0" />
                             </linearGradient>
                         </defs>
-                        {prices.length > 0 && width > 0 && (
+                        {validPrices.length > 0 && width > 0 && height > 0 && (
                             <>
                                 <motion.path 
                                     d={pathD}
                                     fill={`url(#${isPositive ? 'chartGradientPos' : 'chartGradientNeg'})`}
                                     initial={{ opacity: 0 }}
                                     animate={{ opacity: 1 }}
-                                    key={`fill-${range}-${symbol}-${width}`}
+                                    key={`fill-${range}-${symbol}`}
                                     transition={{ duration: 0.5 }}
                                 />
                                 <path 
@@ -322,7 +325,7 @@ export function MainChartCard({ symbol, initialData, averageCost }: { symbol: st
                                     strokeLinejoin="round"
                                     strokeLinecap="round"
                                 />
-                                {averageCost !== undefined && averageCost > 0 && width > 0 && (
+                                {averageCost !== undefined && averageCost > 0 && (
                                     <g className="pointer-events-none transition-all duration-300">
                                         <line 
                                             x1="0" 
@@ -353,13 +356,13 @@ export function MainChartCard({ symbol, initialData, averageCost }: { symbol: st
 
                     {/* Selection Visual Overlays */}
                     <svg className="absolute inset-0 w-full h-full overflow-visible pointer-events-none z-20" viewBox={`0 0 ${width} ${height}`}>
-                        {selection && width > 0 && (
+                        {selection && width > 0 && height > 0 && (
                             <>
                                 {selection.start !== selection.end && (
                                     <rect 
-                                        x={Math.min((selection.start / (prices.length - 1)) * width, (selection.end / (prices.length - 1)) * width)}
+                                        x={Math.min((selection.start / (validPrices.length - 1)) * width, (selection.end / (validPrices.length - 1)) * width)}
                                         y="0"
-                                        width={Math.abs(((selection.end - selection.start) / (prices.length - 1)) * width)}
+                                        width={Math.abs(((selection.end - selection.start) / (validPrices.length - 1)) * width)}
                                         height={height}
                                         fill={neonColor}
                                         fillOpacity="0.1"
@@ -367,8 +370,8 @@ export function MainChartCard({ symbol, initialData, averageCost }: { symbol: st
                                 )}
                                 {[selection.start, selection.end].map((idx, i) => {
                                     if (selection.start === selection.end && i === 1) return null;
-                                    const x = (idx / (prices.length - 1)) * width
-                                    const p = prices[idx]
+                                    const x = (idx / (validPrices.length - 1)) * width
+                                    const p = validPrices[idx]
                                     const y = (height * 0.85) - (((p - minPrice) / rangePrice) * (height * 0.75))
                                     return (
                                         <g key={`select-marker-${idx}-${i}`}>
@@ -402,7 +405,7 @@ export function MainChartCard({ symbol, initialData, averageCost }: { symbol: st
                                 exit={{ opacity: 0, scale: 0.95 }}
                                 className="absolute z-[100] pointer-events-none"
                                 style={{ 
-                                    left: `${Math.max(100, Math.min(width - 100, (Math.min(selection.start, selection.end) + Math.abs(selection.start - selection.end)/2) / (prices.length - 1) * width))}px`,
+                                    left: `${Math.max(100, Math.min(width - 100, (Math.min(selection.start, selection.end) + Math.abs(selection.start - selection.end)/2) / (validPrices.length - 1) * width))}px`,
                                     top: '10px',
                                     transform: 'translateX(-50%)'
                                 }}
