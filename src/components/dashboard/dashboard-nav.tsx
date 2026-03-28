@@ -7,7 +7,6 @@ import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import { LogoutButton } from '@/components/logout-button'
 import { DolarTicker } from '@/components/dashboard/dolar-ticker'
-import { SidebarPortfolios } from '@/components/dashboard/sidebar-portfolios'
 
 import { switchPortfolio } from '@/app/actions'
 
@@ -101,10 +100,6 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
                         </Link>
                     </motion.div>
                 )}
-
-                <div className="pt-8 border-t border-white/5 mt-8">
-                    <SidebarPortfolios initialActiveId={activePortfolioId} />
-                </div>
             </nav>
 
             <div className="p-4 border-t border-white/5 space-y-4">

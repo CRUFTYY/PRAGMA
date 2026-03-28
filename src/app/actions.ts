@@ -44,6 +44,32 @@ export async function switchPortfolio(portfolioId: string | null) {
     revalidatePath('/dashboard')
 }
 
+export async function switchAssetClass(assetClass: string | null) {
+    const cookieStore = await cookies()
+
+    if (assetClass) {
+        // Enforce basic validation: allow only valid alphanumeric choices for asset classes
+        const isValid = /^[A-Z0-9_]{2,20}$/i.test(assetClass)
+
+        if (!isValid) {
+            console.error('Invalid asset class string provided to switchAssetClass')
+            return
+        }
+
+        cookieStore.set('pragma_asset_class', assetClass, {
+            secure: true,
+            httpOnly: true,
+            sameSite: 'strict',
+            path: '/',
+            maxAge: 60 * 60 * 24 * 30 // 30 days
+        })
+    } else {
+        cookieStore.delete('pragma_asset_class')
+    }
+
+    revalidatePath('/dashboard')
+}
+
 export async function completeOnboarding() {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()

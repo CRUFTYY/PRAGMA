@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase-server'
 import { redirect } from 'next/navigation'
 import { DashboardNav } from '@/components/dashboard/dashboard-nav'
+import { TopHeader } from '@/components/dashboard/top-header'
 import { PriceProvider } from '@/context/price-context'
 import { fetchExchangeRates, DEFAULT_RATES } from '@/lib/exchange'
 import { processPortfolio } from '@/lib/finance'
@@ -28,6 +29,7 @@ export default async function DashboardLayout({
     const supabase = await createClient()
     const cookieStore = await cookies()
     const activePortfolioId = cookieStore.get('pragma_portfolio_id')?.value
+    const activeAssetClass = cookieStore.get('pragma_asset_class')?.value
 
     const { data: { user } } = await supabase.auth.getUser()
 
@@ -111,7 +113,8 @@ export default async function DashboardLayout({
                 <DashboardNav userEmail={user?.email} activePortfolioId={activePortfolioId} isPro={profile?.is_pro} />
 
                 {/* Main Content */}
-                <main className="flex flex-col flex-1 min-w-0 w-full overflow-x-hidden">
+                <main className="flex flex-col flex-1 min-w-0 w-full overflow-x-hidden relative">
+                    <TopHeader initialActiveId={activePortfolioId} initialAssetClass={activeAssetClass} />
                     <OfflineBanner />
                     <OnboardingTour hasSeenOnboarding={profile?.has_seen_onboarding} />
                     <AlertManager />

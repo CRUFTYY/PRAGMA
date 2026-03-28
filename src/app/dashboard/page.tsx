@@ -11,6 +11,7 @@ export default async function DashboardPage() {
     const supabase = await createClient()
     const cookieStore = await cookies()
     const portfolioId = cookieStore.get('pragma_portfolio_id')?.value
+    const activeAssetClass = cookieStore.get('pragma_asset_class')?.value
 
     // Build query with optional filter
     let query = supabase.from('transactions').select('*')
@@ -36,14 +37,21 @@ export default async function DashboardPage() {
 
     // Initial Server-Side Calculation
     const positions = processPortfolio(transactions || [], initialRates)
-    const serializedPositions = serializePositions(positions)
+    let serializedPositions = serializePositions(positions)
+    let filteredTransactions = transactions || []
+
+    if (activeAssetClass) {
+        // Always include FIAT (Cash) so liquidity is visible even when filtering
+        serializedPositions = serializedPositions.filter(p => p.type === activeAssetClass || p.type === 'FIAT' || p.symbol === 'CASH')
+        filteredTransactions = filteredTransactions.filter(tx => tx.asset_type === activeAssetClass || tx.asset_type === 'FIAT' || tx.asset_symbol === 'CASH')
+    }
 
     return (
         <SimulationProvider>
             <div className="relative" suppressHydrationWarning>
                 <DashboardLiveView
                     initialPositions={serializedPositions}
-                    transactions={transactions || []}
+                    transactions={filteredTransactions}
                     portfolioName={portfolioName}
                 />
                 <SimulatorPanel initialPositions={serializedPositions} />
