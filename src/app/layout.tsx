@@ -65,7 +65,7 @@ export default function RootLayout({
             <body className={cn(inter.className, "min-h-screen antialiased bg-black text-white")} suppressHydrationWarning>
                 {children}
                 {process.env.NODE_ENV === 'production' && <Analytics />}
-                <Toaster theme="dark" />
+                <Toaster theme="dark" options={{ fill: "#0A0A0B" }} />
                 <Script
                     src="https://sdk.mercadopago.com/js/v2"
                     strategy="lazyOnload"
