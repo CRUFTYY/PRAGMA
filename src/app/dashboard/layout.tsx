@@ -114,7 +114,7 @@ export default async function DashboardLayout({
 
                 {/* Main Content */}
                 <main className="flex flex-col flex-1 min-w-0 w-full overflow-x-hidden relative">
-                    <TopHeader initialActiveId={activePortfolioId} initialAssetClass={activeAssetClass} />
+                    <TopHeader initialActiveId={activePortfolioId} initialAssetClass={activeAssetClass} profile={profile} />
                     <OfflineBanner />
                     <OnboardingTour hasSeenOnboarding={profile?.has_seen_onboarding} />
                     <AlertManager />
