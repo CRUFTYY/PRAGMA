@@ -12,6 +12,7 @@ import { useSettings } from '@/context/price-context'
 import { sileo as toast } from 'sileo'
 import { QuickAddModal } from '@/components/dashboard/transactions/quick-add-modal'
 import { GlobalSettingsModal } from '@/components/dashboard/settings-modal'
+import { fetchExportData, downloadJSON, downloadCSV } from '@/lib/data-management'
 
 type Portfolio = Database['public']['Tables']['portfolios']['Row']
 
@@ -90,28 +91,12 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, pr
         fetchPortfolios()
     }, [supabase, pathname])
 
-    const fetchExportData = async () => {
-        const { data: { user } } = await supabase.auth.getUser()
-        if (!user) throw new Error("No user")
-        const { data, error } = await supabase.from('transactions').select('*').eq('user_id', user.id)
-        if (error) throw error
-        return data
-    }
-
     const handleExportJSON = async () => {
         setIsExportOpen(false)
         try {
             await toast.promise((async () => {
                 const data = await fetchExportData()
-                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
-                const url = URL.createObjectURL(blob)
-                const a = document.createElement('a')
-                a.href = url
-                a.download = `pragma_export_${new Date().toISOString().split('T')[0]}.json`
-                document.body.appendChild(a)
-                a.click()
-                document.body.removeChild(a)
-                URL.revokeObjectURL(url)
+                downloadJSON(data, `pragma_export_${new Date().toISOString().split('T')[0]}.json`)
             })(), {
                 loading: { title: 'Generando JSON...' },
                 success: { title: 'Exportación completada' },
@@ -125,28 +110,7 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, pr
         try {
             await toast.promise((async () => {
                 const data = await fetchExportData()
-                if (!data || data.length === 0) throw new Error("Sin datos")
-                
-                const headers = Object.keys(data[0])
-                const rows = data.map(row => headers.map(header => {
-                    const val = row[header]
-                    // Escape quotes and commas
-                    if (typeof val === 'string') {
-                        return `"${val.replace(/"/g, '""')}"`
-                    }
-                    return val
-                }).join(','))
-                
-                const csvContent = [headers.join(','), ...rows].join('\n')
-                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
-                const url = URL.createObjectURL(blob)
-                const a = document.createElement('a')
-                a.href = url
-                a.download = `pragma_export_${new Date().toISOString().split('T')[0]}.csv`
-                document.body.appendChild(a)
-                a.click()
-                document.body.removeChild(a)
-                URL.revokeObjectURL(url)
+                downloadCSV(data, `pragma_export_${new Date().toISOString().split('T')[0]}.csv`)
             })(), {
                 loading: { title: 'Generando CSV...' },
                 success: { title: 'Exportación completada' },
