@@ -446,3 +446,53 @@
     transition-duration: 0s !important;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════
+   SILEO TOAST BRANDING ENFORCEMENT 
+   ═══════════════════════════════════════════════════════════ */
+:root {
+  --sileo-state-success: #10b981 !important;
+  --sileo-state-error: #ef4444 !important;
+}
+
+[data-sileo-toast] {
+  background: var(--widget-bg) !important;
+  background-color: #0A0A0B !important;
+  border: 1px solid rgba(255,255,255,0.08) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.8) !important;
+  border-radius: 12px !important;
+}
+
+[data-sileo-toast] [data-sileo-title] {
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+[data-sileo-toast] [data-sileo-description] {
+  color: #a1a1aa !important;
+}
+
+/* Success State Override */
+[data-sileo-toast][data-type="success"] {
+  background-color: rgba(16, 185, 129, 0.05) !important;
+  border-color: rgba(16, 185, 129, 0.2) !important;
+}
+[data-sileo-toast][data-type="success"] [data-sileo-title] {
+  color: #34d399 !important; /* emerald-400 */
+}
+[data-sileo-toast][data-type="success"] svg {
+  color: #10b981 !important;
+}
+
+/* Error State Override */
+[data-sileo-toast][data-type="error"] {
+  background-color: rgba(239, 68, 68, 0.05) !important;
+  border-color: rgba(239, 68, 68, 0.2) !important;
+}
+[data-sileo-toast][data-type="error"] [data-sileo-title] {
+  color: #fb7185 !important; /* rose-400 */
+}
+[data-sileo-toast][data-type="error"] svg {
+  color: #ef4444 !important;
+}
