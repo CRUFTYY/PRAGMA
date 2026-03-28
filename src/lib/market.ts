@@ -322,8 +322,62 @@ export async function getLiveQuote(symbol: string): Promise<number> {
     }
 }
 
-// Alias for getLiveQuote to satisfy other consumers
-export const getCurrentPrice = getLiveQuote;
+export async function getLiveQuotes(symbols: string[]): Promise<Record<string, number>> {
+    if (!symbols || symbols.length === 0) return {};
+
+    const cleanSymbols = symbols.map(s => {
+        let sym = s.toUpperCase().trim();
+        // Support Binance symbols
+        if (sym.startsWith('BINANCE:')) sym = sym.replace('BINANCE:', '');
+        if (sym.endsWith('USDT')) sym = sym.replace('USDT', '-USD');
+        else if (sym.endsWith('USDC')) sym = sym.replace('USDC', '-USD');
+        
+        // Use -USD for common cryptos if not already suffixed
+        const cryptos = ['BTC', 'ETH', 'SOL', 'BNB', 'XRP', 'ADA', 'DOGE', 'AVAX', 'DOT', 'MATIC'];
+        if (cryptos.includes(sym) && !sym.includes('-')) sym = `${sym}-USD`;
+        
+        return sym;
+    });
+
+    const yfHeaders = {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        'Accept': 'application/json'
+    };
+
+    const results: Record<string, number> = {};
+
+    try {
+        // Yahoo supports comma-separated symbols
+        const res = await fetch(`https://query2.finance.yahoo.com/v7/finance/quote?symbols=${cleanSymbols.join(',')}`, { 
+            headers: yfHeaders,
+            next: { revalidate: 60 } 
+        });
+
+        if (res.ok) {
+            const data = await res.json();
+            const quotes = data.quoteResponse?.result || [];
+            
+            quotes.forEach((q: any) => {
+                const price = q.regularMarketPrice || 0;
+                // Map back to original symbols
+                const originalSymbol = symbols.find(s => 
+                    s.toUpperCase().includes(q.symbol) || q.symbol.includes(s.toUpperCase())
+                );
+                if (originalSymbol) {
+                    results[originalSymbol] = price;
+                } else {
+                    results[q.symbol] = price;
+                }
+            });
+        }
+    } catch (e) {
+        console.error("Batch Yahoo Quote Error:", e);
+    }
+
+    return results;
+}
+
+// Alias for getLiveQuote...
 
 export async function getStockMetrics(symbol: string): Promise<{ dividendPerShareAnnual: number }> {
     const apiKey = process.env.FINNHUB_API_KEY;

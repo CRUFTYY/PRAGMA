@@ -8,6 +8,7 @@ import { formatCurrency, formatCompactNumber } from '@/lib/finance'
 import { createClient } from '@/lib/supabase-server'
 import { processAllPositions, serializePositions, EnrichedTransaction } from '@/lib/finance'
 import { fetchExchangeRates } from '@/lib/exchange'
+import { getLiveQuotes } from '@/lib/market'
 
 export default async function AnalyticsPage(props: { searchParams: Promise<{ symbol?: string }> }) {
     const searchParams = await props.searchParams;
@@ -30,18 +31,36 @@ export default async function AnalyticsPage(props: { searchParams: Promise<{ sym
         if (allTxs && allTxs.length > 0) {
             const rawPositions = processAllPositions(allTxs as EnrichedTransaction[], rates);
             const serialized = serializePositions(rawPositions);
-            // Sort by current value to find the "top asset", excluding FIAT/Liquidity
+            
+            // Filter out FIAT/Liquidity before fetching prices for sorting
             const LIQUID_SYMBOLS = ['CASH', 'USD', 'USDT', 'USDC', 'DAI', 'BUSD', 'UST', 'ARS'];
-            const sorted = [...serialized]
-                .filter(p => p.type !== 'FIAT' && !LIQUID_SYMBOLS.includes(p.symbol))
-                .sort((a, b) => (b.currentValue || b.totalCost || 0) - (a.currentValue || a.totalCost || 0));
+            const nonLiquid = serialized.filter(p => p.type !== 'FIAT' && !LIQUID_SYMBOLS.includes(p.symbol));
+            
+            // --- LIVE PRICE SORTING ---
+            // Extract symbols and fetch their current market prices in batch (Yahoo API)
+            const uniqueSymbols = nonLiquid.map(p => p.symbol);
+            const prices = await getLiveQuotes(uniqueSymbols);
+            
+            // Add currentValue based on these live prices
+            const enriched = nonLiquid.map(p => {
+                const livePrice = prices[p.symbol] || 0;
+                return {
+                    ...p,
+                    livePrice,
+                    // Use live market price if available, otherwise fallback to cost basis for relative sorting
+                    currentValue: livePrice > 0 ? (p.quantity * livePrice) : (p.totalCost || 0)
+                };
+            });
+
+            // Sort by the newly calculated real market value
+            const sorted = enriched.sort((a, b) => b.currentValue - a.currentValue);
             
             if (sorted.length > 0) {
                 symbol = sorted[0].symbol;
                 positionData = sorted[0];
             } else if (serialized.length > 0) {
-                // Fallback to any asset if no non-fiat ones exist
-                const backupSorted = [...serialized].sort((a, b) => (b.currentValue || 0) - (a.currentValue || 0));
+                // Fallback to total cost if prices failed or no non-liquid assets
+                const backupSorted = [...serialized].sort((a, b) => (b.currentValue || b.totalCost || 0) - (a.currentValue || a.totalCost || 0));
                 symbol = backupSorted[0].symbol;
                 positionData = backupSorted[0];
             }
