@@ -392,12 +392,12 @@ export function MainChartCard({ symbol, initialData, averageCost }: { symbol: st
                                 exit={{ opacity: 0, scale: 0.95 }}
                                 className="absolute z-[100] pointer-events-none"
                                 style={{ 
-                                    left: `${(Math.min(selection.start, selection.end) + Math.abs(selection.start - selection.end)/2) / (prices.length - 1) * width}px`,
+                                    left: `${Math.max(100, Math.min(width - 100, (Math.min(selection.start, selection.end) + Math.abs(selection.start - selection.end)/2) / (prices.length - 1) * width))}px`,
                                     top: '10px',
                                     transform: 'translateX(-50%)'
                                 }}
                             >
-                                <div className="bg-[#0b0b0b] border border-[#00ffa3]/50 rounded-lg px-2 md:px-3 py-1 md:py-2 shadow-[0_0_30px_rgba(0,0,0,0.8)] flex flex-row items-center justify-center whitespace-nowrap overflow-hidden">
+                                <div className="bg-[#0b0b0b] border border-[#00ffa3]/50 rounded-lg px-2 md:px-3 py-1 md:py-2 shadow-[0_0_30px_rgba(0,0,0,0.8)] flex flex-row items-center justify-center whitespace-nowrap">
                                     {renderTooltipContent()}
                                 </div>
                             </motion.div>
