@@ -30,8 +30,6 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
     const [deleting, setDeleting] = useState(false)
     const [termsAccepted, setTermsAccepted] = useState(false)
 
-    if (!isOpen) return null
-
     const handleToggleTelemetry = async () => {
         const nextValue = !telemetry
         setTelemetry(nextValue)
@@ -142,6 +140,8 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
     // Duplicates Conflict
     const [isConflictOpen, setIsConflictOpen] = useState(false)
     const [conflictStats, setConflictStats] = useState({ validCount: 0, duplicateCount: 0 })
+
+    if (!isOpen) return null
 
     const parseCSV = (text: string) => {
         const lines = text.trim().split('\n')
