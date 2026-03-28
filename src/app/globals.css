@@ -448,51 +448,37 @@
 }
 
 /* ═══════════════════════════════════════════════════════════
-   SILEO TOAST BRANDING ENFORCEMENT 
+   SILEO TOAST BRANDING ENFORCEMENT
    ═══════════════════════════════════════════════════════════ */
 :root {
+  /* Strict PRAGMA Global Variables for Sileo */
   --sileo-state-success: #10b981 !important;
   --sileo-state-error: #ef4444 !important;
+  --sileo-state-warning: #f59e0b !important;
+  --sileo-state-info: #3b82f6 !important;
+  --sileo-state-loading: #71717a !important;
+  --sileo-state-action: #ffffff !important;
+  
+  --sileo-tone-bg: #0A0A0B !important; /* Fondo negro profundo */
+  --sileo-tone: #ffffff !important;    /* Texto blanco primario */
+  
+  --sileo-btn-bg: rgba(255, 255, 255, 0.05) !important;
+  --sileo-btn-bg-hover: rgba(255, 255, 255, 0.1) !important;
+  --sileo-btn-color: #ffffff !important;
 }
 
-[data-sileo-toast] {
-  background: var(--widget-bg) !important;
-  background-color: #0A0A0B !important;
+/* Solo repintar el texto y borders nativos del interior de la píldora, no los bordes invisibles */
+[data-sileo-toast] .sileo-item, .sileo-element {
   border: 1px solid rgba(255,255,255,0.08) !important;
-  color: #ffffff !important;
   box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.8) !important;
   border-radius: 12px !important;
 }
 
-[data-sileo-toast] [data-sileo-title] {
+[data-sileo-toast] [data-sileo-title], .sileo-title {
   color: #ffffff !important;
-  font-weight: 700 !important;
+  font-weight: 600 !important;
 }
 
-[data-sileo-toast] [data-sileo-description] {
+[data-sileo-toast] [data-sileo-description], .sileo-description {
   color: #a1a1aa !important;
-}
-
-/* Success State Override */
-[data-sileo-toast][data-type="success"] {
-  background-color: rgba(16, 185, 129, 0.05) !important;
-  border-color: rgba(16, 185, 129, 0.2) !important;
-}
-[data-sileo-toast][data-type="success"] [data-sileo-title] {
-  color: #34d399 !important; /* emerald-400 */
-}
-[data-sileo-toast][data-type="success"] svg {
-  color: #10b981 !important;
-}
-
-/* Error State Override */
-[data-sileo-toast][data-type="error"] {
-  background-color: rgba(239, 68, 68, 0.05) !important;
-  border-color: rgba(239, 68, 68, 0.2) !important;
-}
-[data-sileo-toast][data-type="error"] [data-sileo-title] {
-  color: #fb7185 !important; /* rose-400 */
-}
-[data-sileo-toast][data-type="error"] svg {
-  color: #ef4444 !important;
 }
