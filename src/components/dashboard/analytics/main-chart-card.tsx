@@ -181,7 +181,7 @@ export function MainChartCard({ symbol, initialData, averageCost }: { symbol: st
     }
 
     return (
-        <div ref={cardRef} className="min-h-[450px] md:min-h-[420px] lg:h-[420px] w-full bg-[#121212] overflow-hidden border border-white/5 rounded-xl shadow-lg hover:border-white/10 transition-all p-4 md:p-6 flex flex-col relative group">
+        <div ref={cardRef} className="min-h-[450px] md:min-h-[420px] lg:h-[420px] w-full bg-[#121212] overflow-visible border border-white/5 rounded-xl shadow-lg hover:border-white/10 transition-all p-4 md:p-6 flex flex-col relative group">
             
             {/* Loading Overlay */}
             {isPending && (
