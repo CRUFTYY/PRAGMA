@@ -446,3 +446,34 @@
     transition-duration: 0s !important;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════
+   SILEO TOAST OVERRIDES — Forzar integración con PRAGMA Dark Theme
+   ═══════════════════════════════════════════════════════════ */
+[data-sileo-toast], .sileo-toast, .sileo-wrapper [data-sileo-toast] {
+  background: var(--widget-bg) !important;
+  border: 1px solid var(--border-subtle) !important;
+  backdrop-filter: blur(12px) !important;
+  box-shadow: var(--shadow-xl) !important;
+  color: var(--text-primary) !important;
+  border-radius: 12px !important;
+}
+
+[data-sileo-toast] [data-title], .sileo-title {
+  color: var(--text-primary) !important;
+  font-weight: 700 !important;
+}
+
+[data-sileo-toast] [data-description], .sileo-description {
+  color: var(--text-secondary) !important;
+}
+
+[data-sileo-toast][data-type="success"] {
+  border-color: rgba(52, 211, 153, 0.3) !important;
+  background: linear-gradient(145deg, rgba(52, 211, 153, 0.05) 0%, rgba(0,0,0,0) 100%), var(--widget-bg) !important;
+}
+
+[data-sileo-toast][data-type="error"] {
+  border-color: rgba(248, 113, 113, 0.3) !important;
+  background: linear-gradient(145deg, rgba(248, 113, 113, 0.05) 0%, rgba(0,0,0,0) 100%), var(--widget-bg) !important;
+}
