@@ -123,14 +123,25 @@ export function MainChartCard({ symbol, initialData, averageCost }: { symbol: st
     let pathD = ""
     let lineD = ""
 
-    if (prices.length > 1 && width > 0) {
-        const points = prices.map((p: number, i: number) => {
-            const x = (i / (prices.length - 1)) * width
-            const y = (height * 0.85) - (((p - minPrice) / rangePrice) * (height * 0.75))
-            return `${x.toFixed(2)},${y.toFixed(2)}`
-        })
-        lineD = `M ${points.join(' L ')}`
-        pathD = `${lineD} L ${width} ${height} L 0 ${height} Z`
+    if (prices.length > 1 && width > 0 && height > 0) {
+        // Filter out nulls/NaNs to prevent SVG crashing entirely
+        const points: string[] = []
+        for (let i = 0; i < prices.length; i++) {
+            const p = prices[i];
+            if (p != null && !isNaN(p) && Math.abs(p) !== Infinity) {
+                const x = (i / (prices.length - 1)) * width
+                const safeRangePrice = rangePrice || 1;
+                let y = (height * 0.85) - (((p - minPrice) / safeRangePrice) * (height * 0.75))
+                // Prevent infinite values in coordinates just in case
+                if (isNaN(y) || !isFinite(y)) y = height * 0.85;
+                points.push(`${x.toFixed(2)},${y.toFixed(2)}`)
+            }
+        }
+
+        if (points.length > 0) {
+            lineD = `M ${points.join(' L ')}`
+            pathD = `${lineD} L ${width} ${height} L 0 ${height} Z`
+        }
     }
 
     const neonColor = isPositive ? '#00ffa3' : '#f43f5e'
@@ -262,7 +273,7 @@ export function MainChartCard({ symbol, initialData, averageCost }: { symbol: st
                 {/* SVG Chart Core Drawing Area */}
                 <div 
                     ref={chartAreaRef}
-                    className="flex-1 h-full relative cursor-crosshair overflow-visible touch-none z-20"
+                    className="flex-1 min-w-0 w-full h-full relative cursor-crosshair overflow-visible touch-none z-20"
                     onMouseDown={handleMouseDown}
                     onMouseMove={handleMouseMove}
                     onMouseUp={stopSelecting}
