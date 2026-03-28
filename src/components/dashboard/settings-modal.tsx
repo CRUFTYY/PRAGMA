@@ -136,6 +136,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
     const [parsedData, setParsedData] = useState<any[] | null>(null)
     const [analyzing, setAnalyzing] = useState(false)
     const [importing, setImporting] = useState(false)
+    const [isDragging, setIsDragging] = useState(false)
     
     // Duplicates Conflict
     const [isConflictOpen, setIsConflictOpen] = useState(false)
@@ -181,6 +182,31 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
             setImportFile(e.target.files[0])
             setParsedData(null)
             toast.success({ title: `Archivo ${e.target.files[0].name} cargado.` })
+        }
+    }
+
+    const handleDragOver = (e: React.DragEvent<HTMLLabelElement>) => {
+        e.preventDefault()
+        setIsDragging(true)
+    }
+
+    const handleDragLeave = (e: React.DragEvent<HTMLLabelElement>) => {
+        e.preventDefault()
+        setIsDragging(false)
+    }
+
+    const handleDrop = (e: React.DragEvent<HTMLLabelElement>) => {
+        e.preventDefault()
+        setIsDragging(false)
+        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+            const file = e.dataTransfer.files[0]
+            if (file.name.endsWith('.json') || file.name.endsWith('.csv')) {
+                setImportFile(file)
+                setParsedData(null)
+                toast.success({ title: `Archivo ${file.name} soltado con éxito.` })
+            } else {
+                toast.error({ title: "Formato inválido", description: "Solo aceptamos .json o .csv" })
+            }
         }
     }
 
@@ -421,11 +447,16 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                     <h4 className="text-lg font-bold text-white mb-2">Importar Registros</h4>
                                     <p className="text-xs text-zinc-400 mb-4">Sube un archivo previo para sincronizar las cuentas. El sistema creará los portafolios automáticamente si no existen.</p>
                                     
-                                    <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-white/10 border-dashed rounded-xl cursor-pointer hover:bg-white/5 transition-colors group relative overflow-hidden">
+                                    <label 
+                                        onDragOver={handleDragOver}
+                                        onDragLeave={handleDragLeave}
+                                        onDrop={handleDrop}
+                                        className={`flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-xl cursor-pointer transition-colors group relative overflow-hidden ${isDragging ? 'border-sky-400 bg-sky-500/10' : 'border-white/10 hover:bg-white/5'}`}
+                                    >
                                         <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                                            <RefreshCw className="w-8 h-8 text-zinc-500 mb-3 group-hover:text-sky-400 transition-colors" />
-                                            <p className="text-sm text-zinc-500 group-hover:text-zinc-300">
-                                                <span className="font-semibold text-white">Click para subir</span> o arrastra
+                                            <RefreshCw className={`w-8 h-8 mb-3 transition-colors ${isDragging ? 'text-sky-400 scale-110' : 'text-zinc-500 group-hover:text-sky-400'}`} />
+                                            <p className={`text-sm transition-colors ${isDragging ? 'text-white' : 'text-zinc-500 group-hover:text-zinc-300'}`}>
+                                                <span className="font-semibold text-white">Click para subir</span> o arrastra aquí
                                             </p>
                                         </div>
                                         <input type="file" className="hidden" accept=".json,.csv" onChange={handleFileChange} />
