@@ -12,6 +12,7 @@ export default async function PositionsPage() {
     const supabase = await createClient()
     const cookieStore = await cookies()
     const portfolioId = cookieStore.get('pragma_portfolio_id')?.value
+    const activeAssetClass = cookieStore.get('pragma_asset_class')?.value
 
     const isValidUUID = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
     const validPortfolioId = portfolioId && isValidUUID(portfolioId) ? portfolioId : undefined
@@ -38,7 +39,13 @@ export default async function PositionsPage() {
     const { data: transactions } = await query
 
     const rates = await fetchExchangeRates()
-    const rawPositions = processAllPositions((transactions as EnrichedTransaction[]) || [], rates).filter(p => p.type !== 'FIAT')
+    let rawPositions = processAllPositions((transactions as EnrichedTransaction[]) || [], rates).filter(p => p.type !== 'FIAT')
+    let filteredTransactions = transactions || []
+
+    if (activeAssetClass) {
+        rawPositions = rawPositions.filter(p => p.type === activeAssetClass)
+        filteredTransactions = filteredTransactions.filter(tx => tx.asset_type === activeAssetClass)
+    }
     
     const activeSymbols = rawPositions.filter(p => !p.quantity.isZero()).map(p => p.symbol)
     const marketPrices = await getBulkPrices(activeSymbols)
@@ -97,7 +104,7 @@ export default async function PositionsPage() {
             <HistoricalPositionsList positions={historicalPositions} />
 
             {/* Global History Feed */}
-            <HistoryList transactions={transactions as EnrichedTransaction[]} />
+            <HistoryList transactions={filteredTransactions as EnrichedTransaction[]} />
         </div>
     )
 }
