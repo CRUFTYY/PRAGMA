@@ -149,47 +149,6 @@ export function DashboardLiveView({ initialPositions, transactions, portfolioNam
                 portfolioName={portfolioName}
             />
 
-            {/* Top Bar: Actions only */}
-            <div className="flex justify-end items-center gap-4">
-                <MagneticWrapper strength={0.4}>
-                    <motion.button
-                        onClick={handleExportPDF}
-                        disabled={isExporting}
-                        whileHover={{ scale: 1.1, y: -2 }}
-                        whileTap={{ scale: 0.9 }}
-                        className="p-2 rounded-lg transition-colors border border-transparent text-zinc-400 hover:text-white hover:bg-[var(--btn-bg-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 disabled:opacity-50 disabled:cursor-not-allowed"
-                        aria-label="Exportar PDF"
-                        title="Exportar a PDF"
-                    >
-                        {isExporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
-                    </motion.button>
-                </MagneticWrapper>
-                <NotificationBell />
-                <MagneticWrapper strength={0.4}>
-                    <motion.button
-                        onClick={() => setIsDraggable(!isDraggable)}
-                        whileHover={{ scale: 1.1, rotate: 15 }}
-                        whileTap={{ scale: 0.9 }}
-                        className={`p-2 rounded-lg transition-colors border focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] ${isDraggable ? 'bg-green-500/20 text-green-400 border-green-500/30' : 'text-zinc-400 border-transparent hover:text-zinc-300 hover:bg-[var(--btn-bg-hover)]'}`}
-                        aria-label={isDraggable ? 'Guardar layout' : 'Editar layout'}
-                        title={isDraggable ? 'Guardar layout' : 'Editar layout'}
-                    >
-                        {isDraggable ? (
-                            <Check className="w-4 h-4" />
-                        ) : (
-                            <Settings className="w-4 h-4" />
-                        )}
-                    </motion.button>
-                </MagneticWrapper>
-                <MagneticWrapper strength={0.2}>
-                    <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.95 }}>
-                        <Link id="tour-add-transaction" href="/dashboard/transactions/add" className="flex items-center gap-2 bg-white text-black px-4 py-1.5 rounded-full text-xs font-bold hover:bg-zinc-200 hover:shadow-[0_0_15px_rgba(255,255,255,0.4)] transition-all duration-[var(--transition-base)] focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)]" aria-label="Registrar nueva operación">
-                            + Operación
-                        </Link>
-                    </motion.div>
-                </MagneticWrapper>
-            </div>
-
             {/* Hero Section */}
             <NetWorthHero
                 netWorth={netWorth.toNumber()}
