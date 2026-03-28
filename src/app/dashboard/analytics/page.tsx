@@ -52,18 +52,25 @@ export default async function AnalyticsPage(props: { searchParams: Promise<{ sym
     const currentLivePrice = livePrices[symbol] || 0;
 
     // 6. Build enriched positions for the navigator sidebar
-    const navigatorPositions = serializedPositions.map(p => ({
-        ...p,
-        currentValue: p.quantity * (livePrices[p.symbol] || 0),
-        unrealizedPL: (p.quantity * (livePrices[p.symbol] || 0)) - p.totalCost,
-        unrealizedPLPercent: p.totalCost > 0 
-            ? (((p.quantity * (livePrices[p.symbol] || 0)) - p.totalCost) / p.totalCost) * 100 
-            : 0
-    })).sort((a, b) => b.currentValue - a.currentValue);
+    const navigatorPositions = serializedPositions.map(p => {
+        const price = livePrices[p.symbol] || 0;
+        const value = price > 0 ? p.quantity * price : p.totalCost;
+        const pnl = price > 0 ? (p.quantity * price) - p.totalCost : 0;
+        const pnlPct = price > 0 && p.totalCost > 0 ? (pnl / p.totalCost) * 100 : 0;
+        return {
+            ...p,
+            currentValue: value,
+            unrealizedPL: pnl,
+            unrealizedPLPercent: pnlPct
+        };
+    }).sort((a, b) => b.currentValue - a.currentValue);
 
     // 7. Fetch chart data + meta for the selected symbol
     const initialData = await fetchAssetChartData(symbol, '1D');
     const meta = initialData?.meta || {};
+    
+    // Use chart API price as fallback when batch quote fails
+    const effectiveLivePrice = currentLivePrice > 0 ? currentLivePrice : (meta.regularMarketPrice || 0);
 
     return (
         // Negative margin to break out of the dashboard layout's padding and max-width
@@ -73,39 +80,46 @@ export default async function AnalyticsPage(props: { searchParams: Promise<{ sym
                 <PositionNavigator positions={navigatorPositions} currentSymbol={symbol} />
             </aside>
 
-            {/* MAIN CONTENT */}
-            <main className="flex-1 h-full overflow-y-auto custom-scrollbar relative">
-                <div className="max-w-6xl mx-auto px-5 lg:px-8 py-6 lg:py-8 pb-32">
-                    {/* DIGITAL HEADER */}
-                    <AnalyticsHeader 
-                        symbol={symbol} 
-                        meta={meta} 
-                        assetType={currentPosition?.type}
-                    />
+            {/* MAIN CONTENT — flex column so toolbar can be sticky at bottom */}
+            <main className="flex-1 h-full flex flex-col overflow-hidden relative">
+                {/* Scrollable content area */}
+                <div className="flex-1 overflow-y-auto custom-scrollbar">
+                    <div className="max-w-6xl mx-auto px-5 lg:px-8 py-6 lg:py-8">
+                        {/* DIGITAL HEADER */}
+                        <AnalyticsHeader 
+                            symbol={symbol} 
+                            meta={meta} 
+                            assetType={currentPosition?.type}
+                        />
 
-                    {/* INTELLIGENCE GRID */}
-                    <UnifiedStatsGrid 
-                        position={currentPosition} 
-                        livePrice={currentLivePrice} 
-                        meta={meta}
-                    />
+                        {/* INTELLIGENCE GRID */}
+                        <UnifiedStatsGrid 
+                            position={currentPosition} 
+                            livePrice={effectiveLivePrice} 
+                            meta={meta}
+                        />
 
-                    {/* CHART + HISTORY */}
-                    <div className="grid grid-cols-1 xl:grid-cols-3 gap-5 mb-8">
-                        <div className="xl:col-span-2">
-                            <MainChartCard symbol={symbol} initialData={initialData} />
-                        </div>
-                        <div className="xl:col-span-1">
-                            <TransactionHistory transactions={symbolTxs} />
+                        {/* CHART + HISTORY */}
+                        <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
+                            <div className="xl:col-span-2">
+                                <MainChartCard symbol={symbol} initialData={initialData} />
+                            </div>
+                            <div className="xl:col-span-1">
+                                <TransactionHistory transactions={symbolTxs} />
+                            </div>
                         </div>
                     </div>
+                </div>
 
-                    {/* OPERATION TOOLBAR */}
-                    <OperationToolbar 
-                        symbol={symbol} 
-                        position={currentPosition} 
-                        portfolioId={portfolioId} 
-                    />
+                {/* STICKY OPERATION TOOLBAR — always visible */}
+                <div className="flex-shrink-0 border-t border-white/[0.04] bg-[#0A0A0B]/95 backdrop-blur-md px-5 lg:px-8">
+                    <div className="max-w-6xl mx-auto">
+                        <OperationToolbar 
+                            symbol={symbol} 
+                            position={currentPosition} 
+                            portfolioId={portfolioId} 
+                        />
+                    </div>
                 </div>
             </main>
         </div>

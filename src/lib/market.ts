@@ -325,18 +325,21 @@ export async function getLiveQuote(symbol: string): Promise<number> {
 export async function getLiveQuotes(symbols: string[]): Promise<Record<string, number>> {
     if (!symbols || symbols.length === 0) return {};
 
-    const cleanSymbols = symbols.map(s => {
+    // Build explicit mapping: sanitized Yahoo symbol -> original symbol
+    const symbolMap: Record<string, string> = {};
+    const cleanSymbols: string[] = [];
+
+    symbols.forEach(s => {
         let sym = s.toUpperCase().trim();
-        // Support Binance symbols
         if (sym.startsWith('BINANCE:')) sym = sym.replace('BINANCE:', '');
         if (sym.endsWith('USDT')) sym = sym.replace('USDT', '-USD');
         else if (sym.endsWith('USDC')) sym = sym.replace('USDC', '-USD');
         
-        // Use -USD for common cryptos if not already suffixed
         const cryptos = ['BTC', 'ETH', 'SOL', 'BNB', 'XRP', 'ADA', 'DOGE', 'AVAX', 'DOT', 'MATIC'];
         if (cryptos.includes(sym) && !sym.includes('-')) sym = `${sym}-USD`;
         
-        return sym;
+        symbolMap[sym] = s; // Map sanitized -> original
+        cleanSymbols.push(sym);
     });
 
     const yfHeaders = {
@@ -347,7 +350,6 @@ export async function getLiveQuotes(symbols: string[]): Promise<Record<string, n
     const results: Record<string, number> = {};
 
     try {
-        // Yahoo supports comma-separated symbols
         const res = await fetch(`https://query2.finance.yahoo.com/v7/finance/quote?symbols=${cleanSymbols.join(',')}`, { 
             headers: yfHeaders,
             next: { revalidate: 60 } 
@@ -359,13 +361,12 @@ export async function getLiveQuotes(symbols: string[]): Promise<Record<string, n
             
             quotes.forEach((q: any) => {
                 const price = q.regularMarketPrice || 0;
-                // Map back to original symbols
-                const originalSymbol = symbols.find(s => 
-                    s.toUpperCase().includes(q.symbol) || q.symbol.includes(s.toUpperCase())
-                );
+                // Use the explicit mapping to get back the original symbol
+                const originalSymbol = symbolMap[q.symbol];
                 if (originalSymbol) {
                     results[originalSymbol] = price;
                 } else {
+                    // Fallback: store with Yahoo symbol
                     results[q.symbol] = price;
                 }
             });
@@ -376,6 +377,7 @@ export async function getLiveQuotes(symbols: string[]): Promise<Record<string, n
 
     return results;
 }
+
 
 // Alias for getLiveQuote to satisfy other consumers
 export const getCurrentPrice = getLiveQuote;
