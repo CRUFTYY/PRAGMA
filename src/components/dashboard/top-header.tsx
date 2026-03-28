@@ -243,7 +243,8 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, pr
                             className="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/5 transition-colors relative"
                         >
                             <Bell className="w-4 h-4" />
-                            <div className="absolute top-2 right-2.5 w-1.5 h-1.5 bg-rose-500 rounded-full border border-[var(--app-bg)] shadow-[0_0_8px_rgba(244,63,94,0.6)]" />
+                            {/* Hide the red dot since there are no notifications currently wired up. */}
+                            {/* <div className="absolute top-2 right-2.5 w-1.5 h-1.5 bg-rose-500 rounded-full border border-[var(--app-bg)] shadow-[0_0_8px_rgba(244,63,94,0.6)]" /> */}
                         </button>
                         
                         <AnimatePresence>
