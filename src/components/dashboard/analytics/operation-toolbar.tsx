@@ -47,7 +47,7 @@ export function OperationToolbar({ symbol, position, portfolioId }: Props) {
     }
 
     return (
-        <div className="flex flex-wrap gap-3 mt-8 pt-6 border-t border-white/5">
+        <div className="flex flex-wrap gap-3 py-3">
             <Link
                 href={`/dashboard/transactions/add?symbol=${symbol}&type=BUY`}
                 className="flex-1 min-w-[140px] py-4 rounded-2xl bg-[#00ffa3] text-[#050505] font-black text-sm flex items-center justify-center gap-2 hover:bg-[#00e08f] transition-all active:scale-95 shadow-[0_0_20px_rgba(0,255,163,0.2)]"
