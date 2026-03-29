@@ -18,6 +18,7 @@ interface SmartSearchProps {
     onSelect: (asset: MarketAsset) => void;
     defaultValue?: string;
     filterType?: string;
+    clearOnSelect?: boolean;
 }
 
 const MAGNIFICENT_SEVEN: MarketAsset[] = [
@@ -30,7 +31,7 @@ const MAGNIFICENT_SEVEN: MarketAsset[] = [
     { symbol: 'TSLA', name: 'Tesla, Inc.', type: 'STOCK' },
 ]
 
-export function SmartSearch({ onSelect, defaultValue = '', filterType }: SmartSearchProps) {
+export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSelect = false }: SmartSearchProps) {
     const formatSymbolDisplay = (sym: string, type?: string) => {
         if (type === 'CRYPTO' && sym.startsWith('BINANCE:')) {
             const pair = sym.replace('BINANCE:', '');
@@ -206,7 +207,11 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType }: SmartSe
                                             layout
                                             onClick={() => {
                                                 onSelect(asset)
-                                                setQuery(formatSymbolDisplay(asset.symbol, asset.type))
+                                                if (clearOnSelect) {
+                                                    setQuery("")
+                                                } else {
+                                                    setQuery(formatSymbolDisplay(asset.symbol, asset.type))
+                                                }
                                                 setIsFocused(false)
                                             }}
                                             onMouseDown={(e) => {
