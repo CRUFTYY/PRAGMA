@@ -2,6 +2,8 @@
 
 import React, { useRef, useLayoutEffect, cloneElement, useEffect, useState } from 'react';
 
+import { ShaderAnimation } from './shader-lines';
+
 export type NavItem = {
   id: string;
   icon: React.ReactElement<any>;
@@ -57,7 +59,13 @@ export const LimelightNav = ({
   if (items.length === 0) return null;
 
   return (
-    <nav className={`relative inline-flex items-center h-10 ${className}`}>
+    <nav className={`relative inline-flex items-center h-10 overflow-hidden rounded-xl bg-black/40 border border-white/5 backdrop-blur-sm ${className}`}>
+      
+      {/* Three.js Background injected per user request */}
+      <div className="absolute inset-0 pointer-events-none opacity-50 z-0">
+         <ShaderAnimation />
+      </div>
+
       {items.map(({ id, icon, onClick }, index) => (
           <a
             key={id}
