@@ -46,17 +46,24 @@ export type AssetPosition = {
 }
 
 export function serializePositions(positions: AssetPosition[]): SerializedAssetPosition[] {
-    return positions.map(p => ({
-        symbol: p.symbol,
-        type: p.type,
-        quantity: p.quantity.toNumber(),
-        averageCost: p.averageCost.toNumber(),
-        totalCost: p.totalCost.toNumber(),
-        currentValue: p.currentValue ? p.currentValue.toNumber() : 0,
-        unrealizedPL: p.unrealizedPL ? p.unrealizedPL.toNumber() : 0,
-        unrealizedPLPercent: p.unrealizedPLPercent ? p.unrealizedPLPercent.toNumber() : 0,
-        realizedPL: p.realizedPL ? p.realizedPL.toNumber() : 0
-    }));
+    return positions.map(p => {
+        const result: any = {
+            symbol: p.symbol,
+            type: p.type,
+            quantity: p.quantity.toNumber(),
+            averageCost: p.averageCost.toNumber(),
+            totalCost: p.totalCost.toNumber(),
+            currentValue: p.currentValue ? p.currentValue.toNumber() : 0,
+            unrealizedPL: p.unrealizedPL ? p.unrealizedPL.toNumber() : 0,
+            unrealizedPLPercent: p.unrealizedPLPercent ? p.unrealizedPLPercent.toNumber() : 0,
+            realizedPL: p.realizedPL ? p.realizedPL.toNumber() : 0
+        };
+        // Pass through cashBreakdown for the Liquidez widget
+        if ((p as any).cashBreakdown) {
+            result.cashBreakdown = (p as any).cashBreakdown;
+        }
+        return result;
+    });
 }
 
 // ... imports
@@ -115,6 +122,9 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
     // Initialize CASH position
     map.set('CASH', { qty: new D(0), totalCost: new D(0), type: 'FIAT' });
 
+    // Track individual currency contributions to CASH for breakdown display
+    const cashBreakdown = new Map<string, { qty: any, label: string }>();
+
     for (const tx of sortedTx) {
         const symbol = (tx.asset_symbol || (tx as any).symbol || '').toUpperCase().trim();
         if (!symbol) continue;
@@ -151,6 +161,13 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
                 cashPosition.qty = cashPosition.qty.plus(normalizedQty);
                 // Unified Liquidity cost tracking: increase totalInverted by the cost of the cash acquired
                 cashPosition.totalCost = cashPosition.totalCost.plus(normalizedQty);
+
+                // Track breakdown by original currency
+                const bkKey = symbol === 'CASH' ? 'USD' : symbol;
+                if (!cashBreakdown.has(bkKey)) {
+                    cashBreakdown.set(bkKey, { qty: new D(0), label: bkKey });
+                }
+                cashBreakdown.get(bkKey)!.qty = cashBreakdown.get(bkKey)!.qty.plus(txQty);
             } else {
                 position.qty = position.qty.plus(txQty);
                 position.totalCost = position.totalCost.plus(txValueUSD);
@@ -167,6 +184,13 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
                 const normalizedQty = normalizeToUSD(txQty, tx.currency || 'USD', rates);
                 cashPosition.qty = cashPosition.qty.minus(normalizedQty);
                 cashPosition.totalCost = cashPosition.totalCost.minus(normalizedQty);
+
+                // Track breakdown
+                const bkKey = symbol === 'CASH' ? 'USD' : symbol;
+                if (!cashBreakdown.has(bkKey)) {
+                    cashBreakdown.set(bkKey, { qty: new D(0), label: bkKey });
+                }
+                cashBreakdown.get(bkKey)!.qty = cashBreakdown.get(bkKey)!.qty.minus(txQty);
             } else {
                 // Calculate cost basis BEFORE removing quantity
                 let costOfSharesSold = new D(0);
@@ -188,10 +212,26 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
             const val = normalizeToUSD(tx.quantity, tx.currency || 'USD', rates);
             cashPosition.qty = cashPosition.qty.plus(val);
             cashPosition.totalCost = cashPosition.totalCost.plus(val);
+
+            // Track deposit in breakdown
+            const depositCur = (tx.currency || 'USD').toUpperCase();
+            const bkKey = depositCur === 'CASH' ? 'USD' : depositCur;
+            if (!cashBreakdown.has(bkKey)) {
+                cashBreakdown.set(bkKey, { qty: new D(0), label: bkKey });
+            }
+            cashBreakdown.get(bkKey)!.qty = cashBreakdown.get(bkKey)!.qty.plus(txQty);
         } else if (type === 'WITHDRAWAL') {
             const val = normalizeToUSD(tx.quantity, tx.currency || 'USD', rates);
             cashPosition.qty = cashPosition.qty.minus(val);
             cashPosition.totalCost = cashPosition.totalCost.minus(val);
+
+            // Track withdrawal in breakdown
+            const withdrawCur = (tx.currency || 'USD').toUpperCase();
+            const bkKey = withdrawCur === 'CASH' ? 'USD' : withdrawCur;
+            if (!cashBreakdown.has(bkKey)) {
+                cashBreakdown.set(bkKey, { qty: new D(0), label: bkKey });
+            }
+            cashBreakdown.get(bkKey)!.qty = cashBreakdown.get(bkKey)!.qty.minus(txQty);
         } else if (type === 'DIVIDEND') {
             const val = (tx.price_per_unit && tx.price_per_unit > 0) ? txValueUSD : normalizeToUSD(tx.quantity, tx.currency || 'USD', rates);
             cashPosition.qty = cashPosition.qty.plus(val);
@@ -201,6 +241,14 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
             // If FALSE (default), it's just ROI memory.
             if (tx.deduct_from_cash) {
                 cashPosition.qty = cashPosition.qty.plus(val);
+
+                // Track adjustment in breakdown  
+                const adjCur = (tx.currency || 'USD').toUpperCase();
+                const bkKey = adjCur === 'CASH' ? 'USD' : adjCur;
+                if (!cashBreakdown.has(bkKey)) {
+                    cashBreakdown.set(bkKey, { qty: new D(0), label: bkKey });
+                }
+                cashBreakdown.get(bkKey)!.qty = cashBreakdown.get(bkKey)!.qty.plus(txQty);
             } else {
                 // Historical Memory: Add to a special hidden symbol that won't show in lists
                 const histSymbol = '_HIST_PROFIT_';
@@ -228,6 +276,14 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
 
     const results: AssetPosition[] = [];
 
+    // Build the cashBreakdown serialized array
+    const breakdownArr: { symbol: string, quantity: number }[] = [];
+    cashBreakdown.forEach((bk, key) => {
+        if (!bk.qty.isZero()) {
+            breakdownArr.push({ symbol: key, quantity: bk.qty.toNumber() });
+        }
+    });
+
     map.forEach((pos, symbol) => {
         // Include CASH if not zero, or if it has history (to show available liquidity)
         if (!pos.qty.isZero() || symbol === 'CASH') {
@@ -243,13 +299,20 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
                 safeAvgCost = new D(0);
             }
 
-            results.push({
+            const posResult: any = {
                 symbol,
                 type: pos.type,
                 quantity: safeQty,
                 totalCost: pos.totalCost,
                 averageCost: safeAvgCost
-            });
+            };
+
+            // Attach breakdown to CASH position
+            if (symbol === 'CASH') {
+                posResult.cashBreakdown = breakdownArr;
+            }
+
+            results.push(posResult);
         }
     });
 

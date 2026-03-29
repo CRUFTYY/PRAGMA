@@ -116,13 +116,11 @@ export function usePortfolioMetrics({
                 liquidGroup.currentValueARS += vARS;
                 liquidGroup.totalCost += posTotalCostUSD.toNumber();
                 liquidGroup.quantity += pos.quantity;
-                liquidGroup.breakdown.push({
-                    symbol: pos.symbol,
-                    quantity: pos.quantity,
-                    currentValueUSD: vUSD,
-                    currentValueARS: vARS,
-                    price: price
-                });
+
+                // Pull the cashBreakdown from processPortfolio (attached to CASH position)
+                if (sym === 'CASH' && (pos as any).cashBreakdown) {
+                    liquidGroup.breakdown = (pos as any).cashBreakdown;
+                }
             } else {
                 const pl = currency === 'USD' ? vUSD - pos.totalCost : vARS - posTotalCostARS.toNumber();
                 const costBasis = currency === 'USD' ? pos.totalCost : posTotalCostARS.toNumber();
