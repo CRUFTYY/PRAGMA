@@ -1,9 +1,9 @@
 'use client'
 
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { SmartSearch, MarketAsset } from '@/components/dashboard/smart-search'
-import { Plus, X, DollarSign, Calculator, RefreshCw, AlertTriangle, ArrowRight } from 'lucide-react'
+import { X, Calculator, RefreshCw, AlertTriangle, ArrowRight, TrendingUp, Wallet, Target, ChevronDown } from 'lucide-react'
 import { usePrices } from '@/context/price-context'
 import { AssetLogo } from '@/components/ui/asset-logo'
 import Decimal from 'decimal.js'
@@ -25,15 +25,17 @@ export function LiquidityAllocatorWidget({ positions }: LiquidityAllocatorWidget
     // Find initial liquidity from portfolio
     const initialLiquidity = useMemo(() => {
         const liq = positions.find(p => p.symbol === 'Liquidez')
-        return liq ? new Decimal(liq.quantity).toNumber() : 0
+        return liq ? new Decimal(liq.currentValue || liq.quantity || 0).toNumber() : 0
     }, [positions])
 
-    const [baseCapital, setBaseCapital] = useState<number>(initialLiquidity > 0 ? initialLiquidity : 1000)
+    const [baseCapital, setBaseCapital] = useState<number>(initialLiquidity > 0 ? parseFloat(initialLiquidity.toFixed(2)) : 1000)
     const [allocations, setAllocations] = useState<Allocation[]>([])
-    const [isExecuting, setIsExecuting] = useState(false) // placeholder for exec state
+    const [showSearch, setShowSearch] = useState(false)
 
     const totalAllocated = allocations.reduce((acc, curr) => acc + curr.percentage, 0)
     const remaining = 100 - totalAllocated
+    const isComplete = Math.abs(totalAllocated - 100) < 0.1
+    const hasAllocations = allocations.length > 0
 
     // Sync input capital
     const handleCapitalChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -64,10 +66,8 @@ export function LiquidityAllocatorWidget({ positions }: LiquidityAllocatorWidget
         setAllocations(prev => {
             return prev.map(a => {
                 if (a.id === id) {
-                    // Prevent exceeding 100% total
                     const othersTotal = prev.filter(x => x.id !== id).reduce((acc, curr) => acc + curr.percentage, 0)
                     let maxAllowed = 100 - othersTotal
-                    // Slider range is 0 to maxAllowed, but direct input could exceed
                     let finalVal = Math.min(Math.max(0, newPercentage), maxAllowed)
                     return { ...a, percentage: finalVal }
                 }
@@ -83,180 +83,330 @@ export function LiquidityAllocatorWidget({ positions }: LiquidityAllocatorWidget
         setAllocations(prev => prev.map(a => ({ ...a, percentage: equalShare })))
     }
 
+    // Summary calculations
+    const totalInvested = useMemo(() => {
+        return allocations.reduce((sum, a) => sum + (baseCapital * a.percentage / 100), 0)
+    }, [allocations, baseCapital])
+
     return (
-        <div className="space-y-6">
-            {/* Header and Base Capital */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="p-5 bg-zinc-900/40 border border-zinc-800/50 rounded-2xl flex flex-col justify-between">
-                    <div>
-                        <h3 className="text-[10px] font-bold uppercase tracking-widest text-[#22c55e] mb-1">Capital a Proyectar</h3>
-                        <p className="text-xs text-zinc-400">Modifica el monto base para calcular las compras.</p>
-                    </div>
-                    <div className="mt-4 flex items-center gap-3">
-                        <div className="relative flex-1">
-                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-mono font-bold">$</span>
-                            <input
-                                type="number"
-                                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl py-3 pl-8 pr-4 text-xl font-bold font-mono outline-none focus:border-[#22c55e]/50 transition-colors"
-                                value={baseCapital.toString()}
-                                onChange={handleCapitalChange}
-                            />
+        <div className="space-y-5">
+            {/* === TOP SECTION: Capital + Search === */}
+            <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+                {/* Capital Card - 3 cols */}
+                <div className="md:col-span-3 p-5 bg-zinc-900/50 border border-zinc-800/60 rounded-2xl backdrop-blur-sm">
+                    <div className="flex items-center justify-between mb-4">
+                        <div className="flex items-center gap-2.5">
+                            <div className="w-8 h-8 rounded-xl bg-[#22c55e]/10 flex items-center justify-center">
+                                <Wallet className="w-4 h-4 text-[#22c55e]" />
+                            </div>
+                            <div>
+                                <h3 className="text-xs font-bold text-white">Capital a Proyectar</h3>
+                                <p className="text-[10px] text-zinc-500">Basado en tu liquidez disponible</p>
+                            </div>
                         </div>
-                        <div className="flex bg-zinc-950 border border-zinc-800 rounded-xl p-1 shrink-0">
+                        <div className="flex bg-zinc-950/80 border border-zinc-800 rounded-xl p-0.5 shrink-0">
                             {(['USD', 'ARS'] as const).map(c => (
                                 <button
                                     key={c}
                                     onClick={() => setCurrency(c)}
-                                    className={`px-3 py-2 rounded-lg text-xs font-bold transition-all ${currency === c ? 'bg-[#22c55e] text-black shadow-lg shadow-[#22c55e]/20' : 'text-zinc-500 hover:text-white'}`}
+                                    className={`px-3 py-1.5 rounded-[10px] text-[10px] font-bold tracking-wider transition-all duration-200 ${currency === c
+                                        ? 'bg-[#22c55e] text-black shadow-lg shadow-[#22c55e]/20'
+                                        : 'text-zinc-500 hover:text-white'
+                                    }`}
                                 >
                                     {c}
                                 </button>
                             ))}
                         </div>
                     </div>
+
+                    <div className="relative">
+                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[#22c55e]/60 font-mono font-bold text-lg">$</span>
+                        <input
+                            type="number"
+                            className="w-full bg-zinc-950/60 border border-zinc-800/80 rounded-xl py-3.5 pl-9 pr-4 text-2xl font-bold font-mono text-white outline-none focus:border-[#22c55e]/40 focus:ring-1 focus:ring-[#22c55e]/20 transition-all"
+                            value={baseCapital.toString()}
+                            onChange={handleCapitalChange}
+                            step="0.01"
+                        />
+                    </div>
+
+                    {/* Quick amounts */}
+                    <div className="flex gap-2 mt-3">
+                        {[100, 500, 1000, 5000].map(q => (
+                            <button
+                                key={q}
+                                onClick={() => setBaseCapital(q)}
+                                className={`px-3 py-1.5 rounded-lg text-[10px] font-bold font-mono transition-all border ${baseCapital === q
+                                    ? 'bg-[#22c55e]/10 border-[#22c55e]/30 text-[#22c55e]'
+                                    : 'bg-zinc-950/40 border-zinc-800/50 text-zinc-500 hover:text-zinc-300 hover:border-zinc-700'
+                                }`}
+                            >
+                                ${q.toLocaleString()}
+                            </button>
+                        ))}
+                        {initialLiquidity > 0 && (
+                            <button
+                                onClick={() => setBaseCapital(parseFloat(initialLiquidity.toFixed(2)))}
+                                className={`px-3 py-1.5 rounded-lg text-[10px] font-bold font-mono transition-all border ${Math.abs(baseCapital - initialLiquidity) < 0.1
+                                    ? 'bg-[#22c55e]/10 border-[#22c55e]/30 text-[#22c55e]'
+                                    : 'bg-zinc-950/40 border-zinc-800/50 text-zinc-500 hover:text-zinc-300 hover:border-zinc-700'
+                                }`}
+                            >
+                                Mi Liquidez
+                            </button>
+                        )}
+                    </div>
                 </div>
 
-                <div className="p-5 bg-zinc-900/40 border border-zinc-800/50 rounded-2xl flex flex-col">
-                    <h3 className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-3">Añadir Activos</h3>
-                    <div className="flex-1 relative z-50">
-                        <SmartSearch onSelect={handleAddAsset} />
+                {/* Search + Stats - 2 cols */}
+                <div className="md:col-span-2 flex flex-col gap-4">
+                    {/* Search */}
+                    <div className="p-4 bg-zinc-900/50 border border-zinc-800/60 rounded-2xl backdrop-blur-sm flex-1">
+                        <div className="flex items-center justify-between mb-2.5">
+                            <h3 className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">Agregar Activos</h3>
+                            {hasAllocations && (
+                                <button
+                                    onClick={handleAutoBalance}
+                                    className="text-[#22c55e] hover:text-[#1db954] flex items-center gap-1 transition-colors font-bold uppercase tracking-widest text-[9px]"
+                                    title="Distribuir porcentajes equitativamente"
+                                >
+                                    <RefreshCw className="w-3 h-3" /> Balancear
+                                </button>
+                            )}
+                        </div>
+                        <div className="relative z-50">
+                            <SmartSearch onSelect={handleAddAsset} />
+                        </div>
                     </div>
-                    {allocations.length > 0 && (
-                        <div className="mt-3 flex items-center justify-between text-xs">
-                            <span className="text-zinc-500 font-mono space-x-2">
-                                <span>Restante:</span>
-                                <span className={`font-bold ${remaining === 0 ? 'text-[#22c55e]' : remaining < 0 ? 'text-red-500' : 'text-blue-400'}`}>
-                                    {remaining.toFixed(1)}%
+
+                    {/* Progress indicator */}
+                    {hasAllocations && (
+                        <div className="p-4 bg-zinc-900/50 border border-zinc-800/60 rounded-2xl backdrop-blur-sm">
+                            <div className="flex justify-between items-center mb-2">
+                                <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">Distribución</span>
+                                <span className={`text-sm font-bold font-mono ${isComplete ? 'text-[#22c55e]' : remaining > 0 ? 'text-blue-400' : 'text-red-400'}`}>
+                                    {totalAllocated.toFixed(1)}%
                                 </span>
-                            </span>
-                            <button onClick={handleAutoBalance} className="text-[#22c55e] hover:text-[#1db954] flex items-center gap-1 transition-colors font-bold uppercase tracking-widest text-[9px]">
-                                <RefreshCw className="w-3 h-3" /> Auto Balancear
-                            </button>
+                            </div>
+                            {/* Progress bar */}
+                            <div className="h-2 bg-zinc-800 rounded-full overflow-hidden">
+                                <motion.div
+                                    className={`h-full rounded-full ${isComplete ? 'bg-[#22c55e]' : totalAllocated > 100 ? 'bg-red-500' : 'bg-blue-500'}`}
+                                    initial={{ width: 0 }}
+                                    animate={{ width: `${Math.min(totalAllocated, 100)}%` }}
+                                    transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+                                />
+                            </div>
+                            <div className="flex justify-between mt-1.5">
+                                <span className="text-[10px] text-zinc-600 font-mono">
+                                    {allocations.length} activo{allocations.length !== 1 ? 's' : ''}
+                                </span>
+                                <span className={`text-[10px] font-mono ${isComplete ? 'text-[#22c55e]/70' : 'text-zinc-500'}`}>
+                                    {isComplete ? '✓ Listo' : `${remaining.toFixed(1)}% restante`}
+                                </span>
+                            </div>
                         </div>
                     )}
                 </div>
             </div>
 
-            {/* Allocations List */}
-            <div className="space-y-3">
-                <AnimatePresence>
-                    {allocations.map(alloc => {
-                        const amountToBuy = (baseCapital * alloc.percentage) / 100
-                        const baseSymbol = alloc.asset.symbol.replace("BINANCE:", "").replace("USDT", "")
-                        const rawPrice = prices[alloc.asset.symbol] || (extendedPrices[alloc.asset.symbol]?.regularMarketPrice) || 0
-                        
-                        // Fake translation/conversion logic for ARS if needed
-                        // For simplicity in UI demonstration, assuming price is aligned with selected currency or we just show the numbers
-                        const currentPrice = rawPrice > 0 ? rawPrice : 1 // fallback to avoid infinity
-                        
-                        const shares = amountToBuy / currentPrice
-
-                        return (
-                            <motion.div
-                                key={alloc.id}
-                                initial={{ opacity: 0, y: 10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, scale: 0.95 }}
-                                className="p-4 bg-zinc-900/40 border border-zinc-800/50 rounded-xl flex flex-col md:flex-row gap-4 items-center group hover:border-zinc-700/50 transition-colors"
-                            >
-                                <div className="flex items-center gap-3 w-full md:w-1/4">
-                                    <AssetLogo symbol={alloc.asset.symbol} type={alloc.asset.type} className="w-8 h-8 rounded-full bg-zinc-800" />
-                                    <div className="truncate">
-                                        <div className="font-bold text-sm text-white truncate">{baseSymbol}</div>
-                                        <div className="text-[10px] text-zinc-500 font-mono">${currentPrice.toFixed(2)}</div>
-                                    </div>
-                                </div>
-
-                                <div className="flex bg-zinc-950 items-center justify-between border border-zinc-800 p-2 rounded-lg w-full md:w-1/2 ">
-                                    <input
-                                        type="range"
-                                        min="0"
-                                        max="100"
-                                        step="0.1"
-                                        value={alloc.percentage}
-                                        onChange={(e) => handlePercentageChange(alloc.id, parseFloat(e.target.value))}
-                                        className="mx-3 flex-1 h-1.5 bg-zinc-800 rounded-lg appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:bg-[#22c55e] [&::-webkit-slider-thumb]:rounded-full hover:[&::-webkit-slider-thumb]:scale-125 [&::-webkit-slider-thumb]:transition-transform [&::-webkit-slider-thumb]:shadow-[0_0_10px_rgba(34,197,94,0.6)] focus:outline-none"
-                                        style={{
-                                            background: `linear-gradient(to right, #22c55e ${alloc.percentage}%, #27272a ${alloc.percentage}%)`
-                                        }}
-                                    />
-                                    <div className="px-2 flex items-center gap-1 shrink-0 w-20">
-                                        <input 
-                                            type="number" 
-                                            className="w-full bg-transparent text-right font-mono font-bold text-sm outline-none text-[#22c55e]"
-                                            value={alloc.percentage.toFixed(1)}
-                                            onChange={(e) => handlePercentageChange(alloc.id, parseFloat(e.target.value))}
-                                        />
-                                        <span className="text-zinc-500 text-xs font-mono">%</span>
-                                    </div>
-                                </div>
-
-                                <div className="w-full md:w-1/4 flex items-center justify-between shrink-0 pl-2">
-                                    <div className="text-right flex-1 pr-4">
-                                        <div className="font-mono flex items-center justify-end gap-1 mb-0.5 text-[#22c55e]">
-                                            <span className="text-[10px] font-bold tracking-widest">{currency === 'USD' ? 'US$' : 'ARS$'}</span>
-                                            <span className="text-base font-bold">{amountToBuy.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                                        </div>
-                                        <div className="font-mono flex items-center justify-end gap-1">
-                                            <span className="text-xs text-white/70 font-bold">{shares.toFixed(4)}</span>
-                                            <span className="text-[10px] text-zinc-600">uds</span>
-                                        </div>
-                                    </div>
-                                    <button 
-                                        onClick={() => handleRemoveAsset(alloc.id)}
-                                        className="w-8 h-8 flex items-center justify-center rounded-lg text-zinc-500 hover:bg-red-500/10 hover:text-red-400 transition-colors"
-                                    >
-                                        <X className="w-4 h-4" />
-                                    </button>
-                                </div>
-                            </motion.div>
-                        )
-                    })}
-                </AnimatePresence>
-
-                {allocations.length === 0 && (
-                    <div className="p-8 border border-dashed border-zinc-800 rounded-xl flex flex-col items-center justify-center text-center">
-                        <div className="w-12 h-12 rounded-full bg-zinc-900 flex items-center justify-center text-zinc-500 mb-3">
-                            <Calculator className="w-6 h-6" />
-                        </div>
-                        <h4 className="text-sm font-bold text-white mb-1">Tu proyector está vacío</h4>
-                        <p className="text-xs text-zinc-500 max-w-sm">Busca y selecciona activos arriba para comenzar a simular y dividir tu capital disponible.</p>
+            {/* === ALLOCATIONS TABLE === */}
+            {hasAllocations && (
+                <div className="bg-zinc-900/30 border border-zinc-800/40 rounded-2xl overflow-hidden">
+                    {/* Table header */}
+                    <div className="grid grid-cols-12 px-5 py-3 bg-zinc-900/60 border-b border-zinc-800/40 text-[10px] font-bold uppercase tracking-widest text-zinc-500">
+                        <div className="col-span-3">Activo</div>
+                        <div className="col-span-5 text-center">Asignación</div>
+                        <div className="col-span-3 text-right">Proyección</div>
+                        <div className="col-span-1"></div>
                     </div>
-                )}
-            </div>
 
-            {/* Execution Footer */}
-            {allocations.length > 0 && Math.abs(totalAllocated - 100) < 0.1 && (
-                <motion.div 
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="mt-6 flex justify-end"
-                >
-                    <button 
-                        className="bg-[#22c55e] text-black px-6 py-3 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-[#1db954] transition-all flex items-center gap-2 group shadow-lg shadow-[#22c55e]/20"
-                        onClick={() => {
-                            // Placeholder execution
-                            if(typeof window !== "undefined") {
-                                alert("Funcionalidad de ejecución múltiple en desarrollo.");
-                            }
-                        }}
-                    >
-                        Ejecutar Transacciones <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                    </button>
-                </motion.div>
-            )}
+                    {/* Table body */}
+                    <AnimatePresence>
+                        {allocations.map((alloc, index) => {
+                            const amountToBuy = (baseCapital * alloc.percentage) / 100
+                            const baseSymbol = alloc.asset.symbol.replace("BINANCE:", "").replace("USDT", "")
+                            const rawPrice = prices[alloc.asset.symbol] || (extendedPrices[alloc.asset.symbol]?.regularMarketPrice) || 0
+                            const currentPrice = rawPrice > 0 ? rawPrice : 1
+                            const shares = amountToBuy / currentPrice
+                            const pctOfTotal = totalAllocated > 0 ? (alloc.percentage / totalAllocated) * 100 : 0
 
-            {allocations.length > 0 && Math.abs(totalAllocated - 100) > 0.1 && (
-                <div className="mt-6 flex items-center justify-between p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-xl">
-                    <div className="flex items-center gap-3">
-                        <AlertTriangle className="w-5 h-5 text-yellow-500" />
-                        <div>
-                            <div className="text-sm font-bold text-yellow-500">Asignación Incompleta</div>
-                            <div className="text-xs text-yellow-500/80">Debes asignar exactamente el 100% de tu capital para ejecutar. Tienes {totalAllocated.toFixed(1)}% asignado.</div>
+                            return (
+                                <motion.div
+                                    key={alloc.id}
+                                    initial={{ opacity: 0, y: 10 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={{ opacity: 0, x: -20, height: 0 }}
+                                    transition={{ delay: index * 0.05 }}
+                                    className={`grid grid-cols-12 px-5 py-4 items-center group hover:bg-white/[0.02] transition-colors ${index < allocations.length - 1 ? 'border-b border-zinc-800/30' : ''}`}
+                                >
+                                    {/* Asset info */}
+                                    <div className="col-span-3 flex items-center gap-3">
+                                        <div className="relative">
+                                            <AssetLogo symbol={alloc.asset.symbol} type={alloc.asset.type} className="w-9 h-9 rounded-xl" />
+                                            {/* Tiny ring showing allocation */}
+                                            <svg className="absolute -bottom-0.5 -right-0.5 w-4 h-4" viewBox="0 0 16 16">
+                                                <circle cx="8" cy="8" r="6" fill="none" stroke="#27272a" strokeWidth="2" />
+                                                <circle
+                                                    cx="8" cy="8" r="6" fill="none"
+                                                    stroke="#22c55e"
+                                                    strokeWidth="2"
+                                                    strokeDasharray={`${(alloc.percentage / 100) * 37.7} 37.7`}
+                                                    strokeLinecap="round"
+                                                    transform="rotate(-90 8 8)"
+                                                />
+                                            </svg>
+                                        </div>
+                                        <div className="min-w-0">
+                                            <div className="font-bold text-sm text-white truncate">{baseSymbol}</div>
+                                            <div className="text-[10px] text-zinc-500 font-mono flex items-center gap-1">
+                                                <TrendingUp className="w-2.5 h-2.5" />
+                                                ${currentPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Slider */}
+                                    <div className="col-span-5 px-2">
+                                        <div className="flex items-center gap-3">
+                                            <input
+                                                type="range"
+                                                min="0"
+                                                max="100"
+                                                step="0.1"
+                                                value={alloc.percentage}
+                                                onChange={(e) => handlePercentageChange(alloc.id, parseFloat(e.target.value))}
+                                                className="flex-1 h-1.5 bg-zinc-800 rounded-full appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:bg-[#22c55e] [&::-webkit-slider-thumb]:rounded-full hover:[&::-webkit-slider-thumb]:scale-125 [&::-webkit-slider-thumb]:transition-transform [&::-webkit-slider-thumb]:shadow-[0_0_10px_rgba(34,197,94,0.5)] focus:outline-none"
+                                                style={{
+                                                    background: `linear-gradient(to right, #22c55e ${alloc.percentage}%, #27272a ${alloc.percentage}%)`
+                                                }}
+                                            />
+                                            <div className="flex items-center gap-0.5 shrink-0 w-16">
+                                                <input
+                                                    type="number"
+                                                    className="w-full bg-transparent text-right font-mono font-bold text-sm outline-none text-[#22c55e] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                                    value={alloc.percentage.toFixed(1)}
+                                                    onChange={(e) => handlePercentageChange(alloc.id, parseFloat(e.target.value))}
+                                                />
+                                                <span className="text-zinc-600 text-xs font-mono font-bold">%</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Value output */}
+                                    <div className="col-span-3 text-right pr-2">
+                                        <div className="font-mono text-[#22c55e] flex items-center justify-end gap-1">
+                                            <span className="text-[10px] font-bold opacity-70">{currency === 'USD' ? 'US$' : 'AR$'}</span>
+                                            <span className="text-base font-bold tabular-nums">{amountToBuy.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                        </div>
+                                        <div className="font-mono flex items-center justify-end gap-1 mt-0.5">
+                                            <span className="text-[11px] text-white/50 tabular-nums">{shares.toFixed(4)}</span>
+                                            <span className="text-[9px] text-zinc-600 uppercase">uds</span>
+                                        </div>
+                                    </div>
+
+                                    {/* Remove button */}
+                                    <div className="col-span-1 flex justify-end">
+                                        <button
+                                            onClick={() => handleRemoveAsset(alloc.id)}
+                                            className="w-7 h-7 flex items-center justify-center rounded-lg text-zinc-600 opacity-0 group-hover:opacity-100 hover:bg-red-500/10 hover:text-red-400 transition-all"
+                                        >
+                                            <X className="w-3.5 h-3.5" />
+                                        </button>
+                                    </div>
+                                </motion.div>
+                            )
+                        })}
+                    </AnimatePresence>
+
+                    {/* Summary footer */}
+                    <div className="grid grid-cols-12 px-5 py-3 bg-zinc-900/60 border-t border-zinc-800/40 items-center">
+                        <div className="col-span-3">
+                            <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">Total</span>
                         </div>
+                        <div className="col-span-5 px-2">
+                            <div className="h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+                                <div
+                                    className={`h-full rounded-full transition-all duration-500 ${isComplete ? 'bg-[#22c55e]' : 'bg-blue-500'}`}
+                                    style={{ width: `${Math.min(totalAllocated, 100)}%` }}
+                                />
+                            </div>
+                        </div>
+                        <div className="col-span-3 text-right pr-2">
+                            <span className="font-mono text-sm font-bold text-white tabular-nums">
+                                {currency === 'USD' ? 'US$' : 'AR$'} {totalInvested.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                            </span>
+                        </div>
+                        <div className="col-span-1" />
                     </div>
                 </div>
             )}
+
+            {/* === EMPTY STATE === */}
+            {!hasAllocations && (
+                <div className="p-10 border border-dashed border-zinc-800/60 rounded-2xl flex flex-col items-center justify-center text-center bg-zinc-900/20">
+                    <div className="w-14 h-14 rounded-2xl bg-zinc-900/80 flex items-center justify-center text-zinc-600 mb-4 border border-zinc-800/50">
+                        <Target className="w-7 h-7" />
+                    </div>
+                    <h4 className="text-sm font-bold text-white mb-1">Tu proyector está vacío</h4>
+                    <p className="text-xs text-zinc-500 max-w-sm leading-relaxed">
+                        Busca y selecciona activos arriba para comenzar a simular la distribución de tu capital disponible.
+                    </p>
+                </div>
+            )}
+
+            {/* === FOOTER: Warning or Execute === */}
+            <AnimatePresence mode="wait">
+                {hasAllocations && isComplete && (
+                    <motion.div
+                        key="execute"
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -10 }}
+                        className="flex items-center justify-between p-4 bg-[#22c55e]/5 border border-[#22c55e]/20 rounded-2xl"
+                    >
+                        <div className="flex items-center gap-3">
+                            <div className="w-8 h-8 rounded-xl bg-[#22c55e]/10 flex items-center justify-center">
+                                <Target className="w-4 h-4 text-[#22c55e]" />
+                            </div>
+                            <div>
+                                <div className="text-xs font-bold text-[#22c55e]">Proyección Completa</div>
+                                <div className="text-[10px] text-zinc-500">
+                                    {allocations.length} activos — {currency === 'USD' ? 'US$' : 'AR$'} {totalInvested.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} total
+                                </div>
+                            </div>
+                        </div>
+                        <button
+                            className="bg-[#22c55e] text-black px-5 py-2.5 rounded-xl text-[11px] font-black uppercase tracking-widest hover:bg-[#1db954] transition-all flex items-center gap-2 group shadow-lg shadow-[#22c55e]/20 hover:shadow-[#22c55e]/30"
+                            onClick={() => {
+                                if (typeof window !== "undefined") {
+                                    alert("Funcionalidad de ejecución múltiple en desarrollo.");
+                                }
+                            }}
+                        >
+                            Ejecutar <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                        </button>
+                    </motion.div>
+                )}
+
+                {hasAllocations && !isComplete && (
+                    <motion.div
+                        key="warning"
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -10 }}
+                        className="flex items-center gap-3 p-4 bg-amber-500/5 border border-amber-500/15 rounded-2xl"
+                    >
+                        <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
+                        <div className="flex-1">
+                            <span className="text-xs text-amber-500/90">
+                                Asigna exactamente el <span className="font-bold">100%</span> para ejecutar — tienes <span className="font-bold font-mono">{totalAllocated.toFixed(1)}%</span> asignado.
+                            </span>
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </div>
     )
 }
