@@ -192,7 +192,7 @@ export function LiquidityAllocatorWidget({ positions }: LiquidityAllocatorWidget
                             )}
                         </div>
                         <div className="relative z-50">
-                            <SmartSearch onSelect={handleAddAsset} />
+                            <SmartSearch onSelect={handleAddAsset} clearOnSelect={true} />
                         </div>
                     </div>
 
