@@ -162,7 +162,7 @@ export function LiquidityAllocatorWidget({ positions }: LiquidityAllocatorWidget
                 {/* Search + Stats - 2 cols */}
                 <div className="md:col-span-2 flex flex-col gap-4">
                     {/* Search */}
-                    <div className="p-4 bg-zinc-900/50 border border-zinc-800/60 rounded-2xl backdrop-blur-sm flex-1">
+                    <div className="relative z-50 p-4 bg-zinc-900/50 border border-zinc-800/60 rounded-2xl backdrop-blur-sm flex-1">
                         <div className="flex items-center justify-between mb-2.5">
                             <h3 className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">Agregar Activos</h3>
                             {hasAllocations && (
@@ -182,7 +182,7 @@ export function LiquidityAllocatorWidget({ positions }: LiquidityAllocatorWidget
 
                     {/* Progress indicator */}
                     {hasAllocations && (
-                        <div className="p-4 bg-zinc-900/50 border border-zinc-800/60 rounded-2xl backdrop-blur-sm">
+                        <div className="relative z-40 p-4 bg-zinc-900/50 border border-zinc-800/60 rounded-2xl backdrop-blur-sm">
                             <div className="flex justify-between items-center mb-2">
                                 <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">Distribución</span>
                                 <span className={`text-sm font-bold font-mono ${isComplete ? 'text-[#22c55e]' : remaining > 0 ? 'text-blue-400' : 'text-red-400'}`}>
