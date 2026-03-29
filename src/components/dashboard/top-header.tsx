@@ -2,7 +2,7 @@
 
 import { createClient } from '@/lib/supabase'
 import { useEffect, useState, useRef, useMemo, useCallback } from 'react'
-import { Plus, Settings, ChevronDown, Wallet, Eye, EyeOff, Bell, ArrowRight, Activity, TrendingUp, DollarSign, Download, FileJson, FileSpreadsheet, Check, BarChart3, Bitcoin } from 'lucide-react'
+import { Plus, Settings, ChevronDown, Wallet, Eye, EyeOff, Bell, ArrowRight, TrendingUp, DollarSign, Download, FileJson, FileSpreadsheet, Check } from 'lucide-react'
 import Link from 'next/link'
 import { Database } from '@/lib/database.types'
 import { useRouter, usePathname } from 'next/navigation'
@@ -35,9 +35,9 @@ function ToggleSwitch({ enabled, onChange }: { enabled: boolean; onChange: () =>
 
 // ─── Asset Class Config ──────────────────────────────────────────
 const ASSET_CLASS_CONFIG = [
-    { key: 'STOCK', label: 'Acciones', icon: Activity, color: 'text-sky-400' },
-    { key: 'ETF', label: 'ETFs', icon: BarChart3, color: 'text-violet-400' },
-    { key: 'CRYPTO', label: 'Cripto', icon: Bitcoin, color: 'text-amber-400' },
+    { key: 'STOCK', label: 'Acciones', dotColor: 'bg-sky-400' },
+    { key: 'ETF', label: 'ETFs', dotColor: 'bg-violet-400' },
+    { key: 'CRYPTO', label: 'Cripto', dotColor: 'bg-amber-400' },
 ] as const
 
 interface TopHeaderProps {
@@ -303,13 +303,13 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, pr
                                     </div>
 
                                     <div className="px-2 pb-2 space-y-0.5">
-                                        {ASSET_CLASS_CONFIG.map(({ key, label, icon: Icon, color }) => (
+                                        {ASSET_CLASS_CONFIG.map(({ key, label, dotColor }) => (
                                             <div
                                                 key={key}
                                                 className="flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-white/[0.03] transition-colors"
                                             >
                                                 <div className="flex items-center gap-3">
-                                                    <Icon className={`w-4 h-4 ${classVisibility[key] ? color : 'text-zinc-600'} transition-colors`} />
+                                                    <div className={`w-3 h-3 rounded-full ${classVisibility[key] ? dotColor : 'bg-zinc-700'} transition-colors`} />
                                                     <span className={`text-sm ${classVisibility[key] ? 'text-zinc-200' : 'text-zinc-500'} transition-colors`}>
                                                         {label}
                                                     </span>
