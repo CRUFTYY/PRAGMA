@@ -190,7 +190,7 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType }: SmartSe
                 <AnimatePresence>
                     {isFocused && (
                         <motion.div
-                            className="w-full border rounded-xl overflow-hidden border-[var(--widget-border)] bg-[var(--widget-bg)] shadow-[var(--shadow-xl)] backdrop-blur-3xl mt-1"
+                            className="w-full border rounded-xl overflow-hidden border-[var(--widget-border)] bg-zinc-950 shadow-[var(--shadow-xl)] mt-1"
                             variants={containerVariants}
                             initial="hidden"
                             animate="show"
