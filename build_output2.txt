@@ -1,0 +1,428 @@
+﻿Γû▓ Next.js 16.1.6 (Turbopack)
+- Environments: .env
+- Experiments (use with caution):
+  ┬╖ optimizePackageImports
+
+  Creating an optimized production build ...
+Γ£ô Compiled successfully in 17.8s
+  Running TypeScript ...
+  Collecting page data using 11 workers ...
+  Generating static pages using 11 workers (0/47) ...
+Fetching live bond data from Bonistas...
+Fetching live bond data from Bonistas...
+Fetching live bond data from Bonistas...
+Fetching live bond data from Bonistas...
+  Generating static pages using 11 workers (11/47) 
+  Generating static pages using 11 workers (23/47) 
+  Generating static pages using 11 workers (35/47) 
+node.exe : Error fetching 
+dolar rates: Error: 
+Dynamic server usage: 
+Route 
+/dashmock/transactions/add 
+couldn't be rendered 
+statically because it used 
+revalidate: 0 fetch https:/
+/dolarapi.com/v1/dolares /d
+ashmock/transactions/add. 
+See more info here: https:/
+/nextjs.org/docs/messages/d
+ynamic-server-error
+At line:1 char:1
++ & "C:\Program 
+Files\nodejs/node.exe" 
+"C:\Program 
+Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~
+    + CategoryInfo         
+     : NotSpecified: (Err  
+  or fetching ...ic-serv   
+ er-error:String) [], R    
+emoteException
+    + FullyQualifiedErrorI 
+   d : NativeCommandError
+ 
+    at m (D:\Github\PRAGMA\
+.next\server\chunks\[root-o
+f-the-server]__6ac8ec31._.j
+s:5:12254)
+    at <unknown> (D:\Github
+\PRAGMA\.next\server\chunks
+\[root-of-the-server]__6ac8
+ec31._.js:5:20908)
+    at <unknown> (D:\Github
+\PRAGMA\.next\server\chunks
+\[root-of-the-server]__6ac8
+ec31._.js:1:30613)
+    at <unknown> (D:\Github
+\PRAGMA\.next\server\chunks
+\[root-of-the-server]__6ac8
+ec31._.js:1:30141) {
+  description: "Route 
+/dashmock/transactions/add 
+couldn't be rendered 
+statically because it used 
+revalidate: 0 fetch https:/
+/dolarapi.com/v1/dolares /d
+ashmock/transactions/add. 
+See more info here: https:/
+/nextjs.org/docs/messages/d
+ynamic-server-error",
+  digest: 
+'DYNAMIC_SERVER_USAGE'
+}
+Error fetching global 
+rates: Error: Dynamic 
+server usage: Route 
+/dashmock/transactions/add 
+couldn't be rendered 
+statically because it used 
+no-store fetch https://open
+.er-api.com/v6/latest/USD /
+dashmock/transactions/add. 
+See more info here: https:/
+/nextjs.org/docs/messages/d
+ynamic-server-error
+    at m (D:\Github\PRAGMA\
+.next\server\chunks\[root-o
+f-the-server]__6ac8ec31._.j
+s:5:12254)
+    at <unknown> (D:\Github
+\PRAGMA\.next\server\chunks
+\[root-of-the-server]__6ac8
+ec31._.js:5:23777)
+    at <unknown> (D:\Github
+\PRAGMA\.next\server\chunks
+\[root-of-the-server]__6ac8
+ec31._.js:1:30613)
+    at <unknown> (D:\Github
+\PRAGMA\.next\server\chunks
+\[root-of-the-server]__6ac8
+ec31._.js:1:30141) {
+  description: "Route 
+/dashmock/transactions/add 
+couldn't be rendered 
+statically because it used 
+no-store fetch https://open
+.er-api.com/v6/latest/USD /
+dashmock/transactions/add. 
+See more info here: https:/
+/nextjs.org/docs/messages/d
+ynamic-server-error",
+  digest: 
+'DYNAMIC_SERVER_USAGE'
+}
+Error fetching dolar 
+rates: Error: Dynamic 
+server usage: Route 
+/dashmock couldn't be 
+rendered statically 
+because it used 
+revalidate: 0 fetch https:/
+/dolarapi.com/v1/dolares 
+/dashmock. See more info 
+here: https://nextjs.org/do
+cs/messages/dynamic-server-
+error
+    at m (D:\Github\PRAGMA\
+.next\server\chunks\[root-o
+f-the-server]__6ac8ec31._.j
+s:5:12254)
+    at <unknown> (D:\Github
+\PRAGMA\.next\server\chunks
+\[root-of-the-server]__6ac8
+ec31._.js:5:20908)
+    at <unknown> (D:\Github
+\PRAGMA\.next\server\chunks
+\[root-of-the-server]__6ac8
+ec31._.js:1:30613)
+    at <unknown> (D:\Github
+\PRAGMA\.next\server\chunks
+\[root-of-the-server]__6ac8
+ec31._.js:1:30141) {
+  description: "Route 
+/dashmock couldn't be 
+rendered statically 
+because it used 
+revalidate: 0 fetch https:/
+/dolarapi.com/v1/dolares 
+/dashmock. See more info 
+here: https://nextjs.org/do
+cs/messages/dynamic-server-
+error",
+  digest: 
+'DYNAMIC_SERVER_USAGE'
+}
+Error fetching global 
+rates: Error: Dynamic 
+server usage: Route 
+/dashmock couldn't be 
+rendered statically 
+because it used no-store 
+fetch https://open.er-api.c
+om/v6/latest/USD 
+/dashmock. See more info 
+here: https://nextjs.org/do
+cs/messages/dynamic-server-
+error
+    at m (D:\Github\PRAGMA\
+.next\server\chunks\[root-o
+f-the-server]__6ac8ec31._.j
+s:5:12254)
+    at <unknown> (D:\Github
+\PRAGMA\.next\server\chunks
+\[root-of-the-server]__6ac8
+ec31._.js:5:23777)
+    at <unknown> (D:\Github
+\PRAGMA\.next\server\chunks
+\[root-of-the-server]__6ac8
+ec31._.js:1:30613)
+    at <unknown> (D:\Github
+\PRAGMA\.next\server\chunks
+\[root-of-the-server]__6ac8
+ec31._.js:1:30141) {
+  description: "Route 
+/dashmock couldn't be 
+rendered statically 
+because it used no-store 
+fetch https://open.er-api.c
+om/v6/latest/USD 
+/dashmock. See more info 
+here: https://nextjs.org/do
+cs/messages/dynamic-server-
+error",
+  digest: 
+'DYNAMIC_SERVER_USAGE'
+}
+Error fetching dolar 
+rates: Error: Dynamic 
+server usage: Route 
+/dashmock/transactions 
+couldn't be rendered 
+statically because it used 
+revalidate: 0 fetch https:/
+/dolarapi.com/v1/dolares 
+/dashmock/transactions. 
+See more info here: https:/
+/nextjs.org/docs/messages/d
+ynamic-server-error
+    at m (D:\Github\PRAGMA\
+.next\server\chunks\[root-o
+f-the-server]__6ac8ec31._.j
+s:5:12254)
+    at <unknown> (D:\Github
+\PRAGMA\.next\server\chunks
+\[root-of-the-server]__6ac8
+ec31._.js:5:20908)
+    at <unknown> (D:\Github
+\PRAGMA\.next\server\chunks
+\[root-of-the-server]__6ac8
+ec31._.js:1:30613)
+    at <unknown> (D:\Github
+\PRAGMA\.next\server\chunks
+\[root-of-the-server]__6ac8
+ec31._.js:1:30141) {
+  description: "Route 
+/dashmock/transactions 
+couldn't be rendered 
+statically because it used 
+revalidate: 0 fetch https:/
+/dolarapi.com/v1/dolares 
+/dashmock/transactions. 
+See more info here: https:/
+/nextjs.org/docs/messages/d
+ynamic-server-error",
+  digest: 
+'DYNAMIC_SERVER_USAGE'
+}
+Error fetching global 
+rates: Error: Dynamic 
+server usage: Route 
+/dashmock/transactions 
+couldn't be rendered 
+statically because it used 
+no-store fetch https://open
+.er-api.com/v6/latest/USD 
+/dashmock/transactions. 
+See more info here: https:/
+/nextjs.org/docs/messages/d
+ynamic-server-error
+    at m (D:\Github\PRAGMA\
+.next\server\chunks\[root-o
+f-the-server]__6ac8ec31._.j
+s:5:12254)
+    at <unknown> (D:\Github
+\PRAGMA\.next\server\chunks
+\[root-of-the-server]__6ac8
+ec31._.js:5:23777)
+    at <unknown> (D:\Github
+\PRAGMA\.next\server\chunks
+\[root-of-the-server]__6ac8
+ec31._.js:1:30613)
+    at <unknown> (D:\Github
+\PRAGMA\.next\server\chunks
+\[root-of-the-server]__6ac8
+ec31._.js:1:30141) {
+  description: "Route 
+/dashmock/transactions 
+couldn't be rendered 
+statically because it used 
+no-store fetch https://open
+.er-api.com/v6/latest/USD 
+/dashmock/transactions. 
+See more info here: https:/
+/nextjs.org/docs/messages/d
+ynamic-server-error",
+  digest: 
+'DYNAMIC_SERVER_USAGE'
+}
+Error fetching dolar 
+rates: Error: Dynamic 
+server usage: Route 
+/dashmock/analysis 
+couldn't be rendered 
+statically because it used 
+revalidate: 0 fetch https:/
+/dolarapi.com/v1/dolares 
+/dashmock/analysis. See 
+more info here: https://nex
+tjs.org/docs/messages/dynam
+ic-server-error
+    at m (D:\Github\PRAGMA\
+.next\server\chunks\[root-o
+f-the-server]__6ac8ec31._.j
+s:5:12254)
+    at <unknown> (D:\Github
+\PRAGMA\.next\server\chunks
+\[root-of-the-server]__6ac8
+ec31._.js:5:20908)
+    at <unknown> (D:\Github
+\PRAGMA\.next\server\chunks
+\[root-of-the-server]__6ac8
+ec31._.js:1:30613)
+    at <unknown> (D:\Github
+\PRAGMA\.next\server\chunks
+\[root-of-the-server]__6ac8
+ec31._.js:1:30141) {
+  description: "Route 
+/dashmock/analysis 
+couldn't be rendered 
+statically because it used 
+revalidate: 0 fetch https:/
+/dolarapi.com/v1/dolares 
+/dashmock/analysis. See 
+more info here: https://nex
+tjs.org/docs/messages/dynam
+ic-server-error",
+  digest: 
+'DYNAMIC_SERVER_USAGE'
+}
+Error fetching global 
+rates: Error: Dynamic 
+server usage: Route 
+/dashmock/analysis 
+couldn't be rendered 
+statically because it used 
+no-store fetch https://open
+.er-api.com/v6/latest/USD 
+/dashmock/analysis. See 
+more info here: https://nex
+tjs.org/docs/messages/dynam
+ic-server-error
+    at m (D:\Github\PRAGMA\
+.next\server\chunks\[root-o
+f-the-server]__6ac8ec31._.j
+s:5:12254)
+    at <unknown> (D:\Github
+\PRAGMA\.next\server\chunks
+\[root-of-the-server]__6ac8
+ec31._.js:5:23777)
+    at <unknown> (D:\Github
+\PRAGMA\.next\server\chunks
+\[root-of-the-server]__6ac8
+ec31._.js:1:30613)
+    at <unknown> (D:\Github
+\PRAGMA\.next\server\chunks
+\[root-of-the-server]__6ac8
+ec31._.js:1:30141) {
+  description: "Route 
+/dashmock/analysis 
+couldn't be rendered 
+statically because it used 
+no-store fetch https://open
+.er-api.com/v6/latest/USD 
+/dashmock/analysis. See 
+more info here: https://nex
+tjs.org/docs/messages/dynam
+ic-server-error",
+  digest: 
+'DYNAMIC_SERVER_USAGE'
+}
+Γ£ô Generating static pages using 11 workers (47/47) in 3.3s
+  Finalizing page optimization ...
+
+Route (app)                                      Revalidate  Expire
+Γöî ╞Æ /
+Γö£ Γùï /_not-found
+Γö£ ╞Æ /admin
+Γö£ ╞Æ /admin/brand
+Γö£ ╞Æ /admin/payments
+Γö£ ╞Æ /admin/pricing
+Γö£ ╞Æ /admin/users
+Γö£ ╞Æ /api/alerts
+Γö£ ╞Æ /api/alerts/[id]
+Γö£ ╞Æ /api/alerts/[id]/trigger
+Γö£ ╞Æ /api/analytics/benchmark
+Γö£ ╞Æ /api/checkout
+Γö£ ╞Æ /api/cron/check-alerts
+Γö£ Γùï /api/landing-data                                    1m      1y
+Γö£ ╞Æ /api/market/extended
+Γö£ ╞Æ /api/market/rates
+Γö£ ╞Æ /api/market/search
+Γö£ ╞Æ /api/news
+Γö£ ╞Æ /api/notifications
+Γö£ ╞Æ /api/search
+Γö£ ╞Æ /api/webhook/mp
+Γö£ Γùï /auth/auth-code-error
+Γö£ ╞Æ /auth/callback
+Γö£ Γùï /blog
+Γö£ ╞Æ /blog/[slug]
+Γö£ Γùï /comparativas
+Γö£ ╞Æ /comparativas/[slug]
+Γö£ Γùï /contact
+Γö£ Γùï /cookies
+Γö£ ╞Æ /dashboard
+Γö£ ╞Æ /dashboard/add
+Γö£ ╞Æ /dashboard/analysis
+Γö£ ╞Æ /dashboard/analytics
+Γö£ ╞Æ /dashboard/audit
+Γö£ ╞Æ /dashboard/bonds
+Γö£ ╞Æ /dashboard/exposure
+Γö£ ╞Æ /dashboard/heatmap
+Γö£ ╞Æ /dashboard/leak-finder
+Γö£ ╞Æ /dashboard/portfolios/new
+Γö£ ╞Æ /dashboard/positions
+Γö£ ╞Æ /dashboard/transactions
+Γö£ ╞Æ /dashboard/transactions/add
+Γö£ ╞Æ /dashmock
+Γö£ ╞Æ /dashmock/analysis
+Γö£ ╞Æ /dashmock/transactions
+Γö£ ╞Æ /dashmock/transactions/add
+Γö£ Γùï /faq
+Γö£ Γùï /herramientas
+Γö£ Γùï /herramientas/calculadora-riesgo-portafolio
+Γö£ Γùï /legal-notice
+Γö£ Γùï /privacy
+Γö£ Γùï /robots.txt
+Γö£ Γùï /shared/position
+Γö£ Γùï /sitemap.xml
+Γöö Γùï /terms
+
+
+╞Æ Proxy (Middleware)
+
+Γùï  (Static)   prerendered as static content
+╞Æ  (Dynamic)  server-rendered on demand
+
