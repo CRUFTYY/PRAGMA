@@ -4,7 +4,7 @@ import { useState, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { SmartSearch, MarketAsset } from '@/components/dashboard/smart-search'
 import { X, Calculator, RefreshCw, AlertTriangle, ArrowRight, TrendingUp, Wallet, Target, ChevronDown } from 'lucide-react'
-import { usePrices } from '@/context/price-context'
+import { usePrices, useRates } from '@/context/price-context'
 import { AssetLogo } from '@/components/ui/asset-logo'
 import Decimal from 'decimal.js'
 
@@ -20,7 +20,10 @@ interface LiquidityAllocatorWidgetProps {
 
 export function LiquidityAllocatorWidget({ positions }: LiquidityAllocatorWidgetProps) {
     const { prices = {}, extendedPrices = {} } = usePrices()
+    const { exchangeRates } = useRates()
     const [currency, setCurrency] = useState<'USD' | 'ARS'>('USD')
+
+    const arsRate = exchangeRates['USDARS'] || 1000
 
     // Find initial liquidity from portfolio
     const initialLiquidity = useMemo(() => {
@@ -45,6 +48,16 @@ export function LiquidityAllocatorWidget({ positions }: LiquidityAllocatorWidget
         } else if (e.target.value === '') {
             setBaseCapital(0)
         }
+    }
+
+    const handleCurrencySwitch = (newCurrency: 'USD' | 'ARS') => {
+        if (newCurrency === currency) return
+        if (newCurrency === 'ARS') {
+            setBaseCapital(prev => parseFloat((prev * arsRate).toFixed(2)))
+        } else {
+            setBaseCapital(prev => parseFloat((prev / arsRate).toFixed(2)))
+        }
+        setCurrency(newCurrency)
     }
 
     const handleAddAsset = (asset: MarketAsset) => {
@@ -108,7 +121,7 @@ export function LiquidityAllocatorWidget({ positions }: LiquidityAllocatorWidget
                             {(['USD', 'ARS'] as const).map(c => (
                                 <button
                                     key={c}
-                                    onClick={() => setCurrency(c)}
+                                    onClick={() => handleCurrencySwitch(c)}
                                     className={`px-3 py-1.5 rounded-[10px] text-[10px] font-bold tracking-wider transition-all duration-200 ${currency === c
                                         ? 'bg-[#22c55e] text-black shadow-lg shadow-[#22c55e]/20'
                                         : 'text-zinc-500 hover:text-white'
@@ -133,7 +146,7 @@ export function LiquidityAllocatorWidget({ positions }: LiquidityAllocatorWidget
 
                     {/* Quick amounts */}
                     <div className="flex gap-2 mt-3">
-                        {[100, 500, 1000, 5000].map(q => (
+                        {(currency === 'USD' ? [100, 500, 1000, 5000] : [100000, 500000, 1000000, 5000000]).map(q => (
                             <button
                                 key={q}
                                 onClick={() => setBaseCapital(q)}
@@ -145,17 +158,20 @@ export function LiquidityAllocatorWidget({ positions }: LiquidityAllocatorWidget
                                 ${q.toLocaleString()}
                             </button>
                         ))}
-                        {initialLiquidity > 0 && (
+                        {initialLiquidity > 0 && (() => {
+                            const displayLiq = currency === 'USD' ? initialLiquidity : initialLiquidity * arsRate;
+                            return (
                             <button
-                                onClick={() => setBaseCapital(parseFloat(initialLiquidity.toFixed(2)))}
-                                className={`px-3 py-1.5 rounded-lg text-[10px] font-bold font-mono transition-all border ${Math.abs(baseCapital - initialLiquidity) < 0.1
+                                onClick={() => setBaseCapital(parseFloat(displayLiq.toFixed(2)))}
+                                className={`px-3 py-1.5 rounded-lg text-[10px] font-bold font-mono transition-all border ${Math.abs(baseCapital - displayLiq) < 0.1
                                     ? 'bg-[#22c55e]/10 border-[#22c55e]/30 text-[#22c55e]'
                                     : 'bg-zinc-950/40 border-zinc-800/50 text-zinc-500 hover:text-zinc-300 hover:border-zinc-700'
                                 }`}
                             >
                                 Mi Liquidez
                             </button>
-                        )}
+                            );
+                        })()}
                     </div>
                 </div>
 
@@ -227,9 +243,13 @@ export function LiquidityAllocatorWidget({ positions }: LiquidityAllocatorWidget
                         {allocations.map((alloc, index) => {
                             const amountToBuy = (baseCapital * alloc.percentage) / 100
                             const baseSymbol = alloc.asset.symbol.replace("BINANCE:", "").replace("USDT", "")
+                            
+                            // Prices are generally in USD, so if we invest in ARS, we divide amount by arsRate
+                            const amountInUsd = currency === 'ARS' ? amountToBuy / arsRate : amountToBuy
+                            
                             const rawPrice = prices[alloc.asset.symbol] || (extendedPrices[alloc.asset.symbol]?.regularMarketPrice) || 0
                             const currentPrice = rawPrice > 0 ? rawPrice : 1
-                            const shares = amountToBuy / currentPrice
+                            const shares = amountInUsd / currentPrice
                             const pctOfTotal = totalAllocated > 0 ? (alloc.percentage / totalAllocated) * 100 : 0
 
                             return (
