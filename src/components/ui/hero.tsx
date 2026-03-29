@@ -77,47 +77,46 @@ export default function ShaderShowcase() {
       {/* Pragma Colors: Emeralds, Teals, Black */}
       <MeshGradient
         className="absolute inset-0 w-full h-full"
-        colors={["#000000", "#059669", "#10b981", "#022c22", "#0f766e"]}
-        speed={0.3}
+        colors={["#000000", "#050505", "#0a0a0a", "#022c22", "#000000"]}
+        speed={0.15}
         {...({ backgroundColor: "#000000" } as any)}
       />
       <MeshGradient
-        className="absolute inset-0 w-full h-full opacity-60"
-        colors={["#000000", "#ffffff", "#059669", "#34d399"]}
-        speed={0.2}
+        className="absolute inset-0 w-full h-full opacity-40"
+        colors={["#000000", "#111111", "#059669", "#000000"]}
+        speed={0.1}
         {...({ wireframe: "true", backgroundColor: "transparent" } as any)}
       />
 
-      <main className="relative z-20 w-full max-w-7xl mx-auto px-6 py-20 flex flex-col lg:flex-row items-center justify-between gap-12 mt-16">
-        <div className="text-left max-w-2xl">
+      <main className="relative z-20 w-full max-w-5xl mx-auto px-6 pt-32 pb-20 flex flex-col items-center text-center">
+        <div className="flex flex-col items-center max-w-3xl">
           <motion.div
-            className="inline-flex items-center px-4 py-2 rounded-full bg-white/5 backdrop-blur-sm mb-6 relative border border-white/10"
+            className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/5 text-xs font-medium text-emerald-400 mb-8 relative"
             style={{
               filter: "url(#glass-effect)",
             }}
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
+            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
           >
-            <div className="absolute top-0 left-1 right-1 h-px bg-gradient-to-r from-transparent via-emerald-400/30 to-transparent rounded-full" />
-            <span className="text-emerald-400 font-bold text-xs uppercase tracking-widest relative z-10">
-              <span className="relative inline-flex h-2 w-2 mr-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-              </span>
-              Pragma v3.0 Live
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+            </span>
+            <span className="relative z-10 tracking-widest">
+              PRAGMA V3.0 LIVE
             </span>
           </motion.div>
 
           <motion.h1
-            className="text-6xl md:text-7xl lg:text-8xl font-black text-white mb-6 leading-[1.1] tracking-[-0.03em]"
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.4 }}
+            className="text-5xl md:text-7xl lg:text-8xl font-black tracking-[-0.03em] mb-8 leading-[1.1] text-white"
+            initial={{ y: 30, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
           >
-            <span className="block font-black text-white drop-shadow-2xl">Todos tus brokers</span>
+            Todos tus brokers <br />
             <motion.span
-              className="block font-black text-white/90 text-5xl md:text-6xl lg:text-7xl mb-2 tracking-tight"
+              className="text-transparent bg-clip-text"
               style={{
                 background: "linear-gradient(135deg, #ffffff 0%, #34d399 30%, #059669 70%, #ffffff 100%)",
                 WebkitBackgroundClip: "text",
@@ -134,38 +133,41 @@ export default function ShaderShowcase() {
                 ease: "linear",
               }}
             >
-              En un solo lugar
+              En un solo lugar.
             </motion.span>
           </motion.h1>
 
-          <motion.p
-            className="text-lg md:text-xl font-light text-zinc-300 mb-8 leading-relaxed max-w-xl"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.8 }}
+          <motion.div
+            className="mb-10 max-w-2xl"
+            initial={{ y: 30, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.3 }}
           >
-            Gobernanza de capital en tiempo real. Auditoría continua de precios, riesgo y rendimiento. Sin opacidad.
-          </motion.p>
+            <h2 className="text-2xl md:text-3xl font-bold text-white mb-4">Tracker de Portafolio Crypto y Acciones en Tiempo Real.</h2>
+            <p className="text-lg md:text-xl font-light text-zinc-400 leading-relaxed">
+              Gobernanza de capital en tiempo real. Auditoría continua de precios, riesgo y rendimiento. Sin opacidad.
+            </p>
+          </motion.div>
 
           <motion.div
-            className="flex items-center gap-4 flex-wrap"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 1.0 }}
+            className="flex flex-col sm:flex-row gap-4 mb-20 justify-center"
+            initial={{ y: 30, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.4 }}
           >
             <AuthButton />
           </motion.div>
         </div>
 
-        {/* Dashboard Mock on the right/bottom */}
+        {/* Hero Visual - Stacked Below */}
         <motion.div
-             initial={{ opacity: 0, scale: 0.95, rotateY: -10 }}
-             animate={{ opacity: 1, scale: 1, rotateY: 0 }}
+             initial={{ opacity: 0, scale: 0.95, rotateX: 20 }}
+             animate={{ opacity: 1, scale: 1, rotateX: 0 }}
              transition={{ duration: 1, ease: [0.16, 1, 0.3, 1], delay: 0.6 }}
              style={{ perspective: '1200px', transformStyle: 'preserve-3d' }}
-             className="w-full lg:w-1/2 relative will-change-transform z-10"
+             className="w-full relative will-change-transform z-10"
         >
-             <div className="absolute -inset-4 bg-gradient-to-r from-emerald-600 via-emerald-400 to-emerald-600 rounded-xl blur-[100px] opacity-20"></div>
+             <div className="absolute -inset-4 bg-gradient-to-r from-emerald-600 via-emerald-400 to-emerald-600 rounded-xl blur-[100px] opacity-15"></div>
              <HeroDashboardMock />
         </motion.div>
       </main>
