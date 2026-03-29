@@ -8,8 +8,8 @@ import { Database } from '@/lib/database.types'
 import { useRouter, usePathname } from 'next/navigation'
 import { switchPortfolio, switchAssetClass } from '@/app/actions'
 import { motion, AnimatePresence } from 'framer-motion'
-import { useSettings } from '@/context/price-context'
-import { useLivePrices } from '@/context/price-context'
+import { useSettings, useLivePrices, useRates } from '@/context/price-context'
+import { processPortfolio, serializePositions } from '@/lib/finance'
 import { sileo as toast } from 'sileo'
 import { QuickAddModal } from '@/components/dashboard/transactions/quick-add-modal'
 import { GlobalSettingsModal } from '@/components/dashboard/settings-modal'
@@ -48,7 +48,7 @@ interface TopHeaderProps {
 
 export function TopHeader({ initialActiveId = null, initialAssetClass = null, profile }: TopHeaderProps) {
     const [portfolios, setPortfolios] = useState<Portfolio[]>([])
-    const [portfolioTotals, setPortfolioTotals] = useState<Record<string, number>>({})
+    const [allTransactions, setAllTransactions] = useState<any[]>([])
     const [activeId, setActiveId] = useState<string | null>(initialActiveId)
     const [assetClass, setAssetClass] = useState<string | null>(initialAssetClass)
     
@@ -67,6 +67,7 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, pr
     
     const { privacyMode, togglePrivacyMode } = useSettings()
     const { prices } = useLivePrices()
+    const { exchangeRates, dolarRates } = useRates()
     const supabase = createClient()
     const pathname = usePathname()
     const dropdownRef = useRef<HTMLDivElement>(null)
@@ -136,53 +137,47 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, pr
                 { id: 'mock2', name: 'Fondo de Retiro', currency: 'USD', user_id: 'mock', created_at: '2025-01-01', description: null },
                 { id: 'mock3', name: 'Especulativo', currency: 'USD', user_id: 'mock', created_at: '2025-01-01', description: null }
             ])
-            setPortfolioTotals({ mock1: 32450, mock2: 8150.40, mock3: 2302.50 })
             return
         }
 
         const fetchPortfolios = async () => {
-            const { data } = await supabase
-                .from('portfolios')
-                .select('*')
-                .order('created_at', { ascending: true })
-            if (data) setPortfolios(data)
+            const [portfoliosRes, txRes] = await Promise.all([
+                supabase.from('portfolios').select('*').order('created_at', { ascending: true }),
+                supabase.from('transactions').select('*')
+            ])
+            if (portfoliosRes.data) setPortfolios(portfoliosRes.data)
+            if (txRes.data) setAllTransactions(txRes.data)
         }
         fetchPortfolios()
     }, [supabase, pathname])
 
-    // Fetch per-portfolio totals from transactions (lightweight aggregation)
-    useEffect(() => {
-        if (portfolios.length === 0 || pathname?.startsWith('/dashmock')) return
+    // Calculate accurate per-portfolio market values using processPortfolio + live prices
+    const portfolioTotals = useMemo(() => {
+        if (portfolios.length === 0 || allTransactions.length === 0) return {} as Record<string, number>
 
-        const fetchTotals = async () => {
-            const { data: txs } = await supabase
-                .from('transactions')
-                .select('portfolio_id, asset_symbol, asset_type, transaction_type, quantity, price_per_unit, currency')
+        const totals: Record<string, number> = {}
+        const STABLECOINS = ['USD', 'USDT', 'USDC', 'DAI', 'BUSD', 'UST']
 
-            if (!txs) return
+        for (const portfolio of portfolios) {
+            const txsForPortfolio = allTransactions.filter(tx => tx.portfolio_id === portfolio.id)
+            if (txsForPortfolio.length === 0) { totals[portfolio.id] = 0; continue }
 
-            const totals: Record<string, number> = {}
+            const positions = serializePositions(processPortfolio(txsForPortfolio, exchangeRates))
+            let total = 0
 
-            // Group transactions by portfolio and calculate net investment value
-            for (const tx of txs) {
-                if (!tx.portfolio_id) continue
-                if (!totals[tx.portfolio_id]) totals[tx.portfolio_id] = 0
-
-                const qty = Number(tx.quantity) || 0
-                const price = Number(tx.price_per_unit) || 0
-                const type = (tx.transaction_type || '').toUpperCase()
-
-                if (type === 'BUY' || type === 'DEPOSIT') {
-                    totals[tx.portfolio_id] += qty * (price || 1)
-                } else if (type === 'SELL' || type === 'WITHDRAWAL') {
-                    totals[tx.portfolio_id] -= qty * (price || 1)
-                }
+            for (const pos of positions) {
+                if (pos.symbol === '_HIST_PROFIT_') continue
+                const sym = pos.symbol.toUpperCase()
+                const isStablecoin = sym === 'CASH' || STABLECOINS.includes(sym)
+                const price = isStablecoin ? 1 : (prices[pos.symbol] || pos.averageCost || 0)
+                total += pos.quantity * price
             }
 
-            setPortfolioTotals(totals)
+            totals[portfolio.id] = total
         }
-        fetchTotals()
-    }, [portfolios, supabase, pathname])
+
+        return totals
+    }, [portfolios, allTransactions, prices, exchangeRates])
 
     const handleExportJSON = async () => {
         setIsExportOpen(false)
@@ -216,12 +211,14 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, pr
 
     const formatValue = useCallback((val: number) => {
         if (privacyMode) return '••••••'
+        // Format with compact notation for cleaner display
+        const absVal = Math.max(0, val)
         return new Intl.NumberFormat('en-US', {
             style: 'currency',
             currency: 'USD',
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-        }).format(Math.max(0, val))
+            minimumFractionDigits: absVal >= 1000 ? 0 : 2,
+            maximumFractionDigits: absVal >= 1000 ? 0 : 2,
+        }).format(absVal)
     }, [privacyMode])
 
     // Total across all portfolios
@@ -267,6 +264,25 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, pr
                                 </div>
 
                                 <div className="px-2 pb-2 space-y-0.5">
+                                    {/* Todas las cuentas (Global) */}
+                                    <motion.button
+                                        onClick={() => handleSwitch(null)}
+                                        whileTap={{ scale: 0.97 }}
+                                        className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl transition-all duration-150 group ${!activeId ? 'bg-white/[0.05]' : 'hover:bg-white/[0.03]'}`}
+                                    >
+                                        <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all duration-200 ${!activeId ? 'border-emerald-500 bg-emerald-500' : 'border-zinc-700 group-hover:border-zinc-500'}`}>
+                                            {!activeId && <Check className="w-3 h-3 text-black" strokeWidth={3} />}
+                                        </div>
+                                        <div className="flex flex-col items-start min-w-0 flex-1">
+                                            <span className={`text-sm font-semibold text-left transition-colors ${!activeId ? 'text-white' : 'text-zinc-300 group-hover:text-white'}`}>
+                                                Todas las cuentas
+                                            </span>
+                                            <span className={`text-xs font-mono transition-colors ${!activeId ? 'text-emerald-400/80' : 'text-zinc-500 group-hover:text-zinc-400'}`}>
+                                                {formatValue(globalTotal)}
+                                            </span>
+                                        </div>
+                                    </motion.button>
+
                                     {portfolios.map(p => {
                                         const isActive = activeId === p.id
                                         const total = portfolioTotals[p.id] || 0
@@ -277,12 +293,9 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, pr
                                                 whileTap={{ scale: 0.97 }}
                                                 className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl transition-all duration-150 group ${isActive ? 'bg-white/[0.05]' : 'hover:bg-white/[0.03]'}`}
                                             >
-                                                {/* Check circle */}
                                                 <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all duration-200 ${isActive ? 'border-emerald-500 bg-emerald-500' : 'border-zinc-700 group-hover:border-zinc-500'}`}>
                                                     {isActive && <Check className="w-3 h-3 text-black" strokeWidth={3} />}
                                                 </div>
-
-                                                {/* Name + Value */}
                                                 <div className="flex flex-col items-start min-w-0 flex-1">
                                                     <span className={`text-sm font-semibold truncate w-full text-left transition-colors ${isActive ? 'text-white' : 'text-zinc-300 group-hover:text-white'}`}>
                                                         {p.name}
