@@ -39,6 +39,7 @@ const ASSET_CLASS_CONFIG = [
     { key: 'STOCK', label: 'Acciones' },
     { key: 'ETF', label: 'ETFs' },
     { key: 'CRYPTO', label: 'Cripto' },
+    { key: 'FIAT', label: 'Liquidez' },
 ] as const
 
 interface TopHeaderProps {
@@ -68,6 +69,7 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, in
                 STOCK: !initialHiddenClasses.includes('STOCK'),
                 ETF: !initialHiddenClasses.includes('ETF'),
                 CRYPTO: !initialHiddenClasses.includes('CRYPTO'),
+                FIAT: !initialHiddenClasses.includes('FIAT'),
             }
         }
         // Legacy: init from single active class
@@ -76,9 +78,10 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, in
                 STOCK: initialAssetClass === 'STOCK',
                 ETF: initialAssetClass === 'ETF',
                 CRYPTO: initialAssetClass === 'CRYPTO',
+                FIAT: initialAssetClass === 'FIAT',
             }
         }
-        return { STOCK: true, ETF: true, CRYPTO: true }
+        return { STOCK: true, ETF: true, CRYPTO: true, FIAT: true }
     })
     
     const { privacyMode, togglePrivacyMode } = useSettings()
