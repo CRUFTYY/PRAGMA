@@ -71,6 +71,30 @@ export async function switchAssetClass(assetClass: string | null) {
     revalidatePath('/dashboard')
 }
 
+export async function setHiddenClasses(hiddenClasses: string[]) {
+    const cookieStore = await cookies()
+
+    // Validate each class key
+    const validClasses = hiddenClasses.filter(c => /^[A-Z0-9_]{2,20}$/i.test(c))
+
+    if (validClasses.length > 0) {
+        cookieStore.set('pragma_hidden_classes', validClasses.join(','), {
+            secure: true,
+            httpOnly: true,
+            sameSite: 'strict',
+            path: '/',
+            maxAge: 60 * 60 * 24 * 30
+        })
+    } else {
+        cookieStore.delete('pragma_hidden_classes')
+    }
+
+    // Clear legacy single-class cookie
+    cookieStore.delete('pragma_asset_class')
+
+    revalidatePath('/dashboard')
+}
+
 export async function completeOnboarding() {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()

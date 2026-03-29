@@ -30,6 +30,8 @@ export default async function DashboardLayout({
     const cookieStore = await cookies()
     const activePortfolioId = cookieStore.get('pragma_portfolio_id')?.value
     const activeAssetClass = cookieStore.get('pragma_asset_class')?.value
+    const hiddenClassesRaw = cookieStore.get('pragma_hidden_classes')?.value
+    const initialHiddenClasses = hiddenClassesRaw ? hiddenClassesRaw.split(',').filter(Boolean) : []
 
     const { data: { user } } = await supabase.auth.getUser()
 
@@ -114,7 +116,7 @@ export default async function DashboardLayout({
 
                 {/* Main Content */}
                 <main className="flex flex-col flex-1 min-w-0 w-full overflow-x-hidden relative">
-                    <TopHeader initialActiveId={activePortfolioId} initialAssetClass={activeAssetClass} profile={profile} />
+                    <TopHeader initialActiveId={activePortfolioId} initialAssetClass={activeAssetClass} initialHiddenClasses={initialHiddenClasses} profile={profile} />
                     <OfflineBanner />
                     <OnboardingTour hasSeenOnboarding={profile?.has_seen_onboarding} />
                     <AlertManager />
