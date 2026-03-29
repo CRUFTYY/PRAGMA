@@ -7,6 +7,7 @@ import { PrivacyMask } from '@/components/ui/privacy-mask'
 import { motion, Variants } from 'framer-motion'
 import { NumberTicker } from '@/components/ui/number-ticker'
 import { useRef } from 'react'
+import { GlowCard } from '@/components/ui/spotlight-card'
 import { gsap } from 'gsap'
 import { useGSAP } from '@gsap/react'
 
@@ -111,8 +112,9 @@ export const NetWorthHero = memo(function NetWorthHero({
             animate="visible"
             variants={containerVariants}
             id="tour-net-worth"
-            className="relative overflow-hidden rounded-3xl border border-white/[0.12] bg-zinc-900/60 p-6 md:p-8 shadow-[0_4px_24px_-4px_rgba(0,0,0,0.6),0_0_1px_rgba(255,255,255,0.08)] backdrop-blur-sm"
+            className="relative overflow-hidden rounded-3xl border border-white/[0.12] bg-zinc-900/60 shadow-[0_4px_24px_-4px_rgba(0,0,0,0.6),0_0_1px_rgba(255,255,255,0.08)] backdrop-blur-sm"
         >
+            <GlowCard customSize={true} glowColor="white" className="p-6 md:p-8 w-full h-full">
             {/* Ambient Glow */}
             <motion.div variants={glowVariants} className={`bg-glow-1 absolute top-0 right-0 w-[400px] h-[400px] bg-gradient-to-br ${isPositive ? 'from-emerald-500/15 via-emerald-400/5' : 'from-red-500/15 via-red-400/5'} to-transparent blur-3xl rounded-full pointer-events-none -mr-24 -mt-24`} aria-hidden="true"></motion.div>
             <motion.div variants={glowVariants} className={`bg-glow-2 absolute bottom-0 left-0 w-[200px] h-[200px] bg-gradient-to-tr ${isPositive ? 'from-emerald-500/5' : 'from-red-500/5'} to-transparent blur-2xl rounded-full pointer-events-none -ml-12 -mb-12`} aria-hidden="true"></motion.div>
@@ -185,6 +187,7 @@ export const NetWorthHero = memo(function NetWorthHero({
                     </div>
                 </motion.div>
             </div>
+            </GlowCard>
         </motion.div>
     )
 })
