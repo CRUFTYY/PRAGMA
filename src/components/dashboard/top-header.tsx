@@ -2,7 +2,8 @@
 
 import { createClient } from '@/lib/supabase'
 import { useEffect, useState, useRef, useMemo, useCallback } from 'react'
-import { Plus, Settings, ChevronDown, Wallet, Eye, EyeOff, Bell, ArrowRight, TrendingUp, DollarSign, Download, FileJson, FileSpreadsheet, Check } from 'lucide-react'
+import { Plus, ChevronDown, Check, Briefcase, Eye, EyeOff, Bell, Download, Settings, FileSpreadsheet, FileJson, Wallet } from 'lucide-react'
+import { LimelightNav } from '@/components/ui/limelight-nav'
 import Link from 'next/link'
 import { Database } from '@/lib/database.types'
 import { useRouter, usePathname } from 'next/navigation'
@@ -350,104 +351,79 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, in
                 </div>
 
                 {/* Right: Actions */}
-                <div className="flex items-center gap-2 md:gap-3">
+                <div className="flex items-center md:gap-3 relative">
                     
-                    {/* Privacy Toggle */}
-                    <button 
-                        onClick={togglePrivacyMode}
-                        className="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/5 transition-colors"
-                        title="Ocultar valores (Alt + P)"
-                    >
-                        {privacyMode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                    </button>
+                    <LimelightNav 
+                        items={[
+                            { id: 'privacy', icon: privacyMode ? <EyeOff /> : <Eye />, onClick: togglePrivacyMode },
+                            { id: 'notifications', icon: <Bell />, onClick: () => setIsNotifOpen(!isNotifOpen) },
+                            { id: 'export', icon: <Download />, onClick: () => setIsExportOpen(!isExportOpen) },
+                            { id: 'settings', icon: <Settings />, onClick: () => setIsSettingsOpen(true) },
+                        ]}
+                        activeIndex={isNotifOpen ? 1 : isExportOpen ? 2 : isSettingsOpen ? 3 : -1}
+                    />
 
-                    {/* Notifications */}
-                    <div className="relative" ref={notifRef}>
-                        <button 
-                            onClick={() => setIsNotifOpen(!isNotifOpen)}
-                            className="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/5 transition-colors relative"
-                        >
-                            <Bell className="w-4 h-4" />
-                        </button>
-                        
-                        <AnimatePresence>
-                            {isNotifOpen && (
-                                <motion.div 
-                                    initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                                    exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                                    transition={{ duration: 0.15 }}
-                                    className="absolute right-0 top-[calc(100%+8px)] w-72 bg-[#121212] border border-white/10 rounded-xl shadow-2xl overflow-hidden z-50 flex flex-col items-center justify-center p-8 text-center"
+                    {/* Notification Dropdown (Anchored to right parent to not cut overflow) */}
+                    <AnimatePresence>
+                        {isNotifOpen && (
+                            <motion.div 
+                                ref={notifRef}
+                                initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                                animate={{ opacity: 1, y: 0, scale: 1 }}
+                                exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                                transition={{ duration: 0.15 }}
+                                className="absolute right-12 md:right-28 top-[calc(100%+8px)] w-72 bg-[#121212] border border-white/10 rounded-xl shadow-[0_20px_40px_rgba(0,0,0,0.5)] overflow-hidden z-50 flex flex-col items-center justify-center p-8 text-center"
+                            >
+                                <div className="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center mb-3">
+                                    <Bell className="w-5 h-5 text-zinc-500" />
+                                </div>
+                                <p className="text-sm font-bold text-zinc-300">Sin notificaciones recientes</p>
+                                <p className="text-xs text-zinc-500 mt-1">Aquí verás alertas de precio, dividendos y actualizaciones.</p>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+
+                    {/* Export Dropdown */}
+                    <AnimatePresence>
+                        {isExportOpen && (
+                            <motion.div 
+                                ref={exportRef}
+                                initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                                animate={{ opacity: 1, y: 0, scale: 1 }}
+                                exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                                transition={{ duration: 0.15 }}
+                                className="absolute right-8 md:right-20 top-[calc(100%+8px)] w-48 bg-[#121212] border border-white/10 rounded-xl shadow-[0_20px_40px_rgba(0,0,0,0.5)] overflow-hidden z-50 flex flex-col p-2"
+                            >
+                                <h4 className="text-[10px] font-bold uppercase tracking-widest text-zinc-500 mb-2 px-2 mt-1">Exportar Data</h4>
+                                
+                                <button
+                                    onClick={handleExportCSV}
+                                    className="w-full flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-white/5 transition-colors group text-left"
                                 >
-                                    <div className="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center mb-3">
-                                        <Bell className="w-5 h-5 text-zinc-500" />
+                                    <div className="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center shrink-0 border border-emerald-500/20">
+                                        <FileSpreadsheet className="w-4 h-4 text-emerald-400 group-hover:scale-110 transition-transform" />
                                     </div>
-                                    <p className="text-sm font-bold text-zinc-300">Sin notificaciones recientes</p>
-                                    <p className="text-xs text-zinc-500 mt-1">Aquí verás alertas de precio, dividendos y actualizaciones.</p>
-                                </motion.div>
-                            )}
-                        </AnimatePresence>
-                    </div>
+                                    <div className="flex flex-col">
+                                        <span className="text-xs font-bold text-zinc-300 group-hover:text-white">Formato CSV</span>
+                                        <span className="text-[10px] text-zinc-500 leading-tight">Para Excel</span>
+                                    </div>
+                                </button>
 
-                    {/* Export / Download */}
-                    <div className="relative" ref={exportRef}>
-                        <button 
-                            onClick={() => setIsExportOpen(!isExportOpen)}
-                            className="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/5 transition-colors"
-                            title="Descargar Resumen"
-                        >
-                            <Download className="w-4 h-4" />
-                        </button>
-
-                        <AnimatePresence>
-                            {isExportOpen && (
-                                <motion.div 
-                                    initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                                    exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                                    transition={{ duration: 0.15 }}
-                                    className="absolute right-0 top-[calc(100%+8px)] w-48 bg-[#121212] border border-white/10 rounded-xl shadow-2xl overflow-hidden z-50 flex flex-col p-2"
+                                <button
+                                    onClick={handleExportJSON}
+                                    className="w-full flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-white/5 transition-colors group text-left mt-1"
                                 >
-                                    <h4 className="text-[10px] font-bold uppercase tracking-widest text-zinc-500 mb-2 px-2 mt-1">Exportar Data</h4>
-                                    
-                                    <button
-                                        onClick={handleExportCSV}
-                                        className="w-full flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-white/5 transition-colors group text-left"
-                                    >
-                                        <div className="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center shrink-0 border border-emerald-500/20">
-                                            <FileSpreadsheet className="w-4 h-4 text-emerald-400 group-hover:scale-110 transition-transform" />
-                                        </div>
-                                        <div className="flex flex-col">
-                                            <span className="text-xs font-bold text-zinc-300 group-hover:text-white">Formato CSV</span>
-                                            <span className="text-[10px] text-zinc-500 leading-tight">Para Excel</span>
-                                        </div>
-                                    </button>
-
-                                    <button
-                                        onClick={handleExportJSON}
-                                        className="w-full flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-white/5 transition-colors group text-left mt-1"
-                                    >
-                                        <div className="w-8 h-8 rounded-lg bg-sky-500/10 flex items-center justify-center shrink-0 border border-sky-500/20">
-                                            <FileJson className="w-4 h-4 text-sky-400 group-hover:scale-110 transition-transform" />
-                                        </div>
-                                        <div className="flex flex-col">
-                                            <span className="text-xs font-bold text-zinc-300 group-hover:text-white">Formato JSON</span>
-                                            <span className="text-[10px] text-zinc-500 leading-tight">Datos Estructurales</span>
-                                        </div>
-                                    </button>
-                                </motion.div>
-                            )}
-                        </AnimatePresence>
-                    </div>
-
-                    {/* Settings Gear */}
-                    <button 
-                        onClick={() => setIsSettingsOpen(true)}
-                        className="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/5 transition-colors"
-                        title="Configuración"
-                    >
-                        <Settings className="w-4 h-4" />
-                    </button>
+                                    <div className="w-8 h-8 rounded-lg bg-sky-500/10 flex items-center justify-center shrink-0 border border-sky-500/20">
+                                        <FileJson className="w-4 h-4 text-sky-400 group-hover:scale-110 transition-transform" />
+                                    </div>
+                                    <div className="flex flex-col">
+                                        <span className="text-xs font-bold text-zinc-300 group-hover:text-white">Formato JSON</span>
+                                        <span className="text-[10px] text-zinc-500 leading-tight">Datos Estructurales</span>
+                                    </div>
+                                </button>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
 
                     <div className="w-[1px] h-6 bg-white/10 mx-1 md:mx-2 hidden md:block" />
 
