@@ -175,7 +175,10 @@ export function LiquidityAllocatorWidget({ positions }: LiquidityAllocatorWidget
                                         step="0.1"
                                         value={alloc.percentage}
                                         onChange={(e) => handlePercentageChange(alloc.id, parseFloat(e.target.value))}
-                                        className="mx-3 flex-1 accent-[#22c55e]"
+                                        className="mx-3 flex-1 h-1.5 bg-zinc-800 rounded-lg appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:bg-[#22c55e] [&::-webkit-slider-thumb]:rounded-full hover:[&::-webkit-slider-thumb]:scale-125 [&::-webkit-slider-thumb]:transition-transform [&::-webkit-slider-thumb]:shadow-[0_0_10px_rgba(34,197,94,0.6)] focus:outline-none"
+                                        style={{
+                                            background: `linear-gradient(to right, #22c55e ${alloc.percentage}%, #27272a ${alloc.percentage}%)`
+                                        }}
                                     />
                                     <div className="px-2 flex items-center gap-1 shrink-0 w-20">
                                         <input 
