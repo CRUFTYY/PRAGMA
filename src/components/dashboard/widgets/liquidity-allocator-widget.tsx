@@ -190,11 +190,12 @@ export function LiquidityAllocatorWidget({ positions }: LiquidityAllocatorWidget
 
                                 <div className="w-full md:w-1/4 flex items-center justify-between shrink-0 pl-2">
                                     <div className="text-right flex-1 pr-4">
-                                        <div className="text-[10px] font-bold tracking-widest text-[#22c55e] mb-0.5 font-mono">
-                                            {currency === 'USD' ? 'US$' : 'ARS$'} {amountToBuy.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                        <div className="font-mono flex items-center justify-end gap-1 mb-0.5 text-[#22c55e]">
+                                            <span className="text-[10px] font-bold tracking-widest">{currency === 'USD' ? 'US$' : 'ARS$'}</span>
+                                            <span className="text-base font-bold">{amountToBuy.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                                         </div>
-                                        <div className="font-mono text-zinc-400 flex items-center justify-end gap-1">
-                                            <span className="text-white font-bold">{shares.toFixed(4)}</span>
+                                        <div className="font-mono flex items-center justify-end gap-1">
+                                            <span className="text-xs text-white/70 font-bold">{shares.toFixed(4)}</span>
                                             <span className="text-[10px] text-zinc-600">uds</span>
                                         </div>
                                     </div>
