@@ -74,14 +74,17 @@ export function usePortfolioMetrics({
                 return;
             }
 
-            const isLiquid = sym === 'CASH' || STABLECOINS.includes(sym);
+            // Stablecoins have price = $1 USD. Other FIAT (ARS) needs exchange rate.
+            const isStablecoin = sym === 'CASH' || STABLECOINS.includes(sym);
+            // All FIAT currencies (including ARS) are liquid assets for grouping purposes
+            const isLiquid = isStablecoin || pos.type === 'FIAT';
             
             // 1. Get Base USD Price
-            let price = isLiquid ? 1 : (prices[pos.symbol] || pos.averageCost || 0);
+            let price = isStablecoin ? 1 : (prices[pos.symbol] || pos.averageCost || 0);
             
             // 2. Override for ARS or other Fiat currencies if we have a rate
             const rateLookup = exchangeRates[pos.symbol] || exchangeRates[pos.symbol.toLowerCase()];
-            if (sym === 'ARS' || (pos.type === 'FIAT' && !isLiquid && rateLookup)) {
+            if (sym === 'ARS' || (pos.type === 'FIAT' && !isStablecoin && rateLookup)) {
                 const r = rateLookup || 1200;
                 price = r > 10 ? 1 / r : r;
             }
