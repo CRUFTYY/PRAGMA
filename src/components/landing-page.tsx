@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic'
 import { Brain, Zap, Globe, Lock, Activity, Shield, Layers } from 'lucide-react'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
+import ShaderShowcase from '@/components/ui/hero'
 
 const StaticThesisMock = dynamic(() => import('@/components/landing/static-thesis-mock').then(mod => mod.StaticThesisMock), {
     ssr: false,
@@ -63,73 +64,8 @@ export default function LandingPage() {
                 </div>
             </nav>
 
-            {/* Hero Section */}
-            <section className="relative pt-32 pb-20 px-6 overflow-hidden">
-                <div className="max-w-5xl mx-auto flex flex-col items-center text-center z-10 relative">
-
-                    <div className="flex flex-col items-center">
-                        <motion.div
-                            initial={{ y: 30, opacity: 0 }}
-                            animate={{ y: 0, opacity: 1 }}
-                            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
-                            className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/5 text-xs font-medium text-emerald-400 mb-8"
-                        >
-                            <span className="relative flex h-2 w-2">
-                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                            </span>
-                            v3.0
-                        </motion.div>
-
-                        <motion.h1
-                            initial={{ y: 30, opacity: 0 }}
-                            animate={{ y: 0, opacity: 1 }}
-                            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
-                            className="text-5xl md:text-7xl lg:text-8xl font-black tracking-[-0.03em] mb-8 leading-[1.1]"
-                        >
-                            <span className="sr-only">Software de Gobernanza de Capital y Finanzas Personales. </span>
-                            Todos tus brokers <br />
-                            <span className="text-transparent bg-clip-text bg-gradient-to-br from-blue-400 via-emerald-400 to-emerald-600">
-                                En un solo lugar.
-                            </span>
-                        </motion.h1>
-
-                        <motion.div
-                            initial={{ y: 30, opacity: 0 }}
-                            animate={{ y: 0, opacity: 1 }}
-                            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.3 }}
-                            className="mb-10 max-w-2xl"
-                        >
-                            <h2 className="text-2xl md:text-3xl font-bold text-white mb-4">Tracker de Portafolio Crypto y Acciones en Tiempo Real.</h2>
-                            <p className="text-zinc-400 text-lg md:text-xl leading-relaxed">
-                                Gobernanza de capital en tiempo real. Auditoría continua de precios, riesgo y rendimiento. Sin opacidad.
-                            </p>
-                        </motion.div>
-
-                        <motion.div
-                            initial={{ y: 30, opacity: 0 }}
-                            animate={{ y: 0, opacity: 1 }}
-                            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.4 }}
-                            className="flex flex-col sm:flex-row gap-4 mb-20 justify-center"
-                        >
-                            <AuthButton />
-                        </motion.div>
-                    </div>
-
-                    {/* Hero Visual - Stacked Below */}
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.95, rotateX: 20 }}
-                        animate={{ opacity: 1, scale: 1, rotateX: 0 }}
-                        transition={{ duration: 1, ease: [0.16, 1, 0.3, 1], delay: 0.6 }}
-                        style={{ perspective: '1200px', transformStyle: 'preserve-3d' }}
-                        className="w-full relative will-change-transform"
-                    >
-                        {/* Glow Effect */}
-                        <div className="absolute -inset-4 bg-gradient-to-r from-blue-600 via-emerald-600 to-blue-600 rounded-xl blur-[100px] opacity-15"></div>
-                        <HeroDashboardMock />
-                    </motion.div>
-                </div>
-            </section>
+            {/* Hero Section (WebGL Shaders + Dashboard Mock) */}
+            <ShaderShowcase />
 
             {/* The Problem / Hook */}
             <motion.section
