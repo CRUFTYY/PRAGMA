@@ -1,8 +1,6 @@
 import { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
-import { GlowCard } from '@/components/ui/spotlight-card'
-
 interface StaticWidgetCardProps {
     title: string
     subtitle?: string
@@ -19,7 +17,7 @@ export function StaticWidgetCard({ title, subtitle, action, children, className 
                 className
             )}
         >
-            <GlowCard customSize={true} glowColor="white" className="flex flex-col w-full h-full">
+            <>
                 {/* Header */}
                 <div className="flex items-center justify-between p-4 border-b border-[var(--widget-border)] bg-[var(--widget-header-bg)]">
                     <div className="flex items-center gap-4">
@@ -35,7 +33,7 @@ export function StaticWidgetCard({ title, subtitle, action, children, className 
                 <div className="flex-1 p-0 overflow-auto">
                     {children}
                 </div>
-            </GlowCard>
+            </>
         </div>
     )
 }

@@ -3,7 +3,6 @@
 import { ReactNode } from 'react'
 import { GripVertical } from 'lucide-react'
 import { Reorder, useDragControls, DragControls, motion, Variants } from 'framer-motion'
-import { GlowCard } from '@/components/ui/spotlight-card'
 import { cn } from '@/lib/utils'
 
 interface WidgetCardProps {
@@ -58,7 +57,7 @@ export function WidgetCard({
     )
 
     const layoutContent = (
-        <GlowCard customSize={true} glowColor="white" className="flex flex-col w-full h-full">
+        <>
             {/* Header */}
             <div className="flex items-center justify-between p-4 border-b border-[var(--widget-border)] bg-[var(--widget-header-bg)]">
                 <div className="flex items-center gap-4">
@@ -91,7 +90,7 @@ export function WidgetCard({
             <div className="flex-1 p-0 overflow-auto">
                 {children}
             </div>
-        </GlowCard>
+        </>
     )
 
     if (shouldRenderAsReorderItem) {
