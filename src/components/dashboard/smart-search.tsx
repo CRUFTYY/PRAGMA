@@ -1,14 +1,16 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
-import { Search, Loader2, TrendingUp } from 'lucide-react'
+import { Search, Loader2, ServerCog } from 'lucide-react'
+import { motion, AnimatePresence } from 'framer-motion'
 import { useDebounce } from '@/hooks/use-debounce'
 import { AssetLogo } from '@/components/ui/asset-logo'
+import { Input } from '@/components/ui/input'
 
 export type MarketAsset = {
     symbol: string;
     name: string;
-    type: 'STOCK' | 'CRYPTO';
+    type: 'STOCK' | 'CRYPTO' | 'FIAT' | 'BOND';
     exchange?: string;
 }
 
@@ -17,6 +19,16 @@ interface SmartSearchProps {
     defaultValue?: string;
     filterType?: string;
 }
+
+const MAGNIFICENT_SEVEN: MarketAsset[] = [
+    { symbol: 'AAPL', name: 'Apple Inc.', type: 'STOCK' },
+    { symbol: 'MSFT', name: 'Microsoft Corporation', type: 'STOCK' },
+    { symbol: 'GOOGL', name: 'Alphabet Inc.', type: 'STOCK' },
+    { symbol: 'AMZN', name: 'Amazon.com Inc.', type: 'STOCK' },
+    { symbol: 'NVDA', name: 'NVIDIA Corporation', type: 'STOCK' },
+    { symbol: 'META', name: 'Meta Platforms, Inc.', type: 'STOCK' },
+    { symbol: 'TSLA', name: 'Tesla, Inc.', type: 'STOCK' },
+]
 
 export function SmartSearch({ onSelect, defaultValue = '', filterType }: SmartSearchProps) {
     const formatSymbolDisplay = (sym: string, type?: string) => {
@@ -30,23 +42,29 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType }: SmartSe
     }
 
     const [query, setQuery] = useState(formatSymbolDisplay(defaultValue, filterType))
-    const [results, setResults] = useState<MarketAsset[]>([])
+    const [results, setResults] = useState<MarketAsset[]>(MAGNIFICENT_SEVEN)
     const [isLoading, setIsLoading] = useState(false)
-    const [isOpen, setIsOpen] = useState(false)
+    const [isFocused, setIsFocused] = useState(false)
+    const [hasTyped, setHasTyped] = useState(false) // Track if user initiated a search
+
     const debouncedQuery = useDebounce(query, 300)
-    const dropdownRef = useRef<HTMLDivElement>(null)
-    const isInitialMount = useRef(true) // To prevent auto-opening on page load
+    const isInitialMount = useRef(true)
 
     useEffect(() => {
+        if (!isFocused) return;
+
         const fetchResults = async () => {
+            // Un-filtered or empty search brings the "magnificent" default suggestions
             if (!debouncedQuery || debouncedQuery.length < 1) {
-                setResults([])
-                setIsOpen(false)
+                const defaultOptions = filterType && filterType !== 'FIAT'
+                    ? MAGNIFICENT_SEVEN.filter(a => a.type === filterType)
+                    : MAGNIFICENT_SEVEN;
+                setResults(defaultOptions)
                 return
             }
 
-            // If it's the initial load with the default value, don't fetch or open
-            if (isInitialMount.current && debouncedQuery === formatSymbolDisplay(defaultValue, filterType)) {
+            // Ignore initial default prop load if unaffected by user
+            if (isInitialMount.current && debouncedQuery === formatSymbolDisplay(defaultValue, filterType) && !hasTyped) {
                 isInitialMount.current = false
                 return
             }
@@ -56,14 +74,10 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType }: SmartSe
                 const typeParam = filterType && filterType !== 'FIAT' ? `&type=${filterType}` : '';
                 const res = await fetch(`/api/market/search?q=${encodeURIComponent(debouncedQuery)}${typeParam}`)
                 const data = await res.json()
-                setResults(data)
-                
-                // Only open if the user has actually interacted or typed
-                if (!isInitialMount.current) {
-                    setIsOpen(true)
-                }
+                setResults(Array.isArray(data) ? data : [])
             } catch (error) {
                 console.error("Search fetch error:", error)
+                setResults([])
             } finally {
                 setIsLoading(false)
                 isInitialMount.current = false
@@ -71,72 +85,170 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType }: SmartSe
         }
 
         fetchResults()
-    }, [debouncedQuery])
+    }, [debouncedQuery, isFocused, filterType, defaultValue, hasTyped])
 
-    // Close dropdown on click outside
-    useEffect(() => {
-        const handleClickOutside = (event: MouseEvent) => {
-            if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-                setIsOpen(false)
-            }
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setQuery(e.target.value)
+        setHasTyped(true)
+    }
+
+    const handleFocus = () => {
+        setIsFocused(true)
+        if (!hasTyped && query === formatSymbolDisplay(defaultValue, filterType)) {
+            // Empezar sugerencias con input limpio si es el foco por defecto no alterado
+            setQuery("");
+            setHasTyped(true);
         }
-        document.addEventListener('mousedown', handleClickOutside)
-        return () => document.removeEventListener('mousedown', handleClickOutside)
-    }, [])
+    }
+
+    const containerVariants = {
+        hidden: { opacity: 0, height: 0 },
+        show: {
+            opacity: 1,
+            height: "auto",
+            transition: {
+                height: { duration: 0.4 },
+                staggerChildren: 0.1,
+            },
+        },
+        exit: {
+            opacity: 0,
+            height: 0,
+            transition: {
+                height: { duration: 0.3 },
+                opacity: { duration: 0.2 },
+            },
+        },
+    }
+
+    const itemVariants = {
+        hidden: { opacity: 0, y: 20 },
+        show: {
+            opacity: 1,
+            y: 0,
+            transition: { duration: 0.3 },
+        },
+        exit: {
+            opacity: 0,
+            y: -10,
+            transition: { duration: 0.2 },
+        },
+    }
 
     return (
-        <div className="relative w-full" ref={dropdownRef}>
+        <div className="w-full relative mx-auto">
             <div className="relative">
-                <input
+                <Input
                     type="text"
                     placeholder="Busca un activo (ej: Apple, Bitcoin, CVX...)"
-                    className="w-full bg-[var(--btn-bg-disabled)] border border-[var(--btn-border-default)] rounded-xl p-[var(--space-3)] pl-[var(--space-10)] text-white uppercase font-mono tracking-widest focus:border-blue-500/50 outline-none transition-all duration-[var(--transition-base)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--btn-focus-ring)]"
                     value={query}
-                    onChange={(e) => {
-                        setQuery(e.target.value)
-                        // This allows subsequent results (e.g., when the user types) to open the dropdown
-                        isInitialMount.current = false 
-                    }}
-                    onFocus={() => {
-                        if (query.length >= 1) {
-                            setIsOpen(true)
-                        }
-                    }}
+                    onChange={handleInputChange}
+                    onFocus={handleFocus}
+                    onBlur={() => setTimeout(() => setIsFocused(false), 200)}
+                    className="pl-[var(--space-10)] pr-10 py-5 text-sm uppercase font-mono tracking-widest text-white shadow-none"
+                    autoComplete="off"
+                    spellCheck="false"
                 />
-                <div className="absolute left-[var(--space-3)] top-1/2 -translate-y-1/2 text-[var(--text-tertiary)]">
-                    {isLoading ? <Loader2 className="w-4 h-4 animate-spin text-blue-400" /> : <Search className="w-4 h-4" />}
+                <div className="absolute left-[var(--space-3)] top-1/2 -translate-y-1/2 text-[var(--text-tertiary)] flex items-center justify-center w-5 h-5 pointer-events-none">
+                    <AnimatePresence mode="popLayout">
+                        {isLoading ? (
+                            <motion.div
+                                key="loading"
+                                initial={{ y: -20, opacity: 0 }}
+                                animate={{ y: 0, opacity: 1 }}
+                                exit={{ y: 20, opacity: 0 }}
+                                transition={{ duration: 0.2 }}
+                            >
+                                <Loader2 className="w-4 h-4 animate-spin text-[#22c55e]" />
+                            </motion.div>
+                        ) : query.length > 0 ? (
+                            <motion.div
+                                key="server"
+                                initial={{ y: -20, opacity: 0 }}
+                                animate={{ y: 0, opacity: 1 }}
+                                exit={{ y: 20, opacity: 0 }}
+                                transition={{ duration: 0.2 }}
+                            >
+                                <ServerCog className="w-4 h-4 text-zinc-500" />
+                            </motion.div>
+                        ) : (
+                            <motion.div
+                                key="search"
+                                initial={{ y: -20, opacity: 0 }}
+                                animate={{ y: 0, opacity: 1 }}
+                                exit={{ y: 20, opacity: 0 }}
+                                transition={{ duration: 0.2 }}
+                            >
+                                <Search className="w-4 h-4 text-zinc-500" />
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
                 </div>
             </div>
 
-            {isOpen && results.length > 0 && (
-                <div className="absolute z-50 w-full mt-2 bg-[var(--widget-bg)] border border-[var(--widget-border)] rounded-xl shadow-[var(--shadow-xl)] overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-                    <div className="max-h-60 overflow-y-auto divide-y divide-[var(--widget-border)]">
-                        {results.map((asset, index) => (
-                            <button
-                                key={`${asset.symbol}-${asset.type}-${index}`}
-                                type="button"
-                                className="w-full flex items-center justify-between p-[var(--space-4)] hover:bg-[var(--btn-bg-hover)] transition-colors duration-[var(--transition-base)] text-left group focus-visible:bg-[var(--btn-bg-hover)] focus-visible:outline-none"
-                                onClick={() => {
-                                    onSelect(asset)
-                                    setQuery(formatSymbolDisplay(asset.symbol, asset.type))
-                                    setIsOpen(false)
-                                }}
-                            >
-                                <div className="flex items-center gap-3">
-                                    <AssetLogo symbol={asset.symbol} type={asset.type} className="w-8 h-8 flex-shrink-0" />
-                                    <div>
-                                        <div className="font-bold text-white group-hover:text-blue-400 transition-colors">{asset.symbol}</div>
-                                        <div className="text-xs text-[var(--text-tertiary)] line-clamp-1">{asset.name}</div>
-                                    </div>
+            <div className="w-full absolute top-[105%] left-0 right-0 z-50">
+                <AnimatePresence>
+                    {isFocused && (
+                        <motion.div
+                            className="w-full border rounded-xl overflow-hidden border-[var(--widget-border)] bg-[var(--widget-bg)] shadow-[var(--shadow-xl)] backdrop-blur-3xl mt-1"
+                            variants={containerVariants}
+                            initial="hidden"
+                            animate="show"
+                            exit="exit"
+                        >
+                            {results.length > 0 ? (
+                                <motion.ul className="max-h-64 overflow-y-auto divide-y divide-[var(--widget-border)] pointer-events-auto">
+                                    {results.map((asset, index) => (
+                                        <motion.li
+                                            key={`${asset.symbol}-${index}`}
+                                            className="px-4 py-3 flex items-center justify-between hover:bg-[var(--btn-bg-hover)] cursor-pointer group transition-colors"
+                                            variants={itemVariants}
+                                            layout
+                                            onClick={() => {
+                                                onSelect(asset)
+                                                setQuery(formatSymbolDisplay(asset.symbol, asset.type))
+                                                setIsFocused(false)
+                                            }}
+                                            onMouseDown={(e) => {
+                                                // Prevenir onBlur del input para que el click funcione instantáneamente
+                                                e.preventDefault()
+                                            }}
+                                        >
+                                            <div className="flex items-center gap-3 min-w-0">
+                                                <AssetLogo symbol={asset.symbol} type={asset.type} className="w-8 h-8 flex-shrink-0 rounded-lg shadow-sm" />
+                                                <div className="flex flex-col items-start truncate min-w-0">
+                                                    <span className="text-sm font-bold text-white group-hover:text-[#22c55e] transition-colors truncate">
+                                                        {formatSymbolDisplay(asset.symbol, asset.type)}
+                                                    </span>
+                                                    <span className="text-xs text-[var(--text-tertiary)] truncate max-w-[200px] md:max-w-xs">
+                                                        {asset.name}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <div className="flex items-center gap-2 pl-2">
+                                                <span className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-tertiary)] border border-[var(--widget-border)] px-1.5 py-0.5 rounded group-hover:border-[#22c55e]/30 group-hover:text-[#22c55e] transition-colors">
+                                                    {asset.type}
+                                                </span>
+                                            </div>
+                                        </motion.li>
+                                    ))}
+                                </motion.ul>
+                            ) : (
+                                <div className="p-6 text-center text-sm text-[var(--text-tertiary)]">
+                                    No se encontraron activos para "{query}"
                                 </div>
-                                <div className="text-[10px] font-bold text-[var(--text-tertiary)] border border-[var(--widget-border)] px-1.5 py-0.5 rounded group-hover:border-blue-500/30 group-hover:text-blue-400 transition-all duration-[var(--transition-base)]">
-                                    {asset.type}
+                            )}
+
+                            <div className="px-4 py-2 border-t border-[var(--widget-border)] bg-black/20">
+                                <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-zinc-500">
+                                    <span>{debouncedQuery.length > 0 ? 'Resultados del Mercado' : 'Populares'}</span>
+                                    <span>ESC para cerrar</span>
                                 </div>
-                            </button>
-                        ))}
-                    </div>
-                </div>
-            )}
+                            </div>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
+            </div>
         </div>
     )
 }
