@@ -6,7 +6,7 @@ import { WidgetCard } from './widget-card'
 import { AssetsWidget } from './assets-widget'
 import { ChartsRowWidget } from './charts-row-widget'
 import Link from 'next/link'
-import { Plus, BarChart3, Clock, Activity, Bell, FolderOpen, TrendingDown } from 'lucide-react'
+import { Plus, BarChart3, Clock, Activity, Bell, FolderOpen, TrendingDown, PieChart } from 'lucide-react'
 import dynamic from 'next/dynamic'
 
 // Dynamic imports for heavy content
@@ -28,6 +28,9 @@ const PortfolioList = dynamic(() => import('@/components/dashboard/portfolio-lis
 const NewsWidget = dynamic(() => import('./news-widget').then(mod => mod.NewsWidget), {
     loading: () => <div className="h-[300px] w-full bg-zinc-900/20 animate-pulse rounded-xl" />
 })
+const LiquidityAllocatorWidget = dynamic(() => import('./liquidity-allocator-widget').then(mod => mod.LiquidityAllocatorWidget), {
+    loading: () => <div className="h-[200px] w-full bg-zinc-900/20 animate-pulse rounded-xl" />
+})
 
 interface DashboardGridProps {
     metricsData: any
@@ -43,7 +46,7 @@ interface DashboardGridProps {
 
 const DEFAULT_ORDER = ['charts_row', 'assets', 'analysis', 'news']
 
-type AnalysisTab = 'benchmark' | 'projection' | 'stress' | 'alerts' | 'portfolios' | 'leaks'
+type AnalysisTab = 'benchmark' | 'projection' | 'stress' | 'alerts' | 'portfolios' | 'leaks' | 'allocator'
 
 export const DashboardGrid = memo(function DashboardGrid({ metricsData, allocationData, radarData, assetsData, currency, getRate, isDraggable, positions, extendedPrices }: DashboardGridProps) {
     const [order, setOrder] = useState(DEFAULT_ORDER)
@@ -89,6 +92,7 @@ export const DashboardGrid = memo(function DashboardGrid({ metricsData, allocati
         { key: 'leaks', label: 'Leak Finder', icon: <TrendingDown className="w-3.5 h-3.5" /> },
         { key: 'alerts', label: 'Alertas', icon: <Bell className="w-3.5 h-3.5" /> },
         { key: 'portfolios', label: 'Portafolios', icon: <FolderOpen className="w-3.5 h-3.5" /> },
+        { key: 'allocator', label: 'Proyector Liquidez', icon: <PieChart className="w-3.5 h-3.5" /> },
     ]
 
     const activeSymbols = useMemo(() => {
@@ -191,6 +195,9 @@ export const DashboardGrid = memo(function DashboardGrid({ metricsData, allocati
                                             </div>
                                             <PortfolioList hideHeader={true} />
                                         </div>
+                                    </div>
+                                    <div role="tabpanel" style={{ display: analysisTab === 'allocator' ? 'block' : 'none' }}>
+                                        <LiquidityAllocatorWidget positions={positions} />
                                     </div>
                                 </div>
                             </WidgetCard>
