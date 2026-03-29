@@ -200,7 +200,7 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                                         <tr key={bk.symbol} className="bg-zinc-900/40 border-l-2 border-emerald-500/30">
                                             <td className="px-1.5 py-2 md:px-4 md:py-2 pl-6 md:pl-12 font-medium text-zinc-400 capitalize flex items-center gap-2 text-xs">
                                                 <div className="w-1.5 h-1.5 rounded-full bg-zinc-700"></div>
-                                                {bk.symbol === 'CASH' ? 'Efectivo Dólares' : bk.symbol}
+                                                {bk.symbol === 'CASH' || bk.symbol === 'USD' ? 'Dólares (USD)' : bk.symbol === 'ARS' ? 'Pesos Argentinos (ARS)' : bk.symbol}
                                             </td>
                                             <td className="px-1.5 py-2 md:px-4 md:py-2 text-right font-mono text-zinc-500 text-[10px] md:text-sm">
                                                 <PrivacyMask value={bk.quantity.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 6 })} />
