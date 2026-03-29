@@ -6,7 +6,7 @@ import { Plus, Settings, ChevronDown, Wallet, Eye, EyeOff, Bell, ArrowRight, Tre
 import Link from 'next/link'
 import { Database } from '@/lib/database.types'
 import { useRouter, usePathname } from 'next/navigation'
-import { switchPortfolio, switchAssetClass } from '@/app/actions'
+import { switchPortfolio, switchAssetClass, setHiddenClasses } from '@/app/actions'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useSettings, useLivePrices, useRates } from '@/context/price-context'
 import { processPortfolio, serializePositions } from '@/lib/finance'
@@ -43,10 +43,11 @@ const ASSET_CLASS_CONFIG = [
 interface TopHeaderProps {
     initialActiveId?: string | null
     initialAssetClass?: string | null
+    initialHiddenClasses?: string[]
     profile?: any
 }
 
-export function TopHeader({ initialActiveId = null, initialAssetClass = null, profile }: TopHeaderProps) {
+export function TopHeader({ initialActiveId = null, initialAssetClass = null, initialHiddenClasses = [], profile }: TopHeaderProps) {
     const [portfolios, setPortfolios] = useState<Portfolio[]>([])
     const [allTransactions, setAllTransactions] = useState<any[]>([])
     const [activeId, setActiveId] = useState<string | null>(initialActiveId)
@@ -59,10 +60,24 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, pr
     const [isExportOpen, setIsExportOpen] = useState(false)
 
     // Asset class visibility toggles (independent of each other)
-    const [classVisibility, setClassVisibility] = useState<Record<string, boolean>>({
-        STOCK: true,
-        ETF: true,
-        CRYPTO: true,
+    const [classVisibility, setClassVisibility] = useState<Record<string, boolean>>(() => {
+        // Init from hidden classes: if a class is in hiddenClasses, it's OFF
+        if (initialHiddenClasses.length > 0) {
+            return {
+                STOCK: !initialHiddenClasses.includes('STOCK'),
+                ETF: !initialHiddenClasses.includes('ETF'),
+                CRYPTO: !initialHiddenClasses.includes('CRYPTO'),
+            }
+        }
+        // Legacy: init from single active class
+        if (initialAssetClass) {
+            return {
+                STOCK: initialAssetClass === 'STOCK',
+                ETF: initialAssetClass === 'ETF',
+                CRYPTO: initialAssetClass === 'CRYPTO',
+            }
+        }
+        return { STOCK: true, ETF: true, CRYPTO: true }
     })
     
     const { privacyMode, togglePrivacyMode } = useSettings()
@@ -76,20 +91,6 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, pr
 
     useEffect(() => setActiveId(initialActiveId), [initialActiveId])
     useEffect(() => setAssetClass(initialAssetClass), [initialAssetClass])
-
-    // Sync initial asset class to visibility toggles
-    useEffect(() => {
-        if (initialAssetClass) {
-            // If there's an active filter, only that class is "visible"
-            setClassVisibility({
-                STOCK: initialAssetClass === 'STOCK',
-                ETF: initialAssetClass === 'ETF',
-                CRYPTO: initialAssetClass === 'CRYPTO',
-            })
-        } else {
-            setClassVisibility({ STOCK: true, ETF: true, CRYPTO: true })
-        }
-    }, [initialAssetClass])
 
     useEffect(() => {
         const handleClickOutside = (e: MouseEvent) => {
@@ -115,19 +116,19 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, pr
 
     const handleClassToggle = async (classKey: string) => {
         const newVisibility = { ...classVisibility, [classKey]: !classVisibility[classKey] }
+        
+        // Prevent turning off ALL classes — at least one must stay on
+        const enabledCount = Object.values(newVisibility).filter(Boolean).length
+        if (enabledCount === 0) return
+        
         setClassVisibility(newVisibility)
 
-        // Determine resulting filter: if exactly ONE class is ON, filter to it; otherwise show all
-        const enabledClasses = Object.entries(newVisibility).filter(([, v]) => v).map(([k]) => k)
-        
-        if (enabledClasses.length === 1) {
-            setAssetClass(enabledClasses[0])
-            await switchAssetClass(enabledClasses[0])
-        } else {
-            // Multiple or zero classes enabled → show all (no filter)
-            setAssetClass(null)
-            await switchAssetClass(null)
-        }
+        // Calculate hidden classes (the ones that are OFF)
+        const hidden = Object.entries(newVisibility)
+            .filter(([, visible]) => !visible)
+            .map(([key]) => key)
+
+        await setHiddenClasses(hidden)
     }
 
     useEffect(() => {

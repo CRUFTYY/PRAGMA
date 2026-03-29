@@ -13,6 +13,8 @@ export default async function PositionsPage() {
     const cookieStore = await cookies()
     const portfolioId = cookieStore.get('pragma_portfolio_id')?.value
     const activeAssetClass = cookieStore.get('pragma_asset_class')?.value
+    const hiddenClassesRaw = cookieStore.get('pragma_hidden_classes')?.value
+    const hiddenClasses = hiddenClassesRaw ? hiddenClassesRaw.split(',').filter(Boolean) : []
 
     const isValidUUID = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
     const validPortfolioId = portfolioId && isValidUUID(portfolioId) ? portfolioId : undefined
@@ -42,7 +44,10 @@ export default async function PositionsPage() {
     let rawPositions = processAllPositions((transactions as EnrichedTransaction[]) || [], rates).filter(p => p.type !== 'FIAT')
     let filteredTransactions = transactions || []
 
-    if (activeAssetClass) {
+    if (hiddenClasses.length > 0) {
+        rawPositions = rawPositions.filter(p => !hiddenClasses.includes(p.type))
+        filteredTransactions = filteredTransactions.filter(tx => !hiddenClasses.includes(tx.asset_type))
+    } else if (activeAssetClass) {
         rawPositions = rawPositions.filter(p => p.type === activeAssetClass)
         filteredTransactions = filteredTransactions.filter(tx => tx.asset_type === activeAssetClass)
     }
