@@ -35,9 +35,9 @@ function ToggleSwitch({ enabled, onChange }: { enabled: boolean; onChange: () =>
 
 // ─── Asset Class Config ──────────────────────────────────────────
 const ASSET_CLASS_CONFIG = [
-    { key: 'STOCK', label: 'Acciones', dotColor: 'bg-sky-400' },
-    { key: 'ETF', label: 'ETFs', dotColor: 'bg-violet-400' },
-    { key: 'CRYPTO', label: 'Cripto', dotColor: 'bg-amber-400' },
+    { key: 'STOCK', label: 'Acciones' },
+    { key: 'ETF', label: 'ETFs' },
+    { key: 'CRYPTO', label: 'Cripto' },
 ] as const
 
 interface TopHeaderProps {
@@ -302,18 +302,15 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, pr
                                         <h4 className="text-[10px] font-bold uppercase tracking-[0.15em] text-zinc-500">VISIBILIDAD DE CLASES</h4>
                                     </div>
 
-                                    <div className="px-2 pb-2 space-y-0.5">
-                                        {ASSET_CLASS_CONFIG.map(({ key, label, dotColor }) => (
+                                    <div className="px-2 pb-2">
+                                        {ASSET_CLASS_CONFIG.map(({ key, label }) => (
                                             <div
                                                 key={key}
-                                                className="flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-white/[0.03] transition-colors"
+                                                className="flex items-center justify-between px-3 py-2.5 rounded-lg hover:bg-white/[0.03] transition-colors"
                                             >
-                                                <div className="flex items-center gap-3">
-                                                    <div className={`w-3 h-3 rounded-full ${classVisibility[key] ? dotColor : 'bg-zinc-700'} transition-colors`} />
-                                                    <span className={`text-sm ${classVisibility[key] ? 'text-zinc-200' : 'text-zinc-500'} transition-colors`}>
-                                                        {label}
-                                                    </span>
-                                                </div>
+                                                <span className={`text-[13px] ${classVisibility[key] ? 'text-zinc-300' : 'text-zinc-600'} transition-colors`}>
+                                                    {label}
+                                                </span>
                                                 <ToggleSwitch
                                                     enabled={classVisibility[key]}
                                                     onChange={() => handleClassToggle(key)}
