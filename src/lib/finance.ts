@@ -176,6 +176,12 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
                 if (tx.deduct_from_cash !== false) {
                     cashPosition.qty = cashPosition.qty.minus(txValueUSD);
                     cashPosition.totalCost = cashPosition.totalCost.minus(txValueUSD);
+
+                    // Track the deduction in breakdown (purchases consume USD from cash)
+                    if (!cashBreakdown.has('USD')) {
+                        cashBreakdown.set('USD', { qty: new D(0), label: 'USD' });
+                    }
+                    cashBreakdown.get('USD')!.qty = cashBreakdown.get('USD')!.qty.minus(txValueUSD);
                 }
             }
         } else if (type === 'SELL') {
@@ -207,6 +213,12 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
                 
                 // Original Cost Basis returns to CASH TotalCost to keep total portfolio cost stable
                 cashPosition.totalCost = cashPosition.totalCost.plus(costOfSharesSold);
+
+                // Track sell proceeds in breakdown (sale returns USD to cash)
+                if (!cashBreakdown.has('USD')) {
+                    cashBreakdown.set('USD', { qty: new D(0), label: 'USD' });
+                }
+                cashBreakdown.get('USD')!.qty = cashBreakdown.get('USD')!.qty.plus(txValueUSD);
             }
         } else if (type === 'DEPOSIT') {
             const val = normalizeToUSD(tx.quantity, tx.currency || 'USD', rates);

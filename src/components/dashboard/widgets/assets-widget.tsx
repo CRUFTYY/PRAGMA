@@ -195,10 +195,16 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                                     </td>
                                 </tr>
                                 {isCash && expandedLiquidity && pos.breakdown && pos.breakdown.map((bk: any) => {
-                                    // bk = { symbol: 'USD' | 'ARS' | 'USDT' | etc, quantity: number (in original units) }
+                                    // bk = { symbol: 'USD' | 'ARS' | 'USDT' | etc, quantity: number (in original units, NET after buys/sells) }
                                     const isARS = bk.symbol === 'ARS';
-                                    // For display: quantity is in original units
                                     const displayQty = bk.quantity;
+                                    
+                                    // Calculate USD value of this breakdown item
+                                    // USD/stablecoins: 1:1, ARS: divide by blue rate
+                                    const blueRate = getRate('FIAT'); // blue rate for fiat
+                                    const valueInUSD = isARS ? displayQty / blueRate : displayQty;
+                                    const valueInARS = isARS ? displayQty : displayQty * blueRate;
+                                    const displayValue = currency === 'USD' ? valueInUSD : valueInARS;
                                     
                                     return (
                                         <tr key={bk.symbol} className="bg-zinc-900/40 border-l-2 border-emerald-500/30">
@@ -207,13 +213,13 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                                                 {bk.symbol === 'CASH' || bk.symbol === 'USD' ? 'Dólares (USD)' : bk.symbol === 'ARS' ? 'Pesos Argentinos (ARS)' : bk.symbol}
                                             </td>
                                             <td className="px-1.5 py-2 md:px-4 md:py-2 text-right font-mono text-zinc-500 text-[10px] md:text-sm">
-                                                <PrivacyMask value={Math.abs(displayQty).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} />
+                                                <PrivacyMask value={`${Math.abs(displayQty).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${bk.symbol}`} />
                                             </td>
                                             <td className="px-1.5 py-2 md:px-4 md:py-2 text-right text-xs"></td>
-                                            <td className="px-1.5 py-2 md:px-4 md:py-2 text-right font-mono text-zinc-600 text-[10px]">
-                                                {isARS ? `${bk.symbol}` : 'USD'}
+                                            <td className="px-1.5 py-2 md:px-4 md:py-2 text-right text-xs"></td>
+                                            <td className="px-1.5 py-2 md:px-4 md:py-2 text-right font-mono font-bold text-zinc-300 text-[10px] md:text-sm">
+                                                <PrivacyMask value={formatMoney(displayValue)} />
                                             </td>
-                                            <td className="px-1.5 py-2 md:px-4 md:py-2 text-right"></td>
                                             <td className="px-1.5 py-2 md:px-4 md:py-2 text-right"></td>
                                         </tr>
                                     )
