@@ -58,7 +58,8 @@ export function usePortfolioMetrics({
             currentValue: 0,
             currentValueARS: 0,
             unrealizedPL: 0,
-            unrealizedPLPercent: 0
+            unrealizedPLPercent: 0,
+            breakdown: [] as any[]
         };
 
         let adjUSD = new Decimal(0);
@@ -110,8 +111,15 @@ export function usePortfolioMetrics({
             if (isLiquid) {
                 liquidGroup.currentValue += vUSD;
                 liquidGroup.currentValueARS += vARS;
-                liquidGroup.totalCost += pos.totalCost;
+                liquidGroup.totalCost += posTotalCostUSD.toNumber();
                 liquidGroup.quantity += pos.quantity;
+                liquidGroup.breakdown.push({
+                    symbol: pos.symbol,
+                    quantity: pos.quantity,
+                    currentValueUSD: vUSD,
+                    currentValueARS: vARS,
+                    price: price
+                });
             } else {
                 const pl = currency === 'USD' ? vUSD - pos.totalCost : vARS - posTotalCostARS.toNumber();
                 const costBasis = currency === 'USD' ? pos.totalCost : posTotalCostARS.toNumber();

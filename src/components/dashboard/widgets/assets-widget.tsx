@@ -1,6 +1,6 @@
 'use client'
 
-import { memo, useState, useMemo } from 'react'
+import React, { memo, useState, useMemo } from 'react'
 import { AssetLogo } from '@/components/ui/asset-logo'
 import { PrivacyMask } from '@/components/ui/privacy-mask'
 import { formatCurrency } from '@/lib/finance'
@@ -21,6 +21,7 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
     const [sortKey, setSortKey] = useState<SortKey>('value')
     const [sortDir, setSortDir] = useState<SortDir>('desc')
     const [typeFilter, setTypeFilter] = useState<TypeFilter>('ALL')
+    const [expandedLiquidity, setExpandedLiquidity] = useState(false)
 
     const formatMoney = (amount: number) => {
         return formatCurrency(Number(amount), currency)
@@ -146,13 +147,17 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                             const extendedPrice = currency === 'USD' ? extendedPriceRaw : extendedPriceRaw && (extendedPriceRaw * getRate(pos.type))
 
                             return (
-                                <tr key={pos.symbol} className="hover:bg-[var(--btn-bg-hover)] transition-colors duration-[var(--transition-base)] group">
+                                <React.Fragment key={pos.symbol}>
+                                <tr onClick={() => isCash && setExpandedLiquidity(!expandedLiquidity)} className={`hover:bg-[var(--btn-bg-hover)] transition-colors duration-[var(--transition-base)] group ${isCash ? 'cursor-pointer' : ''}`}>
                                     <td className="px-1.5 py-3 md:p-4 font-bold text-white uppercase flex items-center gap-1.5 md:gap-3">
                                         {isCash ?
                                             <div className="w-6 h-6 md:w-8 md:h-8 rounded md:rounded-lg bg-green-500/20 text-green-400 flex items-center justify-center font-bold">$</div>
                                             : <AssetLogo symbol={pos.symbol} type={pos.type as 'STOCK' | 'CRYPTO' | 'FIAT'} className="w-6 h-6 md:w-8 md:h-8 rounded md:rounded-lg" />
                                         }
-                                        <span className="truncate max-w-[40px] md:max-w-none">{pos.symbol}</span>
+                                        <div className="flex items-center gap-2">
+                                            <span className="truncate max-w-[40px] md:max-w-none">{pos.symbol}</span>
+                                            {isCash && (expandedLiquidity ? <ChevronUp className="w-3 h-3 text-zinc-500" /> : <ChevronDown className="w-3 h-3 text-zinc-500" />)}
+                                        </div>
                                     </td>
                                     <td className="px-1.5 py-3 md:p-4 text-right font-mono text-zinc-300">{isCash ? '-' : <PrivacyMask value={String(pos.quantity)} />}</td>
                                     <td className="px-1.5 py-3 md:p-4 text-right font-mono text-zinc-500">
@@ -189,6 +194,29 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                                         </div>
                                     </td>
                                 </tr>
+                                {isCash && expandedLiquidity && pos.breakdown && pos.breakdown.map((bk: any) => {
+                                    const bkValue = currency === 'USD' ? bk.currentValueUSD : bk.currentValueARS;
+                                    return (
+                                        <tr key={bk.symbol} className="bg-zinc-900/40 border-l-2 border-emerald-500/30">
+                                            <td className="px-1.5 py-2 md:px-4 md:py-2 pl-6 md:pl-12 font-medium text-zinc-400 capitalize flex items-center gap-2 text-xs">
+                                                <div className="w-1.5 h-1.5 rounded-full bg-zinc-700"></div>
+                                                {bk.symbol === 'CASH' ? 'Efectivo Dólares' : bk.symbol}
+                                            </td>
+                                            <td className="px-1.5 py-2 md:px-4 md:py-2 text-right font-mono text-zinc-500 text-[10px] md:text-sm">
+                                                <PrivacyMask value={bk.quantity.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 6 })} />
+                                            </td>
+                                            <td className="px-1.5 py-2 md:px-4 md:py-2 text-right text-xs"></td>
+                                            <td className="px-1.5 py-2 md:px-4 md:py-2 text-right font-mono text-zinc-600 text-[10px]">
+                                                {formatCurrency(currency === 'USD' ? bk.price : bk.price * getRate(pos.type), currency)}
+                                            </td>
+                                            <td className="px-1.5 py-2 md:px-4 md:py-2 text-right font-mono font-bold text-zinc-300 text-[10px] md:text-sm">
+                                                <PrivacyMask value={formatMoney(bkValue)} />
+                                            </td>
+                                            <td className="px-1.5 py-2 md:px-4 md:py-2 text-right"></td>
+                                        </tr>
+                                    )
+                                })}
+                                </React.Fragment>
                             )
                         })}
                         {filteredAndSorted.length === 0 && (
