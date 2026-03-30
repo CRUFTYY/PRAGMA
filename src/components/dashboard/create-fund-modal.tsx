@@ -17,12 +17,21 @@ export type FundAsset = {
 }
 
 interface CreateFundModalProps {
-    children: React.ReactNode
+    children?: React.ReactNode
     onCreated?: () => void
+    open?: boolean
+    onOpenChange?: (open: boolean) => void
 }
 
-export function CreateFundModal({ children, onCreated }: CreateFundModalProps) {
-    const [open, setOpen] = useState(false)
+export function CreateFundModal({ children, onCreated, open: controlledOpen, onOpenChange }: CreateFundModalProps) {
+    const [internalOpen, setInternalOpen] = useState(false)
+    const open = controlledOpen !== undefined ? controlledOpen : internalOpen
+    
+    const setOpen = (newOpen: boolean) => {
+        setInternalOpen(newOpen)
+        onOpenChange?.(newOpen)
+    }
+
     const [fundName, setFundName] = useState('')
     const [assets, setAssets] = useState<FundAsset[]>([])
     
@@ -140,9 +149,11 @@ export function CreateFundModal({ children, onCreated }: CreateFundModalProps) {
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-                {children}
-            </DialogTrigger>
+            {children && (
+                <DialogTrigger asChild>
+                    {children}
+                </DialogTrigger>
+            )}
             <DialogContent className="bg-zinc-950/95 backdrop-blur-xl border border-[var(--widget-border)] text-white w-full max-w-md shadow-2xl overflow-hidden sm:rounded-2xl p-0">
                 <div className="p-6 border-b border-white/5 bg-white/[0.02]">
                     <DialogHeader>

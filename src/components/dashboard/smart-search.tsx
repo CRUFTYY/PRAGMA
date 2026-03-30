@@ -51,6 +51,7 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
     const [isLoading, setIsLoading] = useState(false)
     const [isFocused, setIsFocused] = useState(false)
     const [hasTyped, setHasTyped] = useState(false) // Track if user initiated a search
+    const [isFundModalOpen, setIsFundModalOpen] = useState(false)
 
     const debouncedQuery = useDebounce(query, 300)
     const isInitialMount = useRef(true)
@@ -85,7 +86,7 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
                     ? MAGNIFICENT_SEVEN.filter(a => a.type === filterType)
                     : MAGNIFICENT_SEVEN;
                 // Add funds to defaults if applicable
-                const fundsToAdd = (!filterType || filterType === 'FUND') ? userFunds : [];
+                const fundsToAdd = (filterType !== 'FIAT') ? userFunds : [];
                 setResults([...fundsToAdd, ...defaultOptions]);
                 return
             }
@@ -230,7 +231,7 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
                             {results.length > 0 ? (
                                 <motion.ul className="max-h-64 overflow-y-auto divide-y divide-[var(--widget-border)] pointer-events-auto custom-scrollbar">
                                     
-                                    {!debouncedQuery && (!filterType || filterType === 'FUND') && (
+                                    {(!debouncedQuery && filterType !== 'FIAT') && (
                                         <>
                                             <div className="px-4 py-2 bg-zinc-900/80 sticky top-0 z-10 text-[10px] font-bold text-zinc-500 tracking-widest uppercase border-b border-[var(--widget-border)] backdrop-blur-md">
                                                 Tus Fondos
@@ -276,16 +277,17 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
                                                 </motion.li>
                                             ))}
                                             
-                                            <CreateFundModal onCreated={() => {
-                                                // trigger reload of funds by losing focus and gaining focus 
-                                                setIsFocused(false);
-                                                setTimeout(() => setIsFocused(true), 100);
-                                            }}>
-                                                <div className="px-4 py-3 flex items-center justify-center bg-zinc-900/30 hover:bg-zinc-800 cursor-pointer group transition-colors text-xs font-bold text-zinc-400 hover:text-[#22c55e] mb-2 border-b border-[var(--widget-border)]">
-                                                    <PlusCircle className="w-4 h-4 mr-2" />
-                                                    NUEVO FONDO DE INVERSIÓN
-                                                </div>
-                                            </CreateFundModal>
+                                            <div 
+                                                onMouseDown={(e) => {
+                                                    e.preventDefault();
+                                                    setIsFundModalOpen(true);
+                                                    setIsFocused(false);
+                                                }}
+                                                className="px-4 py-3 flex items-center justify-center bg-zinc-900/30 hover:bg-zinc-800 cursor-pointer group transition-colors text-xs font-bold text-zinc-400 hover:text-[#22c55e] mb-2 border-b border-[var(--widget-border)]"
+                                            >
+                                                <PlusCircle className="w-4 h-4 mr-2" />
+                                                NUEVO FONDO DE INVERSIÓN
+                                            </div>
 
                                             {(!filterType || filterType !== 'FUND') && (
                                                 <div className="px-4 py-2 bg-zinc-900/80 sticky top-0 z-10 text-[10px] font-bold text-zinc-500 tracking-widest uppercase border-b border-[var(--widget-border)] backdrop-blur-md">
@@ -350,6 +352,17 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
                     )}
                 </AnimatePresence>
             </div>
+
+            <CreateFundModal 
+                open={isFundModalOpen} 
+                onOpenChange={setIsFundModalOpen}
+                onCreated={() => {
+                    // Refresh funds locally by simply closing the modal
+                    // The effect hooks will pick it up on next render or re-focus
+                    setHasTyped(false);
+                    setIsFocused(true);
+                }}
+            />
         </div>
     )
 }
