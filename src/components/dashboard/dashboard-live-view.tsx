@@ -59,11 +59,12 @@ export function DashboardLiveView({ initialPositions, transactions, portfolioNam
         }
     }
 
-    // Helper to get rate for type - Memoized for performance
+    // Helper to get rate for type - Unificado: todo usa MEP excepto stablecoins (cripto)
+    // NOTA: Esta función recibe 'type' del activo. Para el caso de stablecoins,
+    // el tipo es 'FIAT' y el cálculo ya se maneja correctamente en use-portfolio-metrics.
+    // Aquí usamos MEP como tasa universal para display de precio/costo.
     const getRate = useCallback((type: string) => {
-        if (type === 'CRYPTO') return dolarRates?.cripto?.venta || 1300
-        if (type === 'STOCK' || type === 'ETF') return dolarRates?.contadoconliqui?.venta || 1250
-        return dolarRates?.blue?.venta || 1200
+        return dolarRates?.bolsa?.venta || dolarRates?.contadoconliqui?.venta || 1250
     }, [dolarRates])
 
     // Simulation Context
