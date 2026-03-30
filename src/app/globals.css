@@ -448,6 +448,22 @@
 }
 
 /* ═══════════════════════════════════════════════════════════
+   NUMBER TICKER — Odómetro parcial
+   ═══════════════════════════════════════════════════════════ */
+@keyframes digit-roll-in {
+  0% {
+    transform: translateY(60%);
+    opacity: 0;
+    filter: blur(2px);
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+    filter: blur(0px);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
    SILEO TOAST BRANDING ENFORCEMENT
    ═══════════════════════════════════════════════════════════ */
 :root {
