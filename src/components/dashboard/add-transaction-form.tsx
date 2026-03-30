@@ -195,6 +195,7 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
                         >
                             <option value="CRYPTO" className="bg-zinc-950 text-white">Criptoactivos</option>
                             <option value="STOCK" className="bg-zinc-950 text-white">Acciones / ETFs</option>
+                            <option value="FUND" className="bg-zinc-950 text-white">Fondos de Inversión</option>
                             <option value="BOND" className="bg-zinc-950 text-white cursor-pointer hover:bg-zinc-800">Bonos</option>
                             <option value="FIAT" className="bg-zinc-950 text-white">Divisas / Liquidez</option>
                         </select>

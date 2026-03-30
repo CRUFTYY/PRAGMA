@@ -81,7 +81,7 @@ export function WealthProjection({ initialWealth, currency = 'USD' }: WealthProj
     const mepRate = dolarRates?.bolsa?.venta || dolarRates?.contadoconliqui?.venta || 1400
 
     const [inputWealth, setInputWealth] = useState(Math.round(initialWealth))
-    const [monthlyContribution, setMonthlyContribution] = useState(isARS ? 500000 : 500)
+    const [monthlyContribution, setMonthlyContribution] = useState(isARS ? 500 * mepRate : 500)
     const [years, setYears] = useState(10)
     const [rate, setRate] = useState(8)
 
@@ -93,10 +93,20 @@ export function WealthProjection({ initialWealth, currency = 'USD' }: WealthProj
         // Update if it's the first time we get a valid value, OR if the currency changed.
         if ((!hasInitialized.current && initialWealth > 0) || lastCurrency.current !== currency) {
             setInputWealth(Math.round(initialWealth))
+            
+            // Adjust monthly contribution state based on currency toggle
+            if (hasInitialized.current && lastCurrency.current !== currency) {
+                if (currency === 'ARS') {
+                    setMonthlyContribution(prev => prev * mepRate)
+                } else if (currency === 'USD') {
+                    setMonthlyContribution(prev => prev / mepRate)
+                }
+            }
+            
             hasInitialized.current = true
             lastCurrency.current = currency
         }
-    }, [initialWealth, currency])
+    }, [initialWealth, currency, mepRate])
 
     const data = useMemo(() => {
         return calculateCompoundInterest(inputWealth, monthlyContribution, rate, years)
@@ -106,8 +116,10 @@ export function WealthProjection({ initialWealth, currency = 'USD' }: WealthProj
     const finalPrincipal = data[data.length - 1]?.principal || 0
     const finalInterest = finalValue - finalPrincipal
     // Slider limits based on currency
-    const contributionMax = isARS ? 10_000_000 : 10_000
-    const contributionStep = isARS ? 50_000 : 50
+    const maxWealth = isARS ? 100_000 * mepRate : 100_000;
+    const wealthStep = isARS ? 1_000 * (mepRate / 1000) * 100 : 1000; // Roughly proportional steps
+    const contributionMax = isARS ? 10_000 * mepRate : 10_000;
+    const contributionStep = isARS ? 50 * (mepRate / 1000) * 100 : 50;
 
     return (
         <div className="space-y-6">
@@ -124,8 +136,8 @@ export function WealthProjection({ initialWealth, currency = 'USD' }: WealthProj
                             <input
                                 type="range"
                                 min="0"
-                                max={isARS ? 50_000_000 : 100_000}
-                                step={isARS ? 100_000 : 1000}
+                                max={maxWealth}
+                                step={wealthStep}
                                 value={inputWealth}
                                 onChange={(e) => setInputWealth(Number(e.target.value))}
                                 className="w-full accent-emerald-500 h-1.5 bg-zinc-800 rounded-lg appearance-none cursor-pointer"
