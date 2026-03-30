@@ -158,9 +158,9 @@ export function PriceProvider({ children, initialPrices, initialRates, symbols, 
         }
 
         updateRates()
-        const interval = setInterval(updateRates, 2 * 60 * 1000) // Every 2 minutes — lightweight API
+        const interval = setInterval(updateRates, refreshInterval * 1000)
         return () => clearInterval(interval)
-    }, [])
+    }, [refreshInterval])
 
     // Fetch extended market prices
     useEffect(() => {
