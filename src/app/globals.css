@@ -465,32 +465,32 @@
   --sileo-btn-bg: rgba(255, 255, 255, 0.05) !important;
   --sileo-btn-bg-hover: rgba(255, 255, 255, 0.1) !important;
   --sileo-btn-color: #ffffff !important;
-
-  --sileo-btn-color: #ffffff !important;
 }
 
-/* Aplicar el diseño directamente al contenedor clicable (hitbox) para que coincidan al 100% */
+/* Reducir el ancho del contenedor para que el hitbox coincida con la píldora visual */
 [data-sileo-toast] {
-  width: fit-content !important;
+  width: auto !important;
   min-width: 200px !important;
-  max-width: 420px !important;
-  background: var(--sileo-tone-bg) !important;
-  border: 1px solid rgba(255,255,255,0.1) !important;
-  box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.9) !important;
-  border-radius: 14px !important;
-  overflow: hidden !important;
+  max-width: 90vw !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
   display: flex !important;
-  align-items: center !important;
   justify-content: center !important;
 }
 
-/* Limpiar estilos de los hijos para evitar duplicados o hitboxes desfasados */
 [data-sileo-toast] .sileo-item, 
 [data-sileo-toast] .sileo-element {
-  border: none !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  width: 100% !important;
+  background: var(--sileo-tone-bg) !important;
+  border: 1px solid rgba(255,255,255,0.12) !important;
+  box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 1) !important;
+  border-radius: 14px !important;
+  padding: 10px 16px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  white-space: nowrap !important;
+  width: max-content !important;
 }
 
 [data-sileo-toast] [data-sileo-title], .sileo-title {
