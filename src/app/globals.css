@@ -465,32 +465,38 @@
   --sileo-btn-bg: rgba(255, 255, 255, 0.05) !important;
   --sileo-btn-bg-hover: rgba(255, 255, 255, 0.1) !important;
   --sileo-btn-color: #ffffff !important;
+  /* Reset general width for Sileo */
+  --sileo-width: auto !important;
 }
 
-/* Reducir el ancho del contenedor para que el hitbox coincida con la píldora visual */
+/* Sileo: El contenedor es un pasillo transparente */
 [data-sileo-toast] {
   width: auto !important;
-  min-width: 200px !important;
-  max-width: 90vw !important;
+  max-width: none !important;
+  pointer-events: none !important;
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
+  overflow: visible !important;
   display: flex !important;
   justify-content: center !important;
 }
 
-[data-sileo-toast] .sileo-item, 
-[data-sileo-toast] .sileo-element {
+/* La píldora es el único elemento sólido y respeta su propio ancho real */
+[data-sileo-toast] > * {
+  pointer-events: auto !important;
+  width: max-content !important;
+  min-width: 200px !important;
   background: var(--sileo-tone-bg) !important;
-  border: 1px solid rgba(255,255,255,0.12) !important;
-  box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 1) !important;
-  border-radius: 14px !important;
-  padding: 10px 16px !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 999px !important;
+  padding: 10px 20px !important;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8) !important;
   display: flex !important;
   align-items: center !important;
-  gap: 10px !important;
-  white-space: nowrap !important;
-  width: max-content !important;
+  gap: 12px !important;
+  white-space: nowrap !important; /* Nunca truncar el texto */
+  overflow: visible !important;
 }
 
 [data-sileo-toast] [data-sileo-title], .sileo-title {
