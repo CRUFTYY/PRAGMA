@@ -11,7 +11,7 @@ type Portfolio = Database['public']['Tables']['portfolios']['Row']
 type Transaction = Database['public']['Tables']['transactions']['Row']
 
 const FIAT_CURRENCIES = [
-    'USD', 'ARS', 'EUR', 'BRL', 'PEN', 'CLP', 'UYU', 'MXN', 'COP', 'GBP', 'CHF', 'JPY', 'CNY'
+    'USD', 'USDT', 'USDC', 'DAI', 'ARS', 'EUR', 'BRL', 'PEN', 'CLP', 'UYU', 'MXN', 'COP', 'GBP', 'CHF', 'JPY', 'CNY'
 ]
 
 interface EditTransactionFormProps {
@@ -201,6 +201,9 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
                                     {assetType !== 'FIAT' && (
                                         <>
                                             <option value="USD" className="bg-zinc-950 text-white">USD</option>
+                                            <option value="USDT" className="bg-zinc-950 text-white">USDT</option>
+                                            <option value="USDC" className="bg-zinc-950 text-white">USDC</option>
+                                            <option value="DAI" className="bg-zinc-950 text-white">DAI</option>
                                             <option value="EUR" className="bg-zinc-950 text-white">EUR</option>
                                             <option value="ARS" className="bg-zinc-950 text-white">ARS</option>
                                         </>
