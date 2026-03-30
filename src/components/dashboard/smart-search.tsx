@@ -1,17 +1,20 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
-import { Search, Loader2, ServerCog } from 'lucide-react'
+import { Search, Loader2, ServerCog, PlusCircle } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useDebounce } from '@/hooks/use-debounce'
 import { AssetLogo } from '@/components/ui/asset-logo'
 import { Input } from '@/components/ui/input'
+import { CreateFundModal } from './create-fund-modal'
 
 export type MarketAsset = {
     symbol: string;
     name: string;
-    type: 'STOCK' | 'CRYPTO' | 'FIAT' | 'BOND';
+    type: 'STOCK' | 'CRYPTO' | 'FIAT' | 'BOND' | 'FUND';
     exchange?: string;
+    fundId?: string;
+    assets?: any[];
 }
 
 interface SmartSearchProps {
@@ -44,12 +47,33 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
 
     const [query, setQuery] = useState(formatSymbolDisplay(defaultValue, filterType))
     const [results, setResults] = useState<MarketAsset[]>(MAGNIFICENT_SEVEN)
+    const [userFunds, setUserFunds] = useState<MarketAsset[]>([])
     const [isLoading, setIsLoading] = useState(false)
     const [isFocused, setIsFocused] = useState(false)
     const [hasTyped, setHasTyped] = useState(false) // Track if user initiated a search
 
     const debouncedQuery = useDebounce(query, 300)
     const isInitialMount = useRef(true)
+
+    // Load User Funds
+    useEffect(() => {
+        let mounted = true;
+        const loadFunds = async () => {
+            try {
+                const res = await fetch('/api/market/funds');
+                if (res.ok && mounted) {
+                    const data = await res.json();
+                    if (Array.isArray(data)) {
+                        setUserFunds(data);
+                    }
+                }
+            } catch (e) {
+                console.error('Failed to load funds', e);
+            }
+        };
+        loadFunds();
+        return () => { mounted = false; };
+    }, [isFocused]);
 
     useEffect(() => {
         if (!isFocused) return;
@@ -60,7 +84,9 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
                 const defaultOptions = filterType && filterType !== 'FIAT'
                     ? MAGNIFICENT_SEVEN.filter(a => a.type === filterType)
                     : MAGNIFICENT_SEVEN;
-                setResults(defaultOptions)
+                // Add funds to defaults if applicable
+                const fundsToAdd = (!filterType || filterType === 'FUND') ? userFunds : [];
+                setResults([...fundsToAdd, ...defaultOptions]);
                 return
             }
 
@@ -75,10 +101,14 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
                 const typeParam = filterType && filterType !== 'FIAT' ? `&type=${filterType}` : '';
                 const res = await fetch(`/api/market/search?q=${encodeURIComponent(debouncedQuery)}${typeParam}`)
                 const data = await res.json()
-                setResults(Array.isArray(data) ? data : [])
+                
+                const validApiResults = Array.isArray(data) ? data : [];
+                const matchedFunds = userFunds.filter(f => f.symbol.toLowerCase().includes(debouncedQuery.toLowerCase()) || f.name.toLowerCase().includes(debouncedQuery.toLowerCase()));
+                
+                setResults([...matchedFunds, ...validApiResults])
             } catch (error) {
                 console.error("Search fetch error:", error)
-                setResults([])
+                setResults(userFunds.filter(f => f.symbol.toLowerCase().includes(debouncedQuery.toLowerCase())))
             } finally {
                 setIsLoading(false)
                 isInitialMount.current = false
@@ -86,7 +116,7 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
         }
 
         fetchResults()
-    }, [debouncedQuery, isFocused, filterType, defaultValue, hasTyped])
+    }, [debouncedQuery, isFocused, filterType, defaultValue, hasTyped, userFunds])
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setQuery(e.target.value)
@@ -198,8 +228,75 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
                             exit="exit"
                         >
                             {results.length > 0 ? (
-                                <motion.ul className="max-h-64 overflow-y-auto divide-y divide-[var(--widget-border)] pointer-events-auto">
-                                    {results.map((asset, index) => (
+                                <motion.ul className="max-h-64 overflow-y-auto divide-y divide-[var(--widget-border)] pointer-events-auto custom-scrollbar">
+                                    
+                                    {!debouncedQuery && (!filterType || filterType === 'FUND') && (
+                                        <>
+                                            <div className="px-4 py-2 bg-zinc-900/80 sticky top-0 z-10 text-[10px] font-bold text-zinc-500 tracking-widest uppercase border-b border-[var(--widget-border)] backdrop-blur-md">
+                                                Tus Fondos
+                                            </div>
+                                            {userFunds.length === 0 && (
+                                                <div className="px-4 py-3 text-xs text-zinc-600 italic text-center">
+                                                    No tienes fondos creados aún.
+                                                </div>
+                                            )}
+                                            {userFunds.map((asset, index) => (
+                                                <motion.li
+                                                    key={`fund-${asset.symbol}-${index}`}
+                                                    className="px-4 py-3 flex items-center justify-between hover:bg-zinc-800/50 cursor-pointer group transition-colors"
+                                                    variants={itemVariants}
+                                                    layout
+                                                    onClick={() => {
+                                                        onSelect(asset)
+                                                        if (clearOnSelect) {
+                                                            setQuery("")
+                                                        } else {
+                                                            setQuery(formatSymbolDisplay(asset.symbol, asset.type))
+                                                        }
+                                                        setIsFocused(false)
+                                                    }}
+                                                    onMouseDown={(e) => e.preventDefault()}
+                                                >
+                                                    <div className="flex items-center gap-3 min-w-0">
+                                                        <AssetLogo symbol={asset.symbol} type={asset.type} className="w-8 h-8 flex-shrink-0 rounded-lg shadow-sm" />
+                                                        <div className="flex flex-col items-start truncate min-w-0">
+                                                            <span className="text-sm font-bold text-white group-hover:text-[#22c55e] transition-colors truncate">
+                                                                {formatSymbolDisplay(asset.symbol, asset.type)}
+                                                            </span>
+                                                            <span className="text-xs text-[var(--text-tertiary)] truncate max-w-[200px] md:max-w-xs">
+                                                                {asset.name}
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                    <div className="flex items-center gap-2 pl-2">
+                                                        <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-400 border border-emerald-500/20 bg-emerald-500/10 px-1.5 py-0.5 rounded transition-colors">
+                                                            FONDO
+                                                        </span>
+                                                    </div>
+                                                </motion.li>
+                                            ))}
+                                            
+                                            <CreateFundModal onCreated={() => {
+                                                // trigger reload of funds by losing focus and gaining focus 
+                                                setIsFocused(false);
+                                                setTimeout(() => setIsFocused(true), 100);
+                                            }}>
+                                                <div className="px-4 py-3 flex items-center justify-center bg-zinc-900/30 hover:bg-zinc-800 cursor-pointer group transition-colors text-xs font-bold text-zinc-400 hover:text-[#22c55e] mb-2 border-b border-[var(--widget-border)]">
+                                                    <PlusCircle className="w-4 h-4 mr-2" />
+                                                    NUEVO FONDO DE INVERSIÓN
+                                                </div>
+                                            </CreateFundModal>
+
+                                            {(!filterType || filterType !== 'FUND') && (
+                                                <div className="px-4 py-2 bg-zinc-900/80 sticky top-0 z-10 text-[10px] font-bold text-zinc-500 tracking-widest uppercase border-b border-[var(--widget-border)] backdrop-blur-md">
+                                                    Las 7 Magníficas
+                                                </div>
+                                            )}
+                                        </>
+                                    )}
+
+                                    {/* Normal map for search or default items not rendered above */}
+                                    {results.filter(a => debouncedQuery ? true : a.type !== 'FUND').map((asset, index) => (
                                         <motion.li
                                             key={`${asset.symbol}-${index}`}
                                             className="px-4 py-3 flex items-center justify-between hover:bg-[var(--btn-bg-hover)] cursor-pointer group transition-colors"
@@ -215,7 +312,6 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
                                                 setIsFocused(false)
                                             }}
                                             onMouseDown={(e) => {
-                                                // Prevenir onBlur del input para que el click funcione instantáneamente
                                                 e.preventDefault()
                                             }}
                                         >
@@ -231,7 +327,7 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
                                                 </div>
                                             </div>
                                             <div className="flex items-center gap-2 pl-2">
-                                                <span className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-tertiary)] border border-[var(--widget-border)] px-1.5 py-0.5 rounded group-hover:border-[#22c55e]/30 group-hover:text-[#22c55e] transition-colors">
+                                                <span className={`text-[10px] font-bold uppercase tracking-widest px-1.5 py-0.5 rounded border transition-colors ${asset.type === 'FUND' ? 'text-emerald-400 border-emerald-500/20 bg-emerald-500/10' : 'text-[var(--text-tertiary)] border-[var(--widget-border)] group-hover:border-[#22c55e]/30 group-hover:text-[#22c55e]'}`}>
                                                     {asset.type}
                                                 </span>
                                             </div>
