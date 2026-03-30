@@ -466,19 +466,31 @@
   --sileo-btn-bg-hover: rgba(255, 255, 255, 0.1) !important;
   --sileo-btn-color: #ffffff !important;
 
-  --sileo-width: max-content !important;
+  --sileo-btn-color: #ffffff !important;
 }
 
-/* Solo repintar el texto y borders nativos del interior de la píldora, no los bordes invisibles */
+/* Aplicar el diseño directamente al contenedor clicable (hitbox) para que coincidan al 100% */
 [data-sileo-toast] {
-  pointer-events: none !important;
+  width: fit-content !important;
+  min-width: 200px !important;
+  max-width: 420px !important;
+  background: var(--sileo-tone-bg) !important;
+  border: 1px solid rgba(255,255,255,0.1) !important;
+  box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.9) !important;
+  border-radius: 14px !important;
+  overflow: hidden !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
 }
 
-[data-sileo-toast] .sileo-item, .sileo-element {
-  pointer-events: auto !important;
-  border: 1px solid rgba(255,255,255,0.08) !important;
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.8) !important;
-  border-radius: 12px !important;
+/* Limpiar estilos de los hijos para evitar duplicados o hitboxes desfasados */
+[data-sileo-toast] .sileo-item, 
+[data-sileo-toast] .sileo-element {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  width: 100% !important;
 }
 
 [data-sileo-toast] [data-sileo-title], .sileo-title {
