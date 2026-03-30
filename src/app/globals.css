@@ -474,29 +474,32 @@
   width: auto !important;
   max-width: none !important;
   pointer-events: none !important;
+  width: 350px !important;
+  pointer-events: none !important; /* El shell no captura clicks */
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
-  overflow: visible !important;
   display: flex !important;
-  justify-content: center !important;
+  justify-content: center !important; /* Centramos la píldora real */
+  overflow: visible !important;
 }
 
-/* La píldora es el único elemento sólido y respeta su propio ancho real */
-[data-sileo-toast] > * {
-  pointer-events: auto !important;
-  width: max-content !important;
-  min-width: 200px !important;
+/* El elemento visible es el único sólido y clicable */
+[data-sileo-toast] .sileo-item, 
+[data-sileo-toast] .sileo-element,
+[data-sileo-toast] > div {
+  pointer-events: auto !important; /* Captura clicks solo aquí */
   background: var(--sileo-tone-bg) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 999px !important; /* Forma de píldora redonda */
   padding: 10px 20px !important;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8) !important;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.9) !important;
   display: flex !important;
   align-items: center !important;
   gap: 12px !important;
-  white-space: nowrap !important; /* Nunca truncar el texto */
-  overflow: visible !important;
+  white-space: nowrap !important; /* Crucial para evitar el 'Exp' truncado */
+  width: max-content !important;
+  min-width: 200px !important;
 }
 
 [data-sileo-toast] [data-sileo-title], .sileo-title {
