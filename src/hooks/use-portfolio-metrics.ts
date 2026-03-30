@@ -36,11 +36,17 @@ export function usePortfolioMetrics({
         let tcARS = new Decimal(0)
 
         // Helper for rate access inside loop
-        const getRateRaw = (type: string) => {
-            const t = (type || '').toUpperCase();
-            if (t === 'CRYPTO') return dolarRates?.cripto?.venta || 1300
-            if (t === 'STOCK' || t === 'ETF') return dolarRates?.contadoconliqui?.venta || 1250
-            return dolarRates?.blue?.venta || 1200
+        // Regla de conversión: Stablecoins → dólar cripto, todo lo demás → dólar MEP
+        const STABLECOIN_SYMBOLS = ['USD', 'USDT', 'USDC', 'DAI', 'BUSD', 'UST', 'CASH'];
+        const mepRate = dolarRates?.bolsa?.venta || dolarRates?.contadoconliqui?.venta || 1250;
+        const criptoRate = dolarRates?.cripto?.venta || 1300;
+
+        const getRateRaw = (type: string, symbol?: string) => {
+            const sym = (symbol || '').toUpperCase();
+            // Solo stablecoins usan dólar cripto
+            if (STABLECOIN_SYMBOLS.includes(sym)) return criptoRate;
+            // Todo lo demás (acciones, cripto, bonos, FIAT genérico) → dólar MEP
+            return mepRate;
         }
 
         const usdOverride = simActive && adjustments['USD_RATE'] > 0 ? adjustments['USD_RATE'] : null
@@ -98,8 +104,8 @@ export function usePortfolioMetrics({
             const valueUSD = new Decimal(pos.quantity).times(price);
             const posTotalCostUSD = new Decimal(pos.totalCost);
 
-            // ARS Conversion per asset type
-            const rate = getRateRaw(pos.type);
+            // ARS Conversion: stablecoins → cripto, resto → MEP
+            const rate = getRateRaw(pos.type, pos.symbol);
             const valueARS = valueUSD.times((simActive && usdOverride !== null) ? usdOverride : rate);
             const posTotalCostARS = posTotalCostUSD.times(rate);
 
@@ -148,7 +154,7 @@ export function usePortfolioMetrics({
 
         // Global ROI Math including Historical Performance
         const historicalMemoryUSD = adjUSD;
-        const historicalMemoryARS = adjUSD.times(getRateRaw('FIAT')); // Simplified conversion for ROI memory
+        const historicalMemoryARS = adjUSD.times(mepRate); // Memoria histórica siempre en MEP
         
         const memoryOffset = currency === 'USD' ? historicalMemoryUSD : historicalMemoryARS;
 
