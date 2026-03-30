@@ -2,19 +2,19 @@
 
 import { useState } from 'react'
 import Image from 'next/image'
-import { Building2, Bitcoin, ScrollText } from 'lucide-react'
+import { Building2, Bitcoin, ScrollText, PieChart } from 'lucide-react'
 
 interface AssetLogoProps {
     symbol: string
-    type: 'STOCK' | 'CRYPTO' | 'FIAT' | 'BOND'
+    type: 'STOCK' | 'CRYPTO' | 'FIAT' | 'BOND' | 'FUND'
     className?: string
 }
 
 export function AssetLogo({ symbol, type, className = "w-8 h-8" }: AssetLogoProps) {
     const [error, setError] = useState(false)
 
-    if (error || !symbol || type === 'BOND') {
-        const Icon = type === 'CRYPTO' ? Bitcoin : (type === 'BOND' ? ScrollText : Building2)
+    if (error || !symbol || type === 'BOND' || type === 'FUND') {
+        const Icon = type === 'CRYPTO' ? Bitcoin : (type === 'BOND' ? ScrollText : (type === 'FUND' ? PieChart : Building2))
         return (
             <div className={`${className} bg-white/5 flex items-center justify-center rounded-lg text-zinc-500`}>
                 <Icon className="w-1/2 h-1/2" />

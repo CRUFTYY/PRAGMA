@@ -148,3 +148,27 @@ enum payment_status {
   FAILED
   REFUNDED
 }
+
+model investment_funds {
+  id          String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id     String         @db.Uuid
+  name        String
+  description String?
+  created_at  DateTime       @default(now()) @db.Timestamptz(6)
+  assets      fund_assets[]
+
+  @@index([user_id], map: "idx_funds_user")
+  @@map("investment_funds")
+}
+
+model fund_assets {
+  id        String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  fund_id   String           @db.Uuid
+  symbol    String
+  type      String
+  weight    Decimal          @db.Decimal
+  fund      investment_funds @relation(fields: [fund_id], references: [id], onDelete: Cascade)
+
+  @@index([fund_id], map: "idx_fund_assets_fund")
+  @@map("fund_assets")
+}
