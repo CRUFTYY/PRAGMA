@@ -11,93 +11,76 @@
 
 ## Introducción
 
-**PRAGMA.investments** no es solo un tracker de portafolios. Es un sistema integral de gobernanza de capital diseñado para inversores que buscan alinear su ejecución financiera con una tesis lógica y estructurada.
+**PRAGMA.investments** no es solo un tracker de portafolios. Es un sistema integral de **Gobernanza de Capital** diseñado para inversores que buscan alinear su ejecución financiera con una tesis lógica y estructurada. 
 
-En un mercado saturado de ruido y volatilidad, PRAGMA.investments actúa como un **filtro de racionalidad**:
-- **Centraliza** la visión financiera (Cripto, Acciones, Liquidez).
-- **Audita** decisiones de inversión (Registro de Tesis vs. Apuestas).
-- **Calcula** la deriva de portafolio (Desviación del plan original).
-- **Simula** escenarios futuros (Devaluación, Inflación, Escenarios Hipotéticos).
+En un mercado saturado de ruido y volatilidad, PRAGMA actúa como un **filtro de racionalidad**, permitiéndote consolidar activos (Cripto, Acciones, Bonos, Liquidez) y auditar cada movimiento bajo el lente de una "Bitácora de Tesis".
 
-> **Documentación Completa:** Para ver el detalle técnico y funcional del proyecto, consulta el [Product Requirements Document (PRD)](./PRD.md).
-> 
-> **Fuentes de Datos:** Para conocer el origen y la actualización de la información financiera (Dólares, Inflación, Cedears, etc.), consulta las [Fuentes de Datos](./fuentes_de_datos.md).
-> 
-> **Métricas Financieras:** Para entender cómo se calculan el Alpha, Sharpe Ratio, Volatilidad y Drawdown, consulta la [Guía de Métricas](./METRICS_GUIDE.md).
-> 
-> **Roadmap:** Consulta las próximas funcionalidades y mejoras planeadas en el [Roadmap del Proyecto](./ROADMAP.md).
+> [!TIP]
+> **Documentación Adicional:**
+> - [Product Requirements Document (PRD)](./PRD.md)
+> - [Fuentes de Datos](./fuentes_de_datos.md)
+> - [Guía de Métricas Financieras](./METRICS_GUIDE.md)
+> - [Roadmap del Proyecto](./ROADMAP.md)
 
 ---
 
-## Características Principales
+## Pilares de Valor (The System)
 
-### Dashboard Unificado (The Cockpit)
-Centro de control con **Net Worth Global** consolidado. Soporte multimoneda (USD/ARS), tickers en vivo (Dólar Blue, MEP, Crypto) y gráficos de distribución de activos en tiempo real.
+### 1. Visibilidad (The Cockpit)
+- **Net Worth Global**: Consolidación total de patrimonio en tiempo real.
+- **Soporte Multimoneda**: Gestión nativa de **USD/ARS** con tipos de cambio (Blue, MEP, Crypto) actualizados dinámicamente.
+- **Mercado Argentino**: Seguimiento especializado de **Cedears** (ratios y paridad) y **Bonos Soberanos** (AL30, GD30, etc.).
+- **Mapa de Calor & Exposición**: Visualización geográfica y por clase de activo de la distribución de riqueza.
 
-### Bitácora de Tesis
-La funcionalidad estrella. Cada transacción exige una **justificación lógica**. PRAGMA.investments audita tus decisiones: ¿Fue inversión a largo plazo o especulación? Aprendé de tus aciertos y errores con un diario de trading integrado.
+### 2. Análisis (The Audit)
+- **Bitácora de Tesis**: Cada operación exige una justificación. Audita si tus decisiones fueron inversiones racionales o sesgos especulativos.
+- **Motor de Riesgo**: Medición de **Sharpe Ratio, Alpha, Beta y Volatilidad** para entender la calidad de tu retorno.
+- **Leak Finder**: Identificación de "fugas de riqueza" (gastos recurrentes) y cálculo de su costo de oportunidad proyectado.
+- **Calendario de Dividendos**: Tracking automático de flujos de caja futuros y proyectados.
 
-### Simulador de Escenarios (Sandbox)
-Herramienta de proyección financiera con **Stress Tests**. Simulá variaciones macroeconómicas (ej: subida del dólar + caída de BTC) y visualizá el impacto en tu patrimonio antes de que suceda.
-
-### Soporte Multimoneda Inteligente
-Manejo nativo de **USD** y **ARS** con conversiones dinámicas basadas en tipos de cambio reales de mercado.
-
-### Privacidad y Seguridad
-**Trust but Verify.** No requiere conectar cuentas bancarias. Vos controlas los datos de entrada, el sistema los valora. Seguridad RLS (Row Level Security) para garantizar que solo vos ves tus datos.
+### 3. Ejecución (The Sandbox)
+- **Simulador de Escenarios**: Stress tests macroeconómicos. ¿Qué pasa si el dólar sube 50% y el Nasdaq cae 20%?
+- **Sintetizador de Fondos**: Creación de fondos de inversión propios e índices personalizados para benchmark interno.
+- **Reportes Profesionales**: Generación de informes en PDF con estética premium para revisiones periódicas.
+- **Monetización Pro**: Integración con **Mercado Pago** para acceso a funcionalidades avanzadas de gobernanza.
 
 ---
 
 ## Stack Tecnológico
 
-El proyecto está construido sobre una arquitectura moderna, robusta y escalable:
+Construido sobre una infraestructura de vanguardia para garantizar alta precisión y performance:
 
-- **Frontend**: [Next.js 14](https://nextjs.org/) (App Router, Server Components).
-- **Lenguaje**: [TypeScript](https://www.typescriptlang.org/) para tipado estático estricto.
-- **Base de Datos**: [Supabase](https://supabase.com/) (PostgreSQL) con Row Level Security (RLS).
-- **ORM**: [Prisma](https://www.prisma.io/) para gestión de esquema y consultas tipadas.
-- **Estilos**: [Tailwind CSS](https://tailwindcss.com/) + [Radix UI](https://www.radix-ui.com/).
-- **Animaciones**: `framer-motion` y `tailwindcss-animate`.
-- **Iconos**: `lucide-react`.
+- **Frontend**: [Next.js 16](https://nextjs.org/) (App Router, React 19, Server Components).
+- **Cálculo Preciso**: `decimal.js` para evitar errores de punto flotante en finanzas.
+- **Gráficos & Visualización**: `recharts` y `framer-motion` para una interfaz viva y densa en datos.
+- **Base de Datos & ORM**: [Supabase](https://supabase.com/) (PostgreSQL) + [Prisma](https://www.prisma.io/) (RLS habilitado).
+- **Diseño**: Tailwind CSS 4 + Sileo + Lucide Icons.
+- **Integraciones**: Yahoo Finance 2 API y Mercado Pago SDK.
 
 ---
 
 ## Estructura del Proyecto
 
-Vista general de la arquitectura de la aplicación:
-
 ```bash
 PRAGMA.investments/
-├── prisma/                 # Esquema y migraciones de base de datos
-│   └── schema.prisma       # Definición de modelos (Portfolio, Transaction, Asset, etc.)
-├── public/                 # Archivos estáticos
+├── prisma/                 # Esquema y migraciones de DB
+├── public/                 # Assets estáticos y logos
 ├── src/
-│   ├── app/                # Next.js App Router (Rutas y Páginas)
-│   │   ├── (marketing)/    # Rutas de marketing (Landing page)
-│   │   ├── api/            # API Endpoints
-│   │   ├── auth/           # Rutas de autenticación
-│   │   ├── dashboard/      # Panel principal (protegido)
-│   │   │   ├── portfolios/ # Gestión de portafolios
-│   │   │   └── transactions/ # Gestión de transacciones
-│   │   ├── globals.css     # Estilos globales
-│   │   └── layout.tsx      # Layout raíz y metadata
-│   ├── components/         # Componentes React reutilizables
-│   │   ├── dashboard/      # Widgets específicos del dashboard
-│   │   ├── ui/             # Componentes base de UI
-│   │   ├── auth-button.tsx # Componente de autenticación
-│   │   └── footer.tsx      # Componente de pie de página global
-│   ├── context/            # Contextos de React (Precios, Simulación)
-│   ├── hooks/              # Hooks personalizados
-│   ├── lib/                # Utilidades y lógica de negocio
-│   │   ├── database.types.ts # Definiciones de tipos de base de datos
-│   │   ├── finance.ts      # Lógica financiera (Cálculos PnL, ROI)
-│   │   └── supabase.ts     # Cliente Supabase
-│   ├── types/              # Definiciones de tipos TypeScript globales
-│   └── middleware.ts       # Middleware de seguridad y rutas
-├── .env.local              # Variables de entorno
-├── next.config.mjs         # Configuración de Next.js
-├── package.json            # Dependencias y scripts
-└── tsconfig.json           # Configuración de TypeScript
+│   ├── app/                # Next.js App Router (Rutas y Lógica Server)
+│   │   ├── api/            # Endpoints: Checkout, Cron, Market, News, Alerts
+│   │   ├── dashboard/      # Rutas Core: Analytics, Bonds, Exposure, Heatmap, Leak-Finder
+│   │   └── (marketing)/    # Landing Page
+│   ├── components/         # UI & Widgets Premium
+│   │   ├── dashboard/      # Widgets: Radar de Coherencia, Hero, Simulations, Import
+│   │   └── ui/             # Design System tokens
+│   ├── context/            # Global State: PriceContext, SimulationContext
+│   ├── lib/                # Engine Financiero
+│   │   ├── risk.ts         # Cálculo de Alpha, Beta, Sharpe
+│   │   ├── finance.ts      # PnL & ROI Logic
+│   │   ├── bonds_data.ts   # Lógica de Amortización de Bonos
+│   │   └── exchange.ts     # Tipos de Cambio Multimoneda
+│   └── types/              # Tipos TypeScript Estrictos
+└── package.json            # Ciclo de vida y dependencias
 ```
 
 ---
@@ -105,54 +88,30 @@ PRAGMA.investments/
 ## Comenzando
 
 ### Prerrequisitos
-- Node.js 18+
-- npm o pnpm
-- Cuenta en Supabase
+- Node.js 20+
+- Gestión de paquetes: `npm` o `pnpm`
+- Instancia de PostgreSQL (Supabase recomendado)
 
-### Instalación
-
-1.  **Clonar el repositorio:**
-    ```bash
-    git clone https://github.com/tu-usuario/pragma.git
-    cd pragma
-    ```
-
-2.  **Instalar dependencias:**
-    ```bash
-    npm install
-    # o
-    pnpm install
-    ```
-
-3.  **Configurar variables de entorno:**
-    Crea un archivo `.env.local` en la raíz del proyecto y configura las credenciales necesarias:
-    ```env
-    NEXT_PUBLIC_SUPABASE_URL=tu_supabase_url
-    NEXT_PUBLIC_SUPABASE_ANON_KEY=tu_supabase_anon_key
-    ```
-
-4.  **Sincronizar base de datos:**
-    ```bash
-    npx prisma db push
-    ```
-
-5.  **Ejecutar el servidor de desarrollo:**
-    ```bash
-    npm run dev
-    ```
+### Instalación Rápida
+1. **Instalar dependencias:** `npm install`
+2. **Configurar .env.local:** Seguir el ejemplo de credenciales de Supabase y Mercado Pago.
+3. **Sincronizar Esquema:** `npx prisma db push`
+4. **Lanzar Entorno:** `npm run dev`
 
 ---
 
 ## Roadmap
 
-Consulta el [Roadmap del Proyecto](./ROADMAP.md) para ver el estado actual del desarrollo y las próximas funcionalidades planeadas.
+- [ ] **Calculadora de Arbitraje** (En desarrollo)
+- [ ] Conectividad automática con APIs de Brokers Locales
+- [ ] Alertas avanzadas vía Telegram/Discord
+- [ ] Optimización de Tax Loss Harvesting
 
 ---
 
 ## Autor
-
-**Elías Mateo · CRUFTY**
+**Elías Mateo · CRUFTY** - [GitHub](https://github.com/cruftyy)
 
 ---
 
-> *"El mercado es un mecanismo para transferir dinero del impaciente al paciente."* - Warren Buffett
+> *"El riesgo viene de no saber lo que estás haciendo."* - Warren Buffett
