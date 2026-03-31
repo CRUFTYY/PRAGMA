@@ -24,6 +24,13 @@ const IMPORTANCE_LABELS: Record<string, string> = {
     ELIMINABLE: 'Eliminable'
 }
 
+const PREDEFINED_CATEGORIES = [
+    'Alimentación', 'Vivienda', 'Transporte', 'Servicios Públicos',
+    'Salud', 'Seguros', 'Suscripciones', 'Entretenimiento',
+    'Ropa y Calzado', 'Educación', 'Deudas y Préstamos',
+    'Impuestos', 'Viajes', 'Mascotas', 'Mantenimiento', 'Otros'
+]
+
 type Expense = {
     id: string
     amount: any
@@ -41,9 +48,11 @@ export function DiagnosticView({ expenses: initialExpenses }: { expenses: Expens
 
     // Formulario (Simplificado para el plan)
     const [amount, setAmount] = useState('')
+    const [currency, setCurrency] = useState<'ARS' | 'USD'>('ARS')
     const [description, setDescription] = useState('')
     const [category, setCategory] = useState('')
     const [importance, setImportance] = useState<'VITAL' | 'ESTRATEGICO' | 'FLEXIBLE' | 'ELIMINABLE'>('FLEXIBLE')
+    const [incomeCurrency, setIncomeCurrency] = useState<'ARS' | 'USD'>('ARS')
 
     // Derivados
     const totalExpenses = useMemo(() => expenses.reduce((acc, curr) => acc + Number(curr.amount), 0), [expenses])
@@ -144,7 +153,7 @@ export function DiagnosticView({ expenses: initialExpenses }: { expenses: Expens
         const newExpense: Expense = {
             id,
             amount: parseFloat(amount),
-            currency: 'ARS',
+            currency: currency,
             description,
             category,
             importance_level: importance,
@@ -241,14 +250,24 @@ export function DiagnosticView({ expenses: initialExpenses }: { expenses: Expens
                     <CardContent className="p-6 h-full flex flex-col">
                         <div className="flex justify-between items-center mb-6">
                             <CardTitle className="text-white">Motor de Flujos (Sankey)</CardTitle>
-                            <div className="flex items-center gap-2">
-                                <span className="text-xs text-zinc-400">Ingreso Estimado:</span>
-                                <input
-                                    type="number"
-                                    value={totalIncome}
-                                    onChange={(e) => setTotalIncome(Number(e.target.value))}
-                                    className="px-2 py-1 bg-zinc-950 border border-zinc-800 rounded text-sm text-white w-28 outline-none focus:border-zinc-700"
-                                />
+                            <div className="flex items-center">
+                                <span className="text-xs text-zinc-400 mr-2">Ingreso Estimado:</span>
+                                <div className="flex bg-zinc-950 border border-zinc-800 rounded">
+                                    <select
+                                        value={incomeCurrency}
+                                        onChange={e => setIncomeCurrency(e.target.value as 'ARS' | 'USD')}
+                                        className="bg-transparent text-xs text-zinc-400 outline-none px-2 rounded-l border-r border-zinc-800 cursor-pointer"
+                                    >
+                                        <option value="ARS">ARS</option>
+                                        <option value="USD">USD</option>
+                                    </select>
+                                    <input
+                                        type="number"
+                                        value={totalIncome}
+                                        onChange={(e) => setTotalIncome(Number(e.target.value))}
+                                        className="px-2 py-1 bg-transparent text-sm text-white w-28 outline-none rounded-r focus:bg-zinc-900"
+                                    />
+                                </div>
                             </div>
                         </div>
                         <div className="flex-1 min-h-[300px]">
@@ -262,7 +281,9 @@ export function DiagnosticView({ expenses: initialExpenses }: { expenses: Expens
                                         node={{ stroke: '#71717a', strokeWidth: 2 }}
                                     >
                                         <Tooltip
-                                            contentStyle={{ backgroundColor: '#18181b', border: '1px solid #27272a', borderRadius: '8px' }}
+                                            contentStyle={{ backgroundColor: '#18181b', border: '1px solid #27272a', borderRadius: '8px', color: '#fff' }}
+                                            itemStyle={{ color: '#fff' }}
+                                            labelStyle={{ color: '#a1a1aa' }}
                                         />
                                     </Sankey>
                                 </ResponsiveContainer>
@@ -308,10 +329,23 @@ export function DiagnosticView({ expenses: initialExpenses }: { expenses: Expens
             <Card className="bg-zinc-900 border-zinc-800">
                 <CardContent className="p-6">
                     <CardTitle className="text-white mb-6">Registro Activo</CardTitle>
-                    <form onSubmit={handleAdd} className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-8 bg-zinc-950 p-4 rounded-xl border border-zinc-800/50">
-                        <input required type="number" step="0.01" value={amount} onChange={e => setAmount(e.target.value)} placeholder="Monto (ARS)" className="bg-zinc-900 border-zinc-800 text-white p-2 rounded outline-none" />
-                        <input required type="text" value={description} onChange={e => setDescription(e.target.value)} placeholder="Descripción textual" className="bg-zinc-900 border-zinc-800 text-white p-2 rounded outline-none" />
-                        <input required type="text" value={category} onChange={e => setCategory(e.target.value)} placeholder="Categoría" className="bg-zinc-900 border-zinc-800 text-white p-2 rounded outline-none" />
+                    <form onSubmit={handleAdd} className="grid grid-cols-1 md:grid-cols-6 gap-4 mb-8 bg-zinc-950 p-4 rounded-xl border border-zinc-800/50">
+                        <div className="flex bg-zinc-900 border border-zinc-800 rounded">
+                            <select value={currency} onChange={e => setCurrency(e.target.value as 'ARS' | 'USD')} className="bg-transparent text-xs text-zinc-400 outline-none px-2 border-r border-zinc-800 cursor-pointer">
+                                <option value="ARS">ARS</option>
+                                <option value="USD">USD</option>
+                            </select>
+                            <input required type="number" step="0.01" value={amount} onChange={e => setAmount(e.target.value)} placeholder="Monto" className="bg-transparent text-white p-2 min-w-0 w-full outline-none" />
+                        </div>
+                        <input required type="text" value={description} onChange={e => setDescription(e.target.value)} placeholder="Descripción textual" className="bg-zinc-900 border-zinc-800 text-white p-2 rounded outline-none md:col-span-2" />
+                        
+                        <div className="relative">
+                            <input required list="categories-list" value={category} onChange={e => setCategory(e.target.value)} placeholder="Categoría" className="bg-zinc-900 border-zinc-800 text-white p-2 rounded outline-none w-full" />
+                            <datalist id="categories-list">
+                                {PREDEFINED_CATEGORIES.map(c => <option key={c} value={c} />)}
+                            </datalist>
+                        </div>
+
                         <select required value={importance} onChange={e => setImportance(e.target.value as any)} className="bg-zinc-900 border-zinc-800 text-white p-2 rounded outline-none">
                             <option value="VITAL">Vital</option>
                             <option value="ESTRATEGICO">Estratégico</option>
@@ -352,7 +386,7 @@ export function DiagnosticView({ expenses: initialExpenses }: { expenses: Expens
                                             </span>
                                         </td>
                                         <td className="px-6 py-4 tabular-nums text-zinc-200 text-right font-medium">
-                                            ${Number(e.amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                            {e.currency === 'USD' ? 'USD ' : '$'}{Number(e.amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                         </td>
                                         <td className="px-6 py-4 flex items-center gap-4">
                                             <button onClick={() => handleDelete(e.id)} className="text-zinc-500 hover:text-red-400 transition-colors p-1 rounded-md hover:bg-red-400/10" aria-label="Eliminar transacción">
