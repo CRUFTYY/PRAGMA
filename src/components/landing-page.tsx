@@ -48,21 +48,7 @@ export default function LandingPage() {
                 <div className="absolute inset-0 bg-[url('/noise.svg')] opacity-20 brightness-100 contrast-150"></div>
             </div>
 
-            {/* Navbar */}
-            <nav className="fixed top-0 w-full z-50 border-b border-white/5 bg-[#050505]/80">
-                <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                        <img src="/logo.svg" alt="PRAGMA.investments Logo" width={32} height={32} className="w-8 h-8 pointer-events-none select-none" suppressHydrationWarning draggable={false} onContextMenu={(e) => e.preventDefault()} />
-                        <span className="font-bold tracking-tight text-sm text-zinc-300 flex items-baseline gap-0.5">
-                            PRAGMA<span className="text-[17px] lowercase opacity-60 font-medium">.investments</span>
-                        </span>
-                    </div>
-                    <div className="flex items-center gap-6">
-                        <AuthButton className="text-sm text-zinc-400 hover:text-white transition-colors" text="Log in" />
-                        <AuthButton />
-                    </div>
-                </div>
-            </nav>
+            {/* Navbar handled by Layout */}
 
             {/* Hero Section (WebGL Shaders + Dashboard Mock) */}
             <ShaderShowcase />
