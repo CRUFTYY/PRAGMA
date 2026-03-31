@@ -114,4 +114,4 @@ PRAGMA.investments/
 
 ---
 
-> *"El riesgo viene de no saber lo que estás haciendo."* - Warren Buffett
+> *"El mercado es un mecanismo para transferir dinero del impaciente al paciente."* - Warren Buffett
