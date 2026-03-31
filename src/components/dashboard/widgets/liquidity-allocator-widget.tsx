@@ -20,10 +20,11 @@ interface LiquidityAllocatorWidgetProps {
 
 export function LiquidityAllocatorWidget({ positions }: LiquidityAllocatorWidgetProps) {
     const { prices = {}, extendedPrices = {} } = usePrices()
-    const { exchangeRates } = useRates()
+    const { exchangeRates, dolarRates } = useRates()
     const [currency, setCurrency] = useState<'USD' | 'ARS'>('USD')
 
-    const arsRate = exchangeRates['USDARS'] || 1000
+    // Use MEP rate (bolsa) as primary ARS conversion, fallback to standard exchange rate, then 1000
+    const arsRate = dolarRates?.bolsa?.venta || exchangeRates['USDARS'] || 1000
 
     // Find initial liquidity from portfolio
     const initialLiquidity = useMemo(() => {
