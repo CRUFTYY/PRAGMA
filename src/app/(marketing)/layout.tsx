@@ -1,5 +1,6 @@
 
 import Footer from '@/components/footer'
+import { LandingNav } from '@/components/landing/landing-nav'
 
 export default function MarketingLayout({
     children,
@@ -8,6 +9,7 @@ export default function MarketingLayout({
 }) {
     return (
         <div className="flex flex-col min-h-screen">
+            <LandingNav />
             <main className="flex-grow">
                 {children}
             </main>
