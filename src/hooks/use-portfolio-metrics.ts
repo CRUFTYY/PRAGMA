@@ -193,7 +193,8 @@ export function usePortfolioMetrics({
         let maxAllocationPct = 0;
         if (totalNonFiat > 0) {
             const maxVal = Math.max(...valued.filter(p => (p.type || 'STOCK').toUpperCase() !== 'FIAT').map(p => (currency === 'USD' ? p.currentValue : p.currentValueARS)));
-            maxAllocationPct = (maxVal / (currency === 'USD' ? nwUSD.toNumber() : nwARS.toNumber())) * 100;
+            // BUGFIX: Se divide contra el capital total INVERTIDO y no contra el Patrimonio Neto (que inflaba la diversificación ilusoriamente).
+            maxAllocationPct = (maxVal / totalNonFiat) * 100;
         }
         
         // Diversification Score Math:
@@ -208,7 +209,17 @@ export function usePortfolioMetrics({
         const growthScore = stockPct >= 40 ? 100 : (stockPct / 40) * 100;
 
         // 5. Rendimiento (Eficiencia Global)
-        const perfScore = Math.max(0, Math.min(100, 50 + gROI));
+        // BUGFIX: Si gROI <= -20% (0), Si gROI = 0% (75), Si gROI >= 10% (100).
+        let perfScore = 0;
+        if (gROI >= 10) {
+            perfScore = 100;
+        } else if (gROI <= -20) {
+            perfScore = 0;
+        } else if (gROI > 0) {
+            perfScore = 75 + (gROI / 10) * 25; // Sube de 75 a 100
+        } else {
+            perfScore = 75 - (Math.abs(gROI) / 20) * 75; // Baja de 75 a 0
+        }
 
         const radar = [
             { subject: 'Liquidez', A: Math.round(liqScore), fullMark: 100 },
