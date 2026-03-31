@@ -123,13 +123,12 @@ export function LandingNav() {
                             </div>
                             
                             {/* CTA Botones */}
-                            <div className="flex w-full flex-col space-y-3 sm:flex-row sm:gap-4 sm:space-y-0 md:w-fit pt-4 lg:pt-0">
-                                <div className={cn("hidden lg:block", isScrolled ? 'opacity-100' : 'opacity-100')}>
-                                    <AuthButton className="text-sm text-zinc-400 hover:text-white transition-colors bg-transparent border-0 hover:bg-transparent shadow-none w-full sm:w-auto" text="Entrar" />
+                            <div className="flex w-full flex-col space-y-3 sm:flex-row sm:gap-3 sm:space-y-0 md:w-fit pt-4 lg:pt-0 items-center">
+                                <div className={cn("hidden lg:block")}>
+                                    <AuthButton className="text-sm text-zinc-400 hover:text-white transition-colors bg-transparent border-0 hover:bg-transparent shadow-none px-3 py-1.5" text="Entrar" />
                                 </div>
                                 <div className={cn(isScrolled ? 'lg:inline-flex' : 'inline-flex', "w-full sm:w-auto")}>
-                                     {/* Wrapping the primary call to action in AuthButton components which link to /login automatically via server logic */}
-                                    <AuthButton className="w-full" text="Comenzar Gratis" />
+                                    <AuthButton className="text-sm font-semibold px-5 py-2 bg-white text-black rounded-lg hover:bg-zinc-200 transition-all duration-200 shadow-none w-full sm:w-auto" text="Comenzar" />
                                 </div>
                             </div>
                         </div>
