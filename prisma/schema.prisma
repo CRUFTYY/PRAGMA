@@ -24,6 +24,7 @@ model profiles {
   pro_expires_at      DateTime?  @db.Timestamptz(6)
   has_seen_onboarding Boolean    @default(false)
   payments            payments[]
+  expenses            expenses[]
 
   @@map("profiles")
 }
@@ -171,4 +172,27 @@ model fund_assets {
 
   @@index([fund_id], map: "idx_fund_assets_fund")
   @@map("fund_assets")
+}
+
+enum expense_importance {
+  VITAL
+  ESTRATEGICO
+  FLEXIBLE
+  ELIMINABLE
+}
+
+model expenses {
+  id               String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id          String             @db.Uuid
+  amount           Decimal            @db.Decimal
+  currency         String             @default("ARS")
+  executed_at      DateTime           @default(now()) @db.Timestamptz(6)
+  description      String
+  category         String
+  importance_level expense_importance
+  created_at       DateTime           @default(now()) @db.Timestamptz(6)
+  profile          profiles           @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id], map: "idx_expenses_user")
+  @@map("expenses")
 }
