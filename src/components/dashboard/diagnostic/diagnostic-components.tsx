@@ -219,7 +219,7 @@ export function DiagnosticView({ expenses: initialExpenses }: { expenses: Expens
                                         <Tooltip
                                             contentStyle={{ backgroundColor: '#18181b', border: '1px solid #27272a', borderRadius: '8px' }}
                                             itemStyle={{ color: '#fff' }}
-                                            formatter={(val: number) => [`$${val.toLocaleString()}`, 'Monto']}
+                                            formatter={(val: any) => [val ? `$${Number(val).toLocaleString()}` : '$0', 'Monto']}
                                         />
                                     </PieChart>
                                 </ResponsiveContainer>
@@ -288,7 +288,7 @@ export function DiagnosticView({ expenses: initialExpenses }: { expenses: Expens
                                     <Tooltip
                                         contentStyle={{ backgroundColor: '#18181b', border: '1px solid #27272a', borderRadius: '8px' }}
                                         itemStyle={{ color: '#fff' }}
-                                        formatter={(val: number) => `$${val.toLocaleString()}`}
+                                        formatter={(val: any) => val ? `$${Number(val).toLocaleString()}` : '$0'}
                                     />
                                     <Legend wrapperStyle={{ paddingTop: 20 }} />
                                     <Bar yAxisId="left" dataKey="VITAL" stackId="a" fill={COLORS.VITAL} name="Vital" radius={[0, 0, 4, 4]} />
