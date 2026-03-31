@@ -26,7 +26,7 @@ export function CoherenceRadar({ data }: CoherenceRadarProps) {
     }, [data])
 
     const scoreColor = score >= 70 ? 'text-emerald-400' : score >= 40 ? 'text-amber-400' : 'text-red-400'
-    const scoreLabel = score >= 70 ? 'Excelente Salud Patrimonial' : score >= 40 ? 'Salud Patrimonial Moderada' : 'Portafolio Desbalanceado'
+    const scoreLabel = score >= 70 ? 'Excelente Salud' : score >= 40 ? 'Salud Moderada' : 'Desbalanceado'
 
     // Specific Crypto Warning
     // En las nuevas métricas, Control Riesgo evalúa la exposición a Cripto. Un score menor a 60 indica exceso de volatilidad.
@@ -78,14 +78,14 @@ export function CoherenceRadar({ data }: CoherenceRadarProps) {
 
             {/* Score interpretation */}
             <div className="flex flex-col gap-2 px-2 pt-2 border-t border-[var(--widget-border)]">
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                        <span className="text-[10px] text-[var(--text-tertiary)] uppercase tracking-wider font-bold">Coherencia</span>
-                        <span className={`text-sm font-bold font-mono ${scoreColor}`}>{score}/100</span>
-                        <span className="text-[10px] text-[var(--text-tertiary)]">— {scoreLabel}</span>
+                <div className="flex items-center justify-between min-w-0 gap-2">
+                    <div className="flex items-center gap-2 truncate">
+                        <span className="text-[10px] text-[var(--text-tertiary)] uppercase tracking-wider font-bold shrink-0">Coherencia</span>
+                        <span className={`text-sm font-bold font-mono shrink-0 ${scoreColor}`}>{score}/100</span>
+                        <span className="text-[10px] text-[var(--text-tertiary)] truncate">— {scoreLabel}</span>
                     </div>
                     {weakest && (
-                        <span className="text-[10px] text-[var(--text-tertiary)] hidden md:inline">
+                        <span className="text-[10px] text-[var(--text-tertiary)] hidden md:inline shrink-0">
                             Débil: <span className="text-[var(--text-secondary)] font-medium">{weakest.subject}</span>
                         </span>
                     )}
@@ -93,8 +93,8 @@ export function CoherenceRadar({ data }: CoherenceRadarProps) {
                 
                 {lowRiskScore && (
                     <div className="bg-rose-500/10 border border-rose-500/20 rounded-lg p-2 flex items-center gap-2 animate-in fade-in slide-in-from-top-1 duration-500">
-                        <span className="text-rose-400 text-[10px] font-black uppercase tracking-tighter">ALERTA</span>
-                        <p className="text-[10px] text-rose-300 font-medium leading-tight">Exceso de volatilidad. El portafolio está sobre-expuesto a Criptoactivos u otros activos riesgosos.</p>
+                        <span className="text-rose-400 text-[10px] font-black uppercase tracking-tighter shrink-0">ALERTA</span>
+                        <p className="text-[10px] text-rose-300 font-medium leading-tight">Exceso de riesgo estructural.</p>
                     </div>
                 )}
             </div>

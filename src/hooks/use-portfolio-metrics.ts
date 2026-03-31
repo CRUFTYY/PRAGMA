@@ -189,37 +189,45 @@ export function usePortfolioMetrics({
         }
 
         // 2. Diversificación (Riesgo de Concentración)
-        const totalNonFiat = valued.filter(p => (p.type || 'STOCK').toUpperCase() !== 'FIAT').reduce((sum, p) => sum + (currency === 'USD' ? p.currentValue : p.currentValueARS), 0);
+        const nonFiatAssets = valued.filter(p => (p.type || 'STOCK').toUpperCase() !== 'FIAT');
+        const totalNonFiat = nonFiatAssets.reduce((sum, p) => sum + (currency === 'USD' ? p.currentValue : p.currentValueARS), 0);
         let maxAllocationPct = 0;
+        let activeAssetCount = 0;
+        
         if (totalNonFiat > 0) {
-            const maxVal = Math.max(...valued.filter(p => (p.type || 'STOCK').toUpperCase() !== 'FIAT').map(p => (currency === 'USD' ? p.currentValue : p.currentValueARS)));
-            // BUGFIX: Se divide contra el capital total INVERTIDO y no contra el Patrimonio Neto (que inflaba la diversificación ilusoriamente).
+            const maxVal = Math.max(...nonFiatAssets.map(p => (currency === 'USD' ? p.currentValue : p.currentValueARS)));
+            activeAssetCount = nonFiatAssets.filter(p => (currency === 'USD' ? p.currentValue : p.currentValueARS) > 0).length;
             maxAllocationPct = (maxVal / totalNonFiat) * 100;
         }
         
-        // Diversification Score Math:
-        // <= 20% max allocation -> 100 score
-        const divScore = totalNonFiat === 0 ? 0 : 
-            maxAllocationPct <= 20 ? 100 : Math.max(0, 100 - (maxAllocationPct - 20) * 1.333);
+        // Diversification Score Math (Strict):
+        // Needs multiple assets to even qualify for 100.
+        let baseCountScore = 0;
+        if (activeAssetCount === 1) baseCountScore = 20;
+        else if (activeAssetCount === 2) baseCountScore = 40;
+        else if (activeAssetCount === 3) baseCountScore = 55;
+        else if (activeAssetCount === 4) baseCountScore = 65;
+        else if (activeAssetCount >= 5 && activeAssetCount <= 9) baseCountScore = 75 + (activeAssetCount - 5) * 2.5;
+        else if (activeAssetCount >= 10) baseCountScore = 90 + (activeAssetCount - 10) * 2;
+        baseCountScore = Math.min(100, baseCountScore);
 
-        // 3. Control de Riesgo (Volatilidad Cripto)
-        const riskScore = cryptoPct <= 15 ? 100 : Math.max(0, 100 - (cryptoPct - 15) * 3.33);
+        // Penalty for dominant asset (> 15% is bad)
+        const allocPenalty = maxAllocationPct > 15 ? (maxAllocationPct - 15) * 1.5 : 0;
+        const divScore = totalNonFiat === 0 ? 0 : Math.max(0, baseCountScore - allocPenalty);
+
+        // 3. Control de Riesgo (Volatilidad y Estabilidad)
+        // Penalize Crypto > 5% and Equities > 60% (lack of safe havens)
+        const cryptoPenalty = cryptoPct > 5 ? (cryptoPct - 5) * 2 : 0;
+        const equityPenalty = stockPct > 60 ? Math.min(40, (stockPct - 60) * 1.5) : 0; // Cap penalty at 40
+        const riskScore = Math.max(0, 100 - cryptoPenalty - equityPenalty);
 
         // 4. Motor de Crecimiento (Acciones/Equities)
-        const growthScore = stockPct >= 40 ? 100 : (stockPct / 40) * 100;
+        // Optimal > 60% for full growth engine.
+        const growthScore = stockPct >= 60 ? 100 : (stockPct / 60) * 100;
 
-        // 5. Rendimiento (Eficiencia Global)
-        // BUGFIX: Si gROI <= -20% (0), Si gROI = 0% (75), Si gROI >= 10% (100).
-        let perfScore = 0;
-        if (gROI >= 10) {
-            perfScore = 100;
-        } else if (gROI <= -20) {
-            perfScore = 0;
-        } else if (gROI > 0) {
-            perfScore = 75 + (gROI / 10) * 25; // Sube de 75 a 100
-        } else {
-            perfScore = 75 - (Math.abs(gROI) / 20) * 75; // Baja de 75 a 0
-        }
+        // 5. Rendimiento (Eficiencia Global Estricta)
+        // 0% ROI = 50. +40% ROI = 100. -40% ROI = 0.
+        const perfScore = Math.max(0, Math.min(100, 50 + (gROI / 40) * 50));
 
         const radar = [
             { subject: 'Liquidez', A: Math.round(liqScore), fullMark: 100 },
