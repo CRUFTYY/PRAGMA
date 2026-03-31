@@ -175,23 +175,47 @@ export function usePortfolioMetrics({
         const cryptoPct = (typeValues['CRYPTO'] || new Decimal(0)).div(totalValueUSD).times(100).toNumber();
         const stockPct = (typeValues['STOCK'] || new Decimal(0)).div(totalValueUSD).times(100).toNumber();
 
-        // New Coherence Rule: Crypto Balance
-        // Optimal exposure <= 15%. Penalty drops score to 0 at 45% exposure.
-        // Penalty factor: (100 / (45 - 15)) = 3.33 per 1%
-        const cryptoBalanceScore = cryptoPct <= 15 
-            ? 100 
-            : Math.max(0, 100 - (cryptoPct - 15) * 3.33);
+        // 1. Liquidez (Cushion & Drag)
+        // Optimal: 5% - 20%. 
+        let liqScore = 0;
+        if (fiatPct < 5) {
+            liqScore = (fiatPct / 5) * 100; // 0 to 100 steep curve
+        } else if (fiatPct <= 20) {
+            liqScore = 100;
+        } else if (fiatPct <= 30) {
+            liqScore = Math.max(0, 100 - (fiatPct - 20) * 1); // Drops slowly
+        } else {
+            liqScore = Math.max(0, 90 - (fiatPct - 30) * 1.5); // Drops faster
+        }
 
-        // Risk weighting (increased sensitivity to high crypto exposure)
-        const cryptoRiskFactor = cryptoPct > 15 ? 1.2 : 0.8;
-        const riskScore = cryptoPct * cryptoRiskFactor + Math.min(Math.abs(gROI), 20);
+        // 2. Diversificación (Riesgo de Concentración)
+        const totalNonFiat = valued.filter(p => (p.type || 'STOCK').toUpperCase() !== 'FIAT').reduce((sum, p) => sum + (currency === 'USD' ? p.currentValue : p.currentValueARS), 0);
+        let maxAllocationPct = 0;
+        if (totalNonFiat > 0) {
+            const maxVal = Math.max(...valued.filter(p => (p.type || 'STOCK').toUpperCase() !== 'FIAT').map(p => (currency === 'USD' ? p.currentValue : p.currentValueARS)));
+            maxAllocationPct = (maxVal / (currency === 'USD' ? nwUSD.toNumber() : nwARS.toNumber())) * 100;
+        }
+        
+        // Diversification Score Math:
+        // <= 20% max allocation -> 100 score
+        const divScore = totalNonFiat === 0 ? 0 : 
+            maxAllocationPct <= 20 ? 100 : Math.max(0, 100 - (maxAllocationPct - 20) * 1.333);
+
+        // 3. Control de Riesgo (Volatilidad Cripto)
+        const riskScore = cryptoPct <= 15 ? 100 : Math.max(0, 100 - (cryptoPct - 15) * 3.33);
+
+        // 4. Motor de Crecimiento (Acciones/Equities)
+        const growthScore = stockPct >= 40 ? 100 : (stockPct / 40) * 100;
+
+        // 5. Rendimiento (Eficiencia Global)
+        const perfScore = Math.max(0, Math.min(100, 50 + gROI));
 
         const radar = [
-            { subject: 'Balance Cripto', A: Math.round(cryptoBalanceScore), fullMark: 100 },
-            { subject: 'Acciones', A: Math.min(stockPct, 100), fullMark: 100 }, 
-            { subject: 'Liquidez', A: Math.min(fiatPct, 100), fullMark: 100 },   
-            { subject: 'Riesgo Controlado', A: Math.max(0, 100 - riskScore), fullMark: 100 }, 
-            { subject: 'Retorno', A: Math.min(Math.max(gROI, 0), 100), fullMark: 100 },
+            { subject: 'Liquidez', A: Math.round(liqScore), fullMark: 100 },
+            { subject: 'Diversificación', A: Math.round(divScore), fullMark: 100 },
+            { subject: 'Control Riesgo', A: Math.round(riskScore), fullMark: 100 },
+            { subject: 'Motor Crecimiento', A: Math.round(growthScore), fullMark: 100 },
+            { subject: 'Rentabilidad', A: Math.round(perfScore), fullMark: 100 },
         ]
 
         return {

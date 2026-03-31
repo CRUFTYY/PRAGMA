@@ -26,11 +26,12 @@ export function CoherenceRadar({ data }: CoherenceRadarProps) {
     }, [data])
 
     const scoreColor = score >= 70 ? 'text-emerald-400' : score >= 40 ? 'text-amber-400' : 'text-red-400'
-    const scoreLabel = score >= 70 ? 'Excelente coherencia' : score >= 40 ? 'Diversificación moderada' : 'Portfolio desbalanceado'
+    const scoreLabel = score >= 70 ? 'Excelente Salud Patrimonial' : score >= 40 ? 'Salud Patrimonial Moderada' : 'Portafolio Desbalanceado'
 
     // Specific Crypto Warning
-    const cryptoBalanceObj = data.find(d => d.subject === 'Balance Cripto')
-    const lowCryptoBalance = cryptoBalanceObj ? cryptoBalanceObj.A < 60 : false
+    // En las nuevas métricas, Control Riesgo evalúa la exposición a Cripto. Un score menor a 60 indica exceso de volatilidad.
+    const riskObj = data.find(d => d.subject === 'Control Riesgo')
+    const lowRiskScore = riskObj ? riskObj.A < 60 : false
 
     return (
         <div id="tour-coherence-radar" className="w-full">
@@ -50,11 +51,11 @@ export function CoherenceRadar({ data }: CoherenceRadarProps) {
                                 axisLine={false}
                             />
                             <Radar
-                                name="Coherencia"
+                                name="Salud Patrimonial"
                                 dataKey="A"
-                                stroke={lowCryptoBalance ? "#f43f5e" : "#3b82f6"}
+                                stroke={lowRiskScore ? "#f43f5e" : "#3b82f6"}
                                 strokeWidth={2}
-                                fill={lowCryptoBalance ? "#f43f5e" : "#3b82f6"}
+                                fill={lowRiskScore ? "#f43f5e" : "#3b82f6"}
                                 fillOpacity={0.2}
                                 animationBegin={0}
                                 animationDuration={1500}
@@ -90,10 +91,10 @@ export function CoherenceRadar({ data }: CoherenceRadarProps) {
                     )}
                 </div>
                 
-                {lowCryptoBalance && (
+                {lowRiskScore && (
                     <div className="bg-rose-500/10 border border-rose-500/20 rounded-lg p-2 flex items-center gap-2 animate-in fade-in slide-in-from-top-1 duration-500">
                         <span className="text-rose-400 text-[10px] font-black uppercase tracking-tighter">ALERTA</span>
-                        <p className="text-[10px] text-rose-300 font-medium leading-tight">Exceso de volatilidad. El portafolio está sobre-expuesto a Criptoactivos.</p>
+                        <p className="text-[10px] text-rose-300 font-medium leading-tight">Exceso de volatilidad. El portafolio está sobre-expuesto a Criptoactivos u otros activos riesgosos.</p>
                     </div>
                 )}
             </div>
