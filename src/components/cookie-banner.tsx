@@ -49,7 +49,10 @@ export default function CookieBanner() {
                                     <h3 className="text-sm font-bold text-white tracking-tight uppercase">Cookies</h3>
                                 </div>
                                 <button
-                                    onClick={() => setIsVisible(false)}
+                                    onClick={() => {
+                                        localStorage.setItem('pragma_cookie_consent', 'dismissed')
+                                        setIsVisible(false)
+                                    }}
                                     className="p-1 text-zinc-500 hover:text-white transition-colors"
                                 >
                                     <X className="w-4 h-4" />
