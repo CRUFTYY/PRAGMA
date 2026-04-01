@@ -511,7 +511,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                                     min="1" 
                                                     value={productSaleQty[p.id] || 1} 
                                                     onChange={e => setProductSaleQty({...productSaleQty, [p.id]: Number(e.target.value)})} 
-                                                    className="w-12 bg-zinc-950 border border-zinc-800 text-white text-xs p-1.5 rounded outline-none text-center" 
+                                                    className="w-14 bg-zinc-950 border border-zinc-800 text-white text-xs p-1.5 rounded outline-none text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" 
                                                 />
                                                 <div className="flex flex-1 gap-1">
                                                     <button onClick={() => handleSellProduct(p, false)} className="flex-1 bg-emerald-900/30 hover:bg-emerald-900/60 border border-emerald-800/30 text-emerald-400 text-[10px] font-medium py-1.5 rounded transition">
@@ -596,7 +596,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                     </div>
                                     <input type="number" value={comPriceFull} onChange={e => setComPriceFull(e.target.value)} placeholder={`Precio Íntegro (${viewCurrency})`} className="bg-zinc-950 border border-zinc-800 text-white p-2 text-xs rounded outline-none w-full" />
                                     <div className="flex items-center gap-2 pt-2 border-t border-zinc-800/50">
-                                        <input type="number" min="1" value={fullSaleQty} onChange={e => setFullSaleQty(Number(e.target.value))} className="bg-zinc-950 border border-zinc-800 text-white p-2 text-xs rounded outline-none w-16 text-center" />
+                                        <input type="number" min="1" value={fullSaleQty} onChange={e => setFullSaleQty(Number(e.target.value))} className="bg-zinc-950 border border-zinc-800 text-white p-2 text-xs rounded outline-none w-16 text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" />
                                         <button onClick={() => handleRegisterDynamicSale('FULL')} className="flex-1 bg-emerald-900/20 hover:bg-emerald-900/50 border border-emerald-800/30 text-emerald-400 text-xs py-2 rounded transition font-medium">
                                             Liquidación Directa
                                         </button>
@@ -616,7 +616,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                             <input type="number" value={comPricePart} onChange={e => setComPricePart(e.target.value)} placeholder="Precio c/u" className="bg-zinc-950 border border-zinc-800 text-white p-2 text-xs rounded outline-none w-full" />
                                         </div>
                                         <div className="flex items-center gap-2 pt-2 border-t border-zinc-800/50">
-                                            <input type="number" min="1" value={fractionSaleQty} onChange={e => setFractionSaleQty(Number(e.target.value))} className="bg-zinc-950 border border-zinc-800 text-white p-2 text-xs rounded outline-none w-16 text-center" />
+                                            <input type="number" min="1" value={fractionSaleQty} onChange={e => setFractionSaleQty(Number(e.target.value))} className="bg-zinc-950 border border-zinc-800 text-white p-2 text-xs rounded outline-none w-16 text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" />
                                             <button onClick={() => handleRegisterDynamicSale('FRACTION')} className="flex-1 bg-emerald-900/20 hover:bg-emerald-900/50 border border-emerald-800/30 text-emerald-400 text-xs py-2 rounded transition font-medium">
                                                 Liquidación Fraccionada
                                             </button>
