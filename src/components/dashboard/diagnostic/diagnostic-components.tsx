@@ -5,7 +5,7 @@ import { Card, CardContent, CardTitle } from '@/components/ui/card'
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, CartesianGrid, Legend, Sankey, BarChart } from 'recharts'
 import { AlertTriangle, Plus, Trash2, ArrowRightLeft, Store, TrendingUp, Edit2, Save, X } from 'lucide-react'
 import { format, subMonths, startOfYear, isAfter } from 'date-fns'
-import { addExpense, deleteExpense, sweepToLiquidity, addCommercialProduct, updateCommercialProduct, deleteCommercialProduct } from '@/app/dashboard/diagnostic/actions'
+import { addExpense, deleteExpense, sweepToLiquidity, addCommercialProduct, updateCommercialProduct, deleteCommercialProduct, addDiagnosticWallet, deleteDiagnosticWallet } from '@/app/dashboard/diagnostic/actions'
 import { toast } from 'sonner'
 import { useRates, useSettings } from '@/context/price-context'
 import { Calendar } from '@/components/ui/calendar'
@@ -47,6 +47,14 @@ type Expense = {
     category: string
     importance_level: 'VITAL' | 'ESTRATEGICO' | 'FLEXIBLE' | 'ELIMINABLE'
     is_income: boolean
+    context?: string | null
+    wallet_id?: string | null
+}
+
+export type DiagnosticWallet = {
+    id: string
+    name: string
+    currency: string
 }
 
 type CommercialProduct = {
@@ -60,12 +68,13 @@ type CommercialProduct = {
     currency: string
 }
 
-export function DiagnosticView({ expenses: initialExpenses, initialProducts = [] }: { expenses: Expense[], initialProducts?: CommercialProduct[] }) {
+export function DiagnosticView({ expenses: initialExpenses, initialProducts = [], initialWallets = [] }: { expenses: Expense[], initialProducts?: CommercialProduct[], initialWallets?: DiagnosticWallet[] }) {
     const { exchangeRates } = useRates()
     const { privacyMode } = useSettings()
 
     const [expenses, setExpenses] = useState<Expense[]>(initialExpenses)
     const [products, setProducts] = useState<CommercialProduct[]>(initialProducts)
+    const [wallets, setWallets] = useState<DiagnosticWallet[]>(initialWallets)
     const [period, setPeriod] = useState<'1M' | '3M' | '6M' | '12M' | 'YTD' | 'ALL'>('1M')
     const [viewCurrency, setViewCurrency] = useState<'ARS' | 'USD'>('ARS')
     const [isSweeping, setIsSweeping] = useState(false)
@@ -77,6 +86,9 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
     const [description, setDescription] = useState('')
     const [category, setCategory] = useState(PREDEFINED_CATEGORIES[0])
     const [importance, setImportance] = useState<'VITAL' | 'ESTRATEGICO' | 'FLEXIBLE' | 'ELIMINABLE'>('FLEXIBLE')
+    const [manualDate, setManualDate] = useState<string>(format(new Date(), 'yyyy-MM-dd'))
+    const [manualContext, setManualContext] = useState<string>('Casa')
+    const [manualWalletId, setManualWalletId] = useState<string>('')
 
     // Laboratorio Comercial - Editor de Producto Estático
     const [editingProductId, setEditingProductId] = useState<string | null>(null)
@@ -102,10 +114,17 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
     const [fractionSaleQty, setFractionSaleQty] = useState<number>(1)
 
     // Fechas de Transacción Individuales y Calendario
-    const [manualDate, setManualDate] = useState<string>(format(new Date(), 'yyyy-MM-dd'))
     const [dynamicDate, setDynamicDate] = useState<string>(format(new Date(), 'yyyy-MM-dd'))
     const [productSaleDate, setProductSaleDate] = useState<{ [id: string]: string }>({})
     const [calendarMonth, setCalendarMonth] = useState<Date>(new Date())
+
+    // Carteras de Origen/Destino
+    const [productWalletId, setProductWalletId] = useState<{ [id: string]: string }>({})
+    const [dynamicWalletId, setDynamicWalletId] = useState<string>('')
+
+    // Gestión de Carteras
+    const [newWalletName, setNewWalletName] = useState('')
+    const [newWalletCurrency, setNewWalletCurrency] = useState<'ARS' | 'USD'>('ARS')
 
     useEffect(() => {
         setCategory(isIncomeInput ? INCOME_CATEGORIES[0] : PREDEFINED_CATEGORIES[0])
@@ -227,6 +246,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
     const handleAdd = async (e: React.FormEvent) => {
         e.preventDefault()
         if (!amount || !description || !category) return toast.error('Campos de caja incompletos')
+        if (!manualWalletId) return toast.error('Selección de Cartera es Crítica')
 
         const id = crypto.randomUUID()
         const newRecord: Expense = {
@@ -237,6 +257,8 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
             category,
             importance_level: isIncomeInput ? 'ESTRATEGICO' : importance,
             is_income: isIncomeInput,
+            context: !isIncomeInput ? manualContext : undefined,
+            wallet_id: manualWalletId,
             executed_at: new Date(`${manualDate}T12:00:00`)
         }
 
@@ -344,6 +366,9 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
     }
 
     const handleSellProduct = async (product: CommercialProduct, isFraction: boolean) => {
+        const walletId = productWalletId[product.id]
+        if (!walletId) return toast.error('Seleccione la Cartera de ingreso destino')
+
         const qtyToSell = productSaleQty[product.id] || 1
         const saleAmount = isFraction && product.price_part ? product.price_part * qtyToSell : product.price_full * qtyToSell
 
@@ -356,6 +381,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
             category: 'Ventas Comerciales',
             importance_level: 'ESTRATEGICO',
             is_income: true,
+            wallet_id: walletId,
             executed_at: new Date(`${productSaleDate[product.id] || format(new Date(), 'yyyy-MM-dd')}T12:00:00`)
         }
         
@@ -372,6 +398,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
     // Funciones del Lab de UE Dinámico Original
     const handleRegisterDynamicSale = async (type: 'FULL' | 'FRACTION') => {
         if (!comName) return toast.error('Se requiere denominación del artículo comercial.')
+        if (!dynamicWalletId) return toast.error('Seleccione su Cartera de destino')
         
         const cCost = Number(comCost) || 0
         const cFull = Number(comPriceFull) || 0
@@ -391,6 +418,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
             category: 'Ventas Comerciales',
             importance_level: 'ESTRATEGICO',
             is_income: true,
+            wallet_id: dynamicWalletId,
             executed_at: new Date(`${dynamicDate}T12:00:00`)
         }
         
@@ -402,6 +430,28 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
         } else {
             toast.success(`Venta dinámica registrada exitosamente en caja operativa.`)
         }
+    }
+
+    const handleAddWallet = async () => {
+        if (!newWalletName) return toast.error('Se requiere denominación para la cartera.')
+        const res = await addDiagnosticWallet({ name: newWalletName, currency: newWalletCurrency })
+        if (res.success && res.wallet) {
+            setWallets([...wallets, res.wallet])
+            setNewWalletName('')
+            toast.success(`Bóveda ${newWalletName} operativa validada.`)
+        } else {
+            toast.error(res.error)
+        }
+    }
+
+    const handleDeleteWalletLocal = async (id: string) => {
+        const deleted = wallets.find(x => x.id === id)
+        setWallets(wallets.filter(x => x.id !== id))
+        const res = await deleteDiagnosticWallet(id)
+        if (!res.success && deleted) {
+            setWallets([...wallets, deleted])
+            toast.error(res.error)
+        } else toast.success('Bóveda purgada exitosamente.')
     }
 
     const activeCategories = isIncomeInput ? INCOME_CATEGORIES : PREDEFINED_CATEGORIES
@@ -569,6 +619,10 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                                 <button onClick={() => startEditingProduct(p)} className="text-zinc-500 hover:text-white transition opacity-0 group-hover:opacity-100"><Edit2 className="w-3 h-3" /></button>
                                             </div>
                                             <div className="flex flex-col gap-2 mt-3 pt-3 border-t border-zinc-800/50">
+                                                <select required value={productWalletId[p.id] || ''} onChange={e => setProductWalletId({...productWalletId, [p.id]: e.target.value})} className="bg-zinc-950 border border-emerald-900/50 text-emerald-100 text-[10px] p-2 rounded outline-none w-full cursor-pointer appearance-none">
+                                                    <option value="" disabled>Seleccione Destino de Fondeo</option>
+                                                    {wallets.map(w => <option key={w.id} value={w.id}>{w.name}</option>)}
+                                                </select>
                                                 <div className="flex items-center gap-2">
                                                     <input 
                                                         type="number" 
@@ -603,6 +657,44 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                             </div>
                         </CardContent>
                     </Card>
+
+                    <Card className="bg-zinc-950 border-zinc-800/80 shadow-lg mt-6">
+                        <CardContent className="p-5">
+                            <div className="flex justify-between items-center mb-5 border-b border-zinc-800/50 pb-3">
+                                <CardTitle className="text-zinc-200 text-sm flex items-center gap-2">
+                                    <Store className="w-4 h-4 text-emerald-400" />
+                                    Bóvedas Registrales
+                                </CardTitle>
+                            </div>
+                            <div className="space-y-3 mb-4">
+                                <div className="flex gap-2">
+                                    <input type="text" value={newWalletName} onChange={e => setNewWalletName(e.target.value)} placeholder="Denominación (Ej. Banco)" className="bg-zinc-900 border border-zinc-800 text-white p-2 text-xs rounded outline-none flex-[2]" />
+                                    <select value={newWalletCurrency} onChange={e => setNewWalletCurrency(e.target.value as any)} className="bg-zinc-900 border border-zinc-800 text-xs text-zinc-300 p-2 rounded outline-none cursor-pointer flex-1">
+                                        <option value="ARS">ARS</option>
+                                        <option value="USD">USD</option>
+                                    </select>
+                                </div>
+                                <button onClick={handleAddWallet} className="w-full bg-emerald-600/20 hover:bg-emerald-600/40 border border-emerald-500/30 text-emerald-400 text-xs font-medium py-2 rounded transition">
+                                    Añadir Bóveda
+                                </button>
+                            </div>
+                            <div className="space-y-2">
+                                {wallets.length === 0 ? (
+                                    <div className="text-center text-xs text-zinc-500 py-4 border border-dashed border-zinc-800 rounded-xl">Requisito estructural: Agregue bóvedas origen/destino.</div>
+                                ) : (
+                                    wallets.map(w => (
+                                        <div key={w.id} className="flex justify-between items-center bg-zinc-900/50 border border-zinc-800 p-2 rounded group">
+                                            <div className="flex items-center gap-2">
+                                                <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                                                <span className="text-xs text-zinc-300 font-medium">{w.name} ({w.currency})</span>
+                                            </div>
+                                            <button onClick={() => handleDeleteWalletLocal(w.id)} className="text-red-900 hover:text-red-500 transition opacity-0 group-hover:opacity-100"><Trash2 className="w-3 h-3" /></button>
+                                        </div>
+                                    ))
+                                )}
+                            </div>
+                        </CardContent>
+                    </Card>
                 </div>
 
                 {/* COLUMNA DERECHA: DOBLE ENTRADA Y LAB DINAMICO */}
@@ -630,6 +722,12 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                 <input required type="text" value={description} onChange={e => setDescription(e.target.value)} placeholder="Referencia textual" className="bg-zinc-900 border border-zinc-800 text-white p-2 text-sm rounded outline-none w-full md:col-span-6" />
                                 
                                 <div className="relative md:col-span-4 mt-1">
+                                    <select required value={manualWalletId} onChange={e => setManualWalletId(e.target.value)} className="bg-zinc-900 border border-emerald-900/50 text-sm text-emerald-100 p-2 rounded outline-none w-full appearance-none cursor-pointer">
+                                        <option value="" disabled>1. Seleccione Cartera Destino</option>
+                                        {wallets.map(w => <option key={w.id} value={w.id}>{w.name} ({w.currency})</option>)}
+                                    </select>
+                                </div>
+                                <div className="relative md:col-span-4 mt-1">
                                     <select required value={category} onChange={e => setCategory(e.target.value)} className="bg-zinc-900 border border-zinc-800 text-sm text-zinc-300 p-2 rounded outline-none w-full appearance-none cursor-pointer">
                                         {activeCategories.map(c => <option key={c} value={c}>{c}</option>)}
                                     </select>
@@ -645,10 +743,20 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                     <div className="bg-emerald-950/30 border border-emerald-900/50 text-emerald-500/70 text-sm p-2 rounded cursor-not-allowed text-center md:col-span-4 mt-1">Nivel: Estratégico Constante</div>
                                 )}
                                 
-                                <div className="md:col-span-4 mt-1 flex gap-2">
+                                {!isIncomeInput && (
+                                    <div className="relative md:col-span-4 mt-1">
+                                        <select required value={manualContext} onChange={e => setManualContext(e.target.value)} className="bg-zinc-900 border border-zinc-800 text-sm text-zinc-300 p-2 rounded outline-none w-full appearance-none cursor-pointer">
+                                            <option value="Casa">Contexto: Casa</option>
+                                            <option value="Trabajo">Contexto: Trabajo</option>
+                                            <option value="Hijos">Contexto: Hijos</option>
+                                        </select>
+                                    </div>
+                                )}
+                                
+                                <div className={`${!isIncomeInput ? 'md:col-span-8' : 'md:col-span-12'} mt-1 flex gap-2`}>
                                     <input required type="date" value={manualDate} onChange={e => setManualDate(e.target.value)} className="bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-sm text-zinc-300 p-2 rounded outline-none cursor-pointer flex-1" />
                                     <button type="submit" className={`flex-[2] flex justify-center items-center py-2 rounded text-sm font-semibold transition-all ${isIncomeInput ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-[0_0_15px_rgba(16,185,129,0.3)]' : 'bg-white hover:bg-zinc-200 text-black'}`}>
-                                        Inyectar
+                                        Inyectar {isIncomeInput ? 'Ingreso' : 'Capital'}
                                     </button>
                                 </div>
                             </form>
@@ -665,7 +773,11 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div className="space-y-3 bg-zinc-900/50 p-4 rounded-xl border border-zinc-800/50">
                                     <div className="grid grid-cols-2 gap-2">
-                                        <input type="text" value={comName} onChange={e => setComName(e.target.value)} placeholder="Artículo Único" className="bg-zinc-950 border border-zinc-800 text-white p-2 text-xs rounded outline-none w-full" />
+                                        <input type="text" value={comName} onChange={e => setComName(e.target.value)} placeholder="Artículo Único" className="col-span-2 bg-zinc-950 border border-zinc-800 text-white p-2 text-xs rounded outline-none w-full" />
+                                        <select required value={dynamicWalletId} onChange={e => setDynamicWalletId(e.target.value)} className="bg-zinc-950 border border-emerald-900/50 text-[10px] text-emerald-100 p-2 rounded outline-none w-full cursor-pointer appearance-none">
+                                            <option value="" disabled>Cartera Destino</option>
+                                            {wallets.map(w => <option key={w.id} value={w.id}>{w.name}</option>)}
+                                        </select>
                                         <input type="number" value={comCost} onChange={e => setComCost(e.target.value)} placeholder={`Costo (${viewCurrency})`} className="bg-zinc-950 border border-zinc-800 text-white p-2 text-xs rounded outline-none w-full" />
                                     </div>
                                     <input type="number" value={comPriceFull} onChange={e => setComPriceFull(e.target.value)} placeholder={`Precio Íntegro (${viewCurrency})`} className="bg-zinc-950 border border-zinc-800 text-white p-2 text-xs rounded outline-none w-full" />
@@ -819,6 +931,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                     <th className="px-5 py-3 font-semibold">Fecha</th>
                                     <th className="px-5 py-3 font-semibold">Sentido</th>
                                     <th className="px-5 py-3 font-semibold">Referencia</th>
+                                    <th className="px-5 py-3 font-semibold">Cartera</th>
                                     <th className="px-5 py-3 font-semibold">Categoría / Nivel</th>
                                     <th className="px-5 py-3 font-semibold tabular-nums text-right">Monto Original</th>
                                     <th className="px-5 py-3"></th>
@@ -836,8 +949,22 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                             )}
                                         </td>
                                         <td className="px-5 py-3 text-zinc-100 font-medium">{e.description}</td>
+                                        <td className="px-5 py-3">
+                                            {e.wallet_id ? (
+                                                <span className="px-2 py-0.5 bg-emerald-900/20 text-emerald-400 border border-emerald-800/30 rounded-full text-[10px] font-medium tracking-wide">
+                                                    {wallets.find(w => w.id === e.wallet_id)?.name || 'Desconocida'}
+                                                </span>
+                                            ) : (
+                                                <span className="text-zinc-600 italic">Pre-Registro</span>
+                                            )}
+                                        </td>
                                         <td className="px-5 py-3 flex gap-2">
                                             <span className="px-2 py-0.5 bg-zinc-800 rounded border border-zinc-700/50">{e.category}</span>
+                                            {e.context && (
+                                                <span className="px-2 py-0.5 bg-indigo-900/20 text-indigo-400 rounded border border-indigo-700/30">
+                                                    {e.context}
+                                                </span>
+                                            )}
                                             {!e.is_income && (
                                                 <span className="px-2 py-0.5 flex items-center gap-1 rounded border border-transparent" style={{ color: COLORS[e.importance_level], backgroundColor: `${COLORS[e.importance_level]}10` }}>
                                                     <div className="w-1 h-1 rounded-full" style={{ backgroundColor: COLORS[e.importance_level] }} />
