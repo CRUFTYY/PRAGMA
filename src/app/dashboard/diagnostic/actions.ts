@@ -85,7 +85,8 @@ export async function sweepToLiquidity(amounts: { ARS: number, USD: number }) {
                 })
             }
 
-            const existingTx = await (prisma as any).transactions.findFirst({
+            // Purge ALL existing sync transactions for this currency to prevent duplicates
+            await (prisma as any).transactions.deleteMany({
                 where: {
                     portfolio_id: portfolio.id,
                     user_id: user.id,
@@ -95,29 +96,20 @@ export async function sweepToLiquidity(amounts: { ARS: number, USD: number }) {
                 }
             })
 
-            if (existingTx) {
-                await (prisma as any).transactions.update({
-                    where: { id: existingTx.id },
-                    data: {
-                        quantity: val,
-                        executed_at: new Date()
-                    }
-                })
-            } else {
-                await (prisma as any).transactions.create({
-                    data: {
-                        portfolio_id: portfolio.id,
-                        user_id: user.id,
-                        asset_symbol: curr,
-                        asset_type: 'CASH',
-                        transaction_type: 'DEPOSIT',
-                        quantity: val,
-                        currency: curr,
-                        executed_at: new Date(),
-                        notes: 'Sincronización Automática de Diagnóstico'
-                    }
-                })
-            }
+            // Create a single clean sync transaction with the current value
+            await (prisma as any).transactions.create({
+                data: {
+                    portfolio_id: portfolio.id,
+                    user_id: user.id,
+                    asset_symbol: curr,
+                    asset_type: 'CASH',
+                    transaction_type: 'DEPOSIT',
+                    quantity: val,
+                    currency: curr,
+                    executed_at: new Date(),
+                    notes: 'Sincronización Automática de Diagnóstico'
+                }
+            })
         }
 
         await processCurrency('ARS', amounts.ARS)
