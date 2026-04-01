@@ -79,6 +79,11 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
     const [viewCurrency, setViewCurrency] = useState<'ARS' | 'USD'>('ARS')
     const [isSweeping, setIsSweeping] = useState(false)
     const [syncEnabled, setSyncEnabled] = useState(initialSyncEnabled)
+    const [isMounted, setIsMounted] = useState(false)
+
+    useEffect(() => {
+        setIsMounted(true)
+    }, [])
 
     // Formulario de Caja Central
     const [isIncomeInput, setIsIncomeInput] = useState<boolean>(false)
@@ -314,17 +319,38 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
     // Custom Sankey Link Renderer
     const renderSankeyLink = (props: any) => {
         const { sourceX, sourceY, sourceControlX, targetX, targetY, targetControlX, linkWidth, index, payload } = props
-        const sourceNode = sankeyData.nodes[payload?.source ?? 0]
-        const sourceColor = sourceNode ? getSankeyNodeColor(sourceNode.name, payload?.source ?? 0) : '#3f3f46'
-        const gradientId = `sankey-link-gradient-${index}`
-        const targetNode = sankeyData.nodes[payload?.target ?? 0]
-        const targetColor = targetNode ? getSankeyNodeColor(targetNode.name, payload?.target ?? 0) : '#3f3f46'
+        
+        // Recharts processed source/target can be an index or the object itself
+        const getSourceNode = () => {
+            if (!payload) return null
+            if (typeof payload.source === 'number') return sankeyData.nodes[payload.source]
+            if (typeof payload.source === 'object') return payload.source
+            return null
+        }
+        const getTargetNode = () => {
+            if (!payload) return null
+            if (typeof payload.target === 'number') return sankeyData.nodes[payload.target]
+            if (typeof payload.target === 'object') return payload.target
+            return null
+        }
+
+        const sourceNode = getSourceNode()
+        const targetNode = getTargetNode()
+        
+        const sourceName = sourceNode?.name || ''
+        const targetName = targetNode?.name || ''
+        
+        const sourceColor = getSankeyNodeColor(sourceName, typeof payload?.source === 'number' ? payload.source : 0)
+        const targetColor = getSankeyNodeColor(targetName, typeof payload?.target === 'number' ? payload.target : 0)
+        
+        const gradientId = `sankey-link-gradient-${index}-${sourceName.replace(/\s+/g, '')}-${targetName.replace(/\s+/g, '')}`
+        
         return (
             <g>
                 <defs>
                     <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stopColor={sourceColor} stopOpacity={0.35} />
-                        <stop offset="100%" stopColor={targetColor} stopOpacity={0.2} />
+                        <stop offset="5%" stopColor={sourceColor} stopOpacity={0.4} />
+                        <stop offset="95%" stopColor={targetColor} stopOpacity={0.15} />
                     </linearGradient>
                 </defs>
                 <path
@@ -332,8 +358,9 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                     fill="none"
                     stroke={`url(#${gradientId})`}
                     strokeWidth={Math.max(linkWidth, 1)}
-                    strokeOpacity={0.7}
+                    strokeOpacity={0.8}
                     className="transition-opacity hover:stroke-opacity-100"
+                    style={{ transition: 'stroke-opacity 0.3s' }}
                 />
             </g>
         )
@@ -1089,7 +1116,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                         </div>
                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 flex-1 min-h-[300px]">
                             <div className="h-full w-full min-h-[350px]">
-                                {sankeyData.links.length > 0 && totalIngresos > 0 ? (
+                                {isMounted && sankeyData.links.length > 0 && totalIngresos > 0 ? (
                                     <ResponsiveContainer width="100%" height="100%">
                                         <Sankey
                                             data={sankeyData}
