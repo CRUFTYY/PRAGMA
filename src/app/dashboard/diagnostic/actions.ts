@@ -62,52 +62,46 @@ export async function deleteExpense(id: string) {
     }
 }
 
-export async function sweepToLiquidity(amount: number, currency: string) {
+export async function sweepToLiquidity(amounts: { ARS: number, USD: number }) {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) throw new Error('Usuario no autenticado')
 
     try {
-        let portfolio = await (prisma as any).portfolios.findFirst({
-            where: { user_id: user.id, currency }
-        })
+        const processCurrency = async (curr: 'ARS' | 'USD', val: number) => {
+            if (val <= 0) return
 
-        if (!portfolio) {
-            portfolio = await (prisma as any).portfolios.create({
+            let portfolio = await (prisma as any).portfolios.findFirst({
+                where: { user_id: user.id, currency: curr }
+            })
+
+            if (!portfolio) {
+                portfolio = await (prisma as any).portfolios.create({
+                    data: {
+                        user_id: user.id,
+                        name: `Bóveda Liquidez (${curr})`,
+                        currency: curr
+                    }
+                })
+            }
+
+            await (prisma as any).transactions.create({
                 data: {
+                    portfolio_id: portfolio.id,
                     user_id: user.id,
-                    name: `Bóveda Liquidez (${currency})`,
-                    currency
+                    asset_symbol: curr,
+                    asset_type: 'CASH',
+                    transaction_type: 'DEPOSIT',
+                    quantity: val,
+                    currency: curr,
+                    executed_at: new Date(),
+                    notes: 'Sincronización Automática de Diagnóstico'
                 }
             })
         }
 
-        await (prisma as any).transactions.create({
-            data: {
-                portfolio_id: portfolio.id,
-                user_id: user.id,
-                asset_symbol: currency,
-                asset_type: 'CASH',
-                transaction_type: 'DEPOSIT',
-                quantity: amount,
-                currency: currency,
-                executed_at: new Date(),
-                notes: 'Barrido Automático de Diagnóstico'
-            }
-        })
-
-        await (prisma as any).expenses.create({
-            data: {
-                user_id: user.id,
-                amount: amount,
-                currency: currency,
-                executed_at: new Date(),
-                description: 'Captura de Remanente a Liquidez',
-                category: 'Ahorro',
-                importance_level: 'ESTRATEGICO',
-                is_income: false
-            }
-        })
+        await processCurrency('ARS', amounts.ARS)
+        await processCurrency('USD', amounts.USD)
 
         revalidatePath('/dashboard/diagnostic')
         return { success: true }
