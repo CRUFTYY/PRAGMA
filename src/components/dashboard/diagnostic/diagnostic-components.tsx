@@ -5,7 +5,7 @@ import { Card, CardContent, CardTitle } from '@/components/ui/card'
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, CartesianGrid, Legend, Sankey, BarChart } from 'recharts'
 import { AlertTriangle, Download, Plus, Trash2, ArrowRightLeft } from 'lucide-react'
 import { format, subMonths, startOfYear, isAfter } from 'date-fns'
-import { addExpense, deleteExpense } from '@/app/dashboard/diagnostic/actions'
+import { addExpense, deleteExpense, sweepToLiquidity } from '@/app/dashboard/diagnostic/actions'
 import { toast } from 'sonner'
 
 
@@ -47,7 +47,7 @@ export function DiagnosticView({ expenses: initialExpenses }: { expenses: Expens
     const [isExporting, setIsExporting] = useState(false)
     const [period, setPeriod] = useState<'1M' | '3M' | '6M' | '12M' | 'YTD' | 'ALL'>('1M')
     const [viewCurrency, setViewCurrency] = useState<'ARS' | 'USD'>('ARS')
-    const [autoLiquidity, setAutoLiquidity] = useState(false)
+    const [isSweeping, setIsSweeping] = useState(false)
 
     // Formulario Manual
     const [isIncomeInput, setIsIncomeInput] = useState<boolean>(false)
@@ -187,6 +187,21 @@ export function DiagnosticView({ expenses: initialExpenses }: { expenses: Expens
         }
     }
 
+    const handleSweep = async () => {
+        if (capitalLibre <= 0) return toast.error('Capital nulo o insuficiente para liquidar.')
+        setIsSweeping(true)
+        const toastId = toast.loading('Calculando e inyectando reserva de liquidez...')
+        const res = await sweepToLiquidity(capitalLibre, viewCurrency)
+        if (res.success) {
+            toast.success(`Balance armónico: ${viewCurrency} ${capitalLibre.toLocaleString()} blindados como liquidez.`, { id: toastId })
+            // Soft reload to fetch new inserted expense via RSC, since optimistic UI is complex across models here
+            setTimeout(() => window.location.reload(), 1500)
+        } else {
+            toast.error(`Fallo operacional: ${res.error}`, { id: toastId })
+            setIsSweeping(false)
+        }
+    }
+
     return (
         <div className="space-y-6 fade-in pb-12">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-zinc-950 p-4 rounded-xl border border-zinc-900 shadow-sm">
@@ -266,15 +281,15 @@ export function DiagnosticView({ expenses: initialExpenses }: { expenses: Expens
                                 <p className="text-xs text-zinc-400">Distribución paramétrica neta durante el espectro de tiempo filtrado.</p>
                             </div>
                             <div className="flex flex-col items-end gap-2">
-                                <div className="flex items-center gap-2 bg-zinc-950 px-3 py-2 rounded-lg border border-zinc-800/50">
-                                    <span className="text-xs text-zinc-400">Auto-Sweep a Liquidez</span>
-                                    <label className="relative inline-flex items-center cursor-pointer">
-                                        <input type="checkbox" className="sr-only peer" checked={autoLiquidity} onChange={e => setAutoLiquidity(e.target.checked)} />
-                                        <div className="w-9 h-5 bg-zinc-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-zinc-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
-                                    </label>
-                                </div>
-                                {autoLiquidity && capitalLibre > 0 && (
-                                    <span className="text-[10px] text-emerald-400 animate-pulse">Armonización de remanente ({viewCurrency} {capitalLibre.toLocaleString()}) activada...</span>
+                                <button
+                                    onClick={handleSweep}
+                                    disabled={isSweeping || capitalLibre <= 0}
+                                    className="flex items-center gap-2 bg-emerald-900/40 hover:bg-emerald-900/80 text-emerald-400 px-3 py-2 rounded-lg border border-emerald-800/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-xs font-medium"
+                                >
+                                    {isSweeping ? 'Procesando Bóveda...' : 'Convertir Remanente a Liquidez'}
+                                </button>
+                                {capitalLibre > 0 && (
+                                    <span className="text-[10px] text-zinc-400">Capital magnético: {viewCurrency} {capitalLibre.toLocaleString()} disponible a sweep</span>
                                 )}
                             </div>
                         </div>
