@@ -67,6 +67,8 @@ export function DiagnosticView({ expenses: initialExpenses }: { expenses: Expens
     const [comIsFractioned, setComIsFractioned] = useState(false)
     const [comParts, setComParts] = useState('')
     const [comPricePart, setComPricePart] = useState('')
+    const [fullSaleQty, setFullSaleQty] = useState<number>(1)
+    const [fractionSaleQty, setFractionSaleQty] = useState<number>(1)
 
     useEffect(() => {
         setCategory(isIncomeInput ? INCOME_CATEGORIES[0] : PREDEFINED_CATEGORIES[0])
@@ -204,7 +206,9 @@ export function DiagnosticView({ expenses: initialExpenses }: { expenses: Expens
 
     const handleRegisterSale = async (type: 'FULL' | 'FRACTION') => {
         if (!comName) return toast.error('Se requiere denominación del artículo comercial.')
-        const saleAmount = type === 'FULL' ? cFull : cPartPrice
+        const qty = type === 'FULL' ? fullSaleQty : fractionSaleQty
+        const unitPrice = type === 'FULL' ? cFull : cPartPrice
+        const saleAmount = unitPrice * qty
         if (saleAmount <= 0) return toast.error('Monto transaccional nulo.')
 
         const id = crypto.randomUUID()
@@ -212,7 +216,7 @@ export function DiagnosticView({ expenses: initialExpenses }: { expenses: Expens
             id,
             amount: saleAmount,
             currency: viewCurrency,
-            description: `Venta B2C / P2P: ${comName}${type === 'FRACTION' ? ' (Fracción Unitaria)' : ''}`,
+            description: `Venta Comercial: ${qty}x ${comName}${type === 'FRACTION' ? ' (Fracción Unitaria)' : ''}`,
             category: 'Ventas Comerciales',
             importance_level: 'ESTRATEGICO',
             is_income: true,
@@ -415,9 +419,12 @@ export function DiagnosticView({ expenses: initialExpenses }: { expenses: Expens
                                 <div className="mt-4 pt-4 border-t border-zinc-800/50 grid grid-cols-2 gap-2">
                                     <div><p className="text-[10px] text-zinc-500 uppercase">Margen Neto (Profit %)</p><p className="text-lg text-white font-medium">{marginFull.toFixed(1)}%</p></div>
                                     <div><p className="text-[10px] text-zinc-500 uppercase">Capital Inicial Tasa (ROI)</p><p className="text-lg text-emerald-400 font-medium">{roiFull.toFixed(1)}%</p></div>
-                                    <button onClick={() => handleRegisterSale('FULL')} className="col-span-2 mt-2 bg-emerald-900/30 hover:bg-emerald-900/80 text-emerald-400 text-xs py-2 rounded transition-colors border border-emerald-800/30 font-medium">
-                                        Registrar Venta Total hacia Caja
-                                    </button>
+                                    <div className="col-span-2 flex items-center gap-2 mt-2">
+                                        <input type="number" min="1" value={fullSaleQty} onChange={e => setFullSaleQty(Number(e.target.value))} className="bg-zinc-900 border border-zinc-800 text-white p-2 text-xs rounded outline-none w-16 text-center" />
+                                        <button onClick={() => handleRegisterSale('FULL')} className="flex-1 bg-emerald-900/30 hover:bg-emerald-900/80 text-emerald-400 text-xs py-2 rounded transition-colors border border-emerald-800/30 font-medium tracking-wide">
+                                            Registrar {fullSaleQty} Unidad{fullSaleQty !== 1 ? 'es' : ''} hacia Caja
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
 
@@ -436,9 +443,12 @@ export function DiagnosticView({ expenses: initialExpenses }: { expenses: Expens
                                 <div className="mt-4 pt-4 border-t border-zinc-800/50 grid grid-cols-2 gap-2">
                                     <div><p className="text-[10px] text-zinc-500 uppercase">Margen Neto Operativo</p><p className="text-lg text-white font-medium">{marginFractioned.toFixed(1)}%</p></div>
                                     <div><p className="text-[10px] text-zinc-500 uppercase">ROI Multiplicado</p><p className="text-lg text-emerald-400 font-medium">{roiFractioned.toFixed(1)}%</p></div>
-                                    <button onClick={() => handleRegisterSale('FRACTION')} className="col-span-2 mt-2 bg-emerald-900/30 hover:bg-emerald-900/80 text-emerald-400 text-xs py-2 rounded transition-colors border border-emerald-800/30 font-medium">
-                                        Registrar una (1) Fracción Vendida
-                                    </button>
+                                    <div className="col-span-2 flex items-center gap-2 mt-2">
+                                        <input type="number" min="1" value={fractionSaleQty} onChange={e => setFractionSaleQty(Number(e.target.value))} className="bg-zinc-900 border border-zinc-800 text-white p-2 text-xs rounded outline-none w-16 text-center" />
+                                        <button onClick={() => handleRegisterSale('FRACTION')} className="flex-1 bg-emerald-900/30 hover:bg-emerald-900/80 text-emerald-400 text-xs py-2 rounded transition-colors border border-emerald-800/30 font-medium tracking-wide">
+                                            Registrar {fractionSaleQty} Porci{fractionSaleQty !== 1 ? 'ones' : 'ón'} Vendida{fractionSaleQty !== 1 ? 's' : ''}
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
