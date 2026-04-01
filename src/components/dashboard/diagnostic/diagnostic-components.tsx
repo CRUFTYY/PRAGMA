@@ -348,6 +348,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
         } else {
             toast.error(`Fallo operacional: ${res.error}`, { id: toastId })
             setIsSweeping(false)
+            setAutoDollarize(false)
         }
     }
 
@@ -933,18 +934,24 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                 <p className="text-xs text-zinc-400">Distribución de red interpolada basada en algoritmos paramétricos.</p>
                             </div>
                             <div className="flex flex-col items-end gap-2">
-                                <button
-                                    onClick={handleSweep}
-                                    disabled={isSweeping || capitalLibre <= 0}
-                                    className="flex items-center gap-2 bg-emerald-900/40 hover:bg-emerald-900/80 text-emerald-400 px-3 py-2 rounded-lg border border-emerald-800/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-xs font-medium"
-                                >
-                                    {isSweeping ? 'Procesando Bóveda...' : 'Convertir Remanente a Liquidez'}
-                                </button>
                                 {capitalLibre > 0 && (
-                                    <label htmlFor="autoUsdToggle" className="flex items-center gap-2 text-[10px] mt-1 bg-zinc-950 px-3 py-1.5 rounded cursor-pointer border border-zinc-800 hover:bg-zinc-900 transition-colors">
-                                        <span className="text-zinc-500 uppercase flex-1">Sincronizar Bóvedas a Patrimonio</span>
+                                    <label htmlFor="autoUsdToggle" className={`flex items-center gap-2 text-[10px] mt-1 bg-zinc-950 px-4 py-2 rounded cursor-pointer border hover:bg-zinc-900 transition-all ${isSweeping ? 'opacity-50 pointer-events-none border-zinc-800' : 'border-emerald-900/40 hover:border-emerald-800/80'}`}>
+                                        <span className={`uppercase font-medium transition-colors ${autoDollarize ? 'text-emerald-400' : 'text-zinc-500'}`}>
+                                            {isSweeping ? 'Sincronizando...' : 'Sincronizar Bóvedas a Patrimonio'}
+                                        </span>
                                         <div className="relative inline-flex items-center cursor-pointer">
-                                            <input type="checkbox" id="autoUsdToggle" className="sr-only peer" checked={autoDollarize} onChange={e => setAutoDollarize(e.target.checked)} />
+                                            <input 
+                                                type="checkbox" 
+                                                id="autoUsdToggle" 
+                                                className="sr-only peer" 
+                                                checked={autoDollarize} 
+                                                onChange={e => {
+                                                    const checked = e.target.checked;
+                                                    setAutoDollarize(checked);
+                                                    if (checked) handleSweep();
+                                                }} 
+                                                disabled={isSweeping}
+                                            />
                                             <div className="w-7 h-4 bg-zinc-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:absolute after:top-[2px] after:left-[2px] after:bg-zinc-400 after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-emerald-500"></div>
                                         </div>
                                     </label>
