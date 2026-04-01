@@ -78,7 +78,6 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
     const [period, setPeriod] = useState<'1M' | '3M' | '6M' | '12M' | 'YTD' | 'ALL'>('1M')
     const [viewCurrency, setViewCurrency] = useState<'ARS' | 'USD'>('ARS')
     const [isSweeping, setIsSweeping] = useState(false)
-    const [autoDollarize, setAutoDollarize] = useState(false)
 
     // Formulario de Caja Central
     const [isIncomeInput, setIsIncomeInput] = useState<boolean>(false)
@@ -317,10 +316,14 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
         }
     }
 
-    const handleSweep = async () => {
-        if (capitalLibre <= 0) return toast.error('Capital nulo o insuficiente para liquidar.')
-        setIsSweeping(true)
-        const toastId = toast.loading('Calculando e inyectando reserva de liquidez...')
+    const handleSweep = React.useCallback(async (isSilent = false) => {
+        if (capitalLibre <= 0) {
+            if (!isSilent) toast.error('Capital nulo o insuficiente para liquidar.')
+            return
+        }
+        
+        if (!isSilent) setIsSweeping(true)
+        const toastId = !isSilent ? toast.loading('Calculando e inyectando reserva de liquidez...') : undefined
         
         let rawARS = 0
         let rawUSD = 0
@@ -331,26 +334,19 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
             if (e.currency === 'USD') rawUSD += e.is_income ? amt : -amt
         })
 
-        const payloads = { ARS: 0, USD: 0 }
-
-        if (autoDollarize) {
-            const mepRateUsd = exchangeRates['mep'] || 1200
-            payloads.USD = (rawUSD > 0 ? rawUSD : 0) + ((rawARS > 0 ? rawARS : 0) / mepRateUsd)
-        } else {
-            payloads.ARS = rawARS > 0 ? rawARS : 0
-            payloads.USD = rawUSD > 0 ? rawUSD : 0
-        }
+        const payloads = { ARS: rawARS > 0 ? rawARS : 0, USD: rawUSD > 0 ? rawUSD : 0 }
 
         const res = await sweepToLiquidity(payloads)
-        if (res.success) {
-            toast.success(`Balance armónico sincronizado con tu Patrimonio Global correctamente.`, { id: toastId })
-            setTimeout(() => window.location.reload(), 1500)
-        } else {
-            toast.error(`Fallo operacional: ${res.error}`, { id: toastId })
+        
+        if (!isSilent) {
+            if (res.success) {
+                toast.success(`Sincronización de Flujos activos confirmada.`, { id: toastId })
+            } else {
+                toast.error(`Fallo operacional: ${res.error}`, { id: toastId })
+            }
             setIsSweeping(false)
-            setAutoDollarize(false)
         }
-    }
+    }, [capitalLibre, filteredExpenses])
 
     // Mutaciones de Productos Estáticos
     const handleSaveProduct = async () => {
@@ -509,6 +505,13 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
     }
 
     const activeCategories = isIncomeInput ? INCOME_CATEGORIES : PREDEFINED_CATEGORIES
+
+    // Sincronización perenne incrustada en el ciclo de vida de los datos (sin switch de UI)
+    React.useEffect(() => {
+        if (typeof window !== 'undefined' && filteredExpenses.length > 0) {
+            handleSweep(true)
+        }
+    }, [filteredExpenses, handleSweep])
 
     const contextTotal = React.useMemo(() => contextData.reduce((acc, curr) => acc + curr.value, 0), [contextData])
     const categoryTotal = React.useMemo(() => categoryData.reduce((acc, curr) => acc + curr.value, 0), [categoryData])
@@ -934,27 +937,11 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                 <p className="text-xs text-zinc-400">Distribución de red interpolada basada en algoritmos paramétricos.</p>
                             </div>
                             <div className="flex flex-col items-end gap-2">
-                                {capitalLibre > 0 && (
-                                    <label htmlFor="autoUsdToggle" className={`flex items-center gap-2 text-[10px] mt-1 bg-zinc-950 px-4 py-2 rounded cursor-pointer border hover:bg-zinc-900 transition-all ${isSweeping ? 'opacity-50 pointer-events-none border-zinc-800' : 'border-emerald-900/40 hover:border-emerald-800/80'}`}>
-                                        <span className={`uppercase font-medium transition-colors ${autoDollarize ? 'text-emerald-400' : 'text-zinc-500'}`}>
-                                            {isSweeping ? 'Sincronizando...' : 'Sincronizar Bóvedas a Patrimonio'}
-                                        </span>
-                                        <div className="relative inline-flex items-center cursor-pointer">
-                                            <input 
-                                                type="checkbox" 
-                                                id="autoUsdToggle" 
-                                                className="sr-only peer" 
-                                                checked={autoDollarize} 
-                                                onChange={e => {
-                                                    const checked = e.target.checked;
-                                                    setAutoDollarize(checked);
-                                                    if (checked) handleSweep();
-                                                }} 
-                                                disabled={isSweeping}
-                                            />
-                                            <div className="w-7 h-4 bg-zinc-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:absolute after:top-[2px] after:left-[2px] after:bg-zinc-400 after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-emerald-500"></div>
-                                        </div>
-                                    </label>
+                                {capitalLibre > 0 && isSweeping && (
+                                    <div className="flex items-center gap-2 text-[10px] mt-1 bg-emerald-950/20 px-3 py-1.5 rounded border border-emerald-900/30">
+                                        <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div>
+                                        <span className="uppercase font-medium text-emerald-400/80">Sincronizando flujos activos</span>
+                                    </div>
                                 )}
                             </div>
                         </div>
