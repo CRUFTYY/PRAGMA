@@ -12,6 +12,7 @@ export async function addExpense(data: {
     description: string
     category: string
     importance_level: 'VITAL' | 'ESTRATEGICO' | 'FLEXIBLE' | 'ELIMINABLE'
+    is_income: boolean
 }) {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
@@ -29,6 +30,7 @@ export async function addExpense(data: {
                 description: data.description,
                 category: data.category,
                 importance_level: data.importance_level,
+                is_income: data.is_income
             }
         })
         revalidatePath('/dashboard/diagnostic')
