@@ -199,26 +199,145 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
         return d.filter(x => x.value > 0)
     }, [dataGastos, viewCurrency, exchangeRates])
 
+    // ── Sankey 3-layer: Ingresos → Categorías de Gasto → Niveles de Importancia ──
     const sankeyData = useMemo(() => {
-        const nodes = [
-            { name: 'Ingresos Netos' }, // 0
-            { name: 'Vital' }, // 1
-            { name: 'Estratégico' }, // 2
-            { name: 'Flexible' }, // 3
-            { name: 'Eliminable' }, // 4
-            { name: 'Capital Libre' } // 5
-        ]
+        // 1) Construir mapa bidimensional: categoría → importancia → monto
+        const catImpMap: Record<string, Record<string, number>> = {}
+        dataGastos.forEach(e => {
+            const cat = e.category || 'Otros'
+            const imp = e.importance_level || 'FLEXIBLE'
+            if (!catImpMap[cat]) catImpMap[cat] = {}
+            catImpMap[cat][imp] = (catImpMap[cat][imp] || 0) + convertToViewCurrency(Number(e.amount), e.currency)
+        })
 
-        const links = [
-            { source: 0, target: 1, value: doughnutData.find(d => d.name === 'VITAL')?.value || 0 },
-            { source: 0, target: 2, value: doughnutData.find(d => d.name === 'ESTRATEGICO')?.value || 0 },
-            { source: 0, target: 3, value: doughnutData.find(d => d.name === 'FLEXIBLE')?.value || 0 },
-            { source: 0, target: 4, value: doughnutData.find(d => d.name === 'ELIMINABLE')?.value || 0 },
-        ]
+        // 2) Filtrar categorías con valor > 0 y ordenar por monto total descendente
+        const activeCategories = Object.entries(catImpMap)
+            .map(([name, impMap]) => ({ name, total: Object.values(impMap).reduce((a, b) => a + b, 0), impMap }))
+            .filter(c => c.total > 0)
+            .sort((a, b) => b.total - a.total)
+            .slice(0, 10) // Top 10 categorías para legibilidad
 
-        if (capitalLibre > 0) links.push({ source: 0, target: 5, value: capitalLibre })
+        // 3) Importancia destino (capa 3) — solo las que tienen datos
+        const IMPORTANCE_KEYS = ['VITAL', 'ESTRATEGICO', 'FLEXIBLE', 'ELIMINABLE'] as const
+        const activeImportance = IMPORTANCE_KEYS.filter(imp =>
+            activeCategories.some(c => (c.impMap[imp] || 0) > 0)
+        )
+
+        if (activeCategories.length === 0) return { nodes: [], links: [] }
+
+        // 4) Construir nodos indexados
+        //    [0] = Ingresos Netos
+        //    [1..N] = Categorías activas
+        //    [N+1..M] = Niveles de importancia activos
+        //    [M+1] = Capital Libre (si aplica)
+        const nodes: { name: string }[] = [{ name: 'Ingresos Netos' }]
+        const catIndexMap: Record<string, number> = {}
+        activeCategories.forEach(c => {
+            catIndexMap[c.name] = nodes.length
+            nodes.push({ name: c.name })
+        })
+        const impIndexMap: Record<string, number> = {}
+        activeImportance.forEach(imp => {
+            impIndexMap[imp] = nodes.length
+            nodes.push({ name: IMPORTANCE_LABELS[imp] || imp })
+        })
+        const capitalLibreIndex = capitalLibre > 0 ? nodes.length : -1
+        if (capitalLibre > 0) nodes.push({ name: 'Capital Libre' })
+
+        // 5) Construir links
+        const links: { source: number; target: number; value: number }[] = []
+
+        // Capa 1 → Capa 2: Ingresos → Categoría
+        activeCategories.forEach(c => {
+            links.push({ source: 0, target: catIndexMap[c.name], value: c.total })
+        })
+
+        // Capa 2 → Capa 3: Categoría → Importancia
+        activeCategories.forEach(c => {
+            activeImportance.forEach(imp => {
+                const val = c.impMap[imp] || 0
+                if (val > 0) {
+                    links.push({ source: catIndexMap[c.name], target: impIndexMap[imp], value: val })
+                }
+            })
+        })
+
+        // Capa 1 → Capital Libre
+        if (capitalLibre > 0 && capitalLibreIndex >= 0) {
+            links.push({ source: 0, target: capitalLibreIndex, value: capitalLibre })
+        }
+
         return { nodes, links: links.filter(l => l.value > 0) }
-    }, [doughnutData, capitalLibre])
+    }, [dataGastos, capitalLibre, viewCurrency, exchangeRates])
+
+    // Colores semánticos para nodos del Sankey
+    const SANKEY_NODE_COLORS: Record<string, string> = {
+        'Ingresos Netos': '#22c55e',
+        'Capital Libre': '#3b82f6',
+        'Vital': COLORS.VITAL,
+        'Estratégico': COLORS.ESTRATEGICO,
+        'Flexible': COLORS.FLEXIBLE,
+        'Eliminable': COLORS.ELIMINABLE,
+    }
+    const CATEGORY_PALETTE = ['#8b5cf6', '#a855f7', '#d946ef', '#ec4899', '#f43f5e', '#f97316', '#eab308', '#84cc16', '#14b8a6', '#06b6d4']
+    const getSankeyNodeColor = (nodeName: string, nodeIndex: number): string => {
+        if (SANKEY_NODE_COLORS[nodeName]) return SANKEY_NODE_COLORS[nodeName]
+        // Categorías reciben colores de la paleta (offset por el nodo 0 = Ingresos)
+        const catIdx = nodeIndex - 1
+        if (catIdx >= 0 && catIdx < CATEGORY_PALETTE.length) return CATEGORY_PALETTE[catIdx]
+        return '#71717a'
+    }
+
+    // Custom Sankey Node Renderer
+    const renderSankeyNode = ({ x, y, width, height, index, payload }: any) => {
+        const name = payload?.name || ''
+        const color = getSankeyNodeColor(name, index)
+        const isRight = x > 200 // Heurística para posición de label
+        return (
+            <g>
+                <rect x={x} y={y} width={width} height={height} fill={color} rx={3} opacity={0.9} />
+                <text
+                    x={isRight ? x + width + 8 : x - 8}
+                    y={y + height / 2}
+                    textAnchor={isRight ? 'start' : 'end'}
+                    dominantBaseline="central"
+                    fill="#e4e4e7"
+                    fontSize={11}
+                    fontWeight={500}
+                >
+                    {name.length > 14 ? name.substring(0, 13) + '…' : name}
+                </text>
+            </g>
+        )
+    }
+
+    // Custom Sankey Link Renderer
+    const renderSankeyLink = (props: any) => {
+        const { sourceX, sourceY, sourceControlX, targetX, targetY, targetControlX, linkWidth, index, payload } = props
+        const sourceNode = sankeyData.nodes[payload?.source ?? 0]
+        const sourceColor = sourceNode ? getSankeyNodeColor(sourceNode.name, payload?.source ?? 0) : '#3f3f46'
+        const gradientId = `sankey-link-gradient-${index}`
+        const targetNode = sankeyData.nodes[payload?.target ?? 0]
+        const targetColor = targetNode ? getSankeyNodeColor(targetNode.name, payload?.target ?? 0) : '#3f3f46'
+        return (
+            <g>
+                <defs>
+                    <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stopColor={sourceColor} stopOpacity={0.35} />
+                        <stop offset="100%" stopColor={targetColor} stopOpacity={0.2} />
+                    </linearGradient>
+                </defs>
+                <path
+                    d={`M${sourceX},${sourceY} C${sourceControlX},${sourceY} ${targetControlX},${targetY} ${targetX},${targetY}`}
+                    fill="none"
+                    stroke={`url(#${gradientId})`}
+                    strokeWidth={Math.max(linkWidth, 1)}
+                    strokeOpacity={0.7}
+                    className="transition-opacity hover:stroke-opacity-100"
+                />
+            </g>
+        )
+    }
 
     const comboData = useMemo(() => {
         const byMonth: Record<string, any> = {}
@@ -902,8 +1021,8 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
             </div>
 
             {/* SECCIÓN ANALÍTICA (GRÁFICOS) */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-                <Card className="bg-zinc-900 border-zinc-800 md:col-span-1">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+                <Card className="bg-zinc-900 border-zinc-800 md:col-span-3">
                     <CardContent className="p-6">
                         <div className="flex items-center gap-2 mb-4">
                             <AlertTriangle className={`w-5 h-5 ${eliminablePercentage > 15 ? 'text-red-500' : 'text-zinc-400'}`} />
@@ -930,12 +1049,12 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                     </CardContent>
                 </Card>
 
-                <Card className="bg-zinc-900 border-zinc-800 md:col-span-3">
+                <Card className="bg-zinc-900 border-zinc-800 md:col-span-9">
                     <CardContent className="p-6 h-full flex flex-col">
                         <div className="flex justify-between items-start mb-6">
                             <div>
                                 <CardTitle className="text-white text-sm mb-1">Mapeo de Flujos de Capital Estructural</CardTitle>
-                                <p className="text-xs text-zinc-400">Distribución de red interpolada basada en algoritmos paramétricos.</p>
+                                <p className="text-xs text-zinc-400">Ingresos → Categorías de Gasto → Clasificación Estratégica (Vital / Estratégico / Flexible / Eliminable)</p>
                             </div>
                             <div className="flex flex-col items-end gap-2">
                                 <label htmlFor="syncToggle" className={`flex items-center gap-2 text-[10px] bg-zinc-950 px-4 py-2 rounded cursor-pointer border transition-all ${syncEnabled ? 'border-emerald-900/60 shadow-[0_0_12px_rgba(16,185,129,0.08)]' : 'border-zinc-800 hover:border-zinc-700'}`}>
@@ -969,11 +1088,26 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                             </div>
                         </div>
                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 flex-1 min-h-[300px]">
-                            <div className="h-full w-full">
+                            <div className="h-full w-full min-h-[350px]">
                                 {sankeyData.links.length > 0 && totalIngresos > 0 ? (
                                     <ResponsiveContainer width="100%" height="100%">
-                                        <Sankey data={sankeyData} nodePadding={40} margin={{ left: 10, right: 10, top: 10, bottom: 10 }} link={{ stroke: '#3f3f46' }} node={{ stroke: '#71717a', strokeWidth: 2 }}>
-                                            <Tooltip contentStyle={{ backgroundColor: '#18181b', border: '1px solid #27272a', borderRadius: '8px', color: '#fff' }} itemStyle={{ color: '#fff' }} />
+                                        <Sankey
+                                            data={sankeyData}
+                                            nodePadding={24}
+                                            nodeWidth={10}
+                                            margin={{ left: 0, right: 140, top: 10, bottom: 10 }}
+                                            link={renderSankeyLink as any}
+                                            node={renderSankeyNode as any}
+                                        >
+                                            <Tooltip
+                                                contentStyle={{ backgroundColor: '#18181b', border: '1px solid #27272a', borderRadius: '8px', color: '#fff', fontSize: '12px' }}
+                                                itemStyle={{ color: '#fff' }}
+                                                formatter={(val: any, name?: string) => {
+                                                    const v = Number(val)
+                                                    const pct = totalIngresos > 0 ? ((v / totalIngresos) * 100).toFixed(1) : '0'
+                                                    return [`${viewCurrency === 'USD' ? 'US$' : '$'}${v.toLocaleString(undefined, { maximumFractionDigits: 0 })} (${pct}%)`, name || '']
+                                                }}
+                                            />
                                         </Sankey>
                                     </ResponsiveContainer>
                                 ) : (
