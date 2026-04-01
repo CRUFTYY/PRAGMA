@@ -13,6 +13,8 @@ export async function addExpense(data: {
     category: string
     importance_level: 'VITAL' | 'ESTRATEGICO' | 'FLEXIBLE' | 'ELIMINABLE'
     is_income: boolean
+    context?: string | null
+    wallet_id?: string | null
 }) {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
@@ -30,7 +32,9 @@ export async function addExpense(data: {
                 description: data.description,
                 category: data.category,
                 importance_level: data.importance_level,
-                is_income: data.is_income
+                is_income: data.is_income,
+                context: data.context || undefined,
+                wallet_id: data.wallet_id || undefined
             }
         })
         revalidatePath('/dashboard/diagnostic')
@@ -198,5 +202,41 @@ export async function deleteCommercialProduct(id: string) {
         return { success: true }
     } catch (error: any) {
         return { success: false, error: 'El producto ya fue eliminado.' }
+    }
+}
+
+export async function addDiagnosticWallet(data: { name: string; currency: string }) {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) throw new Error('Usuario no autenticado')
+
+    try {
+        const wallet = await (prisma as any).diagnostic_wallets.create({
+            data: {
+                user_id: user.id,
+                name: data.name,
+                currency: data.currency
+            }
+        })
+        revalidatePath('/dashboard/diagnostic')
+        return { success: true, wallet }
+    } catch (error: any) {
+        return { success: false, error: 'Hubo un error al crear la cartera operativa.' }
+    }
+}
+
+export async function deleteDiagnosticWallet(id: string) {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) throw new Error('Usuario no autenticado')
+
+    try {
+        await (prisma as any).diagnostic_wallets.delete({
+            where: { id, user_id: user.id }
+        })
+        revalidatePath('/dashboard/diagnostic')
+        return { success: true }
+    } catch (error: any) {
+        return { success: false, error: 'La cartera no purgable (posee registros activos).' }
     }
 }

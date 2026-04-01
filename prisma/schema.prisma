@@ -26,6 +26,7 @@ model profiles {
   payments            payments[]
   expenses            expenses[]
   commercial_products commercial_products[]
+  diagnostic_wallets  diagnostic_wallets[]
 
   @@map("profiles")
 }
@@ -192,11 +193,28 @@ model expenses {
   category         String
   importance_level expense_importance
   is_income        Boolean            @default(false)
+  context          String?
+  wallet_id        String?            @db.Uuid
   created_at       DateTime           @default(now()) @db.Timestamptz(6)
   profile          profiles           @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  wallet           diagnostic_wallets? @relation(fields: [wallet_id], references: [id], onDelete: SetNull)
 
   @@index([user_id], map: "idx_expenses_user")
+  @@index([wallet_id], map: "idx_expenses_wallet")
   @@map("expenses")
+}
+
+model diagnostic_wallets {
+  id          String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id     String     @db.Uuid
+  name        String
+  currency    String     @default("ARS")
+  created_at  DateTime   @default(now()) @db.Timestamptz(6)
+  expenses    expenses[]
+  profile     profiles   @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id], map: "idx_diagnostic_wallets_user")
+  @@map("diagnostic_wallets")
 }
 
 model commercial_products {
