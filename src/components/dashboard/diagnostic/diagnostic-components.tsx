@@ -8,6 +8,8 @@ import { format, subMonths, startOfYear, isAfter } from 'date-fns'
 import { addExpense, deleteExpense, sweepToLiquidity, addCommercialProduct, updateCommercialProduct, deleteCommercialProduct } from '@/app/dashboard/diagnostic/actions'
 import { toast } from 'sonner'
 import { useRates, useSettings } from '@/context/price-context'
+import { Calendar } from '@/components/ui/calendar'
+import { TooltipProvider, Tooltip as UITooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip'
 
 const COLORS: Record<string, string> = {
     VITAL: '#3b82f6',
@@ -99,6 +101,12 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
     const [fullSaleQty, setFullSaleQty] = useState<number>(1)
     const [fractionSaleQty, setFractionSaleQty] = useState<number>(1)
 
+    // Fechas de Transacción Individuales y Calendario
+    const [manualDate, setManualDate] = useState<string>(format(new Date(), 'yyyy-MM-dd'))
+    const [dynamicDate, setDynamicDate] = useState<string>(format(new Date(), 'yyyy-MM-dd'))
+    const [productSaleDate, setProductSaleDate] = useState<{ [id: string]: string }>({})
+    const [calendarMonth, setCalendarMonth] = useState<Date>(new Date())
+
     useEffect(() => {
         setCategory(isIncomeInput ? INCOME_CATEGORIES[0] : PREDEFINED_CATEGORIES[0])
     }, [isIncomeInput])
@@ -139,6 +147,19 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
     const totalGastos = dataGastos.reduce((acc, curr) => acc + convertToViewCurrency(Number(curr.amount), curr.currency), 0)
     const totalIngresos = dataIngresos.reduce((acc, curr) => acc + convertToViewCurrency(Number(curr.amount), curr.currency), 0)
     const capitalLibre = totalIngresos - totalGastos
+
+    const dailyFlows = useMemo(() => {
+        const flows: Record<string, { income: number, expense: number, net: number }> = {}
+        filteredExpenses.forEach(e => {
+            const dateStr = format(new Date(e.executed_at), 'yyyy-MM-dd')
+            if (!flows[dateStr]) flows[dateStr] = { income: 0, expense: 0, net: 0 }
+            const amountConverted = convertToViewCurrency(Number(e.amount), e.currency)
+            if (e.is_income) flows[dateStr].income += amountConverted
+            else flows[dateStr].expense += amountConverted
+            flows[dateStr].net = flows[dateStr].income - flows[dateStr].expense
+        })
+        return flows
+    }, [filteredExpenses, viewCurrency, exchangeRates])
 
     const eliminableSum = dataGastos.filter(e => e.importance_level === 'ELIMINABLE').reduce((acc, curr) => acc + convertToViewCurrency(Number(curr.amount), curr.currency), 0)
     const eliminablePercentage = totalGastos > 0 ? (eliminableSum / totalGastos) * 100 : 0
@@ -216,7 +237,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
             category,
             importance_level: isIncomeInput ? 'ESTRATEGICO' : importance,
             is_income: isIncomeInput,
-            executed_at: new Date()
+            executed_at: new Date(`${manualDate}T12:00:00`)
         }
 
         setExpenses([newRecord, ...expenses])
@@ -335,7 +356,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
             category: 'Ventas Comerciales',
             importance_level: 'ESTRATEGICO',
             is_income: true,
-            executed_at: new Date()
+            executed_at: new Date(`${productSaleDate[product.id] || format(new Date(), 'yyyy-MM-dd')}T12:00:00`)
         }
         
         setExpenses([newRecord, ...expenses])
@@ -370,7 +391,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
             category: 'Ventas Comerciales',
             importance_level: 'ESTRATEGICO',
             is_income: true,
-            executed_at: new Date()
+            executed_at: new Date(`${dynamicDate}T12:00:00`)
         }
         
         setExpenses([newRecord, ...expenses])
@@ -416,18 +437,60 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                 </div>
             </div>
 
-            {/* CABECERA CAPITAL LIBRE */}
-            <div className="flex flex-col items-center justify-center p-8 bg-zinc-950/50 rounded-2xl border border-zinc-800/50 shadow-xl overflow-hidden relative group">
-                <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 via-transparent to-blue-500/5 opacity-50 transition-opacity group-hover:opacity-100 duration-1000"></div>
-                <p className="text-sm text-zinc-400 uppercase tracking-[0.2em] font-medium mb-3 relative z-10 flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)] animate-pulse"></span>
-                    Capital Libre Disponible
-                </p>
-                <div className="relative z-10 flex items-baseline gap-3">
-                    <span className="text-3xl font-light text-zinc-500">{viewCurrency === 'USD' ? 'US$' : 'AR$'}</span>
-                    <span className={`text-6xl md:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-br from-white via-zinc-200 to-zinc-500 tracking-tighter ${privacyMode ? 'blur-xl opacity-70 select-none' : 'transition-all duration-300'}`}>
-                        {capitalLibre.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
-                    </span>
+            {/* CABECERA CAPITAL LIBRE Y RADAR DE INGRESOS */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div className="lg:col-span-8 xl:col-span-9 flex flex-col items-center justify-center p-8 bg-zinc-950/50 rounded-2xl border border-zinc-800/50 shadow-xl overflow-hidden relative group h-full">
+                    <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 via-transparent to-blue-500/5 opacity-50 transition-opacity group-hover:opacity-100 duration-1000"></div>
+                    <p className="text-sm text-zinc-400 uppercase tracking-[0.2em] font-medium mb-3 relative z-10 flex items-center gap-2">
+                        <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)] animate-pulse"></span>
+                        Capital Libre Disponible
+                    </p>
+                    <div className="relative z-10 flex items-baseline gap-3">
+                        <span className="text-3xl font-light text-zinc-500">{viewCurrency === 'USD' ? 'US$' : 'AR$'}</span>
+                        <span className={`text-6xl md:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-br from-white via-zinc-200 to-zinc-500 tracking-tighter ${privacyMode ? 'blur-xl opacity-70 select-none' : 'transition-all duration-300'}`}>
+                            {capitalLibre.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+                        </span>
+                    </div>
+                </div>
+                <div className="lg:col-span-4 xl:col-span-3 bg-zinc-950 rounded-2xl border border-zinc-800/50 shadow-xl p-4 flex justify-center items-center">
+                    <TooltipProvider delayDuration={100}>
+                        <Calendar
+                            mode="single"
+                            month={calendarMonth}
+                            onMonthChange={setCalendarMonth as any}
+                            className="bg-transparent"
+                            components={{
+                                DayContent: (props) => {
+                                    const dayStr = format(props.date, 'yyyy-MM-dd')
+                                    const flow = dailyFlows[dayStr]
+                                    return (
+                                        <UITooltip>
+                                            <TooltipTrigger asChild>
+                                                <div className="relative flex items-center justify-center w-full h-full">
+                                                    <span>{props.date.getDate()}</span>
+                                                    {flow && (flow.income > 0 || flow.expense > 0) && (
+                                                        <div className={`absolute bottom-0 w-1 h-1 rounded-full ${flow.net >= 0 ? 'bg-emerald-500 shadow-[0_0_5px_rgba(16,185,129,0.8)]' : 'bg-red-500 shadow-[0_0_5px_rgba(239,68,68,0.8)]'}`} />
+                                                    )}
+                                                </div>
+                                            </TooltipTrigger>
+                                            {flow && (flow.income > 0 || flow.expense > 0) && (
+                                                <TooltipContent className="bg-zinc-900 border-zinc-800 shadow-xl z-50 pointer-events-none">
+                                                    <div className="flex flex-col gap-1 text-xs">
+                                                        <span className="font-medium text-white mb-1 border-b border-zinc-800 pb-1">{format(props.date, 'dd MMM yyyy')}</span>
+                                                        {flow.income > 0 && <span className={`text-emerald-400 ${privacyMode ? 'blur-sm select-none' : ''}`}>+ {viewCurrency} {flow.income.toLocaleString()}</span>}
+                                                        {flow.expense > 0 && <span className={`text-red-400 ${privacyMode ? 'blur-sm select-none' : ''}`}>- {viewCurrency} {flow.expense.toLocaleString()}</span>}
+                                                        <span className={`pt-1 mt-1 border-t border-zinc-800 font-bold ${flow.net >= 0 ? 'text-emerald-500' : 'text-red-500'} ${privacyMode ? 'blur-sm select-none' : ''}`}>
+                                                            Net: {viewCurrency} {flow.net.toLocaleString()}
+                                                        </span>
+                                                    </div>
+                                                </TooltipContent>
+                                            )}
+                                        </UITooltip>
+                                    )
+                                }
+                            }}
+                        />
+                    </TooltipProvider>
                 </div>
             </div>
 
@@ -505,14 +568,22 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                                 </div>
                                                 <button onClick={() => startEditingProduct(p)} className="text-zinc-500 hover:text-white transition opacity-0 group-hover:opacity-100"><Edit2 className="w-3 h-3" /></button>
                                             </div>
-                                            <div className="flex items-center gap-2 mt-3 pt-3 border-t border-zinc-800/50">
-                                                <input 
-                                                    type="number" 
-                                                    min="1" 
-                                                    value={productSaleQty[p.id] || 1} 
-                                                    onChange={e => setProductSaleQty({...productSaleQty, [p.id]: Number(e.target.value)})} 
-                                                    className="w-14 bg-zinc-950 border border-zinc-800 text-white text-xs p-1.5 rounded outline-none text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" 
-                                                />
+                                            <div className="flex flex-col gap-2 mt-3 pt-3 border-t border-zinc-800/50">
+                                                <div className="flex items-center gap-2">
+                                                    <input 
+                                                        type="number" 
+                                                        min="1" 
+                                                        value={productSaleQty[p.id] || 1} 
+                                                        onChange={e => setProductSaleQty({...productSaleQty, [p.id]: Number(e.target.value)})} 
+                                                        className="w-14 bg-zinc-950 border border-zinc-800 text-white text-xs p-1.5 rounded outline-none text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" 
+                                                    />
+                                                    <input 
+                                                        type="date" 
+                                                        value={productSaleDate[p.id] || format(new Date(), 'yyyy-MM-dd')} 
+                                                        onChange={e => setProductSaleDate({...productSaleDate, [p.id]: e.target.value})} 
+                                                        className="bg-zinc-950 flex-1 border border-zinc-800 text-zinc-400 p-1.5 text-xs rounded outline-none cursor-pointer" 
+                                                    />
+                                                </div>
                                                 <div className="flex flex-1 gap-1">
                                                     <button onClick={() => handleSellProduct(p, false)} className="flex-1 bg-emerald-900/30 hover:bg-emerald-900/60 border border-emerald-800/30 text-emerald-400 text-[10px] font-medium py-1.5 rounded transition">
                                                         Íntegro
@@ -574,9 +645,12 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                     <div className="bg-emerald-950/30 border border-emerald-900/50 text-emerald-500/70 text-sm p-2 rounded cursor-not-allowed text-center md:col-span-4 mt-1">Nivel: Estratégico Constante</div>
                                 )}
                                 
-                                <button type="submit" className={`md:col-span-4 mt-1 flex justify-center items-center py-2 rounded text-sm font-semibold transition-all ${isIncomeInput ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-[0_0_15px_rgba(16,185,129,0.3)]' : 'bg-white hover:bg-zinc-200 text-black'}`}>
-                                    Inyectar Capital
-                                </button>
+                                <div className="md:col-span-4 mt-1 flex gap-2">
+                                    <input required type="date" value={manualDate} onChange={e => setManualDate(e.target.value)} className="bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-sm text-zinc-300 p-2 rounded outline-none cursor-pointer flex-1" />
+                                    <button type="submit" className={`flex-[2] flex justify-center items-center py-2 rounded text-sm font-semibold transition-all ${isIncomeInput ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-[0_0_15px_rgba(16,185,129,0.3)]' : 'bg-white hover:bg-zinc-200 text-black'}`}>
+                                        Inyectar
+                                    </button>
+                                </div>
                             </form>
                         </CardContent>
                     </Card>
@@ -597,6 +671,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                     <input type="number" value={comPriceFull} onChange={e => setComPriceFull(e.target.value)} placeholder={`Precio Íntegro (${viewCurrency})`} className="bg-zinc-950 border border-zinc-800 text-white p-2 text-xs rounded outline-none w-full" />
                                     <div className="flex items-center gap-2 pt-2 border-t border-zinc-800/50">
                                         <input type="number" min="1" value={fullSaleQty} onChange={e => setFullSaleQty(Number(e.target.value))} className="bg-zinc-950 border border-zinc-800 text-white p-2 text-xs rounded outline-none w-16 text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" />
+                                        <input type="date" value={dynamicDate} onChange={e => setDynamicDate(e.target.value)} className="bg-zinc-950 border border-zinc-800 text-zinc-400 p-2 text-xs rounded outline-none cursor-pointer w-[110px]" />
                                         <button onClick={() => handleRegisterDynamicSale('FULL')} className="flex-1 bg-emerald-900/20 hover:bg-emerald-900/50 border border-emerald-800/30 text-emerald-400 text-xs py-2 rounded transition font-medium">
                                             Liquidación Directa
                                         </button>
@@ -617,6 +692,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                         </div>
                                         <div className="flex items-center gap-2 pt-2 border-t border-zinc-800/50">
                                             <input type="number" min="1" value={fractionSaleQty} onChange={e => setFractionSaleQty(Number(e.target.value))} className="bg-zinc-950 border border-zinc-800 text-white p-2 text-xs rounded outline-none w-16 text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" />
+                                            <input type="date" value={dynamicDate} onChange={e => setDynamicDate(e.target.value)} className="bg-zinc-950 border border-zinc-800 text-zinc-400 p-2 text-xs rounded outline-none cursor-pointer w-[110px]" />
                                             <button onClick={() => handleRegisterDynamicSale('FRACTION')} className="flex-1 bg-emerald-900/20 hover:bg-emerald-900/50 border border-emerald-800/30 text-emerald-400 text-xs py-2 rounded transition font-medium">
                                                 Liquidación Fraccionada
                                             </button>
