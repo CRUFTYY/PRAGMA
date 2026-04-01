@@ -25,6 +25,7 @@ model profiles {
   has_seen_onboarding Boolean    @default(false)
   payments            payments[]
   expenses            expenses[]
+  commercial_products commercial_products[]
 
   @@map("profiles")
 }
@@ -196,4 +197,21 @@ model expenses {
 
   @@index([user_id], map: "idx_expenses_user")
   @@map("expenses")
+}
+
+model commercial_products {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id         String   @db.Uuid
+  name            String
+  cost            Decimal  @db.Decimal
+  price_full      Decimal  @db.Decimal
+  is_fractioned   Boolean  @default(false)
+  parts           Int?
+  price_part      Decimal? @db.Decimal
+  currency        String   @default("ARS")
+  created_at      DateTime @default(now()) @db.Timestamptz(6)
+  profile         profiles @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id], map: "idx_commercial_products_user")
+  @@map("commercial_products")
 }
