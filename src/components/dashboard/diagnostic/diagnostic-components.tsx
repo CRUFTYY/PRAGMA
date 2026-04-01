@@ -322,19 +322,28 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
         setIsSweeping(true)
         const toastId = toast.loading('Calculando e inyectando reserva de liquidez...')
         
-        // Auto-dolarización de barrido si está activo y no estamos ya en USD
-        let sweepAmount = capitalLibre
-        let sweepCurrency = viewCurrency
+        let rawARS = 0
+        let rawUSD = 0
 
-        if (autoDollarize && viewCurrency !== 'USD') {
+        filteredExpenses.forEach(e => {
+            const amt = Number(e.amount)
+            if (e.currency === 'ARS') rawARS += e.is_income ? amt : -amt
+            if (e.currency === 'USD') rawUSD += e.is_income ? amt : -amt
+        })
+
+        const payloads = { ARS: 0, USD: 0 }
+
+        if (autoDollarize) {
             const mepRateUsd = exchangeRates['mep'] || 1200
-            sweepAmount = capitalLibre / mepRateUsd
-            sweepCurrency = 'USD'
+            payloads.USD = (rawUSD > 0 ? rawUSD : 0) + ((rawARS > 0 ? rawARS : 0) / mepRateUsd)
+        } else {
+            payloads.ARS = rawARS > 0 ? rawARS : 0
+            payloads.USD = rawUSD > 0 ? rawUSD : 0
         }
 
-        const res = await sweepToLiquidity(sweepAmount, sweepCurrency)
+        const res = await sweepToLiquidity(payloads)
         if (res.success) {
-            toast.success(`Balance armónico: ${sweepCurrency} ${sweepAmount.toLocaleString()} blindados como liquidez.`, { id: toastId })
+            toast.success(`Balance armónico sincronizado con tu Patrimonio Global correctamente.`, { id: toastId })
             setTimeout(() => window.location.reload(), 1500)
         } else {
             toast.error(`Fallo operacional: ${res.error}`, { id: toastId })
@@ -500,6 +509,9 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
 
     const activeCategories = isIncomeInput ? INCOME_CATEGORIES : PREDEFINED_CATEGORIES
 
+    const contextTotal = React.useMemo(() => contextData.reduce((acc, curr) => acc + curr.value, 0), [contextData])
+    const categoryTotal = React.useMemo(() => categoryData.reduce((acc, curr) => acc + curr.value, 0), [categoryData])
+
     return (
         <div className="space-y-6 fade-in pb-12">
             {/* Header Global */}
@@ -656,9 +668,18 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                     products.map(p => (
                                         <div key={p.id} className="bg-zinc-900/50 border border-zinc-800/80 p-3 rounded-xl hover:border-zinc-700 transition group">
                                             <div className="flex justify-between items-start mb-2">
-                                                <div>
+                                                <div className="flex-1 mr-2">
                                                     <h3 className="text-sm font-medium text-white">{p.name}</h3>
-                                                    <p className={`text-[10px] text-zinc-500 ${privacyMode ? 'blur-sm' : ''}`}>Costo: {p.currency} {p.cost.toLocaleString()} | Margen: {((p.price_full - p.cost) / p.price_full * 100).toFixed(0)}%</p>
+                                                    <div className={`mt-2 mb-2 grid grid-cols-2 gap-2 text-center text-[10px] bg-zinc-950 p-2 rounded border border-zinc-800/80 ${privacyMode ? 'blur-sm' : ''}`}>
+                                                        <div>
+                                                            <p className="text-zinc-500 uppercase">Margen Limpio</p>
+                                                            <p className="text-emerald-400 font-medium tracking-wide">+{p.currency} {(p.price_full - p.cost).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</p>
+                                                        </div>
+                                                        <div>
+                                                            <p className="text-zinc-500 uppercase">R.O.I.</p>
+                                                            <p className="text-indigo-400 font-medium tracking-wide">+{p.cost > 0 ? (((p.price_full - p.cost) / p.cost) * 100).toFixed(1) : 0}%</p>
+                                                        </div>
+                                                    </div>
                                                 </div>
                                                 <button onClick={() => startEditingProduct(p)} className="text-zinc-500 hover:text-white transition opacity-0 group-hover:opacity-100"><Edit2 className="w-3 h-3" /></button>
                                             </div>
@@ -825,6 +846,20 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                         <input type="number" value={comCost} onChange={e => setComCost(e.target.value)} placeholder={`Costo (${viewCurrency})`} className="bg-zinc-950 border border-zinc-800 text-white p-2 text-xs rounded outline-none w-full" />
                                     </div>
                                     <input type="number" value={comPriceFull} onChange={e => setComPriceFull(e.target.value)} placeholder={`Precio Íntegro (${viewCurrency})`} className="bg-zinc-950 border border-zinc-800 text-white p-2 text-xs rounded outline-none w-full" />
+                                    
+                                    {Number(comCost) > 0 && Number(comPriceFull) > 0 && (
+                                        <div className={`grid grid-cols-2 gap-2 text-center text-[10px] bg-zinc-950 p-2 rounded border border-zinc-800 ${privacyMode ? 'blur-sm' : ''}`}>
+                                            <div>
+                                                <p className="text-zinc-500 uppercase">Utilidad Neta</p>
+                                                <p className="text-emerald-400 font-medium">+{viewCurrency} {(Number(comPriceFull) - Number(comCost)).toLocaleString(undefined, { maximumFractionDigits: 0 })}</p>
+                                            </div>
+                                            <div>
+                                                <p className="text-zinc-500 uppercase">R.O.I. Proyectado</p>
+                                                <p className="text-indigo-400 font-medium">+{(((Number(comPriceFull) - Number(comCost)) / Number(comCost)) * 100).toFixed(1)}%</p>
+                                            </div>
+                                        </div>
+                                    )}
+
                                     <div className="flex items-center gap-2 pt-2 border-t border-zinc-800/50">
                                         <input type="number" min="1" value={fullSaleQty} onChange={e => setFullSaleQty(Number(e.target.value))} className="bg-zinc-950 border border-zinc-800 text-white p-2 text-xs rounded outline-none w-16 text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" />
                                         <input type="date" value={dynamicDate} onChange={e => setDynamicDate(e.target.value)} className="bg-zinc-950 border border-zinc-800 text-zinc-400 p-2 text-xs rounded outline-none cursor-pointer w-[110px]" />
@@ -906,16 +941,13 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                     {isSweeping ? 'Procesando Bóveda...' : 'Convertir Remanente a Liquidez'}
                                 </button>
                                 {capitalLibre > 0 && (
-                                    <div className="flex items-center gap-2 text-[10px] mt-1 bg-zinc-950 px-2 py-1 rounded border border-zinc-800">
-                                        <label className="text-zinc-500 uppercase cursor-pointer" htmlFor="autoUsdToggle">Modo Fuerte (Auto-USD)</label>
+                                    <label htmlFor="autoUsdToggle" className="flex items-center gap-2 text-[10px] mt-1 bg-zinc-950 px-3 py-1.5 rounded cursor-pointer border border-zinc-800 hover:bg-zinc-900 transition-colors">
+                                        <span className="text-zinc-500 uppercase flex-1">Sincronizar Bóvedas a Patrimonio</span>
                                         <div className="relative inline-flex items-center cursor-pointer">
                                             <input type="checkbox" id="autoUsdToggle" className="sr-only peer" checked={autoDollarize} onChange={e => setAutoDollarize(e.target.checked)} />
                                             <div className="w-7 h-4 bg-zinc-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:absolute after:top-[2px] after:left-[2px] after:bg-zinc-400 after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-emerald-500"></div>
                                         </div>
-                                        {autoDollarize && viewCurrency !== 'USD' && (
-                                            <span className="text-emerald-500 font-medium ml-1">≈ USD {(capitalLibre / (exchangeRates['mep'] || 1200)).toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
-                                        )}
-                                    </div>
+                                    </label>
                                 )}
                             </div>
                         </div>
@@ -991,7 +1023,11 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                         <Pie data={contextData} innerRadius={50} outerRadius={80} paddingAngle={4} dataKey="value" stroke="none">
                                             {contextData.map((e, index) => <Cell key={index} fill={['#6366f1', '#a855f7', '#ec4899', '#f43f5e'][index % 4]} />)}
                                         </Pie>
-                                        <Tooltip contentStyle={{ backgroundColor: '#18181b', border: '1px solid #27272a', borderRadius: '8px', color: '#fff' }} itemStyle={{ color: '#fff' }} formatter={(val: any) => val ? `${viewCurrency === 'USD' ? 'US$' : '$'}${Number(val).toLocaleString()}` : '$0'} />
+                                        <Tooltip contentStyle={{ backgroundColor: '#18181b', border: '1px solid #27272a', borderRadius: '8px', color: '#fff' }} itemStyle={{ color: '#fff' }} formatter={(val: any) => {
+                                            const v = Number(val)
+                                            const pct = contextTotal > 0 ? ((v / contextTotal) * 100).toFixed(1) : 0
+                                            return `${viewCurrency === 'USD' ? 'US$' : '$'}${v.toLocaleString()} (${pct}%)`
+                                        }} />
                                         <Legend wrapperStyle={{ fontSize: 11 }} />
                                     </PieChart>
                                 </ResponsiveContainer>
@@ -1013,7 +1049,11 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                         <CartesianGrid strokeDasharray="3 3" stroke="#27272a" horizontal={false} />
                                         <XAxis type="number" stroke="#52525b" axisLine={false} tickLine={false} tickFormatter={v => `$${(v / 1000).toFixed(0)}k`} tick={{ fontSize: 10 }} />
                                         <YAxis dataKey="name" type="category" width={80} stroke="#a1a1aa" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#a1a1aa' }} />
-                                        <Tooltip cursor={{ fill: '#27272a', opacity: 0.4 }} contentStyle={{ backgroundColor: '#18181b', border: '1px solid #27272a', borderRadius: '8px', color: '#fff' }} itemStyle={{ color: '#fff' }} formatter={(val: any) => `${viewCurrency === 'USD' ? 'US$' : '$'}${Number(val).toLocaleString()}`} />
+                                        <Tooltip cursor={{ fill: '#27272a', opacity: 0.4 }} contentStyle={{ backgroundColor: '#18181b', border: '1px solid #27272a', borderRadius: '8px', color: '#fff' }} itemStyle={{ color: '#fff' }} formatter={(val: any) => {
+                                            const v = Number(val)
+                                            const pct = categoryTotal > 0 ? ((v / categoryTotal) * 100).toFixed(1) : 0
+                                            return `${viewCurrency === 'USD' ? 'US$' : '$'}${v.toLocaleString()} (${pct}%)`
+                                        }} />
                                         <Bar dataKey="value" fill="#f43f5e" radius={[0, 4, 4, 0]} barSize={12} />
                                     </BarChart>
                                 </ResponsiveContainer>
