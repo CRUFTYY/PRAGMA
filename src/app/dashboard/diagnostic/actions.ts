@@ -54,7 +54,60 @@ export async function deleteExpense(id: string) {
         revalidatePath('/dashboard/diagnostic')
         return { success: true }
     } catch (error: any) {
-        console.error('Error deleting expense:', error)
-        return { success: false, error: 'Hubo un error al eliminar el gasto.' }
+        return { success: false, error: 'A nivel relacional la fila ya fue purgada o es inaccesible.' }
+    }
+}
+
+export async function sweepToLiquidity(amount: number, currency: string) {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) throw new Error('Usuario no autenticado')
+
+    try {
+        let portfolio = await (prisma as any).portfolios.findFirst({
+            where: { user_id: user.id, currency }
+        })
+
+        if (!portfolio) {
+            portfolio = await (prisma as any).portfolios.create({
+                data: {
+                    user_id: user.id,
+                    name: `Bóveda Liquidez (${currency})`,
+                    currency
+                }
+            })
+        }
+
+        await (prisma as any).transactions.create({
+            data: {
+                portfolio_id: portfolio.id,
+                user_id: user.id,
+                asset_symbol: currency,
+                asset_type: 'CASH',
+                transaction_type: 'DEPOSIT',
+                quantity: amount,
+                currency: currency,
+                executed_at: new Date(),
+                notes: 'Barrido Automático de Diagnóstico'
+            }
+        })
+
+        await (prisma as any).expenses.create({
+            data: {
+                user_id: user.id,
+                amount: amount,
+                currency: currency,
+                executed_at: new Date(),
+                description: 'Captura de Remanente a Liquidez',
+                category: 'Ahorro',
+                importance_level: 'ESTRATEGICO',
+                is_income: false
+            }
+        })
+
+        revalidatePath('/dashboard/diagnostic')
+        return { success: true }
+    } catch (error: any) {
+        return { success: false, error: error.message }
     }
 }
