@@ -1,13 +1,12 @@
 'use client'
 
-import React, { useState, useMemo } from 'react'
+import React, { useState, useMemo, useEffect } from 'react'
 import { Card, CardContent, CardTitle } from '@/components/ui/card'
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, CartesianGrid, Legend, Sankey, BarChart } from 'recharts'
-import { AlertTriangle, Download, Plus, Trash2, ArrowRightLeft } from 'lucide-react'
+import { AlertTriangle, Download, Plus, Trash2, ArrowRightLeft, Store, TrendingUp } from 'lucide-react'
 import { format, subMonths, startOfYear, isAfter } from 'date-fns'
 import { addExpense, deleteExpense, sweepToLiquidity } from '@/app/dashboard/diagnostic/actions'
 import { toast } from 'sonner'
-
 
 const COLORS: Record<string, string> = {
     VITAL: '#3b82f6',
@@ -31,6 +30,11 @@ const PREDEFINED_CATEGORIES = [
     'Impuestos', 'Viajes', 'Mascotas', 'Mantenimiento', 'Honorarios', 'Salario', 'Otros'
 ]
 
+const INCOME_CATEGORIES = [
+    'Ingreso Principal', 'Ingreso Secundario', 'Bonos', 'Regalos',
+    'Cobros Menores', 'Ventas Comerciales', 'Rendimientos', 'Otros'
+]
+
 type Expense = {
     id: string
     amount: any
@@ -44,12 +48,11 @@ type Expense = {
 
 export function DiagnosticView({ expenses: initialExpenses }: { expenses: Expense[] }) {
     const [expenses, setExpenses] = useState<Expense[]>(initialExpenses)
-    const [isExporting, setIsExporting] = useState(false)
     const [period, setPeriod] = useState<'1M' | '3M' | '6M' | '12M' | 'YTD' | 'ALL'>('1M')
     const [viewCurrency, setViewCurrency] = useState<'ARS' | 'USD'>('ARS')
     const [isSweeping, setIsSweeping] = useState(false)
 
-    // Formulario Manual
+    // Formulario de Caja Central
     const [isIncomeInput, setIsIncomeInput] = useState<boolean>(false)
     const [amount, setAmount] = useState('')
     const [currency, setCurrency] = useState<'ARS' | 'USD'>('ARS')
@@ -57,7 +60,19 @@ export function DiagnosticView({ expenses: initialExpenses }: { expenses: Expens
     const [category, setCategory] = useState(PREDEFINED_CATEGORIES[0])
     const [importance, setImportance] = useState<'VITAL' | 'ESTRATEGICO' | 'FLEXIBLE' | 'ELIMINABLE'>('FLEXIBLE')
 
-    // Filtrado Principal
+    // Formulario de Laboratorio Comercial
+    const [comName, setComName] = useState('')
+    const [comCost, setComCost] = useState('')
+    const [comPriceFull, setComPriceFull] = useState('')
+    const [comIsFractioned, setComIsFractioned] = useState(false)
+    const [comParts, setComParts] = useState('')
+    const [comPricePart, setComPricePart] = useState('')
+
+    useEffect(() => {
+        setCategory(isIncomeInput ? INCOME_CATEGORIES[0] : PREDEFINED_CATEGORIES[0])
+    }, [isIncomeInput])
+
+    // Filtros
     const filteredExpenses = useMemo(() => {
         const now = new Date()
         let startDate = new Date(0)
@@ -73,7 +88,7 @@ export function DiagnosticView({ expenses: initialExpenses }: { expenses: Expens
         })
     }, [expenses, period, viewCurrency])
 
-    // Agrupaciones y Matemáticas
+    // Derivados Matemáticos
     const dataGastos = filteredExpenses.filter(e => !e.is_income)
     const dataIngresos = filteredExpenses.filter(e => e.is_income)
 
@@ -84,7 +99,24 @@ export function DiagnosticView({ expenses: initialExpenses }: { expenses: Expens
     const eliminableSum = dataGastos.filter(e => e.importance_level === 'ELIMINABLE').reduce((acc, curr) => acc + Number(curr.amount), 0)
     const eliminablePercentage = totalGastos > 0 ? (eliminableSum / totalGastos) * 100 : 0
 
-    // Modificadores Visuales
+    // Constantes de Unit Economics
+    const cCost = Number(comCost) || 0
+    const cFull = Number(comPriceFull) || 0
+    const cParts = Number(comParts) || 1
+    const cPartPrice = Number(comPricePart) || 0
+
+    const profitFull = cFull - cCost
+    const marginFull = cFull > 0 ? (profitFull / cFull) * 100 : 0
+    const roiFull = cCost > 0 ? (profitFull / cCost) * 100 : 0
+
+    const revenueFractioned = cParts * cPartPrice
+    const profitFractioned = revenueFractioned - cCost
+    const marginFractioned = revenueFractioned > 0 ? (profitFractioned / revenueFractioned) * 100 : 0
+    const roiFractioned = cCost > 0 ? (profitFractioned / cCost) * 100 : 0
+    const premiumFractioned = revenueFractioned - cFull
+    const premiumPercentage = cFull > 0 ? (premiumFractioned / cFull) * 100 : 0
+
+    // Componentes de Render
     const doughnutData = useMemo(() => {
         const d = [
             { name: 'VITAL', value: 0 },
@@ -116,12 +148,8 @@ export function DiagnosticView({ expenses: initialExpenses }: { expenses: Expens
             { source: 0, target: 4, value: doughnutData.find(d => d.name === 'ELIMINABLE')?.value || 0 },
         ]
 
-        if (capitalLibre > 0) {
-            links.push({ source: 0, target: 5, value: capitalLibre })
-        }
-
-        const filteredLinks = links.filter(l => l.value > 0)
-        return { nodes, links: filteredLinks }
+        if (capitalLibre > 0) links.push({ source: 0, target: 5, value: capitalLibre })
+        return { nodes, links: links.filter(l => l.value > 0) }
     }, [doughnutData, capitalLibre])
 
     const comboData = useMemo(() => {
@@ -146,11 +174,9 @@ export function DiagnosticView({ expenses: initialExpenses }: { expenses: Expens
         { name: 'Flujo Consolidado', Ingresos: totalIngresos, Gastos: totalGastos, Libre: capitalLibre > 0 ? capitalLibre : 0 }
     ]
 
-    const handleExport = async () => { /* Export logic mantained via backend */ }
-
     const handleAdd = async (e: React.FormEvent) => {
         e.preventDefault()
-        if (!amount || !description || !category) return toast.error('Campos incompletos')
+        if (!amount || !description || !category) return toast.error('Campos de caja incompletos')
 
         const id = crypto.randomUUID()
         const newRecord: Expense = {
@@ -159,21 +185,47 @@ export function DiagnosticView({ expenses: initialExpenses }: { expenses: Expens
             currency,
             description,
             category,
-            importance_level: importance,
+            importance_level: isIncomeInput ? 'ESTRATEGICO' : importance,
             is_income: isIncomeInput,
             executed_at: new Date()
         }
 
         setExpenses([newRecord, ...expenses])
-        setAmount(''); setDescription(''); setCategory(PREDEFINED_CATEGORIES[0]);
+        setAmount(''); setDescription(''); setCategory(isIncomeInput ? INCOME_CATEGORIES[0] : PREDEFINED_CATEGORIES[0]);
         
-        // Simulación controlada de acción al servidor...
         const res = await addExpense(newRecord)
         if (!res.success) {
             toast.error(res.error)
             setExpenses(prev => prev.filter(x => x.id !== id))
         } else {
             toast.success('Transacción registrada inmaculadamente')
+        }
+    }
+
+    const handleRegisterSale = async (type: 'FULL' | 'FRACTION') => {
+        if (!comName) return toast.error('Se requiere denominación del artículo comercial.')
+        const saleAmount = type === 'FULL' ? cFull : cPartPrice
+        if (saleAmount <= 0) return toast.error('Monto transaccional nulo.')
+
+        const id = crypto.randomUUID()
+        const newRecord: Expense = {
+            id,
+            amount: saleAmount,
+            currency: viewCurrency,
+            description: `Venta B2C / P2P: ${comName}${type === 'FRACTION' ? ' (Fracción Unitaria)' : ''}`,
+            category: 'Ventas Comerciales',
+            importance_level: 'ESTRATEGICO',
+            is_income: true,
+            executed_at: new Date()
+        }
+        
+        setExpenses([newRecord, ...expenses])
+        const res = await addExpense(newRecord)
+        if (!res.success) {
+            toast.error(res.error)
+            setExpenses(prev => prev.filter(x => x.id !== id))
+        } else {
+            toast.success(`Venta de ${type === 'FULL' ? 'Unidad Completa' : 'Fracción'} registrada exitosamente en caja operativa.`)
         }
     }
 
@@ -194,13 +246,14 @@ export function DiagnosticView({ expenses: initialExpenses }: { expenses: Expens
         const res = await sweepToLiquidity(capitalLibre, viewCurrency)
         if (res.success) {
             toast.success(`Balance armónico: ${viewCurrency} ${capitalLibre.toLocaleString()} blindados como liquidez.`, { id: toastId })
-            // Soft reload to fetch new inserted expense via RSC, since optimistic UI is complex across models here
             setTimeout(() => window.location.reload(), 1500)
         } else {
             toast.error(`Fallo operacional: ${res.error}`, { id: toastId })
             setIsSweeping(false)
         }
     }
+
+    const activeCategories = isIncomeInput ? INCOME_CATEGORIES : PREDEFINED_CATEGORIES
 
     return (
         <div className="space-y-6 fade-in pb-12">
@@ -243,27 +296,14 @@ export function DiagnosticView({ expenses: initialExpenses }: { expenses: Expens
                             {doughnutData.length > 0 ? (
                                 <ResponsiveContainer width="100%" height="100%">
                                     <PieChart>
-                                        <Pie
-                                            data={doughnutData}
-                                            innerRadius={60}
-                                            outerRadius={80}
-                                            paddingAngle={5}
-                                            dataKey="value"
-                                            stroke="none"
-                                        >
-                                            {doughnutData.map((entry, index) => (
-                                                <Cell key={`cell-${index}`} fill={COLORS[entry.name]} />
-                                            ))}
+                                        <Pie data={doughnutData} innerRadius={60} outerRadius={80} paddingAngle={5} dataKey="value" stroke="none">
+                                            {doughnutData.map((entry, index) => <Cell key={`cell-${index}`} fill={COLORS[entry.name]} />)}
                                         </Pie>
-                                        <Tooltip
-                                            contentStyle={{ backgroundColor: '#18181b', border: '1px solid #27272a', borderRadius: '8px', color: '#fff' }}
-                                            itemStyle={{ color: '#fff' }}
-                                            formatter={(val: any) => [val ? `$${Number(val).toLocaleString()}` : '$0', 'Monto']}
-                                        />
+                                        <Tooltip contentStyle={{ backgroundColor: '#18181b', border: '1px solid #27272a', borderRadius: '8px', color: '#fff' }} itemStyle={{ color: '#fff' }} formatter={(val: any) => [val ? `$${Number(val).toLocaleString()}` : '$0', 'Monto']} />
                                     </PieChart>
                                 </ResponsiveContainer>
                             ) : (
-                                <div className="h-full flex items-center justify-center text-zinc-500 text-xs text-center px-4">Flujos insuficientes para componer métricas de escape estructural en este período.</div>
+                                <div className="h-full flex items-center justify-center text-zinc-500 text-xs text-center px-4">Flujos insuficientes para componer métricas.</div>
                             )}
                         </div>
                         <div className="text-center mt-2">
@@ -297,17 +337,8 @@ export function DiagnosticView({ expenses: initialExpenses }: { expenses: Expens
                             <div className="h-full w-full">
                                 {sankeyData.links.length > 0 && totalIngresos > 0 ? (
                                     <ResponsiveContainer width="100%" height="100%">
-                                        <Sankey
-                                            data={sankeyData}
-                                            nodePadding={40}
-                                            margin={{ left: 10, right: 10, top: 10, bottom: 10 }}
-                                            link={{ stroke: '#3f3f46' }}
-                                            node={{ stroke: '#71717a', strokeWidth: 2 }}
-                                        >
-                                            <Tooltip
-                                                contentStyle={{ backgroundColor: '#18181b', border: '1px solid #27272a', borderRadius: '8px', color: '#fff' }}
-                                                itemStyle={{ color: '#fff' }}
-                                            />
+                                        <Sankey data={sankeyData} nodePadding={40} margin={{ left: 10, right: 10, top: 10, bottom: 10 }} link={{ stroke: '#3f3f46' }} node={{ stroke: '#71717a', strokeWidth: 2 }}>
+                                            <Tooltip contentStyle={{ backgroundColor: '#18181b', border: '1px solid #27272a', borderRadius: '8px', color: '#fff' }} itemStyle={{ color: '#fff' }} />
                                         </Sankey>
                                     </ResponsiveContainer>
                                 ) : (
@@ -320,12 +351,7 @@ export function DiagnosticView({ expenses: initialExpenses }: { expenses: Expens
                                         <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
                                         <XAxis dataKey="name" stroke="#52525b" axisLine={false} tickLine={false} tick={{ fontSize: 12 }} />
                                         <YAxis stroke="#52525b" axisLine={false} tickLine={false} tick={{ fontSize: 12 }} tickFormatter={v => `$${(v / 1000).toFixed(0)}k`} />
-                                        <Tooltip
-                                            cursor={{ fill: '#27272a', opacity: 0.4 }}
-                                            contentStyle={{ backgroundColor: '#18181b', border: '1px solid #27272a', borderRadius: '8px', color: '#fff' }}
-                                            itemStyle={{ color: '#fff' }}
-                                            formatter={(val: any) => `$${Number(val).toLocaleString()}`}
-                                        />
+                                        <Tooltip cursor={{ fill: '#27272a', opacity: 0.4 }} contentStyle={{ backgroundColor: '#18181b', border: '1px solid #27272a', borderRadius: '8px', color: '#fff' }} itemStyle={{ color: '#fff' }} formatter={(val: any) => `$${Number(val).toLocaleString()}`} />
                                         <Legend wrapperStyle={{ paddingTop: 10, fontSize: 12 }} />
                                         <Bar dataKey="Ingresos" fill="#22c55e" radius={[4, 4, 0, 0]} />
                                         <Bar dataKey="Gastos" fill="#ef4444" radius={[4, 4, 0, 0]} />
@@ -338,7 +364,90 @@ export function DiagnosticView({ expenses: initialExpenses }: { expenses: Expens
                 </Card>
             </div>
 
+            <Card className="bg-emerald-950/20 border-emerald-900/30">
+                <CardContent className="p-6">
+                    <div className="flex items-center gap-2 mb-6">
+                        <Store className="w-5 h-5 text-emerald-500" />
+                        <CardTitle className="text-emerald-400 text-sm">Laboratorio de Unit Economics (Rentabilidad Operativa)</CardTitle>
+                    </div>
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <div className="lg:col-span-5 space-y-4 bg-zinc-950 p-5 rounded-xl border border-zinc-800/50">
+                            <div>
+                                <label className="text-xs text-zinc-500 font-medium mb-1.5 block uppercase tracking-wider">Identidad y Costo Base</label>
+                                <div className="grid grid-cols-2 gap-3">
+                                    <input type="text" value={comName} onChange={e => setComName(e.target.value)} placeholder="Artículo (Ej. Software, Pastel)" className="bg-zinc-900 border border-zinc-800 text-white p-2 text-sm rounded outline-none w-full" />
+                                    <input type="number" value={comCost} onChange={e => setComCost(e.target.value)} placeholder="COGS ($ Costo Real)" className="bg-zinc-900 border border-zinc-800 text-white p-2 text-sm rounded outline-none w-full" />
+                                </div>
+                            </div>
+                            <div>
+                                <label className="text-xs text-zinc-500 font-medium mb-1.5 block uppercase tracking-wider">Venta Íntegra (100% de la Unidad)</label>
+                                <input type="number" value={comPriceFull} onChange={e => setComPriceFull(e.target.value)} placeholder="Precio Público (Valor Completo)" className="bg-zinc-900 border border-zinc-800 text-white p-2 text-sm rounded outline-none w-full" />
+                            </div>
+                            <div className="pt-2 border-t border-zinc-800">
+                                <div className="flex items-center justify-between mb-3">
+                                    <label className="text-xs text-zinc-400 font-medium uppercase tracking-wider">Habilitar Venta por Fracciones</label>
+                                    <label className="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" className="sr-only peer" checked={comIsFractioned} onChange={e => setComIsFractioned(e.target.checked)} />
+                                        <div className="w-9 h-5 bg-zinc-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-zinc-900 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-zinc-400 after:border-zinc-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
+                                    </label>
+                                </div>
+                                {comIsFractioned && (
+                                    <div className="grid grid-cols-2 gap-3 animate-in fade-in slide-in-from-top-2">
+                                        <input type="number" value={comParts} onChange={e => setComParts(e.target.value)} placeholder="Cantidad de Porciones" className="bg-zinc-900 border border-zinc-800 text-white p-2 text-sm rounded outline-none w-full" />
+                                        <input type="number" value={comPricePart} onChange={e => setComPricePart(e.target.value)} placeholder="Precio c/u ($)" className="bg-zinc-900 border border-zinc-800 text-white p-2 text-sm rounded outline-none w-full" />
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+
+                        <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div className="bg-zinc-950 p-5 rounded-xl border border-zinc-800/50 flex flex-col justify-between">
+                                <div>
+                                    <div className="flex items-center gap-2 text-zinc-400 mb-4">
+                                        <Store className="w-4 h-4" />
+                                        <span className="text-xs uppercase font-semibold">Proyección Integramente Íntegra</span>
+                                    </div>
+                                    <div className="space-y-3">
+                                        <div className="flex justify-between items-center"><span className="text-xs text-zinc-500">Costo Manufactura:</span><span className="text-sm font-medium text-red-400">-${cCost.toLocaleString()}</span></div>
+                                        <div className="flex justify-between items-center"><span className="text-xs text-zinc-500">Ganancia Neta Obtenida:</span><span className="text-sm font-medium text-emerald-400">+${profitFull.toLocaleString()}</span></div>
+                                    </div>
+                                </div>
+                                <div className="mt-4 pt-4 border-t border-zinc-800/50 grid grid-cols-2 gap-2">
+                                    <div><p className="text-[10px] text-zinc-500 uppercase">Margen Neto (Profit %)</p><p className="text-lg text-white font-medium">{marginFull.toFixed(1)}%</p></div>
+                                    <div><p className="text-[10px] text-zinc-500 uppercase">Capital Inicial Tasa (ROI)</p><p className="text-lg text-emerald-400 font-medium">{roiFull.toFixed(1)}%</p></div>
+                                    <button onClick={() => handleRegisterSale('FULL')} className="col-span-2 mt-2 bg-emerald-900/30 hover:bg-emerald-900/80 text-emerald-400 text-xs py-2 rounded transition-colors border border-emerald-800/30 font-medium">
+                                        Registrar Venta Total hacia Caja
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className={`bg-zinc-950 p-5 rounded-xl border border-zinc-800/50 flex flex-col justify-between transition-opacity ${comIsFractioned ? 'opacity-100' : 'opacity-20 pointer-events-none'}`}>
+                                <div>
+                                    <div className="flex items-center gap-2 text-zinc-400 mb-4">
+                                        <TrendingUp className="w-4 h-4" />
+                                        <span className="text-xs uppercase font-semibold">Proyección Fraccionada ({cParts}x)</span>
+                                    </div>
+                                    <div className="space-y-3">
+                                        <div className="flex justify-between items-center"><span className="text-xs text-zinc-500">Precio Completo Artificial:</span><span className="text-sm font-medium text-white">${revenueFractioned.toLocaleString()}</span></div>
+                                        <div className="flex justify-between items-center"><span className="text-xs text-zinc-500">Ganancia Neta Obtenida:</span><span className="text-sm font-medium text-emerald-400">+${profitFractioned.toLocaleString()}</span></div>
+                                        <div className="flex justify-between items-center"><span className="text-xs text-emerald-500/50 mt-1">Premium sobre Íntegro:</span><span className="text-sm font-medium text-emerald-500">+{premiumPercentage.toFixed(1)}%</span></div>
+                                    </div>
+                                </div>
+                                <div className="mt-4 pt-4 border-t border-zinc-800/50 grid grid-cols-2 gap-2">
+                                    <div><p className="text-[10px] text-zinc-500 uppercase">Margen Neto Operativo</p><p className="text-lg text-white font-medium">{marginFractioned.toFixed(1)}%</p></div>
+                                    <div><p className="text-[10px] text-zinc-500 uppercase">ROI Multiplicado</p><p className="text-lg text-emerald-400 font-medium">{roiFractioned.toFixed(1)}%</p></div>
+                                    <button onClick={() => handleRegisterSale('FRACTION')} className="col-span-2 mt-2 bg-emerald-900/30 hover:bg-emerald-900/80 text-emerald-400 text-xs py-2 rounded transition-colors border border-emerald-800/30 font-medium">
+                                        Registrar una (1) Fracción Vendida
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </CardContent>
+            </Card>
+
             <Card className="bg-zinc-900 border-zinc-800">
+                {/* Registros Historicos ... */}
                 <CardContent className="p-6">
                     <CardTitle className="text-white text-sm mb-6">Tránsito Histórico</CardTitle>
                     <div className="h-[300px] w-full">
@@ -349,11 +458,7 @@ export function DiagnosticView({ expenses: initialExpenses }: { expenses: Expens
                                     <XAxis dataKey="name" stroke="#52525b" axisLine={false} tickLine={false} tick={{ fontSize: 12 }} />
                                     <YAxis yAxisId="left" stroke="#52525b" axisLine={false} tickLine={false} tick={{ fontSize: 12 }} tickFormatter={v => `$${(v / 1000).toFixed(0)}k`} />
                                     <YAxis yAxisId="right" orientation="right" stroke="#52525b" axisLine={false} tickLine={false} tick={{ fontSize: 12 }} tickFormatter={v => `$${(v / 1000).toFixed(0)}k`} />
-                                    <Tooltip
-                                        contentStyle={{ backgroundColor: '#18181b', border: '1px solid #27272a', borderRadius: '8px', color: '#fff' }}
-                                        itemStyle={{ color: '#fff' }}
-                                        formatter={(val: any) => val ? `$${Number(val).toLocaleString()}` : '$0'}
-                                    />
+                                    <Tooltip contentStyle={{ backgroundColor: '#18181b', border: '1px solid #27272a', borderRadius: '8px', color: '#fff' }} itemStyle={{ color: '#fff' }} formatter={(val: any) => val ? `$${Number(val).toLocaleString()}` : '$0'} />
                                     <Legend wrapperStyle={{ paddingTop: 10, fontSize: 12 }} />
                                     <Bar yAxisId="left" dataKey="VITAL" stackId="a" fill={COLORS.VITAL} name="Vital" radius={[0, 0, 4, 4]} />
                                     <Bar yAxisId="left" dataKey="ESTRATEGICO" stackId="a" fill={COLORS.ESTRATEGICO} name="Estratégico" />
@@ -388,8 +493,7 @@ export function DiagnosticView({ expenses: initialExpenses }: { expenses: Expens
                         
                         <div className="relative col-span-1 lg:col-span-1">
                             <select required value={category} onChange={e => setCategory(e.target.value)} className="bg-zinc-900 border-zinc-800 text-sm text-white p-2 rounded outline-none w-full appearance-none cursor-pointer">
-                                <option value="" disabled>Seleccionar Categoría</option>
-                                {PREDEFINED_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+                                {activeCategories.map(c => <option key={c} value={c}>{c}</option>)}
                             </select>
                         </div>
 
@@ -401,7 +505,7 @@ export function DiagnosticView({ expenses: initialExpenses }: { expenses: Expens
                                 <option value="ELIMINABLE">Eliminable</option>
                             </select>
                         ) : (
-                            <div className="bg-zinc-900 border-zinc-800 text-emerald-500 text-sm p-2 rounded cursor-not-allowed">Ingreso Estructural</div>
+                            <div className="bg-zinc-900 border-zinc-800 text-emerald-500 text-sm p-2 rounded cursor-not-allowed text-center">Inoculación</div>
                         )}
                         
                         <button type="submit" className={`flex justify-center items-center py-2 rounded text-sm font-medium transition-colors ${isIncomeInput ? 'bg-emerald-600 hover:bg-emerald-500 text-white' : 'bg-white hover:bg-zinc-200 text-black'}`}>
@@ -452,9 +556,6 @@ export function DiagnosticView({ expenses: initialExpenses }: { expenses: Expens
                                         </td>
                                     </tr>
                                 ))}
-                                {expenses.length === 0 && (
-                                    <tr><td colSpan={6} className="px-5 py-12 text-center text-zinc-500">Caja vacía. Ingresa tu saldo fundador para comenzar a medir flujos.</td></tr>
-                                )}
                             </tbody>
                         </table>
                     </div>
