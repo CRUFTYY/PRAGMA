@@ -14,15 +14,21 @@ export default async function DiagnosticPage() {
         redirect('/')
     }
 
-    // Obtención fuerte con modelo nativo prisma
-        const expenses = await (prisma as any).expenses.findMany({
+    const expensesPromise = (prisma as any).expenses.findMany({
         where: { user_id: user.id },
         orderBy: { executed_at: 'desc' }
     })
+    
+    const productsPromise = (prisma as any).commercial_products.findMany({
+        where: { user_id: user.id },
+        orderBy: { created_at: 'asc' }
+    })
+
+    const [expenses, products] = await Promise.all([expensesPromise, productsPromise])
 
     return (
         <div className="w-full mx-auto max-w-[var(--content-max-width)] fade-in">
-            <DiagnosticView expenses={expenses} />
+            <DiagnosticView expenses={expenses} initialProducts={products} />
         </div>
     )
 }

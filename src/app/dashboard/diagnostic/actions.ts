@@ -111,3 +111,92 @@ export async function sweepToLiquidity(amount: number, currency: string) {
         return { success: false, error: error.message }
     }
 }
+
+export async function addCommercialProduct(data: {
+    id: string
+    name: string
+    cost: number
+    price_full: number
+    is_fractioned: boolean
+    parts?: number
+    price_part?: number
+    currency: string
+}) {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+
+    if (!user) throw new Error('Usuario no autenticado')
+
+    try {
+        await (prisma as any).commercial_products.create({
+            data: {
+                id: data.id,
+                user_id: user.id,
+                name: data.name,
+                cost: data.cost,
+                price_full: data.price_full,
+                is_fractioned: data.is_fractioned,
+                parts: data.parts || null,
+                price_part: data.price_part || null,
+                currency: data.currency
+            }
+        })
+        revalidatePath('/dashboard/diagnostic')
+        return { success: true }
+    } catch (error: any) {
+        console.error('Error adding commercial product:', error)
+        return { success: false, error: 'Hubo un error al guardar el producto comercial.' }
+    }
+}
+
+export async function updateCommercialProduct(id: string, data: {
+    name: string
+    cost: number
+    price_full: number
+    is_fractioned: boolean
+    parts?: number
+    price_part?: number
+    currency: string
+}) {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+
+    if (!user) throw new Error('Usuario no autenticado')
+
+    try {
+        await (prisma as any).commercial_products.update({
+            where: { id, user_id: user.id },
+            data: {
+                name: data.name,
+                cost: data.cost,
+                price_full: data.price_full,
+                is_fractioned: data.is_fractioned,
+                parts: data.parts || null,
+                price_part: data.price_part || null,
+                currency: data.currency
+            }
+        })
+        revalidatePath('/dashboard/diagnostic')
+        return { success: true }
+    } catch (error: any) {
+        console.error('Error updating commercial product:', error)
+        return { success: false, error: 'Hubo un error al actualizar el producto comercial.' }
+    }
+}
+
+export async function deleteCommercialProduct(id: string) {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+
+    if (!user) throw new Error('Usuario no autenticado')
+
+    try {
+        await (prisma as any).commercial_products.delete({
+            where: { id, user_id: user.id }
+        })
+        revalidatePath('/dashboard/diagnostic')
+        return { success: true }
+    } catch (error: any) {
+        return { success: false, error: 'El producto ya fue eliminado.' }
+    }
+}
