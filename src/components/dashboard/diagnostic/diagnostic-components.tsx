@@ -78,6 +78,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
     const [period, setPeriod] = useState<'1M' | '3M' | '6M' | '12M' | 'YTD' | 'ALL'>('1M')
     const [viewCurrency, setViewCurrency] = useState<'ARS' | 'USD'>('ARS')
     const [isSweeping, setIsSweeping] = useState(false)
+    const [autoDollarize, setAutoDollarize] = useState(false)
 
     // Formulario de Caja Central
     const [isIncomeInput, setIsIncomeInput] = useState<boolean>(false)
@@ -242,6 +243,38 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
         { name: 'Flujo Consolidado', Ingresos: totalIngresos, Gastos: totalGastos, Libre: capitalLibre > 0 ? capitalLibre : 0 }
     ]
 
+    const categoryData = useMemo(() => {
+        const byCat: Record<string, { name: string, value: number }> = {}
+        dataGastos.forEach(e => {
+            if (!byCat[e.category]) byCat[e.category] = { name: e.category, value: 0 }
+            byCat[e.category].value += convertToViewCurrency(Number(e.amount), e.currency)
+        })
+        return Object.values(byCat).sort((a, b) => b.value - a.value).slice(0, 7) // Top 7 categories
+    }, [dataGastos, viewCurrency, exchangeRates])
+
+    const contextData = useMemo(() => {
+        const byContext: Record<string, { name: string, value: number }> = {}
+        dataGastos.forEach(e => {
+            const ctx = e.context || 'Desconocido'
+            if (!byContext[ctx]) byContext[ctx] = { name: ctx, value: 0 }
+            byContext[ctx].value += convertToViewCurrency(Number(e.amount), e.currency)
+        })
+        return Object.values(byContext).filter(x => x.value > 0).sort((a, b) => b.value - a.value)
+    }, [dataGastos, viewCurrency, exchangeRates])
+
+    const walletPerformanceData = useMemo(() => {
+        const byWallet: Record<string, { name: string, Ingresos: number, Egresos: number }> = {}
+        filteredExpenses.forEach(e => {
+            const wName = e.wallet_id ? (wallets.find(w => w.id === e.wallet_id)?.name || 'Anónima') : 'Pre-Registro'
+            if (!byWallet[wName]) byWallet[wName] = { name: wName, Ingresos: 0, Egresos: 0 }
+            
+            const amt = convertToViewCurrency(Number(e.amount), e.currency)
+            if (e.is_income) byWallet[wName].Ingresos += amt
+            else byWallet[wName].Egresos += amt
+        })
+        return Object.values(byWallet).sort((a, b) => (b.Ingresos + b.Egresos) - (a.Ingresos + a.Egresos))
+    }, [filteredExpenses, wallets, viewCurrency, exchangeRates])
+
     // Mutaciones de Caja Central
     const handleAdd = async (e: React.FormEvent) => {
         e.preventDefault()
@@ -288,9 +321,20 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
         if (capitalLibre <= 0) return toast.error('Capital nulo o insuficiente para liquidar.')
         setIsSweeping(true)
         const toastId = toast.loading('Calculando e inyectando reserva de liquidez...')
-        const res = await sweepToLiquidity(capitalLibre, viewCurrency)
+        
+        // Auto-dolarización de barrido si está activo y no estamos ya en USD
+        let sweepAmount = capitalLibre
+        let sweepCurrency = viewCurrency
+
+        if (autoDollarize && viewCurrency !== 'USD') {
+            const mepRateUsd = exchangeRates['mep'] || 1200
+            sweepAmount = capitalLibre / mepRateUsd
+            sweepCurrency = 'USD'
+        }
+
+        const res = await sweepToLiquidity(sweepAmount, sweepCurrency)
         if (res.success) {
-            toast.success(`Balance armónico: ${viewCurrency} ${capitalLibre.toLocaleString()} blindados como liquidez.`, { id: toastId })
+            toast.success(`Balance armónico: ${sweepCurrency} ${sweepAmount.toLocaleString()} blindados como liquidez.`, { id: toastId })
             setTimeout(() => window.location.reload(), 1500)
         } else {
             toast.error(`Fallo operacional: ${res.error}`, { id: toastId })
@@ -861,6 +905,18 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                 >
                                     {isSweeping ? 'Procesando Bóveda...' : 'Convertir Remanente a Liquidez'}
                                 </button>
+                                {capitalLibre > 0 && (
+                                    <div className="flex items-center gap-2 text-[10px] mt-1 bg-zinc-950 px-2 py-1 rounded border border-zinc-800">
+                                        <label className="text-zinc-500 uppercase cursor-pointer" htmlFor="autoUsdToggle">Modo Fuerte (Auto-USD)</label>
+                                        <div className="relative inline-flex items-center cursor-pointer">
+                                            <input type="checkbox" id="autoUsdToggle" className="sr-only peer" checked={autoDollarize} onChange={e => setAutoDollarize(e.target.checked)} />
+                                            <div className="w-7 h-4 bg-zinc-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:absolute after:top-[2px] after:left-[2px] after:bg-zinc-400 after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-emerald-500"></div>
+                                        </div>
+                                        {autoDollarize && viewCurrency !== 'USD' && (
+                                            <span className="text-emerald-500 font-medium ml-1">≈ USD {(capitalLibre / (exchangeRates['mep'] || 1200)).toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
+                                        )}
+                                    </div>
+                                )}
                             </div>
                         </div>
                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 flex-1 min-h-[300px]">
@@ -921,7 +977,80 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                 </CardContent>
             </Card>
 
-            <Card className="bg-zinc-900 border-zinc-800">
+            {/* EXPANSIONES ANALÍTICAS OMNIDIMENSIONALES */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                
+                {/* 1. Contexto de Fuga */}
+                <Card className="bg-zinc-900 border-zinc-800">
+                    <CardContent className="p-6">
+                        <CardTitle className="text-white text-sm mb-4">Aislamiento Contextual (Bajas)</CardTitle>
+                        <div className="h-[250px] w-full">
+                            {contextData.length > 0 ? (
+                                <ResponsiveContainer width="100%" height="100%">
+                                    <PieChart>
+                                        <Pie data={contextData} innerRadius={50} outerRadius={80} paddingAngle={4} dataKey="value" stroke="none">
+                                            {contextData.map((e, index) => <Cell key={index} fill={['#6366f1', '#a855f7', '#ec4899', '#f43f5e'][index % 4]} />)}
+                                        </Pie>
+                                        <Tooltip contentStyle={{ backgroundColor: '#18181b', border: '1px solid #27272a', borderRadius: '8px', color: '#fff' }} itemStyle={{ color: '#fff' }} formatter={(val: any) => val ? `${viewCurrency === 'USD' ? 'US$' : '$'}${Number(val).toLocaleString()}` : '$0'} />
+                                        <Legend wrapperStyle={{ fontSize: 11 }} />
+                                    </PieChart>
+                                </ResponsiveContainer>
+                            ) : (
+                                <div className="h-full flex items-center justify-center text-zinc-500 text-xs text-center border border-dashed border-zinc-800 rounded-xl">Vacío Contextual.</div>
+                            )}
+                        </div>
+                    </CardContent>
+                </Card>
+
+                {/* 2. Top Categorías */}
+                <Card className="bg-zinc-900 border-zinc-800">
+                    <CardContent className="p-6">
+                        <CardTitle className="text-white text-sm mb-4">Termografía de Categorías (Bajas)</CardTitle>
+                        <div className="h-[250px] w-full">
+                            {categoryData.length > 0 ? (
+                                <ResponsiveContainer width="100%" height="100%">
+                                    <BarChart layout="vertical" data={categoryData} margin={{ top: 0, right: 10, bottom: 0, left: 10 }}>
+                                        <CartesianGrid strokeDasharray="3 3" stroke="#27272a" horizontal={false} />
+                                        <XAxis type="number" stroke="#52525b" axisLine={false} tickLine={false} tickFormatter={v => `$${(v / 1000).toFixed(0)}k`} tick={{ fontSize: 10 }} />
+                                        <YAxis dataKey="name" type="category" width={80} stroke="#a1a1aa" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#a1a1aa' }} />
+                                        <Tooltip cursor={{ fill: '#27272a', opacity: 0.4 }} contentStyle={{ backgroundColor: '#18181b', border: '1px solid #27272a', borderRadius: '8px', color: '#fff' }} itemStyle={{ color: '#fff' }} formatter={(val: any) => `${viewCurrency === 'USD' ? 'US$' : '$'}${Number(val).toLocaleString()}`} />
+                                        <Bar dataKey="value" fill="#f43f5e" radius={[0, 4, 4, 0]} barSize={12} />
+                                    </BarChart>
+                                </ResponsiveContainer>
+                            ) : (
+                                <div className="h-full flex items-center justify-center text-zinc-500 text-xs text-center border border-dashed border-zinc-800 rounded-xl">Vacío Categórico.</div>
+                            )}
+                        </div>
+                    </CardContent>
+                </Card>
+
+                {/* 3. Rendimiento de Carteras */}
+                <Card className="bg-zinc-900 border-zinc-800">
+                    <CardContent className="p-6">
+                        <CardTitle className="text-white text-sm mb-4">Rendimiento Físico por Bóveda</CardTitle>
+                        <div className="h-[250px] w-full">
+                            {walletPerformanceData.length > 0 ? (
+                                <ResponsiveContainer width="100%" height="100%">
+                                    <BarChart data={walletPerformanceData} margin={{ top: 10, right: 5, bottom: 0, left: 0 }}>
+                                        <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
+                                        <XAxis dataKey="name" stroke="#52525b" axisLine={false} tickLine={false} tick={{ fontSize: 10 }} />
+                                        <YAxis stroke="#52525b" axisLine={false} tickLine={false} tickFormatter={v => `$${(v / 1000).toFixed(0)}k`} tick={{ fontSize: 10 }} />
+                                        <Tooltip cursor={{ fill: '#27272a', opacity: 0.4 }} contentStyle={{ backgroundColor: '#18181b', border: '1px solid #27272a', borderRadius: '8px', color: '#fff' }} itemStyle={{ color: '#fff' }} formatter={(val: any) => `${viewCurrency === 'USD' ? 'US$' : '$'}${Number(val).toLocaleString()}`} />
+                                        <Legend wrapperStyle={{ fontSize: 11 }} />
+                                        <Bar dataKey="Ingresos" fill="#10b981" radius={[4, 4, 0, 0]} barSize={15} />
+                                        <Bar dataKey="Egresos" fill="#ef4444" radius={[4, 4, 0, 0]} barSize={15} />
+                                    </BarChart>
+                                </ResponsiveContainer>
+                            ) : (
+                                <div className="h-full flex items-center justify-center text-zinc-500 text-xs text-center border border-dashed border-zinc-800 rounded-xl">Vacío en Bóvedas.</div>
+                            )}
+                        </div>
+                    </CardContent>
+                </Card>
+
+            </div>
+
+            <Card className="bg-zinc-900 border-zinc-800 mt-6">
                 <CardContent className="p-6">
                     <CardTitle className="text-white text-sm mb-6">Bitácora Operacional (Registro Puro Inmutable)</CardTitle>
                     <div className="overflow-x-auto rounded-xl border border-white/5">
