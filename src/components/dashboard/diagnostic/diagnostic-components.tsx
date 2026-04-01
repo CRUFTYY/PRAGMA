@@ -54,7 +54,7 @@ export function DiagnosticView({ expenses: initialExpenses }: { expenses: Expens
     const [amount, setAmount] = useState('')
     const [currency, setCurrency] = useState<'ARS' | 'USD'>('ARS')
     const [description, setDescription] = useState('')
-    const [category, setCategory] = useState('')
+    const [category, setCategory] = useState(PREDEFINED_CATEGORIES[0])
     const [importance, setImportance] = useState<'VITAL' | 'ESTRATEGICO' | 'FLEXIBLE' | 'ELIMINABLE'>('FLEXIBLE')
 
     // Filtrado Principal
@@ -165,7 +165,7 @@ export function DiagnosticView({ expenses: initialExpenses }: { expenses: Expens
         }
 
         setExpenses([newRecord, ...expenses])
-        setAmount(''); setDescription(''); setCategory('');
+        setAmount(''); setDescription(''); setCategory(PREDEFINED_CATEGORIES[0]);
         
         // Simulación controlada de acción al servidor...
         const res = await addExpense(newRecord)
@@ -372,10 +372,10 @@ export function DiagnosticView({ expenses: initialExpenses }: { expenses: Expens
                         <input required type="text" value={description} onChange={e => setDescription(e.target.value)} placeholder="Referencia textual" className="bg-zinc-900 border-zinc-800 text-white p-2 text-sm rounded outline-none w-full lg:col-span-2" />
                         
                         <div className="relative col-span-1 lg:col-span-1">
-                            <input required list="categories-list" value={category} onChange={e => setCategory(e.target.value)} placeholder="Categoría" className="bg-zinc-900 border-zinc-800 text-sm text-white p-2 rounded outline-none w-full" />
-                            <datalist id="categories-list">
-                                {PREDEFINED_CATEGORIES.map(c => <option key={c} value={c} />)}
-                            </datalist>
+                            <select required value={category} onChange={e => setCategory(e.target.value)} className="bg-zinc-900 border-zinc-800 text-sm text-white p-2 rounded outline-none w-full appearance-none cursor-pointer">
+                                <option value="" disabled>Seleccionar Categoría</option>
+                                {PREDEFINED_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+                            </select>
                         </div>
 
                         {!isIncomeInput ? (
