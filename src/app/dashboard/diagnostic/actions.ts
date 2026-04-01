@@ -254,3 +254,35 @@ export async function deleteDiagnosticWallet(id: string) {
         return { success: false, error: 'La cartera no purgable (posee registros activos).' }
     }
 }
+
+export async function getDiagnosticSyncPref(): Promise<boolean> {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return false
+
+    try {
+        const profile = await (prisma as any).profiles.findUnique({
+            where: { id: user.id },
+            select: { diagnostic_sync: true }
+        })
+        return profile?.diagnostic_sync ?? false
+    } catch {
+        return false
+    }
+}
+
+export async function setDiagnosticSyncPref(enabled: boolean) {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) throw new Error('Usuario no autenticado')
+
+    try {
+        await (prisma as any).profiles.update({
+            where: { id: user.id },
+            data: { diagnostic_sync: enabled }
+        })
+        return { success: true }
+    } catch (error: any) {
+        return { success: false, error: error.message }
+    }
+}

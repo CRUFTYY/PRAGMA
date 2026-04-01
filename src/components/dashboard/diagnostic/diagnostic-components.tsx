@@ -5,7 +5,7 @@ import { Card, CardContent, CardTitle } from '@/components/ui/card'
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, CartesianGrid, Legend, Sankey, BarChart } from 'recharts'
 import { AlertTriangle, Plus, Trash2, ArrowRightLeft, Store, TrendingUp, Edit2, Save, X } from 'lucide-react'
 import { format, subMonths, startOfYear, isAfter } from 'date-fns'
-import { addExpense, deleteExpense, sweepToLiquidity, addCommercialProduct, updateCommercialProduct, deleteCommercialProduct, addDiagnosticWallet, deleteDiagnosticWallet } from '@/app/dashboard/diagnostic/actions'
+import { addExpense, deleteExpense, sweepToLiquidity, addCommercialProduct, updateCommercialProduct, deleteCommercialProduct, addDiagnosticWallet, deleteDiagnosticWallet, setDiagnosticSyncPref } from '@/app/dashboard/diagnostic/actions'
 import { toast } from 'sonner'
 import { useRates, useSettings } from '@/context/price-context'
 import { Calendar } from '@/components/ui/calendar'
@@ -68,7 +68,7 @@ type CommercialProduct = {
     currency: string
 }
 
-export function DiagnosticView({ expenses: initialExpenses, initialProducts = [], initialWallets = [] }: { expenses: Expense[], initialProducts?: CommercialProduct[], initialWallets?: DiagnosticWallet[] }) {
+export function DiagnosticView({ expenses: initialExpenses, initialProducts = [], initialWallets = [], initialSyncEnabled = false }: { expenses: Expense[], initialProducts?: CommercialProduct[], initialWallets?: DiagnosticWallet[], initialSyncEnabled?: boolean }) {
     const { exchangeRates } = useRates()
     const { privacyMode } = useSettings()
 
@@ -78,6 +78,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
     const [period, setPeriod] = useState<'1M' | '3M' | '6M' | '12M' | 'YTD' | 'ALL'>('1M')
     const [viewCurrency, setViewCurrency] = useState<'ARS' | 'USD'>('ARS')
     const [isSweeping, setIsSweeping] = useState(false)
+    const [syncEnabled, setSyncEnabled] = useState(initialSyncEnabled)
 
     // Formulario de Caja Central
     const [isIncomeInput, setIsIncomeInput] = useState<boolean>(false)
@@ -506,12 +507,12 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
 
     const activeCategories = isIncomeInput ? INCOME_CATEGORIES : PREDEFINED_CATEGORIES
 
-    // Sincronización perenne incrustada en el ciclo de vida de los datos (sin switch de UI)
+    // Sincronización condicional: solo si el usuario la activó (persistido en DB cross-device)
     React.useEffect(() => {
-        if (typeof window !== 'undefined' && filteredExpenses.length > 0) {
+        if (syncEnabled && filteredExpenses.length > 0) {
             handleSweep(true)
         }
-    }, [filteredExpenses, handleSweep])
+    }, [syncEnabled, filteredExpenses, handleSweep])
 
     const contextTotal = React.useMemo(() => contextData.reduce((acc, curr) => acc + curr.value, 0), [contextData])
     const categoryTotal = React.useMemo(() => categoryData.reduce((acc, curr) => acc + curr.value, 0), [categoryData])
@@ -937,12 +938,34 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                 <p className="text-xs text-zinc-400">Distribución de red interpolada basada en algoritmos paramétricos.</p>
                             </div>
                             <div className="flex flex-col items-end gap-2">
-                                {capitalLibre > 0 && isSweeping && (
-                                    <div className="flex items-center gap-2 text-[10px] mt-1 bg-emerald-950/20 px-3 py-1.5 rounded border border-emerald-900/30">
+                                <label htmlFor="syncToggle" className={`flex items-center gap-2 text-[10px] bg-zinc-950 px-4 py-2 rounded cursor-pointer border transition-all ${syncEnabled ? 'border-emerald-900/60 shadow-[0_0_12px_rgba(16,185,129,0.08)]' : 'border-zinc-800 hover:border-zinc-700'}`}>
+                                    {syncEnabled && (
                                         <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div>
-                                        <span className="uppercase font-medium text-emerald-400/80">Sincronizando flujos activos</span>
+                                    )}
+                                    <span className={`uppercase font-medium transition-colors ${syncEnabled ? 'text-emerald-400' : 'text-zinc-500'}`}>
+                                        {syncEnabled ? 'Sincronización Activa' : 'Sincronizar a Patrimonio'}
+                                    </span>
+                                    <div className="relative inline-flex items-center cursor-pointer">
+                                        <input 
+                                            type="checkbox" 
+                                            id="syncToggle" 
+                                            className="sr-only peer" 
+                                            checked={syncEnabled} 
+                                            onChange={async (e) => {
+                                                const enabled = e.target.checked
+                                                setSyncEnabled(enabled)
+                                                await setDiagnosticSyncPref(enabled)
+                                                if (enabled) {
+                                                    toast.success('Sincronización continua con Patrimonio Global activada.')
+                                                    handleSweep(false)
+                                                } else {
+                                                    toast.info('Sincronización con Patrimonio Global desactivada.')
+                                                }
+                                            }} 
+                                        />
+                                        <div className="w-7 h-4 bg-zinc-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:absolute after:top-[2px] after:left-[2px] after:bg-zinc-400 after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-emerald-500"></div>
                                     </div>
-                                )}
+                                </label>
                             </div>
                         </div>
                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 flex-1 min-h-[300px]">

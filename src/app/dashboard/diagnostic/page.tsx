@@ -29,11 +29,16 @@ export default async function DiagnosticPage() {
         orderBy: { created_at: 'asc' }
     })
 
-    const [expenses, products, diagnosticWallets] = await Promise.all([expensesPromise, productsPromise, walletsPromise])
+    const profilePromise = (prisma as any).profiles.findUnique({
+        where: { id: user.id },
+        select: { diagnostic_sync: true }
+    })
+
+    const [expenses, products, diagnosticWallets, profile] = await Promise.all([expensesPromise, productsPromise, walletsPromise, profilePromise])
 
     return (
         <div className="w-full mx-auto max-w-[var(--content-max-width)] fade-in">
-            <DiagnosticView expenses={expenses} initialProducts={products} initialWallets={diagnosticWallets} />
+            <DiagnosticView expenses={expenses} initialProducts={products} initialWallets={diagnosticWallets} initialSyncEnabled={profile?.diagnostic_sync ?? false} />
         </div>
     )
 }
