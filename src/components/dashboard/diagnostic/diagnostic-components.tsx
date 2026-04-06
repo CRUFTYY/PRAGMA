@@ -3,7 +3,7 @@
 import React, { useState, useMemo, useEffect } from 'react'
 import { Card, CardContent, CardTitle } from '@/components/ui/card'
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, CartesianGrid, Legend, Sankey, BarChart } from 'recharts'
-import { AlertTriangle, Plus, Trash2, ArrowRightLeft, Store, TrendingUp, Edit2, Save, X } from 'lucide-react'
+import { AlertTriangle, Plus, Trash2, ArrowRightLeft, Store, TrendingUp, Edit2, Save, X, Download, ChevronLeft, ChevronRight } from 'lucide-react'
 import { format, subMonths, startOfYear, isAfter } from 'date-fns'
 import { addExpense, deleteExpense, sweepToLiquidity, addCommercialProduct, updateCommercialProduct, deleteCommercialProduct, addDiagnosticWallet, deleteDiagnosticWallet, setDiagnosticSyncPref } from '@/app/dashboard/diagnostic/actions'
 import { toast } from 'sonner'
@@ -80,6 +80,8 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
     const [isSweeping, setIsSweeping] = useState(false)
     const [syncEnabled, setSyncEnabled] = useState(initialSyncEnabled)
     const [isMounted, setIsMounted] = useState(false)
+    const [bitacoraPage, setBitacoraPage] = useState(1)
+    const [isExporting, setIsExporting] = useState(false)
 
     useEffect(() => {
         setIsMounted(true)
@@ -204,76 +206,70 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
         return d.filter(x => x.value > 0)
     }, [dataGastos, viewCurrency, exchangeRates])
 
-    // ── Sankey 3-layer: Ingresos → Categorías de Gasto → Niveles de Importancia ──
+    // ── Sankey 4-layer: Ingresos → Bóvedas → Categorías → Niveles de Importancia ──
     const sankeyData = useMemo(() => {
-        // 1) Construir mapa bidimensional: categoría → importancia → monto
-        const catImpMap: Record<string, Record<string, number>> = {}
+        const catImpMap: Record<string, Record<string, Record<string, number>>> = {}
+        
         dataGastos.forEach(e => {
+            const wId = e.wallet_id;
+            const wName = wId ? (wallets.find(w => w.id === wId)?.name || 'Anónima') : 'Pre-Registro';
             const cat = e.category || 'Otros'
             const imp = e.importance_level || 'FLEXIBLE'
-            if (!catImpMap[cat]) catImpMap[cat] = {}
-            catImpMap[cat][imp] = (catImpMap[cat][imp] || 0) + convertToViewCurrency(Number(e.amount), e.currency)
+            
+            if (!catImpMap[wName]) catImpMap[wName] = {}
+            if (!catImpMap[wName][cat]) catImpMap[wName][cat] = {}
+            catImpMap[wName][cat][imp] = (catImpMap[wName][cat][imp] || 0) + convertToViewCurrency(Number(e.amount), e.currency)
         })
 
-        // 2) Filtrar categorías con valor > 0 y ordenar por monto total descendente
-        const activeCategories = Object.entries(catImpMap)
-            .map(([name, impMap]) => ({ name, total: Object.values(impMap).reduce((a, b) => a + b, 0), impMap }))
-            .filter(c => c.total > 0)
-            .sort((a, b) => b.total - a.total)
-            .slice(0, 10) // Top 10 categorías para legibilidad
-
-        // 3) Importancia destino (capa 3) — solo las que tienen datos
-        const IMPORTANCE_KEYS = ['VITAL', 'ESTRATEGICO', 'FLEXIBLE', 'ELIMINABLE'] as const
-        const activeImportance = IMPORTANCE_KEYS.filter(imp =>
-            activeCategories.some(c => (c.impMap[imp] || 0) > 0)
-        )
-
-        if (activeCategories.length === 0) return { nodes: [], links: [] }
-
-        // 4) Construir nodos indexados
-        //    [0] = Ingresos Netos
-        //    [1..N] = Categorías activas
-        //    [N+1..M] = Niveles de importancia activos
-        //    [M+1] = Capital Libre (si aplica)
-        const nodes: { name: string }[] = [{ name: 'Ingresos Netos' }]
-        const catIndexMap: Record<string, number> = {}
-        activeCategories.forEach(c => {
-            catIndexMap[c.name] = nodes.length
-            nodes.push({ name: c.name })
-        })
-        const impIndexMap: Record<string, number> = {}
-        activeImportance.forEach(imp => {
-            impIndexMap[imp] = nodes.length
-            nodes.push({ name: IMPORTANCE_LABELS[imp] || imp })
-        })
-        const capitalLibreIndex = capitalLibre > 0 ? nodes.length : -1
-        if (capitalLibre > 0) nodes.push({ name: 'Capital Libre' })
-
-        // 5) Construir links
+        const activeWallets = Object.keys(catImpMap)
         const links: { source: number; target: number; value: number }[] = []
+        const nodes: { name: string }[] = [{ name: 'Ingresos Netos' }]
+        const nodeIndexMap: Record<string, number> = { 'ROOT_Ingresos Netos': 0 }
 
-        // Capa 1 → Capa 2: Ingresos → Categoría
-        activeCategories.forEach(c => {
-            links.push({ source: 0, target: catIndexMap[c.name], value: c.total })
-        })
-
-        // Capa 2 → Capa 3: Categoría → Importancia
-        activeCategories.forEach(c => {
-            activeImportance.forEach(imp => {
-                const val = c.impMap[imp] || 0
-                if (val > 0) {
-                    links.push({ source: catIndexMap[c.name], target: impIndexMap[imp], value: val })
-                }
-            })
-        })
-
-        // Capa 1 → Capital Libre
-        if (capitalLibre > 0 && capitalLibreIndex >= 0) {
-            links.push({ source: 0, target: capitalLibreIndex, value: capitalLibre })
+        const getOrAddNode = (key: string, displayName: string) => {
+            if (nodeIndexMap[key] === undefined) {
+                nodeIndexMap[key] = nodes.length;
+                nodes.push({ name: displayName });
+            }
+            return nodeIndexMap[key];
         }
 
+        activeWallets.forEach(wName => {
+            let walletTotal = 0;
+            const wIdx = getOrAddNode(`W_${wName}`, wName);
+            
+            Object.entries(catImpMap[wName]).forEach(([cat, impMap]) => {
+                let catTotal = 0;
+                const cIdx = getOrAddNode(`C_${cat}`, cat);
+
+                Object.entries(impMap).forEach(([imp, val]) => {
+                    if (val > 0) {
+                        catTotal += val;
+                        walletTotal += val;
+                        const iIdx = getOrAddNode(`I_${imp}`, IMPORTANCE_LABELS[imp] || imp);
+                        links.push({ source: cIdx, target: iIdx, value: val });
+                    }
+                });
+                
+                if (catTotal > 0) {
+                    links.push({ source: wIdx, target: cIdx, value: catTotal });
+                }
+            });
+            
+            if (walletTotal > 0) {
+                links.push({ source: 0, target: wIdx, value: walletTotal });
+            }
+        });
+
+        if (capitalLibre > 0) {
+            const clIdx = getOrAddNode('ROOT_Capital Libre', 'Capital Libre');
+            links.push({ source: 0, target: clIdx, value: capitalLibre });
+        }
+
+        if (links.length === 0) return { nodes: [], links: [] }
+
         return { nodes, links: links.filter(l => l.value > 0) }
-    }, [dataGastos, capitalLibre, viewCurrency, exchangeRates])
+    }, [dataGastos, capitalLibre, viewCurrency, exchangeRates, wallets])
 
     // Colores semánticos para nodos del Sankey
     const SANKEY_NODE_COLORS: Record<string, string> = {
@@ -663,6 +659,105 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
     const contextTotal = React.useMemo(() => contextData.reduce((acc, curr) => acc + curr.value, 0), [contextData])
     const categoryTotal = React.useMemo(() => categoryData.reduce((acc, curr) => acc + curr.value, 0), [categoryData])
 
+    const bitacoraLimit = 15;
+    const totalPages = Math.max(1, Math.ceil(expenses.length / bitacoraLimit));
+    const paginatedExpenses = React.useMemo(() => {
+        return expenses.slice((bitacoraPage - 1) * bitacoraLimit, bitacoraPage * bitacoraLimit);
+    }, [expenses, bitacoraPage]);
+
+    const handleExportExcel = async () => {
+        setIsExporting(true)
+        const toastId = toast.loading('Calculando matrices y generando Excel Premium...')
+        
+        try {
+            const ExcelJS = (await import('exceljs')).default
+            const workbook = new ExcelJS.Workbook()
+            workbook.creator = 'PRAGMA'
+            workbook.created = new Date()
+
+            // 1. Resumen Directivo
+            const wsResumen = workbook.addWorksheet('Flujo Consolidado')
+            wsResumen.columns = [
+                { header: 'Métrica', key: 'metric', width: 30 },
+                { header: 'Valor (Unificado)', key: 'value', width: 20 },
+            ]
+            wsResumen.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } }
+            wsResumen.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF10B981' } }
+            
+            wsResumen.addRows([
+                { metric: 'Total Ingresos', value: totalIngresos },
+                { metric: 'Total Gastos', value: totalGastos },
+                { metric: 'Capital Libre', value: capitalLibre },
+                { metric: 'Capital Eliminable (Fugas)', value: eliminableSum },
+            ])
+            wsResumen.getColumn(2).numFmt = '"$"#,##0.00'
+
+            // 2. Bóvedas
+            const wsBovedas = workbook.addWorksheet('Bóvedas Registrales')
+            wsBovedas.columns = [
+                { header: 'Bóveda', key: 'name', width: 30 },
+                { header: 'Total Ingresos', key: 'in', width: 20 },
+                { header: 'Total Egresos', key: 'out', width: 20 },
+            ]
+            wsBovedas.getRow(1).font = { bold: true }
+            walletPerformanceData.forEach(w => {
+                wsBovedas.addRow({ name: w.name, in: w.Ingresos, out: w.Egresos })
+            })
+            wsBovedas.getColumn(2).numFmt = '"$"#,##0.00'
+            wsBovedas.getColumn(3).numFmt = '"$"#,##0.00'
+
+            // 3. Bitácora Completa
+            const wsBitacora = workbook.addWorksheet('Bitácora Inmutable')
+            wsBitacora.columns = [
+                { header: 'ID Tracking', key: 'id', width: 20 },
+                { header: 'Fecha Real', key: 'date', width: 15 },
+                { header: 'Tipo', key: 'type', width: 15 },
+                { header: 'Monto Original', key: 'amount', width: 20 },
+                { header: 'Moneda Orig.', key: 'currency', width: 10 },
+                { header: 'Conversión (Vista)', key: 'conv', width: 20 },
+                { header: 'Referencia', key: 'desc', width: 40 },
+                { header: 'Bóveda', key: 'wallet', width: 20 },
+                { header: 'Categoría', key: 'cat', width: 20 },
+                { header: 'Importancia', key: 'imp', width: 20 },
+            ]
+            wsBitacora.getRow(1).font = { bold: true }
+            
+            filteredExpenses.forEach(e => {
+                const wName = e.wallet_id ? (wallets.find(w => w.id === e.wallet_id)?.name || 'Anónima') : 'Pre-Registro';
+                wsBitacora.addRow({
+                    id: e.id.substring(0, 8),
+                    date: format(new Date(e.executed_at), 'dd/MM/yyyy'),
+                    type: e.is_income ? 'INGRESO' : 'EGRESO',
+                    amount: Number(e.amount),
+                    currency: e.currency,
+                    conv: convertToViewCurrency(Number(e.amount), e.currency),
+                    desc: e.description,
+                    wallet: wName,
+                    cat: e.category,
+                    imp: e.is_income ? '-' : e.importance_level
+                })
+            })
+            wsBitacora.getColumn(4).numFmt = '#,##0.00'
+            wsBitacora.getColumn(6).numFmt = '"$"#,##0.00'
+
+            const buffer = await workbook.xlsx.writeBuffer()
+            const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
+            const url = window.URL.createObjectURL(blob)
+            const a = document.createElement('a')
+            a.href = url
+            a.download = `Diagnostic_Premium_${format(new Date(), 'yyyy-MM-dd')}.xlsx`
+            a.click()
+            window.URL.revokeObjectURL(url)
+
+            toast.success('Excel Premium generado correctamente', { id: toastId })
+        } catch (error) {
+            console.error(error)
+            toast.error('Fallo en la generación matricial de Excel', { id: toastId })
+        } finally {
+            setIsExporting(false)
+        }
+    }
+
     return (
         <div className="space-y-6 fade-in pb-12">
             {/* Header Global */}
@@ -672,6 +767,14 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                     <p className="text-xs text-zinc-400">Control estricto de caja, unificación monetaria y rentabilidad de unidades operativas.</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
+                    <button
+                        onClick={handleExportExcel}
+                        disabled={isExporting}
+                        className="flex items-center gap-2 bg-indigo-600/20 hover:bg-indigo-600/40 border border-indigo-500/30 text-indigo-400 text-xs px-3 py-1.5 rounded-md transition-colors disabled:opacity-50"
+                    >
+                        <Download className="w-3 h-3" />
+                        {isExporting ? 'Procesando...' : 'Exportar (.xlsx)'}
+                    </button>
                     <div className="flex bg-zinc-900 border border-zinc-800 rounded-lg p-1">
                         {['1M', '3M', '6M', '12M', 'YTD', 'ALL'].map(p => (
                             <button
@@ -1160,32 +1263,77 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                 </Card>
             </div>
 
-            <Card className="bg-zinc-900 border-zinc-800">
-                <CardContent className="p-6">
-                    <CardTitle className="text-white text-sm mb-6">Tránsito Histórico (Unificado en {viewCurrency})</CardTitle>
-                    <div className="h-[300px] w-full">
-                        {comboData.length > 0 ? (
-                            <ResponsiveContainer width="100%" height="100%">
-                                <ComposedChart data={comboData} margin={{ top: 10, right: 10, bottom: 0, left: 0 }}>
-                                    <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
-                                    <XAxis dataKey="name" stroke="#52525b" axisLine={false} tickLine={false} tick={{ fontSize: 12 }} />
-                                    <YAxis yAxisId="left" stroke="#52525b" axisLine={false} tickLine={false} tick={{ fontSize: 12 }} tickFormatter={v => `$${(v / 1000).toFixed(0)}k`} />
-                                    <YAxis yAxisId="right" orientation="right" stroke="#52525b" axisLine={false} tickLine={false} tick={{ fontSize: 12 }} tickFormatter={v => `$${(v / 1000).toFixed(0)}k`} />
-                                    <Tooltip contentStyle={{ backgroundColor: '#18181b', border: '1px solid #27272a', borderRadius: '8px', color: '#fff' }} itemStyle={{ color: '#fff' }} formatter={(val: any) => val ? `${viewCurrency === 'USD' ? 'US$' : '$'}${Number(val).toLocaleString(undefined, { maximumFractionDigits: 0 })}` : '$0'} />
-                                    <Legend wrapperStyle={{ paddingTop: 10, fontSize: 12 }} />
-                                    <Bar yAxisId="left" dataKey="VITAL" stackId="a" fill={COLORS.VITAL} name="Vital" radius={[0, 0, 4, 4]} />
-                                    <Bar yAxisId="left" dataKey="ESTRATEGICO" stackId="a" fill={COLORS.ESTRATEGICO} name="Estratégico" />
-                                    <Bar yAxisId="left" dataKey="FLEXIBLE" stackId="a" fill={COLORS.FLEXIBLE} name="Flexible" />
-                                    <Bar yAxisId="left" dataKey="ELIMINABLE" stackId="a" fill={COLORS.ELIMINABLE} name="Eliminable" radius={[4, 4, 0, 0]} />
-                                    <Line yAxisId="right" type="stepAfter" dataKey="Ingreso" stroke="#ffffff" strokeWidth={2} dot={false} name="Techo de Ingreso" />
-                                </ComposedChart>
-                            </ResponsiveContainer>
-                        ) : (
-                            <div className="h-full flex items-center justify-center text-zinc-500 text-xs border border-white/5 rounded-xl bg-zinc-950/50">Vacío histórico para este fragmento de tiempo y divisa.</div>
-                        )}
-                    </div>
-                </CardContent>
-            </Card>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+                <Card className="bg-zinc-900 border-zinc-800">
+                    <CardContent className="p-6">
+                        <CardTitle className="text-white text-sm mb-6">Tránsito Histórico (Unificado en {viewCurrency})</CardTitle>
+                        <div className="h-[300px] w-full">
+                            {comboData.length > 0 ? (
+                                <ResponsiveContainer width="100%" height="100%">
+                                    <ComposedChart data={comboData} margin={{ top: 10, right: 10, bottom: 0, left: 0 }}>
+                                        <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
+                                        <XAxis dataKey="name" stroke="#52525b" axisLine={false} tickLine={false} tick={{ fontSize: 12 }} />
+                                        <YAxis yAxisId="left" stroke="#52525b" axisLine={false} tickLine={false} tick={{ fontSize: 12 }} tickFormatter={v => `$${(v / 1000).toFixed(0)}k`} />
+                                        <YAxis yAxisId="right" orientation="right" stroke="#52525b" axisLine={false} tickLine={false} tick={{ fontSize: 12 }} tickFormatter={v => `$${(v / 1000).toFixed(0)}k`} />
+                                        <Tooltip contentStyle={{ backgroundColor: '#18181b', border: '1px solid #27272a', borderRadius: '8px', color: '#fff' }} itemStyle={{ color: '#fff' }} formatter={(val: any) => val ? `${viewCurrency === 'USD' ? 'US$' : '$'}${Number(val).toLocaleString(undefined, { maximumFractionDigits: 0 })}` : '$0'} />
+                                        <Legend wrapperStyle={{ paddingTop: 10, fontSize: 12 }} />
+                                        <Bar yAxisId="left" dataKey="VITAL" stackId="a" fill={COLORS.VITAL} name="Vital" radius={[0, 0, 4, 4]} />
+                                        <Bar yAxisId="left" dataKey="ESTRATEGICO" stackId="a" fill={COLORS.ESTRATEGICO} name="Estratégico" />
+                                        <Bar yAxisId="left" dataKey="FLEXIBLE" stackId="a" fill={COLORS.FLEXIBLE} name="Flexible" />
+                                        <Bar yAxisId="left" dataKey="ELIMINABLE" stackId="a" fill={COLORS.ELIMINABLE} name="Eliminable" radius={[4, 4, 0, 0]} />
+                                        <Line yAxisId="right" type="stepAfter" dataKey="Ingreso" stroke="#ffffff" strokeWidth={2} dot={false} name="Techo de Ingreso" />
+                                    </ComposedChart>
+                                </ResponsiveContainer>
+                            ) : (
+                                <div className="h-full flex items-center justify-center text-zinc-500 text-xs border border-white/5 rounded-xl bg-zinc-950/50">Vacío histórico para este fragmento de tiempo y divisa.</div>
+                            )}
+                        </div>
+                    </CardContent>
+                </Card>
+
+                <Card className="bg-zinc-900 border-zinc-800">
+                    <CardContent className="p-6">
+                        <CardTitle className="text-white text-sm flex justify-between items-center mb-6">
+                            <span>Termografía de Egresos por Bóveda</span>
+                            <span className="text-[10px] text-zinc-400 font-normal bg-zinc-950 px-2 py-1 rounded border border-zinc-800/80">Real y % Relativo</span>
+                        </CardTitle>
+                        <div className="h-[300px] w-full">
+                            {walletPerformanceData.length > 0 ? (
+                                <ResponsiveContainer width="100%" height="100%">
+                                    <PieChart>
+                                        <Pie 
+                                            data={walletPerformanceData.filter(d => d.Egresos > 0)} 
+                                            dataKey="Egresos" 
+                                            nameKey="name" 
+                                            cx="50%" 
+                                            cy="50%" 
+                                            innerRadius={70} 
+                                            outerRadius={100} 
+                                            stroke="none"
+                                        >
+                                            {walletPerformanceData.filter(d => d.Egresos > 0).map((entry, index) => (
+                                                <Cell key={`cell-${index}`} fill={CATEGORY_PALETTE[index % CATEGORY_PALETTE.length]} />
+                                            ))}
+                                        </Pie>
+                                        <Tooltip 
+                                            contentStyle={{ backgroundColor: '#18181b', border: '1px solid #27272a', borderRadius: '8px', color: '#fff' }} 
+                                            itemStyle={{ color: '#fff' }} 
+                                            formatter={(value: any, name: any) => {
+                                                const totalEgresos = walletPerformanceData.reduce((acc, curr) => acc + curr.Egresos, 0);
+                                                const pct = totalEgresos > 0 ? ((Number(value) / totalEgresos) * 100).toFixed(1) : '0';
+                                                return [`${viewCurrency === 'USD' ? 'US$' : '$'}${Number(value).toLocaleString()} (${pct}%)`, name];
+                                            }} 
+                                        />
+                                        <Legend wrapperStyle={{ fontSize: 11 }} />
+                                    </PieChart>
+                                </ResponsiveContainer>
+                            ) : (
+                                <div className="h-full flex items-center justify-center text-zinc-500 text-xs border border-white/5 rounded-xl bg-zinc-950/50">Vacío histórico para este fragmento de tiempo y divisa.</div>
+                            )}
+                        </div>
+                    </CardContent>
+                </Card>
+            </div>
 
             {/* EXPANSIONES ANALÍTICAS OMNIDIMENSIONALES */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -1285,7 +1433,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-white/5 bg-zinc-900/50">
-                                {expenses.map(e => (
+                                {paginatedExpenses.map(e => (
                                     <tr key={e.id} className="hover:bg-zinc-800/50 transition-colors">
                                         <td className="px-5 py-3 whitespace-nowrap text-zinc-300">{format(new Date(e.executed_at), 'dd/MM/yyyy')}</td>
                                         <td className="px-5 py-3">
@@ -1334,6 +1482,27 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                             </tbody>
                         </table>
                     </div>
+                    {totalPages > 1 && (
+                        <div className="flex items-center justify-between border-t border-zinc-800/50 pt-4 mt-4 text-xs text-zinc-400">
+                            <span>Mostrando página {bitacoraPage} de {totalPages}</span>
+                            <div className="flex bg-zinc-900 border border-zinc-800 rounded overflow-hidden">
+                                <button 
+                                    onClick={() => setBitacoraPage(p => Math.max(1, p - 1))} 
+                                    disabled={bitacoraPage === 1}
+                                    className="px-3 py-1.5 hover:bg-zinc-800 disabled:opacity-30 disabled:cursor-not-allowed transition"
+                                >
+                                    <ChevronLeft className="w-4 h-4" />
+                                </button>
+                                <button 
+                                    onClick={() => setBitacoraPage(p => Math.min(totalPages, p + 1))} 
+                                    disabled={bitacoraPage === totalPages}
+                                    className="px-3 py-1.5 hover:bg-zinc-800 disabled:opacity-30 disabled:cursor-not-allowed border-l border-zinc-800 transition"
+                                >
+                                    <ChevronRight className="w-4 h-4" />
+                                </button>
+                            </div>
+                        </div>
+                    )}
                 </CardContent>
             </Card>
         </div>
