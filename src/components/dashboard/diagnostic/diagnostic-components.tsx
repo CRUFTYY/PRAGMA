@@ -670,78 +670,42 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
         const toastId = toast.loading('Generando reporte...')
         
         try {
-            const ExcelJS = (await import('exceljs')).default
-            const workbook = new ExcelJS.Workbook()
-            workbook.creator = 'PRAGMA'
-            workbook.created = new Date()
-
-            // 1. Resumen Directivo
-            const wsResumen = workbook.addWorksheet('Flujo Consolidado')
-            wsResumen.columns = [
-                { header: 'Métrica', key: 'metric', width: 30 },
-                { header: 'Valor (Unificado)', key: 'value', width: 20 },
-            ]
-            wsResumen.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } }
-            wsResumen.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF10B981' } }
-            
-            wsResumen.addRows([
-                { metric: 'Total Ingresos', value: totalIngresos },
-                { metric: 'Total Gastos', value: totalGastos },
-                { metric: 'Capital Libre', value: capitalLibre },
-                { metric: 'Capital Eliminable (Fugas)', value: eliminableSum },
-            ])
-            wsResumen.getColumn(2).numFmt = '"$"#,##0.00'
-
-            // 2. Bóvedas
-            const wsBovedas = workbook.addWorksheet('Bóvedas Registrales')
-            wsBovedas.columns = [
-                { header: 'Bóveda', key: 'name', width: 30 },
-                { header: 'Total Ingresos', key: 'in', width: 20 },
-                { header: 'Total Egresos', key: 'out', width: 20 },
-            ]
-            wsBovedas.getRow(1).font = { bold: true }
-            walletPerformanceData.forEach(w => {
-                wsBovedas.addRow({ name: w.name, in: w.Ingresos, out: w.Egresos })
-            })
-            wsBovedas.getColumn(2).numFmt = '"$"#,##0.00'
-            wsBovedas.getColumn(3).numFmt = '"$"#,##0.00'
-
-            // 3. Bitácora Completa
-            const wsBitacora = workbook.addWorksheet('Bitácora Inmutable')
-            wsBitacora.columns = [
-                { header: 'ID Tracking', key: 'id', width: 20 },
-                { header: 'Fecha Real', key: 'date', width: 15 },
-                { header: 'Tipo', key: 'type', width: 15 },
-                { header: 'Monto Original', key: 'amount', width: 20 },
-                { header: 'Moneda Orig.', key: 'currency', width: 10 },
-                { header: 'Conversión (Vista)', key: 'conv', width: 20 },
-                { header: 'Referencia', key: 'desc', width: 40 },
-                { header: 'Bóveda', key: 'wallet', width: 20 },
-                { header: 'Categoría', key: 'cat', width: 20 },
-                { header: 'Importancia', key: 'imp', width: 20 },
-            ]
-            wsBitacora.getRow(1).font = { bold: true }
-            
-            filteredExpenses.forEach(e => {
-                const wName = e.wallet_id ? (wallets.find(w => w.id === e.wallet_id)?.name || 'Anónima') : 'Pre-Registro';
-                wsBitacora.addRow({
+            // Preparar matrices lógicas para inyección
+            const dataPayload = {
+                resumen: {
+                    totalIngresos,
+                    totalGastos,
+                    capitalLibre,
+                    eliminable: eliminableSum
+                },
+                bovedas: walletPerformanceData,
+                categorias: categoryData,
+                bitacora: filteredExpenses.map(e => ({
                     id: e.id.substring(0, 8),
-                    date: format(new Date(e.executed_at), 'dd/MM/yyyy'),
+                    date: typeof e.executed_at === 'string' ? e.executed_at : format(e.executed_at, 'dd/MM/yyyy'),
                     type: e.is_income ? 'INGRESO' : 'EGRESO',
                     amount: Number(e.amount),
                     currency: e.currency,
                     conv: convertToViewCurrency(Number(e.amount), e.currency),
                     desc: e.description,
-                    wallet: wName,
+                    wallet: e.wallet_id ? (wallets.find(w => w.id === e.wallet_id)?.name || 'Anónima') : 'Pre-Registro',
                     cat: e.category,
                     imp: e.is_income ? '-' : e.importance_level
-                })
-            })
-            wsBitacora.getColumn(4).numFmt = '#,##0.00'
-            wsBitacora.getColumn(6).numFmt = '"$"#,##0.00'
+                }))
+            }
 
-            const buffer = await workbook.xlsx.writeBuffer()
-            const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
+            const response = await fetch('/api/export-diagnostic-premium', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(dataPayload)
+            });
+
+            if (!response.ok) {
+                const errData = await response.json().catch(() => ({}));
+                throw new Error(errData.error || 'Endpoint exception');
+            }
+
+            const blob = await response.blob()
             const url = window.URL.createObjectURL(blob)
             const a = document.createElement('a')
             a.href = url
@@ -749,10 +713,10 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
             a.click()
             window.URL.revokeObjectURL(url)
 
-            toast.success('Excel Premium generado correctamente', { id: toastId })
-        } catch (error) {
+            toast.success('Reporte Nativo generado exitosamente', { id: toastId })
+        } catch (error: any) {
             console.error(error)
-            toast.error('Fallo en la generación matricial de Excel', { id: toastId })
+            toast.error(error.message || 'Fallo en la generación matricial de Excel', { id: toastId })
         } finally {
             setIsExporting(false)
         }
