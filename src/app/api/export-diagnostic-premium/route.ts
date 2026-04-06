@@ -57,13 +57,12 @@ export async function POST(request: Request) {
             })
 
             // INYECTAR GRÁFICOS NATIVOS: Conditional Formatting DataBars
-            wsResumen.addConditionalFormatting({
+            ;(wsResumen as any).addConditionalFormatting({
                 ref: `E2:E${catMaxRow}`,
-                // @ts-ignore
                 rules: [{
                     type: 'dataBar',
-                    color: { argb: 'FFEF4444' }, // Red para fugas termográficas
                     gradient: false,
+                    color: { argb: 'FFEF4444' }, // Red para fugas termográficas
                     showValue: true,
                 }]
             })
@@ -96,17 +95,15 @@ export async function POST(request: Request) {
             })
 
             // DataBars para Ingresos (Verde)
-            wsBovedas.addConditionalFormatting({
+            ;(wsBovedas as any).addConditionalFormatting({
                 ref: `B2:B${payload.bovedas.length + 1}`,
-                // @ts-ignore
-                rules: [{ type: 'dataBar', color: { argb: 'FF10B981' }, gradient: true }]
+                rules: [{ type: 'dataBar', gradient: true, color: { argb: 'FF10B981' } }]
             })
 
             // DataBars para Egresos (Rojo)
-            wsBovedas.addConditionalFormatting({
+            ;(wsBovedas as any).addConditionalFormatting({
                 ref: `C2:C${payload.bovedas.length + 1}`,
-                // @ts-ignore
-                rules: [{ type: 'dataBar', color: { argb: 'FFEF4444' }, gradient: true }]
+                rules: [{ type: 'dataBar', gradient: true, color: { argb: 'FFEF4444' } }]
             })
         }
 
@@ -148,7 +145,7 @@ export async function POST(request: Request) {
             })
 
             // Colorizar Filas Eliminables
-            wsBitacora.addConditionalFormatting({
+            ;(wsBitacora as any).addConditionalFormatting({
                 ref: `A2:J${payload.bitacora.length + 1}`,
                 rules: [{
                     type: 'expression',
