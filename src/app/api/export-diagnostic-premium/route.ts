@@ -1,205 +1,165 @@
 import { NextResponse } from 'next/server'
-import path from 'path'
-import fs from 'fs'
-// @ts-ignore
-import XlsxPopulate from 'xlsx-populate'
 import { format } from 'date-fns'
-// @ts-ignore
-import xlsxChart from 'xlsx-chart'
-
-const generateBaseChartBuffer = (payload: any): Promise<Buffer> => {
-    return new Promise((resolve, reject) => {
-        try {
-            const chartGen = new xlsxChart()
-            const fields: string[] = []
-            const dataObj: any = {}
-            
-            if (payload.categorias && payload.categorias.length > 0) {
-                payload.categorias.forEach((c: any) => {
-                    fields.push(c.name)
-                    dataObj[c.name] = c.value > 0 ? c.value : 0
-                })
-            } else {
-                fields.push('Sin Fugas')
-                dataObj['Sin Fugas'] = 1
-            }
-
-            const opts = {
-                chart: 'pie',
-                titles: ['Fugas de Capital (ARS)'],
-                fields: fields,
-                data: {
-                    'Fugas de Capital (ARS)': dataObj
-                }
-            }
-            
-            chartGen.generate(opts, (err: any, data: Buffer) => {
-                if (err) reject(err)
-                else resolve(data)
-            })
-        } catch(e) {
-            reject(e)
-        }
-    })
-}
+import ExcelJS from 'exceljs'
 
 export async function POST(request: Request) {
     try {
         const payload = await request.json()
-        const templatePath = path.join(process.cwd(), 'public', 'excel', 'diagnostic_template.xlsx')
-        const hasTemplate = fs.existsSync(templatePath)
 
-        let workbook;
-        if (hasTemplate) {
-            workbook = await XlsxPopulate.fromFileAsync(templatePath)
-        } else {
-            // MAGIA AUTOMÁTICA: Si no hay template, generamos el gráfico nativo en RAW
-            const chartBuffer = await generateBaseChartBuffer(payload)
-            workbook = await XlsxPopulate.fromDataAsync(chartBuffer)
-            
-            // Renombrar la hoja del Gráfico Puro
-            const wsChart = workbook.sheet("Chart")
-            if (wsChart) wsChart.name("Gráfico Categorías")
+        const workbook = new ExcelJS.Workbook()
+        workbook.creator = 'PRAGMA.investments'
+        workbook.created = new Date()
 
-            const wsResumen = workbook.sheet("Table")
-            if (wsResumen) wsResumen.name("Resumen")
+        // HOJA 1: RESUMEN DIRECTIVO CON GRÁFICOS INTEGRADOS (DATABARS)
+        const wsResumen = workbook.addWorksheet('Resumen Analítico', { views: [{ showGridLines: false }] })
+        
+        wsResumen.columns = [
+            { header: 'Métricas Globales', key: 'metric', width: 25 },
+            { header: 'Valuación (Unificada)', key: 'value', width: 20 },
+            { header: '', key: 'spacer', width: 5 },
+            { header: 'Termografía de Categorías', key: 'cat_name', width: 25 },
+            { header: 'Impacto Termográfico', key: 'cat_val', width: 25 },
+        ]
 
-            // Formato de tabla Termografía (A1:B...) generada por xlsx-chart
-            const styleHeader = (sheet: any, range: string) => {
-                sheet.range(range).style({
-                    fill: "18181b",
-                    fontColor: "ffffff",
-                    bold: true,
-                    border: true,
-                    verticalAlignment: "center",
-                    horizontalAlignment: "center"
-                })
-            }
+        // Estilos de Cabecera
+        wsResumen.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } }
+        wsResumen.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF18181B' } }
+        wsResumen.getRow(1).alignment = { vertical: 'middle', horizontal: 'center' }
 
-            wsResumen.column("A").width(25)
-            wsResumen.column("B").width(20)
-            wsResumen.column("D").width(25)
-            wsResumen.column("E").width(20)
+        // Datos Globales
+        wsResumen.getCell('A2').value = 'Total Ingresos'
+        wsResumen.getCell('B2').value = payload.resumen.totalIngresos || 0
+        wsResumen.getCell('A3').value = 'Total Egresos'
+        wsResumen.getCell('B3').value = payload.resumen.totalGastos || 0
+        wsResumen.getCell('A4').value = 'Capital Libre'
+        wsResumen.getCell('B4').value = payload.resumen.capitalLibre || 0
+        wsResumen.getCell('A5').value = 'Fugas Eliminables'
+        wsResumen.getCell('B5').value = payload.resumen.eliminable || 0
 
-            styleHeader(wsResumen, "A1:B1")
-            const rows = payload.categorias && payload.categorias.length > 0 ? payload.categorias.length : 1
-            wsResumen.range(`A2:B${rows+1}`).style({ border: true })
-            wsResumen.range(`B2:B${rows+1}`).style({ numberFormat: "$#,##0.00" })
+        // Estilizar Tabla
+        for (let i = 2; i <= 5; i++) {
+            wsResumen.getCell(`A${i}`).border = { top: {style:'thin'}, bottom: {style:'thin'}, left: {style:'thin'}, right: {style:'thin'} }
+            wsResumen.getCell(`B${i}`).border = { top: {style:'thin'}, bottom: {style:'thin'}, left: {style:'thin'}, right: {style:'thin'} }
+            wsResumen.getCell(`B${i}`).numFmt = '"$"#,##0.00'
+        }
 
-            // Inject manual resumen
-            wsResumen.cell("D2").value("Métricas Globales (Resumen)")
-            styleHeader(wsResumen, "D2:E2")
-
-            wsResumen.cell("D3").value("Total Ingresos")
-            wsResumen.cell("E3").value(payload.resumen.totalIngresos || 0)
-            wsResumen.cell("D4").value("Total Egresos")
-            wsResumen.cell("E4").value(payload.resumen.totalGastos || 0)
-            wsResumen.cell("D5").value("Capital Libre")
-            wsResumen.cell("E5").value(payload.resumen.capitalLibre || 0)
-            wsResumen.cell("D6").value("Fugas Eliminables")
-            wsResumen.cell("E6").value(payload.resumen.eliminable || 0)
-            
-            wsResumen.range("D3:E6").style({ border: true })
-            wsResumen.range("E3:E6").style({ numberFormat: "$#,##0.00" })
-
-            workbook.addSheet("Bóvedas")
-            workbook.addSheet("Bitacora")
-
-            const wsBovedas = workbook.sheet("Bóvedas")
-            wsBovedas.column("A").width(30)
-            wsBovedas.column("B").width(20)
-            wsBovedas.column("C").width(20)
-            wsBovedas.cell("A1").value("Bóveda")
-            wsBovedas.cell("B1").value("Total Ingresos")
-            wsBovedas.cell("C1").value("Total Egresos")
-            styleHeader(wsBovedas, "A1:C1")
-
-            if (payload.bovedas) {
-                let rowIdx = 2
-                for (const w of payload.bovedas) {
-                    wsBovedas.cell(`A${rowIdx}`).value(w.name)
-                    wsBovedas.cell(`B${rowIdx}`).value(w.Ingresos || 0).style({ numberFormat: "$#,##0.00" })
-                    wsBovedas.cell(`C${rowIdx}`).value(w.Egresos || 0).style({ numberFormat: "$#,##0.00" })
-                    rowIdx++
-                }
-                if (rowIdx > 2) wsBovedas.range(`A2:C${rowIdx-1}`).style({ border: true })
-            }
-
-            const wsBitacora = workbook.sheet("Bitacora")
-            const bitacoraHeaders = ["ID Tracking", "Fecha Real", "Sentido", "Monto", "Moneda", "Conversión", "Referencia", "Bóveda", "Categoría", "Importancia"]
-            ["A","B","C","D","E","F","G","H","I","J"].forEach((col, i) => {
-                wsBitacora.column(col).width(col === "G" ? 40 : 18)
-                wsBitacora.cell(`${col}1`).value(bitacoraHeaders[i])
+        // Datos de Categorías
+        let catMaxRow = 1
+        if (payload.categorias && payload.categorias.length > 0) {
+            payload.categorias.forEach((cat: any, idx: number) => {
+                const row = idx + 2
+                wsResumen.getCell(`D${row}`).value = cat.name
+                wsResumen.getCell(`E${row}`).value = cat.value
+                wsResumen.getCell(`D${row}`).border = { top: {style:'thin'}, bottom: {style:'thin'}, left: {style:'thin'}, right: {style:'thin'} }
+                wsResumen.getCell(`E${row}`).border = { top: {style:'thin'}, bottom: {style:'thin'}, left: {style:'thin'}, right: {style:'thin'} }
+                wsResumen.getCell(`E${row}`).numFmt = '"$"#,##0.00'
+                catMaxRow = row
             })
-            styleHeader(wsBitacora, "A1:J1")
 
-            if (payload.bitacora) {
-                let row = 2
-                for (const e of payload.bitacora) {
-                    wsBitacora.cell(`A${row}`).value(e.id)
-                    wsBitacora.cell(`B${row}`).value(e.date)
-                    wsBitacora.cell(`C${row}`).value(e.type)
-                    wsBitacora.cell(`D${row}`).value(e.amount).style({ numberFormat: "#,##0.00" })
-                    wsBitacora.cell(`E${row}`).value(e.currency)
-                    wsBitacora.cell(`F${row}`).value(e.conv).style({ numberFormat: "$#,##0.00" })
-                    wsBitacora.cell(`G${row}`).value(e.desc)
-                    wsBitacora.cell(`H${row}`).value(e.wallet)
-                    wsBitacora.cell(`I${row}`).value(e.cat)
-                    wsBitacora.cell(`J${row}`).value(e.imp)
-                    row++
-                }
-                if (row > 2) wsBitacora.range(`A2:J${row-1}`).style({ border: true, verticalAlignment: "center" })
-            }
+            // INYECTAR GRÁFICOS NATIVOS: Conditional Formatting DataBars
+            wsResumen.addConditionalFormatting({
+                ref: `E2:E${catMaxRow}`,
+                // @ts-ignore
+                rules: [{
+                    type: 'dataBar',
+                    color: { argb: 'FFEF4444' }, // Red para fugas termográficas
+                    gradient: false,
+                    showValue: true,
+                }]
+            })
         }
 
-        if (hasTemplate) {
-            // Lógica de inyección directa para Template Maestro
-            const wsResumen = workbook.sheet("Resumen") || workbook.sheet(0)
-            wsResumen.cell("B2").value(payload.resumen.totalIngresos || 0)
-            wsResumen.cell("B3").value(payload.resumen.totalGastos || 0)
-            wsResumen.cell("B4").value(payload.resumen.capitalLibre || 0)
-            wsResumen.cell("B5").value(payload.resumen.eliminable || 0)
+        // HOJA 2: BÓVEDAS REGISTRALES
+        const wsBovedas = workbook.addWorksheet('Topografía de Bóvedas', { views: [{ showGridLines: false }] })
+        wsBovedas.columns = [
+            { header: 'Bóveda', key: 'name', width: 30 },
+            { header: 'Dinámica de Ingreso', key: 'in', width: 25 },
+            { header: 'Fricción de Egreso', key: 'out', width: 25 },
+        ]
 
-            if (payload.categorias) {
-                let row = 2
-                for (const cat of payload.categorias) {
-                    wsResumen.cell(`D${row}`).value(cat.name)
-                    wsResumen.cell(`E${row}`).value(cat.value)
-                    row++
-                }
-            }
+        wsBovedas.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } }
+        wsBovedas.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF18181B' } }
+        wsBovedas.getRow(1).alignment = { vertical: 'middle', horizontal: 'center' }
 
-            const wsBovedas = workbook.sheet("Bóvedas") || workbook.sheets()[1]
-            if (wsBovedas && payload.bovedas) {
-                let rowIdx = 2
-                for (const w of payload.bovedas) {
-                    wsBovedas.cell(`A${rowIdx}`).value(w.name)
-                    wsBovedas.cell(`B${rowIdx}`).value(w.Ingresos || 0)
-                    wsBovedas.cell(`C${rowIdx}`).value(w.Egresos || 0)
-                    rowIdx++
-                }
-            }
+        if (payload.bovedas && payload.bovedas.length > 0) {
+            payload.bovedas.forEach((w: any, idx: number) => {
+                const row = idx + 2
+                wsBovedas.getCell(`A${row}`).value = w.name
+                wsBovedas.getCell(`B${row}`).value = w.Ingresos || 0
+                wsBovedas.getCell(`C${row}`).value = w.Egresos || 0
 
-            const wsBitacora = workbook.sheet("Bitacora") || workbook.sheets()[2]
-            if (wsBitacora && payload.bitacora) {
-                let row = 2
-                for (const e of payload.bitacora) {
-                    wsBitacora.cell(`A${row}`).value(e.id)
-                    wsBitacora.cell(`B${row}`).value(e.date)
-                    wsBitacora.cell(`C${row}`).value(e.type)
-                    wsBitacora.cell(`D${row}`).value(e.amount)
-                    wsBitacora.cell(`E${row}`).value(e.currency)
-                    wsBitacora.cell(`F${row}`).value(e.conv)
-                    wsBitacora.cell(`G${row}`).value(e.desc)
-                    wsBitacora.cell(`H${row}`).value(e.wallet)
-                    wsBitacora.cell(`I${row}`).value(e.cat)
-                    wsBitacora.cell(`J${row}`).value(e.imp)
-                    row++
-                }
-            }
+                ;['A','B','C'].forEach(col => {
+                    const c = wsBovedas.getCell(`${col}${row}`)
+                    c.border = { top: {style:'thin'}, bottom: {style:'thin'}, left: {style:'thin'}, right: {style:'thin'} }
+                    if (col !== 'A') c.numFmt = '"$"#,##0.00'
+                })
+            })
+
+            // DataBars para Ingresos (Verde)
+            wsBovedas.addConditionalFormatting({
+                ref: `B2:B${payload.bovedas.length + 1}`,
+                // @ts-ignore
+                rules: [{ type: 'dataBar', color: { argb: 'FF10B981' }, gradient: true }]
+            })
+
+            // DataBars para Egresos (Rojo)
+            wsBovedas.addConditionalFormatting({
+                ref: `C2:C${payload.bovedas.length + 1}`,
+                // @ts-ignore
+                rules: [{ type: 'dataBar', color: { argb: 'FFEF4444' }, gradient: true }]
+            })
         }
 
-        const buffer = await workbook.outputAsync()
+        // HOJA 3: BITÁCORA
+        const wsBitacora = workbook.addWorksheet('Bitácora Inmutable', { views: [{ state: 'frozen', ySplit: 1 }] })
+        wsBitacora.columns = [
+            { header: 'ID Tracking', key: 'id', width: 15 },
+            { header: 'Fecha Real', key: 'date', width: 15 },
+            { header: 'Sentido', key: 'type', width: 15 },
+            { header: 'Monto Original', key: 'amount', width: 20 },
+            { header: 'Moneda Orig.', key: 'currency', width: 15 },
+            { header: 'Conversión', key: 'conv', width: 20 },
+            { header: 'Referencia', key: 'desc', width: 40 },
+            { header: 'Bóveda', key: 'wallet', width: 25 },
+            { header: 'Categoría', key: 'cat', width: 25 },
+            { header: 'Importancia', key: 'imp', width: 20 },
+        ]
+
+        wsBitacora.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } }
+        wsBitacora.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF18181B' } }
+        wsBitacora.getRow(1).alignment = { vertical: 'middle', horizontal: 'center' }
+
+        if (payload.bitacora && payload.bitacora.length > 0) {
+            payload.bitacora.forEach((e: any, idx: number) => {
+                const row = idx + 2
+                wsBitacora.getCell(`A${row}`).value = e.id
+                wsBitacora.getCell(`B${row}`).value = e.date
+                wsBitacora.getCell(`C${row}`).value = e.type
+                wsBitacora.getCell(`D${row}`).value = Number(e.amount)
+                wsBitacora.getCell(`E${row}`).value = e.currency
+                wsBitacora.getCell(`F${row}`).value = Number(e.conv)
+                wsBitacora.getCell(`G${row}`).value = e.desc
+                wsBitacora.getCell(`H${row}`).value = e.wallet
+                wsBitacora.getCell(`I${row}`).value = e.cat
+                wsBitacora.getCell(`J${row}`).value = e.imp
+
+                wsBitacora.getCell(`D${row}`).numFmt = '#,##0.00'
+                wsBitacora.getCell(`F${row}`).numFmt = '"$"#,##0.00'
+            })
+
+            // Colorizar Filas Eliminables
+            wsBitacora.addConditionalFormatting({
+                ref: `A2:J${payload.bitacora.length + 1}`,
+                rules: [{
+                    type: 'expression',
+                    priority: 1,
+                    formulae: ['=$J2="ELIMINABLE"'],
+                    style: { fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FFFFCCCC' } }, font: { color: { argb: 'FF990000' } } }
+                }]
+            })
+        }
+
+        const buffer = await workbook.xlsx.writeBuffer()
 
         return new NextResponse(buffer, {
             headers: {
@@ -208,7 +168,7 @@ export async function POST(request: Request) {
             }
         })
     } catch (error) {
-        console.error("Error generating master excel:", error)
+        console.error("Error generating massive excel:", error)
         return new NextResponse(JSON.stringify({ error: 'Fallo al procesar archivo Excel' }), { 
             status: 500, headers: { 'Content-Type': 'application/json' } 
         })
