@@ -667,7 +667,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
 
     const handleExportExcel = async () => {
         setIsExporting(true)
-        const toastId = toast.loading('Calculando matrices y generando Excel Premium...')
+        const toastId = toast.loading('Generando reporte...')
         
         try {
             const ExcelJS = (await import('exceljs')).default
