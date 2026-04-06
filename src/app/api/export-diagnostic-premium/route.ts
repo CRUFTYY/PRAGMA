@@ -16,15 +16,13 @@ export async function POST(request: Request) {
 
         const workbook = await XlsxPopulate.fromFileAsync(templatePath)
 
-        // 0. Renombrar la hoja principal del gráfico sin romper referencias
+        // 0. Renombrar la hoja principal del gráfico
         const wsChart = workbook.sheet("Chart")
-        if (wsChart) wsChart.name("Analítica Visual (3 Gráficos)")
+        if (wsChart) wsChart.name("Termografía (Gráfico)")
 
         // 1. Configurar Hoja Base (Resumen y Gráfico)
-        // CRÍTICO: ¡NO RENOMBRAR "Table"! El XML interno del Gráfico apunta estáticamente a esta hoja.
         const wsResumen = workbook.sheet("Table") || workbook.sheet(0)
 
-        // Formato Cabecera
         const styleHeader = (sheet: any, range: string) => {
             sheet.range(range).style({
                 fill: "18181b", fontColor: "ffffff", bold: true, border: true,
@@ -34,26 +32,21 @@ export async function POST(request: Request) {
 
         wsResumen.column("A").width(35)
         wsResumen.column("B").width(25)
-        wsResumen.column("C").width(25)
-        wsResumen.column("D").width(25)
+        wsResumen.column("D").width(35)
+        wsResumen.column("E").width(25)
         wsResumen.column("F").width(25)
-        wsResumen.column("G").width(25)
 
-        wsResumen.cell("A1").value("Dimensión Analítica")
-        wsResumen.cell("B1").value("Impacto Termográfico")
-        wsResumen.cell("C1").value("Ingresos Acumulados")
-        wsResumen.cell("D1").value("Fricción (Egresos)")
-        styleHeader(wsResumen, "A1:D1")
+        wsResumen.cell("A1").value("Termografía de Categorías")
+        wsResumen.cell("B1").value("Impacto Económico")
+        styleHeader(wsResumen, "A1:B1")
 
-        // Limpiar completamente la matriz de soporte gráfico (20 filas)
-        for (let i = 2; i <= 21; i++) {
-            wsResumen.cell(`A${i}`).value("VACÍO")
+        // Limpiar
+        for (let i = 2; i <= 11; i++) {
+            wsResumen.cell(`A${i}`).value("")
             wsResumen.cell(`B${i}`).value(0)
-            wsResumen.cell(`C${i}`).value(0)
-            wsResumen.cell(`D${i}`).value(0)
         }
 
-        // Inyectar datos de Categorías para el Gráfico 1 (Filas 2-11, Columna B)
+        // Categorías (Gráfico)
         let maxCats = payload.categorias ? Math.min(payload.categorias.length, 10) : 0
         if (maxCats > 0) {
             for (let i = 0; i < maxCats; i++) {
@@ -65,40 +58,42 @@ export async function POST(request: Request) {
             wsResumen.cell("A2").value("Sin Fugas")
             wsResumen.cell("B2").value(1)
         }
+        wsResumen.range(`A2:A11`).style({ border: true })
+        wsResumen.range(`B2:B11`).style({ border: true, numberFormat: "$#,##0.00" })
 
-        // Inyectar datos de Bóvedas para Gráficos 2 y 3 (Filas 12-21, Columnas C y D)
-        let maxBovs = payload.bovedas ? Math.min(payload.bovedas.length, 10) : 0
-        if (maxBovs > 0) {
-            for (let i = 0; i < maxBovs; i++) {
-                const w = payload.bovedas[i]
-                wsResumen.cell(`A${i+12}`).value(w.name)
-                wsResumen.cell(`C${i+12}`).value(w.Ingresos || 0)
-                wsResumen.cell(`D${i+12}`).value(w.Egresos || 0)
+        // Bóvedas Data
+        wsResumen.cell("D1").value("Bóveda Registral")
+        wsResumen.cell("E1").value("Ingresos")
+        wsResumen.cell("F1").value("Egresos")
+        styleHeader(wsResumen, "D1:F1")
+
+        if (payload.bovedas) {
+            let rowIdx = 2
+            for (const w of payload.bovedas) {
+                wsResumen.cell(`D${rowIdx}`).value(w.name)
+                wsResumen.cell(`E${rowIdx}`).value(w.Ingresos || 0)
+                wsResumen.cell(`F${rowIdx}`).value(w.Egresos || 0)
+                rowIdx++
             }
-        } else {
-            wsResumen.cell("A12").value("Sin Bóvedas")
-            wsResumen.cell("C12").value(1)
-            wsResumen.cell("D12").value(1)
+            if (rowIdx > 2) {
+                wsResumen.range(`D2:D${rowIdx-1}`).style({ border: true })
+                wsResumen.range(`E2:F${rowIdx-1}`).style({ border: true, numberFormat: "$#,##0.00" })
+            }
         }
 
-        wsResumen.range(`A2:D21`).style({ border: true })
-        wsResumen.range(`B2:D21`).style({ numberFormat: "$#,##0.00" })
-
-        // Inyectar Métricas Globales desplazadas
-        wsResumen.cell("F2").value("Métricas Globales (Resumen)")
-        styleHeader(wsResumen, "F2:G2")
-
-        wsResumen.cell("F3").value("Total Ingresos")
-        wsResumen.cell("G3").value(payload.resumen.totalIngresos || 0)
-        wsResumen.cell("F4").value("Total Egresos")
-        wsResumen.cell("G4").value(payload.resumen.totalGastos || 0)
-        wsResumen.cell("F5").value("Capital Libre")
-        wsResumen.cell("G5").value(payload.resumen.capitalLibre || 0)
-        wsResumen.cell("F6").value("Fugas Eliminables")
-        wsResumen.cell("G6").value(payload.resumen.eliminable || 0)
-        
-        wsResumen.range("F3:F6").style({ border: true })
-        wsResumen.range("G3:G6").style({ border: true, numberFormat: "$#,##0.00" })
+        // Métricas Globales
+        wsResumen.cell("H2").value("Métricas Globales")
+        styleHeader(wsResumen, "H2:I2")
+        wsResumen.cell("H3").value("Total Ingresos")
+        wsResumen.cell("I3").value(payload.resumen.totalIngresos || 0)
+        wsResumen.cell("H4").value("Total Egresos")
+        wsResumen.cell("I4").value(payload.resumen.totalGastos || 0)
+        wsResumen.cell("H5").value("Capital Libre")
+        wsResumen.cell("I5").value(payload.resumen.capitalLibre || 0)
+        wsResumen.cell("H6").value("Fugas Eliminables")
+        wsResumen.cell("I6").value(payload.resumen.eliminable || 0)
+        wsResumen.range("H3:H6").style({ border: true })
+        wsResumen.range("I3:I6").style({ border: true, numberFormat: "$#,##0.00" })
 
         // 2. Crear Hoja Bóvedas
         workbook.addSheet("Topografía de Bóvedas")
