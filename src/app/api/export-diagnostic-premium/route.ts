@@ -61,6 +61,7 @@ export async function POST(request: Request) {
                 ref: `E2:E${catMaxRow}`,
                 rules: [{
                     type: 'dataBar',
+                    cfvo: [{ type: 'min' }, { type: 'max' }],
                     gradient: false,
                     color: { argb: 'FFEF4444' }, // Red para fugas termográficas
                     showValue: true,
@@ -97,13 +98,13 @@ export async function POST(request: Request) {
             // DataBars para Ingresos (Verde)
             ;(wsBovedas as any).addConditionalFormatting({
                 ref: `B2:B${payload.bovedas.length + 1}`,
-                rules: [{ type: 'dataBar', gradient: true, color: { argb: 'FF10B981' } }]
+                rules: [{ type: 'dataBar', cfvo: [{ type: 'min' }, { type: 'max' }], gradient: true, color: { argb: 'FF10B981' } }]
             })
 
             // DataBars para Egresos (Rojo)
             ;(wsBovedas as any).addConditionalFormatting({
                 ref: `C2:C${payload.bovedas.length + 1}`,
-                rules: [{ type: 'dataBar', gradient: true, color: { argb: 'FFEF4444' } }]
+                rules: [{ type: 'dataBar', cfvo: [{ type: 'min' }, { type: 'max' }], gradient: true, color: { argb: 'FFEF4444' } }]
             })
         }
 
