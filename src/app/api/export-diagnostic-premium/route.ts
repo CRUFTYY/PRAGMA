@@ -16,9 +16,13 @@ export async function POST(request: Request) {
 
         const workbook = await XlsxPopulate.fromFileAsync(templatePath)
 
+        // 0. Renombrar la hoja principal del gráfico sin romper referencias
+        const wsChart = workbook.sheet("Chart")
+        if (wsChart) wsChart.name("Termografía (Gráfico)")
+
         // 1. Configurar Hoja Base (Resumen y Gráfico)
+        // CRÍTICO: ¡NO RENOMBRAR "Table"! El XML interno del Gráfico apunta estáticamente a esta hoja.
         const wsResumen = workbook.sheet("Table") || workbook.sheet(0)
-        wsResumen.name("Resumen Directivo")
 
         // Formato Cabecera
         const styleHeader = (sheet: any, range: string) => {
