@@ -5,7 +5,7 @@ import { Card, CardContent, CardTitle } from '@/components/ui/card'
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, CartesianGrid, Legend, Sankey, BarChart } from 'recharts'
 import { AlertTriangle, Plus, Trash2, ArrowRightLeft, Store, TrendingUp, Edit2, Save, X, Download, ChevronLeft, ChevronRight } from 'lucide-react'
 import { format, subMonths, startOfYear, isAfter } from 'date-fns'
-import { addExpense, deleteExpense, sweepToLiquidity, addCommercialProduct, updateCommercialProduct, deleteCommercialProduct, addDiagnosticWallet, deleteDiagnosticWallet, setDiagnosticSyncPref } from '@/app/dashboard/diagnostic/actions'
+import { addExpense, updateExpense, deleteExpense, sweepToLiquidity, addCommercialProduct, updateCommercialProduct, deleteCommercialProduct, addDiagnosticWallet, deleteDiagnosticWallet, setDiagnosticSyncPref } from '@/app/dashboard/diagnostic/actions'
 import { toast } from 'sonner'
 import { useRates, useSettings } from '@/context/price-context'
 import { Calendar } from '@/components/ui/calendar'
@@ -82,6 +82,10 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
     const [isMounted, setIsMounted] = useState(false)
     const [bitacoraPage, setBitacoraPage] = useState(1)
     const [isExporting, setIsExporting] = useState(false)
+
+    // Bitácora Editable
+    const [editingExpenseId, setEditingExpenseId] = useState<string | null>(null)
+    const [editExpData, setEditExpData] = useState<Partial<Expense>>({})
 
     useEffect(() => {
         setIsMounted(true)
@@ -457,6 +461,51 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
             setExpenses([deleted, ...expenses])
             toast.error(res.error)
         }
+    }
+
+    const startEditingExpense = (e: Expense) => {
+        setEditingExpenseId(e.id)
+        setEditExpData({
+            amount: e.amount,
+            currency: e.currency,
+            description: e.description,
+            wallet_id: e.wallet_id,
+            category: e.category,
+            context: e.context,
+            importance_level: e.importance_level,
+            executed_at: e.executed_at,
+            is_income: e.is_income
+        })
+    }
+
+    const handleSaveExpenseEdit = async () => {
+        if (!editingExpenseId) return
+        
+        const payload = { ...editExpData }
+        if (!payload.amount || !payload.description || !payload.category) {
+            toast.error('Campos obligatorios incompletos')
+            return
+        }
+
+        const prevExpenses = [...expenses]
+        
+        // Update optimistically
+        setExpenses(expenses.map(e => e.id === editingExpenseId ? { ...e, ...payload } as Expense : e))
+        setEditingExpenseId(null)
+        setEditExpData({})
+
+        const res = await updateExpense(editingExpenseId, payload as any)
+        if (!res.success) {
+            setExpenses(prevExpenses)
+            toast.error(res.error)
+        } else {
+            toast.success('Registro estructural actualizado correctamente')
+        }
+    }
+    
+    const cancelEditingExpense = () => {
+        setEditingExpenseId(null)
+        setEditExpData({})
     }
 
     const handleSweep = React.useCallback(async (isSilent = false) => {
@@ -1399,48 +1448,151 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                             <tbody className="divide-y divide-white/5 bg-zinc-900/50">
                                 {paginatedExpenses.map(e => (
                                     <tr key={e.id} className="hover:bg-zinc-800/50 transition-colors">
-                                        <td className="px-5 py-3 whitespace-nowrap text-zinc-300">{format(new Date(e.executed_at), 'dd/MM/yyyy')}</td>
-                                        <td className="px-5 py-3">
-                                            {e.is_income ? (
-                                                <span className="flex items-center gap-1 text-emerald-400"><ArrowRightLeft className="w-3 h-3 rotate-90" /> Ingreso</span>
-                                            ) : (
-                                                <span className="flex items-center gap-1 text-red-400"><ArrowRightLeft className="w-3 h-3" /> Egreso</span>
-                                            )}
-                                        </td>
-                                        <td className="px-5 py-3 text-zinc-100 font-medium">{e.description}</td>
-                                        <td className="px-5 py-3">
-                                            {e.wallet_id ? (
-                                                <span className="px-2 py-0.5 bg-emerald-900/20 text-emerald-400 border border-emerald-800/30 rounded-full text-[10px] font-medium tracking-wide">
-                                                    {wallets.find(w => w.id === e.wallet_id)?.name || 'Desconocida'}
-                                                </span>
-                                            ) : (
-                                                <span className="text-zinc-600 italic">Pre-Registro</span>
-                                            )}
-                                        </td>
-                                        <td className="px-5 py-3 flex gap-2">
-                                            <span className="px-2 py-0.5 bg-zinc-800 rounded border border-zinc-700/50">{e.category}</span>
-                                            {e.context && (
-                                                <span className="px-2 py-0.5 bg-indigo-900/20 text-indigo-400 rounded border border-indigo-700/30">
-                                                    {e.context}
-                                                </span>
-                                            )}
-                                            {!e.is_income && (
-                                                <span className="px-2 py-0.5 flex items-center gap-1 rounded border border-transparent" style={{ color: COLORS[e.importance_level], backgroundColor: `${COLORS[e.importance_level]}10` }}>
-                                                    <div className="w-1 h-1 rounded-full" style={{ backgroundColor: COLORS[e.importance_level] }} />
-                                                    {IMPORTANCE_LABELS[e.importance_level]}
-                                                </span>
-                                            )}
-                                        </td>
-                                        <td className="px-5 py-3 tabular-nums text-white text-right font-medium">
-                                            <span className={privacyMode ? 'blur-md select-none opacity-50' : 'transition'}>
-                                                {e.is_income ? '+' : '-'}{e.currency} {Number(e.amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                                            </span>
-                                        </td>
-                                        <td className="px-5 py-3 text-right">
-                                            <button onClick={() => handleDelete(e.id)} className="text-zinc-500 hover:text-red-400 transition-colors p-1 rounded hover:bg-red-400/10" aria-label="Eliminar">
-                                                <Trash2 className="w-4 h-4" />
-                                            </button>
-                                        </td>
+                                        {editingExpenseId === e.id ? (
+                                            <>
+                                                <td className="px-5 py-3">
+                                                    <input 
+                                                        type="date" 
+                                                        value={typeof editExpData.executed_at === 'string' ? editExpData.executed_at.substring(0,10) : format(new Date(editExpData.executed_at || new Date()), 'yyyy-MM-dd')} 
+                                                        onChange={ev => setEditExpData({...editExpData, executed_at: ev.target.value})} 
+                                                        className="bg-zinc-950 border border-zinc-800 text-white px-2 py-1 text-xs rounded outline-none" 
+                                                    />
+                                                </td>
+                                                <td className="px-5 py-3">
+                                                    <select 
+                                                        value={editExpData.is_income ? 'true' : 'false'} 
+                                                        onChange={ev => setEditExpData({...editExpData, is_income: ev.target.value === 'true', importance_level: ev.target.value === 'true' ? 'ESTRATEGICO' : 'FLEXIBLE', category: ev.target.value === 'true' ? INCOME_CATEGORIES[0] : PREDEFINED_CATEGORIES[0]})} 
+                                                        className="bg-zinc-950 border border-zinc-800 text-white px-2 py-1 text-xs rounded outline-none"
+                                                    >
+                                                        <option value="false">Egreso</option>
+                                                        <option value="true">Ingreso</option>
+                                                    </select>
+                                                </td>
+                                                <td className="px-5 py-3">
+                                                    <input 
+                                                        type="text" 
+                                                        value={editExpData.description || ''} 
+                                                        onChange={ev => setEditExpData({...editExpData, description: ev.target.value})} 
+                                                        className="bg-zinc-950 border border-zinc-800 text-white px-2 py-1 text-xs rounded outline-none w-full" 
+                                                    />
+                                                </td>
+                                                <td className="px-5 py-3">
+                                                    <select 
+                                                        value={editExpData.wallet_id || ''} 
+                                                        onChange={ev => setEditExpData({...editExpData, wallet_id: ev.target.value})} 
+                                                        className="bg-zinc-950 border border-zinc-800 text-white px-2 py-1 text-xs rounded outline-none"
+                                                    >
+                                                        <option value="">Anónima</option>
+                                                        {wallets.map(w => <option key={w.id} value={w.id}>{w.name}</option>)}
+                                                    </select>
+                                                </td>
+                                                <td className="px-5 py-3 flex gap-1 items-center flex-wrap">
+                                                    <select 
+                                                        value={editExpData.category || ''} 
+                                                        onChange={ev => setEditExpData({...editExpData, category: ev.target.value})} 
+                                                        className="bg-zinc-950 border border-zinc-800 text-white px-2 py-1 text-[10px] rounded outline-none"
+                                                    >
+                                                        {(editExpData.is_income ? INCOME_CATEGORIES : PREDEFINED_CATEGORIES).map(c => <option key={c} value={c}>{c}</option>)}
+                                                    </select>
+                                                    {!editExpData.is_income && (
+                                                        <select 
+                                                            value={editExpData.context || 'Desconocido'} 
+                                                            onChange={ev => setEditExpData({...editExpData, context: ev.target.value})} 
+                                                            className="bg-zinc-950 border border-zinc-800 text-white px-2 py-1 text-[10px] rounded outline-none"
+                                                        >
+                                                            <option value="Casa">Casa</option>
+                                                            <option value="Trabajo">Trabajo</option>
+                                                            <option value="Hijos">Hijos</option>
+                                                            <option value="Desconocido">Desc</option>
+                                                        </select>
+                                                    )}
+                                                    {!editExpData.is_income && (
+                                                        <select 
+                                                            value={editExpData.importance_level || 'FLEXIBLE'} 
+                                                            onChange={ev => setEditExpData({...editExpData, importance_level: ev.target.value as any})} 
+                                                            className="bg-zinc-950 border border-zinc-800 text-white px-2 py-1 text-[10px] rounded outline-none"
+                                                        >
+                                                            <option value="VITAL">Vital</option>
+                                                            <option value="ESTRATEGICO">Estrat</option>
+                                                            <option value="FLEXIBLE">Flex</option>
+                                                            <option value="ELIMINABLE">Elim</option>
+                                                        </select>
+                                                    )}
+                                                </td>
+                                                <td className="px-5 py-3 text-right flex justify-end gap-1">
+                                                    <select 
+                                                        value={editExpData.currency || 'ARS'} 
+                                                        onChange={ev => setEditExpData({...editExpData, currency: ev.target.value})} 
+                                                        className="bg-zinc-950 border border-zinc-800 text-zinc-400 px-1 py-1 text-xs rounded outline-none"
+                                                    >
+                                                        <option value="ARS">ARS</option>
+                                                        <option value="USD">USD</option>
+                                                    </select>
+                                                    <input 
+                                                        type="number" 
+                                                        value={editExpData.amount || ''} 
+                                                        onChange={ev => setEditExpData({...editExpData, amount: Number(ev.target.value)})} 
+                                                        className="bg-zinc-950 border border-zinc-800 text-white px-2 py-1 text-xs rounded outline-none w-24 text-right" 
+                                                    />
+                                                </td>
+                                                <td className="px-5 py-3 text-right">
+                                                    <div className="flex items-center justify-end gap-2">
+                                                        <button onClick={handleSaveExpenseEdit} className="text-emerald-500 hover:text-emerald-400 p-1 rounded hover:bg-emerald-500/10 transition"><Save className="w-4 h-4" /></button>
+                                                        <button onClick={cancelEditingExpense} className="text-zinc-500 hover:text-zinc-300 p-1 rounded hover:bg-zinc-800 transition"><X className="w-4 h-4" /></button>
+                                                    </div>
+                                                </td>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <td className="px-5 py-3 whitespace-nowrap text-zinc-300">{format(new Date(e.executed_at), 'dd/MM/yyyy')}</td>
+                                                <td className="px-5 py-3">
+                                                    {e.is_income ? (
+                                                        <span className="flex items-center gap-1 text-emerald-400"><ArrowRightLeft className="w-3 h-3 rotate-90" /> Ingreso</span>
+                                                    ) : (
+                                                        <span className="flex items-center gap-1 text-red-400"><ArrowRightLeft className="w-3 h-3" /> Egreso</span>
+                                                    )}
+                                                </td>
+                                                <td className="px-5 py-3 text-zinc-100 font-medium">{e.description}</td>
+                                                <td className="px-5 py-3">
+                                                    {e.wallet_id ? (
+                                                        <span className="px-2 py-0.5 bg-emerald-900/20 text-emerald-400 border border-emerald-800/30 rounded-full text-[10px] font-medium tracking-wide">
+                                                            {wallets.find(w => w.id === e.wallet_id)?.name || 'Desconocida'}
+                                                        </span>
+                                                    ) : (
+                                                        <span className="text-zinc-600 italic">Pre-Registro</span>
+                                                    )}
+                                                </td>
+                                                <td className="px-5 py-3 flex gap-2 w-full flex-wrap">
+                                                    <span className="px-2 py-0.5 bg-zinc-800 rounded border border-zinc-700/50">{e.category}</span>
+                                                    {e.context && (
+                                                        <span className="px-2 py-0.5 bg-indigo-900/20 text-indigo-400 rounded border border-indigo-700/30">
+                                                            {e.context}
+                                                        </span>
+                                                    )}
+                                                    {!e.is_income && (
+                                                        <span className="px-2 py-0.5 flex items-center gap-1 rounded border border-transparent" style={{ color: COLORS[e.importance_level], backgroundColor: `${COLORS[e.importance_level]}10` }}>
+                                                            <div className="w-1 h-1 rounded-full" style={{ backgroundColor: COLORS[e.importance_level] }} />
+                                                            {IMPORTANCE_LABELS[e.importance_level]}
+                                                        </span>
+                                                    )}
+                                                </td>
+                                                <td className="px-5 py-3 tabular-nums text-white text-right font-medium">
+                                                    <span className={privacyMode ? 'blur-md select-none opacity-50' : 'transition'}>
+                                                        {e.is_income ? '+' : '-'}{e.currency} {Number(e.amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                                    </span>
+                                                </td>
+                                                <td className="px-5 py-3 text-right">
+                                                    <div className="flex items-center justify-end gap-1">
+                                                        <button onClick={() => startEditingExpense(e)} className="text-zinc-500 hover:text-white transition-colors p-1 rounded hover:bg-zinc-800" aria-label="Editar">
+                                                            <Edit2 className="w-4 h-4" />
+                                                        </button>
+                                                        <button onClick={() => handleDelete(e.id)} className="text-zinc-500 hover:text-red-400 transition-colors p-1 rounded hover:bg-red-400/10" aria-label="Eliminar">
+                                                            <Trash2 className="w-4 h-4" />
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </>
+                                        )}
                                     </tr>
                                 ))}
                             </tbody>

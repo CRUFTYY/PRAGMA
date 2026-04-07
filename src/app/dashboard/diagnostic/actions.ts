@@ -62,6 +62,38 @@ export async function deleteExpense(id: string) {
     }
 }
 
+export async function updateExpense(id: string, data: {
+    amount?: number
+    currency?: string
+    executed_at?: Date | string
+    description?: string
+    category?: string
+    importance_level?: 'VITAL' | 'ESTRATEGICO' | 'FLEXIBLE' | 'ELIMINABLE'
+    is_income?: boolean
+    context?: string | null
+    wallet_id?: string | null
+}) {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+
+    if (!user) throw new Error('Usuario no autenticado')
+
+    try {
+        const updateData: any = { ...data };
+        if (data.executed_at) updateData.executed_at = new Date(data.executed_at);
+
+        await (prisma as any).expenses.update({
+            where: { id, user_id: user.id },
+            data: updateData
+        })
+        revalidatePath('/dashboard/diagnostic')
+        return { success: true }
+    } catch (error: any) {
+        console.error('Error updating expense:', error)
+        return { success: false, error: 'Hubo un error al actualizar el registro.' }
+    }
+}
+
 export async function sweepToLiquidity(amounts: { ARS: number, USD: number }) {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
