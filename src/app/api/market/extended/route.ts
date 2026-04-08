@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server'
 import DefaultYahooFinance from 'yahoo-finance2'
 const yahooFinance = new DefaultYahooFinance()
-import { createClient } from '@/lib/supabase-server'
 import { LRUCache } from 'lru-cache'
 
 const yahooCache = new LRUCache<string, any>({
@@ -71,7 +70,11 @@ export async function GET(request: Request) {
             }
         }
 
-        return NextResponse.json(results)
+        return NextResponse.json(results, {
+            headers: {
+                'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=10'
+            }
+        })
     } catch (error) {
         console.error('Error fetching extended prices from Yahoo:', error)
         return NextResponse.json({ error: 'Error interno o de limite de API' }, { status: 500 })
