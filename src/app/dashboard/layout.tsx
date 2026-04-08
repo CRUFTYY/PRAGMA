@@ -5,7 +5,6 @@ import { TopHeader } from '@/components/dashboard/top-header'
 import { PriceProvider } from '@/context/price-context'
 import { fetchExchangeRates, DEFAULT_RATES } from '@/lib/exchange'
 import { processPortfolio } from '@/lib/finance'
-import { getBulkPrices } from '@/lib/prices'
 
 import { AlertManager } from '@/components/dashboard/alerts/alert-manager'
 import { OnboardingTour } from '@/components/dashboard/onboarding-tour'
@@ -87,20 +86,13 @@ export default async function DashboardLayout({
     // Update last_seen for active user tracking (fire-and-forget, non-blocking)
     supabase.from('profiles').update({ last_seen: new Date().toISOString() }).eq('id', user.id).then()
 
-    // Calculate symbols from portfolio
+    // Calculate symbols from portfolio — prices are fetched client-side by PriceContext
     const positions = processPortfolio(transactions || [], initialRates)
     const symbols = positions.map(p => p.symbol)
 
-    let initialPrices: Record<string, number> = {}
-    try {
-        initialPrices = await getBulkPrices(symbols)
-    } catch (e) {
-        console.error("Layout: Failed to fetch bulk prices", e)
-    }
-
     return (
         <PriceProvider
-            initialPrices={initialPrices}
+            initialPrices={{}}
             initialRates={initialRates}
             symbols={symbols}
             initialPrivacyMode={profile?.privacy_mode || false}

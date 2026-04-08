@@ -142,7 +142,7 @@ export function PriceProvider({ children, initialPrices, initialRates, symbols, 
         return () => window.removeEventListener('keydown', handleKeyDown)
     }, [togglePrivacyMode])
 
-    // Fetch exchange rates every 30 minutes
+    // Fetch exchange rates on mount, then every 30 minutes (rates change slowly)
     useEffect(() => {
         const updateRates = async () => {
             try {
@@ -158,9 +158,9 @@ export function PriceProvider({ children, initialPrices, initialRates, symbols, 
         }
 
         updateRates()
-        const interval = setInterval(updateRates, refreshInterval * 1000)
+        const interval = setInterval(updateRates, 30 * 60 * 1000) // 30 minutes — rates don't change frequently
         return () => clearInterval(interval)
-    }, [refreshInterval])
+    }, []) // No dependency on refreshInterval — rates are not live price data
 
     // Fetch extended market prices
     useEffect(() => {
