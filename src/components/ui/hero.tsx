@@ -79,13 +79,11 @@ export default function ShaderShowcase() {
         className="absolute inset-0 w-full h-full"
         colors={["#000000", "#050505", "#0a0a0a", "#022c22", "#000000"]}
         speed={0.15}
-        {...({ backgroundColor: "#000000" } as any)}
       />
       <MeshGradient
         className="absolute inset-0 w-full h-full opacity-40"
         colors={["#000000", "#111111", "#059669", "#000000"]}
         speed={0.1}
-        {...({ wireframe: "true", backgroundColor: "transparent" } as any)}
       />
 
       <main className="relative z-20 w-full max-w-5xl mx-auto px-6 pt-32 pb-20 flex flex-col items-center text-center">
@@ -179,20 +177,18 @@ export default function ShaderShowcase() {
             colors={["#059669", "#10b981", "#34d399", "#a7f3d0", "#ffffff", "#022c22"]}
             colorBack="#00000000"
             speed={1.5}
-            {...({ 
-              roundness: 1, 
-              thickness: 0.1, 
-              softness: 0.2, 
-              intensity: 5, 
-              spotsPerColor: 5, 
-              spotSize: 0.1, 
-              pulse: 0.1, 
-              smoke: 0.5, 
-              smokeSize: 4, 
-              scale: 0.65, 
-              rotation: 0, 
-              frame: 9161408 
-            } as any)}
+            roundness={1}
+            thickness={0.1}
+            softness={0.2}
+            intensity={5}
+            spots={5}
+            spotSize={0.1}
+            pulse={0.1}
+            smoke={0.5}
+            smokeSize={4}
+            scale={0.65}
+            rotation={0}
+            frame={9161408}
             style={{
               width: "60px",
               height: "60px",
