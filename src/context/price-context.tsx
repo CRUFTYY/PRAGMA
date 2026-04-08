@@ -179,13 +179,25 @@ export function PriceProvider({ children, initialPrices, initialRates, symbols, 
                     setExtendedPrices(data)
                     setIsConnected(true) // Actively receiving data
 
-                    // Sincronizar también el precio regular del mercado desde la pollada cada 5s
+                    // Sincronizar también el precio más relevante según el estado del mercado
                     setPrices(prev => {
                         const next = { ...prev }
                         let changed = false
                         for (const sym in data) {
-                            if (data[sym]?.regularMarketPrice) {
-                                next[sym] = data[sym].regularMarketPrice
+                            const quote = data[sym]
+                            if (!quote) continue
+
+                            let activePrice = quote.regularMarketPrice
+
+                            // Adjust active price based on market state if extended hours prices are available
+                            if (quote.marketState === 'PRE' || quote.marketState === 'PREPRE') {
+                                activePrice = quote.preMarketPrice || activePrice
+                            } else if (quote.marketState === 'POST' || quote.marketState === 'POSTPOST' || quote.marketState === 'CLOSED') {
+                                activePrice = quote.postMarketPrice || activePrice
+                            }
+
+                            if (activePrice !== undefined && next[sym] !== activePrice) {
+                                next[sym] = activePrice
                                 changed = true
                             }
                         }
