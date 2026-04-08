@@ -1,7 +1,7 @@
 'use client'
 
 import { usePrices } from '@/context/price-context'
-import { Eye, EyeOff, Settings, Check, Download, Loader2 } from 'lucide-react'
+import { Eye, EyeOff, Settings, Check } from 'lucide-react'
 import { useSimulation } from '@/context/simulation-context'
 import { SerializedAssetPosition } from '@/lib/finance'
 import Link from 'next/link'
@@ -13,8 +13,6 @@ import { useDebounce } from '@/hooks/use-debounce'
 import { usePortfolioMetrics } from '@/hooks/use-portfolio-metrics'
 import { motion } from 'framer-motion'
 import { MagneticWrapper } from '@/components/ui/magnetic-wrapper'
-import { generateDashboardPDF } from '@/lib/pdf-generator'
-import { sileo as toast } from 'sileo'
 
 const DashboardGrid = dynamic(
     () => import('./widgets/dashboard-grid').then(mod => mod.DashboardGrid),
@@ -34,30 +32,10 @@ export function DashboardLiveView({ initialPositions, transactions, portfolioNam
     const [currency, setCurrency] = useState<'USD' | 'ARS'>('USD')
     const [isDraggable, setIsDraggable] = useState(false)
     const [mounted, setMounted] = useState(false)
-    const [isExporting, setIsExporting] = useState(false)
 
     useEffect(() => {
         setMounted(true)
     }, [])
-
-    const handleExportPDF = async () => {
-        try {
-            setIsExporting(true)
-            await toast.promise(generateDashboardPDF({
-                elementId: 'pdf-report-payload',
-                filenamePrefix: `PRAGMA_${portfolioName || 'General'}`,
-                theme: 'dark' // We can make this dynamic if the app supports light mode later
-            }), {
-                loading: { title: 'Generando reporte PDF...' },
-                success: { title: 'Reporte descargado correctamente' },
-                error: { title: 'Error al generar el reporte' }
-            })
-        } catch (error) {
-            console.error(error)
-        } finally {
-            setIsExporting(false)
-        }
-    }
 
     // Helper to get rate for type - Unificado: todo usa MEP excepto stablecoins (cripto)
     // NOTA: Esta función recibe 'type' del activo. Para el caso de stablecoins,

@@ -2,7 +2,7 @@
 
 import { createClient } from '@/lib/supabase'
 import { useEffect, useState, useRef, useMemo, useCallback } from 'react'
-import { Plus, ChevronDown, Check, Briefcase, Eye, EyeOff, Bell, Download, Settings, FileSpreadsheet, FileJson, Wallet } from 'lucide-react'
+import { Plus, ChevronDown, Check, Briefcase, Eye, EyeOff, Bell, Download, Settings, FileSpreadsheet, FileJson, FileText, Wallet, Loader2 } from 'lucide-react'
 import { LimelightNav } from '@/components/ui/limelight-nav'
 import Link from 'next/link'
 import { Database } from '@/lib/database.types'
@@ -15,6 +15,7 @@ import { sileo as toast } from 'sileo'
 import { QuickAddModal } from '@/components/dashboard/transactions/quick-add-modal'
 import { GlobalSettingsModal } from '@/components/dashboard/settings-modal'
 import { fetchExportData, downloadJSON, downloadCSV } from '@/lib/data-management'
+import { generateDashboardPDF } from '@/lib/pdf-generator'
 
 type Portfolio = Database['public']['Tables']['portfolios']['Row']
 
@@ -60,6 +61,7 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, in
     const [isModalOpen, setIsModalOpen] = useState(false)
     const [isSettingsOpen, setIsSettingsOpen] = useState(false)
     const [isExportOpen, setIsExportOpen] = useState(false)
+    const [isExportingPDF, setIsExportingPDF] = useState(false)
 
     // Asset class visibility toggles (independent of each other)
     const [classVisibility, setClassVisibility] = useState<Record<string, boolean>>(() => {
@@ -196,6 +198,25 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, in
                 error: { title: 'Error exportando JSON' }
             })
         } catch (e) { }
+    }
+
+    const handleExportPDF = async () => {
+        setIsExportOpen(false)
+        setIsExportingPDF(true)
+        try {
+            await toast.promise(generateDashboardPDF({
+                elementId: 'pdf-report-payload',
+                filenamePrefix: `PRAGMA_${activePortfolioName.replace(/\s+/g, '_')}`,
+                theme: 'dark'
+            }), {
+                loading: { title: 'Generando reporte PDF...' },
+                success: { title: 'Reporte descargado correctamente' },
+                error: { title: 'Error al generar el reporte' }
+            })
+        } catch (e) {
+        } finally {
+            setIsExportingPDF(false)
+        }
     }
 
     const handleExportCSV = async () => {
@@ -398,7 +419,26 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, in
                                 className="absolute right-8 md:right-20 top-[calc(100%+8px)] w-48 bg-[#121212] border border-white/10 rounded-xl shadow-[0_20px_40px_rgba(0,0,0,0.5)] overflow-hidden z-50 flex flex-col p-2"
                             >
                                 <h4 className="text-[10px] font-bold uppercase tracking-widest text-zinc-500 mb-2 px-2 mt-1">Exportar Data</h4>
-                                
+
+                                <button
+                                    onClick={handleExportPDF}
+                                    disabled={isExportingPDF}
+                                    className="w-full flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-white/5 transition-colors group text-left disabled:opacity-50 disabled:cursor-not-allowed"
+                                >
+                                    <div className="w-8 h-8 rounded-lg bg-violet-500/10 flex items-center justify-center shrink-0 border border-violet-500/20">
+                                        {isExportingPDF
+                                            ? <Loader2 className="w-4 h-4 text-violet-400 animate-spin" />
+                                            : <FileText className="w-4 h-4 text-violet-400 group-hover:scale-110 transition-transform" />
+                                        }
+                                    </div>
+                                    <div className="flex flex-col">
+                                        <span className="text-xs font-bold text-zinc-300 group-hover:text-white">Reporte PDF</span>
+                                        <span className="text-[10px] text-zinc-500 leading-tight">Snapshot del portafolio</span>
+                                    </div>
+                                </button>
+
+                                <div className="my-1.5 mx-2 h-[1px] bg-white/[0.06]" />
+
                                 <button
                                     onClick={handleExportCSV}
                                     className="w-full flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-white/5 transition-colors group text-left"
