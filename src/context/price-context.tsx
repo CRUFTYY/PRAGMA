@@ -189,14 +189,15 @@ export function PriceProvider({ children, initialPrices, initialRates, symbols, 
 
                             let activePrice = quote.regularMarketPrice
 
-                            // Adjust active price based on market state if extended hours prices are available
+                            // Ajustamos basado en el estado del mercado si hay precios de horas extendidas disponibles
                             if (quote.marketState === 'PRE' || quote.marketState === 'PREPRE') {
                                 activePrice = quote.preMarketPrice || activePrice
                             } else if (quote.marketState === 'POST' || quote.marketState === 'POSTPOST' || quote.marketState === 'CLOSED') {
                                 activePrice = quote.postMarketPrice || activePrice
                             }
 
-                            if (activePrice !== undefined && next[sym] !== activePrice) {
+                            // Asegurar que sea numérico y no falsy
+                            if (activePrice && activePrice > 0 && next[sym] !== activePrice) {
                                 next[sym] = activePrice
                                 changed = true
                             }
