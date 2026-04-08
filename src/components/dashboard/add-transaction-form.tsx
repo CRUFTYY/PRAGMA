@@ -121,6 +121,7 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
 
             if (thesisError) {
                 console.error("Error saving thesis:", thesisError)
+                toast.warning("Operación registrada, pero no se pudo guardar la tesis: " + thesisError.message)
             }
         }
 
