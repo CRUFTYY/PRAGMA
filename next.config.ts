@@ -1,8 +1,24 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  serverExternalPackages: ['yahoo-finance2'],
+  // Packages that should NOT be bundled by Turbopack — let Node.js require() them natively.
+  // Critical for CJS-only or Node.js-native packages: prevents Turbopack from wasting time
+  // trying to transform/bundle them, which is the #1 cause of slow local compilation.
+  serverExternalPackages: [
+    'yahoo-finance2',
+    '@prisma/client',
+    'prisma',
+    'nodemailer',
+    'xml2js',
+    'adm-zip',
+    'exceljs',
+    'xlsx-populate',
+    'officegen',
+    'mercadopago',
+  ],
   experimental: {
+    // Tell Turbopack to only import the specific named exports used from each package
+    // instead of the whole barrel. Critical for large icon/component libraries.
     optimizePackageImports: [
       'lucide-react',
       'recharts',
@@ -12,8 +28,15 @@ const nextConfig: NextConfig = {
       '@radix-ui/react-select',
       '@radix-ui/react-popover',
       '@radix-ui/react-tooltip',
+      '@radix-ui/react-avatar',
+      '@radix-ui/react-label',
+      '@radix-ui/react-slot',
       'gsap',
-      '@gsap/react'
+      '@gsap/react',
+      'sonner',
+      'sileo',
+      'cmdk',
+      'papaparse',
     ],
   },
   async headers() {
