@@ -1,4 +1,3 @@
-
 export interface BenchmarkData {
     symbol: string
     data: { t: number; c: number }[] // time, close
@@ -6,7 +5,22 @@ export interface BenchmarkData {
 
 const FINNHUB_API_KEY = process.env.FINNHUB_API_KEY
 
+// Cache globalThis: sobrevive HMR en dev y se reutiliza entre invocaciones en producción.
+// Clave: `${symbol}:${days}` | TTL: 1 hora (datos históricos no cambian intradía)
+declare global {
+    var __pragmaBenchmarkCache: Map<string, { data: BenchmarkData; ts: number }> | undefined
+}
+if (!globalThis.__pragmaBenchmarkCache) {
+    globalThis.__pragmaBenchmarkCache = new Map()
+}
+const BENCHMARK_TTL = 60 * 60 * 1000 // 1 hora
+
 export async function fetchBenchmarkHistory(symbol: string, days = 365): Promise<BenchmarkData> {
+    const cacheKey = `${symbol}:${days}`
+    const cached = globalThis.__pragmaBenchmarkCache!.get(cacheKey)
+    if (cached && Date.now() - cached.ts < BENCHMARK_TTL) {
+        return cached.data
+    }
     const to = Math.floor(Date.now() / 1000)
     const from = to - (days * 24 * 60 * 60)
 
@@ -19,13 +33,15 @@ export async function fetchBenchmarkHistory(symbol: string, days = 365): Promise
             if (res.ok) {
                 const data = await res.json()
                 if (data.s === 'ok' && data.t && data.c) {
-                    return {
+                    const result: BenchmarkData = {
                         symbol,
                         data: data.t.map((t: number, i: number) => ({
                             t: t * 1000,
                             c: data.c[i]
                         }))
                     }
+                    globalThis.__pragmaBenchmarkCache!.set(cacheKey, { data: result, ts: Date.now() })
+                    return result
                 }
             }
         } catch (e) {
@@ -39,24 +55,23 @@ export async function fetchBenchmarkHistory(symbol: string, days = 365): Promise
             symbol.includes('BTC') ? 'BTC-USD' :
                 symbol
 
-        // Yahoo Finance Chart API (v8)
-        // range=1y, interval=1d
         const res = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${yahooSymbol}?range=${days}d&interval=1d`, { next: { revalidate: 3600 } })
 
         if (res.ok) {
             const json = await res.json()
-            const result = json.chart.result[0]
+            const chartResult = json.chart.result[0]
 
-            if (result && result.timestamp && result.indicators.quote[0].close) {
-                console.log(`Fetched ${symbol} from Yahoo Finance`)
+            if (chartResult && chartResult.timestamp && chartResult.indicators.quote[0].close) {
                 const cutoff = Date.now() - (days * 24 * 60 * 60 * 1000)
-                return {
+                const result: BenchmarkData = {
                     symbol,
-                    data: result.timestamp.map((t: number, i: number) => ({
+                    data: chartResult.timestamp.map((t: number, i: number) => ({
                         t: t * 1000,
-                        c: result.indicators.quote[0].close[i] || 0
-                    })).filter((d: any) => d.c > 0 && d.t >= cutoff) // Filter nulls and ensure date range
+                        c: chartResult.indicators.quote[0].close[i] || 0
+                    })).filter((d: any) => d.c > 0 && d.t >= cutoff)
                 }
+                globalThis.__pragmaBenchmarkCache!.set(cacheKey, { data: result, ts: Date.now() })
+                return result
             }
         }
     } catch (e) {

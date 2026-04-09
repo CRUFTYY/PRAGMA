@@ -1,12 +1,16 @@
 import { NextResponse } from 'next/server'
 import DefaultYahooFinance from 'yahoo-finance2'
-const yahooFinance = new DefaultYahooFinance()
-import { LRUCache } from 'lru-cache'
 
-const yahooCache = new LRUCache<string, any>({
-    max: 500,
-    ttl: 1000 * 60 * 5, // 5 minutes
-})
+// Singleton de yahoo-finance2 — evita reinstanciar en cada HMR reload
+declare global {
+    var __pragmaYahooFinance: InstanceType<typeof DefaultYahooFinance> | undefined
+    var __pragmaExtendedCache: Map<string, { data: any; ts: number }> | undefined
+}
+if (!globalThis.__pragmaYahooFinance) globalThis.__pragmaYahooFinance = new DefaultYahooFinance()
+if (!globalThis.__pragmaExtendedCache) globalThis.__pragmaExtendedCache = new Map()
+
+const yahooFinance = globalThis.__pragmaYahooFinance
+const EXTENDED_TTL = 5 * 60 * 1000 // 5 minutos
 
 export async function GET(request: Request) {
     const { searchParams } = new URL(request.url)
@@ -23,12 +27,12 @@ export async function GET(request: Request) {
     const yahooSymbolMap = new Map<string, string>() // <YahooSymbol, OriginalSymbol>
     const symbolsToFetch: string[] = []
 
+    const now = Date.now()
     for (const sym of requestedSymbols) {
-        if (yahooCache.has(sym)) {
-            // Found in cache (cached using OriginalSymbol)
-            results[sym] = yahooCache.get(sym)
+        const cached = globalThis.__pragmaExtendedCache!.get(sym)
+        if (cached && now - cached.ts < EXTENDED_TTL) {
+            results[sym] = cached.data
         } else {
-            // Needs fetching
             if (sym.startsWith('BINANCE:')) {
                 const cleanSym = sym.replace('BINANCE:', '').replace(/USDT$/, '')
                 const ySym = `${cleanSym}-USD`
@@ -49,7 +53,6 @@ export async function GET(request: Request) {
             for (const quote of quotesArray) {
                 if (!quote || !quote.symbol) continue
 
-                // Map back to the original requested symbol
                 const originalSymbol = yahooSymbolMap.get(quote.symbol) || quote.symbol
 
                 const quoteData = {
@@ -64,9 +67,9 @@ export async function GET(request: Request) {
                     postMarketChangePercent: quote.postMarketChangePercent,
                     marketState: quote.marketState,
                 }
-                
+
                 results[originalSymbol] = quoteData
-                yahooCache.set(originalSymbol, quoteData)
+                globalThis.__pragmaExtendedCache!.set(originalSymbol, { data: quoteData, ts: now })
             }
         }
 

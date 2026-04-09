@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase-server'
 import { processPortfolio, serializePositions } from '@/lib/finance'
-import { fetchExchangeRates } from '@/lib/exchange'
+import { fetchExchangeRates, DEFAULT_RATES } from '@/lib/exchange'
 import { DashboardLiveView } from '@/components/dashboard/dashboard-live-view'
 import { SimulationProvider } from '@/context/simulation-context'
 import { SimulatorPanel } from '@/components/dashboard/simulator-panel'
@@ -15,27 +15,27 @@ export default async function DashboardPage() {
     const hiddenClassesRaw = cookieStore.get('pragma_hidden_classes')?.value
     const hiddenClasses = hiddenClassesRaw ? hiddenClassesRaw.split(',').filter(Boolean) : []
 
-    // Build query with optional filter
-    let query = supabase.from('transactions').select('*')
-
     const isValidUUID = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
     const validPortfolioId = portfolioId && isValidUUID(portfolioId) ? portfolioId : undefined
 
-    if (validPortfolioId) {
-        query = query.eq('portfolio_id', validPortfolioId)
-    }
+    // Paralelizar transacciones + portfolio name — fetchExchangeRates ya tiene cache
+    // globalThis y es instantáneo; si es cache miss usa DEFAULT_RATES para no bloquear.
+    let query = supabase.from('transactions').select('*')
+    if (validPortfolioId) query = query.eq('portfolio_id', validPortfolioId)
 
-    const { data: transactions } = await query
+    const [txResult, portResult, ratesResult] = await Promise.allSettled([
+        query,
+        validPortfolioId
+            ? supabase.from('portfolios').select('name').eq('id', validPortfolioId).single()
+            : Promise.resolve(null),
+        fetchExchangeRates(),
+    ])
 
-    // Fetch portfolio name if filtered
-    let portfolioName = 'Global'
-    if (validPortfolioId) {
-        const { data: port } = await supabase.from('portfolios').select('name').eq('id', validPortfolioId).single()
-        if (port) portfolioName = port.name
-    }
-
-    // Fetch dynamic exchange rates
-    const initialRates = await fetchExchangeRates()
+    const transactions = txResult.status === 'fulfilled' ? txResult.value.data ?? [] : []
+    const portfolioName = portResult.status === 'fulfilled' && portResult.value?.data
+        ? (portResult.value as any).data.name
+        : 'Global'
+    const initialRates = ratesResult.status === 'fulfilled' ? ratesResult.value : { ...DEFAULT_RATES }
 
     // Initial Server-Side Calculation
     const positions = processPortfolio(transactions || [], initialRates)

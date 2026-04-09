@@ -1,12 +1,21 @@
-
 import { NextResponse } from 'next/server'
 import { fetchBenchmarkHistory, calculateNormalizedPerformance } from '@/lib/benchmark'
 import { SerializedAssetPosition } from '@/lib/finance'
 import { calculateReturns, calculateSharpeRatio, calculateVolatility, calculateMaxDrawdown } from '@/lib/risk'
 import { createClient } from '@/lib/supabase-server'
 import { checkRateLimit } from '@/lib/rate-limit'
-
 import { z } from 'zod'
+
+// Cache del resultado computado — los cálculos de Sharpe/Volatilidad/Drawdown son
+// CPU-intensivos y el resultado es idéntico para el mismo set de posiciones top-3.
+// TTL: 5 minutos (datos históricos de un día cambian sólo al cierre de mercado).
+declare global {
+    var __pragmaBenchmarkResultCache: Map<string, { data: any; ts: number }> | undefined
+}
+if (!globalThis.__pragmaBenchmarkResultCache) {
+    globalThis.__pragmaBenchmarkResultCache = new Map()
+}
+const RESULT_TTL = 5 * 60 * 1000 // 5 minutos
 
 const benchmarkRequestSchema = z.object({
     positions: z.array(z.object({
@@ -22,8 +31,7 @@ export async function POST(request: Request) {
         const { data: { user } } = await supabase.auth.getUser()
         if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-        // Rate Limit Check (Increased to 500 for dev fast refresh / stability)
-        const isAllowed = checkRateLimit('benchmark_api', user.id, 500, 60)
+        const isAllowed = checkRateLimit('benchmark_api', user.id, 30, 60)
         if (!isAllowed) {
             return NextResponse.json({ error: 'Too Many Requests' }, { status: 429 })
         }
@@ -39,11 +47,18 @@ export async function POST(request: Request) {
         const positions = allPositions.filter(p => p.type !== 'FIAT')
 
         if (positions.length === 0) {
-            // Handle edge case where user only has fiat
             return NextResponse.json({ chart: [], metrics: null })
         }
 
-        // 1. Fetch Benchmarks
+        // Cache key basada en top-3 símbolos + costo total redondeado (cambia solo con compras/ventas)
+        const topAssets = positions.sort((a, b) => b.totalCost - a.totalCost).slice(0, 3)
+        const resultCacheKey = topAssets.map(a => `${a.symbol}:${Math.round(a.totalCost)}`).join('|')
+        const cachedResult = globalThis.__pragmaBenchmarkResultCache!.get(resultCacheKey)
+        if (cachedResult && Date.now() - cachedResult.ts < RESULT_TTL) {
+            return NextResponse.json(cachedResult.data)
+        }
+
+        // 1. Fetch Benchmarks (con cache globalThis en benchmark.ts — 1h TTL)
         const [spy, btc] = await Promise.all([
             fetchBenchmarkHistory('SPY'),
             fetchBenchmarkHistory('BINANCE:BTCUSDT')
@@ -52,11 +67,7 @@ export async function POST(request: Request) {
         const spyPerf = calculateNormalizedPerformance(spy)
         const btcPerf = calculateNormalizedPerformance(btc)
 
-        // 2. Synthesize Portfolio History (Simplified: Sum of weighted asset performance)
-        // For MVP, we'll just track the top asset or composite
-        // Better: Fetch history for top 3 holdings and weight them.
-
-        const topAssets = positions.sort((a, b) => b.totalCost - a.totalCost).slice(0, 3)
+        // 2. Synthesize Portfolio History — top 3 holdings ponderados por costo
         const histories = await Promise.all(topAssets.map(p => fetchBenchmarkHistory(p.symbol)))
 
         // Create map of date -> value
@@ -95,8 +106,7 @@ export async function POST(request: Request) {
             }))
 
         // Calculate Risk Metrics
-        // We need price arrays (values) to calculate returns
-        const portfolioPrices = result.map(r => r.portfolio + 100) // Base 100 for easy calc
+        const portfolioPrices = result.map(r => r.portfolio + 100)
         const spyPrices = result.map(r => r.spy + 100)
 
         const pReturns = calculateReturns(portfolioPrices)
@@ -117,7 +127,9 @@ export async function POST(request: Request) {
             }
         }
 
-        return NextResponse.json({ chart: result, metrics })
+        const responseData = { chart: result, metrics }
+        globalThis.__pragmaBenchmarkResultCache!.set(resultCacheKey, { data: responseData, ts: Date.now() })
+        return NextResponse.json(responseData)
 
     } catch (e) {
         console.error(e)

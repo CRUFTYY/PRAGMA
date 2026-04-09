@@ -1,7 +1,7 @@
 'use client'
 
-import { useState } from 'react'
-import { Home, PlusCircle, History, LogOut, Menu, X, TrendingUp, RefreshCw, Settings, Shield, Crown, PieChart, ScrollText, BarChart2, LayoutGrid, Briefcase, Search, Activity } from 'lucide-react'
+import React, { useState } from 'react'
+import { Home, History, Menu, X, TrendingUp, RefreshCw, Settings, Shield, Crown, PieChart, ScrollText, BarChart2, LayoutGrid, Briefcase, Search, Activity, BookOpen } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -23,19 +23,54 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
     const isMock = pathname?.startsWith('/dashmock')
     const basePath = isMock ? '/dashmock' : '/dashboard'
 
-    const navItems = [
-        { label: 'Resumen', href: basePath, icon: Home, action: () => switchPortfolio(null), id: 'tour-nav-home' },
-        { label: 'Registrar Operación', href: `${basePath}/transactions/add`, icon: PlusCircle, id: 'tour-nav-add' },
-        { label: 'Posiciones', href: `${basePath}/positions`, icon: Briefcase, id: 'tour-nav-positions' },
-        { label: 'Historial', href: `${basePath}/transactions`, icon: History, id: 'tour-nav-history' },
-        { label: 'Bonos', href: `${basePath}/bonds`, icon: ScrollText, id: 'tour-nav-bonds' },
-        { label: 'Analytics', href: `${basePath}/analytics`, icon: BarChart2, id: 'tour-nav-analytics' },
-        { label: 'Diagnóstico', href: `${basePath}/diagnostic`, icon: Activity, id: 'tour-nav-diagnostic' },
-        { label: 'Leak Finder', href: `${basePath}/leak-finder`, icon: Search, id: 'tour-nav-leak' },
-        { label: 'Mercados', href: `${basePath}/analysis`, icon: TrendingUp, id: 'tour-nav-markets' },
-        { label: 'Mapa de Calor', href: `${basePath}/heatmap`, icon: LayoutGrid, id: 'tour-nav-heatmap' },
-        { label: 'Exposición', href: `${basePath}/exposure`, icon: PieChart, id: 'tour-nav-exposure' },
-        { label: 'Configuración', href: `${basePath}/settings`, icon: Settings, id: 'tour-nav-settings' },
+    // ─── Agrupación de nav items ───────────────────────────────────────
+    // "Registrar Operación" se eliminó del nav: el botón "+ Operación" del TopHeader
+    // cumple esa función con mejor UX (modal en contexto, siempre visible).
+    // Tener dos puntos de entrada al mismo flujo generaba confusión.
+    // href: navega con Link | onClick: acción pura sin navegación (ej. abrir modal)
+    type NavItem = {
+        label: string
+        href?: string
+        icon: React.ElementType
+        action?: () => void   // server action on click (ej. switchPortfolio)
+        onClick?: () => void  // client action sin navegación (ej. abrir modal)
+        id: string
+    }
+    type NavGroup = { section: string; items: NavItem[] }
+
+    const navGroups: NavGroup[] = [
+        {
+            section: 'Portafolio',
+            items: [
+                { label: 'Resumen', href: basePath, icon: Home, action: () => switchPortfolio(null), id: 'tour-nav-home' },
+                { label: 'Posiciones', href: `${basePath}/positions`, icon: Briefcase, id: 'tour-nav-positions' },
+                { label: 'Historial', href: `${basePath}/transactions`, icon: History, id: 'tour-nav-history' },
+            ]
+        },
+        {
+            section: 'Análisis',
+            items: [
+                { label: 'Analytics', href: `${basePath}/analytics`, icon: BarChart2, id: 'tour-nav-analytics' },
+                { label: 'Exposición', href: `${basePath}/exposure`, icon: PieChart, id: 'tour-nav-exposure' },
+                { label: 'Mapa de Calor', href: `${basePath}/heatmap`, icon: LayoutGrid, id: 'tour-nav-heatmap' },
+                { label: 'Bonos', href: `${basePath}/bonds`, icon: ScrollText, id: 'tour-nav-bonds' },
+            ]
+        },
+        {
+            section: 'Herramientas',
+            items: [
+                { label: 'Deep Argentina', href: `${basePath}/analysis`, icon: TrendingUp, id: 'tour-nav-markets' },
+                { label: 'Diagnóstico', href: `${basePath}/diagnostic`, icon: Activity, id: 'tour-nav-diagnostic' },
+                { label: 'Bitácora', href: `${basePath}/audit`, icon: BookOpen, id: 'tour-nav-audit' },
+            ]
+        },
+        {
+            section: 'Sistema',
+            items: [
+                // onClick → dispara evento → TopHeader abre GlobalSettingsModal (igual al botón del header)
+                { label: 'Configuración', icon: Settings, onClick: () => window.dispatchEvent(new Event('open-settings-modal')), id: 'tour-nav-settings' },
+            ]
+        },
     ]
 
     const isAdmin = userEmail === 'crufty01@gmail.com'
@@ -52,38 +87,63 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
                 <p className="text-[10px] text-zinc-500 uppercase tracking-widest pl-11">Capital Governance</p>
             </div>
 
-            <nav className="flex-1 px-4 space-y-2 mt-1 overflow-y-auto scrollbar-thin scrollbar-thumb-zinc-800 scrollbar-track-transparent">
-                {navItems.map((item) => {
-                    const Icon = item.icon
-                    const isActive = pathname === item.href && (item.href !== '/dashboard' || !activePortfolioId)
-
-                    // Special case for Resumen to show active only if no portfolio selected? 
-                    // Actually, if we are on /dashboard and HAVE a portfolio, it is still the same route.
-                    // But visually, if we click Resumen, we want to go to Global.
-
-                    return (
-                        <motion.div key={item.href} whileHover={{ x: 4 }} whileTap={{ scale: 0.95 }}>
-                            <Link
-                                id={item.id}
-                                href={item.href}
-                                prefetch={true}
-                                onClick={async (e) => {
-                                    setIsOpen(false)
-                                    if (item.action) {
-                                        await item.action()
-                                    }
-                                }}
-                                className={`flex items-center gap-3 px-4 py-2 text-sm font-medium rounded-xl transition-all duration-[var(--transition-base)] focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] ${isActive
+            <nav className="flex-1 px-4 mt-1 overflow-y-auto scrollbar-thin scrollbar-thumb-zinc-800 scrollbar-track-transparent space-y-4">
+                {navGroups.map((group, groupIdx) => (
+                    <div key={group.section}>
+                        {groupIdx > 0 && (
+                            <p className="text-[9px] uppercase tracking-widest text-zinc-600 font-bold px-4 pb-1 pt-2">
+                                {group.section}
+                            </p>
+                        )}
+                        <div className="space-y-0.5">
+                            {group.items.map((item) => {
+                                const Icon = item.icon
+                                const isActive = item.href ? pathname === item.href : false
+                                const sharedClass = `flex items-center gap-3 px-4 py-2 text-sm font-medium rounded-xl transition-all duration-[var(--transition-base)] focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] w-full ${isActive
                                     ? 'bg-[var(--nav-bg-active)] text-[var(--nav-text-active)] shadow-[var(--nav-shadow-active)]'
                                     : 'text-[var(--nav-text-default)] hover:bg-[var(--nav-bg-hover)] hover:text-[var(--btn-text-hover)]'
-                                    }`}
-                            >
-                                <Icon className="w-5 h-5 shrink-0" />
-                                {item.label}
-                            </Link>
-                        </motion.div>
-                    )
-                })}
+                                    }`
+
+                                // Items sin href → botón puro (abre modal, etc.)
+                                if (!item.href) {
+                                    return (
+                                        <motion.div key={item.id} whileHover={{ x: 4 }} whileTap={{ scale: 0.95 }}>
+                                            <button
+                                                id={item.id}
+                                                onClick={() => {
+                                                    setIsOpen(false)
+                                                    item.onClick?.()
+                                                }}
+                                                className={sharedClass}
+                                            >
+                                                <Icon className="w-5 h-5 shrink-0" />
+                                                {item.label}
+                                            </button>
+                                        </motion.div>
+                                    )
+                                }
+
+                                return (
+                                    <motion.div key={item.href} whileHover={{ x: 4 }} whileTap={{ scale: 0.95 }}>
+                                        <Link
+                                            id={item.id}
+                                            href={item.href}
+                                            prefetch={true}
+                                            onClick={async () => {
+                                                setIsOpen(false)
+                                                if (item.action) await item.action()
+                                            }}
+                                            className={sharedClass}
+                                        >
+                                            <Icon className="w-5 h-5 shrink-0" />
+                                            {item.label}
+                                        </Link>
+                                    </motion.div>
+                                )
+                            })}
+                        </div>
+                    </div>
+                ))}
 
                 {isAdmin && (
                     <motion.div whileHover={{ x: 4 }} whileTap={{ scale: 0.95 }} className="pt-2 border-t border-white/5 mt-2">
