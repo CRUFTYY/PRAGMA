@@ -6,9 +6,9 @@ import { TimelineContent } from "@/components/ui/timeline-animation"
 import { VerticalCutReveal } from "@/components/ui/vertical-cut-reveal"
 import { cn } from "@/lib/utils"
 import NumberFlow from "@number-flow/react"
-import { motion } from "framer-motion"
+import { motion, AnimatePresence } from "framer-motion"
 import { useRef, useState } from "react"
-import { Check, Zap, Building2, Sparkles as SparklesIcon, Loader2 } from "lucide-react"
+import { Check, Zap, Building2, Sparkles as SparklesIcon, Loader2, ChevronDown, ShieldCheck } from "lucide-react"
 import Link from "next/link"
 
 const plans = [
@@ -143,12 +143,69 @@ const revealVariants = {
   },
 }
 
+const FAQ_ITEMS = [
+  {
+    q: "¿Cuándo me cobran?",
+    a: "El primer cobro ocurre al activar tu suscripción. A partir de ahí, Mercado Pago debita automáticamente cada mes o cada 3 meses según el período que hayas elegido.",
+  },
+  {
+    q: "¿En qué moneda se cobra?",
+    a: "El precio está fijado en USD, pero el cobro se procesa en pesos argentinos (ARS) usando el tipo de cambio cripto del momento. No necesitás dólares ni tarjeta internacional.",
+  },
+  {
+    q: "¿Cómo cancelo?",
+    a: "Desde el dashboard, en Configuración → Suscripción → Cancelar. La cancelación es inmediata y no hay penalidad. Mantenés el acceso PRO hasta que expire el período ya pagado.",
+  },
+  {
+    q: "¿Mis datos financieros están seguros?",
+    a: "Sí. PRAGMA no se conecta a tus cuentas bancarias ni brokers. Vos ingresás las transacciones manualmente o importás desde CSV. Nunca accedemos a tus credenciales.",
+  },
+  {
+    q: "¿Existe prueba gratuita del plan PRO?",
+    a: "El plan Gratis ya incluye acceso completo a CEDEARs, bonos y acciones con delay de 60s. ",
+  },
+]
+
+function FaqItem({ q, a }: { q: string; a: string }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="border-b border-white/8 last:border-0">
+      <button
+        onClick={() => setOpen(!open)}
+        className="w-full flex items-center justify-between gap-4 py-4 text-left group"
+      >
+        <span className="text-sm font-medium text-zinc-300 group-hover:text-white transition-colors">{q}</span>
+        <ChevronDown
+          className={cn(
+            "w-4 h-4 text-zinc-500 flex-shrink-0 transition-transform duration-200",
+            open && "rotate-180"
+          )}
+        />
+      </button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.22, ease: "easeInOut" }}
+            className="overflow-hidden"
+          >
+            <p className="text-sm text-zinc-500 leading-relaxed pb-4">{a}</p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
+
 export interface PricingSectionProps {
   isLoggedIn?: boolean
   isPro?: boolean
   priceMonthlyUsd?: number
   priceQuarterlyUsd?: number
   quarterlyDiscountPct?: number
+  criptoRate?: number | null
 }
 
 export default function PricingSection({
@@ -157,6 +214,7 @@ export default function PricingSection({
   priceMonthlyUsd = 12,
   priceQuarterlyUsd = 28.80,
   quarterlyDiscountPct = 20,
+  criptoRate = null,
 }: PricingSectionProps) {
   const [isQuarterly, setIsQuarterly] = useState(false)
   const [checkoutLoading, setCheckoutLoading] = useState(false)
@@ -283,131 +341,152 @@ export default function PricingSection({
               animationNum={2 + index}
               customVariants={revealVariants}
             >
-              <Card
-                className={cn(
-                  "relative text-white h-full flex flex-col",
-                  plan.popular
-                    ? "border-emerald-500/40 bg-gradient-to-b from-emerald-950/40 via-[#0a0f0b] to-[#050505] shadow-[0px_-8px_120px_-20px_rgba(16,185,129,0.25)] z-20"
-                    : "border-white/8 bg-gradient-to-b from-white/[0.03] to-[#050505] z-10"
-                )}
+              <motion.div
+                whileHover={{ y: -4, scale: 1.01 }}
+                transition={{ type: "spring", stiffness: 300, damping: 25 }}
+                className="h-full"
               >
-                {plan.popular && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-30">
-                    <span className="inline-flex items-center gap-1.5 bg-emerald-600 text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full shadow-[0_0_16px_rgba(16,185,129,0.5)]">
-                      <Zap className="w-2.5 h-2.5 fill-white" />
-                      Más popular
-                    </span>
-                  </div>
-                )}
-
-                <CardHeader className="text-left pb-4">
-                  <div className="flex items-center gap-2.5 mb-3">
-                    <div className={cn(
-                      "w-8 h-8 rounded-lg flex items-center justify-center border",
-                      plan.popular
-                        ? "bg-emerald-500/15 border-emerald-500/30 text-emerald-400"
-                        : "bg-white/5 border-white/10 text-zinc-400"
-                    )}>
-                      <Icon className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <h3 className="text-lg font-bold leading-none">{plan.name}</h3>
-                      <p className="text-xs text-zinc-500 mt-0.5">{plan.tagline}</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-baseline gap-1 min-h-[48px]">
-                    {plan.popular ? (
-                      <>
-                        <span className="text-zinc-400 text-xl font-medium mr-0.5">USD</span>
-                        <NumberFlow
-                          value={isQuarterly ? priceQuarterlyUsd : priceMonthlyUsd}
-                          className="text-3xl font-bold text-white"
-                        />
-                        <span className="text-zinc-500 text-sm ml-0.5">
-                          /{isQuarterly ? "trimestre" : "mes"}
-                        </span>
-                      </>
-                    ) : plan.price === null ? (
-                      <span className="text-3xl font-bold text-zinc-300">A consultar</span>
-                    ) : (
-                      <span className="text-3xl font-bold text-zinc-300">Gratis</span>
-                    )}
-                  </div>
-
-                  {plan.popular && isQuarterly && (
-                    <p className="text-[11px] text-emerald-400/80 font-medium">
-                      Equivale a USD {(priceQuarterlyUsd / 3).toFixed(2)}/mes · Ahorrás {quarterlyDiscountPct}% vs mensual
-                    </p>
+                <Card
+                  className={cn(
+                    "relative text-white h-full flex flex-col",
+                    plan.popular
+                      ? "border-emerald-500/40 bg-gradient-to-b from-emerald-950/40 via-[#0a0f0b] to-[#050505] shadow-[0px_-8px_120px_-20px_rgba(16,185,129,0.25)] z-20"
+                      : "border-white/8 bg-gradient-to-b from-white/[0.03] to-[#050505] z-10"
                   )}
-                </CardHeader>
+                >
+                  {plan.popular && (
+                    <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-30">
+                      <span className="inline-flex items-center gap-1.5 bg-emerald-600 text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full shadow-[0_0_16px_rgba(16,185,129,0.5)]">
+                        <Zap className="w-2.5 h-2.5 fill-white" />
+                        Más popular
+                      </span>
+                    </div>
+                  )}
 
-                <CardContent className="pt-0 flex flex-col flex-1">
-                  {/* Botón contextual según plan y estado de sesión */}
-                  {plan.popular ? (
-                    isPro ? (
-                      <div className="w-full mb-6 px-4 py-3 text-sm font-semibold rounded-xl text-center border border-emerald-500/30 text-emerald-400 bg-emerald-500/10 flex items-center justify-center gap-2 cursor-default">
-                        <Check className="w-4 h-4" />
-                        Ya sos PRO
+                  <CardHeader className="text-left pb-4">
+                    <div className="flex items-center gap-2.5 mb-3">
+                      <div className={cn(
+                        "w-8 h-8 rounded-lg flex items-center justify-center border",
+                        plan.popular
+                          ? "bg-emerald-500/15 border-emerald-500/30 text-emerald-400"
+                          : "bg-white/5 border-white/10 text-zinc-400"
+                      )}>
+                        <Icon className="w-4 h-4" />
                       </div>
-                    ) : (
-                      <button
-                        onClick={handleProClick}
-                        disabled={checkoutLoading}
-                        className="w-full mb-6 px-4 py-3 text-sm font-semibold rounded-xl text-center transition-all duration-200 flex items-center justify-center gap-2 bg-gradient-to-b from-emerald-500 to-emerald-700 shadow-[0_4px_20px_rgba(16,185,129,0.35)] border border-emerald-500/50 text-white hover:shadow-[0_4px_28px_rgba(16,185,129,0.5)] hover:from-emerald-400 hover:to-emerald-600 active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
-                      >
-                        {checkoutLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : isLoggedIn ? 'Activar PRO' : 'Comenzar con PRO'}
-                      </button>
-                    )
-                  ) : plan.name === 'Gratis' ? (
-                    <Link
-                      href={isLoggedIn ? '/dashboard' : '/auth'}
-                      className="w-full mb-6 px-4 py-3 text-sm font-semibold rounded-xl text-center transition-all duration-200 block bg-white/5 border border-white/10 text-zinc-300 hover:bg-white/10 hover:border-white/20 hover:text-white active:scale-95"
-                    >
-                      {isLoggedIn ? 'Ir al Dashboard' : 'Comenzar gratis'}
-                    </Link>
-                  ) : (
-                    <Link
-                      href={plan.href}
-                      className="w-full mb-6 px-4 py-3 text-sm font-semibold rounded-xl text-center transition-all duration-200 block bg-white/5 border border-white/10 text-zinc-300 hover:bg-white/10 hover:border-white/20 hover:text-white active:scale-95"
-                    >
-                      {plan.buttonText}
-                    </Link>
-                  )}
+                      <div>
+                        <h3 className="text-lg font-bold leading-none">{plan.name}</h3>
+                        <p className="text-xs text-zinc-500 mt-0.5">{plan.tagline}</p>
+                      </div>
+                    </div>
 
-                  {/* Error de checkout */}
-                  {plan.popular && checkoutError && (
-                    <p className="text-xs text-red-400 mb-4 -mt-3 leading-relaxed">{checkoutError}</p>
-                  )}
-
-                  <div className="space-y-2.5 pt-4 border-t border-white/8 flex-1">
-                    <h4 className={cn(
-                      "font-semibold text-xs uppercase tracking-wider mb-3",
-                      plan.popular ? "text-emerald-400" : "text-zinc-400"
-                    )}>
-                      {plan.includes[0]}
-                    </h4>
-                    <ul className="space-y-2">
-                      {plan.includes.slice(1).map((feature, featureIndex) => (
-                        <li
-                          key={featureIndex}
-                          className="flex items-center gap-2.5"
-                        >
-                          <span className={cn(
-                            "w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0",
-                            plan.popular
-                              ? "bg-emerald-500/15 text-emerald-400"
-                              : "bg-white/5 text-zinc-500"
-                          )}>
-                            <Check className="w-2.5 h-2.5" strokeWidth={3} />
+                    <div className="flex items-baseline gap-1 min-h-[48px]">
+                      {plan.popular ? (
+                        <>
+                          <span className="text-zinc-400 text-xl font-medium mr-0.5">USD</span>
+                          <NumberFlow
+                            value={isQuarterly ? priceQuarterlyUsd : priceMonthlyUsd}
+                            className="text-3xl font-bold text-white"
+                          />
+                          <span className="text-zinc-500 text-sm ml-0.5">
+                            /{isQuarterly ? "trimestre" : "mes"}
                           </span>
-                          <span className="text-sm text-zinc-400 leading-tight">{feature}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </CardContent>
-              </Card>
+                        </>
+                      ) : plan.price === null ? (
+                        <span className="text-3xl font-bold text-zinc-300">A consultar</span>
+                      ) : (
+                        <span className="text-3xl font-bold text-zinc-300">Gratis</span>
+                      )}
+                    </div>
+
+                    {plan.popular && criptoRate && (
+                      <p className="text-[11px] text-zinc-500 font-medium -mt-1">
+                        ≈ ARS {Math.round((isQuarterly ? priceQuarterlyUsd : priceMonthlyUsd) * criptoRate).toLocaleString('es-AR')}
+                        {isQuarterly ? "/trimestre" : "/mes"} al dólar cripto
+                      </p>
+                    )}
+
+                    {plan.popular && isQuarterly && (
+                      <p className="text-[11px] text-emerald-400/80 font-medium">
+                        Equivale a USD {(priceQuarterlyUsd / 3).toFixed(2)}/mes · Ahorrás {quarterlyDiscountPct}% vs mensual
+                      </p>
+                    )}
+                  </CardHeader>
+
+                  <CardContent className="pt-0 flex flex-col flex-1">
+                    {/* Botón contextual según plan y estado de sesión */}
+                    {plan.popular ? (
+                      isPro ? (
+                        <div className="w-full mb-6 px-4 py-3 text-sm font-semibold rounded-xl text-center border border-emerald-500/30 text-emerald-400 bg-emerald-500/10 flex items-center justify-center gap-2 cursor-default">
+                          <Check className="w-4 h-4" />
+                          Ya sos PRO
+                        </div>
+                      ) : (
+                        <button
+                          onClick={handleProClick}
+                          disabled={checkoutLoading}
+                          className="w-full mb-6 px-4 py-3 text-sm font-semibold rounded-xl text-center transition-all duration-200 flex items-center justify-center gap-2 bg-gradient-to-b from-emerald-500 to-emerald-700 shadow-[0_4px_20px_rgba(16,185,129,0.35)] border border-emerald-500/50 text-white hover:shadow-[0_4px_28px_rgba(16,185,129,0.5)] hover:from-emerald-400 hover:to-emerald-600 active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
+                        >
+                          {checkoutLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : isLoggedIn ? 'Activar PRO' : 'Comenzar con PRO'}
+                        </button>
+                      )
+                    ) : plan.name === 'Gratis' ? (
+                      <Link
+                        href={isLoggedIn ? '/dashboard' : '/auth'}
+                        className="w-full mb-6 px-4 py-3 text-sm font-semibold rounded-xl text-center transition-all duration-200 block bg-white/5 border border-white/10 text-zinc-300 hover:bg-white/10 hover:border-white/20 hover:text-white active:scale-95"
+                      >
+                        {isLoggedIn ? 'Ir al Dashboard' : 'Comenzar gratis'}
+                      </Link>
+                    ) : (
+                      <Link
+                        href={plan.href}
+                        className="w-full mb-6 px-4 py-3 text-sm font-semibold rounded-xl text-center transition-all duration-200 block bg-white/5 border border-white/10 text-zinc-300 hover:bg-white/10 hover:border-white/20 hover:text-white active:scale-95"
+                      >
+                        {plan.buttonText}
+                      </Link>
+                    )}
+
+                    {/* Trust badge MP */}
+                    {plan.popular && !isPro && (
+                      <div className="flex items-center justify-center gap-1.5 mb-4 -mt-3">
+                        <ShieldCheck className="w-3 h-3 text-zinc-600" />
+                        <span className="text-[10px] text-zinc-600 font-medium">Pagos seguros con Mercado Pago</span>
+                      </div>
+                    )}
+
+                    {/* Error de checkout */}
+                    {plan.popular && checkoutError && (
+                      <p className="text-xs text-red-400 mb-4 -mt-3 leading-relaxed">{checkoutError}</p>
+                    )}
+
+                    <div className="space-y-2.5 pt-4 border-t border-white/8 flex-1">
+                      <h4 className={cn(
+                        "font-semibold text-xs uppercase tracking-wider mb-3",
+                        plan.popular ? "text-emerald-400" : "text-zinc-400"
+                      )}>
+                        {plan.includes[0]}
+                      </h4>
+                      <ul className="space-y-2">
+                        {plan.includes.slice(1).map((feature, featureIndex) => (
+                          <li
+                            key={featureIndex}
+                            className="flex items-center gap-2.5"
+                          >
+                            <span className={cn(
+                              "w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0",
+                              plan.popular
+                                ? "bg-emerald-500/15 text-emerald-400"
+                                : "bg-white/5 text-zinc-500"
+                            )}>
+                              <Check className="w-2.5 h-2.5" strokeWidth={3} />
+                            </span>
+                            <span className="text-sm text-zinc-400 leading-tight">{feature}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
             </TimelineContent>
           )
         })}
@@ -419,6 +498,17 @@ export default function PricingSection({
         <br />
         Podés cancelar tu suscripción en cualquier momento desde Configuración.
       </p>
+
+      {/* FAQ */}
+      <div className="relative z-10 max-w-2xl mx-auto mt-20">
+        <h3 className="text-center text-xl font-bold text-white mb-2">Preguntas frecuentes</h3>
+        <p className="text-center text-sm text-zinc-500 mb-8">Todo lo que necesitás saber antes de suscribirte.</p>
+        <div className="rounded-2xl bg-zinc-900/40 border border-white/5 px-6 py-2">
+          {FAQ_ITEMS.map((item) => (
+            <FaqItem key={item.q} q={item.q} a={item.a} />
+          ))}
+        </div>
+      </div>
     </section>
   )
 }

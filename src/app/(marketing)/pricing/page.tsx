@@ -1,6 +1,7 @@
 import PricingSection from '@/components/ui/pricing-section'
 import { createClient } from '@/lib/supabase-server'
 import { getPublicPricingSettings } from '@/lib/pricing'
+import { fetchExchangeRates } from '@/lib/exchange'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
@@ -9,9 +10,10 @@ export const metadata: Metadata = {
 }
 
 export default async function PricingPage() {
-    const [supabase, pricing] = await Promise.all([
+    const [supabase, pricing, rates] = await Promise.all([
         createClient(),
         getPublicPricingSettings(),
+        fetchExchangeRates().catch(() => null),
     ])
     const { data: { user } } = await supabase.auth.getUser()
 
@@ -25,6 +27,8 @@ export default async function PricingPage() {
         isPro = profile?.is_pro ?? false
     }
 
+    const criptoRate = rates?.cripto ?? null
+
     return (
         <div className="min-h-screen bg-[#050505]">
             <PricingSection
@@ -33,6 +37,7 @@ export default async function PricingPage() {
                 priceMonthlyUsd={pricing.priceMonthlyUsd}
                 priceQuarterlyUsd={pricing.priceQuarterlyUsd}
                 quarterlyDiscountPct={pricing.quarterlyDiscountPct}
+                criptoRate={criptoRate}
             />
         </div>
     )
