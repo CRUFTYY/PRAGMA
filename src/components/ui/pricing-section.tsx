@@ -45,7 +45,7 @@ const plans = [
       "Portafolios ilimitados",
       "Cotizaciones en tiempo real (3s)",
       "Alertas de precio ilimitadas",
-      "Telemetría institucional (Finnhub)",
+      "Telemetría institucional",
       "Simulaciones de escenario sin límite",
       "Dashboard extendido con métricas",
       "Soporte prioritario vía email",
