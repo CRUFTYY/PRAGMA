@@ -58,13 +58,13 @@ export async function POST(req: Request) {
         // Optimizamos para Argentina: back_url y reason descriptivo
         const result = await preApproval.create({
             body: {
-                reason: 'PRAGMA.investments PRO - Suscripción Digital',
+                reason: 'PRAGMA.investments PRO - Suscripción Trimestral',
                 back_url: `${siteUrl}/dashboard?upgrade=success`,
                 payer_email: user.email,
                 external_reference: user.id,
                 status: 'pending',
                 auto_recurring: {
-                    frequency: 6,
+                    frequency: 3,
                     frequency_type: 'months',
                     transaction_amount: transactionAmount,
                     currency_id: 'ARS',

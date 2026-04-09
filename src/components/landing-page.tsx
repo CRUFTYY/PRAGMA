@@ -6,6 +6,7 @@ import { Brain, Zap, Globe, Lock, Activity, Shield, Layers } from 'lucide-react'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
 import ShaderShowcase from '@/components/ui/hero'
+import PricingSection from '@/components/ui/pricing-section'
 
 const StaticThesisMock = dynamic(() => import('@/components/landing/static-thesis-mock').then(mod => mod.StaticThesisMock), {
     ssr: false,
@@ -282,6 +283,9 @@ export default function LandingPage() {
                     </div>
                 </div>
             </motion.section>
+
+            {/* Pricing Section */}
+            <PricingSection />
 
             {/* Footer CTA */}
             <motion.section

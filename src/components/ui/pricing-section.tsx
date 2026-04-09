@@ -1,0 +1,418 @@
+"use client"
+
+import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import { Sparkles } from "@/components/ui/sparkles"
+import { TimelineContent } from "@/components/ui/timeline-animation"
+import { VerticalCutReveal } from "@/components/ui/vertical-cut-reveal"
+import { cn } from "@/lib/utils"
+import NumberFlow from "@number-flow/react"
+import { motion } from "framer-motion"
+import { useRef, useState } from "react"
+import { Check, Zap, Building2, Sparkles as SparklesIcon, Loader2 } from "lucide-react"
+import Link from "next/link"
+
+const plans = [
+  {
+    name: "Gratis",
+    tagline: "Para empezar a gobernarte.",
+    price: 0,
+    quarterlyPrice: 0,
+    buttonText: "Comenzar gratis",
+    buttonVariant: "outline" as const,
+    href: "/auth",
+    icon: SparklesIcon,
+    includes: [
+      "Incluye:",
+      "1 portafolio de activos",
+      "Cotizaciones con delay 60s",
+      "3 alertas de precio activas",
+      "CEDEARs, acciones, bonos y cripto",
+      "Exportación CSV básica",
+    ],
+  },
+  {
+    name: "PRO",
+    tagline: "Para el inversor serio.",
+    price: 12,
+    quarterlyPrice: 29,
+    buttonText: "Activar PRO",
+    buttonVariant: "default" as const,
+    popular: true,
+    href: "/auth?plan=pro",
+    icon: Zap,
+    includes: [
+      "Todo de Gratis, más:",
+      "Portafolios ilimitados",
+      "Cotizaciones en tiempo real (3s)",
+      "Alertas de precio ilimitadas",
+      "Telemetría institucional (Finnhub)",
+      "Simulaciones de escenario sin límite",
+      "Dashboard extendido con métricas",
+      "Soporte prioritario vía email",
+    ],
+  },
+  {
+    name: "Enterprise",
+    tagline: "Para gestoras y family offices.",
+    price: null,
+    quarterlyPrice: null,
+    buttonText: "Contactar",
+    buttonVariant: "outline" as const,
+    href: "/contact",
+    icon: Building2,
+    includes: [
+      "Todo de PRO, más:",
+      "Gestión multi-cliente",
+      "Reportes institucionales en PDF",
+      "API de datos personalizada",
+      "SLA garantizado",
+      "Onboarding dedicado",
+      "Integración con brokers AR",
+    ],
+  },
+]
+
+const PricingSwitch = ({ onSwitch }: { onSwitch: (value: string) => void }) => {
+  const [selected, setSelected] = useState("0")
+
+  const handleSwitch = (value: string) => {
+    setSelected(value)
+    onSwitch(value)
+  }
+
+  return (
+    <div className="flex justify-center">
+      <div className="relative z-10 mx-auto flex w-fit rounded-full bg-[#0a0a0a] border border-white/10 p-1">
+        <button
+          onClick={() => handleSwitch("0")}
+          className={cn(
+            "relative z-10 w-fit h-9 rounded-full sm:px-6 px-4 sm:py-2 py-1 text-sm font-medium transition-colors",
+            selected === "0" ? "text-white" : "text-zinc-400"
+          )}
+        >
+          {selected === "0" && (
+            <motion.span
+              layoutId="pricing-switch"
+              className="absolute top-0 left-0 h-9 w-full rounded-full border border-emerald-500/60 shadow-[0_0_12px_rgba(16,185,129,0.3)] bg-gradient-to-t from-emerald-700 to-emerald-600"
+              transition={{ type: "spring", stiffness: 500, damping: 30 }}
+            />
+          )}
+          <span className="relative">Mensual</span>
+        </button>
+
+        <button
+          onClick={() => handleSwitch("1")}
+          className={cn(
+            "relative z-10 w-fit h-9 flex-shrink-0 rounded-full sm:px-6 px-4 sm:py-2 py-1 text-sm font-medium transition-colors",
+            selected === "1" ? "text-white" : "text-zinc-400"
+          )}
+        >
+          {selected === "1" && (
+            <motion.span
+              layoutId="pricing-switch"
+              className="absolute top-0 left-0 h-9 w-full rounded-full border border-emerald-500/60 shadow-[0_0_12px_rgba(16,185,129,0.3)] bg-gradient-to-t from-emerald-700 to-emerald-600"
+              transition={{ type: "spring", stiffness: 500, damping: 30 }}
+            />
+          )}
+          <span className="relative flex items-center gap-2">
+            Trimestral
+            <span className="text-[10px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-1.5 py-0.5 rounded-full font-bold tracking-wide">
+              −20%
+            </span>
+          </span>
+        </button>
+      </div>
+    </div>
+  )
+}
+
+const revealVariants = {
+  visible: (i: number) => ({
+    y: 0,
+    opacity: 1,
+    filter: "blur(0px)",
+    transition: {
+      delay: i * 0.15,
+      duration: 0.5,
+    },
+  }),
+  hidden: {
+    filter: "blur(8px)",
+    y: -16,
+    opacity: 0,
+  },
+}
+
+interface PricingSectionProps {
+  isLoggedIn?: boolean
+  isPro?: boolean
+}
+
+export default function PricingSection({ isLoggedIn = false, isPro = false }: PricingSectionProps) {
+  const [isQuarterly, setIsQuarterly] = useState(false)
+  const [checkoutLoading, setCheckoutLoading] = useState(false)
+  const [checkoutError, setCheckoutError] = useState('')
+  const sectionRef = useRef<HTMLDivElement>(null)
+
+  const togglePricingPeriod = (value: string) =>
+    setIsQuarterly(Number.parseInt(value) === 1)
+
+  const handleProClick = async (e: React.MouseEvent) => {
+    e.preventDefault()
+    if (!isLoggedIn) {
+      window.location.href = '/auth'
+      return
+    }
+    setCheckoutLoading(true)
+    setCheckoutError('')
+    try {
+      const res = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' } })
+      if (!res.ok) {
+        const text = await res.text().catch(() => '')
+        throw new Error(text || `Error ${res.status}`)
+      }
+      const { init_point } = await res.json()
+      if (init_point) {
+        window.location.href = init_point
+      } else {
+        throw new Error('No se recibió el link de pago')
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Error desconocido'
+      setCheckoutError(`No se pudo iniciar el pago: ${msg}. Intentá desde Configuración en el dashboard.`)
+    } finally {
+      setCheckoutLoading(false)
+    }
+  }
+
+  return (
+    <section
+      id="planes"
+      className="relative min-h-auto mx-auto bg-[#050505] overflow-x-hidden py-24 px-6 border-t border-white/5"
+      ref={sectionRef}
+    >
+      {/* Sparkles background */}
+      <div className="absolute top-0 left-0 right-0 h-80 overflow-hidden [mask-image:radial-gradient(60%_60%,white,transparent)]">
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff08_1px,transparent_1px),linear-gradient(to_bottom,#ffffff05_1px,transparent_1px)] bg-[size:60px_70px]" />
+        <Sparkles
+          density={600}
+          direction="bottom"
+          speed={0.6}
+          color="#10b981"
+          opacity={0.5}
+          className="absolute inset-x-0 bottom-0 h-full w-full [mask-image:radial-gradient(55%_55%,white,transparent_80%)]"
+        />
+      </div>
+
+      {/* Ambient emerald glow */}
+      <div
+        className="absolute top-0 left-[20%] right-[20%] w-[60%] h-80 z-0 pointer-events-none"
+        style={{
+          backgroundImage: "radial-gradient(circle at center, #10b981 0%, transparent 65%)",
+          opacity: 0.08,
+          mixBlendMode: "screen",
+        }}
+      />
+
+      {/* Header */}
+      <article className="text-center mb-14 max-w-2xl mx-auto space-y-5 relative z-10">
+        <div className="inline-flex items-center gap-2 text-emerald-400 text-xs font-bold uppercase tracking-widest mb-2">
+          <Zap className="w-3.5 h-3.5" />
+          <span>Planes PRAGMA</span>
+        </div>
+
+        <h2 className="text-4xl md:text-5xl font-black tracking-[-0.03em] text-white">
+          <VerticalCutReveal
+            splitBy="words"
+            staggerDuration={0.12}
+            staggerFrom="first"
+            reverse={true}
+            containerClassName="justify-center flex-wrap"
+            transition={{
+              type: "spring",
+              stiffness: 250,
+              damping: 40,
+              delay: 0,
+            }}
+          >
+            Gobernanza financiera para todos.
+          </VerticalCutReveal>
+        </h2>
+
+        <TimelineContent
+          as="p"
+          animationNum={0}
+          customVariants={revealVariants}
+          className="text-zinc-400 text-base leading-relaxed"
+        >
+          Desde el inversor individual hasta la gestora institucional. Sin cuentas bancarias conectadas, sin comprometer tu privacidad.
+        </TimelineContent>
+
+        <TimelineContent
+          as="div"
+          animationNum={1}
+          customVariants={revealVariants}
+          className="pt-2"
+        >
+          <PricingSwitch onSwitch={togglePricingPeriod} />
+        </TimelineContent>
+      </article>
+
+      {/* Cards */}
+      <div className="grid md:grid-cols-3 max-w-5xl gap-5 mx-auto relative z-10">
+        {plans.map((plan, index) => {
+          const Icon = plan.icon
+          return (
+            <TimelineContent
+              key={plan.name}
+              as="div"
+              animationNum={2 + index}
+              customVariants={revealVariants}
+            >
+              <Card
+                className={cn(
+                  "relative text-white h-full flex flex-col",
+                  plan.popular
+                    ? "border-emerald-500/40 bg-gradient-to-b from-emerald-950/40 via-[#0a0f0b] to-[#050505] shadow-[0px_-8px_120px_-20px_rgba(16,185,129,0.25)] z-20"
+                    : "border-white/8 bg-gradient-to-b from-white/[0.03] to-[#050505] z-10"
+                )}
+              >
+                {plan.popular && (
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-30">
+                    <span className="inline-flex items-center gap-1.5 bg-emerald-600 text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full shadow-[0_0_16px_rgba(16,185,129,0.5)]">
+                      <Zap className="w-2.5 h-2.5 fill-white" />
+                      Más popular
+                    </span>
+                  </div>
+                )}
+
+                <CardHeader className="text-left pb-4">
+                  <div className="flex items-center gap-2.5 mb-3">
+                    <div className={cn(
+                      "w-8 h-8 rounded-lg flex items-center justify-center border",
+                      plan.popular
+                        ? "bg-emerald-500/15 border-emerald-500/30 text-emerald-400"
+                        : "bg-white/5 border-white/10 text-zinc-400"
+                    )}>
+                      <Icon className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-bold leading-none">{plan.name}</h3>
+                      <p className="text-xs text-zinc-500 mt-0.5">{plan.tagline}</p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-baseline gap-1 min-h-[48px]">
+                    {plan.price === null ? (
+                      <span className="text-3xl font-bold text-zinc-300">A consultar</span>
+                    ) : (
+                      <>
+                        <span className="text-3xl font-bold">
+                          {plan.price === 0 ? (
+                            <span className="text-zinc-300">Gratis</span>
+                          ) : (
+                            <>
+                              <span className="text-zinc-400 text-xl font-medium mr-0.5">USD</span>
+                              <NumberFlow
+                                value={isQuarterly ? plan.quarterlyPrice! : plan.price}
+                                className="text-3xl font-bold text-white"
+                              />
+                            </>
+                          )}
+                        </span>
+                        {plan.price > 0 && (
+                          <span className="text-zinc-500 text-sm ml-0.5">
+                            /{isQuarterly ? "trimestre" : "mes"}
+                          </span>
+                        )}
+                      </>
+                    )}
+                  </div>
+
+                  {plan.popular && isQuarterly && (
+                    <p className="text-[11px] text-emerald-400/80 font-medium">
+                      Equivale a USD {(plan.quarterlyPrice! / 3).toFixed(2)}/mes · Ahorrás USD {(plan.price * 3 - plan.quarterlyPrice!).toFixed(0)}
+                    </p>
+                  )}
+                </CardHeader>
+
+                <CardContent className="pt-0 flex flex-col flex-1">
+                  {/* Botón contextual según plan y estado de sesión */}
+                  {plan.popular ? (
+                    isPro ? (
+                      <div className="w-full mb-6 px-4 py-3 text-sm font-semibold rounded-xl text-center border border-emerald-500/30 text-emerald-400 bg-emerald-500/10 flex items-center justify-center gap-2 cursor-default">
+                        <Check className="w-4 h-4" />
+                        Ya sos PRO
+                      </div>
+                    ) : (
+                      <button
+                        onClick={handleProClick}
+                        disabled={checkoutLoading}
+                        className="w-full mb-6 px-4 py-3 text-sm font-semibold rounded-xl text-center transition-all duration-200 flex items-center justify-center gap-2 bg-gradient-to-b from-emerald-500 to-emerald-700 shadow-[0_4px_20px_rgba(16,185,129,0.35)] border border-emerald-500/50 text-white hover:shadow-[0_4px_28px_rgba(16,185,129,0.5)] hover:from-emerald-400 hover:to-emerald-600 active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
+                      >
+                        {checkoutLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : isLoggedIn ? 'Activar PRO' : 'Comenzar con PRO'}
+                      </button>
+                    )
+                  ) : plan.name === 'Gratis' ? (
+                    <Link
+                      href={isLoggedIn ? '/dashboard' : '/auth'}
+                      className="w-full mb-6 px-4 py-3 text-sm font-semibold rounded-xl text-center transition-all duration-200 block bg-white/5 border border-white/10 text-zinc-300 hover:bg-white/10 hover:border-white/20 hover:text-white active:scale-95"
+                    >
+                      {isLoggedIn ? 'Ir al Dashboard' : 'Comenzar gratis'}
+                    </Link>
+                  ) : (
+                    <Link
+                      href={plan.href}
+                      className="w-full mb-6 px-4 py-3 text-sm font-semibold rounded-xl text-center transition-all duration-200 block bg-white/5 border border-white/10 text-zinc-300 hover:bg-white/10 hover:border-white/20 hover:text-white active:scale-95"
+                    >
+                      {plan.buttonText}
+                    </Link>
+                  )}
+
+                  {/* Error de checkout */}
+                  {plan.popular && checkoutError && (
+                    <p className="text-xs text-red-400 mb-4 -mt-3 leading-relaxed">{checkoutError}</p>
+                  )}
+
+                  <div className="space-y-2.5 pt-4 border-t border-white/8 flex-1">
+                    <h4 className={cn(
+                      "font-semibold text-xs uppercase tracking-wider mb-3",
+                      plan.popular ? "text-emerald-400" : "text-zinc-400"
+                    )}>
+                      {plan.includes[0]}
+                    </h4>
+                    <ul className="space-y-2">
+                      {plan.includes.slice(1).map((feature, featureIndex) => (
+                        <li
+                          key={featureIndex}
+                          className="flex items-center gap-2.5"
+                        >
+                          <span className={cn(
+                            "w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0",
+                            plan.popular
+                              ? "bg-emerald-500/15 text-emerald-400"
+                              : "bg-white/5 text-zinc-500"
+                          )}>
+                            <Check className="w-2.5 h-2.5" strokeWidth={3} />
+                          </span>
+                          <span className="text-sm text-zinc-400 leading-tight">{feature}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </CardContent>
+              </Card>
+            </TimelineContent>
+          )
+        })}
+      </div>
+
+      {/* Fine print */}
+      <p className="text-center text-xs text-zinc-600 mt-8 relative z-10">
+        Precios en USD. El cobro se procesa en ARS al tipo de cambio cripto del día vía Mercado Pago.
+        <br />
+        Podés cancelar tu suscripción en cualquier momento desde Configuración.
+      </p>
+    </section>
+  )
+}
