@@ -142,7 +142,9 @@ export function PriceProvider({ children, initialPrices, initialRates, symbols, 
         return () => window.removeEventListener('keydown', handleKeyDown)
     }, [togglePrivacyMode])
 
-    // Fetch exchange rates on mount, then every 30 minutes (rates change slowly)
+    // Fetch exchange rates on mount, then every 30 minutes (rates change slowly).
+    // Delay inicial de 2s para que la página se hidrate y sea interactiva antes de
+    // disparar llamadas de red al servidor de precios.
     useEffect(() => {
         const updateRates = async () => {
             try {
@@ -157,9 +159,12 @@ export function PriceProvider({ children, initialPrices, initialRates, symbols, 
             }
         }
 
-        updateRates()
-        const interval = setInterval(updateRates, 30 * 60 * 1000) // 30 minutes — rates don't change frequently
-        return () => clearInterval(interval)
+        const initialTimer = setTimeout(updateRates, 2000)
+        const interval = setInterval(updateRates, 30 * 60 * 1000) // 30 minutos
+        return () => {
+            clearTimeout(initialTimer)
+            clearInterval(interval)
+        }
     }, []) // No dependency on refreshInterval — rates are not live price data
 
     // Fetch extended market prices
@@ -213,10 +218,13 @@ export function PriceProvider({ children, initialPrices, initialRates, symbols, 
             }
         }
 
-        fetchLivePrices()
-        // Poll every refreshInterval seconds
+        // Delay inicial de 3s antes del primer fetch de precios — deja que la UI se estabilice.
+        const initialTimer = setTimeout(fetchLivePrices, 3000)
         const interval = setInterval(fetchLivePrices, refreshInterval * 1000)
-        return () => clearInterval(interval)
+        return () => {
+            clearTimeout(initialTimer)
+            clearInterval(interval)
+        }
     }, [symbolsKey, refreshInterval])
 
 
