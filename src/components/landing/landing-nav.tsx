@@ -2,10 +2,12 @@
 
 import React from 'react'
 import Link from 'next/link'
-import { Menu, X } from 'lucide-react'
+import { Menu, X, LayoutDashboard } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import AuthButton from '@/components/auth-button'
 import { usePathname } from 'next/navigation'
+import { createClient } from '@/lib/supabase'
+import type { User } from '@supabase/supabase-js'
 
 const menuItems = [
     { name: 'Valuación', href: '/valuacion' },
@@ -17,16 +19,19 @@ const menuItems = [
 export function LandingNav() {
     const [menuState, setMenuState] = React.useState(false)
     const [isScrolled, setIsScrolled] = React.useState(false)
+    const [user, setUser] = React.useState<User | null | undefined>(undefined) // undefined = cargando
     const pathname = usePathname()
 
     React.useEffect(() => {
-        const handleScroll = () => {
-            setIsScrolled(window.scrollY > 50)
-        }
+        const handleScroll = () => setIsScrolled(window.scrollY > 50)
         window.addEventListener('scroll', handleScroll)
-        // Check initial scroll position
         handleScroll()
         return () => window.removeEventListener('scroll', handleScroll)
+    }, [])
+
+    React.useEffect(() => {
+        const client = createClient()
+        client.auth.getUser().then(({ data }) => setUser(data.user ?? null))
     }, [])
 
     return (
@@ -124,12 +129,29 @@ export function LandingNav() {
                             
                             {/* CTA Botones */}
                             <div className="flex w-full flex-col space-y-3 sm:flex-row sm:gap-3 sm:space-y-0 md:w-fit pt-4 lg:pt-0 items-center">
-                                <div className={cn("hidden lg:block")}>
-                                    <AuthButton className="text-sm text-zinc-400 hover:text-white transition-colors bg-transparent border-0 hover:bg-transparent shadow-none px-3 py-1.5" text="Entrar" />
-                                </div>
-                                <div className={cn(isScrolled ? 'lg:inline-flex' : 'inline-flex', "w-full sm:w-auto")}>
-                                    <AuthButton className="text-sm font-semibold px-5 py-2 bg-white text-black rounded-lg hover:bg-zinc-200 transition-all duration-200 shadow-none w-full sm:w-auto" text="Comenzar" />
-                                </div>
+                                {user ? (
+                                    /* Usuario logueado → botón al dashboard */
+                                    <Link
+                                        href="/dashboard"
+                                        className="flex items-center gap-2 text-sm font-semibold px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg transition-all duration-200 w-full sm:w-auto justify-center"
+                                    >
+                                        <LayoutDashboard className="w-4 h-4" />
+                                        Ir al Dashboard
+                                    </Link>
+                                ) : user === null ? (
+                                    /* No logueado → botones de auth */
+                                    <>
+                                        <div className={cn("hidden lg:block")}>
+                                            <AuthButton className="text-sm text-zinc-400 hover:text-white transition-colors bg-transparent border-0 hover:bg-transparent shadow-none px-3 py-1.5" text="Entrar" />
+                                        </div>
+                                        <div className={cn(isScrolled ? 'lg:inline-flex' : 'inline-flex', "w-full sm:w-auto")}>
+                                            <AuthButton className="text-sm font-semibold px-5 py-2 bg-white text-black rounded-lg hover:bg-zinc-200 transition-all duration-200 shadow-none w-full sm:w-auto" text="Comenzar" />
+                                        </div>
+                                    </>
+                                ) : (
+                                    /* Cargando → placeholder invisible para evitar layout shift */
+                                    <div className="w-28 h-9 rounded-lg bg-white/5 animate-pulse" />
+                                )}
                             </div>
                         </div>
                     </div>

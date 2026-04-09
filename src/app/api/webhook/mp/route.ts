@@ -105,9 +105,9 @@ export async function POST(req: Request) {
                 })
 
                 if (!existingPayment) {
-                    // Calculate expiration (6 months from now or extend)
+                    // Calculate expiration (3 months from now or extend)
                     const expiresAt = new Date()
-                    expiresAt.setMonth(expiresAt.getMonth() + 6)
+                    expiresAt.setMonth(expiresAt.getMonth() + 3)
 
                     const { error: updateError } = await supabaseAdmin
                         .from('profiles')
