@@ -52,17 +52,7 @@ export async function POST(req: Request) {
             console.log(`[Webhooks MP] Firma validada correctamente para recurso ${entityId}`)
         }
 
-        // Fetch current subscription price from DB
-        const priceSetting = await prisma.system_settings.findUnique({
-            where: { key: 'SUBSCRIPTION_PRICE_USD' }
-        })
-        const priceUsd = parseFloat(priceSetting?.value || '10')
-
-        // Fetch exchange rate
-        const rates = await fetchExchangeRates()
-        const arsAmount = Math.round(priceUsd * rates.ARS)
-
-        console.log(`Checkout: Creating plan for ${priceUsd} USD -> ${arsAmount} ARS`)
+        // (No recalculamos ARS aquí — el monto real viene de MP)
         // 2. Extracción de Payload moved up to validation
         if (!entityId) return new NextResponse('Ok', { status: 200 })
 
@@ -72,9 +62,12 @@ export async function POST(req: Request) {
             let userId = ''
             let amount = 0
             let reason = 'PRAGMA.investments PRO'
+            let subscriptionFrequencyMonths = 3 // fallback
+
+            const preApprovalApi = new PreApproval(client)
 
             if (topic === 'subscription_authorized_payment') {
-                // Notificación de un cobro específico dentro de la suscripción
+                // Cobro recurrente — obtener datos del authorized_payment
                 const response = await fetch(`https://api.mercadopago.com/preapproval/authorized_payments/${entityId}`, {
                     headers: { 'Authorization': `Bearer ${process.env.MERCADOPAGO_ACCESS_TOKEN}` }
                 })
@@ -83,13 +76,26 @@ export async function POST(req: Request) {
                 userId = authPayment.external_reference
                 amount = authPayment.transaction_amount
                 reason = authPayment.reason || reason
+
+                // Buscar la frecuencia real de la suscripción
+                try {
+                    const subDetails = await preApprovalApi.get({ id: subId })
+                    if (subDetails.auto_recurring?.frequency_type === 'months') {
+                        subscriptionFrequencyMonths = subDetails.auto_recurring.frequency ?? 3
+                    }
+                } catch (e) {
+                    console.warn('Webhook: No se pudo obtener frecuencia de PreApproval, usando fallback 3m', e)
+                }
             } else {
-                // Notificación de la suscripción general (alta/baja/cambio)
-                const preApproval = new PreApproval(client)
-                const subData = await preApproval.get({ id: entityId })
+                // Alta / cambio de suscripción
+                const subData = await preApprovalApi.get({ id: entityId })
                 userId = subData.external_reference as string
                 amount = subData.auto_recurring?.transaction_amount || 0
                 reason = subData.reason || reason
+
+                if (subData.auto_recurring?.frequency_type === 'months') {
+                    subscriptionFrequencyMonths = subData.auto_recurring.frequency ?? 3
+                }
 
                 // Si la suscripción no está autorizada, no activamos PRO
                 if (subData.status !== 'authorized') {
@@ -99,15 +105,15 @@ export async function POST(req: Request) {
             }
 
             if (userId) {
-                // Check for duplicate payment log
                 const existingPayment = await prisma.payments.findFirst({
                     where: { external_id: entityId }
                 })
 
                 if (!existingPayment) {
-                    // Calculate expiration (3 months from now or extend)
+                    // Duración exacta según la frecuencia configurada en MP
                     const expiresAt = new Date()
-                    expiresAt.setMonth(expiresAt.getMonth() + 3)
+                    expiresAt.setMonth(expiresAt.getMonth() + subscriptionFrequencyMonths)
+                    console.log(`Webhook: PRO expires +${subscriptionFrequencyMonths}m → ${expiresAt.toISOString()}`)
 
                     const { error: updateError } = await supabaseAdmin
                         .from('profiles')

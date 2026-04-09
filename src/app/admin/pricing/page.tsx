@@ -7,7 +7,7 @@ import { getPricingSettings } from '../queries'
 export const dynamic = 'force-dynamic'
 
 export default async function AdminPricingPage() {
-    const { currentPrice, emailTemplate } = await getPricingSettings();
+    const { priceMonthly, quarterlyDiscount, emailTemplate } = await getPricingSettings();
 
     return (
         <div className="space-y-10 max-w-4xl">
@@ -19,7 +19,7 @@ export default async function AdminPricingPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                 <div className="md:col-span-2 space-y-6">
                     <div className="p-8 rounded-3xl bg-zinc-900/40 border border-white/5 backdrop-blur-md">
-                        <PricingForm currentPrice={currentPrice} />
+                        <PricingForm priceMonthly={priceMonthly} quarterlyDiscount={quarterlyDiscount} />
                     </div>
 
                     <div className="p-8 rounded-3xl bg-zinc-900/10 border border-dashed border-white/10">
@@ -56,7 +56,7 @@ export default async function AdminPricingPage() {
                         </div>
                         <h3 className="text-sm font-bold text-white mb-2">Previsualización de Email</h3>
                         <p className="text-[10px] text-zinc-500 leading-relaxed mb-4 italic">
-                            "Hola! Te escribimos para contarte que hemos actualizado el precio de PRAGMA.investments PRO a ${currentPrice} USD..."
+                            "Hola! Te escribimos para contarte que hemos actualizado el precio de PRAGMA.investments PRO a ${priceMonthly} USD/mes..."
                         </p>
                         <TemplateEditor initialTemplate={emailTemplate} />
                     </div>

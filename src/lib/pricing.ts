@@ -1,0 +1,43 @@
+/**
+ * Utilidades de pricing — acceso público (sin check de admin).
+ * Usadas tanto en páginas de marketing como en la API de checkout.
+ */
+import prisma from '@/lib/prisma'
+
+export interface PricingSettings {
+    priceMonthlyUsd: number
+    quarterlyDiscountPct: number
+    /** Precio trimestral ya calculado */
+    priceQuarterlyUsd: number
+}
+
+const DEFAULTS: PricingSettings = {
+    priceMonthlyUsd: 12,
+    quarterlyDiscountPct: 20,
+    priceQuarterlyUsd: 28.80,
+}
+
+export async function getPublicPricingSettings(): Promise<PricingSettings> {
+    try {
+        const [monthlySetting, discountSetting] = await Promise.all([
+            // Intentar clave nueva; si no existe, caer en la legacy
+            prisma.system_settings.findFirst({
+                where: { key: { in: ['SUBSCRIPTION_PRICE_MONTHLY_USD', 'SUBSCRIPTION_PRICE_USD'] } },
+                orderBy: { key: 'asc' }, // MONTHLY va primero alfabéticamente
+            }),
+            prisma.system_settings.findUnique({
+                where: { key: 'SUBSCRIPTION_QUARTERLY_DISCOUNT_PCT' },
+            }),
+        ])
+
+        const priceMonthlyUsd = parseFloat(monthlySetting?.value || String(DEFAULTS.priceMonthlyUsd))
+        const quarterlyDiscountPct = parseFloat(discountSetting?.value || String(DEFAULTS.quarterlyDiscountPct))
+        const priceQuarterlyUsd = parseFloat(
+            (priceMonthlyUsd * 3 * (1 - quarterlyDiscountPct / 100)).toFixed(2)
+        )
+
+        return { priceMonthlyUsd, quarterlyDiscountPct, priceQuarterlyUsd }
+    } catch {
+        return DEFAULTS
+    }
+}

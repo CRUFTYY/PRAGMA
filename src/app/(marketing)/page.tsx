@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase-server'
 import { redirect } from 'next/navigation'
 import LandingPage from '@/components/landing-page'
+import { getPublicPricingSettings } from '@/lib/pricing'
 
 export default async function Home() {
     const supabase = await createClient()
@@ -10,5 +11,7 @@ export default async function Home() {
         redirect('/dashboard')
     }
 
-    return <LandingPage />
+    const pricing = await getPublicPricingSettings()
+
+    return <LandingPage pricing={pricing} />
 }

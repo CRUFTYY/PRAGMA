@@ -187,7 +187,7 @@ export async function getPricingSettings() {
 <div style="font-family: sans-serif; background: #050505; color: white; padding: 40px; border-radius: 20px; border: 1px solid #1f1f1f;">
     <h1 style="color: #6366f1;">Hola {{name}}!</h1>
     <p>Te informamos que el precio de la suscripción de PRAGMA.investments se ha actualizado.</p>
-    <p style="font-size: 24px; font-weight: bold; margin: 20px 0; color: #fff;">Nuevo Precio: \${{price}} USD</p>
+    <p style="font-size: 24px; font-weight: bold; margin: 20px 0; color: #fff;">Nuevo Precio: \${{price}} USD/mes</p>
     <p>Tu próxima fecha de débito será el <strong>{{date}}</strong>.</p>
     <p>Gracias por seguir confiando en nuestra tecnología.</p>
     <hr style="border: 0; border-top: 1px solid #1f1f1f; margin: 30px 0;" />
@@ -197,9 +197,13 @@ export async function getPricingSettings() {
     try {
         await ensureAdmin()
 
-        const [priceSetting, templateSetting] = await Promise.all([
+        const [monthlySetting, discountSetting, templateSetting] = await Promise.all([
+            prisma.system_settings.findFirst({
+                where: { key: { in: ['SUBSCRIPTION_PRICE_MONTHLY_USD', 'SUBSCRIPTION_PRICE_USD'] } },
+                orderBy: { key: 'asc' },
+            }),
             prisma.system_settings.findUnique({
-                where: { key: 'SUBSCRIPTION_PRICE_USD' }
+                where: { key: 'SUBSCRIPTION_QUARTERLY_DISCOUNT_PCT' },
             }),
             prisma.system_settings.findUnique({
                 where: { key: 'EMAIL_TEMPLATE_PRICE_UPDATE' }
@@ -207,13 +211,15 @@ export async function getPricingSettings() {
         ])
 
         return {
-            currentPrice: priceSetting?.value || '10',
+            priceMonthly: monthlySetting?.value || '12',
+            quarterlyDiscount: discountSetting?.value || '20',
             emailTemplate: templateSetting?.value || DEFAULT_TEMPLATE
         }
     } catch (error: any) {
         console.error("[GetPricingSettings] Error:", error.message)
         return {
-            currentPrice: '10',
+            priceMonthly: '12',
+            quarterlyDiscount: '20',
             emailTemplate: DEFAULT_TEMPLATE
         }
     }
