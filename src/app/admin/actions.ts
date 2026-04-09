@@ -66,14 +66,28 @@ async function _updateSystemSetting(key: string, value: string) {
 // Exported actions for useActionState
 export async function savePriceAction(prevState: any, formData: FormData) {
     const price = formData.get('price') as string
-    console.log(`[savePriceAction] Form received price:`, price)
+    const quarterlyDiscount = formData.get('quarterlyDiscount') as string
+    console.log(`[savePriceAction] Form received price:`, price, 'discount:', quarterlyDiscount)
     if (!price) {
-        console.warn(`[savePriceAction] Empty price received`)
-        return { success: false, error: 'Price is required' }
+        return { success: false, error: 'El precio mensual es requerido' }
     }
-    const result = await _updateSystemSetting('SUBSCRIPTION_PRICE_USD', price)
-    console.log(`[savePriceAction] Result:`, result)
-    return result
+    const priceNum = parseFloat(price)
+    const discountNum = parseFloat(quarterlyDiscount || '0')
+    if (isNaN(priceNum) || priceNum <= 0) {
+        return { success: false, error: 'El precio debe ser un número positivo' }
+    }
+    if (isNaN(discountNum) || discountNum < 0 || discountNum >= 100) {
+        return { success: false, error: 'El descuento debe estar entre 0 y 99' }
+    }
+
+    const [r1, r2] = await Promise.all([
+        _updateSystemSetting('SUBSCRIPTION_PRICE_MONTHLY_USD', price),
+        _updateSystemSetting('SUBSCRIPTION_QUARTERLY_DISCOUNT_PCT', String(discountNum)),
+    ])
+
+    if (!r1.success) return r1
+    if (!r2.success) return r2
+    return { success: true }
 }
 
 export async function saveTemplateAction(content: string) {

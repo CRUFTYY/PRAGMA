@@ -72,7 +72,7 @@ const plans = [
   },
 ]
 
-const PricingSwitch = ({ onSwitch }: { onSwitch: (value: string) => void }) => {
+const PricingSwitch = ({ onSwitch, discountPct }: { onSwitch: (value: string) => void; discountPct: number }) => {
   const [selected, setSelected] = useState("0")
 
   const handleSwitch = (value: string) => {
@@ -117,7 +117,7 @@ const PricingSwitch = ({ onSwitch }: { onSwitch: (value: string) => void }) => {
           <span className="relative flex items-center gap-2">
             Trimestral
             <span className="text-[10px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-1.5 py-0.5 rounded-full font-bold tracking-wide">
-              −20%
+              −{discountPct}%
             </span>
           </span>
         </button>
@@ -143,12 +143,21 @@ const revealVariants = {
   },
 }
 
-interface PricingSectionProps {
+export interface PricingSectionProps {
   isLoggedIn?: boolean
   isPro?: boolean
+  priceMonthlyUsd?: number
+  priceQuarterlyUsd?: number
+  quarterlyDiscountPct?: number
 }
 
-export default function PricingSection({ isLoggedIn = false, isPro = false }: PricingSectionProps) {
+export default function PricingSection({
+  isLoggedIn = false,
+  isPro = false,
+  priceMonthlyUsd = 12,
+  priceQuarterlyUsd = 28.80,
+  quarterlyDiscountPct = 20,
+}: PricingSectionProps) {
   const [isQuarterly, setIsQuarterly] = useState(false)
   const [checkoutLoading, setCheckoutLoading] = useState(false)
   const [checkoutError, setCheckoutError] = useState('')
@@ -166,7 +175,12 @@ export default function PricingSection({ isLoggedIn = false, isPro = false }: Pr
     setCheckoutLoading(true)
     setCheckoutError('')
     try {
-      const res = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' } })
+      const period = isQuarterly ? 'quarterly' : 'monthly'
+      const res = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ period }),
+      })
       if (!res.ok) {
         const text = await res.text().catch(() => '')
         throw new Error(text || `Error ${res.status}`)
@@ -254,7 +268,7 @@ export default function PricingSection({ isLoggedIn = false, isPro = false }: Pr
           customVariants={revealVariants}
           className="pt-2"
         >
-          <PricingSwitch onSwitch={togglePricingPeriod} />
+          <PricingSwitch onSwitch={togglePricingPeriod} discountPct={quarterlyDiscountPct} />
         </TimelineContent>
       </article>
 
@@ -303,35 +317,27 @@ export default function PricingSection({ isLoggedIn = false, isPro = false }: Pr
                   </div>
 
                   <div className="flex items-baseline gap-1 min-h-[48px]">
-                    {plan.price === null ? (
+                    {plan.popular ? (
+                      <>
+                        <span className="text-zinc-400 text-xl font-medium mr-0.5">USD</span>
+                        <NumberFlow
+                          value={isQuarterly ? priceQuarterlyUsd : priceMonthlyUsd}
+                          className="text-3xl font-bold text-white"
+                        />
+                        <span className="text-zinc-500 text-sm ml-0.5">
+                          /{isQuarterly ? "trimestre" : "mes"}
+                        </span>
+                      </>
+                    ) : plan.price === null ? (
                       <span className="text-3xl font-bold text-zinc-300">A consultar</span>
                     ) : (
-                      <>
-                        <span className="text-3xl font-bold">
-                          {plan.price === 0 ? (
-                            <span className="text-zinc-300">Gratis</span>
-                          ) : (
-                            <>
-                              <span className="text-zinc-400 text-xl font-medium mr-0.5">USD</span>
-                              <NumberFlow
-                                value={isQuarterly ? plan.quarterlyPrice! : plan.price}
-                                className="text-3xl font-bold text-white"
-                              />
-                            </>
-                          )}
-                        </span>
-                        {plan.price > 0 && (
-                          <span className="text-zinc-500 text-sm ml-0.5">
-                            /{isQuarterly ? "trimestre" : "mes"}
-                          </span>
-                        )}
-                      </>
+                      <span className="text-3xl font-bold text-zinc-300">Gratis</span>
                     )}
                   </div>
 
                   {plan.popular && isQuarterly && (
                     <p className="text-[11px] text-emerald-400/80 font-medium">
-                      Equivale a USD {(plan.quarterlyPrice! / 3).toFixed(2)}/mes · Ahorrás USD {(plan.price * 3 - plan.quarterlyPrice!).toFixed(0)}
+                      Equivale a USD {(priceQuarterlyUsd / 3).toFixed(2)}/mes · Ahorrás {quarterlyDiscountPct}% vs mensual
                     </p>
                   )}
                 </CardHeader>

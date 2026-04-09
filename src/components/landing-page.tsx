@@ -6,7 +6,7 @@ import { Brain, Zap, Globe, Lock, Activity, Shield, Layers } from 'lucide-react'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
 import ShaderShowcase from '@/components/ui/hero'
-import PricingSection from '@/components/ui/pricing-section'
+import PricingSection, { type PricingSectionProps } from '@/components/ui/pricing-section'
 
 const StaticThesisMock = dynamic(() => import('@/components/landing/static-thesis-mock').then(mod => mod.StaticThesisMock), {
     ssr: false,
@@ -21,7 +21,7 @@ const HeroDashboardMock = dynamic(() => import('@/components/landing/hero-dashbo
     loading: () => <div className="w-full h-[600px] bg-neutral-900/50 rounded-xl animate-pulse flex items-center justify-center text-zinc-500 text-sm font-mono tracking-widest uppercase">Initializing System...</div>
 })
 
-export default function LandingPage() {
+export default function LandingPage({ pricing }: { pricing?: Pick<PricingSectionProps, 'priceMonthlyUsd' | 'priceQuarterlyUsd' | 'quarterlyDiscountPct'> }) {
     return (
         <main className="min-h-screen bg-[#050505] text-white selection:bg-emerald-500/30 selection:text-emerald-200 overflow-clip">
             <script
@@ -284,8 +284,8 @@ export default function LandingPage() {
                 </div>
             </motion.section>
 
-            {/* Pricing Section */}
-            <PricingSection />
+            {/* Pricing Section — precios inyectados desde el server component padre */}
+            <PricingSection {...pricing} />
 
             {/* Footer CTA */}
             <motion.section
