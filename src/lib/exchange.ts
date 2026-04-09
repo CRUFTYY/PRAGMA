@@ -1,14 +1,13 @@
-import { LRUCache } from 'lru-cache';
+// Caches usando globalThis para sobrevivir HMR en dev.
+// LRUCache se reinicializa con cada reload de módulo (Turbopack/webpack dev),
+// globalThis persiste mientras el proceso Node esté vivo.
+declare global {
+    var __pragmaDolarCache: { data: Record<string, DolarRate>; ts: number } | undefined
+    var __pragmaGlobalRatesCache: { data: Record<string, number>; ts: number } | undefined
+}
 
-const dolarCache = new LRUCache<string, Record<string, DolarRate>>({
-    max: 10,
-    ttl: 1000 * 60 * 5, // 5 minutes
-});
-
-const globalCache = new LRUCache<string, ExchangeRates>({
-    max: 10,
-    ttl: 1000 * 60 * 60, // 1 hour
-});
+const DOLAR_TTL = 5 * 60 * 1000       // 5 minutos
+const GLOBAL_TTL = 60 * 60 * 1000     // 1 hora
 
 export type ExchangeRates = {
     [key: string]: number;
@@ -90,16 +89,16 @@ export async function fetchExchangeRates(): Promise<ExchangeRates> {
 }
 
 async function fetchGlobalRates(): Promise<ExchangeRates> {
-    const cacheKey = 'global_rates';
-    if (globalCache.has(cacheKey)) {
-        return globalCache.get(cacheKey)!;
+    const cached = globalThis.__pragmaGlobalRatesCache
+    if (cached && Date.now() - cached.ts < GLOBAL_TTL) {
+        return cached.data
     }
 
     try {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 3500);
 
-        const res = await fetch('https://open.er-api.com/v6/latest/USD', { 
+        const res = await fetch('https://open.er-api.com/v6/latest/USD', {
             cache: 'no-store',
             signal: controller.signal
         });
@@ -108,7 +107,7 @@ async function fetchGlobalRates(): Promise<ExchangeRates> {
         if (!res.ok) return {};
         const data = await res.json();
         const rates = data.rates || {};
-        globalCache.set(cacheKey, rates);
+        globalThis.__pragmaGlobalRatesCache = { data: rates, ts: Date.now() }
         return rates;
     } catch (e) {
         console.error('Error fetching global rates:', e);
@@ -117,9 +116,9 @@ async function fetchGlobalRates(): Promise<ExchangeRates> {
 }
 
 export async function fetchDolarRates(): Promise<Record<string, DolarRate>> {
-    const cacheKey = 'dolar_rates';
-    if (dolarCache.has(cacheKey)) {
-        return dolarCache.get(cacheKey)!;
+    const cached = globalThis.__pragmaDolarCache
+    if (cached && Date.now() - cached.ts < DOLAR_TTL) {
+        return cached.data
     }
 
     try {
@@ -138,11 +137,10 @@ export async function fetchDolarRates(): Promise<Record<string, DolarRate>> {
         }
 
         const data: any[] = await response.json()
-        
+
         // Transform to map for easier access
         const rates: Record<string, DolarRate> = {}
         data.forEach(rate => {
-            // Ensure numeric values are numbers
             const cleanRate = {
                 ...rate,
                 compra: Number(rate.compra),
@@ -151,11 +149,11 @@ export async function fetchDolarRates(): Promise<Record<string, DolarRate>> {
             rates[rate.casa] = cleanRate // 'oficial', 'blue', 'bolsa' (MEP), 'contadoconliqui' (CCL), etc.
         })
 
-        dolarCache.set(cacheKey, rates);
+        globalThis.__pragmaDolarCache = { data: rates, ts: Date.now() }
         return rates
     } catch (error) {
         console.error('Error fetching dolar rates:', error)
-        // Return a basic fallback to avoid permanent loading state if API fails
+        // Retornar fallback razonable para no bloquear la UI
         return {
             blue: { moneda: 'USD', casa: 'blue', nombre: 'Blue', compra: 1180, venta: 1200, fechaActualizacion: new Date().toISOString() },
             bolsa: { moneda: 'USD', casa: 'bolsa', nombre: 'MEP', compra: 1150, venta: 1160, fechaActualizacion: new Date().toISOString() }

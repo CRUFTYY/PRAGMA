@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation'
 import { DashboardNav } from '@/components/dashboard/dashboard-nav'
 import { TopHeader } from '@/components/dashboard/top-header'
 import { PriceProvider } from '@/context/price-context'
-import { fetchExchangeRates, DEFAULT_RATES } from '@/lib/exchange'
+import { DEFAULT_RATES } from '@/lib/exchange'
 import { processPortfolio } from '@/lib/finance'
 
 import { AlertManager } from '@/components/dashboard/alerts/alert-manager'
@@ -38,15 +38,17 @@ export default async function DashboardLayout({
         redirect('/')
     }
 
-    // Parallelize all independent external fetches to eliminate waterfall pattern
-    const [transactionsRes, ratesRes, profileRes] = await Promise.allSettled([
+    // Solo queries a Supabase — las tasas de cambio las fetchea el cliente en PriceProvider.
+    // Esto elimina 2 llamadas HTTP externas (dolarapi + er-api) del critical render path,
+    // que eran la causa principal del tiempo de carga elevado en dev.
+    const [transactionsRes, profileRes] = await Promise.allSettled([
         supabase.from('transactions').select('*'),
-        fetchExchangeRates(),
         supabase.from('profiles').select('*').eq('id', user.id).single()
     ])
 
     const transactions = transactionsRes.status === 'fulfilled' && transactionsRes.value?.data ? transactionsRes.value.data : []
-    const initialRates = ratesRes.status === 'fulfilled' && ratesRes.value ? ratesRes.value : { ...DEFAULT_RATES }
+    // Usar DEFAULT_RATES para el SSR inicial — el PriceProvider actualiza las tasas reales en el cliente.
+    const initialRates = { ...DEFAULT_RATES }
     // Self-healing: Create profile if it doesn't exist (e.g. after DB reset)
     let profile = profileRes.status === 'fulfilled' && profileRes.value?.data ? profileRes.value.data : null
 
