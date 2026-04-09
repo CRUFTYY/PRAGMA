@@ -36,9 +36,15 @@ export default async function DiagnosticPage() {
 
     const [expenses, products, diagnosticWallets, profile] = await Promise.all([expensesPromise, productsPromise, walletsPromise, profilePromise])
 
+    // Prisma devuelve Decimal (no serializable por React) para columnas NUMERIC/DECIMAL.
+    // JSON.parse(JSON.stringify()) los convierte a number vía el .toJSON() de Decimal.
+    const safeExpenses = JSON.parse(JSON.stringify(expenses ?? []))
+    const safeProducts = JSON.parse(JSON.stringify(products ?? []))
+    const safeWallets = JSON.parse(JSON.stringify(diagnosticWallets ?? []))
+
     return (
         <div className="w-full mx-auto max-w-[var(--content-max-width)] fade-in">
-            <DiagnosticView expenses={expenses} initialProducts={products} initialWallets={diagnosticWallets} initialSyncEnabled={profile?.diagnostic_sync ?? false} />
+            <DiagnosticView expenses={safeExpenses} initialProducts={safeProducts} initialWallets={safeWallets} initialSyncEnabled={profile?.diagnostic_sync ?? false} />
         </div>
     )
 }

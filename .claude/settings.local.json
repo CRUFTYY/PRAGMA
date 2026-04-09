@@ -1,7 +1,9 @@
 {
   "permissions": {
     "allow": [
-      "Bash(grep -E \"^\\\\-.*\\\\.\\(ts|js|json|md\\)$\")"
+      "Bash(grep -E \"^\\\\-.*\\\\.\\(ts|js|json|md\\)$\")",
+      "Bash(npx tsc:*)",
+      "Bash(cmd:*)"
     ]
   }
 }

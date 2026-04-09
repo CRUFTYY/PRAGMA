@@ -36,38 +36,31 @@ export async function GET(req: Request) {
             return NextResponse.json({ message: 'No active alerts' })
         }
 
-        // Group by symbol to batch fetch (optimization)
+        // Paralelizar todos los fetches de precios en un solo round-trip
         const symbols: string[] = Array.from(new Set(activeAlerts.map((a: any) => String(a.symbol))))
-        const prices: Record<string, number> = {}
+        const priceEntries = await Promise.all(
+            symbols.map(async (symbol) => {
+                const price = await getPrice(symbol)
+                return [symbol, price] as [string, number | null]
+            })
+        )
+        const prices: Record<string, number> = Object.fromEntries(
+            priceEntries.filter(([, p]) => p !== null) as [string, number][]
+        )
 
-        for (const symbol of symbols) {
-            const price = await getPrice(symbol)
-            if (price) prices[symbol] = price
-        }
-
-        const notifications = []
-        const triggeredAlertIds = []
-
+        const notifications: any[] = []
+        const triggeredAlertIds: string[] = []
+        const triggeredAlerts: typeof activeAlerts = []
 
         for (const alert of activeAlerts) {
             const currentPrice = prices[alert.symbol]
             if (!currentPrice) continue
 
-            let triggered = false
-            if (alert.condition === 'ABOVE' && currentPrice > alert.target_price.toNumber()) {
-                triggered = true
-            } else if (alert.condition === 'BELOW' && currentPrice < alert.target_price.toNumber()) {
-                triggered = true
-            }
+            const triggered =
+                (alert.condition === 'ABOVE' && currentPrice > alert.target_price.toNumber()) ||
+                (alert.condition === 'BELOW' && currentPrice < alert.target_price.toNumber())
 
             if (triggered) {
-                // Fetch profile to get user email
-                const profile = await prisma.profiles.findUnique({
-                    where: { id: alert.user_id },
-                    select: { email: true, full_name: true }
-                });
-
-                // Create Notification
                 notifications.push({
                     user_id: alert.user_id,
                     title: `Price Alert: ${alert.symbol}`,
@@ -75,21 +68,32 @@ export async function GET(req: Request) {
                     type: 'ALERT'
                 })
                 triggeredAlertIds.push(alert.id)
+                triggeredAlerts.push(alert)
+            }
+        }
 
-                // Send email notification
+        // Batch-fetch de perfiles en UNA sola query (evita N+1 con findUnique por alerta)
+        if (triggeredAlerts.length > 0) {
+            const userIds = [...new Set(triggeredAlerts.map(a => a.user_id))]
+            const profiles = await prisma.profiles.findMany({
+                where: { id: { in: userIds } },
+                select: { id: true, email: true, full_name: true }
+            })
+            const profileMap = new Map(profiles.map(p => [p.id, p]))
+
+            // Fire-and-forget emails: no await — no bloqueamos la respuesta del cron
+            for (const alert of triggeredAlerts) {
+                const currentPrice = prices[alert.symbol]
+                const profile = profileMap.get(alert.user_id)
                 if (profile?.email) {
-                    try {
-                        await sendPriceAlertEmail(
-                            profile.email,
-                            profile.full_name || 'Trader',
-                            alert.symbol,
-                            currentPrice,
-                            alert.target_price.toNumber(),
-                            alert.condition
-                        );
-                    } catch (err) {
-                        console.error('Failed to send alert email:', err);
-                    }
+                    sendPriceAlertEmail(
+                        profile.email,
+                        profile.full_name || 'Trader',
+                        alert.symbol,
+                        currentPrice,
+                        alert.target_price.toNumber(),
+                        alert.condition
+                    ).catch(err => console.error('Failed to send alert email:', err))
                 }
             }
         }

@@ -14,50 +14,54 @@ import { cookies } from 'next/headers'
 export default async function AnalyticsPage(props: { searchParams: Promise<{ symbol?: string }> }) {
     const searchParams = await props.searchParams;
     let symbol = searchParams.symbol;
-    
+
     const supabase = await createClient();
     const cookieStore = await cookies();
     const portfolioId = cookieStore.get('pragma_portfolio_id')?.value;
-    
-    const { data: userData } = await supabase.auth.getUser();
-    const rates = await fetchExchangeRates();
 
-    // 0. Resolve Working Portfolio (Auto-resolve if in 'Global' mode)
-    const { data: userPortfolios } = await supabase.from('portfolios').select('id, name').eq('user_id', userData.user?.id || '');
+    const { data: userData } = await supabase.auth.getUser();
+
+    // Paralelizar todas las fetches independientes del usuario en una sola ronda
+    const [ratesResult, portfoliosResult, txsResult] = await Promise.allSettled([
+        fetchExchangeRates(),  // cache globalThis → hit inmediato en casi todos los casos
+        supabase.from('portfolios').select('id, name').eq('user_id', userData.user?.id || ''),
+        supabase.from('transactions').select('*').order('executed_at', { ascending: false }),
+    ])
+
+    const rates = ratesResult.status === 'fulfilled' ? ratesResult.value : {}
+    const userPortfolios = portfoliosResult.status === 'fulfilled' ? portfoliosResult.value.data : []
+    const allTxs = txsResult.status === 'fulfilled' ? txsResult.value.data : []
+
+    // 0. Resolve Working Portfolio
     const firstPortfolioId = userPortfolios && userPortfolios.length > 0 ? userPortfolios[0].id : undefined;
     const workingPortfolioId = (portfolioId && portfolioId !== 'global' && portfolioId) ? portfolioId : (firstPortfolioId || 'global');
 
-    // 1. Fetch ALL transactions for the Terminal
-    const { data: allTxs } = await supabase
-        .from('transactions')
-        .select('*')
-        .order('executed_at', { ascending: false });
-
-    // 2. Process positions (filter out FIAT for the navigator)
+    // 1. Process positions (filter out FIAT for the navigator)
     const rawPositions = processAllPositions((allTxs as EnrichedTransaction[]) || [], rates);
     const activePositionsRaw = rawPositions.filter(p => p.type !== 'FIAT' && !p.quantity.isZero());
     const serializedPositions = serializePositions(activePositionsRaw);
 
-    // 3. Determine default symbol if none provided
+    // 2. Determine default symbol if none provided
     if (!symbol && serializedPositions.length > 0) {
         const defaultSorted = [...serializedPositions].sort((a, b) => b.totalCost - a.totalCost);
         symbol = defaultSorted[0].symbol;
     }
     symbol = symbol || 'BTC-USD';
 
-    // 4. Get current position and filtered transactions for the selected symbol
+    // 3. Get current position and filtered transactions for the selected symbol
     const currentPosition = serializedPositions.find(p => p.symbol === symbol) || undefined;
     const symbolTxs = (allTxs || []).filter((tx: any) => tx.asset_symbol === symbol);
-    
-    // 5. Batch-fetch live prices for ALL symbols + current
+
+    // 4. Batch-fetch live prices y chart data EN PARALELO — son independientes entre sí
     const symbolsToFetch = serializedPositions.map(p => p.symbol);
     if (!symbolsToFetch.includes(symbol)) symbolsToFetch.push(symbol);
-    
-    const livePrices = await getLiveQuotes(symbolsToFetch);
-    const currentLivePrice = livePrices[symbol]?.price || 0;
 
-    // 6. Fetch chart data + meta for the selected symbol (moved up to provide fallback for the navigator)
-    const initialData = await fetchAssetChartData(symbol, '1D');
+    const [livePrices, initialData] = await Promise.all([
+        getLiveQuotes(symbolsToFetch),
+        fetchAssetChartData(symbol, '1D'),
+    ])
+
+    const currentLivePrice = livePrices[symbol]?.price || 0;
     const meta = initialData?.meta || {};
     
     // Use chart API price as fallback when batch quote fails

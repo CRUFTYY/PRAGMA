@@ -63,6 +63,9 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, in
     const [isExportOpen, setIsExportOpen] = useState(false)
     const [isExportingPDF, setIsExportingPDF] = useState(false)
 
+    const [notifications, setNotifications] = useState<any[]>([])
+    const [unreadCount, setUnreadCount] = useState(0)
+
     // Asset class visibility toggles (independent of each other)
     const [classVisibility, setClassVisibility] = useState<Record<string, boolean>>(() => {
         // Init from hidden classes: if a class is in hiddenClasses, it's OFF
@@ -136,6 +139,42 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, in
 
         await setHiddenClasses(hidden)
     }
+
+    // Escuchar evento del sidebar para abrir Settings desde ahí
+    useEffect(() => {
+        const handler = () => setIsSettingsOpen(true)
+        window.addEventListener('open-settings-modal', handler)
+        return () => window.removeEventListener('open-settings-modal', handler)
+    }, [])
+
+    // Fetch de notificaciones al montar
+    useEffect(() => {
+        const fetchNotifications = async () => {
+            const { data: { user } } = await supabase.auth.getUser()
+            if (!user) return
+            const { data } = await supabase
+                .from('notifications')
+                .select('*')
+                .eq('user_id', user.id)
+                .order('created_at', { ascending: false })
+                .limit(15)
+            if (!data) return
+            setNotifications(data)
+            const lastViewed = localStorage.getItem('pragma_notif_last_viewed')
+            const since = lastViewed ? new Date(lastViewed) : new Date(0)
+            setUnreadCount(data.filter((n: any) => new Date(n.created_at) > since).length)
+        }
+        fetchNotifications()
+    }, [supabase])
+
+    const handleBellClick = useCallback(() => {
+        const opening = !isNotifOpen
+        setIsNotifOpen(opening)
+        if (opening) {
+            localStorage.setItem('pragma_notif_last_viewed', new Date().toISOString())
+            setUnreadCount(0)
+        }
+    }, [isNotifOpen])
 
     useEffect(() => {
         if (pathname?.startsWith('/dashmock')) {
@@ -377,32 +416,87 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, in
                 {/* Right: Actions */}
                 <div className="flex items-center md:gap-3 relative">
                     
-                    <LimelightNav 
+                    <LimelightNav
                         items={[
                             { id: 'privacy', icon: privacyMode ? <EyeOff /> : <Eye />, onClick: togglePrivacyMode },
-                            { id: 'notifications', icon: <Bell />, onClick: () => setIsNotifOpen(!isNotifOpen) },
+                            {
+                                id: 'notifications',
+                                icon: (
+                                    <span className="relative inline-flex items-center justify-center">
+                                        <Bell className="w-4 h-4" />
+                                        {unreadCount > 0 && (
+                                            <span className="absolute -top-1 -right-1 min-w-[13px] h-[13px] bg-emerald-500 rounded-full text-[8px] font-bold text-black flex items-center justify-center px-0.5 leading-none pointer-events-none">
+                                                {unreadCount > 9 ? '9+' : unreadCount}
+                                            </span>
+                                        )}
+                                    </span>
+                                ),
+                                onClick: handleBellClick
+                            },
                             { id: 'export', icon: <Download />, onClick: () => setIsExportOpen(!isExportOpen) },
                             { id: 'settings', icon: <Settings />, onClick: () => setIsSettingsOpen(true) },
                         ]}
                         activeIndex={isNotifOpen ? 1 : isExportOpen ? 2 : isSettingsOpen ? 3 : -1}
                     />
 
-                    {/* Notification Dropdown (Anchored to right parent to not cut overflow) */}
+                    {/* Notification Dropdown */}
                     <AnimatePresence>
                         {isNotifOpen && (
-                            <motion.div 
+                            <motion.div
                                 ref={notifRef}
                                 initial={{ opacity: 0, y: 10, scale: 0.95 }}
                                 animate={{ opacity: 1, y: 0, scale: 1 }}
                                 exit={{ opacity: 0, y: 10, scale: 0.95 }}
                                 transition={{ duration: 0.15 }}
-                                className="absolute right-12 md:right-28 top-[calc(100%+8px)] w-72 bg-[#121212] border border-white/10 rounded-xl shadow-[0_20px_40px_rgba(0,0,0,0.5)] overflow-hidden z-50 flex flex-col items-center justify-center p-8 text-center"
+                                className="absolute right-12 md:right-28 top-[calc(100%+8px)] w-80 bg-[#0D0D0D] border border-white/[0.08] rounded-xl shadow-[0_24px_80px_-12px_rgba(0,0,0,0.8)] overflow-hidden z-50 flex flex-col"
                             >
-                                <div className="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center mb-3">
-                                    <Bell className="w-5 h-5 text-zinc-500" />
+                                <div className="px-4 py-3 border-b border-white/[0.06] flex items-center justify-between">
+                                    <h4 className="text-[10px] font-bold uppercase tracking-[0.15em] text-zinc-500">Notificaciones</h4>
+                                    {notifications.length > 0 && (
+                                        <span className="text-[10px] text-zinc-600">{notifications.length} total</span>
+                                    )}
                                 </div>
-                                <p className="text-sm font-bold text-zinc-300">Sin notificaciones recientes</p>
-                                <p className="text-xs text-zinc-500 mt-1">Aquí verás alertas de precio, dividendos y actualizaciones.</p>
+
+                                {notifications.length === 0 ? (
+                                    <div className="flex flex-col items-center justify-center p-8 text-center">
+                                        <div className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center mb-3">
+                                            <Bell className="w-4 h-4 text-zinc-600" />
+                                        </div>
+                                        <p className="text-sm font-semibold text-zinc-400">Sin notificaciones</p>
+                                        <p className="text-xs text-zinc-600 mt-1 max-w-[180px]">Aquí aparecerán tus alertas de precio cuando se disparen.</p>
+                                    </div>
+                                ) : (
+                                    <div className="max-h-72 overflow-y-auto divide-y divide-white/[0.04]">
+                                        {notifications.map((n: any) => {
+                                            const isNew = !localStorage.getItem('pragma_notif_last_viewed') ||
+                                                new Date(n.created_at) > new Date(localStorage.getItem('pragma_notif_last_viewed')!)
+                                            const ts = new Date(n.created_at)
+                                            const now = new Date()
+                                            const diffMs = now.getTime() - ts.getTime()
+                                            const diffMin = Math.floor(diffMs / 60000)
+                                            const timeLabel = diffMin < 60
+                                                ? `hace ${diffMin}m`
+                                                : diffMin < 1440
+                                                    ? `hace ${Math.floor(diffMin / 60)}h`
+                                                    : ts.toLocaleDateString('es-AR', { day: '2-digit', month: 'short' })
+
+                                            return (
+                                                <div key={n.id} className={`flex gap-3 px-4 py-3 transition-colors hover:bg-white/[0.02] ${isNew ? 'bg-emerald-500/[0.03]' : ''}`}>
+                                                    <div className="w-7 h-7 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0 mt-0.5">
+                                                        <Bell className="w-3.5 h-3.5 text-amber-400" />
+                                                    </div>
+                                                    <div className="flex-1 min-w-0">
+                                                        <div className="flex items-start justify-between gap-2">
+                                                            <p className="text-xs font-semibold text-zinc-200 leading-tight">{n.title}</p>
+                                                            <span className="text-[10px] text-zinc-600 shrink-0 mt-0.5">{timeLabel}</span>
+                                                        </div>
+                                                        <p className="text-[11px] text-zinc-500 mt-0.5 leading-snug line-clamp-2">{n.message}</p>
+                                                    </div>
+                                                </div>
+                                            )
+                                        })}
+                                    </div>
+                                )}
                             </motion.div>
                         )}
                     </AnimatePresence>

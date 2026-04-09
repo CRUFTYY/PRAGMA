@@ -4,7 +4,6 @@ import { DashboardNav } from '@/components/dashboard/dashboard-nav'
 import { TopHeader } from '@/components/dashboard/top-header'
 import { PriceProvider } from '@/context/price-context'
 import { DEFAULT_RATES } from '@/lib/exchange'
-import { processPortfolio } from '@/lib/finance'
 
 import { AlertManager } from '@/components/dashboard/alerts/alert-manager'
 import { OnboardingTour } from '@/components/dashboard/onboarding-tour'
@@ -88,9 +87,21 @@ export default async function DashboardLayout({
     // Update last_seen for active user tracking (fire-and-forget, non-blocking)
     supabase.from('profiles').update({ last_seen: new Date().toISOString() }).eq('id', user.id).then()
 
-    // Calculate symbols from portfolio — prices are fetched client-side by PriceContext
-    const positions = processPortfolio(transactions || [], initialRates)
-    const symbols = positions.map(p => p.symbol)
+    // Extraer símbolos con aritmética nativa JS para alimentar PriceProvider.
+    // Antes usaba processPortfolio() que crea N objetos Decimal y hace O(N×M) operaciones.
+    // Ahora: O(N) puro — solo suma/resta cantidades nativas para filtrar posiciones cerradas.
+    const symbolQtys: Record<string, number> = {}
+    for (const tx of (transactions as any[] || [])) {
+        const sym: string = tx.asset_symbol
+        if (!sym) continue
+        const qty = Number(tx.quantity) || 0
+        const type: string = tx.transaction_type || tx.type
+        if (type === 'BUY') symbolQtys[sym] = (symbolQtys[sym] || 0) + qty
+        else if (type === 'SELL') symbolQtys[sym] = (symbolQtys[sym] || 0) - qty
+    }
+    const symbols = Object.entries(symbolQtys)
+        .filter(([, qty]) => qty > 0.000001)
+        .map(([sym]) => sym)
 
     return (
         <PriceProvider
