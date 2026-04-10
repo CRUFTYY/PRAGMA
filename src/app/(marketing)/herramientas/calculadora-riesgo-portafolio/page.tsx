@@ -1,5 +1,4 @@
 import { Metadata } from 'next'
-import { LegalHeader } from '@/components/legal-header'
 import { RiskCalculatorClient } from '@/components/landing/risk-calculator-client'
 
 export const metadata: Metadata = {
@@ -10,8 +9,7 @@ export const metadata: Metadata = {
 
 export default function RiskCalculatorPage() {
     return (
-        <div className="min-h-screen bg-black text-white pt-32 pb-16 px-6 relative selection:bg-orange-500/30">
-            <LegalHeader />
+        <div className="min-h-screen bg-black text-white pt-24 pb-16 px-6 relative selection:bg-orange-500/30">
             <div className="absolute top-0 left-1/4 w-[600px] h-[600px] bg-red-900/10 blur-[150px] rounded-full pointer-events-none" />
 
             <article className="max-w-4xl mx-auto relative z-10">
