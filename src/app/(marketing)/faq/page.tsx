@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 import { Plus, Minus } from 'lucide-react'
-import { LegalHeader } from '@/components/legal-header'
 
 const faqs = [
     {
@@ -41,7 +40,7 @@ const faqs = [
 
 export default function FAQPage() {
     return (
-        <div className="min-h-screen bg-black text-white pt-32 pb-16 px-6 relative selection:bg-purple-500/30">
+        <div className="min-h-screen bg-black text-white pt-24 pb-16 px-6 relative selection:bg-purple-500/30">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{
@@ -59,7 +58,6 @@ export default function FAQPage() {
                     })
                 }}
             />
-            <LegalHeader />
             {/* Background elements */}
             <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-purple-900/10 blur-[150px] rounded-full pointer-events-none" />
 

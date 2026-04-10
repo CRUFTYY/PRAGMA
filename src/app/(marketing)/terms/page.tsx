@@ -1,5 +1,4 @@
 import { Metadata } from 'next'
-import { LegalHeader } from '@/components/legal-header'
 
 export const metadata: Metadata = {
     title: 'Términos de Servicio',
@@ -8,8 +7,7 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
     return (
-        <div className="min-h-screen bg-black text-white pt-32 pb-16 px-6 relative selection:bg-emerald-500/30">
-            <LegalHeader />
+        <div className="min-h-screen bg-black text-white pt-24 pb-16 px-6 relative selection:bg-emerald-500/30">
             {/* Background elements */}
             <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-emerald-900/10 blur-[150px] rounded-full pointer-events-none" />
 

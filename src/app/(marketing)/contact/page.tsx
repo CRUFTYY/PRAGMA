@@ -2,7 +2,6 @@
 
 import { useActionState, useEffect } from 'react'
 import { Mail, MapPin, Send, Loader2 } from 'lucide-react'
-import { LegalHeader } from '@/components/legal-header'
 import Link from 'next/link'
 import { sileo as toast } from 'sileo'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -43,8 +42,7 @@ export default function ContactPage() {
         }
     }, [state])
     return (
-        <div className="min-h-screen bg-black text-white pt-32 pb-16 px-6 relative selection:bg-blue-500/30">
-            <LegalHeader />
+        <div className="min-h-screen bg-black text-white pt-24 pb-16 px-6 relative selection:bg-blue-500/30">
             {/* Background elements */}
             <div className="absolute top-20 left-10 w-[400px] h-[400px] bg-blue-900/10 blur-[120px] rounded-full pointer-events-none" />
 

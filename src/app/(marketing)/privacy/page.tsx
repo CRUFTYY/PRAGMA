@@ -1,5 +1,4 @@
 import { Metadata } from 'next'
-import { LegalHeader } from '@/components/legal-header'
 
 export const metadata: Metadata = {
     title: 'Política de Privacidad',
@@ -8,8 +7,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPolicyPage() {
     return (
-        <div className="min-h-screen bg-black text-white pt-32 pb-16 px-6 relative selection:bg-blue-500/30">
-            <LegalHeader />
+        <div className="min-h-screen bg-black text-white pt-24 pb-16 px-6 relative selection:bg-blue-500/30">
             {/* Background elements */}
             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-blue-900/10 blur-[120px] rounded-full pointer-events-none" />
 
