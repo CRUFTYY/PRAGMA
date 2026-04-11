@@ -13,6 +13,7 @@
     "postinstall": "prisma generate"
   },
   "dependencies": {
+    "@extractus/article-extractor": "^8.0.20",
     "@gsap/react": "^2.1.2",
     "@number-flow/react": "^0.6.0",
     "@paper-design/shaders-react": "^0.0.72",
