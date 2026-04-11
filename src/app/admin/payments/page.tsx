@@ -1,6 +1,7 @@
 import { getPayments } from '../queries'
 import { Search, Filter, CreditCard, Clock, CheckCircle2, XCircle, ChevronUp, ChevronDown } from 'lucide-react'
 import Link from 'next/link'
+import { AdminAnimations } from '../components/admin-animations'
 
 export const dynamic = 'force-dynamic'
 
@@ -132,7 +133,7 @@ export default async function AdminPaymentsPage({
                 </div>
             </div>
 
-            <AdminAnimations />
+            <AdminAnimations selector="tr.group" animation={{ y: 20, opacity: 0, duration: 0.6, stagger: 0.05, ease: 'power2.out' }} />
         </div>
     )
 }
@@ -156,21 +157,3 @@ function SortHeader({ field, label, searchParams, sortBy, order }: any) {
     )
 }
 
-function AdminAnimations() {
-    return (
-        <script dangerouslySetInnerHTML={{
-            __html: `
-                if (typeof gsap !== 'undefined') {
-                    gsap.from("tr.group", {
-                        y: 20,
-                        opacity: 0,
-                        duration: 0.6,
-                        stagger: 0.05,
-                        ease: "power2.out",
-                        clearProps: "all"
-                    });
-                }
-            `
-        }} />
-    )
-}

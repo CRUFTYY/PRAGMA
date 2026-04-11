@@ -4,6 +4,7 @@ import { Card } from '@/components/ui/card'
 import { Search, UserPlus, MoreVertical, Shield, ShieldAlert, History, Calendar, ArrowUpDown, ChevronUp, ChevronDown } from 'lucide-react'
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import Link from 'next/link'
+import { AdminAnimations } from '../components/admin-animations'
 
 export const dynamic = 'force-dynamic'
 
@@ -145,26 +146,7 @@ export default async function AdminUsersPage({
             </div>
 
             {/* GSAP Client Component for entry animations */}
-            <AdminAnimations />
+            <AdminAnimations selector="tr.group" animation={{ y: 20, opacity: 0, duration: 0.6, stagger: 0.05, ease: 'power2.out' }} />
         </div>
-    )
-}
-
-function AdminAnimations() {
-    return (
-        <script dangerouslySetInnerHTML={{
-            __html: `
-                if (typeof gsap !== 'undefined') {
-                    gsap.from("tr.group", {
-                        y: 20,
-                        opacity: 0,
-                        duration: 0.6,
-                        stagger: 0.05,
-                        ease: "power2.out",
-                        clearProps: "all"
-                    });
-                }
-            `
-        }} />
     )
 }

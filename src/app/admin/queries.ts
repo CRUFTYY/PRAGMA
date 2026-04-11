@@ -181,6 +181,96 @@ export async function getPayments(status?: 'PAID' | 'PENDING', sortBy: string = 
     }
 }
 
+function getWeekLabel(date: Date): string {
+    const d = new Date(date)
+    d.setHours(0, 0, 0, 0)
+    d.setDate(d.getDate() - d.getDay()) // start of week (Sunday)
+    return d.toISOString().slice(0, 10)
+}
+
+export async function getUserGrowthData() {
+    try {
+        await ensureAdmin()
+        const twelveWeeksAgo = new Date(Date.now() - 12 * 7 * 24 * 60 * 60 * 1000)
+
+        const profiles = await prisma.profiles.findMany({
+            where: { updated_at: { gte: twelveWeeksAgo } },
+            select: { updated_at: true },
+        })
+
+        const grouped: Record<string, number> = {}
+        for (const p of profiles) {
+            if (!p.updated_at) continue
+            const key = getWeekLabel(p.updated_at)
+            grouped[key] = (grouped[key] || 0) + 1
+        }
+
+        // Fill missing weeks
+        const result: { week: string; usuarios: number }[] = []
+        for (let i = 11; i >= 0; i--) {
+            const d = new Date(Date.now() - i * 7 * 24 * 60 * 60 * 1000)
+            const key = getWeekLabel(d)
+            const label = `${d.getDate()}/${d.getMonth() + 1}`
+            result.push({ week: label, usuarios: grouped[key] || 0 })
+        }
+
+        // Week-over-week growth %
+        const thisWeekKey = getWeekLabel(new Date())
+        const lastWeekDate = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
+        const lastWeekKey = getWeekLabel(lastWeekDate)
+        const thisWeek = grouped[thisWeekKey] || 0
+        const lastWeek = grouped[lastWeekKey] || 0
+        const growthPct = lastWeek === 0 ? 0 : Math.round(((thisWeek - lastWeek) / lastWeek) * 100)
+
+        return { data: result, growthPct }
+    } catch {
+        return { data: [], growthPct: 0 }
+    }
+}
+
+export async function getRevenueHistoryData() {
+    try {
+        await ensureAdmin()
+        const twelveWeeksAgo = new Date(Date.now() - 12 * 7 * 24 * 60 * 60 * 1000)
+
+        const payments = await prisma.payments.findMany({
+            where: { status: 'PAID', created_at: { gte: twelveWeeksAgo } },
+            select: { created_at: true, amount: true, currency: true },
+        })
+
+        const grouped: Record<string, { ARS: number; USD: number }> = {}
+        for (const p of payments) {
+            const key = getWeekLabel(p.created_at)
+            if (!grouped[key]) grouped[key] = { ARS: 0, USD: 0 }
+            const cur = p.currency === 'USD' ? 'USD' : 'ARS'
+            grouped[key][cur] += Number(p.amount)
+        }
+
+        const result: { week: string; ARS: number; USD: number }[] = []
+        for (let i = 11; i >= 0; i--) {
+            const d = new Date(Date.now() - i * 7 * 24 * 60 * 60 * 1000)
+            const key = getWeekLabel(d)
+            const label = `${d.getDate()}/${d.getMonth() + 1}`
+            result.push({ week: label, ARS: grouped[key]?.ARS || 0, USD: grouped[key]?.USD || 0 })
+        }
+
+        // Is current week a new record?
+        const thisWeekKey = getWeekLabel(new Date())
+        const thisWeekTotal = (grouped[thisWeekKey]?.ARS || 0) + (grouped[thisWeekKey]?.USD || 0) * 1200
+        const prevMax = Math.max(
+            ...Object.entries(grouped)
+                .filter(([k]) => k !== thisWeekKey)
+                .map(([, v]) => v.ARS + v.USD * 1200),
+            0
+        )
+        const isRecord = thisWeekTotal > 0 && thisWeekTotal >= prevMax
+
+        return { data: result, isRecord }
+    } catch {
+        return { data: [], isRecord: false }
+    }
+}
+
 export async function getPricingSettings() {
     console.log(`[GetPricingSettings] Start`)
     const DEFAULT_TEMPLATE = `

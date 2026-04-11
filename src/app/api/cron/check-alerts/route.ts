@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import crypto from 'crypto'
 import prisma from '@/lib/prisma'
 import { fetchExchangeRates, fetchDolarRates } from '@/lib/exchange' // We might need a single asset fetcher
 import { getCurrentPrice } from '@/lib/market' // Assuming this exists or we create it
@@ -20,10 +21,25 @@ async function getPrice(symbol: string): Promise<number | null> {
 }
 
 export async function GET(req: Request) {
-    // secure cron with a secret
-    const { searchParams } = new URL(req.url)
-    const secret = searchParams.get('secret')
-    if (secret !== process.env.CRON_SECRET) {
+    // Secret en header Authorization: Bearer <token> — nunca en query params (quedan en logs)
+    const authHeader = req.headers.get('authorization') ?? ''
+    const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : ''
+    const cronSecret = process.env.CRON_SECRET ?? ''
+
+    if (!cronSecret || !token) {
+        return new NextResponse('Unauthorized', { status: 401 })
+    }
+
+    // Comparación timing-safe para prevenir timing attacks en secrets
+    const tokenBuf = Buffer.from(token.padEnd(cronSecret.length))
+    const secretBuf = Buffer.from(cronSecret.padEnd(token.length))
+    const match = tokenBuf.length === secretBuf.length &&
+        crypto.timingSafeEqual(
+            Buffer.from(token.padEnd(cronSecret.length).slice(0, Math.max(token.length, cronSecret.length))),
+            Buffer.from(cronSecret.padEnd(token.length).slice(0, Math.max(token.length, cronSecret.length)))
+        ) && token.length === cronSecret.length
+
+    if (!match) {
         return new NextResponse('Unauthorized', { status: 401 })
     }
 

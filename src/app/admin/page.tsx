@@ -1,7 +1,10 @@
-import { getAdminMetrics } from './queries'
+import { getAdminMetrics, getUserGrowthData, getRevenueHistoryData } from './queries'
 import { Card } from '@/components/ui/card'
 import { Users, DollarSign, TrendingUp, Star, ArrowUpRight, Activity, Palette } from 'lucide-react'
 import Link from 'next/link'
+import { UserGrowthChart } from './user-growth-chart'
+import { RevenueChart } from './revenue-chart'
+import { AdminAnimations } from './components/admin-animations'
 
 export default async function AdminDashboardPage({
     searchParams
@@ -9,7 +12,11 @@ export default async function AdminDashboardPage({
     searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }) {
     const sp = await searchParams
-    const metrics = await getAdminMetrics()
+    const [metrics, userGrowth, revenueHistory] = await Promise.all([
+        getAdminMetrics(),
+        getUserGrowthData(),
+        getRevenueHistoryData(),
+    ])
 
     interface MetricCard {
         name: string
@@ -81,7 +88,7 @@ export default async function AdminDashboardPage({
                 {cards.map((card) => (
                     <div
                         key={card.name}
-                        className={`p-6 rounded-2xl bg-zinc-900/40 backdrop-blur-md border ${card.border} hover:bg-zinc-900/60 transition-all group`}
+                        className={`admin-metric-card p-6 rounded-2xl bg-zinc-900/40 backdrop-blur-md border ${card.border} hover:bg-zinc-900/60 transition-all group`}
                     >
                         <div className="flex justify-between items-start mb-4">
                             <div className={`p-2 rounded-xl ${card.bg}`}>
@@ -98,73 +105,47 @@ export default async function AdminDashboardPage({
                 ))}
             </div>
 
-            {/* Growth Charts Section (Placeholder for now, can be populated with real historical data) */}
+            {/* Growth Charts Section */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="p-8 rounded-3xl bg-zinc-900/20 border border-white/5 backdrop-blur-sm min-h-[400px] flex flex-col">
+                <div className="admin-chart-card p-8 rounded-3xl bg-zinc-900/20 border border-white/5 backdrop-blur-sm min-h-[400px] flex flex-col">
                     <div className="flex justify-between items-center mb-10">
                         <div>
                             <h3 className="text-lg font-bold text-white">Crecimiento de Registros</h3>
                             <p className="text-xs text-zinc-500 mt-1">Nuevos usuarios por semana</p>
                         </div>
-                        <div className="px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px] text-emerald-400 font-bold tracking-widest uppercase flex items-center gap-1">
-                            <TrendingUp className="w-3 h-3" /> +12%
+                        <div className={`px-3 py-1 rounded-full text-[10px] font-bold tracking-widest uppercase flex items-center gap-1 ${
+                            userGrowth.growthPct >= 0
+                                ? 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-400'
+                                : 'bg-red-500/10 border border-red-500/20 text-red-400'
+                        }`}>
+                            <TrendingUp className="w-3 h-3" />
+                            {userGrowth.growthPct >= 0 ? '+' : ''}{userGrowth.growthPct}%
                         </div>
                     </div>
-
-                    <div className="flex-1 flex items-center justify-center border border-dashed border-white/10 rounded-2xl bg-white/5">
-                        <span className="text-zinc-600 font-medium text-sm italic">Gráfico de crecimiento de usuarios (Próximamente)</span>
-                    </div>
+                    <UserGrowthChart data={userGrowth.data} />
                 </div>
 
-                <div className="p-8 rounded-3xl bg-zinc-900/20 border border-white/5 backdrop-blur-sm min-h-[400px] flex flex-col">
+                <div className="admin-chart-card p-8 rounded-3xl bg-zinc-900/20 border border-white/5 backdrop-blur-sm min-h-[400px] flex flex-col">
                     <div className="flex justify-between items-center mb-10">
                         <div>
                             <h3 className="text-lg font-bold text-white">Ganancias Netas</h3>
                             <p className="text-xs text-zinc-500 mt-1">Evolución de ingresos recurrentes</p>
                         </div>
-                        <div className="px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-[10px] text-indigo-400 font-bold tracking-widest uppercase flex items-center gap-1">
-                            <ArrowUpRight className="w-3 h-3" /> Máximo histórico
+                        <div className={`px-3 py-1 rounded-full text-[10px] font-bold tracking-widest uppercase flex items-center gap-1 ${
+                            revenueHistory.isRecord
+                                ? 'bg-indigo-500/10 border border-indigo-500/20 text-indigo-400'
+                                : 'bg-zinc-800 border border-zinc-700 text-zinc-400'
+                        }`}>
+                            <ArrowUpRight className="w-3 h-3" />
+                            {revenueHistory.isRecord ? 'Máximo histórico' : 'Últimas 12 sem.'}
                         </div>
                     </div>
-
-                    <div className="flex-1 flex items-center justify-center border border-dashed border-white/10 rounded-2xl bg-white/5">
-                        <span className="text-zinc-600 font-medium text-sm italic">Gráfico de ingresos históricos (Próximamente)</span>
-                    </div>
+                    <RevenueChart data={revenueHistory.data} />
                 </div>
             </div>
 
-            <AdminAnimations />
+            <AdminAnimations selector=".admin-metric-card" animation={{ y: 30, opacity: 0, duration: 0.8, stagger: 0.1, ease: 'power3.out' }} />
+            <AdminAnimations selector=".admin-chart-card" animation={{ scale: 0.95, opacity: 0, duration: 1, stagger: 0.2, delay: 0.4, ease: 'power2.out' }} />
         </div>
-    )
-}
-
-function AdminAnimations() {
-    return (
-        <script dangerouslySetInnerHTML={{
-            __html: `
-                if (typeof gsap !== 'undefined') {
-                    // Animate metrics cards
-                    gsap.from(".grid > div:first-child > div", {
-                        y: 30,
-                        opacity: 0,
-                        duration: 0.8,
-                        stagger: 0.1,
-                        ease: "power3.out",
-                        clearProps: "all"
-                    });
-
-                    // Animate charts containers
-                    gsap.from(".grid-cols-1.lg\\\\:grid-cols-2 > div", {
-                        scale: 0.95,
-                        opacity: 0,
-                        duration: 1,
-                        stagger: 0.2,
-                        delay: 0.4,
-                        ease: "elastic.out(1, 0.8)",
-                        clearProps: "all"
-                    });
-                }
-            `
-        }} />
     )
 }

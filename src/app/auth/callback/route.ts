@@ -2,10 +2,28 @@ import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
 
+// Rutas internas permitidas como destino post-login
+const ALLOWED_NEXT_PATHS = new Set([
+    'dashboard',
+    'dashboard/portfolio',
+    'dashboard/market',
+    'dashboard/analytics',
+    'dashboard/settings',
+    'dashboard/alerts',
+    'dashboard/diagnostico',
+])
+
+function sanitizeNext(next: string | null): string {
+    if (!next) return 'dashboard'
+    // Eliminar protocolo, doble slash y cualquier intento de redirect externo
+    const stripped = next.replace(/^\/+/, '').split('?')[0].split('#')[0]
+    return ALLOWED_NEXT_PATHS.has(stripped) ? stripped : 'dashboard'
+}
+
 export async function GET(request: Request) {
     const { searchParams, origin } = new URL(request.url)
     const code = searchParams.get('code')
-    const next = searchParams.get('next') ?? 'dashboard'
+    const next = sanitizeNext(searchParams.get('next'))
 
     if (code) {
         const cookieStore = await cookies()
@@ -28,9 +46,7 @@ export async function GET(request: Request) {
         )
         const { error } = await supabase.auth.exchangeCodeForSession(code)
         if (!error) {
-            // Use the origin from the request to ensure we stay on the same domain (localhost vs production)
-            const targetPath = next.startsWith('/') ? next.slice(1) : next
-            return NextResponse.redirect(`${origin}/${targetPath}`)
+            return NextResponse.redirect(`${origin}/${next}`)
         }
     }
 
