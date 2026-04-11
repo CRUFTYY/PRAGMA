@@ -484,6 +484,5 @@ export const NewsWidget = memo(function NewsWidget({ symbols }: NewsWidgetProps)
                     )}
                 </div>
             </div>
-        </>
     )
 })
