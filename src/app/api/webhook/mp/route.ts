@@ -7,10 +7,16 @@ import { fetchExchangeRates } from '@/lib/exchange'
 import { sendWelcomeEmail } from '@/app/admin/actions'
 import { revalidatePath } from 'next/cache'
 
-// Cliente de Supabase de uso administrativo (usando las mismas keys del env)
+// Cliente administrativo: usa service_role key si está disponible (bypasea RLS),
+// si no cae en ANON key con advertencia. Configurar SUPABASE_SERVICE_ROLE_KEY
+// en Supabase Dashboard → Settings → API → service_role para hardening máximo.
+const supabaseAdminKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    console.warn('[Webhook MP] SUPABASE_SERVICE_ROLE_KEY no configurada. Usando ANON key — asegurate de que RLS permita updates en profiles desde este contexto.')
+}
 const supabaseAdmin = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+    supabaseAdminKey
 )
 
 const client = new MercadoPagoConfig({ accessToken: process.env.MERCADOPAGO_ACCESS_TOKEN || '' })
@@ -38,19 +44,31 @@ export async function POST(req: Request) {
         const topic = urlParams.get('topic') || body?.type || urlParams.get('type')
         const entityId = body?.data?.id || urlParams.get('data.id') || urlParams.get('id')
 
-        // Validar firma si el secreto está configurado
-        if (secret && xSignature && entityId) {
-            const manifest = `id:${entityId};request-id:${xRequestId};ts:${ts};`
-            const hmac = crypto.createHmac('sha256', secret)
-            hmac.update(manifest)
-            const checkHmac = hmac.digest('hex')
-
-            if (checkHmac !== v1) {
-                console.error('[Webhooks MP] Firma inválida detectada. Acceso denegado.')
-                return new NextResponse('Invalid signature', { status: 401 })
-            }
-            console.log(`[Webhooks MP] Firma validada correctamente para recurso ${entityId}`)
+        // Validación HMAC obligatoria — fallo duro si el secreto no está configurado
+        if (!secret) {
+            console.error('[Webhooks MP] MERCADOPAGO_WEBHOOK_SECRET no configurado. Rechazando request.')
+            return new NextResponse('Service misconfigured', { status: 500 })
         }
+        if (!xSignature || !entityId) {
+            console.error('[Webhooks MP] Firma o entityId ausentes. Rechazando request.')
+            return new NextResponse('Invalid signature', { status: 401 })
+        }
+
+        const manifest = `id:${entityId};request-id:${xRequestId};ts:${ts};`
+        const hmac = crypto.createHmac('sha256', secret)
+        hmac.update(manifest)
+        const checkHmac = hmac.digest('hex')
+
+        const expectedBuf = Buffer.from(checkHmac, 'hex')
+        const receivedBuf = Buffer.from(v1, 'hex')
+        const signaturesMatch = expectedBuf.length === receivedBuf.length &&
+            crypto.timingSafeEqual(expectedBuf, receivedBuf)
+
+        if (!signaturesMatch) {
+            console.error('[Webhooks MP] Firma inválida detectada. Acceso denegado.')
+            return new NextResponse('Invalid signature', { status: 401 })
+        }
+        console.log(`[Webhooks MP] Firma validada correctamente para recurso ${entityId}`)
 
         // (No recalculamos ARS aquí — el monto real viene de MP)
         // 2. Extracción de Payload moved up to validation
@@ -164,6 +182,16 @@ export async function POST(req: Request) {
 
             if (paymentData.status === 'approved' && paymentData.external_reference) {
                 const userId = paymentData.external_reference as string
+
+                // Idempotency check — misma protección que en suscripciones
+                const existingPayment = await prisma.payments.findFirst({
+                    where: { external_id: entityId }
+                })
+                if (existingPayment) {
+                    console.log(`Webhook: Pago único ${entityId} ya procesado. Ignorando duplicado.`)
+                    return new NextResponse('OK', { status: 200 })
+                }
+
                 const { error: updateError } = await supabaseAdmin
                     .from('profiles')
                     .update({ is_pro: true })

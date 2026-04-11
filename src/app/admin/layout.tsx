@@ -2,8 +2,7 @@ import { createClient } from '@/lib/supabase-server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import Footer from '@/components/footer'
-import { Shield, Home, Users, CreditCard, DollarSign, Settings as SettingsIcon, LogOut } from 'lucide-react'
-import Script from 'next/script'
+import { Shield, Home, Users, CreditCard, DollarSign, Settings as SettingsIcon, LogOut, Palette } from 'lucide-react'
 
 export const dynamic = 'force-dynamic'
 const ADMIN_EMAIL = 'crufty01@gmail.com'
@@ -27,17 +26,20 @@ export default async function AdminLayout({
         { name: 'Usuarios', href: '/admin/users', icon: Users },
         { name: 'Pagos', href: '/admin/payments', icon: CreditCard },
         { name: 'Suscripción', href: '/admin/pricing', icon: SettingsIcon },
+        { name: 'Design System', href: '/admin/brand', icon: Palette },
     ]
 
     return (
         <div id="admin-root">
-            <Script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" strategy="lazyOnload" />
             <div className="min-h-screen bg-[var(--app-bg)] flex flex-col md:grid md:grid-cols-[280px_1fr]">
                 {/* Admin Sidebar */}
                 <aside className="hidden md:flex flex-col border-r border-white/10 bg-black/40 backdrop-blur-3xl p-6 h-screen sticky top-0 overflow-y-auto">
                     <div className="flex items-center gap-3 mb-10">
-                        <img src="/logo.svg" alt="PRAGMA.investments" className="w-8 h-8 pointer-events-none select-none" />
-                        <span className="text-white font-black tracking-tighter text-xl uppercase">PRAGMA.investments <span className="text-[var(--nav-text-active)] text-[10px] font-bold tracking-widest ml-1 opacity-80">ADMIN</span></span>
+                        <img src="/logo.svg" alt="PRAGMA.investments" className="w-8 h-8 pointer-events-none select-none flex-shrink-0" />
+                        <div className="min-w-0">
+                            <p className="text-white font-black tracking-tighter text-base uppercase leading-tight truncate">PRAGMA.investments</p>
+                            <p className="text-[var(--nav-text-active)] text-[10px] font-bold tracking-widest opacity-80 uppercase">ADMIN</p>
+                        </div>
                     </div>
 
                     <nav className="flex-1 space-y-2">

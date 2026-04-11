@@ -73,7 +73,7 @@ export async function GET(request: Request) {
 
     } catch (error: any) {
         console.error('Error fetching market news:', error)
-        return new NextResponse(JSON.stringify({ error: error.message || 'Failed to fetch news', stack: error.stack, news: [] }), { 
+        return new NextResponse(JSON.stringify({ error: 'Failed to fetch news', news: [] }), {
             status: 500,
             headers: { 'Content-Type': 'application/json' }
         });

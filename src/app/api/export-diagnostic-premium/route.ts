@@ -4,9 +4,17 @@ import fs from 'fs'
 // @ts-ignore
 import XlsxPopulate from 'xlsx-populate'
 import { format } from 'date-fns'
+import { createClient } from '@/lib/supabase-server'
 
 export async function POST(request: Request) {
     try {
+        // Auth gate — endpoint must be user-scoped
+        const supabase = await createClient()
+        const { data: { user } } = await supabase.auth.getUser()
+        if (!user) {
+            return new NextResponse('Unauthorized', { status: 401 })
+        }
+
         const payload = await request.json()
         const templatePath = path.join(process.cwd(), 'public', 'excel', 'diagnostic_template.xlsx')
 
