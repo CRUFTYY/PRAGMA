@@ -35,6 +35,10 @@ export function RevenueChart({ data }: Props) {
     const hasARS = data.some(d => d.ARS > 0)
     const hasUSD = data.some(d => d.USD > 0)
 
+    // Recharts v3: value es TValue | undefined, name es TName (nunca undefined)
+    const tooltipFormatter = (value: number | undefined, name: string) =>
+        [`${name === "ARS" ? "$" : "USD "}${(value ?? 0).toLocaleString()}`, name] as [string, string]
+
     return (
         <div className="flex-1">
             <ResponsiveContainer width="100%" height="100%">
@@ -60,10 +64,7 @@ export function RevenueChart({ data }: Props) {
                             color: "#fff",
                             fontSize: "12px",
                         }}
-                        formatter={(value: number | undefined, name: string | undefined) => [
-                            `${name === "ARS" ? "$" : "USD "}${(value ?? 0).toLocaleString()}`,
-                            name ?? "",
-                        ]}
+                        formatter={tooltipFormatter}
                         labelStyle={{ color: "#71717a" }}
                     />
                     {(hasARS || (!hasARS && !hasUSD)) && (
