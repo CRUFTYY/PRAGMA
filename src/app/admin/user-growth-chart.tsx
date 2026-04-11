@@ -54,7 +54,7 @@ export function UserGrowthChart({ data }: Props) {
                             color: "#fff",
                             fontSize: "12px",
                         }}
-                        formatter={(value: number | undefined) => [value ?? 0, "Usuarios"]}
+                        formatter={(value) => [(value as number) ?? 0, "Usuarios"]}
                         labelStyle={{ color: "#71717a" }}
                     />
                     <Area
