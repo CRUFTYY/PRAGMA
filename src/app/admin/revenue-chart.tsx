@@ -60,8 +60,8 @@ export function RevenueChart({ data }: Props) {
                             color: "#fff",
                             fontSize: "12px",
                         }}
-                        formatter={(value: number, name: string) => [
-                            `${name === "ARS" ? "$" : "USD "}${value.toLocaleString()}`,
+                        formatter={(value: number | undefined, name: string) => [
+                            `${name === "ARS" ? "$" : "USD "}${(value ?? 0).toLocaleString()}`,
                             name,
                         ]}
                         labelStyle={{ color: "#71717a" }}
