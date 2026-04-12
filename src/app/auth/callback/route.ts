@@ -44,8 +44,12 @@ export async function GET(request: Request) {
                 },
             }
         )
+        const isPopup = searchParams.get('popup') === '1'
         const { error } = await supabase.auth.exchangeCodeForSession(code)
         if (!error) {
+            if (isPopup) {
+                return NextResponse.redirect(`${origin}/auth/popup-callback`)
+            }
             return NextResponse.redirect(`${origin}/${next}`)
         }
     }
