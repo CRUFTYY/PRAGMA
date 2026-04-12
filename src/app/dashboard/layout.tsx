@@ -106,6 +106,7 @@ export default async function DashboardLayout({
         .map(([sym]) => sym)
 
     return (
+        <>
         <PopupClose />
         <PriceProvider
             initialPrices={{}}
@@ -138,5 +139,6 @@ export default async function DashboardLayout({
                 </main>
             </div>
         </PriceProvider>
+        </>
     )
 }
