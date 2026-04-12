@@ -2,9 +2,35 @@
 
 import { createClient } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
-import { useGoogleLogin } from '@react-oauth/google'
+import { useEffect, useRef, useCallback } from 'react'
 import { motion } from 'framer-motion'
 import { MagneticWrapper } from '@/components/ui/magnetic-wrapper'
+
+interface CredentialResponse {
+    credential: string
+}
+
+declare global {
+    interface Window {
+        google?: {
+            accounts: {
+                id: {
+                    initialize: (config: {
+                        client_id: string
+                        callback: (response: CredentialResponse) => void
+                        auto_select?: boolean
+                        cancel_on_tap_outside?: boolean
+                    }) => void
+                    prompt: (momentListener?: (notification: {
+                        isNotDisplayed: () => boolean
+                        isSkippedMoment: () => boolean
+                        getNotDisplayedReason: () => string
+                    }) => void) => void
+                }
+            }
+        }
+    }
+}
 
 interface AuthButtonProps {
     className?: string
@@ -14,31 +40,70 @@ interface AuthButtonProps {
 export default function AuthButton({ className, text }: AuthButtonProps) {
     const supabase = createClient()
     const router = useRouter()
+    const initialized = useRef(false)
 
-    const login = useGoogleLogin({
-        flow: 'implicit',
-        onSuccess: async (response) => {
-            const { error } = await supabase.auth.signInWithIdToken({
-                provider: 'google',
-                token: response.id_token,
-            })
+    const initGSI = useCallback(() => {
+        if (initialized.current || !window.google?.accounts) return
 
-            if (error) {
-                console.error('Error al iniciar sesión:', error)
-                return
+        window.google.accounts.id.initialize({
+            client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID!,
+            callback: async ({ credential }) => {
+                const { error } = await supabase.auth.signInWithIdToken({
+                    provider: 'google',
+                    token: credential,
+                })
+                if (!error) {
+                    router.push('/dashboard')
+                } else {
+                    console.error('Error al iniciar sesión:', error)
+                }
+            },
+            auto_select: false,
+            cancel_on_tap_outside: true,
+        })
+
+        initialized.current = true
+    }, [router, supabase])
+
+    useEffect(() => {
+        if (window.google?.accounts) {
+            initGSI()
+            return
+        }
+
+        // El script se carga via layout.tsx — esperamos que esté disponible
+        const interval = setInterval(() => {
+            if (window.google?.accounts) {
+                initGSI()
+                clearInterval(interval)
             }
+        }, 100)
 
-            router.push('/dashboard')
-        },
-        onError: (error) => {
-            console.error('Error de Google OAuth:', error)
-        },
-    })
+        return () => clearInterval(interval)
+    }, [initGSI])
+
+    const handleLogin = () => {
+        if (!window.google?.accounts) {
+            console.error('Google GSI no disponible aún')
+            return
+        }
+
+        window.google.accounts.id.prompt((notification) => {
+            if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+                // One Tap no disponible (cookies bloqueadas, sesión ya descartada, etc.)
+                // Fallback al flujo OAuth estándar
+                supabase.auth.signInWithOAuth({
+                    provider: 'google',
+                    options: { redirectTo: `${window.location.origin}/auth/callback` },
+                })
+            }
+        })
+    }
 
     return (
         <MagneticWrapper strength={0.2}>
             <motion.button
-                onClick={() => login()}
+                onClick={handleLogin}
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 transition={{ type: "spring", stiffness: 400, damping: 17 }}

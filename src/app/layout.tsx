@@ -94,6 +94,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
                     src="https://sdk.mercadopago.com/js/v2"
                     strategy="lazyOnload"
                 />
+                <Script
+                    src="https://accounts.google.com/gsi/client"
+                    strategy="lazyOnload"
+                />
                 <CookieBanner />
             </body>
         </html>
