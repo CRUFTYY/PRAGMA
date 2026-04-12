@@ -31,7 +31,7 @@ export default function AuthButton({ className, text }: AuthButtonProps) {
         if (loading) return
         setLoading(true)
 
-        const callbackURL = `${window.location.origin}/auth/callback?popup=1`
+        const callbackURL = `${window.location.origin}/auth/callback-popup`
 
         const { data, error } = await supabase.auth.signInWithOAuth({
             provider: 'google',
