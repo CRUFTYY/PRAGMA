@@ -10,6 +10,7 @@ import { OnboardingTour } from '@/components/dashboard/onboarding-tour'
 import Footer from '@/components/footer'
 import { OfflineBanner } from '@/components/dashboard/offline-banner'
 import { UpgradeBanner } from '@/components/dashboard/upgrade-prompt'
+import { PopupClose } from '@/components/dashboard/popup-close'
 
 import { cookies } from 'next/headers'
 
@@ -105,6 +106,7 @@ export default async function DashboardLayout({
         .map(([sym]) => sym)
 
     return (
+        <PopupClose />
         <PriceProvider
             initialPrices={{}}
             initialRates={initialRates}
