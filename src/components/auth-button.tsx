@@ -2,34 +2,9 @@
 
 import { createClient } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { MagneticWrapper } from '@/components/ui/magnetic-wrapper'
-
-interface CredentialResponse {
-    credential: string
-}
-
-declare global {
-    interface Window {
-        google?: {
-            accounts: {
-                id: {
-                    initialize: (config: {
-                        client_id: string
-                        callback: (response: CredentialResponse) => void
-                        auto_select?: boolean
-                    }) => void
-                    renderButton: (element: HTMLElement, config: {
-                        type?: string
-                        size?: string
-                        width?: number
-                    }) => void
-                }
-            }
-        }
-    }
-}
 
 interface AuthButtonProps {
     className?: string
@@ -39,89 +14,96 @@ interface AuthButtonProps {
 export default function AuthButton({ className, text }: AuthButtonProps) {
     const supabase = createClient()
     const router = useRouter()
-    const googleBtnRef = useRef<HTMLDivElement>(null)
-    const initialized = useRef(false)
+    const popupRef = useRef<Window | null>(null)
+    const listenerRef = useRef<((e: MessageEvent) => void) | null>(null)
+    const [loading, setLoading] = useState(false)
 
+    // Limpiar listener si el componente se desmonta
     useEffect(() => {
-        const setup = () => {
-            if (initialized.current || !googleBtnRef.current || !window.google?.accounts) return
-
-            window.google.accounts.id.initialize({
-                client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID!,
-                callback: async ({ credential }) => {
-                    const { error } = await supabase.auth.signInWithIdToken({
-                        provider: 'google',
-                        token: credential,
-                    })
-                    if (!error) router.push('/dashboard')
-                    else console.error('Error al iniciar sesión:', error)
-                },
-                auto_select: false,
-            })
-
-            window.google.accounts.id.renderButton(googleBtnRef.current, {
-                type: 'standard',
-                size: 'large',
-                width: 500,
-            })
-
-            initialized.current = true
+        return () => {
+            if (listenerRef.current) {
+                window.removeEventListener('message', listenerRef.current)
+            }
         }
+    }, [])
 
-        // Si ya está cargado (navegación entre páginas, HMR, etc.)
-        if (window.google?.accounts) {
-            setup()
+    const handleLogin = async () => {
+        if (loading) return
+        setLoading(true)
+
+        const callbackURL = `${window.location.origin}/auth/callback?popup=1`
+
+        const { data, error } = await supabase.auth.signInWithOAuth({
+            provider: 'google',
+            options: {
+                redirectTo: callbackURL,
+                skipBrowserRedirect: true,
+            },
+        })
+
+        if (error || !data.url) {
+            setLoading(false)
             return
         }
 
-        // Cargar el script GIS y correr setup al terminar
-        const GSI_SRC = 'https://accounts.google.com/gsi/client'
-        let script = document.querySelector<HTMLScriptElement>(`script[src="${GSI_SRC}"]`)
+        // Abrir popup centrado
+        const w = 500, h = 640
+        const left = window.screenX + (window.outerWidth - w) / 2
+        const top = window.screenY + (window.outerHeight - h) / 2
+        const popup = window.open(
+            data.url,
+            'google-auth',
+            `width=${w},height=${h},left=${left},top=${top},toolbar=no,menubar=no,scrollbars=no`
+        )
 
-        if (!script) {
-            script = document.createElement('script')
-            script.src = GSI_SRC
-            script.async = true
-            document.head.appendChild(script)
+        if (!popup) {
+            // Popup bloqueado — fallback a redirect normal
+            window.location.href = data.url
+            return
         }
 
-        script.addEventListener('load', setup)
+        popupRef.current = popup
 
-        return () => {
-            script?.removeEventListener('load', setup)
+        // Escuchar mensaje de la página popup-callback
+        const handleMessage = (event: MessageEvent) => {
+            if (event.origin !== window.location.origin) return
+            if (event.data?.type === 'PRAGMA_AUTH_COMPLETE') {
+                window.removeEventListener('message', handleMessage)
+                listenerRef.current = null
+                setLoading(false)
+                router.push('/dashboard')
+                router.refresh()
+            }
         }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [])
 
-    // Fallback: si el usuario hace click antes de que GIS cargue, usar OAuth redirect
-    const handleFallback = () => {
-        if (initialized.current) return
-        supabase.auth.signInWithOAuth({
-            provider: 'google',
-            options: { redirectTo: `${window.location.origin}/auth/callback` },
-        })
+        listenerRef.current = handleMessage
+        window.addEventListener('message', handleMessage)
+
+        // Si el usuario cierra el popup manualmente, limpiar
+        const checkClosed = setInterval(() => {
+            if (popup.closed) {
+                clearInterval(checkClosed)
+                if (listenerRef.current) {
+                    window.removeEventListener('message', listenerRef.current)
+                    listenerRef.current = null
+                }
+                setLoading(false)
+            }
+        }, 500)
     }
 
     return (
         <MagneticWrapper strength={0.2}>
-            <motion.div
-                className="relative inline-flex"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
+            <motion.button
+                onClick={handleLogin}
+                disabled={loading}
+                whileHover={{ scale: loading ? 1 : 1.05 }}
+                whileTap={{ scale: loading ? 1 : 0.95 }}
                 transition={{ type: "spring", stiffness: 400, damping: 17 }}
+                className={className || "px-[var(--space-8)] py-[var(--space-3)] bg-white text-black font-semibold rounded-full hover:bg-zinc-200 hover:shadow-[0_0_20px_rgba(255,255,255,0.4)] transition-all duration-[var(--transition-base)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--btn-focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-black shadow-[var(--shadow-lg)] tracking-wide disabled:opacity-60 disabled:cursor-not-allowed"}
             >
-                {/* Capa visual — nuestro botón personalizado */}
-                <div className={className || "px-[var(--space-8)] py-[var(--space-3)] bg-white text-black font-semibold rounded-full hover:bg-zinc-200 hover:shadow-[0_0_20px_rgba(255,255,255,0.4)] transition-all duration-[var(--transition-base)] shadow-[var(--shadow-lg)] tracking-wide pointer-events-none select-none"}>
-                    {text || "Entrar con Google"}
-                </div>
-                {/* Botón real de Google — invisible pero clickeable encima */}
-                <div
-                    ref={googleBtnRef}
-                    onClick={handleFallback}
-                    className="absolute inset-0 overflow-hidden cursor-pointer"
-                    style={{ opacity: 0, borderRadius: '9999px' }}
-                />
-            </motion.div>
+                {loading ? 'Conectando...' : (text || "Entrar con Google")}
+            </motion.button>
         </MagneticWrapper>
     )
 }
