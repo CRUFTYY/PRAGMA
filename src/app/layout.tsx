@@ -7,6 +7,7 @@ import 'sileo/styles.css'
 import { Analytics } from "@vercel/analytics/react"
 import Script from 'next/script'
 import CookieBanner from '@/components/cookie-banner'
+import Providers from '@/components/providers'
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -84,7 +85,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
                         style={{ display: 'none', visibility: 'hidden' }}
                     />
                 </noscript>
-                {children}
+                <Providers>
+                    {children}
+                </Providers>
                 {process.env.NODE_ENV === 'production' && <Analytics />}
                 <Toaster theme="dark" options={{ fill: "#0A0A0B" }} />
                 <Script
