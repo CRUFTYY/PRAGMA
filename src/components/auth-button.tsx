@@ -2,7 +2,7 @@
 
 import { createClient } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
-import { getURL } from '@/lib/utils'
+import { useGoogleLogin } from '@react-oauth/google'
 import { motion } from 'framer-motion'
 import { MagneticWrapper } from '@/components/ui/magnetic-wrapper'
 
@@ -15,25 +15,30 @@ export default function AuthButton({ className, text }: AuthButtonProps) {
     const supabase = createClient()
     const router = useRouter()
 
-    const handleLogin = async () => {
-        const baseURL = getURL().replace(/\/$/, '')
+    const login = useGoogleLogin({
+        flow: 'implicit',
+        onSuccess: async (response) => {
+            const { error } = await supabase.auth.signInWithIdToken({
+                provider: 'google',
+                token: response.id_token,
+            })
 
-        const { error } = await supabase.auth.signInWithOAuth({
-            provider: 'google',
-            options: {
-                redirectTo: `${baseURL}/auth/callback`,
-            },
-        })
+            if (error) {
+                console.error('Error al iniciar sesión:', error)
+                return
+            }
 
-        if (error) {
-            console.error('Error logging in:', error)
-        }
-    }
+            router.push('/dashboard')
+        },
+        onError: (error) => {
+            console.error('Error de Google OAuth:', error)
+        },
+    })
 
     return (
         <MagneticWrapper strength={0.2}>
             <motion.button
-                onClick={handleLogin}
+                onClick={() => login()}
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 transition={{ type: "spring", stiffness: 400, damping: 17 }}
