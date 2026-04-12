@@ -2,7 +2,7 @@
 
 import { createClient } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
-import { useEffect, useRef, useCallback } from 'react'
+import { useEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
 import { MagneticWrapper } from '@/components/ui/magnetic-wrapper'
 
@@ -42,49 +42,65 @@ export default function AuthButton({ className, text }: AuthButtonProps) {
     const googleBtnRef = useRef<HTMLDivElement>(null)
     const initialized = useRef(false)
 
-    const initAndRender = useCallback(() => {
-        if (initialized.current || !window.google?.accounts || !googleBtnRef.current) return
-
-        window.google.accounts.id.initialize({
-            client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID!,
-            callback: async ({ credential }) => {
-                const { error } = await supabase.auth.signInWithIdToken({
-                    provider: 'google',
-                    token: credential,
-                })
-                if (!error) {
-                    router.push('/dashboard')
-                } else {
-                    console.error('Error al iniciar sesión:', error)
-                }
-            },
-            auto_select: false,
-        })
-
-        // Render el botón real de Google con ancho grande — overflow:hidden lo recorta al área visible
-        window.google.accounts.id.renderButton(googleBtnRef.current, {
-            type: 'standard',
-            size: 'large',
-            width: 500,
-        })
-
-        initialized.current = true
-    }, [router, supabase])
-
     useEffect(() => {
+        const setup = () => {
+            if (initialized.current || !googleBtnRef.current || !window.google?.accounts) return
+
+            window.google.accounts.id.initialize({
+                client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID!,
+                callback: async ({ credential }) => {
+                    const { error } = await supabase.auth.signInWithIdToken({
+                        provider: 'google',
+                        token: credential,
+                    })
+                    if (!error) router.push('/dashboard')
+                    else console.error('Error al iniciar sesión:', error)
+                },
+                auto_select: false,
+            })
+
+            window.google.accounts.id.renderButton(googleBtnRef.current, {
+                type: 'standard',
+                size: 'large',
+                width: 500,
+            })
+
+            initialized.current = true
+        }
+
+        // Si ya está cargado (navegación entre páginas, HMR, etc.)
         if (window.google?.accounts) {
-            initAndRender()
+            setup()
             return
         }
-        // El script GIS se carga via layout.tsx — esperamos que esté listo
-        const interval = setInterval(() => {
-            if (window.google?.accounts) {
-                initAndRender()
-                clearInterval(interval)
-            }
-        }, 100)
-        return () => clearInterval(interval)
-    }, [initAndRender])
+
+        // Cargar el script GIS y correr setup al terminar
+        const GSI_SRC = 'https://accounts.google.com/gsi/client'
+        let script = document.querySelector<HTMLScriptElement>(`script[src="${GSI_SRC}"]`)
+
+        if (!script) {
+            script = document.createElement('script')
+            script.src = GSI_SRC
+            script.async = true
+            document.head.appendChild(script)
+        }
+
+        script.addEventListener('load', setup)
+
+        return () => {
+            script?.removeEventListener('load', setup)
+        }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
+
+    // Fallback: si el usuario hace click antes de que GIS cargue, usar OAuth redirect
+    const handleFallback = () => {
+        if (initialized.current) return
+        supabase.auth.signInWithOAuth({
+            provider: 'google',
+            options: { redirectTo: `${window.location.origin}/auth/callback` },
+        })
+    }
 
     return (
         <MagneticWrapper strength={0.2}>
@@ -101,6 +117,7 @@ export default function AuthButton({ className, text }: AuthButtonProps) {
                 {/* Botón real de Google — invisible pero clickeable encima */}
                 <div
                     ref={googleBtnRef}
+                    onClick={handleFallback}
                     className="absolute inset-0 overflow-hidden cursor-pointer"
                     style={{ opacity: 0, borderRadius: '9999px' }}
                 />
