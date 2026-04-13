@@ -37,6 +37,17 @@ export function downloadJSON(data: any[], filename: string) {
     URL.revokeObjectURL(url)
 }
 
+export function generateCSVString(data: any[]): string {
+    if (!data || data.length === 0) return ''
+    const headers = Object.keys(data[0])
+    const rows = data.map(row => headers.map(header => {
+        const val = row[header]
+        if (typeof val === 'string') return `"${val.replace(/"/g, '""')}"`
+        return val
+    }).join(','))
+    return [headers.join(','), ...rows].join('\n')
+}
+
 export function downloadCSV(data: any[], filename: string) {
     if (!data || data.length === 0) throw new Error("Sin datos")
     const headers = Object.keys(data[0])

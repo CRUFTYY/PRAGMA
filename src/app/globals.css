@@ -485,37 +485,35 @@
   --sileo-width: auto !important;
 }
 
-/* Sileo: El contenedor es un pasillo transparente */
+/* Sileo: contenedor shell transparente */
 [data-sileo-toast] {
-  width: auto !important;
-  max-width: none !important;
-  pointer-events: none !important;
   width: 350px !important;
-  pointer-events: none !important; /* El shell no captura clicks */
+  pointer-events: none !important;
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
-  display: flex !important;
-  justify-content: center !important; /* Centramos la píldora real */
   overflow: visible !important;
 }
 
-/* El elemento visible es el único sólido y clicable */
-[data-sileo-toast] .sileo-item, 
-[data-sileo-toast] .sileo-element,
-[data-sileo-toast] > div {
-  pointer-events: auto !important; /* Captura clicks solo aquí */
-  background: var(--sileo-tone-bg) !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  border-radius: 999px !important; /* Forma de píldora redonda */
-  padding: 10px 20px !important;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.9) !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: 12px !important;
-  white-space: nowrap !important; /* Crucial para evitar el 'Exp' truncado */
-  width: max-content !important;
-  min-width: 200px !important;
+/* Ocultar SVG nativo (usa filtro gooey que causa el halo negro) */
+[data-sileo-canvas] {
+  display: none !important;
+}
+
+/* Pill background solo en el header — no en [data-sileo-content] */
+[data-sileo-header] {
+  background: #0A0A0B !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.7) !important;
+  pointer-events: auto !important;
+  white-space: nowrap !important;
+  padding: 0 16px !important;
+}
+
+/* Asegurar que el content expandido no pinte fondo grande */
+[data-sileo-content] {
+  background: transparent !important;
 }
 
 [data-sileo-toast] [data-sileo-title], .sileo-title {

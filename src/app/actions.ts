@@ -147,6 +147,58 @@ export async function deleteAccount() {
     revalidatePath('/')
 }
 
+export async function updateRiskProfile(riskProfile: string) {
+    const allowed = ['conservador', 'moderado', 'agresivo']
+    if (!allowed.includes(riskProfile)) throw new Error('Invalid risk profile')
+
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) throw new Error("Unauthorized")
+
+    const { error } = await supabase
+        .from('profiles')
+        .update({ risk_profile: riskProfile })
+        .eq('id', user.id)
+
+    if (error) throw new Error("Failed to update risk profile")
+    revalidatePath('/dashboard')
+}
+
+export async function toggleBackup(enabled: boolean) {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) throw new Error("Unauthorized")
+
+    const { error } = await supabase
+        .from('profiles')
+        .update({ backup_enabled: enabled })
+        .eq('id', user.id)
+
+    if (error) throw new Error("Failed to update backup setting")
+    revalidatePath('/dashboard')
+}
+
+export async function fetchPaymentHistory() {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return []
+
+    const payments = await prisma.payments.findMany({
+        where: { user_id: user.id },
+        orderBy: { created_at: 'desc' },
+        take: 10
+    })
+
+    return payments.map(p => ({
+        id: p.id,
+        amount: p.amount.toNumber(),
+        currency: p.currency,
+        status: p.status as string,
+        method: p.method,
+        created_at: p.created_at.toISOString(),
+    }))
+}
+
 export async function cancelSubscription() {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
