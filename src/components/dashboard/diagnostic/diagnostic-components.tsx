@@ -156,7 +156,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
         return amountToConvert
     }
 
-    // Filtros por Período y Contexto
+    // Filtro por Período (base — no afecta ingresos ni KPIs globales)
     const filteredExpenses = useMemo(() => {
         const now = new Date()
         let startDate = new Date(0)
@@ -165,22 +165,29 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
         if (period === '6M') startDate = subMonths(now, 6)
         if (period === '12M') startDate = subMonths(now, 12)
         if (period === 'YTD') startDate = startOfYear(now)
+        return expenses.filter(e => isAfter(new Date(e.executed_at), startDate))
+    }, [expenses, period])
 
-        return expenses.filter(e => {
-            const exeDate = new Date(e.executed_at)
-            if (!isAfter(exeDate, startDate)) return false
-            if (contextFilter && !e.is_income && e.context !== contextFilter) return false
-            return true
-        })
-    }, [expenses, period, contextFilter])
+    // Gastos filtrados por contexto (solo afecta la vista de gastos, no ingresos)
+    const contextFilteredGastos = useMemo(() => {
+        return filteredExpenses.filter(e =>
+            !e.is_income && (!contextFilter || e.context === contextFilter)
+        )
+    }, [filteredExpenses, contextFilter])
 
     // Derivados Matemáticos en ViewCurrency
-    const dataGastos = filteredExpenses.filter(e => !e.is_income)
+    const dataGastos = contextFilteredGastos
     const dataIngresos = filteredExpenses.filter(e => e.is_income)
 
     const totalGastos = dataGastos.reduce((acc, curr) => acc + convertToViewCurrency(Number(curr.amount), curr.currency), 0)
     const totalIngresos = dataIngresos.reduce((acc, curr) => acc + convertToViewCurrency(Number(curr.amount), curr.currency), 0)
     const capitalLibre = totalIngresos - totalGastos
+
+    // KPIs del período completo (sin filtro de contexto) — para hero card y sweep
+    const periodTotalGastos = useMemo(() =>
+        filteredExpenses.filter(e => !e.is_income).reduce((acc, curr) => acc + convertToViewCurrency(Number(curr.amount), curr.currency), 0)
+    , [filteredExpenses, viewCurrency, exchangeRates])
+    const periodCapitalLibre = totalIngresos - periodTotalGastos
 
     const dailyFlows = useMemo(() => {
         const flows: Record<string, { income: number, expense: number, net: number }> = {}
@@ -371,25 +378,26 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
 
     const comboData = useMemo(() => {
         const byMonth: Record<string, any> = {}
-        filteredExpenses.forEach(e => {
-            const dateStr = typeof e.executed_at === 'string' ? e.executed_at : e.executed_at.toISOString()
-            const month = dateStr.substring(0, 7)
-            const amountConverted = convertToViewCurrency(Number(e.amount), e.currency)
-            
-            if (!byMonth[month]) {
-                byMonth[month] = { name: month, VITAL: 0, ESTRATEGICO: 0, FLEXIBLE: 0, ELIMINABLE: 0, Ingreso: 0 }
-            }
-            if (e.is_income) {
-                byMonth[month].Ingreso += amountConverted
-            } else {
-                byMonth[month][e.importance_level] += amountConverted
-            }
+        const ensureMonth = (month: string) => {
+            if (!byMonth[month]) byMonth[month] = { name: month, VITAL: 0, ESTRATEGICO: 0, FLEXIBLE: 0, ELIMINABLE: 0, Ingreso: 0 }
+        }
+        // Ingresos: siempre del período completo (no tienen contexto)
+        filteredExpenses.filter(e => e.is_income).forEach(e => {
+            const month = (typeof e.executed_at === 'string' ? e.executed_at : e.executed_at.toISOString()).substring(0, 7)
+            ensureMonth(month)
+            byMonth[month].Ingreso += convertToViewCurrency(Number(e.amount), e.currency)
+        })
+        // Gastos: solo los del contexto seleccionado
+        contextFilteredGastos.forEach(e => {
+            const month = (typeof e.executed_at === 'string' ? e.executed_at : e.executed_at.toISOString()).substring(0, 7)
+            ensureMonth(month)
+            byMonth[month][e.importance_level] += convertToViewCurrency(Number(e.amount), e.currency)
         })
         return Object.values(byMonth).sort((a: any, b: any) => a.name.localeCompare(b.name))
-    }, [filteredExpenses, viewCurrency, exchangeRates])
+    }, [filteredExpenses, contextFilteredGastos, viewCurrency, exchangeRates])
 
     const cashFlowData = [
-        { name: 'Flujo Consolidado', Ingresos: totalIngresos, Gastos: totalGastos, Libre: capitalLibre > 0 ? capitalLibre : 0 }
+        { name: 'Flujo Consolidado', Ingresos: totalIngresos, Gastos: periodTotalGastos, Libre: periodCapitalLibre > 0 ? periodCapitalLibre : 0 }
     ]
 
     const categoryData = useMemo(() => {
@@ -413,16 +421,21 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
 
     const walletPerformanceData = useMemo(() => {
         const byWallet: Record<string, { name: string, Ingresos: number, Egresos: number }> = {}
-        filteredExpenses.forEach(e => {
-            const wName = e.wallet_id ? (wallets.find(w => w.id === e.wallet_id)?.name || 'Anónima') : 'Pre-Registro'
+        const getWName = (e: Expense) => e.wallet_id ? (wallets.find(w => w.id === e.wallet_id)?.name || 'Anónima') : 'Pre-Registro'
+        // Ingresos: siempre del período completo
+        filteredExpenses.filter(e => e.is_income).forEach(e => {
+            const wName = getWName(e)
             if (!byWallet[wName]) byWallet[wName] = { name: wName, Ingresos: 0, Egresos: 0 }
-            
-            const amt = convertToViewCurrency(Number(e.amount), e.currency)
-            if (e.is_income) byWallet[wName].Ingresos += amt
-            else byWallet[wName].Egresos += amt
+            byWallet[wName].Ingresos += convertToViewCurrency(Number(e.amount), e.currency)
+        })
+        // Egresos: solo del contexto seleccionado
+        contextFilteredGastos.forEach(e => {
+            const wName = getWName(e)
+            if (!byWallet[wName]) byWallet[wName] = { name: wName, Ingresos: 0, Egresos: 0 }
+            byWallet[wName].Egresos += convertToViewCurrency(Number(e.amount), e.currency)
         })
         return Object.values(byWallet).sort((a, b) => (b.Ingresos + b.Egresos) - (a.Ingresos + a.Egresos))
-    }, [filteredExpenses, wallets, viewCurrency, exchangeRates])
+    }, [filteredExpenses, contextFilteredGastos, wallets, viewCurrency, exchangeRates])
 
     // Mutaciones de Caja Central
     const handleAdd = async (e: React.FormEvent) => {
@@ -512,7 +525,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
     }
 
     const handleSweep = React.useCallback(async (isSilent = false) => {
-        if (capitalLibre <= 0) {
+        if (periodCapitalLibre <= 0) {
             if (!isSilent) toast.error('Capital nulo o insuficiente para liquidar.')
             return
         }
@@ -541,7 +554,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
             }
             setIsSweeping(false)
         }
-    }, [capitalLibre, filteredExpenses])
+    }, [periodCapitalLibre, filteredExpenses])
 
     // Mutaciones de Productos Estáticos
     const handleSaveProduct = async () => {
@@ -712,10 +725,15 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
     const categoryTotal = React.useMemo(() => categoryData.reduce((acc, curr) => acc + curr.value, 0), [categoryData])
 
     const bitacoraLimit = 15;
-    const totalPages = Math.max(1, Math.ceil(expenses.length / bitacoraLimit));
+    const bitacoraItems = React.useMemo(() => {
+        if (!contextFilter) return expenses
+        return expenses.filter(e => e.is_income || e.context === contextFilter)
+    }, [expenses, contextFilter])
+    React.useEffect(() => { setBitacoraPage(1) }, [contextFilter])
+    const totalPages = Math.max(1, Math.ceil(bitacoraItems.length / bitacoraLimit));
     const paginatedExpenses = React.useMemo(() => {
-        return expenses.slice((bitacoraPage - 1) * bitacoraLimit, bitacoraPage * bitacoraLimit);
-    }, [expenses, bitacoraPage]);
+        return bitacoraItems.slice((bitacoraPage - 1) * bitacoraLimit, bitacoraPage * bitacoraLimit);
+    }, [bitacoraItems, bitacoraPage]);
 
     const handleExportExcel = async () => {
         setIsExporting(true)
@@ -837,13 +855,23 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                     <p className="text-sm text-zinc-400 uppercase tracking-[0.2em] font-medium mb-3 relative z-10 flex items-center gap-2">
                         <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)] animate-pulse"></span>
                         Capital Libre Disponible
+                        {contextFilter && (
+                            <span className="ml-1 px-2 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-500/30 text-indigo-300 text-[10px] normal-case tracking-normal font-semibold">
+                                período completo
+                            </span>
+                        )}
                     </p>
                     <div className="relative z-10 flex items-baseline gap-3">
                         <span className="text-3xl font-light text-zinc-500">{viewCurrency === 'USD' ? 'US$' : 'AR$'}</span>
                         <span className={`text-6xl md:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-br from-white via-zinc-200 to-zinc-500 tracking-tighter ${privacyMode ? 'blur-xl opacity-70 select-none' : 'transition-all duration-300'}`}>
-                            {capitalLibre.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+                            {periodCapitalLibre.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
                         </span>
                     </div>
+                    {contextFilter && (
+                        <p className="relative z-10 mt-2 text-xs text-zinc-500">
+                            Gastos <span className="text-indigo-400 font-semibold">{contextFilter}</span>: {viewCurrency === 'USD' ? 'US$' : 'AR$'} {privacyMode ? '••••' : totalGastos.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+                        </p>
+                    )}
                 </div>
                 <div className="lg:col-span-4 xl:col-span-3 bg-zinc-950 rounded-2xl border border-zinc-800/50 shadow-xl p-4 flex justify-center items-center">
                     <TooltipProvider delayDuration={100}>
