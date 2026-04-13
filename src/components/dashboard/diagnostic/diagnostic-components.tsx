@@ -76,6 +76,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
     const [products, setProducts] = useState<CommercialProduct[]>(initialProducts)
     const [wallets, setWallets] = useState<DiagnosticWallet[]>(initialWallets)
     const [period, setPeriod] = useState<'1M' | '3M' | '6M' | '12M' | 'YTD' | 'ALL'>('1M')
+    const [contextFilter, setContextFilter] = useState<string | null>(null)
     const [viewCurrency, setViewCurrency] = useState<'ARS' | 'USD'>('ARS')
     const [isSweeping, setIsSweeping] = useState(false)
     const [syncEnabled, setSyncEnabled] = useState(initialSyncEnabled)
@@ -155,7 +156,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
         return amountToConvert
     }
 
-    // Filtros por Período (La Moneda se unifica, ya no filtra exclusión)
+    // Filtros por Período y Contexto
     const filteredExpenses = useMemo(() => {
         const now = new Date()
         let startDate = new Date(0)
@@ -167,9 +168,11 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
 
         return expenses.filter(e => {
             const exeDate = new Date(e.executed_at)
-            return isAfter(exeDate, startDate)
+            if (!isAfter(exeDate, startDate)) return false
+            if (contextFilter && !e.is_income && e.context !== contextFilter) return false
+            return true
         })
-    }, [expenses, period])
+    }, [expenses, period, contextFilter])
 
     // Derivados Matemáticos en ViewCurrency
     const dataGastos = filteredExpenses.filter(e => !e.is_income)
@@ -796,6 +799,23 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                 className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${period === p ? 'bg-zinc-800 text-white shadow' : 'text-zinc-400 hover:text-zinc-200'}`}
                             >
                                 {p}
+                            </button>
+                        ))}
+                    </div>
+                    <div className="flex bg-zinc-900 border border-zinc-800 rounded-lg p-1">
+                        <button
+                            onClick={() => setContextFilter(null)}
+                            className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${contextFilter === null ? 'bg-zinc-800 text-white shadow' : 'text-zinc-400 hover:text-zinc-200'}`}
+                        >
+                            Todos
+                        </button>
+                        {(['Casa', 'Trabajo', 'Hijos'] as const).map(ctx => (
+                            <button
+                                key={ctx}
+                                onClick={() => setContextFilter(contextFilter === ctx ? null : ctx)}
+                                className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${contextFilter === ctx ? 'bg-zinc-800 text-white shadow' : 'text-zinc-400 hover:text-zinc-200'}`}
+                            >
+                                {ctx}
                             </button>
                         ))}
                     </div>
