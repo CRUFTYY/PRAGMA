@@ -13,7 +13,9 @@
       "Bash(ls -la /d/github/pragma/.env*)",
       "Bash(npm list:*)",
       "Bash(xargs grep:*)",
-      "Bash(node:*)"
+      "Bash(node:*)",
+      "Bash(node_modules/.bin/tsc --noEmit)",
+      "Bash(echo \"EXIT: $?\")"
     ]
   }
 }
