@@ -39,6 +39,8 @@ type SettingsContextType = {
     togglePrivacyMode: () => void
     refreshInterval: number
     setRefreshInterval: (interval: number) => void
+    preferredFx: string
+    setPreferredFx: (fx: string) => void
 }
 
 const LivePricesContext = createContext<LivePricesContextType>({ prices: {}, extendedPrices: {} })
@@ -48,7 +50,9 @@ const SettingsContext = createContext<SettingsContextType>({
     privacyMode: false,
     togglePrivacyMode: () => { },
     refreshInterval: 15,
-    setRefreshInterval: () => { }
+    setRefreshInterval: () => { },
+    preferredFx: 'blue',
+    setPreferredFx: () => { }
 })
 
 // ─── HOOKS ────────────────────────────────────────────────────
@@ -99,18 +103,26 @@ export function PriceProvider({ children, initialPrices, initialRates, symbols, 
     const [isConnected, setIsConnected] = useState(false)
     const [privacyMode, setPrivacyMode] = useState(initialPrivacyMode)
     const [refreshInterval, setRefreshInterval] = useState(15) // Default 15s for free users
+    const [preferredFx, setPreferredFxState] = useState('blue')
     const socketRef = useRef<WebSocket | null>(null)
     const symbolsKey = useMemo(() => symbols.join(','), [symbols])
 
-    // Load initial interval from localStorage
+    // Load initial interval and preferred FX from localStorage
     useEffect(() => {
-        const saved = localStorage.getItem('pragma_refresh_interval')
-        if (saved) setRefreshInterval(Number(saved))
+        const savedInterval = localStorage.getItem('pragma_refresh_interval')
+        if (savedInterval) setRefreshInterval(Number(savedInterval))
+        const savedFx = localStorage.getItem('pragma_preferred_fx')
+        if (savedFx) setPreferredFxState(savedFx)
     }, [])
 
     const handleSetRefreshInterval = useCallback((val: number) => {
         setRefreshInterval(val)
         localStorage.setItem('pragma_refresh_interval', val.toString())
+    }, [])
+
+    const handleSetPreferredFx = useCallback((val: string) => {
+        setPreferredFxState(val)
+        localStorage.setItem('pragma_preferred_fx', val)
     }, [])
 
     const togglePrivacyMode = useCallback(() => {
@@ -231,7 +243,7 @@ export function PriceProvider({ children, initialPrices, initialRates, symbols, 
     // ─── MEMOIZED VALUES (one per context) ────────────────────
     const livePricesValue = useMemo(() => ({ prices, extendedPrices }), [prices, extendedPrices])
     const ratesValue = useMemo(() => ({ exchangeRates, dolarRates }), [exchangeRates, dolarRates])
-    const settingsValue = useMemo(() => ({ isConnected, privacyMode, togglePrivacyMode, refreshInterval, setRefreshInterval: handleSetRefreshInterval }), [isConnected, privacyMode, togglePrivacyMode, refreshInterval, handleSetRefreshInterval])
+    const settingsValue = useMemo(() => ({ isConnected, privacyMode, togglePrivacyMode, refreshInterval, setRefreshInterval: handleSetRefreshInterval, preferredFx, setPreferredFx: handleSetPreferredFx }), [isConnected, privacyMode, togglePrivacyMode, refreshInterval, handleSetRefreshInterval, preferredFx, handleSetPreferredFx])
 
     return (
         <SettingsContext.Provider value={settingsValue}>

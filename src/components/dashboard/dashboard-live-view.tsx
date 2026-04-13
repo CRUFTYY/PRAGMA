@@ -1,6 +1,6 @@
 'use client'
 
-import { usePrices } from '@/context/price-context'
+import { usePrices, useSettings } from '@/context/price-context'
 import { Eye, EyeOff, Settings, Check } from 'lucide-react'
 import { useSimulation } from '@/context/simulation-context'
 import { SerializedAssetPosition } from '@/lib/finance'
@@ -29,6 +29,7 @@ interface DashboardLiveViewProps {
 
 export function DashboardLiveView({ initialPositions, transactions, portfolioName }: DashboardLiveViewProps) {
     const { prices = {}, extendedPrices = {}, exchangeRates = {}, dolarRates = {}, privacyMode, togglePrivacyMode } = usePrices()
+    const { preferredFx } = useSettings()
     const [currency, setCurrency] = useState<'USD' | 'ARS'>('USD')
     const [isDraggable, setIsDraggable] = useState(false)
     const [mounted, setMounted] = useState(false)
@@ -77,7 +78,8 @@ export function DashboardLiveView({ initialPositions, transactions, portfolioNam
         dolarRates,
         currency,
         simActive,
-        adjustments
+        adjustments,
+        preferredFx
     })
 
     // 2. Live Metrics (for Hero and Assets List)
@@ -94,7 +96,8 @@ export function DashboardLiveView({ initialPositions, transactions, portfolioNam
         dolarRates,
         currency,
         simActive,
-        adjustments
+        adjustments,
+        preferredFx
     })
 
     // Format helper now just formatting, conversion logic moved upstream
