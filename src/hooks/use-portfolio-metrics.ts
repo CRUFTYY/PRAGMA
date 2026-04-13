@@ -10,6 +10,7 @@ interface UsePortfolioMetricsProps {
     currency: 'USD' | 'ARS'
     simActive: boolean
     adjustments: Record<string, number>
+    preferredFx?: string
 }
 
 export function usePortfolioMetrics({
@@ -19,7 +20,8 @@ export function usePortfolioMetrics({
     dolarRates,
     currency,
     simActive,
-    adjustments
+    adjustments,
+    preferredFx = 'mep'
 }: UsePortfolioMetricsProps) {
     
     // 1. Process Raw Transactions into Positions
@@ -36,17 +38,24 @@ export function usePortfolioMetrics({
         let tcARS = new Decimal(0)
 
         // Helper for rate access inside loop
-        // Regla de conversión: Stablecoins → dólar cripto, todo lo demás → dólar MEP
+        // Stablecoins always use cripto rate; everything else uses user's preferredFx
         const STABLECOIN_SYMBOLS = ['USD', 'USDT', 'USDC', 'DAI', 'BUSD', 'UST', 'CASH'];
-        const mepRate = dolarRates?.bolsa?.venta || dolarRates?.contadoconliqui?.venta || 1250;
         const criptoRate = dolarRates?.cripto?.venta || 1300;
+
+        const FX_RATE_MAP: Record<string, number> = {
+            blue:    dolarRates?.blue?.venta || 1250,
+            mep:     dolarRates?.bolsa?.venta || dolarRates?.contadoconliqui?.venta || 1250,
+            ccl:     dolarRates?.contadoconliqui?.venta || dolarRates?.bolsa?.venta || 1250,
+            oficial: dolarRates?.oficial?.venta || 1000,
+            cripto:  criptoRate,
+        }
+        const preferredRate = FX_RATE_MAP[preferredFx] ?? FX_RATE_MAP.mep;
 
         const getRateRaw = (type: string, symbol?: string) => {
             const sym = (symbol || '').toUpperCase();
-            // Solo stablecoins usan dólar cripto
+            // Stablecoins always use cripto rate regardless of preference
             if (STABLECOIN_SYMBOLS.includes(sym)) return criptoRate;
-            // Todo lo demás (acciones, cripto, bonos, FIAT genérico) → dólar MEP
-            return mepRate;
+            return preferredRate;
         }
 
         const usdOverride = simActive && adjustments['USD_RATE'] > 0 ? adjustments['USD_RATE'] : null
@@ -154,7 +163,7 @@ export function usePortfolioMetrics({
 
         // Global ROI Math including Historical Performance
         const historicalMemoryUSD = adjUSD;
-        const historicalMemoryARS = adjUSD.times(mepRate); // Memoria histórica siempre en MEP
+        const historicalMemoryARS = adjUSD.times(preferredRate);
         
         const memoryOffset = currency === 'USD' ? historicalMemoryUSD : historicalMemoryARS;
 
@@ -246,7 +255,7 @@ export function usePortfolioMetrics({
             allocationData: allocation,
             radarData: radar
         }
-    }, [currentPositions, prices, currency, dolarRates, simActive, adjustments])
+    }, [currentPositions, prices, currency, dolarRates, simActive, adjustments, preferredFx])
 
     return metrics
 }

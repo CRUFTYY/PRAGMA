@@ -11,7 +11,8 @@
       "Bash(npx eslint:*)",
       "Bash(echo \"EXIT:$?\")",
       "Bash(ls -la /d/github/pragma/.env*)",
-      "Bash(npm list:*)"
+      "Bash(npm list:*)",
+      "Bash(xargs grep:*)"
     ]
   }
 }
