@@ -1,9 +1,16 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { X, Shield, Activity, Sparkles, CheckCircle2, RefreshCw, XCircle, Trash2, CheckSquare, Download, Loader2, Eye, EyeOff, AlertTriangle, Building2, DollarSign } from 'lucide-react'
+import {
+    X, Shield, Activity, Sparkles, CheckCircle2, RefreshCw, XCircle, Trash2,
+    CheckSquare, Download, Loader2, Eye, EyeOff, AlertTriangle, Building2,
+    DollarSign, TrendingUp, Scale, Zap, Archive, CreditCard, Clock, FileText
+} from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { toggleTelemetry, deleteAccount, cancelSubscription } from '@/app/actions'
+import {
+    toggleTelemetry, deleteAccount, cancelSubscription,
+    updateRiskProfile, toggleBackup, fetchPaymentHistory
+} from '@/app/actions'
 import { sileo as toast } from 'sileo'
 import { useSettings } from '@/context/price-context'
 import { fetchExportData, downloadJSON, downloadCSV } from '@/lib/data-management'
@@ -32,11 +39,64 @@ const BROKER_OPTIONS = [
     { value: 'ppi',    label: 'Portfolio Personal (PPI)' },
 ]
 
+const RISK_OPTIONS = [
+    {
+        value: 'conservador',
+        label: 'Conservador',
+        desc: 'Preservar capital, baja volatilidad',
+        icon: Shield,
+        color: 'emerald',
+        activeClass: 'border-emerald-500/50 bg-emerald-500/10 text-emerald-300',
+        dotClass: 'bg-emerald-500',
+    },
+    {
+        value: 'moderado',
+        label: 'Moderado',
+        desc: 'Balance entre rendimiento y riesgo',
+        icon: Scale,
+        color: 'blue',
+        activeClass: 'border-blue-500/50 bg-blue-500/10 text-blue-300',
+        dotClass: 'bg-blue-500',
+    },
+    {
+        value: 'agresivo',
+        label: 'Agresivo',
+        desc: 'Máximo retorno, alta tolerancia',
+        icon: Zap,
+        color: 'orange',
+        activeClass: 'border-orange-500/50 bg-orange-500/10 text-orange-300',
+        dotClass: 'bg-orange-500',
+    },
+]
+
+const EXPORT_HISTORY_KEY = 'pragma_export_history'
+
+type ExportEntry = { date: string; format: string; count: number }
+
+function saveExportEntry(format: string, count: number, setter: (h: ExportEntry[]) => void) {
+    try {
+        const existing: ExportEntry[] = JSON.parse(localStorage.getItem(EXPORT_HISTORY_KEY) || '[]')
+        const entry: ExportEntry = { date: new Date().toISOString(), format, count }
+        const updated = [entry, ...existing].slice(0, 5)
+        localStorage.setItem(EXPORT_HISTORY_KEY, JSON.stringify(updated))
+        setter(updated)
+    } catch {}
+}
+
+const STATUS_LABELS: Record<string, { label: string; cls: string }> = {
+    PAID:     { label: 'Pagado',    cls: 'text-emerald-400 bg-emerald-500/10' },
+    PENDING:  { label: 'Pendiente', cls: 'text-amber-400 bg-amber-500/10' },
+    FAILED:   { label: 'Fallido',   cls: 'text-red-400 bg-red-500/10' },
+    REFUNDED: { label: 'Reintegro', cls: 'text-blue-400 bg-blue-500/10' },
+}
+
 export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalProps) {
     const [activeTab, setActiveTab] = useState<Tab>('general')
 
     const { refreshInterval, setRefreshInterval, privacyMode, togglePrivacyMode, preferredFx, setPreferredFx } = useSettings()
     const [telemetry, setTelemetry] = useState(profile?.telemetry_enabled ?? true)
+    const [riskProfile, setRiskProfileState] = useState<string>(profile?.risk_profile ?? 'moderado')
+    const [backupEnabled, setBackupEnabledState] = useState<boolean>(profile?.backup_enabled ?? false)
 
     // UI states
     const [loading, setLoading] = useState(false)
@@ -45,6 +105,13 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
     const [termsAccepted, setTermsAccepted] = useState(false)
     const [deleteConfirmText, setDeleteConfirmText] = useState('')
     const [showCancelConfirm, setShowCancelConfirm] = useState(false)
+
+    // Payment history
+    const [paymentHistory, setPaymentHistory] = useState<any[]>([])
+    const [loadingPayments, setLoadingPayments] = useState(false)
+
+    // Export history
+    const [exportHistory, setExportHistory] = useState<ExportEntry[]>([])
 
     // Import states
     const [importFile, setImportFile] = useState<File | null>(null)
@@ -57,23 +124,64 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
     const [isConflictOpen, setIsConflictOpen] = useState(false)
     const [conflictStats, setConflictStats] = useState({ validCount: 0, duplicateCount: 0 })
 
+    // Load export history from localStorage on mount
+    useEffect(() => {
+        try {
+            const h = JSON.parse(localStorage.getItem(EXPORT_HISTORY_KEY) || '[]')
+            setExportHistory(h)
+        } catch {}
+    }, [])
+
+    // Load payment history when subscription tab opens (Pro only)
+    useEffect(() => {
+        if (activeTab === 'subscription' && profile?.is_pro && paymentHistory.length === 0) {
+            setLoadingPayments(true)
+            fetchPaymentHistory()
+                .then(data => setPaymentHistory(data))
+                .catch(() => {})
+                .finally(() => setLoadingPayments(false))
+        }
+    }, [activeTab])
+
     const handleSetPreferredFx = (val: string) => {
         setPreferredFx(val)
         toast.success({ title: `Tipo de cambio: ${FX_OPTIONS.find(o => o.value === val)?.label}` })
     }
 
     const handleToggleTelemetry = async () => {
-        const nextValue = !telemetry
-        setTelemetry(nextValue)
+        const next = !telemetry
+        setTelemetry(next)
         setLoading(true)
         try {
-            await toggleTelemetry(nextValue)
-            toast.success({ title: nextValue ? 'Telemetría Activada' : 'Telemetría Desactivada' })
-        } catch (e) {
-            setTelemetry(!nextValue)
+            await toggleTelemetry(next)
+            toast.success({ title: next ? 'Telemetría Activada' : 'Telemetría Desactivada' })
+        } catch {
+            setTelemetry(!next)
             toast.error({ title: 'Error al actualizar preferencias' })
         } finally {
             setLoading(false)
+        }
+    }
+
+    const handleSetRiskProfile = async (val: string) => {
+        setRiskProfileState(val)
+        try {
+            await updateRiskProfile(val)
+            toast.success({ title: `Perfil: ${RISK_OPTIONS.find(o => o.value === val)?.label}` })
+        } catch {
+            toast.error({ title: 'Error al guardar perfil de riesgo' })
+        }
+    }
+
+    const handleToggleBackup = async () => {
+        const next = !backupEnabled
+        setBackupEnabledState(next)
+        try {
+            await toggleBackup(next)
+            toast.success({ title: next ? 'Backup mensual activado' : 'Backup mensual desactivado' })
+        } catch {
+            setBackupEnabledState(!next)
+            toast.error({ title: 'Error al actualizar backup' })
         }
     }
 
@@ -87,7 +195,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                 error: (e: any) => ({ title: e.message || 'Error al cancelar' })
             })
             window.location.reload()
-        } catch (e) { } finally {
+        } catch { } finally {
             setCancelling(false)
         }
     }
@@ -117,7 +225,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                 error: (e: any) => ({ title: e.message || 'Error conectando' })
             })
             if (init_point) window.location.href = init_point
-        } catch (e) { } finally {
+        } catch { } finally {
             setLoading(false)
         }
     }
@@ -132,7 +240,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                 error: { title: 'Ocurrió un error. Intenta de nuevo.' }
             })
             window.location.href = '/'
-        } catch (e) { setDeleting(false) }
+        } catch { setDeleting(false) }
     }
 
     const handleExportJSON = async () => {
@@ -140,12 +248,13 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
             await toast.promise((async () => {
                 const data = await fetchExportData()
                 downloadJSON(data, `pragma_export_${new Date().toISOString().split('T')[0]}.json`)
+                saveExportEntry('JSON', data.length, setExportHistory)
             })(), {
                 loading: { title: 'Generando JSON...' },
                 success: { title: 'Exportación completada' },
                 error: { title: 'Error exportando JSON' }
             })
-        } catch (e) {}
+        } catch { }
     }
 
     const handleExportCSV = async () => {
@@ -153,19 +262,20 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
             await toast.promise((async () => {
                 const data = await fetchExportData()
                 downloadCSV(data, `pragma_export_${new Date().toISOString().split('T')[0]}.csv`)
+                saveExportEntry('CSV', data.length, setExportHistory)
             })(), {
                 loading: { title: 'Generando CSV...' },
                 success: { title: 'Exportación completada' },
                 error: { title: 'Error exportando CSV' }
             })
-        } catch (e) {}
+        } catch { }
     }
 
     if (!isOpen) return null
 
     const parseCSV = (text: string) => {
         const lines = text.trim().split('\n')
-        if (lines.length < 2) throw new Error("Archivo CSV vacío o sin cabeceras")
+        if (lines.length < 2) throw new Error('Archivo CSV vacío o sin cabeceras')
 
         const parseLine = (line: string) => {
             const result = []
@@ -205,9 +315,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                 const data = JSON.parse(text)
                 setImportRecordPreview(Array.isArray(data) ? data.length : null)
             }
-        } catch {
-            setImportRecordPreview(null)
-        }
+        } catch { setImportRecordPreview(null) }
     }
 
     const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -226,15 +334,8 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
         setImportRecordPreview(null)
     }
 
-    const handleDragOver = (e: React.DragEvent<HTMLLabelElement>) => {
-        e.preventDefault()
-        setIsDragging(true)
-    }
-
-    const handleDragLeave = (e: React.DragEvent<HTMLLabelElement>) => {
-        e.preventDefault()
-        setIsDragging(false)
-    }
+    const handleDragOver = (e: React.DragEvent<HTMLLabelElement>) => { e.preventDefault(); setIsDragging(true) }
+    const handleDragLeave = (e: React.DragEvent<HTMLLabelElement>) => { e.preventDefault(); setIsDragging(false) }
 
     const handleDrop = async (e: React.DragEvent<HTMLLabelElement>) => {
         e.preventDefault()
@@ -247,7 +348,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                 await previewFileRecords(file)
                 toast.success({ title: `Archivo ${file.name} soltado con éxito.` })
             } else {
-                toast.error({ title: "Formato inválido", description: "Solo aceptamos .json o .csv" })
+                toast.error({ title: 'Formato inválido', description: 'Solo aceptamos .json o .csv' })
             }
         }
     }
@@ -263,23 +364,19 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
             } else if (importFile.name.endsWith('.csv')) {
                 data = parseCSV(text)
             } else {
-                throw new Error("Formato no soportado, usa .json o .csv")
+                throw new Error('Formato no soportado, usa .json o .csv')
             }
-
-            if (!Array.isArray(data) || data.length === 0) throw new Error("El archivo no contiene un arreglo de transacciones válido.")
-
+            if (!Array.isArray(data) || data.length === 0) throw new Error('El archivo no contiene transacciones válidas.')
             setParsedData(data)
-
             const stats = await checkImportDuplicates(data)
             setConflictStats(stats)
-
             if (stats.duplicateCount > 0) {
                 setIsConflictOpen(true)
             } else {
                 await executeImport('force')
             }
         } catch (e: any) {
-            toast.error({ title: "Error leyendo archivo", description: e.message })
+            toast.error({ title: 'Error leyendo archivo', description: e.message })
             setImportFile(null)
             setParsedData(null)
             setImportRecordPreview(null)
@@ -302,8 +399,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
             setParsedData(null)
             setImportRecordPreview(null)
             toast.success({ title: `Se han importado ${res.inserted} operaciones.` })
-        } catch (e) {
-        } finally {
+        } catch { } finally {
             setImporting(false)
         }
     }
@@ -320,59 +416,48 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                 initial={{ opacity: 0, scale: 0.95, y: 10 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95, y: 10 }}
-                className="relative w-full max-w-4xl bg-[#0A0A0B] border border-white/10 rounded-3xl shadow-2xl overflow-hidden flex flex-col md:flex-row min-h-[500px]"
+                className="relative w-full max-w-4xl bg-[#0A0A0B] border border-white/10 rounded-3xl shadow-2xl overflow-hidden flex flex-col md:flex-row min-h-[500px] max-h-[90vh]"
             >
                 {/* Close Button Mobile */}
                 <button onClick={onClose} className="absolute top-4 right-4 p-2 bg-white/5 hover:bg-white/10 rounded-full text-zinc-400 hover:text-white transition-colors z-50 md:hidden">
                     <X className="w-5 h-5" />
                 </button>
 
-                {/* Sidebar Navigation */}
-                <div className="w-full md:w-64 bg-zinc-900/50 border-b md:border-b-0 md:border-r border-white/5 p-6 flex flex-col gap-2 relative">
+                {/* Sidebar */}
+                <div className="w-full md:w-64 bg-zinc-900/50 border-b md:border-b-0 md:border-r border-white/5 p-6 flex flex-col gap-2 flex-shrink-0">
                     <h2 className="text-xl font-black text-white mb-6 uppercase tracking-widest hidden md:block">Configuración</h2>
 
-                    <button
-                        onClick={() => setActiveTab('general')}
-                        className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 font-medium text-sm border border-transparent ${activeTab === 'general' ? 'bg-zinc-800 text-white shadow-sm border-white/5' : 'text-zinc-400 hover:text-white hover:bg-white/5'}`}
-                    >
-                        <Shield className="w-4 h-4" />
-                        Ajustes Generales
-                    </button>
-
-                    <button
-                        onClick={() => setActiveTab('subscription')}
-                        className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 font-medium text-sm border border-transparent ${activeTab === 'subscription' ? 'bg-blue-500/10 text-blue-400 shadow-[0_0_15px_rgba(59,130,246,0.1)] border-blue-500/20' : 'text-zinc-400 hover:text-white hover:bg-white/5'}`}
-                    >
-                        <Sparkles className="w-4 h-4" />
-                        Suscripción PRO
-                    </button>
-
-                    <button
-                        onClick={() => setActiveTab('data')}
-                        className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 font-medium text-sm border border-transparent ${activeTab === 'data' ? 'bg-sky-500/10 text-sky-400 shadow-[0_0_15px_rgba(14,165,233,0.1)] border-sky-500/20' : 'text-zinc-400 hover:text-white hover:bg-white/5'}`}
-                    >
-                        <Download className="w-4 h-4" />
-                        Gestión de Datos
-                    </button>
+                    {[
+                        { id: 'general',      label: 'Ajustes Generales', icon: Shield,   active: 'bg-zinc-800 text-white border-white/5',                                           inactive: 'text-zinc-400 hover:text-white hover:bg-white/5' },
+                        { id: 'subscription', label: 'Suscripción PRO',   icon: Sparkles, active: 'bg-blue-500/10 text-blue-400 shadow-[0_0_15px_rgba(59,130,246,0.1)] border-blue-500/20',  inactive: 'text-zinc-400 hover:text-white hover:bg-white/5' },
+                        { id: 'data',         label: 'Gestión de Datos',  icon: Download, active: 'bg-sky-500/10 text-sky-400 shadow-[0_0_15px_rgba(14,165,233,0.1)] border-sky-500/20',     inactive: 'text-zinc-400 hover:text-white hover:bg-white/5' },
+                    ].map(({ id, label, icon: Icon, active, inactive }) => (
+                        <button key={id} onClick={() => setActiveTab(id as Tab)}
+                            className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 font-medium text-sm border border-transparent ${activeTab === id ? active : inactive}`}
+                        >
+                            <Icon className="w-4 h-4" />
+                            {label}
+                        </button>
+                    ))}
 
                     <div className="md:mt-auto pt-4 md:border-none border-t border-white/5 hidden md:block" />
 
-                    <button
-                        onClick={() => setActiveTab('danger')}
-                        className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 font-medium text-sm border border-transparent ${activeTab === 'danger' ? 'bg-red-500/10 text-red-500 shadow-[0_0_15px_rgba(239,68,68,0.1)] border-red-500/20' : 'text-zinc-500 hover:text-red-400 hover:bg-red-500/5'}`}
+                    <button onClick={() => setActiveTab('danger')}
+                        className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 font-medium text-sm border border-transparent ${activeTab === 'danger' ? 'bg-red-500/10 text-red-500 border-red-500/20' : 'text-zinc-500 hover:text-red-400 hover:bg-red-500/5'}`}
                     >
                         <Trash2 className="w-4 h-4" />
                         Zona de Peligro
                     </button>
                 </div>
 
-                {/* Main Content */}
+                {/* Content */}
                 <div className="flex-1 p-6 md:p-10 bg-gradient-to-br from-zinc-950 to-[#0A0A0B] overflow-y-auto relative">
                     <button onClick={onClose} className="absolute top-6 right-6 p-2 bg-white/5 hover:bg-white/10 rounded-full text-zinc-400 hover:text-white transition-colors hidden md:block z-50">
                         <X className="w-5 h-5" />
                     </button>
 
                     <AnimatePresence mode="wait">
+                        {/* ─── GENERAL ─── */}
                         {activeTab === 'general' && (
                             <motion.div key="general" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} className="space-y-8 max-w-xl">
                                 <div>
@@ -400,7 +485,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                         </div>
                                     </div>
 
-                                    {/* Preferred FX Rate */}
+                                    {/* Preferred FX */}
                                     <div className="bg-white/[0.02] border border-white/5 rounded-2xl p-5">
                                         <div className="flex items-center gap-4">
                                             <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-zinc-300 flex-shrink-0">
@@ -410,15 +495,38 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                                 <h4 className="font-bold text-white">Tipo de Cambio</h4>
                                                 <p className="text-xs text-zinc-400 mt-0.5">Referencia por defecto para conversiones ARS/USD.</p>
                                             </div>
-                                            <select
-                                                value={preferredFx}
-                                                onChange={(e) => handleSetPreferredFx(e.target.value)}
-                                                className="bg-zinc-900 border border-white/10 text-white text-sm rounded-lg p-2 outline-none hover:border-white/20 flex-shrink-0"
-                                            >
-                                                {FX_OPTIONS.map(o => (
-                                                    <option key={o.value} value={o.value}>{o.label}</option>
-                                                ))}
+                                            <select value={preferredFx} onChange={(e) => handleSetPreferredFx(e.target.value)}
+                                                className="bg-zinc-900 border border-white/10 text-white text-sm rounded-lg p-2 outline-none hover:border-white/20 flex-shrink-0">
+                                                {FX_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
                                             </select>
+                                        </div>
+                                    </div>
+
+                                    {/* Risk Profile */}
+                                    <div className="bg-white/[0.02] border border-white/5 rounded-2xl p-5">
+                                        <div className="flex items-center gap-3 mb-4">
+                                            <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-zinc-300 flex-shrink-0">
+                                                <TrendingUp className="w-5 h-5" />
+                                            </div>
+                                            <div>
+                                                <h4 className="font-bold text-white">Perfil de Riesgo</h4>
+                                                <p className="text-xs text-zinc-400 mt-0.5">Define tu tolerancia al riesgo para simulaciones.</p>
+                                            </div>
+                                        </div>
+                                        <div className="grid grid-cols-3 gap-2">
+                                            {RISK_OPTIONS.map(o => {
+                                                const Icon = o.icon
+                                                const isActive = riskProfile === o.value
+                                                return (
+                                                    <button key={o.value} onClick={() => handleSetRiskProfile(o.value)}
+                                                        className={`flex flex-col items-center gap-2 p-3 rounded-xl border transition-all duration-200 text-center ${isActive ? o.activeClass : 'border-white/5 text-zinc-400 hover:border-white/10 hover:text-zinc-200 hover:bg-white/[0.03]'}`}
+                                                    >
+                                                        <Icon className="w-4 h-4" />
+                                                        <span className="text-xs font-bold">{o.label}</span>
+                                                        <span className="text-[10px] opacity-70 leading-tight">{o.desc}</span>
+                                                    </button>
+                                                )
+                                            })}
                                         </div>
                                     </div>
 
@@ -449,7 +557,8 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                                 <p className="text-xs text-zinc-400 mt-0.5">Velocidad del motor en vivo.</p>
                                             </div>
                                             <div className="flex-shrink-0 text-right">
-                                                <select value={refreshInterval} onChange={(e) => setRefreshInterval(Number(e.target.value))} disabled={!profile?.is_pro} className={`bg-zinc-900 border border-white/10 text-white text-sm rounded-lg block p-2 outline-none ${!profile?.is_pro ? 'opacity-50' : 'hover:border-white/20'}`}>
+                                                <select value={refreshInterval} onChange={(e) => setRefreshInterval(Number(e.target.value))} disabled={!profile?.is_pro}
+                                                    className={`bg-zinc-900 border border-white/10 text-white text-sm rounded-lg block p-2 outline-none ${!profile?.is_pro ? 'opacity-50' : 'hover:border-white/20'}`}>
                                                     <option value="3">3 seg</option>
                                                     <option value="5">5 seg</option>
                                                     <option value="15">15 seg</option>
@@ -459,12 +568,29 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                             </div>
                                         </div>
                                     </div>
+
+                                    {/* Auto Backup */}
+                                    <div className="bg-white/[0.02] border border-white/5 rounded-2xl p-5">
+                                        <div className="flex items-center gap-4">
+                                            <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-zinc-300 flex-shrink-0">
+                                                <Archive className="w-5 h-5" />
+                                            </div>
+                                            <div className="flex-1 min-w-0">
+                                                <h4 className="font-bold text-white">Backup Automático</h4>
+                                                <p className="text-xs text-zinc-400 mt-0.5">Recibí un CSV con tus operaciones por email cada mes.</p>
+                                            </div>
+                                            <button onClick={handleToggleBackup} className={`relative inline-flex h-6 w-11 items-center rounded-full transition-all duration-300 flex-shrink-0 ${backupEnabled ? 'bg-emerald-500' : 'bg-zinc-700'}`}>
+                                                <span className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform duration-300 ${backupEnabled ? 'translate-x-6' : 'translate-x-1'}`} />
+                                            </button>
+                                        </div>
+                                    </div>
                                 </div>
                             </motion.div>
                         )}
 
+                        {/* ─── SUBSCRIPTION ─── */}
                         {activeTab === 'subscription' && (
-                            <motion.div key="subscription" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} className="space-y-8 max-w-xl h-full">
+                            <motion.div key="subscription" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} className="space-y-6 max-w-xl">
                                 <div>
                                     <h3 className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-400 mb-2">Suscripción PRO</h3>
                                     <p className="text-sm text-blue-200/60">Eleva tus inversiones al nivel institucional.</p>
@@ -476,49 +602,129 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                         <Sparkles className="w-8 h-8 text-blue-400 mb-6" />
                                         <h4 className="text-xl font-bold text-white mb-2">Pásate a PRAGMA.investments PRO</h4>
                                         <ul className="space-y-3 text-sm text-blue-100/70 mb-8 list-none">
-                                            <li className="flex gap-2 items-center"><CheckCircle2 className="w-4 h-4 text-emerald-400" /> Alertas en tiempo real</li>
-                                            <li className="flex gap-2 items-center"><CheckCircle2 className="w-4 h-4 text-emerald-400" /> Cotizaciones directas sin lag</li>
-                                            <li className="flex gap-2 items-center"><CheckCircle2 className="w-4 h-4 text-emerald-400" /> Simulaciones ilimitadas</li>
+                                            <li className="flex gap-2 items-center"><CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" /> Alertas de precio en tiempo real</li>
+                                            <li className="flex gap-2 items-center"><CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" /> Cotizaciones directas sin lag</li>
+                                            <li className="flex gap-2 items-center"><CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" /> Simulaciones ilimitadas</li>
+                                            <li className="flex gap-2 items-center"><CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" /> Frecuencia de actualización ajustable</li>
+                                            <li className="flex gap-2 items-center"><CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" /> Backup automático mensual</li>
                                         </ul>
-                                        <button onClick={handleUpgradePro} disabled={loading} className="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-6 rounded-xl transition-colors shadow-[0_0_20px_rgba(37,99,235,0.3)] text-sm tracking-widest uppercase">
-                                            {loading ? 'Preparando...' : 'Hacer Upgrade'}
+                                        <button onClick={handleUpgradePro} disabled={loading}
+                                            className="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-6 rounded-xl transition-colors shadow-[0_0_20px_rgba(37,99,235,0.3)] text-sm tracking-widest uppercase">
+                                            {loading ? 'Preparando...' : 'Hacer Upgrade — PRO Mensual'}
                                         </button>
                                     </div>
                                 ) : (
-                                    <div className="bg-emerald-900/10 border border-emerald-500/20 rounded-3xl p-8 space-y-6">
-                                        <div className="flex items-center gap-3">
-                                            <CheckCircle2 className="w-6 h-6 text-emerald-400" />
-                                            <h4 className="text-lg font-bold text-emerald-300">Suscripción Activa</h4>
-                                        </div>
-                                        <p className="text-sm text-emerald-400/60">Disfrutando de los beneficios Institucionales.</p>
-
-                                        {profile?.pro_expires_at && (
-                                            <div className="bg-emerald-500/5 border border-emerald-500/10 rounded-xl p-4 text-sm">
-                                                <span className="text-zinc-400">Próximo cobro: </span>
-                                                <span className="text-white font-semibold">
-                                                    {new Date(profile.pro_expires_at).toLocaleDateString('es-AR', { day: '2-digit', month: 'long', year: 'numeric' })}
-                                                </span>
+                                    <div className="space-y-4">
+                                        {/* Status card */}
+                                        <div className="bg-emerald-900/10 border border-emerald-500/20 rounded-2xl p-6">
+                                            <div className="flex items-center justify-between mb-4">
+                                                <div className="flex items-center gap-3">
+                                                    <div className="w-9 h-9 rounded-xl bg-emerald-500/10 flex items-center justify-center">
+                                                        <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                                                    </div>
+                                                    <div>
+                                                        <p className="font-bold text-white text-sm">PRAGMA PRO</p>
+                                                        <p className="text-xs text-zinc-400">Suscripción Mensual</p>
+                                                    </div>
+                                                </div>
+                                                <span className="text-xs font-bold bg-emerald-500/15 text-emerald-400 px-3 py-1 rounded-full border border-emerald-500/20">ACTIVA</span>
                                             </div>
-                                        )}
 
+                                            {profile?.pro_expires_at && (
+                                                <div className="grid grid-cols-2 gap-3">
+                                                    <div className="bg-white/[0.03] rounded-xl p-3">
+                                                        <div className="flex items-center gap-1.5 mb-1">
+                                                            <Clock className="w-3 h-3 text-zinc-400" />
+                                                            <span className="text-[10px] text-zinc-400 uppercase tracking-wider">Próximo cobro</span>
+                                                        </div>
+                                                        <p className="text-sm font-semibold text-white">
+                                                            {new Date(profile.pro_expires_at).toLocaleDateString('es-AR', { day: '2-digit', month: 'short', year: 'numeric' })}
+                                                        </p>
+                                                    </div>
+                                                    <div className="bg-white/[0.03] rounded-xl p-3">
+                                                        <div className="flex items-center gap-1.5 mb-1">
+                                                            <CreditCard className="w-3 h-3 text-zinc-400" />
+                                                            <span className="text-[10px] text-zinc-400 uppercase tracking-wider">Método</span>
+                                                        </div>
+                                                        <p className="text-sm font-semibold text-white">Mercado Pago</p>
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        {/* Benefits */}
+                                        <div className="bg-white/[0.02] border border-white/5 rounded-2xl p-5">
+                                            <h4 className="text-sm font-bold text-zinc-300 mb-3">Beneficios activos</h4>
+                                            <ul className="space-y-2">
+                                                {[
+                                                    'Alertas de precio en tiempo real',
+                                                    'Cotizaciones directas sin lag',
+                                                    'Simulaciones ilimitadas',
+                                                    'Frecuencia de actualización ajustable',
+                                                    'Backup automático mensual',
+                                                ].map(b => (
+                                                    <li key={b} className="flex items-center gap-2 text-xs text-zinc-400">
+                                                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
+                                                        {b}
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </div>
+
+                                        {/* Payment History */}
+                                        <div className="bg-white/[0.02] border border-white/5 rounded-2xl p-5">
+                                            <div className="flex items-center gap-2 mb-4">
+                                                <FileText className="w-4 h-4 text-zinc-400" />
+                                                <h4 className="text-sm font-bold text-zinc-300">Historial de Pagos</h4>
+                                            </div>
+                                            {loadingPayments ? (
+                                                <div className="flex items-center gap-2 text-zinc-500 text-xs py-2">
+                                                    <Loader2 className="w-3 h-3 animate-spin" />
+                                                    Cargando...
+                                                </div>
+                                            ) : paymentHistory.length === 0 ? (
+                                                <p className="text-xs text-zinc-500 py-2">Sin pagos registrados.</p>
+                                            ) : (
+                                                <div className="space-y-2">
+                                                    {paymentHistory.map(p => (
+                                                        <div key={p.id} className="flex items-center justify-between py-2 border-b border-white/5 last:border-0">
+                                                            <div className="flex items-center gap-3">
+                                                                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${(STATUS_LABELS[p.status] ?? STATUS_LABELS.PENDING).cls}`}>
+                                                                    {(STATUS_LABELS[p.status] ?? STATUS_LABELS.PENDING).label}
+                                                                </span>
+                                                                <span className="text-xs text-zinc-400">
+                                                                    {new Date(p.created_at).toLocaleDateString('es-AR', { day: '2-digit', month: 'short', year: 'numeric' })}
+                                                                </span>
+                                                            </div>
+                                                            <span className="text-sm font-semibold text-white">
+                                                                {p.currency} {p.amount.toLocaleString('es-AR', { maximumFractionDigits: 0 })}
+                                                            </span>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        {/* Cancel */}
                                         {profile?.mp_subscription_id && !showCancelConfirm && (
-                                            <button onClick={() => setShowCancelConfirm(true)} disabled={cancelling} className="text-xs bg-red-500/10 text-red-500 hover:bg-red-500/20 font-bold py-2 px-4 rounded-lg flex items-center gap-2">
+                                            <button onClick={() => setShowCancelConfirm(true)} disabled={cancelling}
+                                                className="text-xs bg-red-500/10 text-red-500 hover:bg-red-500/20 font-bold py-2 px-4 rounded-lg flex items-center gap-2 transition-colors">
                                                 <XCircle className="w-3 h-3" />
                                                 Cancelar Renovación
                                             </button>
                                         )}
 
                                         {showCancelConfirm && (
-                                            <motion.div
-                                                initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }}
-                                                className="bg-red-500/5 border border-red-500/20 rounded-xl p-4 space-y-3"
-                                            >
+                                            <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }}
+                                                className="bg-red-500/5 border border-red-500/20 rounded-xl p-4 space-y-3">
                                                 <p className="text-sm text-red-300">¿Confirmar cancelación? Perderás el acceso PRO al vencer el período actual.</p>
                                                 <div className="flex gap-2">
-                                                    <button onClick={handleCancelSubscription} disabled={cancelling} className="flex-1 bg-red-600 hover:bg-red-500 text-white text-xs font-bold py-2 rounded-lg transition-colors">
+                                                    <button onClick={handleCancelSubscription} disabled={cancelling}
+                                                        className="flex-1 bg-red-600 hover:bg-red-500 text-white text-xs font-bold py-2 rounded-lg transition-colors">
                                                         {cancelling ? 'Cancelando...' : 'Sí, cancelar'}
                                                     </button>
-                                                    <button onClick={() => setShowCancelConfirm(false)} className="flex-1 bg-white/5 hover:bg-white/10 text-zinc-300 text-xs font-bold py-2 rounded-lg transition-colors">
+                                                    <button onClick={() => setShowCancelConfirm(false)}
+                                                        className="flex-1 bg-white/5 hover:bg-white/10 text-zinc-300 text-xs font-bold py-2 rounded-lg transition-colors">
                                                         Mantener PRO
                                                     </button>
                                                 </div>
@@ -529,13 +735,40 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                             </motion.div>
                         )}
 
+                        {/* ─── DATA ─── */}
                         {activeTab === 'data' && (
-                            <motion.div key="data" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} className="space-y-8 max-w-xl">
+                            <motion.div key="data" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} className="space-y-6 max-w-xl">
                                 <div>
                                     <h3 className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-cyan-400 mb-2">Gestión de Datos</h3>
                                     <p className="text-sm text-sky-200/60">Exporta e importa tu historial transaccional como CSV o JSON.</p>
                                 </div>
 
+                                {/* Export history */}
+                                {exportHistory.length > 0 && (
+                                    <div className="bg-white/[0.02] border border-white/5 rounded-2xl p-5">
+                                        <div className="flex items-center gap-2 mb-3">
+                                            <Clock className="w-4 h-4 text-zinc-400" />
+                                            <h4 className="text-sm font-bold text-zinc-300">Últimas exportaciones</h4>
+                                        </div>
+                                        <div className="space-y-2">
+                                            {exportHistory.map((e, i) => (
+                                                <div key={i} className="flex items-center justify-between text-xs py-1.5 border-b border-white/5 last:border-0">
+                                                    <div className="flex items-center gap-2">
+                                                        <span className={`font-mono font-bold px-1.5 py-0.5 rounded text-[10px] ${e.format === 'CSV' ? 'bg-sky-500/15 text-sky-400' : 'bg-emerald-500/15 text-emerald-400'}`}>
+                                                            .{e.format}
+                                                        </span>
+                                                        <span className="text-zinc-400">
+                                                            {new Date(e.date).toLocaleDateString('es-AR', { day: '2-digit', month: 'short', year: 'numeric' })}
+                                                        </span>
+                                                    </div>
+                                                    <span className="text-zinc-500">{e.count} operaciones</span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* Export */}
                                 <div className="bg-sky-950/20 border border-sky-900/40 rounded-3xl p-6">
                                     <h4 className="text-lg font-bold text-white mb-4">Exportar Resumen</h4>
                                     <div className="flex flex-col sm:flex-row gap-3">
@@ -550,30 +783,23 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                     </div>
                                 </div>
 
+                                {/* Import */}
                                 <div className="bg-white/[0.02] border border-white/5 rounded-3xl p-6 space-y-4">
                                     <div>
                                         <h4 className="text-lg font-bold text-white mb-1">Importar Registros</h4>
                                         <p className="text-xs text-zinc-400">Sube un archivo para sincronizar. Los portafolios se crean automáticamente.</p>
                                     </div>
 
-                                    {/* Broker selector */}
                                     <div className="flex items-center gap-3">
                                         <Building2 className="w-4 h-4 text-zinc-400 flex-shrink-0" />
-                                        <select
-                                            value={importBroker}
-                                            onChange={(e) => setImportBroker(e.target.value)}
-                                            className="flex-1 bg-zinc-900 border border-white/10 text-sm text-white rounded-lg p-2 outline-none hover:border-white/20"
-                                        >
-                                            {BROKER_OPTIONS.map(o => (
-                                                <option key={o.value} value={o.value}>{o.label}</option>
-                                            ))}
+                                        <select value={importBroker} onChange={(e) => setImportBroker(e.target.value)}
+                                            className="flex-1 bg-zinc-900 border border-white/10 text-sm text-white rounded-lg p-2 outline-none hover:border-white/20">
+                                            {BROKER_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
                                         </select>
                                     </div>
 
                                     <label
-                                        onDragOver={handleDragOver}
-                                        onDragLeave={handleDragLeave}
-                                        onDrop={handleDrop}
+                                        onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop}
                                         className={`flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-xl cursor-pointer transition-colors group relative overflow-hidden ${isDragging ? 'border-sky-400 bg-sky-500/10' : 'border-white/10 hover:bg-white/5'}`}
                                     >
                                         <div className="flex flex-col items-center justify-center pt-5 pb-6">
@@ -596,20 +822,14 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
 
                                     {importFile && (
                                         <div className="flex gap-2">
-                                            <button
-                                                onClick={handleAnalyzeImport}
-                                                disabled={analyzing || importing}
-                                                className="flex-1 bg-sky-600 hover:bg-sky-500 text-white font-bold py-3 rounded-xl text-sm transition-all focus:ring-2 disabled:opacity-50 flex items-center justify-center gap-2"
-                                            >
+                                            <button onClick={handleAnalyzeImport} disabled={analyzing || importing}
+                                                className="flex-1 bg-sky-600 hover:bg-sky-500 text-white font-bold py-3 rounded-xl text-sm transition-all disabled:opacity-50 flex items-center justify-center gap-2">
                                                 {(analyzing || importing) ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
                                                 {analyzing ? 'Analizando...' : importing ? 'Sincronizando...' : 'Analizar y Sincronizar'}
                                             </button>
-                                            <button
-                                                onClick={handleClearFile}
-                                                disabled={analyzing || importing}
+                                            <button onClick={handleClearFile} disabled={analyzing || importing}
                                                 className="p-3 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl text-zinc-400 hover:text-white transition-colors disabled:opacity-50"
-                                                title="Quitar archivo"
-                                            >
+                                                title="Quitar archivo">
                                                 <X className="w-4 h-4" />
                                             </button>
                                         </div>
@@ -618,6 +838,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                             </motion.div>
                         )}
 
+                        {/* ─── DANGER ─── */}
                         {activeTab === 'danger' && (
                             <motion.div key="danger" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} className="space-y-6 max-w-xl">
                                 <div>
@@ -625,7 +846,6 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                     <p className="text-sm text-red-400/70">Desmantelamiento total y permanente de la cuenta.</p>
                                 </div>
 
-                                {/* Export before delete banner */}
                                 <div className="bg-amber-500/5 border border-amber-500/20 rounded-2xl p-4 flex items-center gap-4">
                                     <AlertTriangle className="w-5 h-5 text-amber-400 flex-shrink-0" />
                                     <p className="flex-1 text-sm text-amber-200/80">Descargá tus datos antes de eliminar la cuenta.</p>
@@ -663,11 +883,9 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                         </motion.div>
                                     )}
 
-                                    <button
-                                        onClick={handleDeleteAccount}
+                                    <button onClick={handleDeleteAccount}
                                         disabled={!termsAccepted || deleteConfirmText !== 'ELIMINAR' || deleting}
-                                        className={`w-full font-black text-xs uppercase tracking-widest py-4 rounded-xl transition-all ${termsAccepted && deleteConfirmText === 'ELIMINAR' ? 'bg-red-600 hover:bg-red-500 text-white shadow-[0_0_20px_rgba(220,38,38,0.4)]' : 'bg-red-900/20 text-red-900/50 cursor-not-allowed'}`}
-                                    >
+                                        className={`w-full font-black text-xs uppercase tracking-widest py-4 rounded-xl transition-all ${termsAccepted && deleteConfirmText === 'ELIMINAR' ? 'bg-red-600 hover:bg-red-500 text-white shadow-[0_0_20px_rgba(220,38,38,0.4)]' : 'bg-red-900/20 text-red-900/50 cursor-not-allowed'}`}>
                                         {deleting ? 'Eliminando...' : 'Eliminar Cuenta'}
                                     </button>
                                 </div>
@@ -677,12 +895,11 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                 </div>
             </motion.div>
 
-            {/* Duplicates Resolution Overlay */}
+            {/* Duplicates Overlay */}
             <AnimatePresence>
                 {isConflictOpen && (
                     <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 pl-[var(--sidebar-width)]">
                         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-black/80 backdrop-blur-sm" />
-
                         <motion.div
                             initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }}
                             className="relative w-full max-w-md bg-zinc-950 border border-yellow-500/30 rounded-3xl p-8 shadow-2xl flex flex-col gap-4 text-center"
@@ -690,31 +907,21 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                             <div className="w-16 h-16 rounded-full bg-yellow-500/20 flex items-center justify-center mx-auto mb-2 border border-yellow-500/50">
                                 <Activity className="w-8 h-8 text-yellow-500" />
                             </div>
-
                             <h3 className="text-2xl font-black text-white">¡Conflictos Detectados!</h3>
                             <p className="text-sm text-zinc-400 leading-relaxed">
                                 El archivo tiene <strong className="text-white">{conflictStats.duplicateCount} registros</strong> que ya existen en tu cuenta, y <strong className="text-emerald-400">{conflictStats.validCount} operaciones nuevas</strong>.
                             </p>
-
                             <div className="bg-yellow-500/10 rounded-xl p-4 text-xs text-yellow-500/80 mb-4 text-left font-mono">
                                 Posiblemente exportaste un CSV antiguo y has vuelto a subirlo.
                             </div>
-
                             <div className="grid grid-cols-2 gap-3 mt-2">
-                                <button
-                                    onClick={() => executeImport('skip')}
-                                    className="bg-white/5 hover:bg-white/10 border border-white/10 text-white py-3 rounded-xl font-bold text-xs"
-                                >
+                                <button onClick={() => executeImport('skip')} className="bg-white/5 hover:bg-white/10 border border-white/10 text-white py-3 rounded-xl font-bold text-xs">
                                     Saltar Duplicados
                                 </button>
-                                <button
-                                    onClick={() => executeImport('force')}
-                                    className="bg-red-500/20 hover:bg-red-500/30 border border-red-500/30 text-red-500 py-3 rounded-xl font-bold text-xs"
-                                >
+                                <button onClick={() => executeImport('force')} className="bg-red-500/20 hover:bg-red-500/30 border border-red-500/30 text-red-500 py-3 rounded-xl font-bold text-xs">
                                     Forzar y Duplicar
                                 </button>
                             </div>
-
                             <button onClick={() => setIsConflictOpen(false)} className="text-xs text-zinc-500 hover:text-white underline mt-2">Cancelar Subida</button>
                         </motion.div>
                     </div>
