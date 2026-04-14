@@ -15,7 +15,8 @@
       "Bash(xargs grep:*)",
       "Bash(node:*)",
       "Bash(node_modules/.bin/tsc --noEmit)",
-      "Bash(echo \"EXIT: $?\")"
+      "Bash(echo \"EXIT: $?\")",
+      "Bash(grep -v \"^--$\")"
     ]
   }
 }
