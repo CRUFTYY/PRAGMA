@@ -3,7 +3,8 @@
 import React, { useState, useTransition } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Link2, Lock, Unlock, CheckCircle2, ChevronDown, AlertTriangle, History, ArrowRight } from 'lucide-react'
-import { formatCurrency, SerializedAssetPosition } from '@/lib/finance'
+import { formatCurrency, formatPrice, SerializedAssetPosition } from '@/lib/finance'
+import { cleanSymbol } from '@/lib/utils'
 import { PrivacyMask } from '@/components/ui/privacy-mask'
 import { PositionDetailPanel } from '@/components/dashboard/positions/position-detail-panel'
 
@@ -90,14 +91,14 @@ export function PositionCard({ position, portfolioId, isHistorical = false, hist
                         </div>
                     ) : (
                         <div className="relative w-14 h-14 rounded-2xl bg-white/[0.03] border border-white/[0.05] flex items-center justify-center flex-shrink-0">
-                            <span className="text-xl font-black text-white">{position.symbol.substring(0, 4)}</span>
+                            <span className="text-xl font-black text-white">{cleanSymbol(position.symbol).substring(0, 4)}</span>
                         </div>
                     )}
 
                     {/* Ticker & Pragma */}
                     <div className="flex flex-col">
                         <h3 className="text-2xl font-bold tracking-tight text-white leading-tight">
-                            {position.symbol}
+                            {cleanSymbol(position.symbol)}
                         </h3>
                         <div className="flex items-center gap-1.5 opacity-40 mt-0.5 pointer-events-none group-hover:opacity-60 transition-opacity">
                             <img src="/logo.svg" alt="PRAGMA" className="w-3 h-3 grayscale" />
@@ -150,7 +151,7 @@ export function PositionCard({ position, portfolioId, isHistorical = false, hist
                 <div className="bg-white/[0.02] border border-white/[0.04] rounded-xl p-3 flex flex-col justify-between hover:bg-white/[0.04] transition-colors">
                     <p className="text-[9px] text-zinc-500 uppercase tracking-widest font-bold mb-1.5">Costo Base</p>
                     <p className="text-sm font-bold text-white font-mono leading-none tracking-tight">
-                        <PrivacyMask value={formatCurrency(position.averageCost)} />
+                        <PrivacyMask value={formatPrice(position.averageCost)} />
                     </p>
                 </div>
                 
@@ -159,7 +160,7 @@ export function PositionCard({ position, portfolioId, isHistorical = false, hist
                         {isHistorical ? 'Salida' : 'Actual'}
                     </p>
                     <p className="text-sm font-bold text-white font-mono leading-none tracking-tight">
-                        <PrivacyMask value={formatCurrency(currentPrice)} />
+                        <PrivacyMask value={formatPrice(currentPrice)} />
                     </p>
                 </div>
 

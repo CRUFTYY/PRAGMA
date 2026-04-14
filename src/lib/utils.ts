@@ -5,6 +5,11 @@ export function cn(...inputs: ClassValue[]) {
     return twMerge(clsx(inputs));
 }
 
+/** Elimina prefijos de exchange para display (BINANCE:, NYSE:, NASDAQ:, etc.) */
+export function cleanSymbol(symbol: string): string {
+    return symbol.replace(/^[A-Z0-9]+:/, '')
+}
+
 export function getURL() {
     // 1. If in browser, use current origin
     if (typeof window !== 'undefined' && window.location.origin) {

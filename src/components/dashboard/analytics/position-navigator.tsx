@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { PrivacyMask } from '@/components/ui/privacy-mask'
 import { AssetLogo } from '@/components/ui/asset-logo'
 import { formatCurrency, SerializedAssetPosition } from '@/lib/finance'
+import { cleanSymbol } from '@/lib/utils'
 
 interface NavigatorPosition extends SerializedAssetPosition {
     shortName?: string
@@ -99,7 +100,7 @@ export function PositionNavigator({ positions, currentSymbol }: Props) {
                                         <span className={`text-sm font-bold tracking-tight truncate transition-colors duration-200 ${
                                             isActive ? 'text-white' : isLoading ? 'text-[#00ffa3]' : 'text-zinc-300 group-hover:text-white'
                                         }`}>
-                                            {pos.shortName || pos.symbol}
+                                            {pos.shortName || cleanSymbol(pos.symbol)}
                                         </span>
                                         <span className={`text-[10px] font-mono font-bold ml-2 flex-shrink-0 ${
                                             !showPnl ? 'text-zinc-600' : isPositive ? 'text-[#00ffa3]' : 'text-rose-500'
@@ -110,7 +111,7 @@ export function PositionNavigator({ positions, currentSymbol }: Props) {
                                     
                                     <div className="flex justify-between items-baseline">
                                         <span className="text-[10px] text-zinc-600 font-mono">
-                                            {pos.symbol}
+                                            {cleanSymbol(pos.symbol)}
                                         </span>
                                         <span className="text-[11px] font-mono text-zinc-500 group-hover:text-zinc-400 transition-colors">
                                             <PrivacyMask value={formatCurrency(pos.currentValue || 0)} />

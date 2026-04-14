@@ -8,6 +8,7 @@ import { useRouter } from 'next/navigation'
 
 import { useDebounce } from '@/hooks/use-debounce'
 import { useEffect } from 'react'
+import { cleanSymbol } from '@/lib/utils'
 
 export function CreateAlertDialog({ children, onCreated }: { children: React.ReactNode, onCreated?: () => void }) {
     const [open, setOpen] = useState(false)
@@ -123,7 +124,7 @@ export function CreateAlertDialog({ children, onCreated }: { children: React.Rea
                                         className="w-full flex items-center justify-between p-2 hover:bg-zinc-900 rounded-md transition-colors text-left"
                                     >
                                         <div>
-                                            <div className="font-bold text-sm">{asset.symbol}</div>
+                                            <div className="font-bold text-sm">{cleanSymbol(asset.symbol)}</div>
                                             <div className="text-xs text-zinc-500 truncate max-w-[200px]">{asset.name}</div>
                                         </div>
                                         <div className="text-[10px] bg-zinc-800 px-1.5 py-0.5 rounded text-zinc-400">

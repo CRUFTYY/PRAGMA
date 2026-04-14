@@ -6,7 +6,8 @@ import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { Pencil, FileSpreadsheet, Plus, BookOpen } from 'lucide-react'
 import { AssetLogo } from '@/components/ui/asset-logo'
-import { formatCurrency } from '@/lib/finance'
+import { formatCurrency, formatPrice } from '@/lib/finance'
+import { cleanSymbol } from '@/lib/utils'
 import { TransactionDeleteButton } from '@/components/dashboard/transaction-delete-button'
 import { EditTransactionForm } from '@/components/dashboard/edit-transaction-form'
 import { CsvImporter } from '@/components/dashboard/csv-importer'
@@ -73,7 +74,7 @@ export function TransactionsList({ transactions, portfolios }: TransactionsListP
                                                 <AssetLogo symbol={tx.asset_symbol} type={tx.asset_type as 'STOCK' | 'CRYPTO'} className="w-8 h-8 rounded-lg" />
                                                 <div className="flex flex-col">
                                                     <span className="font-bold text-white uppercase flex items-center gap-2">
-                                                        {tx.asset_symbol}
+                                                        {cleanSymbol(tx.asset_symbol)}
                                                         {tx.notes && <BookOpen className="w-3 h-3 text-green-500" />}
                                                     </span>
                                                     <span className="text-[8px] text-zinc-600 font-bold uppercase">{tx.asset_type}</span>
@@ -105,11 +106,11 @@ export function TransactionsList({ transactions, portfolios }: TransactionsListP
                                         </td>
                                         <td className="p-4 md:p-5 text-right font-mono text-zinc-500 tabular-nums">
                                             {tx.price_per_unit ? (
-                                                <PrivacyMask 
-                                                    value={tx.currency === 'USD' 
-                                                        ? formatCurrency(tx.price_per_unit) 
-                                                        : `${tx.price_per_unit.toLocaleString()} ${tx.currency}`} 
-                                                    blur={false} 
+                                                <PrivacyMask
+                                                    value={tx.currency === 'USD'
+                                                        ? formatPrice(tx.price_per_unit)
+                                                        : `${tx.price_per_unit.toLocaleString('en-US', { minimumFractionDigits: Math.abs(tx.price_per_unit) < 1 ? 4 : 2, maximumFractionDigits: Math.abs(tx.price_per_unit) < 1 ? 4 : 2 })} ${tx.currency}`}
+                                                    blur={false}
                                                 />
                                             ) : '-'}
                                         </td>

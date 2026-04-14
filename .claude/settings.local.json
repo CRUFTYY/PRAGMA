@@ -23,7 +23,8 @@
       "Bash(taskkill //PID 31540 //F)",
       "Bash(taskkill //IM \"node.exe\" //F)",
       "Bash(curl -s http://localhost:3000 -o /dev/null -w \"%{http_code}\")",
-      "Bash(curl -s http://localhost:3001 -o /dev/null -w \"%{http_code}\")"
+      "Bash(curl -s http://localhost:3001 -o /dev/null -w \"%{http_code}\")",
+      "Bash(claude:*)"
     ]
   }
 }

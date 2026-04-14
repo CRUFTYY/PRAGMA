@@ -110,16 +110,26 @@ export function usePortfolioMetrics({
                 if (adj) price = price * (1 + adj / 100);
             }
 
-            // For shorts: qty is negative. valueUSD = negative qty × price = negative (liability).
-            // unrealizedPL = valueUSD - totalCost = (-qty×price) - (-qty×avgCost) = qty×(avgCost-price) ✓
-            const valueUSD = new Decimal(pos.quantity).times(price);
-            // For leverage: P&L is multiplied. We adjust unrealizedPL after computing base.
             const leverage = (pos as any).leverage || 1;
-            const posTotalCostUSD = new Decimal(pos.totalCost);
+            const isShortPos = !!(pos as any).isShort;
+
+            // Valor nocional crudo (negativo para shorts)
+            const rawValueUSD = new Decimal(pos.quantity).times(price);
+            const rawTotalCostUSD = new Decimal(pos.totalCost);
+
+            // Para net worth y total cost: shorts apalancados usan margen, no nocional
+            // Margin = |nocional| / leverage  →  siempre positivo
+            const valueUSD = (isShortPos && leverage > 1)
+                ? rawValueUSD.abs().div(leverage)
+                : rawValueUSD;
+            const posTotalCostUSD = (isShortPos && leverage > 1)
+                ? rawTotalCostUSD.abs().div(leverage)
+                : rawTotalCostUSD;
 
             // ARS Conversion: stablecoins → cripto, resto → MEP
             const rate = getRateRaw(pos.type, pos.symbol);
-            const valueARS = valueUSD.times((simActive && usdOverride !== null) ? usdOverride : rate);
+            const effectiveRate = (simActive && usdOverride !== null) ? usdOverride : rate;
+            const valueARS = valueUSD.times(effectiveRate);
             const posTotalCostARS = posTotalCostUSD.times(rate);
 
             nwUSD = nwUSD.plus(valueUSD);
@@ -127,9 +137,16 @@ export function usePortfolioMetrics({
             nwARS = nwARS.plus(valueARS);
             tcARS = tcARS.plus(posTotalCostARS);
 
+            // vUSD/vARS = margen para short apalancado (ya normalizado), nocional para el resto
             const vUSD = valueUSD.toNumber();
             const vARS = valueARS.toNumber();
-            
+
+            // nocional raw para P&L (necesitamos el movimiento real del mercado)
+            const rawVUSD = rawValueUSD.toNumber();
+            const rawVARS = rawValueUSD.times(effectiveRate).toNumber();
+            const rawTcUSD = rawTotalCostUSD.toNumber();
+            const rawTcARS = rawTotalCostUSD.times(rate).toNumber();
+
             if (isLiquid) {
                 liquidGroup.currentValue += vUSD;
                 liquidGroup.currentValueARS += vARS;
@@ -141,24 +158,32 @@ export function usePortfolioMetrics({
                     liquidGroup.breakdown = (pos as any).cashBreakdown;
                 }
             } else {
-                // Base P&L (before leverage)
-                const basePL = currency === 'USD' ? vUSD - pos.totalCost : vARS - posTotalCostARS.toNumber();
-                // Apply leverage multiplier to P&L only (not to position value)
-                const pl = basePL * leverage;
+                // P&L = movimiento real del nocional (rawValue - rawTotalCost)
+                const pl = currency === 'USD' ? rawVUSD - rawTcUSD : rawVARS - rawTcARS;
 
-                // Cost basis uses abs for shorts (totalCost is negative for shorts)
-                const absTotalCostUSD = Math.abs(pos.totalCost);
-                const absTotalCostARS = Math.abs(posTotalCostARS.toNumber());
-                const costBasis = currency === 'USD' ? absTotalCostUSD : absTotalCostARS;
+                // Margin = |rawTotalCost| / leverage → base para el % de retorno
+                const absTcUSD = Math.abs(rawTcUSD);
+                const absTcARS = Math.abs(rawTcARS);
+                const margin = leverage > 1
+                    ? (currency === 'USD' ? absTcUSD : absTcARS) / leverage
+                    : (currency === 'USD' ? absTcUSD : absTcARS);
+
+                // % retorno sobre el margen invertido
+                const pct = margin === 0 ? 0 : (pl / margin) * 100;
+
+                // Valor display = margen (ya calculado en vUSD/vARS)
+                const displayValueUSD = vUSD;
+                const displayValueARS = vARS;
 
                 otherPositions.push({
                     ...pos,
                     currentPrice: price,
-                    // For shorts: show abs(currentValue) for display, real value is negative (handled in net worth)
-                    currentValue: vUSD,
-                    currentValueARS: vARS,
+                    // currentValue = margen para posiciones apalancadas, nocional para no apalancadas
+                    currentValue: displayValueUSD,
+                    currentValueARS: displayValueARS,
+                    nocionalValue: rawVUSD,
                     unrealizedPL: pl,
-                    unrealizedPLPercent: costBasis === 0 ? 0 : (pl / costBasis) * 100
+                    unrealizedPLPercent: pct,
                 });
             }
         });
@@ -170,7 +195,7 @@ export function usePortfolioMetrics({
         const currentTotalCost = currency === 'USD' ? tcUSD : tcARS;
 
         const allocation = valued.map((p) => ({
-            name: p.symbol,
+            name: p.symbol.replace(/^[A-Z0-9]+:/, ''),
             value: (currency === 'USD' ? p.currentValue : p.currentValueARS)
         })).sort((a, b) => b.value - a.value).slice(0, 5);
 

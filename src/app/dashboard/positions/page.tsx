@@ -58,14 +58,21 @@ export default async function PositionsPage() {
     const enrichedPositions = rawPositions.map(pos => {
         if (!pos.quantity.isZero()) {
             const qtyNum = pos.quantity.toNumber();
-            const currentPrice = marketPrices[pos.symbol] || pos.averageCost.toNumber();
-            const currentValue = qtyNum * currentPrice;
-            const unPl = currentValue - pos.totalCost.toNumber();
-            const unPlPct = pos.totalCost.toNumber() > 0 ? (unPl / pos.totalCost.toNumber()) * 100 : 0;
+            const isShort = !!(pos as any).isShort;
+            const leverage = (pos as any).leverage || 1;
+            const currentPrice = marketPrices[pos.symbol] || Math.abs(pos.averageCost.toNumber());
+            const nocional = qtyNum * currentPrice; // negativo para shorts
+            const pl = nocional - pos.totalCost.toNumber();
+            const absTotalCost = Math.abs(pos.totalCost.toNumber());
+            const margin = leverage > 1 ? absTotalCost / leverage : absTotalCost;
+            const unPlPct = margin === 0 ? 0 : (pl / margin) * 100;
+            // Valor que se muestra: margen para apalancados, nocional para el resto
+            const displayValue = leverage > 1 ? Math.abs(nocional) / leverage : nocional;
             return {
                 ...pos,
-                currentValue: { toNumber: () => currentValue },
-                unrealizedPL: { toNumber: () => unPl },
+                currentValue: { toNumber: () => displayValue },
+                nocionalValue: { toNumber: () => nocional },
+                unrealizedPL: { toNumber: () => pl },
                 unrealizedPLPercent: { toNumber: () => unPlPct }
             }
         }
@@ -74,7 +81,8 @@ export default async function PositionsPage() {
 
     const serializedPositions = serializePositions(enrichedPositions)
 
-    const activePositions = serializedPositions.filter(p => p.quantity > 0).sort((a,b) => b.totalCost - a.totalCost)
+    // quantity puede ser negativo en shorts — filtrar por != 0
+    const activePositions = serializedPositions.filter(p => p.quantity !== 0).sort((a,b) => Math.abs(b.totalCost) - Math.abs(a.totalCost))
     const historicalPositions = serializedPositions.filter(p => p.quantity === 0).sort((a,b) => b.realizedPL! - a.realizedPL!)
 
     return (
