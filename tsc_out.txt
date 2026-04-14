@@ -1,1 +1,0 @@
-﻿src/components/dashboard/net-worth-hero.tsx(8,30): error TS2307: Cannot find module '@/components/ui/number-ticker' or its corresponding type declarations.

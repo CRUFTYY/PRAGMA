@@ -17,10 +17,11 @@ En un mercado saturado de ruido y volatilidad, PRAGMA actúa como un **filtro de
 
 > [!TIP]
 > **Documentación Adicional:**
-> - [Product Requirements Document (PRD)](./PRD.md)
-> - [Fuentes de Datos](./fuentes_de_datos.md)
-> - [Guía de Métricas Financieras](./METRICS_GUIDE.md)
-> - [Roadmap del Proyecto](./ROADMAP.md)
+> - [Product Requirements Document (PRD)](./docs/PRD.md)
+> - [Fuentes de Datos](./docs/fuentes_de_datos.md)
+> - [Guía de Métricas Financieras](./docs/METRICS_GUIDE.md)
+> - [Roadmap del Proyecto](./docs/ROADMAP.md)
+> - [Instrucciones para Claude Code](./docs/CLAUDE.md)
 
 ---
 
