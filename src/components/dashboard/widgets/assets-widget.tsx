@@ -132,7 +132,6 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                     <tbody className="divide-y divide-[var(--widget-border)]">
                         {filteredAndSorted.map((pos) => {
                             const displayValue = currency === 'USD' ? pos.currentValue : (pos as any).currentValueARS
-                            const displayPrice = currency === 'USD' ? (pos.currentPrice || 0) : (pos.currentPrice || 0) * getRate(pos.type)
                             const displayCost = currency === 'USD' ? pos.averageCost : pos.averageCost * getRate(pos.type)
                             const isCash = pos.symbol === 'Liquidez'
 
@@ -142,14 +141,17 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                             const isRegularMarket = !isPreMarket && !isPostMarket
                             const marketStateBadge = isPreMarket ? 'PRE' : isPostMarket ? 'POST' : null
 
-                            // Precio activo (pre/post/regular según estado)
-                            // pos.currentPrice ya viene actualizado desde el contexto con el precio activo
-                            // Precio de referencia: cierre de sesión regular (distinto del pre/post)
+                            // Columna "Mercado": siempre muestra el cierre regular de la última sesión.
+                            // pos.currentPrice contiene el precio activo (pre/post durante horas extendidas).
+                            // Para la columna de precio mostramos el cierre regular; el badge muestra el extendido.
                             const regularPriceRaw = posExtended?.regularMarketPrice
-                            const extendedChange = isPreMarket ? posExtended?.preMarketChangePercent : isPostMarket ? posExtended?.postMarketChangePercent : undefined
+                            const mainPriceRaw = (!isRegularMarket && regularPriceRaw) ? regularPriceRaw : pos.currentPrice
+                            const displayPriceFromMarket = currency === 'USD' ? (mainPriceRaw || 0) : (mainPriceRaw || 0) * getRate(pos.type)
 
-                            // Mostrar cierre regular como referencia secundaria solo cuando hay precio extendido diferente
-                            const refPriceRaw = !isRegularMarket && regularPriceRaw ? regularPriceRaw : undefined
+                            // Precio extendido actual (pre o post) para mostrar en el badge
+                            const extendedPriceRaw = isPreMarket ? posExtended?.preMarketPrice : isPostMarket ? posExtended?.postMarketPrice : undefined
+                            const extendedChange = isPreMarket ? posExtended?.preMarketChangePercent : isPostMarket ? posExtended?.postMarketChangePercent : undefined
+                            const refPriceRaw = !isRegularMarket && extendedPriceRaw ? extendedPriceRaw : undefined
                             const refPrice = refPriceRaw && (currency === 'USD' ? refPriceRaw : refPriceRaw * getRate(pos.type))
 
                             return (
@@ -171,7 +173,7 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                                     </td>
                                     <td className="px-1.5 py-3 md:p-4 text-right font-mono text-zinc-300">
                                         <div className="flex flex-col items-end gap-0.5">
-                                            {isCash ? '1.00' : formatCurrency(displayPrice, currency)}
+                                            {isCash ? '1.00' : formatCurrency(displayPriceFromMarket, currency)}
                                             {!isCash && marketStateBadge && (
                                                 <div className="flex items-center gap-1">
                                                     <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${
