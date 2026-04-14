@@ -42,3 +42,11 @@ next-env.d.ts
 
 /src/generated/prisma
 .aider*
+
+# Build outputs & logs
+build_output*.txt
+found_files.txt
+p_audit.txt
+ts_errors.txt
+tsc_out.txt
+desktop.ini
