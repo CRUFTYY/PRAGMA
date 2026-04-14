@@ -10,8 +10,10 @@ import { ThesisInput } from './thesis-input'
 import { InvestmentThesis } from '@/types/thesis'
 import { transactionSchema } from '@/lib/validations/transaction'
 import { toast } from 'sonner'
-import { Check, Info } from 'lucide-react'
+import { Check, Info, TrendingDown, TrendingUp, Plus, Trash2, Layers } from 'lucide-react'
 import { cn } from '@/lib/utils'
+
+type Lot = { id: string; qty: string; price: string }
 
 type Portfolio = Database['public']['Tables']['portfolios']['Row']
 
@@ -38,7 +40,13 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
     const [date, setDate] = useState(new Date().toISOString().slice(0, 16))
     const [notes, setNotes] = useState('')
     const [deductFromCash, setDeductFromCash] = useState(true)
-    const [thesis, setThesis] = useState<Partial<InvestmentThesis>>({})
+    const [isShort, setIsShort] = useState(false)
+    const [leverage, setLeverage] = useState(1)
+    const [liquidationPrice, setLiquidationPrice] = useState('')
+    const [thesis, setThesis] = useState<Partial<InvestmentThesis>>({}
+    )
+    const [batchMode, setBatchMode] = useState(false)
+    const [lots, setLots] = useState<Lot[]>([{ id: crypto.randomUUID(), qty: '', price: '' }])
 
     useEffect(() => {
         supabase.from('portfolios').select('*').then(({ data }) => {
@@ -58,12 +66,82 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
         }
     }, [txType])
 
+    const toggleBatchMode = () => {
+        if (!batchMode) {
+            setLots([
+                { id: crypto.randomUUID(), qty: qty || '', price: price || '' },
+                { id: crypto.randomUUID(), qty: '', price: '' },
+            ])
+        } else {
+            const first = lots.find(l => l.qty || l.price)
+            if (first) { setQty(first.qty); setPrice(first.price) }
+        }
+        setBatchMode(b => !b)
+    }
+
+    const updateLot = (id: string, field: 'qty' | 'price', value: string) => {
+        setLots(prev => prev.map(l => l.id === id ? { ...l, [field]: value } : l))
+    }
+
+    const addLot = () => setLots(prev => [...prev, { id: crypto.randomUUID(), qty: '', price: '' }])
+
+    const removeLot = (id: string) => {
+        if (lots.length > 1) setLots(prev => prev.filter(l => l.id !== id))
+    }
+
+    const batchTotal = lots.reduce((acc, l) => {
+        const q = parseFloat(l.qty) || 0
+        const p = parseFloat(l.price) || 0
+        return acc + q * p
+    }, 0)
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
         setLoading(true)
 
         const { data: { user } } = await supabase.auth.getUser()
         if (!user) return
+
+        const baseDate = new Date(date)
+
+        if (batchMode) {
+            const validLots = lots.filter(l => l.qty && parseFloat(l.qty) > 0)
+            if (validLots.length === 0) {
+                toast.error("Ingresá al menos un lote válido")
+                setLoading(false)
+                return
+            }
+
+            const rows = validLots.map((l, i) => ({
+                user_id: user.id,
+                portfolio_id: portfolioId,
+                asset_symbol: assetSymbol,
+                asset_type: assetType,
+                transaction_type: txType,
+                quantity: parseFloat(l.qty),
+                price_per_unit: l.price ? parseFloat(l.price) : null,
+                currency: currency,
+                executed_at: new Date(baseDate.getTime() + i * 1000).toISOString(),
+                notes: notes || null,
+                deduct_from_cash: deductFromCash,
+                is_short: isShort,
+                leverage: leverage > 1 ? leverage : null,
+                liquidation_price: (leverage > 1 && liquidationPrice) ? parseFloat(liquidationPrice) : null,
+            }))
+
+            const { error } = await supabase.from('transactions').insert(rows)
+            if (error) {
+                toast.error("Error al registrar lotes: " + error.message)
+                setLoading(false)
+                return
+            }
+
+            toast.success(`${validLots.length} lotes registrados exitosamente`)
+            onSuccess?.()
+            router.push('/dashboard/transactions')
+            router.refresh()
+            return
+        }
 
         const rawData = {
             portfolio_id: portfolioId,
@@ -73,9 +151,12 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
             quantity: parseFloat(qty),
             price_per_unit: price ? parseFloat(price) : undefined,
             currency: currency,
-            executed_at: new Date(date).toISOString(),
+            executed_at: baseDate.toISOString(),
             notes: notes || undefined,
-            deduct_from_cash: deductFromCash
+            deduct_from_cash: deductFromCash,
+            is_short: isShort,
+            leverage: leverage > 1 ? leverage : undefined,
+            liquidation_price: (leverage > 1 && liquidationPrice) ? parseFloat(liquidationPrice) : undefined,
         }
 
         const parsed = transactionSchema.safeParse(rawData)
@@ -99,7 +180,10 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
             currency: validData.currency,
             executed_at: validData.executed_at,
             notes: validData.notes ?? null,
-            deduct_from_cash: validData.deduct_from_cash
+            deduct_from_cash: validData.deduct_from_cash,
+            is_short: validData.is_short ?? false,
+            leverage: validData.leverage ?? null,
+            liquidation_price: validData.liquidation_price ?? null,
         }).select().single()
 
         if (error) {
@@ -300,6 +384,115 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
                             </select>
                         </div>
                     </div>
+
+                    {/* SHORT / LONG toggle — only for BUY/SELL on non-FIAT assets */}
+                    {(txType === 'BUY' || txType === 'SELL') && assetType !== 'FIAT' && (
+                        <div className="md:col-span-3 mt-2">
+                            <div className="flex items-center gap-3 p-4 rounded-2xl bg-zinc-900/40 border border-zinc-800/50">
+                                <div className="flex rounded-xl overflow-hidden border border-zinc-700/50">
+                                    <button
+                                        type="button"
+                                        onClick={() => setIsShort(false)}
+                                        className={`flex items-center gap-1.5 px-4 py-2 text-xs font-bold transition-all ${
+                                            !isShort
+                                                ? 'bg-emerald-500/15 text-emerald-400 border-r border-emerald-500/20'
+                                                : 'bg-zinc-900 text-zinc-500 hover:text-zinc-300 border-r border-zinc-700/50'
+                                        }`}
+                                    >
+                                        <TrendingUp className="w-3.5 h-3.5" />
+                                        Long
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setIsShort(true)}
+                                        className={`flex items-center gap-1.5 px-4 py-2 text-xs font-bold transition-all ${
+                                            isShort
+                                                ? 'bg-rose-500/15 text-rose-400'
+                                                : 'bg-zinc-900 text-zinc-500 hover:text-zinc-300'
+                                        }`}
+                                    >
+                                        <TrendingDown className="w-3.5 h-3.5" />
+                                        Short
+                                    </button>
+                                </div>
+                                {isShort && (
+                                    <p className="text-[10px] text-zinc-500 leading-relaxed">
+                                        Short: vendés acciones prestadas esperando que baje el precio.
+                                    </p>
+                                )}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* LEVERAGE — only for BUY/SELL */}
+                    {(txType === 'BUY' || txType === 'SELL') && assetType !== 'FIAT' && (
+                        <div className="md:col-span-3 mt-2 p-4 rounded-2xl bg-zinc-900/40 border border-zinc-800/50 space-y-4">
+                            <div className="flex items-center justify-between">
+                                <span className="text-[10px] uppercase tracking-widest font-bold text-zinc-400">Apalancamiento</span>
+                                <span className={`text-lg font-mono font-black tabular-nums leading-none ${leverage > 1 ? 'text-amber-400' : 'text-zinc-600'}`}>
+                                    {leverage}x
+                                </span>
+                            </div>
+
+                            {/* Preset buttons */}
+                            <div className="flex gap-1.5 flex-wrap">
+                                {[1, 2, 5, 10, 25, 50, 75, 100, 125].map(v => (
+                                    <button
+                                        key={v}
+                                        type="button"
+                                        onClick={() => setLeverage(v)}
+                                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all ${
+                                            leverage === v
+                                                ? v === 1
+                                                    ? 'bg-zinc-700 text-white'
+                                                    : 'bg-amber-500/25 text-amber-400 ring-1 ring-amber-500/40'
+                                                : 'bg-zinc-800/60 text-zinc-500 hover:text-zinc-300 hover:bg-zinc-700/60'
+                                        }`}
+                                    >
+                                        {v}x
+                                    </button>
+                                ))}
+                            </div>
+
+                            {/* Slider fino */}
+                            <div className="space-y-1">
+                                <input
+                                    type="range"
+                                    min={1}
+                                    max={125}
+                                    step={1}
+                                    value={leverage}
+                                    onChange={e => setLeverage(Number(e.target.value))}
+                                    className="w-full h-1 cursor-pointer rounded-full appearance-none bg-zinc-700 accent-amber-400"
+                                    style={{
+                                        background: leverage > 1
+                                            ? `linear-gradient(to right, rgb(251,191,36) 0%, rgb(251,191,36) ${((leverage - 1) / 124) * 100}%, rgb(63,63,70) ${((leverage - 1) / 124) * 100}%, rgb(63,63,70) 100%)`
+                                            : 'rgb(63,63,70)'
+                                    }}
+                                />
+                                <div className="flex justify-between text-[9px] text-zinc-700 font-mono select-none">
+                                    <span>1x</span><span>25x</span><span>50x</span><span>100x</span><span>125x</span>
+                                </div>
+                            </div>
+
+                            {/* Liq price — solo si apalancado */}
+                            {leverage > 1 && (
+                                <div className="pt-3 border-t border-zinc-800/50 space-y-2">
+                                    <label className="text-[10px] uppercase tracking-widest font-bold text-rose-400/70">
+                                        Precio de Liquidación <span className="text-zinc-600 normal-case tracking-normal">(opcional)</span>
+                                    </label>
+                                    <input
+                                        type="number"
+                                        step="any"
+                                        placeholder="0.00"
+                                        className="w-full bg-zinc-950 border border-rose-500/20 rounded-xl p-2.5 text-white text-sm font-mono tabular-nums outline-none focus:border-rose-500/40 transition-colors placeholder:text-zinc-700"
+                                        value={liquidationPrice}
+                                        onChange={e => setLiquidationPrice(e.target.value)}
+                                    />
+                                </div>
+                            )}
+                        </div>
+                    )}
 
                     {txType === 'ADJUSTMENT' && (
                         <div className="md:col-span-3 mt-2 p-5 rounded-2xl bg-indigo-500/5 border border-indigo-500/10 flex gap-4 animate-in fade-in slide-in-from-top-2 duration-500">

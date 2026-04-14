@@ -95,8 +95,8 @@ export function usePortfolioMetrics({
             const isLiquid = isStablecoin || pos.type === 'FIAT';
             
             // 1. Get Base USD Price
-            let price = isStablecoin ? 1 : (prices[pos.symbol] || pos.averageCost || 0);
-            
+            let price = isStablecoin ? 1 : (prices[pos.symbol] || Math.abs(pos.averageCost) || 0);
+
             // 2. Override for ARS or other Fiat currencies if we have a rate
             const rateLookup = exchangeRates[pos.symbol] || exchangeRates[pos.symbol.toLowerCase()];
             if (sym === 'ARS' || (pos.type === 'FIAT' && !isStablecoin && rateLookup)) {
@@ -110,7 +110,11 @@ export function usePortfolioMetrics({
                 if (adj) price = price * (1 + adj / 100);
             }
 
+            // For shorts: qty is negative. valueUSD = negative qty × price = negative (liability).
+            // unrealizedPL = valueUSD - totalCost = (-qty×price) - (-qty×avgCost) = qty×(avgCost-price) ✓
             const valueUSD = new Decimal(pos.quantity).times(price);
+            // For leverage: P&L is multiplied. We adjust unrealizedPL after computing base.
+            const leverage = (pos as any).leverage || 1;
             const posTotalCostUSD = new Decimal(pos.totalCost);
 
             // ARS Conversion: stablecoins → cripto, resto → MEP
@@ -137,11 +141,20 @@ export function usePortfolioMetrics({
                     liquidGroup.breakdown = (pos as any).cashBreakdown;
                 }
             } else {
-                const pl = currency === 'USD' ? vUSD - pos.totalCost : vARS - posTotalCostARS.toNumber();
-                const costBasis = currency === 'USD' ? pos.totalCost : posTotalCostARS.toNumber();
+                // Base P&L (before leverage)
+                const basePL = currency === 'USD' ? vUSD - pos.totalCost : vARS - posTotalCostARS.toNumber();
+                // Apply leverage multiplier to P&L only (not to position value)
+                const pl = basePL * leverage;
+
+                // Cost basis uses abs for shorts (totalCost is negative for shorts)
+                const absTotalCostUSD = Math.abs(pos.totalCost);
+                const absTotalCostARS = Math.abs(posTotalCostARS.toNumber());
+                const costBasis = currency === 'USD' ? absTotalCostUSD : absTotalCostARS;
+
                 otherPositions.push({
                     ...pos,
                     currentPrice: price,
+                    // For shorts: show abs(currentValue) for display, real value is negative (handled in net worth)
                     currentValue: vUSD,
                     currentValueARS: vARS,
                     unrealizedPL: pl,

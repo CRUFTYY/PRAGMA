@@ -16,7 +16,14 @@
       "Bash(node:*)",
       "Bash(node_modules/.bin/tsc --noEmit)",
       "Bash(echo \"EXIT: $?\")",
-      "Bash(grep -v \"^--$\")"
+      "Bash(grep -v \"^--$\")",
+      "Bash(netstat -ano)",
+      "Bash(taskkill /PID 35448 /F)",
+      "Bash(taskkill //PID 35448 //F)",
+      "Bash(taskkill //PID 31540 //F)",
+      "Bash(taskkill //IM \"node.exe\" //F)",
+      "Bash(curl -s http://localhost:3000 -o /dev/null -w \"%{http_code}\")",
+      "Bash(curl -s http://localhost:3001 -o /dev/null -w \"%{http_code}\")"
     ]
   }
 }

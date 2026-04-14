@@ -63,6 +63,9 @@ model transactions {
   exchange          String?
   external_id       String?
   deduct_from_cash  Boolean            @default(true)
+  is_short          Boolean            @default(false)
+  leverage          Decimal?           @db.Decimal
+  liquidation_price Decimal?           @db.Decimal
   investment_theses investment_theses?
   portfolio         portfolios         @relation(fields: [portfolio_id], references: [id], onDelete: Cascade)
 
