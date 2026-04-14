@@ -26,6 +26,7 @@ model profiles {
   diagnostic_sync     Boolean    @default(false)
   risk_profile        String?    @default("moderado")
   backup_enabled      Boolean    @default(false)
+  preferred_fx        String     @default("mep")
   payments            payments[]
   expenses            expenses[]
   commercial_products commercial_products[]

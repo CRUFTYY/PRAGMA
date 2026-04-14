@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState, useRef, useMemo, useCallback } from 'react'
 import { DEFAULT_RATES, type ExchangeRates, type DolarRate } from '@/lib/exchange'
-import { persistPrivacyMode } from '@/app/actions'
+import { persistPrivacyMode, persistPreferredFx } from '@/app/actions'
 
 
 // ─── SPLIT CONTEXTS ───────────────────────────────────────────
@@ -51,7 +51,7 @@ const SettingsContext = createContext<SettingsContextType>({
     togglePrivacyMode: () => { },
     refreshInterval: 15,
     setRefreshInterval: () => { },
-    preferredFx: 'blue',
+    preferredFx: 'mep',
     setPreferredFx: () => { }
 })
 
@@ -93,9 +93,10 @@ interface PriceProviderProps {
     initialRates: ExchangeRates
     symbols: string[]
     initialPrivacyMode?: boolean
+    initialPreferredFx?: string
 }
 
-export function PriceProvider({ children, initialPrices, initialRates, symbols, initialPrivacyMode = false }: PriceProviderProps) {
+export function PriceProvider({ children, initialPrices, initialRates, symbols, initialPrivacyMode = false, initialPreferredFx = 'mep' }: PriceProviderProps) {
     const [prices, setPrices] = useState<Record<string, number>>(initialPrices || {})
     const [extendedPrices, setExtendedPrices] = useState<Record<string, ExtendedPriceData>>({})
     const [exchangeRates, setExchangeRates] = useState<ExchangeRates>(initialRates || DEFAULT_RATES)
@@ -103,16 +104,16 @@ export function PriceProvider({ children, initialPrices, initialRates, symbols, 
     const [isConnected, setIsConnected] = useState(false)
     const [privacyMode, setPrivacyMode] = useState(initialPrivacyMode)
     const [refreshInterval, setRefreshInterval] = useState(15) // Default 15s for free users
-    const [preferredFx, setPreferredFxState] = useState('blue')
+    const [preferredFx, setPreferredFxState] = useState(initialPreferredFx)
     const socketRef = useRef<WebSocket | null>(null)
     const symbolsKey = useMemo(() => symbols.join(','), [symbols])
 
-    // Load initial interval and preferred FX from localStorage
+    // Load initial interval from localStorage
     useEffect(() => {
         const savedInterval = localStorage.getItem('pragma_refresh_interval')
         if (savedInterval) setRefreshInterval(Number(savedInterval))
-        const savedFx = localStorage.getItem('pragma_preferred_fx')
-        if (savedFx) setPreferredFxState(savedFx)
+        // Migrate legacy localStorage preferred_fx to DB value (one-time cleanup)
+        localStorage.removeItem('pragma_preferred_fx')
     }, [])
 
     const handleSetRefreshInterval = useCallback((val: number) => {
@@ -122,7 +123,7 @@ export function PriceProvider({ children, initialPrices, initialRates, symbols, 
 
     const handleSetPreferredFx = useCallback((val: string) => {
         setPreferredFxState(val)
-        localStorage.setItem('pragma_preferred_fx', val)
+        persistPreferredFx(val).catch(err => console.error('Failed to persist preferred_fx', err))
     }, [])
 
     const togglePrivacyMode = useCallback(() => {

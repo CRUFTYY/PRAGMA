@@ -113,6 +113,7 @@ export default async function DashboardLayout({
             initialRates={initialRates}
             symbols={symbols}
             initialPrivacyMode={profile?.privacy_mode || false}
+            initialPreferredFx={profile?.preferred_fx || 'mep'}
         >
             <div
                 className="min-h-screen bg-[var(--app-bg)] flex flex-col md:grid"

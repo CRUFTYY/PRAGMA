@@ -137,14 +137,20 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                             const isCash = pos.symbol === 'Liquidez'
 
                             const posExtended = extendedPrices[pos.symbol]
-                            const isRegularMarket = posExtended?.marketState === 'REGULAR' || !posExtended?.marketState
-                            const marketLabel = posExtended?.marketState === 'PRE' ? 'Pre' : posExtended?.marketState === 'PREPRE' ? 'Pre' : (posExtended?.marketState === 'POST' || posExtended?.marketState === 'POSTPOST' || posExtended?.marketState === 'CLOSED') ? 'Post' : ''
+                            const isPreMarket = posExtended?.marketState === 'PRE' || posExtended?.marketState === 'PREPRE'
+                            const isPostMarket = posExtended?.marketState === 'POST' || posExtended?.marketState === 'POSTPOST' || posExtended?.marketState === 'CLOSED'
+                            const isRegularMarket = !isPreMarket && !isPostMarket
+                            const marketStateBadge = isPreMarket ? 'PRE' : isPostMarket ? 'POST' : null
 
-                            // Si no hay datos extendidos para PRE/POST o si el precio es undef, no mostramos
-                            const extendedPriceRaw = posExtended?.marketState === 'PRE' || posExtended?.marketState === 'PREPRE' ? posExtended?.preMarketPrice : posExtended?.postMarketPrice
-                            const extendedChange = posExtended?.marketState === 'PRE' || posExtended?.marketState === 'PREPRE' ? posExtended?.preMarketChangePercent : posExtended?.postMarketChangePercent
+                            // Precio activo (pre/post/regular según estado)
+                            // pos.currentPrice ya viene actualizado desde el contexto con el precio activo
+                            // Precio de referencia: cierre de sesión regular (distinto del pre/post)
+                            const regularPriceRaw = posExtended?.regularMarketPrice
+                            const extendedChange = isPreMarket ? posExtended?.preMarketChangePercent : isPostMarket ? posExtended?.postMarketChangePercent : undefined
 
-                            const extendedPrice = currency === 'USD' ? extendedPriceRaw : extendedPriceRaw && (extendedPriceRaw * getRate(pos.type))
+                            // Mostrar cierre regular como referencia secundaria solo cuando hay precio extendido diferente
+                            const refPriceRaw = !isRegularMarket && regularPriceRaw ? regularPriceRaw : undefined
+                            const refPrice = refPriceRaw && (currency === 'USD' ? refPriceRaw : refPriceRaw * getRate(pos.type))
 
                             return (
                                 <React.Fragment key={pos.symbol}>
@@ -164,12 +170,23 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                                         {isCash ? '-' : <PrivacyMask value={formatCurrency(displayCost, currency)} blur={false} />}
                                     </td>
                                     <td className="px-1.5 py-3 md:p-4 text-right font-mono text-zinc-300">
-                                        <div className="flex flex-col items-end">
+                                        <div className="flex flex-col items-end gap-0.5">
                                             {isCash ? '1.00' : formatCurrency(displayPrice, currency)}
-                                            {!isCash && !isRegularMarket && extendedPrice && (
-                                                <span className="text-[10px] text-zinc-500 font-medium">
-                                                    {marketLabel}: {formatCurrency(extendedPrice, currency)}
-                                                </span>
+                                            {!isCash && marketStateBadge && (
+                                                <div className="flex items-center gap-1">
+                                                    <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${
+                                                        marketStateBadge === 'PRE'
+                                                            ? 'bg-amber-500/20 text-amber-400'
+                                                            : 'bg-blue-500/20 text-blue-400'
+                                                    }`}>
+                                                        {marketStateBadge}
+                                                    </span>
+                                                    {refPrice && (
+                                                        <span className="text-[10px] text-zinc-600">
+                                                            {formatCurrency(refPrice, currency)}
+                                                        </span>
+                                                    )}
+                                                </div>
                                             )}
                                         </div>
                                     </td>

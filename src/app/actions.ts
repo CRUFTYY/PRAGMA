@@ -110,6 +110,22 @@ export async function completeOnboarding() {
     }
 }
 
+export async function persistPreferredFx(fx: string) {
+    const VALID_FX = ['blue', 'mep', 'ccl', 'oficial', 'cripto']
+    if (!VALID_FX.includes(fx)) return
+
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+
+    if (!user) return
+
+    const { error } = await supabase.from('profiles').upsert({ id: user.id, preferred_fx: fx }, { onConflict: 'id' })
+
+    if (error) {
+        console.error('persistPreferredFx error:', error)
+    }
+}
+
 export async function toggleTelemetry(enabled: boolean) {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
