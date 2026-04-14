@@ -18,6 +18,9 @@ export type Transaction = {
     currency: string;
     executed_at: string;
     deduct_from_cash?: boolean;
+    is_short?: boolean;
+    leverage?: number | null;
+    liquidation_price?: number | null;
 }
 
 // Serialized types for Client Component transport
@@ -31,6 +34,9 @@ export type SerializedAssetPosition = {
     unrealizedPL?: number;
     unrealizedPLPercent?: number;
     realizedPL?: number;
+    isShort?: boolean;
+    leverage?: number;
+    liquidationPrice?: number;
 }
 
 export type AssetPosition = {
@@ -43,6 +49,9 @@ export type AssetPosition = {
     unrealizedPL?: any;
     unrealizedPLPercent?: any;
     realizedPL?: any;
+    isShort?: boolean;
+    leverage?: number;
+    liquidationPrice?: number;
 }
 
 export function serializePositions(positions: AssetPosition[]): SerializedAssetPosition[] {
@@ -56,9 +65,11 @@ export function serializePositions(positions: AssetPosition[]): SerializedAssetP
             currentValue: p.currentValue ? p.currentValue.toNumber() : 0,
             unrealizedPL: p.unrealizedPL ? p.unrealizedPL.toNumber() : 0,
             unrealizedPLPercent: p.unrealizedPLPercent ? p.unrealizedPLPercent.toNumber() : 0,
-            realizedPL: p.realizedPL ? p.realizedPL.toNumber() : 0
+            realizedPL: p.realizedPL ? p.realizedPL.toNumber() : 0,
+            isShort: p.isShort || false,
+            leverage: p.leverage || undefined,
+            liquidationPrice: p.liquidationPrice || undefined,
         };
-        // Pass through cashBreakdown for the Liquidez widget
         if ((p as any).cashBreakdown) {
             result.cashBreakdown = (p as any).cashBreakdown;
         }
@@ -117,7 +128,7 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
         new Date(a.executed_at).getTime() - new Date(b.executed_at).getTime()
     );
 
-    const map = new Map<string, { qty: any, totalCost: any, type: string }>();
+    const map = new Map<string, { qty: any, totalCost: any, type: string, isShort?: boolean, leverage?: number, liquidationPrice?: number }>();
 
     // Initialize CASH position
     map.set('CASH', { qty: new D(0), totalCost: new D(0), type: 'FIAT' });
@@ -154,30 +165,45 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
         // CASH Position (The only source of buying power)
         const cashPosition = map.get('CASH')!;
 
+        const isShortTx = !!(tx as any).is_short
+        const txLeverage = (tx as any).leverage ? Number((tx as any).leverage) : undefined
+        const txLiqPrice = (tx as any).liquidation_price ? Number((tx as any).liquidation_price) : undefined
+
         if (type === 'BUY') {
             if (isLiquid) {
                 // If buying a fiat/stablecoin, normalize the quantity to USD before adding to cash
                 const normalizedQty = normalizeToUSD(txQty, tx.currency || 'USD', rates);
                 cashPosition.qty = cashPosition.qty.plus(normalizedQty);
-                // Unified Liquidity cost tracking: increase totalInverted by the cost of the cash acquired
                 cashPosition.totalCost = cashPosition.totalCost.plus(normalizedQty);
 
-                // Track breakdown by original currency
                 const bkKey = symbol === 'CASH' ? 'USD' : symbol;
                 if (!cashBreakdown.has(bkKey)) {
                     cashBreakdown.set(bkKey, { qty: new D(0), label: bkKey });
                 }
                 cashBreakdown.get(bkKey)!.qty = cashBreakdown.get(bkKey)!.qty.plus(txQty);
+            } else if (isShortTx) {
+                // Opening a short: qty goes negative, totalCost goes negative, receive proceeds in cash
+                position.qty = position.qty.minus(txQty);
+                position.totalCost = position.totalCost.minus(txValueUSD);
+                position.isShort = true;
+                if (txLeverage) position.leverage = txLeverage;
+                if (txLiqPrice) position.liquidationPrice = txLiqPrice;
+
+                // Short proceeds deposited to cash
+                cashPosition.qty = cashPosition.qty.plus(txValueUSD);
+                cashPosition.totalCost = cashPosition.totalCost.plus(txValueUSD);
+                if (!cashBreakdown.has('USD')) cashBreakdown.set('USD', { qty: new D(0), label: 'USD' });
+                cashBreakdown.get('USD')!.qty = cashBreakdown.get('USD')!.qty.plus(txValueUSD);
             } else {
                 position.qty = position.qty.plus(txQty);
                 position.totalCost = position.totalCost.plus(txValueUSD);
-                
-                // When buying, we TRANSFER cost basis from CASH to the asset IF requested
+                if (txLeverage) position.leverage = txLeverage;
+                if (txLiqPrice) position.liquidationPrice = txLiqPrice;
+
                 if (tx.deduct_from_cash !== false) {
                     cashPosition.qty = cashPosition.qty.minus(txValueUSD);
                     cashPosition.totalCost = cashPosition.totalCost.minus(txValueUSD);
 
-                    // Track the deduction in breakdown (purchases consume USD from cash)
                     if (!cashBreakdown.has('USD')) {
                         cashBreakdown.set('USD', { qty: new D(0), label: 'USD' });
                     }
@@ -186,35 +212,45 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
             }
         } else if (type === 'SELL') {
             if (isLiquid) {
-                // If selling a fiat/stablecoin, normalize the quantity to USD before subtracting from cash
                 const normalizedQty = normalizeToUSD(txQty, tx.currency || 'USD', rates);
                 cashPosition.qty = cashPosition.qty.minus(normalizedQty);
                 cashPosition.totalCost = cashPosition.totalCost.minus(normalizedQty);
 
-                // Track breakdown
                 const bkKey = symbol === 'CASH' ? 'USD' : symbol;
                 if (!cashBreakdown.has(bkKey)) {
                     cashBreakdown.set(bkKey, { qty: new D(0), label: bkKey });
                 }
                 cashBreakdown.get(bkKey)!.qty = cashBreakdown.get(bkKey)!.qty.minus(txQty);
+            } else if (isShortTx || (position.isShort && position.qty.isNegative())) {
+                // Closing (covering) a short: buy back shares
+                // avgCost = totalCost / qty  (both negative → positive avg cost)
+                let costOfSharesCovered = new D(0);
+                if (!position.qty.isZero()) {
+                    const avgCost = position.totalCost.div(position.qty); // negative/negative = positive
+                    costOfSharesCovered = avgCost.times(txQty); // positive
+                    position.totalCost = position.totalCost.plus(costOfSharesCovered); // less negative
+                }
+                position.qty = position.qty.plus(txQty); // less negative or zero
+
+                // Pay to buy back (deduct from cash)
+                cashPosition.qty = cashPosition.qty.minus(txValueUSD);
+                cashPosition.totalCost = cashPosition.totalCost.minus(txValueUSD);
+                if (!cashBreakdown.has('USD')) cashBreakdown.set('USD', { qty: new D(0), label: 'USD' });
+                cashBreakdown.get('USD')!.qty = cashBreakdown.get('USD')!.qty.minus(txValueUSD);
             } else {
-                // Calculate cost basis BEFORE removing quantity
+                // Regular long sell
                 let costOfSharesSold = new D(0);
                 if (!position.qty.isZero()) {
                     const avgCost = position.totalCost.div(position.qty);
                     costOfSharesSold = avgCost.times(txQty);
                     position.totalCost = position.totalCost.minus(costOfSharesSold);
                 }
-                
+
                 position.qty = position.qty.minus(txQty);
-                
-                // Proceeds (Value) go to CASH Qty
+
                 cashPosition.qty = cashPosition.qty.plus(txValueUSD);
-                
-                // Original Cost Basis returns to CASH TotalCost to keep total portfolio cost stable
                 cashPosition.totalCost = cashPosition.totalCost.plus(costOfSharesSold);
 
-                // Track sell proceeds in breakdown (sale returns USD to cash)
                 if (!cashBreakdown.has('USD')) {
                     cashBreakdown.set('USD', { qty: new D(0), label: 'USD' });
                 }
@@ -316,7 +352,10 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
                 type: pos.type,
                 quantity: safeQty,
                 totalCost: pos.totalCost,
-                averageCost: safeAvgCost
+                averageCost: safeAvgCost,
+                isShort: pos.isShort || false,
+                leverage: pos.leverage || undefined,
+                liquidationPrice: pos.liquidationPrice || undefined,
             };
 
             // Attach breakdown to CASH position

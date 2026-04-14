@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
-import { X, ArrowRight, Zap, BookOpen, Clock, Search, Loader2, Check, ChevronLeft, ArrowDown, ArrowUp } from 'lucide-react'
+import { X, ArrowRight, Zap, BookOpen, Clock, Search, Loader2, Check, ChevronLeft, ArrowDown, ArrowUp, TrendingDown, TrendingUp, Plus, Trash2, Layers } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -37,10 +37,16 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
     const [portfolios, setPortfolios] = useState<Portfolio[]>([])
     const [portfolioId, setPortfolioId] = useState<string>('')
     const [txType, setTxType] = useState<'BUY' | 'SELL'>('BUY')
+    const [isShort, setIsShort] = useState(false)
     const [selectedAsset, setSelectedAsset] = useState<MarketAsset | null>(null)
     const [qty, setQty] = useState('')
     const [price, setPrice] = useState('')
     const [loading, setLoading] = useState(false)
+
+    // ── Batch mode ───────────────────────────────────
+    type Lot = { id: string; qty: string; price: string }
+    const [batchMode, setBatchMode] = useState(false)
+    const [lots, setLots] = useState<Lot[]>([{ id: '1', qty: '', price: '' }])
 
     // ── Search state ─────────────────────────────────
     const [searchQuery, setSearchQuery] = useState('')
@@ -94,6 +100,45 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
         return () => document.removeEventListener('mousedown', handler)
     }, [])
 
+    // ── Batch helpers ────────────────────────────────
+    const toggleBatchMode = () => {
+        if (!batchMode) {
+            // Activating: seed first lot from current single inputs
+            setLots([
+                { id: '1', qty: qty || '', price: price || '' },
+                { id: '2', qty: '', price: '' },
+            ])
+        } else {
+            // Deactivating: restore single inputs from first lot
+            setQty(lots[0]?.qty || '')
+            setPrice(lots[0]?.price || '')
+        }
+        setBatchMode(prev => !prev)
+    }
+
+    const updateLot = (id: string, field: 'qty' | 'price', value: string) => {
+        setLots(prev => prev.map(l => l.id === id ? { ...l, [field]: value } : l))
+    }
+
+    const addLot = () => {
+        setLots(prev => [...prev, { id: String(Date.now()), qty: '', price: '' }])
+    }
+
+    const removeLot = (id: string) => {
+        setLots(prev => prev.length > 1 ? prev.filter(l => l.id !== id) : prev)
+    }
+
+    const batchTotal = lots.reduce((sum, l) => {
+        const q = parseFloat(l.qty)
+        const p = parseFloat(l.price)
+        return sum + (isNaN(q) || isNaN(p) ? 0 : q * p)
+    }, 0)
+
+    const batchQtyTotal = lots.reduce((sum, l) => {
+        const q = parseFloat(l.qty)
+        return sum + (isNaN(q) ? 0 : q)
+    }, 0)
+
     // ── Reset on close ───────────────────────────────
     useEffect(() => {
         if (!isOpen) {
@@ -105,6 +150,9 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                 setQty('')
                 setPrice('')
                 setTxType('BUY')
+                setIsShort(false)
+                setBatchMode(false)
+                setLots([{ id: '1', qty: '', price: '' }])
                 setLoading(false)
             }, 200)
         }
@@ -127,20 +175,70 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
             toast.error({ title: 'Seleccioná un activo primero' })
             return
         }
-        const parsedQty = parseFloat(qty)
-        if (!parsedQty || parsedQty <= 0) {
-            toast.error({ title: 'Ingresá una cantidad válida' })
-            return
-        }
         if (!portfolioId) {
             toast.error({ title: 'Sin portafolios disponibles' })
             return
         }
 
-        setLoading(true)
+        if (batchMode) {
+            const validLots = lots.filter(l => parseFloat(l.qty) > 0)
+            if (validLots.length === 0) {
+                toast.error({ title: 'Ingresá al menos un lote con cantidad válida' })
+                return
+            }
+            setLoading(true)
+            try {
+                const { data: { user } } = await supabase.auth.getUser()
+                if (!user) throw new Error('No auth')
 
+                // Fetch market price once if any lot has no price
+                const needsMarketPrice = validLots.some(l => !parseFloat(l.price))
+                const marketPrice = needsMarketPrice ? await fetchCurrentPrice(selectedAsset.symbol) : null
+                const now = new Date()
+
+                const rows = validLots.map((l, i) => {
+                    const finalPrice = parseFloat(l.price) > 0 ? parseFloat(l.price) : marketPrice
+                    // Stagger timestamps by 1 second so order is preserved
+                    const ts = new Date(now.getTime() + i * 1000).toISOString()
+                    return {
+                        user_id: user.id,
+                        portfolio_id: portfolioId,
+                        asset_symbol: selectedAsset.symbol.toUpperCase(),
+                        asset_type: selectedAsset.type,
+                        transaction_type: txType,
+                        quantity: parseFloat(l.qty),
+                        price_per_unit: finalPrice,
+                        currency: 'USD',
+                        executed_at: ts,
+                        notes: null,
+                        deduct_from_cash: txType === 'BUY' && !isShort,
+                        is_short: isShort,
+                    }
+                })
+
+                const { error } = await supabase.from('transactions').insert(rows)
+                if (error) throw error
+
+                toast.success({ title: `${validLots.length} lotes de ${selectedAsset.symbol} registrados` })
+                onClose()
+                router.refresh()
+            } catch (err: any) {
+                toast.error({ title: 'Error al registrar lotes' + (err?.message ? `: ${err.message}` : '') })
+            } finally {
+                setLoading(false)
+            }
+            return
+        }
+
+        // Single mode
+        const parsedQty = parseFloat(qty)
+        if (!parsedQty || parsedQty <= 0) {
+            toast.error({ title: 'Ingresá una cantidad válida' })
+            return
+        }
+
+        setLoading(true)
         try {
-            // Determine price: user-provided or fetched from market
             let finalPrice = price ? parseFloat(price) : null
             if (!finalPrice || finalPrice <= 0) {
                 finalPrice = await fetchCurrentPrice(selectedAsset.symbol)
@@ -160,14 +258,14 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                 currency: 'USD',
                 executed_at: new Date().toISOString(),
                 notes: null,
-                deduct_from_cash: txType === 'BUY'
+                deduct_from_cash: txType === 'BUY' && !isShort,
+                is_short: isShort,
             })
 
             if (error) throw error
 
             const actionWord = txType === 'BUY' ? 'comprados exitosamente' : 'vendidos exitosamente'
             toast.success({ title: `${parsedQty} ${selectedAsset.symbol} ${actionWord}` })
-
             onClose()
             router.refresh()
         } catch (err: any) {
@@ -195,9 +293,9 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                 initial={{ opacity: 0, scale: 0.95, y: 20 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95, y: 20 }}
-                className="relative w-full max-w-sm bg-[#0A0A0B] border border-white/10 rounded-2xl shadow-2xl overflow-hidden"
+                className="relative w-full max-w-md bg-[#0A0A0B] border border-white/10 rounded-2xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col"
             >
-                <AnimatePresence mode="wait">
+                <AnimatePresence mode="wait" initial={false}>
                     {view === 'menu' ? (
                         <motion.div
                             key="menu"
@@ -264,7 +362,7 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                             animate={{ opacity: 1, x: 0 }}
                             exit={{ opacity: 0, x: 20 }}
                             transition={{ duration: 0.2 }}
-                            className="p-6"
+                            className="p-6 overflow-y-auto flex-1"
                         >
                             {/* Quick Form Header */}
                             <div className="flex items-center gap-3 mb-6">
@@ -409,81 +507,219 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                 </div>
                             </div>
 
-                            {/* ── QUANTITY + PRICE ROW ── */}
-                            <div className="grid grid-cols-2 gap-3 mb-4">
-                                <div>
-                                    <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-zinc-500 mb-1.5 block">Cantidad</label>
-                                    <input
-                                        type="number"
-                                        step="any"
-                                        placeholder="0.00"
-                                        className="w-full bg-[#121212] border border-white/10 rounded-xl p-2.5 text-white text-sm font-mono tabular-nums outline-none focus:border-sky-500/50 transition-colors"
-                                        value={qty}
-                                        onChange={e => setQty(e.target.value)}
-                                    />
-                                </div>
-                                <div>
-                                    <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-zinc-500 mb-1.5 block">Precio unitario</label>
-                                    <input
-                                        type="number"
-                                        step="any"
-                                        placeholder="Precio por unidad"
-                                        className="w-full bg-[#121212] border border-white/10 rounded-xl p-2.5 text-white text-sm font-mono tabular-nums outline-none focus:border-sky-500/50 transition-colors placeholder:text-[10px] placeholder:font-sans"
-                                        value={price}
-                                        onChange={e => setPrice(e.target.value)}
-                                    />
-                                </div>
-                            </div>
-
-                            {/* ── AUTO PRICE HINT ── */}
-                            <div className="text-[10px] text-zinc-600 mb-4 flex items-center gap-1.5">
-                                <div className="w-1 h-1 rounded-full bg-sky-500/50" />
-                                Dejar vacío = precio de mercado actual
-                            </div>
-
-                            {/* ── ESTIMATED TOTAL ── */}
-                            <AnimatePresence>
-                                {estimatedTotal && (
-                                    <motion.div
-                                        initial={{ opacity: 0, height: 0 }}
-                                        animate={{ opacity: 1, height: 'auto' }}
-                                        exit={{ opacity: 0, height: 0 }}
-                                        className="mb-4 overflow-hidden"
+                            {/* ── SHORT TOGGLE ── */}
+                            <div className="mb-4 flex items-center gap-2">
+                                <div className="flex rounded-xl overflow-hidden border border-white/10 flex-1">
+                                    <button
+                                        type="button"
+                                        onClick={() => setIsShort(false)}
+                                        className={`flex-1 flex items-center justify-center gap-1.5 py-2 text-[11px] font-bold transition-all ${
+                                            !isShort
+                                                ? 'bg-emerald-500/15 text-emerald-400 border-r border-emerald-500/20'
+                                                : 'bg-[#121212] text-zinc-500 hover:text-zinc-300 border-r border-white/10'
+                                        }`}
                                     >
-                                        <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 flex items-center justify-between">
-                                            <span className="text-[10px] uppercase tracking-widest text-zinc-500 font-bold">Total estimado</span>
-                                            <span className={`text-sm font-mono font-bold ${txType === 'BUY' ? 'text-emerald-400' : 'text-rose-400'}`}>
-                                                ${parseFloat(estimatedTotal).toLocaleString('en-US', { minimumFractionDigits: 2 })} USD
-                                            </span>
-                                        </div>
-                                    </motion.div>
-                                )}
-                            </AnimatePresence>
+                                        <TrendingUp className="w-3 h-3" />
+                                        Long
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setIsShort(true)}
+                                        className={`flex-1 flex items-center justify-center gap-1.5 py-2 text-[11px] font-bold transition-all ${
+                                            isShort
+                                                ? 'bg-rose-500/15 text-rose-400'
+                                                : 'bg-[#121212] text-zinc-500 hover:text-zinc-300'
+                                        }`}
+                                    >
+                                        <TrendingDown className="w-3 h-3" />
+                                        Short
+                                    </button>
+                                </div>
+                            </div>
+
+                            {/* ── CANTIDAD + PRECIO (single o batch) ── */}
+                            <div className="mb-1">
+                                <div className="flex items-center justify-between mb-2">
+                                    <div className="flex gap-1.5">
+                                        <span className="text-[10px] uppercase tracking-[0.2em] font-bold text-zinc-500">
+                                            {batchMode ? 'Lotes' : 'Cantidad / Precio'}
+                                        </span>
+                                    </div>
+                                    {/* Toggle batch mode */}
+                                    <button
+                                        type="button"
+                                        onClick={toggleBatchMode}
+                                        className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all ${
+                                            batchMode
+                                                ? 'bg-sky-500/20 text-sky-400 border border-sky-500/30'
+                                                : 'bg-white/5 text-zinc-500 border border-white/10 hover:text-zinc-300 hover:bg-white/10'
+                                        }`}
+                                    >
+                                        <Layers className="w-3 h-3" />
+                                        {batchMode ? 'Modo simple' : 'Múltiples lotes'}
+                                    </button>
+                                </div>
+
+                                <AnimatePresence mode="wait">
+                                    {batchMode ? (
+                                        <motion.div
+                                            key="batch"
+                                            initial={{ opacity: 0, y: -4 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            exit={{ opacity: 0, y: -4 }}
+                                            transition={{ duration: 0.15 }}
+                                            className="space-y-2"
+                                        >
+                                            {/* Header labels */}
+                                            <div className="grid grid-cols-[1fr_1fr_28px] gap-2 px-0.5">
+                                                <span className="text-[9px] uppercase tracking-widest text-zinc-600 font-bold">Cantidad</span>
+                                                <span className="text-[9px] uppercase tracking-widest text-zinc-600 font-bold">Precio unit.</span>
+                                                <span />
+                                            </div>
+
+                                            {/* Scrollable lot list */}
+                                            <div className="space-y-1.5 max-h-44 overflow-y-auto pr-0.5">
+                                                <AnimatePresence initial={false}>
+                                                    {lots.map((lot, idx) => (
+                                                        <motion.div
+                                                            key={lot.id}
+                                                            initial={{ opacity: 0, height: 0 }}
+                                                            animate={{ opacity: 1, height: 'auto' }}
+                                                            exit={{ opacity: 0, height: 0 }}
+                                                            transition={{ duration: 0.12 }}
+                                                            className="grid grid-cols-[1fr_1fr_28px] gap-2 items-center"
+                                                        >
+                                                            <input
+                                                                type="number"
+                                                                step="any"
+                                                                placeholder="0.00"
+                                                                autoFocus={idx === lots.length - 1 && idx > 0}
+                                                                className="w-full bg-[#121212] border border-white/10 rounded-lg p-2 text-white text-xs font-mono tabular-nums outline-none focus:border-sky-500/50 transition-colors"
+                                                                value={lot.qty}
+                                                                onChange={e => updateLot(lot.id, 'qty', e.target.value)}
+                                                            />
+                                                            <input
+                                                                type="number"
+                                                                step="any"
+                                                                placeholder="Mercado"
+                                                                className="w-full bg-[#121212] border border-white/10 rounded-lg p-2 text-white text-xs font-mono tabular-nums outline-none focus:border-sky-500/50 transition-colors placeholder:text-zinc-700 placeholder:font-sans placeholder:text-[10px]"
+                                                                value={lot.price}
+                                                                onChange={e => updateLot(lot.id, 'price', e.target.value)}
+                                                            />
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => removeLot(lot.id)}
+                                                                disabled={lots.length === 1}
+                                                                className="w-7 h-7 flex items-center justify-center rounded-lg text-zinc-600 hover:text-rose-400 hover:bg-rose-500/10 transition-all disabled:opacity-20 disabled:cursor-not-allowed"
+                                                            >
+                                                                <Trash2 className="w-3 h-3" />
+                                                            </button>
+                                                        </motion.div>
+                                                    ))}
+                                                </AnimatePresence>
+                                            </div>
+
+                                            {/* Add lot + totals */}
+                                            <div className="flex items-center justify-between pt-1">
+                                                <button
+                                                    type="button"
+                                                    onClick={addLot}
+                                                    className="flex items-center gap-1.5 text-[10px] font-bold text-sky-400 hover:text-sky-300 transition-colors px-2 py-1 rounded-lg hover:bg-sky-500/10"
+                                                >
+                                                    <Plus className="w-3 h-3" />
+                                                    Agregar lote
+                                                </button>
+                                                {batchTotal > 0 && (
+                                                    <div className="text-right">
+                                                        <div className={`text-xs font-mono font-black tabular-nums ${txType === 'BUY' ? 'text-emerald-400' : 'text-rose-400'}`}>
+                                                            ${batchTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                                        </div>
+                                                        <div className="text-[9px] text-zinc-600 font-mono">
+                                                            {batchQtyTotal > 0 && `${batchQtyTotal.toLocaleString('en-US', { maximumFractionDigits: 6 })} unid. · `}
+                                                            {lots.filter(l => parseFloat(l.qty) > 0).length} lotes
+                                                        </div>
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </motion.div>
+                                    ) : (
+                                        <motion.div
+                                            key="single"
+                                            initial={{ opacity: 0, y: 4 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            exit={{ opacity: 0, y: 4 }}
+                                            transition={{ duration: 0.15 }}
+                                        >
+                                            <div className="grid grid-cols-2 gap-3">
+                                                <input
+                                                    type="number"
+                                                    step="any"
+                                                    placeholder="Cantidad"
+                                                    className="w-full bg-[#121212] border border-white/10 rounded-xl p-2.5 text-white text-sm font-mono tabular-nums outline-none focus:border-sky-500/50 transition-colors placeholder:font-sans placeholder:text-zinc-600"
+                                                    value={qty}
+                                                    onChange={e => setQty(e.target.value)}
+                                                />
+                                                <input
+                                                    type="number"
+                                                    step="any"
+                                                    placeholder="Precio (vacío=mercado)"
+                                                    className="w-full bg-[#121212] border border-white/10 rounded-xl p-2.5 text-white text-sm font-mono tabular-nums outline-none focus:border-sky-500/50 transition-colors placeholder:text-[10px] placeholder:font-sans placeholder:text-zinc-600"
+                                                    value={price}
+                                                    onChange={e => setPrice(e.target.value)}
+                                                />
+                                            </div>
+                                            {estimatedTotal && (
+                                                <div className="mt-3 p-2.5 rounded-xl bg-white/[0.02] border border-white/5 flex items-center justify-between">
+                                                    <span className="text-[10px] uppercase tracking-widest text-zinc-500 font-bold">Total estimado</span>
+                                                    <span className={`text-sm font-mono font-bold ${txType === 'BUY' ? 'text-emerald-400' : 'text-rose-400'}`}>
+                                                        ${parseFloat(estimatedTotal).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                                    </span>
+                                                </div>
+                                            )}
+                                        </motion.div>
+                                    )}
+                                </AnimatePresence>
+                            </div>
+
+                            <div className="text-[10px] text-zinc-600 my-3 flex items-center gap-1.5">
+                                <div className="w-1 h-1 rounded-full bg-sky-500/50" />
+                                Precio vacío = cotización de mercado actual
+                            </div>
 
                             {/* ── SUBMIT ── */}
-                            <button
-                                onClick={handleQuickSubmit}
-                                disabled={loading || !selectedAsset || !qty}
-                                className={`w-full py-3.5 rounded-xl font-bold text-xs uppercase tracking-[0.25em] transition-all active:scale-[0.98] ${
-                                    loading || !selectedAsset || !qty
-                                        ? 'bg-zinc-800 text-zinc-500 cursor-not-allowed'
-                                        : txType === 'BUY'
-                                            ? 'bg-emerald-500 text-black hover:bg-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.2)]'
-                                            : 'bg-rose-500 text-white hover:bg-rose-400 shadow-[0_0_20px_rgba(244,63,94,0.2)]'
-                                }`}
-                            >
-                                {loading ? (
-                                    <span className="flex items-center justify-center gap-2">
-                                        <Loader2 className="w-4 h-4 animate-spin" />
-                                        Procesando...
-                                    </span>
-                                ) : (
-                                    <span className="flex items-center justify-center gap-2">
-                                        <Check className="w-4 h-4" />
-                                        Ejecutar Operación
-                                    </span>
-                                )}
-                            </button>
+                            {(() => {
+                                const isDisabled = loading || !selectedAsset || (batchMode
+                                    ? lots.every(l => !parseFloat(l.qty))
+                                    : !qty)
+                                const lotCount = batchMode ? lots.filter(l => parseFloat(l.qty) > 0).length : 0
+                                return (
+                                    <button
+                                        onClick={handleQuickSubmit}
+                                        disabled={isDisabled}
+                                        className={`w-full py-3.5 rounded-xl font-bold text-xs uppercase tracking-[0.25em] transition-all active:scale-[0.98] ${
+                                            isDisabled
+                                                ? 'bg-zinc-800 text-zinc-500 cursor-not-allowed'
+                                                : txType === 'BUY'
+                                                    ? 'bg-emerald-500 text-black hover:bg-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.2)]'
+                                                    : 'bg-rose-500 text-white hover:bg-rose-400 shadow-[0_0_20px_rgba(244,63,94,0.2)]'
+                                        }`}
+                                    >
+                                        {loading ? (
+                                            <span className="flex items-center justify-center gap-2">
+                                                <Loader2 className="w-4 h-4 animate-spin" />
+                                                Procesando...
+                                            </span>
+                                        ) : (
+                                            <span className="flex items-center justify-center gap-2">
+                                                <Check className="w-4 h-4" />
+                                                {batchMode && lotCount > 1
+                                                    ? `Ejecutar ${lotCount} lotes`
+                                                    : 'Ejecutar Operación'}
+                                            </span>
+                                        )}
+                                    </button>
+                                )
+                            })()}
                         </motion.div>
                     )}
                 </AnimatePresence>

@@ -10,7 +10,10 @@ export const transactionSchema = z.object({
     currency: z.string().default("USD"),
     executed_at: z.string().datetime(),
     notes: z.string().optional(),
-    deduct_from_cash: z.boolean().default(true)
+    deduct_from_cash: z.boolean().default(true),
+    is_short: z.boolean().default(false),
+    leverage: z.number().min(1).max(125).optional(),
+    liquidation_price: z.number().positive().optional(),
 });
 
 export type TransactionInput = z.infer<typeof transactionSchema>;

@@ -81,12 +81,24 @@ export function TransactionsList({ transactions, portfolios }: TransactionsListP
                                             </div>
                                         </td>
                                         <td className="p-4 md:p-5 text-center">
-                                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${tx.transaction_type === 'BUY' ? 'bg-green-500/10 text-green-400' :
-                                                tx.transaction_type === 'SELL' ? 'bg-red-500/10 text-red-400' :
-                                                    'bg-blue-500/10 text-blue-400'
-                                                }`}>
-                                                {tx.transaction_type}
-                                            </span>
+                                            <div className="flex items-center justify-center gap-1.5 flex-wrap">
+                                                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${tx.transaction_type === 'BUY' ? 'bg-green-500/10 text-green-400' :
+                                                    tx.transaction_type === 'SELL' ? 'bg-red-500/10 text-red-400' :
+                                                        'bg-blue-500/10 text-blue-400'
+                                                    }`}>
+                                                    {tx.transaction_type}
+                                                </span>
+                                                {tx.is_short && (
+                                                    <span className="px-1.5 py-0.5 rounded-full text-[9px] font-black uppercase bg-rose-500/10 text-rose-400">
+                                                        SHORT
+                                                    </span>
+                                                )}
+                                                {tx.leverage && Number(tx.leverage) > 1 && (
+                                                    <span className="px-1.5 py-0.5 rounded-full text-[9px] font-black bg-amber-500/10 text-amber-400">
+                                                        {Number(tx.leverage)}x
+                                                    </span>
+                                                )}
+                                            </div>
                                         </td>
                                         <td className="p-4 md:p-5 text-right font-mono text-zinc-300 tabular-nums">
                                             {tx.quantity}
