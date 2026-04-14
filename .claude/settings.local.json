@@ -24,7 +24,14 @@
       "Bash(taskkill //IM \"node.exe\" //F)",
       "Bash(curl -s http://localhost:3000 -o /dev/null -w \"%{http_code}\")",
       "Bash(curl -s http://localhost:3001 -o /dev/null -w \"%{http_code}\")",
-      "Bash(claude:*)"
+      "Bash(claude:*)",
+      "Bash(awk '{print $NF}')",
+      "Bash(wc -l /d/github/pragma/*.json /d/github/pragma/*.js /d/github/pragma/*.html /d/github/pragma/*.mjs)",
+      "Bash(grep -E \"\\\\.txt|\\\\.md$\")",
+      "Bash(git add:*)",
+      "Bash(git rm:*)",
+      "Bash(git commit -m ':*)",
+      "Bash(grep -v \"^src$\\\\|^node_modules$\\\\|^\\\\.git\\\\|^prisma$\\\\|^public$\\\\|^scripts$\\\\|^supabase$\\\\|^tmp$\\\\|^docs$\")"
     ]
   }
 }
