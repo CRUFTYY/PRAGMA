@@ -3,7 +3,8 @@
 import React, { memo, useState, useMemo } from 'react'
 import { AssetLogo } from '@/components/ui/asset-logo'
 import { PrivacyMask } from '@/components/ui/privacy-mask'
-import { formatCurrency } from '@/lib/finance'
+import { formatCurrency, formatPrice } from '@/lib/finance'
+import { cleanSymbol as cleanDisplaySymbol } from '@/lib/utils'
 import { ChevronUp, ChevronDown, Filter } from 'lucide-react'
 
 interface AssetsWidgetProps {
@@ -136,9 +137,9 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                             const posLeverage = (pos as any).leverage as number | undefined
                             const posLiqPrice = (pos as any).liquidationPrice as number | undefined
 
-                            // For shorts: currentValue is negative (liability). Display absolute value.
+                            // currentValue ya es margen (ajustado por leverage en el hook) — siempre positivo para shorts
                             const rawValue = currency === 'USD' ? pos.currentValue : (pos as any).currentValueARS
-                            const displayValue = isShortPos ? Math.abs(rawValue) : rawValue
+                            const displayValue = Math.abs(rawValue)
                             const displayCost = currency === 'USD' ? Math.abs(pos.averageCost) : Math.abs(pos.averageCost) * getRate(pos.type)
 
                             // Liq price warning: within 10% of current price
@@ -177,7 +178,7 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                                             : <AssetLogo symbol={pos.symbol} type={pos.type as 'STOCK' | 'CRYPTO' | 'FIAT'} className="w-6 h-6 md:w-8 md:h-8 rounded md:rounded-lg" />
                                         }
                                         <div className="flex items-center gap-1.5 flex-wrap">
-                                            <span className="truncate max-w-[40px] md:max-w-none">{pos.symbol}</span>
+                                            <span className="truncate max-w-[40px] md:max-w-none">{cleanDisplaySymbol(pos.symbol)}</span>
                                             {isCash && (expandedLiquidity ? <ChevronUp className="w-3 h-3 text-zinc-500" /> : <ChevronDown className="w-3 h-3 text-zinc-500" />)}
                                             {isShortPos && (
                                                 <span className="text-[8px] font-black px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-400 tracking-wider">SHORT</span>
@@ -187,16 +188,16 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                                             )}
                                         </div>
                                     </td>
-                                    <td className="px-1.5 py-3 md:p-4 text-right font-mono text-zinc-300">{isCash ? '-' : <PrivacyMask value={String(pos.quantity)} />}</td>
+                                    <td className="px-1.5 py-3 md:p-4 text-right font-mono text-zinc-300">{isCash ? '-' : <PrivacyMask value={isShortPos ? String(Math.abs(pos.quantity)) : String(pos.quantity)} />}</td>
                                     <td className="px-1.5 py-3 md:p-4 text-right font-mono text-zinc-500">
-                                        {isCash ? '-' : <PrivacyMask value={formatCurrency(displayCost, currency)} blur={false} />}
+                                        {isCash ? '-' : <PrivacyMask value={formatPrice(displayCost, currency)} blur={false} />}
                                     </td>
                                     <td className="px-1.5 py-3 md:p-4 text-right font-mono text-zinc-300">
                                         <div className="flex flex-col items-end gap-0.5">
-                                            {isCash ? '1.00' : formatCurrency(displayPriceFromMarket, currency)}
+                                            {isCash ? '1.00' : formatPrice(displayPriceFromMarket, currency)}
                                             {!isCash && posLiqPrice && (
                                                 <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${liqWarning ? 'bg-red-500/30 text-red-400 animate-pulse' : 'bg-zinc-800 text-zinc-500'}`}>
-                                                    Liq: {formatCurrency(posLiqPrice, currency)}
+                                                    Liq: {formatPrice(posLiqPrice, currency)}
                                                 </span>
                                             )}
                                             {!isCash && marketStateBadge && (
@@ -210,7 +211,7 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                                                     </span>
                                                     {refPrice && (
                                                         <span className="text-[10px] text-zinc-600">
-                                                            {formatCurrency(refPrice, currency)}
+                                                            {formatPrice(refPrice, currency)}
                                                         </span>
                                                     )}
                                                 </div>

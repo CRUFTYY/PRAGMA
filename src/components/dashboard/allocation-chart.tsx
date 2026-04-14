@@ -54,13 +54,18 @@ export const AllocationChart = memo(function AllocationChart({ data }: Allocatio
                         ))}
                     </Pie>
                     <Tooltip
-                        contentStyle={{ backgroundColor: '#111', border: '1px solid #333', borderRadius: '8px' }}
-                        itemStyle={{ color: '#fff' }}
-                        formatter={(value: any) => {
+                        content={({ active, payload }: any) => {
+                            if (!active || !payload?.length) return null
                             const total = data.reduce((acc, item) => acc + item.value, 0)
-                            const val = Number(value) || 0
+                            const val = Number(payload[0].value) || 0
                             const percent = total > 0 ? (val / total) * 100 : 0
-                            return [`${percent.toFixed(1)}%`, 'Peso']
+                            return (
+                                <div style={{ backgroundColor: '#111', border: '1px solid #333', borderRadius: '8px', padding: '6px 12px' }}>
+                                    <span style={{ color: '#fff', fontWeight: 600, fontSize: 13 }}>
+                                        {payload[0].name} &nbsp;{percent.toFixed(1)}%
+                                    </span>
+                                </div>
+                            )
                         }}
                     />
                     <Legend

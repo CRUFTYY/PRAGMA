@@ -1,4 +1,5 @@
 import { ArrowUpRight, DollarSign } from 'lucide-react'
+import { cleanSymbol } from '@/lib/utils'
 
 type DividendAsset = {
     symbol: string
@@ -49,7 +50,7 @@ export function DividendCard({ assets }: DividendCardProps) {
                     {topPayers.map(asset => (
                         <div key={asset.symbol} className="flex items-center justify-between text-sm">
                             <div className="flex flex-col">
-                                <span className="font-bold text-white">{asset.symbol}</span>
+                                <span className="font-bold text-white">{cleanSymbol(asset.symbol)}</span>
                                 {asset.nextPaymentDate && (
                                     <span className="text-[10px] text-zinc-500">Prox: {asset.nextPaymentDate}</span>
                                 )}

@@ -182,18 +182,30 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
                 }
                 cashBreakdown.get(bkKey)!.qty = cashBreakdown.get(bkKey)!.qty.plus(txQty);
             } else if (isShortTx) {
-                // Opening a short: qty goes negative, totalCost goes negative, receive proceeds in cash
+                // Opening a short position
                 position.qty = position.qty.minus(txQty);
                 position.totalCost = position.totalCost.minus(txValueUSD);
                 position.isShort = true;
                 if (txLeverage) position.leverage = txLeverage;
                 if (txLiqPrice) position.liquidationPrice = txLiqPrice;
 
-                // Short proceeds deposited to cash
-                cashPosition.qty = cashPosition.qty.plus(txValueUSD);
-                cashPosition.totalCost = cashPosition.totalCost.plus(txValueUSD);
-                if (!cashBreakdown.has('USD')) cashBreakdown.set('USD', { qty: new D(0), label: 'USD' });
-                cashBreakdown.get('USD')!.qty = cashBreakdown.get('USD')!.qty.plus(txValueUSD);
+                // Para margin/futures (apalancado o crypto): se debita el margen de la liquidez.
+                // Para short clásico de acciones sin leverage: se acreditan los proceeds.
+                const isClassicShort = !txLeverage || txLeverage <= 1;
+                if (isClassicShort) {
+                    // Stock short: recibís el nocional al vender las acciones prestadas
+                    cashPosition.qty = cashPosition.qty.plus(txValueUSD);
+                    cashPosition.totalCost = cashPosition.totalCost.plus(txValueUSD);
+                    if (!cashBreakdown.has('USD')) cashBreakdown.set('USD', { qty: new D(0), label: 'USD' });
+                    cashBreakdown.get('USD')!.qty = cashBreakdown.get('USD')!.qty.plus(txValueUSD);
+                } else {
+                    // Margin/Futures short: solo se debita el margen (nocional / leverage)
+                    const margin = txValueUSD.div(txLeverage);
+                    cashPosition.qty = cashPosition.qty.minus(margin);
+                    cashPosition.totalCost = cashPosition.totalCost.minus(margin);
+                    if (!cashBreakdown.has('USD')) cashBreakdown.set('USD', { qty: new D(0), label: 'USD' });
+                    cashBreakdown.get('USD')!.qty = cashBreakdown.get('USD')!.qty.minus(margin);
+                }
             } else {
                 position.qty = position.qty.plus(txQty);
                 position.totalCost = position.totalCost.plus(txValueUSD);
@@ -379,6 +391,23 @@ export const formatCurrency = (amount: any | number, currency = 'USD') => {
         maximumFractionDigits: 2
     });
     return Val.format(num);
+}
+
+/** Formatea un precio con decimales dinámicos:
+ *  >= 1      → 2 dec  ($1.24)
+ *  0.01–1    → 4 dec  ($0.2433)
+ *  < 0.01    → 6 dec  ($0.000012)
+ */
+export const formatPrice = (amount: any | number, currency = 'USD') => {
+    const num = typeof amount === 'number' ? amount : Number(amount);
+    const abs = Math.abs(num);
+    const decimals = abs < 0.01 ? 6 : abs < 1 ? 4 : 2;
+    return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency,
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+    }).format(num);
 }
 
 export function processAllPositions(transactions: EnrichedTransaction[], rates: Record<string, number>): AssetPosition[] {

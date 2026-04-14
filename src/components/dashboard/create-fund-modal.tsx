@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useDebounce } from '@/hooks/use-debounce'
 import { AssetLogo } from '@/components/ui/asset-logo'
 import { useRouter } from 'next/navigation'
+import { cleanSymbol } from '@/lib/utils'
 
 export type FundAsset = {
     symbol: string
@@ -215,7 +216,7 @@ export function CreateFundModal({ children, onCreated, open: controlledOpen, onO
                                                     <div className="flex items-center gap-3">
                                                         <AssetLogo symbol={asset.symbol} type={asset.type as any} className="w-6 h-6 rounded-md" />
                                                         <div>
-                                                            <div className="font-bold text-sm text-white group-hover:text-[#22c55e] transition-colors">{asset.symbol}</div>
+                                                            <div className="font-bold text-sm text-white group-hover:text-[#22c55e] transition-colors">{cleanSymbol(asset.symbol)}</div>
                                                             <div className="text-[10px] text-zinc-500 truncate max-w-[150px]">{asset.name}</div>
                                                         </div>
                                                     </div>
@@ -264,7 +265,7 @@ export function CreateFundModal({ children, onCreated, open: controlledOpen, onO
                                         >
                                             <AssetLogo symbol={asset.symbol} type={asset.type as any} className="w-8 h-8 rounded-lg shrink-0" />
                                             <div className="flex-1 min-w-0">
-                                                <div className="font-bold text-sm truncate">{asset.symbol}</div>
+                                                <div className="font-bold text-sm truncate">{cleanSymbol(asset.symbol)}</div>
                                             </div>
                                             <div className="flex items-center gap-2">
                                                 <div className="relative w-20">
