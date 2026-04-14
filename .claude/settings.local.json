@@ -31,7 +31,9 @@
       "Bash(git add:*)",
       "Bash(git rm:*)",
       "Bash(git commit -m ':*)",
-      "Bash(grep -v \"^src$\\\\|^node_modules$\\\\|^\\\\.git\\\\|^prisma$\\\\|^public$\\\\|^scripts$\\\\|^supabase$\\\\|^tmp$\\\\|^docs$\")"
+      "Bash(grep -v \"^src$\\\\|^node_modules$\\\\|^\\\\.git\\\\|^prisma$\\\\|^public$\\\\|^scripts$\\\\|^supabase$\\\\|^tmp$\\\\|^docs$\")",
+      "Bash(ls -lh /d/github/pragma/pragma-*.png)",
+      "Bash(grep:*)"
     ]
   }
 }
