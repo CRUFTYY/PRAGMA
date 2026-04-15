@@ -95,7 +95,10 @@ export async function savePriceAction(prevState: any, formData: FormData) {
             where: {
                 is_pro: true,
                 email: { not: null },
-                pro_expires_at: { gt: new Date() }
+                OR: [
+                    { pro_expires_at: null },
+                    { pro_expires_at: { gt: new Date() } }
+                ]
             },
             select: { email: true, full_name: true }
         })
