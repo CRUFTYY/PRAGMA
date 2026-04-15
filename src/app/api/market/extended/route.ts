@@ -23,12 +23,19 @@ export async function GET(request: Request) {
     const requestedSymbols = symbolsParam.split(',').map(s => s.trim().toUpperCase())
     const results: Record<string, any> = {}
 
+    // Símbolos que Yahoo Finance no entiende: códigos de moneda fiat puros (USD, ARS, EUR, etc.)
+    // Son posiciones de efectivo en el portfolio — no tienen cotización en Yahoo.
+    const FIAT_CURRENCY_REGEX = /^[A-Z]{3}$/
+
     // Map Finnhub/Binance crypto format (BINANCE:BTCUSDT) to Yahoo Finance crypto format (BTC-USD)
     const yahooSymbolMap = new Map<string, string>() // <YahooSymbol, OriginalSymbol>
     const symbolsToFetch: string[] = []
 
     const now = Date.now()
     for (const sym of requestedSymbols) {
+        // Saltear monedas fiat — no tienen datos de mercado extendido
+        if (FIAT_CURRENCY_REGEX.test(sym)) continue
+
         const cached = globalThis.__pragmaExtendedCache!.get(sym)
         if (cached && now - cached.ts < EXTENDED_TTL) {
             results[sym] = cached.data
@@ -47,7 +54,7 @@ export async function GET(request: Request) {
 
     try {
         if (symbolsToFetch.length > 0) {
-            const quotes = await yahooFinance.quote(symbolsToFetch)
+            const quotes = await yahooFinance.quote(symbolsToFetch, {}, { validateResult: false })
             const quotesArray = Array.isArray(quotes) ? quotes as any[] : [quotes]
 
             for (const quote of quotesArray) {
@@ -80,6 +87,12 @@ export async function GET(request: Request) {
         })
     } catch (error) {
         console.error('Error fetching extended prices from Yahoo:', error)
+        // Devolver resultados parciales si los hay, en lugar de fallar completamente
+        if (Object.keys(results).length > 0) {
+            return NextResponse.json(results, {
+                headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=10' }
+            })
+        }
         return NextResponse.json({ error: 'Error interno o de limite de API' }, { status: 500 })
     }
 }
