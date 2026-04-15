@@ -27,7 +27,7 @@ export async function GET(req: Request) {
                 email: { not: null },
                 is_pro: true
             },
-            select: { id: true, email: true, full_name: true, pro_expires_at: true }
+            select: { id: true, email: true, full_name: true, pro_expires_at: true, backup_timezone: true }
         })
 
         if (usersWithBackup.length === 0) {
