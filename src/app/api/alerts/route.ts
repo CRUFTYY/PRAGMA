@@ -53,6 +53,26 @@ export async function POST(req: Request) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
         }
 
+        // Check if user is PRO
+        const { data: profile, error: profileError } = await supabase
+            .from('profiles')
+            .select('is_pro, pro_expires_at')
+            .eq('id', user.id)
+            .single()
+
+        if (profileError || !profile) {
+            return NextResponse.json({ error: 'Profile not found' }, { status: 404 })
+        }
+
+        // Validate PRO status
+        const isPro = profile.is_pro && (!profile.pro_expires_at || new Date(profile.pro_expires_at) > new Date())
+        if (!isPro) {
+            return NextResponse.json(
+                { error: 'Alertas de precio solo disponibles en plan PRO' },
+                { status: 403 }
+            )
+        }
+
         const body = await req.json()
 
         const parsed = alertCreateSchema.safeParse(body)

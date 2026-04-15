@@ -22,8 +22,12 @@ export async function GET(req: Request) {
 
     try {
         const usersWithBackup = await prisma.profiles.findMany({
-            where: { backup_enabled: true, email: { not: null } },
-            select: { id: true, email: true, full_name: true }
+            where: {
+                backup_enabled: true,
+                email: { not: null },
+                is_pro: true
+            },
+            select: { id: true, email: true, full_name: true, pro_expires_at: true }
         })
 
         if (usersWithBackup.length === 0) {
@@ -34,6 +38,11 @@ export async function GET(req: Request) {
         const results: { email: string; success: boolean; count?: number }[] = []
 
         for (const user of usersWithBackup) {
+            // Skip if PRO expired
+            if (user.pro_expires_at && new Date(user.pro_expires_at) <= new Date()) {
+                continue
+            }
+
             try {
                 const transactions = await prisma.transactions.findMany({
                     where: { user_id: user.id },

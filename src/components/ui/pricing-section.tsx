@@ -23,9 +23,8 @@ const plans = [
     icon: SparklesIcon,
     includes: [
       "Incluye:",
-      "1 portafolio de activos",
+      "3 portafolios de activos",
       "Cotizaciones con delay 60s",
-      "3 alertas de precio activas",
       "CEDEARs, acciones, bonos y cripto",
       "Exportación CSV básica",
     ],

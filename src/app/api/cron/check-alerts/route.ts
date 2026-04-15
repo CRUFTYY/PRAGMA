@@ -93,7 +93,7 @@ export async function GET(req: Request) {
             const userIds = [...new Set(triggeredAlerts.map(a => a.user_id))]
             const profiles = await prisma.profiles.findMany({
                 where: { id: { in: userIds } },
-                select: { id: true, email: true, full_name: true }
+                select: { id: true, email: true, full_name: true, is_pro: true, pro_expires_at: true }
             })
             const profileMap = new Map(profiles.map(p => [p.id, p]))
 
@@ -101,7 +101,9 @@ export async function GET(req: Request) {
             for (const alert of triggeredAlerts) {
                 const currentPrice = prices[alert.symbol]
                 const profile = profileMap.get(alert.user_id)
-                if (profile?.email) {
+
+                // Only send email if user is PRO and has valid email
+                if (profile?.email && profile.is_pro && (!profile.pro_expires_at || profile.pro_expires_at > new Date())) {
                     sendPriceAlertEmail(
                         profile.email,
                         profile.full_name || 'Trader',
