@@ -17,11 +17,11 @@ function emailHeader(badgeText: string) {
     return `
     <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#09090b; border-bottom: 1px solid #1c1c1f;">
         <tr>
-            <td style="padding: 28px 40px;">
+            <td style="padding: 26px 40px;">
                 <table width="100%" cellpadding="0" cellspacing="0" border="0">
                     <tr>
                         <td style="vertical-align: middle;">
-                            <img src="${LOGO_URL}" alt="PRAGMA.investments" height="32" style="display:block; height:32px;" />
+                            <span style="font-size:18px; font-weight:900; color:#ffffff; letter-spacing:-0.5px;">PRAGMA<span style="color:#6366f1;">.</span><span style="font-size:13px; font-weight:400; color:#71717a;">investments</span></span>
                         </td>
                         <td style="text-align: right; vertical-align: middle;">
                             <span style="display:inline-block; background:#1e1b4b; border:1px solid #4338ca; color:#818cf8; font-size:10px; font-weight:700; letter-spacing:2px; text-transform:uppercase; padding:5px 12px; border-radius:100px;">${badgeText}</span>
@@ -31,7 +31,7 @@ function emailHeader(badgeText: string) {
             </td>
         </tr>
         <tr>
-            <td style="height:3px; background:linear-gradient(90deg,#4f46e5,#7c3aed,#4f46e5); font-size:0; line-height:0;">&nbsp;</td>
+            <td style="height:3px; background:#4f46e5; font-size:0; line-height:0;">&nbsp;</td>
         </tr>
     </table>`
 }
@@ -41,7 +41,7 @@ function emailFooter(contextNote: string) {
     <table width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top: 1px solid #1c1c1f; margin-top: 0;">
         <tr>
             <td style="padding: 28px 40px; text-align: center;">
-                <img src="${LOGO_URL}" alt="PRAGMA.investments" height="20" style="display:inline-block; height:20px; opacity:0.4; margin-bottom:12px;" /><br/>
+                <span style="font-size:14px; font-weight:900; color:#3f3f46; letter-spacing:-0.5px; display:block; margin-bottom:12px;">PRAGMA<span style="color:#4338ca;">.</span>investments</span>
                 <p style="margin:0 0 6px; font-size:11px; color:#52525b; line-height:1.6;">${contextNote}</p>
                 <p style="margin:0; font-size:11px; color:#3f3f46;">Esta es una notificación de PRAGMA.investments.<br/>© 2026 PRAGMA.investments. Todos los derechos reservados.</p>
             </td>
