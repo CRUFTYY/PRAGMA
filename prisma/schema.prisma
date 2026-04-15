@@ -27,6 +27,7 @@ model profiles {
   risk_profile        String?    @default("moderado")
   backup_enabled      Boolean    @default(false)
   preferred_fx        String     @default("mep")
+  backup_timezone     String     @default("America/Argentina/Buenos_Aires")
   payments            payments[]
   expenses            expenses[]
   commercial_products commercial_products[]

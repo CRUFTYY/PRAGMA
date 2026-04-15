@@ -87,6 +87,38 @@ export async function savePriceAction(prevState: any, formData: FormData) {
 
     if (!r1.success) return r1
     if (!r2.success) return r2
+
+    // Send price change emails to all active PRO users (fire-and-forget)
+    try {
+        const { sendPriceChangeEmail } = await import('@/lib/email-alert')
+        const proUsers = await prisma.profiles.findMany({
+            where: {
+                is_pro: true,
+                email: { not: null },
+                pro_expires_at: { gt: new Date() }
+            },
+            select: { email: true, full_name: true }
+        })
+
+        console.log(`[savePriceAction] Sending price change emails to ${proUsers.length} users`)
+
+        // Fire-and-forget emails
+        for (const user of proUsers) {
+            if (user.email) {
+                sendPriceChangeEmail(
+                    user.email,
+                    user.full_name || 'Inversor',
+                    priceNum,
+                    undefined,
+                    discountNum
+                ).catch(err => console.error('[savePriceAction] Failed to send email:', err))
+            }
+        }
+    } catch (err) {
+        console.error('[savePriceAction] Error sending emails:', err)
+        // Don't fail the price update if email fails
+    }
+
     return { success: true }
 }
 

@@ -43,6 +43,21 @@ export async function GET(req: Request) {
                 continue
             }
 
+            // Check if it's 5 PM in user's timezone
+            const userTz = user.backup_timezone || 'America/Argentina/Buenos_Aires'
+            const formatter = new Intl.DateTimeFormat('en-US', {
+                timeZone: userTz,
+                hour: '2-digit',
+                hour12: false
+            })
+            const userHour = parseInt(formatter.format(new Date()))
+
+            // Only send backup at 5 PM (17:00) in user's timezone
+            if (userHour !== 17) {
+                console.log(`[BackupCron] Skipped ${user.email}: not 5 PM (user hour: ${userHour}, tz: ${userTz})`)
+                continue
+            }
+
             try {
                 const transactions = await prisma.transactions.findMany({
                     where: { user_id: user.id },
