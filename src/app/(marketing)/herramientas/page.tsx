@@ -3,9 +3,21 @@ import Link from 'next/link'
 import { Calculator } from 'lucide-react'
 
 export const metadata: Metadata = {
-    title: 'Herramientas Financieras Gratuitas | PRAGMA.investments',
-    description: 'Calculadoras de riesgo, simuladores de portafolio y herramientas de análisis cuantitativo gratuitas para tomar el control de tu patrimonio.',
-    keywords: ['calculadora de riesgo de inversion', 'simulador de portafolio', 'herramientas financieras', 'analisis cuantitativo gratis']
+    title: 'Herramientas Financieras Gratuitas — Calculadoras de Riesgo | PRAGMA.investments',
+    description: 'Calculadoras de riesgo, simuladores de portafolio y herramientas de análisis cuantitativo gratuitas. Auditá tus decisiones financieras sin necesidad de crear una cuenta.',
+    alternates: {
+        canonical: '/herramientas',
+    },
+    keywords: [
+        'calculadora de riesgo de inversión gratis', 'simulador de portafolio gratis',
+        'herramientas financieras gratuitas argentina', 'análisis cuantitativo inversiones',
+        'calculadora maximum drawdown', 'herramientas tracker portafolio',
+    ],
+    openGraph: {
+        title: 'Herramientas Financieras Gratuitas — PRAGMA.investments',
+        description: 'Calculadoras de riesgo y simuladores de portafolio gratuitos. Sin registro.',
+        url: '/herramientas',
+    },
 }
 
 const herramientas = [
@@ -17,9 +29,37 @@ const herramientas = [
     }
 ]
 
+const toolsListSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Herramientas Financieras Gratuitas — PRAGMA.investments',
+    url: 'https://pragma.investments/herramientas',
+    description: 'Calculadoras de riesgo y simuladores de portafolio gratuitos para inversores.',
+    hasPart: [
+        {
+            '@type': 'WebApplication',
+            name: 'Calculadora de Riesgo de Portafolio',
+            url: 'https://pragma.investments/herramientas/calculadora-riesgo-portafolio',
+            applicationCategory: 'FinanceApplication',
+            offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+        },
+    ],
+}
+
+const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Inicio', item: 'https://pragma.investments' },
+        { '@type': 'ListItem', position: 2, name: 'Herramientas', item: 'https://pragma.investments/herramientas' },
+    ],
+}
+
 export default function HerramientasIndex() {
     return (
         <div className="min-h-screen bg-black text-white pt-24 pb-16 px-6 relative selection:bg-orange-500/30">
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(toolsListSchema) }} />
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
             <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-orange-900/10 blur-[150px] rounded-full pointer-events-none" />
 
             <div className="max-w-4xl mx-auto relative z-10">
