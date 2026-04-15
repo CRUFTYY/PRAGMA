@@ -102,8 +102,11 @@ export async function GET(req: Request) {
                 const currentPrice = prices[alert.symbol]
                 const profile = profileMap.get(alert.user_id)
 
+                console.log(`[CronAlert] Alert ${alert.id}: user=${alert.user_id}, symbol=${alert.symbol}, isPro=${profile?.is_pro}, hasEmail=${!!profile?.email}`)
+
                 // Only send email if user is PRO and has valid email
                 if (profile?.email && profile.is_pro && (!profile.pro_expires_at || profile.pro_expires_at > new Date())) {
+                    console.log(`[CronAlert] Sending email to ${profile.email}`)
                     sendPriceAlertEmail(
                         profile.email,
                         profile.full_name || 'Trader',
@@ -111,7 +114,9 @@ export async function GET(req: Request) {
                         currentPrice,
                         alert.target_price.toNumber(),
                         alert.condition
-                    ).catch(err => console.error('Failed to send alert email:', err))
+                    ).catch(err => console.error('[CronAlert] Failed to send alert email:', err))
+                } else {
+                    console.log(`[CronAlert] Skipped: PRO=${profile?.is_pro}, Email=${profile?.email}, Expires=${profile?.pro_expires_at}`)
                 }
             }
         }
