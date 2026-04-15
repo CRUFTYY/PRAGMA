@@ -1,13 +1,87 @@
 import { Metadata } from 'next'
+import { notFound } from 'next/navigation'
 
-export const metadata: Metadata = {
-    title: 'Por qué los inversores pierden dinero sin Gobernanza | PRAGMA.investments',
-    description: 'Análisis profundo de la gobernanza de capital y la inteligencia narrativa en las finanzas modernas. Evita la pérdida patrimonial con auditoría sistémica.',
+// Valid slugs — add here when new posts are published
+const validSlugs = new Set(['por-que-inversores-pierden-sin-gobernanza'])
+
+type Props = { params: Promise<{ slug: string }> }
+
+export async function generateStaticParams() {
+    return [...validSlugs].map((slug) => ({ slug }))
 }
 
-export default function BlogPost() {
+// Static metadata — valid only for the single existing post
+export const metadata: Metadata = {
+    title: 'Por qué el 90% de los inversores pierde dinero sin Gobernanza de Capital',
+    description: 'La diferencia entre apostar e invertir radica en la trazabilidad de tus decisiones. Aprende a aplicar gobernanza de capital sistémica y auditoría de portafolio para evitar pérdidas patrimoniales.',
+    alternates: {
+        canonical: '/blog/por-que-inversores-pierden-sin-gobernanza',
+    },
+    keywords: [
+        'gobernanza de capital', 'auditoría de portafolio', 'tracker de portafolio',
+        'tesis de inversión', 'riesgo sistémico', 'máximo drawdown',
+        'inversiones argentina', 'gestión patrimonial', 'inteligencia narrativa',
+    ],
+    openGraph: {
+        type: 'article',
+        title: 'Por qué el 90% de los inversores pierde dinero sin Gobernanza de Capital',
+        description: 'La diferencia entre apostar e invertir radica en la trazabilidad. Aprende a aplicar auditoría sistémica y gobernanza de capital a tu portafolio.',
+        url: '/blog/por-que-inversores-pierden-sin-gobernanza',
+        publishedTime: '2026-02-27T00:00:00Z',
+        modifiedTime: '2026-02-27T00:00:00Z',
+        authors: ['PRAGMA.investments'],
+        tags: ['gobernanza de capital', 'inversiones', 'tracker de portafolio', 'riesgo financiero', 'finanzas argentina'],
+    },
+}
+
+const articleSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: 'Por qué el 90% de los inversores pierde dinero sin Gobernanza de Capital',
+    description: 'La diferencia entre apostar e invertir radica en la trazabilidad de tus decisiones. Auditoría sistémica y gobernanza de capital como herramienta de protección patrimonial.',
+    datePublished: '2026-02-27T00:00:00Z',
+    dateModified: '2026-02-27T00:00:00Z',
+    url: 'https://pragma.investments/blog/por-que-inversores-pierden-sin-gobernanza',
+    mainEntityOfPage: {
+        '@type': 'WebPage',
+        '@id': 'https://pragma.investments/blog/por-que-inversores-pierden-sin-gobernanza',
+    },
+    author: {
+        '@type': 'Organization',
+        name: 'PRAGMA.investments',
+        url: 'https://pragma.investments',
+    },
+    publisher: {
+        '@type': 'Organization',
+        name: 'PRAGMA.investments',
+        logo: {
+            '@type': 'ImageObject',
+            url: 'https://pragma.investments/logo.png',
+        },
+    },
+    inLanguage: 'es-AR',
+    articleSection: 'Estrategia de Inversión',
+    keywords: 'gobernanza de capital, auditoría de portafolio, riesgo sistémico, inversiones argentina, tesis de inversión',
+    isAccessibleForFree: true,
+}
+
+const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Inicio', item: 'https://pragma.investments' },
+        { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://pragma.investments/blog' },
+        { '@type': 'ListItem', position: 3, name: 'Por qué el 90% de los inversores pierde dinero sin Gobernanza', item: 'https://pragma.investments/blog/por-que-inversores-pierden-sin-gobernanza' },
+    ],
+}
+
+export default async function BlogPost({ params }: Props) {
+    const { slug } = await params
+    if (!validSlugs.has(slug)) notFound()
     return (
         <div className="min-h-screen bg-black text-white pt-24 pb-16 px-6 relative selection:bg-emerald-500/30">
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
             <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-emerald-900/10 blur-[150px] rounded-full pointer-events-none" />
 
             <article className="max-w-3xl mx-auto relative z-10">

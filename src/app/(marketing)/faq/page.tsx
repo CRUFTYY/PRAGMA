@@ -1,9 +1,20 @@
-'use client'
+import { Metadata } from 'next'
+import { FaqAccordion, FAQItem } from '@/components/faq-accordion'
 
-import { useState } from 'react'
-import { Plus, Minus } from 'lucide-react'
+export const metadata: Metadata = {
+    title: 'Preguntas Frecuentes sobre PRAGMA.investments | FAQ',
+    description: 'Respondemos tus dudas sobre gobernanza de capital, seguridad de datos financieros, integraciones con brokers, planes PRO y todas las funcionalidades de PRAGMA.investments.',
+    alternates: {
+        canonical: '/faq',
+    },
+    openGraph: {
+        title: 'FAQ — PRAGMA.investments',
+        description: 'Todo lo que necesitás saber sobre gobernanza de capital sistémica, seguridad, planes y funcionalidades.',
+        url: '/faq',
+    },
+}
 
-const faqs = [
+const faqs: FAQItem[] = [
     {
         question: '¿Qué es PRAGMA.investments?',
         answer: 'PRAGMA.investments es una plataforma de "Gobernanza de Capital Sistémica". Utilizamos inteligencia narrativa combinada con análisis de datos para ofrecerte una visión profunda e interconectada de tu patrimonio e inversiones.',
@@ -38,66 +49,48 @@ const faqs = [
     },
 ]
 
+const faqSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((faq) => ({
+        '@type': 'Question',
+        name: faq.question,
+        acceptedAnswer: {
+            '@type': 'Answer',
+            text: faq.answer,
+        },
+    })),
+}
+
+const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Inicio', item: 'https://pragma.investments' },
+        { '@type': 'ListItem', position: 2, name: 'FAQ', item: 'https://pragma.investments/faq' },
+    ],
+}
+
 export default function FAQPage() {
     return (
         <div className="min-h-screen bg-black text-white pt-24 pb-16 px-6 relative selection:bg-purple-500/30">
             <script
                 type="application/ld+json"
-                dangerouslySetInnerHTML={{
-                    __html: JSON.stringify({
-                        "@context": "https://schema.org",
-                        "@type": "FAQPage",
-                        "mainEntity": faqs.map(faq => ({
-                            "@type": "Question",
-                            "name": faq.question,
-                            "acceptedAnswer": {
-                                "@type": "Answer",
-                                "text": faq.answer
-                            }
-                        }))
-                    })
-                }}
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
             />
-            {/* Background elements */}
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+            />
             <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-purple-900/10 blur-[150px] rounded-full pointer-events-none" />
 
             <div className="max-w-3xl mx-auto relative z-10">
                 <div className="text-center mb-16">
                     <h1 className="text-4xl md:text-5xl font-bold mb-4 tracking-tight">Preguntas Frecuentes</h1>
-                    <p className="text-zinc-400 text-lg">Todo lo que necesitas saber sobre PRAGMA.investments y la inteligencia narrativa.</p>
+                    <p className="text-zinc-400 text-lg">Todo lo que necesitás saber sobre PRAGMA.investments y la inteligencia narrativa.</p>
                 </div>
 
-                <div className="space-y-4">
-                    {faqs.map((faq, index) => (
-                        <FAQItem key={index} question={faq.question} answer={faq.answer} />
-                    ))}
-                </div>
-            </div>
-        </div>
-    )
-}
-
-function FAQItem({ question, answer }: { question: string, answer: string }) {
-    const [isOpen, setIsOpen] = useState(false)
-
-    return (
-        <div className="border border-zinc-800 rounded-xl bg-zinc-950/95 overflow-hidden transition-all duration-300">
-            <button
-                onClick={() => setIsOpen(!isOpen)}
-                className="w-full flex items-center justify-between p-6 text-left focus:outline-none"
-            >
-                <span className="text-lg font-medium text-zinc-100">{question}</span>
-                <span className="ml-6 flex-shrink-0 text-zinc-400">
-                    {isOpen ? <Minus className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
-                </span>
-            </button>
-            <div
-                className={`transition-all duration-300 ease-in-out ${isOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
-                    }`}
-            >
-                <div className="px-6 pb-6 text-zinc-400 text-base leading-relaxed">
-                    {answer}
-                </div>
+                <FaqAccordion faqs={faqs} />
             </div>
         </div>
     )
