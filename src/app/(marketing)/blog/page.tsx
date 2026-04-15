@@ -2,9 +2,21 @@ import { Metadata } from 'next'
 import Link from 'next/link'
 
 export const metadata: Metadata = {
-    title: 'Blog de Inteligencia Narrativa y Finanzas | PRAGMA.investments',
-    description: 'Explora nuestros artículos expertos sobre gobernanza de capital, estrategias de inversión sistemática, y cómo tomar el control analítico de tu patrimonio.',
-    keywords: ['finanzas', 'gobernanza de capital', 'tracker de portafolio', 'inversiones', 'educación financiera']
+    title: 'Blog — Gobernanza de Capital e Inteligencia Narrativa | PRAGMA.investments',
+    description: 'Artículos expertos sobre gobernanza de capital, auditoría de portafolio, estrategias de inversión sistemática y cómo tomar el control analítico de tu patrimonio en Argentina.',
+    alternates: {
+        canonical: '/blog',
+    },
+    keywords: [
+        'blog finanzas argentina', 'gobernanza de capital artículos', 'tracker de portafolio guía',
+        'inversiones argentina educación', 'auditoría portafolio', 'educación financiera argentina',
+        'inteligencia narrativa inversiones', 'gestión patrimonial blog',
+    ],
+    openGraph: {
+        title: 'Blog — Gobernanza de Capital e Inteligencia Narrativa',
+        description: 'Análisis profundo sobre inversión sistemática, gestión de riesgo y gobernanza de capital para el inversor moderno.',
+        url: '/blog',
+    },
 }
 
 const featuredPosts = [

@@ -2,9 +2,21 @@ import { Metadata } from 'next'
 import Link from 'next/link'
 
 export const metadata: Metadata = {
-    title: 'PRAGMA.investments vs Alternativas | Comparativas de Software de Gestión Patrimonial',
-    description: 'Descubre por qué PRAGMA.investments es la alternativa superior a Delta, Portfolio Performance, Excel y otras apps de finanzas. Comparativas técnicas y de features.',
-    keywords: ['alternativa a delta app', 'pragma vs portfolio performance', 'mejor tracker de crypto', 'software de gestión patrimonial argentina']
+    title: 'PRAGMA.investments vs Alternativas — Comparativas de Software Financiero',
+    description: 'Descubrí por qué PRAGMA.investments es la alternativa superior a Delta App, Portfolio Performance y Excel. Comparativas técnicas y funcionales para inversores argentinos.',
+    alternates: {
+        canonical: '/comparativas',
+    },
+    keywords: [
+        'alternativa a delta app', 'pragma vs portfolio performance', 'mejor tracker de crypto',
+        'software de gestión patrimonial argentina', 'mejor alternativa a excel para inversiones',
+        'pragma vs blockfolio', 'tracker portafolio comparativa',
+    ],
+    openGraph: {
+        title: 'PRAGMA.investments vs Alternativas — Comparativas',
+        description: 'Comparativas técnicas de PRAGMA.investments contra Delta App, Portfolio Performance y Excel.',
+        url: '/comparativas',
+    },
 }
 
 const comparativas = [

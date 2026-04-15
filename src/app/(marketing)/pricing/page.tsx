@@ -5,8 +5,36 @@ import { fetchExchangeRates } from '@/lib/exchange'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-    title: 'Planes — PRAGMA.investments',
-    description: 'Gobernanza financiera para todos. Desde el inversor individual hasta la gestora institucional.',
+    title: 'Planes y Precios — PRAGMA.investments PRO',
+    description: 'Gobernanza de capital para todos. Plan gratuito disponible. Plan PRO con simulador macro, stress testing, reportes PDF y análisis avanzado. Pagá en USD o cripto.',
+    alternates: {
+        canonical: '/pricing',
+    },
+    keywords: [
+        'PRAGMA.investments precio', 'plan PRO inversiones', 'tracker portafolio premium',
+        'software gestión patrimonial precio', 'suscripción fintech argentina',
+    ],
+    openGraph: {
+        title: 'Planes y Precios — PRAGMA.investments',
+        description: 'Plan gratuito + Plan PRO con todas las funcionalidades avanzadas de gobernanza de capital.',
+        url: '/pricing',
+    },
+}
+
+const pricingSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    '@id': 'https://pragma.investments/pricing',
+    name: 'Planes y Precios — PRAGMA.investments',
+    url: 'https://pragma.investments/pricing',
+    description: 'Planes de suscripción de PRAGMA.investments: Plan Gratuito y Plan PRO con todas las funcionalidades de gobernanza de capital.',
+    breadcrumb: {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Inicio', item: 'https://pragma.investments' },
+            { '@type': 'ListItem', position: 2, name: 'Planes', item: 'https://pragma.investments/pricing' },
+        ],
+    },
 }
 
 export default async function PricingPage() {
@@ -31,6 +59,7 @@ export default async function PricingPage() {
 
     return (
         <div className="min-h-screen bg-[#050505]">
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(pricingSchema) }} />
             <PricingSection
                 isLoggedIn={!!user}
                 isPro={isPro}

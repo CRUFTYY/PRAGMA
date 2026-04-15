@@ -18,14 +18,24 @@ export const viewport = {
 }
 
 export const metadata: Metadata = {
+    metadataBase: new URL('https://pragma.investments'),
     title: {
         template: '%s | PRAGMA.investments',
-        default: 'PRAGMA.investments - Gobernanza de Capital Sistémica',
+        default: 'PRAGMA.investments — Gobernanza de Capital Sistémica para Inversores',
     },
-    description: 'Inteligencia narrativa sobre tu dinero. PRAGMA.investments ofrece gobernanza de capital sistémica para una visión clara de tu patrimonio.',
-    keywords: ['finanzas', 'gobernanza de capital', 'inteligencia narrativa', 'patrimonio', 'inversiones', 'PRAGMA.investments'],
-    authors: [{ name: 'Elías Mateo (Crufty)' }],
-    creator: 'Elías Mateo (Crufty)',
+    description: 'Consolidá tu patrimonio en cripto, CEDEARs, acciones y bonos. Simulá escenarios macro, auditá cada decisión con inteligencia narrativa y gobernará tu capital de forma sistémica.',
+    keywords: [
+        'gobernanza de capital', 'tracker de portafolio', 'gestión patrimonial',
+        'inversiones argentina', 'fintech argentina', 'portfolio tracker argentina',
+        'simulador de inversiones', 'riesgo financiero', 'dolar mep', 'dolar ccl',
+        'dolar blue', 'CEDEAR', 'criptomonedas argentina', 'inteligencia narrativa',
+        'PRAGMA investments', 'auditoría de portafolio', 'bitácora de tesis',
+        'sharpe ratio', 'maximum drawdown', 'stress testing portafolio',
+        'alternativa a delta app', 'tracker cripto argentina', 'gestor de inversiones',
+        'calculadora riesgo portafolio', 'simulador escenarios macro',
+    ],
+    authors: [{ name: 'Elías Mateo', url: 'https://pragma.investments' }],
+    creator: 'Elías Mateo',
     publisher: 'PRAGMA.investments',
     manifest: '/manifest.json',
     icons: {
@@ -37,18 +47,29 @@ export const metadata: Metadata = {
         statusBarStyle: 'black-translucent',
         title: 'PRAGMA.investments',
     },
+    robots: {
+        index: true,
+        follow: true,
+        googleBot: {
+            index: true,
+            follow: true,
+            'max-video-preview': -1,
+            'max-image-preview': 'large',
+            'max-snippet': -1,
+        },
+    },
     openGraph: {
         type: 'website',
-        locale: 'es_ES',
+        locale: 'es_AR',
         url: 'https://pragma.investments',
-        title: 'PRAGMA.investments - Gobernanza de Capital',
-        description: 'Inteligencia narrativa sobre tu dinero. PRAGMA.investments ofrece gobernanza de capital sistémica para una visión clara de tu patrimonio.',
+        title: 'PRAGMA.investments — Gobernanza de Capital Sistémica',
+        description: 'Consolidá cripto, CEDEARs, acciones y bonos. Simulá escenarios macro, auditá decisiones y gobernará tu capital con inteligencia narrativa.',
         siteName: 'PRAGMA.investments',
     },
     twitter: {
         card: 'summary_large_image',
-        title: 'PRAGMA.investments - Gobernanza de Capital',
-        description: 'Inteligencia narrativa sobre tu dinero y gobernanza de capital sistémica.',
+        title: 'PRAGMA.investments — Gobernanza de Capital Sistémica',
+        description: 'Consolidá cripto, CEDEARs, acciones y bonos. Simulá escenarios macro, auditá decisiones con inteligencia narrativa.',
         creator: '@cruftyy',
     },
 }
@@ -62,6 +83,57 @@ export default function RootLayout({
         <html lang="es" className="dark" data-theme="dark" suppressHydrationWarning>
             <head>
                 <meta name="darkreader-lock" />
+                {/* Global Schema.org — WebSite + Organization */}
+                <script
+                    id="schema-global"
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{
+                        __html: JSON.stringify({
+                            '@context': 'https://schema.org',
+                            '@graph': [
+                                {
+                                    '@type': 'WebSite',
+                                    '@id': 'https://pragma.investments/#website',
+                                    url: 'https://pragma.investments',
+                                    name: 'PRAGMA.investments',
+                                    description: 'Gobernanza de Capital Sistémica para inversores individuales.',
+                                    inLanguage: 'es-AR',
+                                    potentialAction: {
+                                        '@type': 'SearchAction',
+                                        target: {
+                                            '@type': 'EntryPoint',
+                                            urlTemplate: 'https://pragma.investments/blog?q={search_term_string}',
+                                        },
+                                        'query-input': 'required name=search_term_string',
+                                    },
+                                },
+                                {
+                                    '@type': 'Organization',
+                                    '@id': 'https://pragma.investments/#organization',
+                                    name: 'PRAGMA.investments',
+                                    url: 'https://pragma.investments',
+                                    logo: {
+                                        '@type': 'ImageObject',
+                                        '@id': 'https://pragma.investments/#logo',
+                                        url: 'https://pragma.investments/logo.png',
+                                        contentUrl: 'https://pragma.investments/logo.png',
+                                        width: 512,
+                                        height: 512,
+                                        caption: 'PRAGMA.investments',
+                                    },
+                                    image: { '@id': 'https://pragma.investments/#logo' },
+                                    sameAs: ['https://x.com/cruftyy'],
+                                    contactPoint: {
+                                        '@type': 'ContactPoint',
+                                        contactType: 'customer support',
+                                        url: 'https://pragma.investments/contact',
+                                        availableLanguage: ['Spanish', 'es-AR'],
+                                    },
+                                },
+                            ],
+                        }),
+                    }}
+                />
                 {/* Google Tag Manager */}
                 <Script
                     id="gtm-script"

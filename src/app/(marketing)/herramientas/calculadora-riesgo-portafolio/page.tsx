@@ -2,14 +2,67 @@ import { Metadata } from 'next'
 import { RiskCalculatorClient } from '@/components/landing/risk-calculator-client'
 
 export const metadata: Metadata = {
-    title: 'Calculadora de Riesgo de Portafolio y Volatilidad | PRAGMA.investments',
-    description: 'Nuestra calculadora de riesgo gratuita te permite medir el "Maximum Drawdown" potencial de tus inversiones en criptomonedas y acciones ante colapsos del mercado.',
-    keywords: ['calculadora de riesgo de portafolio', 'evaluación de riesgo financiero', 'simulador de drawdown', 'maximum drawdown']
+    title: 'Calculadora de Riesgo de Portafolio Gratis — Maximum Drawdown | PRAGMA.investments',
+    description: 'Calculadora de riesgo de portafolio gratuita. Medí el Maximum Drawdown potencial de tus inversiones en cripto, acciones y CEDEARs ante un colapso de mercado. Sin registro requerido.',
+    alternates: {
+        canonical: '/herramientas/calculadora-riesgo-portafolio',
+    },
+    keywords: [
+        'calculadora de riesgo de portafolio', 'calculadora maximum drawdown gratis',
+        'evaluación de riesgo financiero', 'simulador de drawdown', 'maximum drawdown calculator',
+        'riesgo portafolio cripto', 'calculadora volatilidad inversiones', 'cisne negro portafolio',
+        'riesgo sistémico calculadora', 'herramientas financieras gratis argentina',
+    ],
+    openGraph: {
+        title: 'Calculadora de Riesgo de Portafolio Gratis — Maximum Drawdown',
+        description: 'Medí cuánto podés perder en un colapso de mercado. Calculadora gratuita de Maximum Drawdown para inversores.',
+        url: '/herramientas/calculadora-riesgo-portafolio',
+    },
+}
+
+const toolSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Calculadora de Riesgo de Portafolio — Maximum Drawdown',
+    url: 'https://pragma.investments/herramientas/calculadora-riesgo-portafolio',
+    description: 'Calculadora gratuita para medir el Maximum Drawdown potencial de tu portafolio de inversiones ante escenarios de colapso de mercado.',
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Web Browser',
+    offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'USD',
+    },
+    featureList: [
+        'Cálculo de Maximum Drawdown',
+        'Simulación de colapso de mercado',
+        'Análisis de exposición por activo',
+        'Sin registro requerido',
+    ],
+    inLanguage: 'es-AR',
+    isAccessibleForFree: true,
+    publisher: {
+        '@type': 'Organization',
+        name: 'PRAGMA.investments',
+        url: 'https://pragma.investments',
+    },
+}
+
+const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Inicio', item: 'https://pragma.investments' },
+        { '@type': 'ListItem', position: 2, name: 'Herramientas', item: 'https://pragma.investments/herramientas' },
+        { '@type': 'ListItem', position: 3, name: 'Calculadora de Riesgo de Portafolio', item: 'https://pragma.investments/herramientas/calculadora-riesgo-portafolio' },
+    ],
 }
 
 export default function RiskCalculatorPage() {
     return (
         <div className="min-h-screen bg-black text-white pt-24 pb-16 px-6 relative selection:bg-orange-500/30">
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(toolSchema) }} />
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
             <div className="absolute top-0 left-1/4 w-[600px] h-[600px] bg-red-900/10 blur-[150px] rounded-full pointer-events-none" />
 
             <article className="max-w-4xl mx-auto relative z-10">
