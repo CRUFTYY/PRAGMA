@@ -70,6 +70,13 @@ export default function HerramientasIndex() {
                     </p>
                 </div>
 
+                <p className="text-center text-zinc-500 text-sm mb-10 -mt-8">
+                    ¿Querés entender la teoría antes de usar la calculadora? Leé{' '}
+                    <a href="/blog/como-calcular-maximum-drawdown" className="text-orange-400 hover:text-orange-300 underline underline-offset-2">
+                        qué es el Maximum Drawdown y cómo calcularlo
+                    </a>.
+                </p>
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {herramientas.map((tool) => (
                         <Link href={`/herramientas/${tool.slug}`} key={tool.slug} className="block group">

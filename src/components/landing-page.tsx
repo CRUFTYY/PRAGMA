@@ -24,23 +24,6 @@ const HeroDashboardMock = dynamic(() => import('@/components/landing/hero-dashbo
 export default function LandingPage({ pricing }: { pricing?: Pick<PricingSectionProps, 'priceMonthlyUsd' | 'priceQuarterlyUsd' | 'quarterlyDiscountPct'> }) {
     return (
         <main className="min-h-screen bg-[#050505] text-white selection:bg-emerald-500/30 selection:text-emerald-200 overflow-clip">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{
-                    __html: JSON.stringify({
-                        "@context": "https://schema.org",
-                        "@type": "SoftwareApplication",
-                        "name": "PRAGMA.investments",
-                        "applicationCategory": "BusinessApplication",
-                        "operatingSystem": "Web",
-                        "offers": {
-                            "@type": "Offer",
-                            "price": "0",
-                            "priceCurrency": "USD"
-                        }
-                    })
-                }}
-            />
 
             {/* Ambient Background */}
             <div className="fixed inset-0 z-0 pointer-events-none">
@@ -286,6 +269,65 @@ export default function LandingPage({ pricing }: { pricing?: Pick<PricingSection
 
             {/* Pricing Section — precios inyectados desde el server component padre */}
             <PricingSection {...pricing} />
+
+            {/* Resources / Blog Section */}
+            <motion.section
+                initial={{ opacity: 0, y: 50 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-10%" }}
+                transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                className="py-20 border-t border-white/5 mt-4"
+            >
+                <div className="max-w-5xl mx-auto px-6">
+                    <div className="flex items-center justify-between mb-10">
+                        <h2 className="text-2xl md:text-3xl font-black tracking-tight">Recursos para inversores</h2>
+                        <Link href="/blog" className="text-sm text-zinc-400 hover:text-white transition-colors">
+                            Ver todo el blog →
+                        </Link>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-10">
+                        {[
+                            {
+                                href: '/blog/por-que-inversores-pierden-sin-gobernanza',
+                                category: 'Estrategia',
+                                title: 'Por qué el 90% de los inversores pierde sin Gobernanza de Capital',
+                                color: 'text-emerald-400',
+                            },
+                            {
+                                href: '/blog/como-calcular-maximum-drawdown',
+                                category: 'Métricas de Riesgo',
+                                title: 'Qué es el Maximum Drawdown y cómo calcularlo para tu portafolio',
+                                color: 'text-orange-400',
+                            },
+                            {
+                                href: '/blog/cedears-guia-completa-2026',
+                                category: 'Mercado Argentino',
+                                title: 'CEDEARs: Qué Son, Cómo Funcionan y Cómo Invertir (Guía 2026)',
+                                color: 'text-blue-400',
+                            },
+                        ].map((post) => (
+                            <Link key={post.href} href={post.href} className="group block border border-zinc-800 rounded-xl bg-zinc-950/50 p-5 hover:border-zinc-600 hover:bg-zinc-900/40 transition-all duration-300">
+                                <span className={`text-xs font-semibold uppercase tracking-wider ${post.color} mb-3 block`}>{post.category}</span>
+                                <h3 className="text-sm font-semibold text-zinc-200 group-hover:text-white leading-snug transition-colors">{post.title}</h3>
+                            </Link>
+                        ))}
+                    </div>
+                    <div className="flex flex-wrap gap-3">
+                        <Link href="/comparativas/alternativa-a-delta-app" className="text-xs text-zinc-500 hover:text-zinc-300 transition-colors border border-zinc-800 hover:border-zinc-600 rounded-full px-4 py-1.5">
+                            PRAGMA vs Delta App →
+                        </Link>
+                        <Link href="/comparativas/por-que-excel-no-alcanza" className="text-xs text-zinc-500 hover:text-zinc-300 transition-colors border border-zinc-800 hover:border-zinc-600 rounded-full px-4 py-1.5">
+                            Por qué Excel no alcanza →
+                        </Link>
+                        <Link href="/herramientas/calculadora-riesgo-portafolio" className="text-xs text-zinc-500 hover:text-zinc-300 transition-colors border border-zinc-800 hover:border-zinc-600 rounded-full px-4 py-1.5">
+                            Calculadora de riesgo gratis →
+                        </Link>
+                        <Link href="/blog/dolar-mep-vs-ccl-diferencias" className="text-xs text-zinc-500 hover:text-zinc-300 transition-colors border border-zinc-800 hover:border-zinc-600 rounded-full px-4 py-1.5">
+                            Dólar MEP vs CCL →
+                        </Link>
+                    </div>
+                </div>
+            </motion.section>
 
             {/* Footer CTA */}
             <motion.section

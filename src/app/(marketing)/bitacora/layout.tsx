@@ -17,6 +17,22 @@ export const metadata: Metadata = {
     },
 }
 
+const schema = {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Bitácora de Tesis de Inversión — PRAGMA.investments',
+    url: 'https://pragma.investments/bitacora',
+    applicationCategory: 'FinanceApplication',
+    description: 'Auditá cada decisión de inversión con una tesis escrita antes de ejecutar. Price target, stop-loss y nivel de convicción integrados.',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    inLanguage: 'es-AR',
+}
+
 export default function BitacoraLayout({ children }: { children: React.ReactNode }) {
-    return <>{children}</>
+    return (
+        <>
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+            {children}
+        </>
+    )
 }
