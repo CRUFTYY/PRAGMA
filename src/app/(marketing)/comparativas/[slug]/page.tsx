@@ -53,7 +53,7 @@ const comparativas: Record<string, ComparativaConfig> = {
         ],
         h2: 'Más que un tracker de precios, un sistema de gobernanza',
         paragraphs: [
-            'Apps como Delta o Blockfolio democratizaron el seguimiento de criptomonedas y acciones. Sin embargo, su enfoque radica primariamente en notificar sobre precios de mercado. Esto alimenta la <strong>dopamina transaccional</strong> y promueve mirar la pantalla decenas de veces al día sin ejecutar un plan real.',
+            'Apps como Delta o Blockfolio democratizaron el seguimiento de criptomonedas y acciones. Sin embargo, su enfoque radica primariamente en notificar sobre precios de mercado. Esto alimenta la <strong>dopamina transaccional</strong> y promueve mirar la pantalla decenas de veces al día sin ejecutar un plan real. El antídoto es la <a href="/blog/por-que-inversores-pierden-sin-gobernanza">gobernanza de capital sistémica</a>.',
             'PRAGMA.investments, al integrar el mercado cambiario paralelo argentino (Dólar CCL / MEP / Blue) con un motor de simulación profundo y una Bitácora de Tesis obligatoria, permite pasar de un rol pasivo a un rol <strong>completamente auditable</strong>. Cada decisión queda registrada con su justificación, horizonte temporal y nivel de convicción.',
             'El inversor serio no necesita ver el precio de Bitcoin 50 veces al día. Necesita saber si su portafolio sobreviviría una caída del 40% en cripto combinada con una devaluación del 30% del peso argentino. Eso solo lo resuelve un simulador de escenarios, no una app de notificaciones de precios.',
         ],
@@ -89,7 +89,7 @@ const comparativas: Record<string, ComparativaConfig> = {
         h2: 'El poder de Portfolio Performance sin la complejidad de instalación',
         paragraphs: [
             'Portfolio Performance es una aplicación de escritorio Java de código abierto, ampliamente respetada por su profundidad analítica. Sin embargo, requiere instalación local, configuración técnica considerable, y depende de importaciones manuales de precios o feeds de datos que frecuentemente fallan o requieren actualizaciones.',
-            'Para el inversor argentino esto representa un obstáculo adicional: configurar tipos de cambio Blue/MEP/CCL, CEDEARs y bonos soberanos en Portfolio Performance es una tarea técnica no documentada que consume horas. PRAGMA.investments resuelve todo eso de fábrica, con datos de tipos de cambio argentinos en tiempo real integrados en la plataforma.',
+            'Para el inversor argentino esto representa un obstáculo adicional: configurar tipos de cambio Blue/<a href="/blog/dolar-mep-vs-ccl-diferencias">MEP/CCL</a>, <a href="/blog/cedears-guia-completa-2026">CEDEARs</a> y bonos soberanos en Portfolio Performance es una tarea técnica no documentada que consume horas. PRAGMA.investments resuelve todo eso de fábrica, con datos de tipos de cambio argentinos en tiempo real integrados en la plataforma.',
             'Más importante aún: Portfolio Performance no tiene un <strong>Simulador de Escenarios Macroeconómicos</strong> ni una <strong>Bitácora de Tesis</strong>. Puede decirte cómo le fue a tu portafolio históricamente, pero no puede simular qué pasaría si el peso se devalúa un 50% o si Bitcoin cae a los 20.000 USD mañana.',
         ],
         closing: 'Si valorás Portfolio Performance pero querés analítica en la nube, datos automáticos y Stress Testing real para el mercado argentino, PRAGMA.investments es la evolución natural.',
@@ -125,8 +125,8 @@ const comparativas: Record<string, ComparativaConfig> = {
         h2: 'El problema no es Excel. El problema es seguir usándolo cuando el patrimonio escala.',
         paragraphs: [
             'Empezar con una hoja de cálculo es completamente racional. Cuando tenés 3 activos y USD 5.000 en juego, Excel resuelve el problema. Pero cuando el portafolio crece a 15 activos, múltiples monedas, CEDEARs, bonos soberanos y cripto, la hoja de cálculo se convierte en una trampa de complejidad y riesgo operacional.',
-            'El riesgo más silencioso de Excel no son las fórmulas rotas: es la <strong>opacidad narrativa</strong>. Una celda que muestra "+22% en el año" no te dice si compraste porque tenías una tesis fundamentada o porque viste un tweet. PRAGMA.investments te obliga a justificar cada operación antes de ejecutarla, construyendo una bitácora auditada de todas tus decisiones financieras.',
-            'Adicionalmente, simular escenarios en Excel requiere construir modelos complejos que la mayoría no tiene capacidad ni tiempo de mantener. ¿Qué pasa con tu patrimonio si el dólar blue se duplica y el S&P 500 cae un 30% al mismo tiempo? En PRAGMA.investments, esa simulación tarda 10 segundos. En Excel, es una tarde entera de trabajo, si es que el modelo está bien construido.',
+            'El riesgo más silencioso de Excel no son las fórmulas rotas: es la <strong>opacidad narrativa</strong>. Una celda que muestra "+22% en el año" no te dice si compraste porque tenías una tesis fundamentada o porque viste un tweet. PRAGMA.investments te obliga a justificar cada operación antes de ejecutarla, construyendo una <a href="/blog/por-que-inversores-pierden-sin-gobernanza">bitácora auditada</a> de todas tus decisiones financieras.',
+            'Adicionalmente, simular escenarios en Excel requiere construir modelos complejos que la mayoría no tiene capacidad ni tiempo de mantener. ¿Qué pasa con tu patrimonio si el dólar blue se duplica y el S&P 500 cae un 30% al mismo tiempo? Métricas como el <a href="/blog/como-calcular-maximum-drawdown">Maximum Drawdown</a> te dan esa respuesta en segundos con PRAGMA.investments. En Excel, es una tarde entera de trabajo, si es que el modelo está bien construido.',
         ],
         closing: 'Excel es una herramienta de productividad general. PRAGMA.investments es una plataforma de gobernanza de capital. Si tu patrimonio importa, la diferencia importa.',
         datePublished: '2026-02-01T00:00:00Z',
@@ -273,7 +273,13 @@ export default async function ComparativaPage({ params }: Props) {
                     ))}
                     <div className="bg-zinc-900/50 border border-white/10 p-6 rounded-xl my-8">
                         <h3 className="text-xl font-bold text-white mb-2 mt-0">Conclusión</h3>
-                        <p className="mb-0 text-zinc-400">{data.closing}</p>
+                        <p className="mb-4 text-zinc-400">{data.closing}</p>
+                        <a
+                            href="/pricing"
+                            className={`inline-flex items-center gap-2 text-sm font-semibold text-${data.accentColor}-400 hover:text-${data.accentColor}-300 transition-colors no-underline`}
+                        >
+                            Ver planes de PRAGMA.investments <span>→</span>
+                        </a>
                     </div>
                 </div>
             </article>

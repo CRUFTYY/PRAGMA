@@ -36,9 +36,10 @@ function FAQItemCard({ question, answer }: { question: string; answer: string })
             <div
                 className={`transition-all duration-300 ease-in-out ${isOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`}
             >
-                <div className="px-6 pb-6 text-zinc-400 text-base leading-relaxed">
-                    {answer}
-                </div>
+                <div
+                    className="px-6 pb-6 text-zinc-400 text-base leading-relaxed [&_a]:text-purple-400 [&_a:hover]:text-purple-300 [&_a]:underline [&_a]:underline-offset-2"
+                    dangerouslySetInnerHTML={{ __html: answer }}
+                />
             </div>
         </div>
     )
