@@ -5,6 +5,11 @@ import Footer from '@/components/footer'
 import { Shield, Home, Users, CreditCard, DollarSign, Settings as SettingsIcon, LogOut, Palette } from 'lucide-react'
 
 export const dynamic = 'force-dynamic'
+
+export const metadata = {
+    robots: { index: false, follow: false },
+}
+
 const ADMIN_EMAIL = 'crufty01@gmail.com'
 
 export default async function AdminLayout({

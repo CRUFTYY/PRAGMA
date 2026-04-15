@@ -21,12 +21,33 @@ export const metadata: Metadata = {
 
 const featuredPosts = [
     {
+        title: 'Dólar MEP vs CCL: Diferencias Clave para el Inversor Argentino',
+        slug: 'dolar-mep-vs-ccl-diferencias',
+        description: 'MEP y CCL son dos formas legales de acceder al dólar a través del mercado de capitales. La diferencia principal: con el MEP los dólares quedan en Argentina; con el CCL, van al exterior.',
+        date: '20 Mar 2026',
+        category: 'Mercado Argentino',
+    },
+    {
+        title: 'CEDEARs: Qué Son, Cómo Funcionan y Cómo Invertir (Guía 2026)',
+        slug: 'cedears-guia-completa-2026',
+        description: 'Guía completa sobre CEDEARs: cómo se calcula su precio, qué empresas están disponibles, cómo usarlos para el Dólar MEP y qué riesgos tener en cuenta.',
+        date: '15 Mar 2026',
+        category: 'Mercado Argentino',
+    },
+    {
+        title: 'Qué es el Maximum Drawdown y Cómo Calcularlo para tu Portafolio',
+        slug: 'como-calcular-maximum-drawdown',
+        description: 'El Maximum Drawdown mide la peor caída histórica de un portafolio. Aprende a calcularlo, interpretarlo y usarlo para evaluar el riesgo real de tus inversiones.',
+        date: '10 Mar 2026',
+        category: 'Métricas de Riesgo',
+    },
+    {
         title: 'Por qué el 90% de los inversores pierde dinero sin Gobernanza de Capital',
         slug: 'por-que-inversores-pierden-sin-gobernanza',
         description: 'La diferencia entre apostar e invertir radica en la trazabilidad de tus decisiones. Aprende a aplicar auditoría sistémica a tu portafolio.',
         date: '27 Feb 2026',
-        category: 'Estrategia'
-    }
+        category: 'Estrategia',
+    },
 ]
 
 export default function BlogIndex() {
