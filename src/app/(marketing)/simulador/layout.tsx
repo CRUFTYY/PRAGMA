@@ -19,6 +19,22 @@ export const metadata: Metadata = {
     },
 }
 
+const schema = {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Simulador de Escenarios Macroeconómicos — PRAGMA.investments',
+    url: 'https://pragma.investments/simulador',
+    applicationCategory: 'FinanceApplication',
+    description: 'Simulá el impacto de crashs de mercado, hiperinflación y devaluaciones en tu portafolio. Stress testing macroeconómico para inversores argentinos.',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    inLanguage: 'es-AR',
+}
+
 export default function SimuladorLayout({ children }: { children: React.ReactNode }) {
-    return <>{children}</>
+    return (
+        <>
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+            {children}
+        </>
+    )
 }

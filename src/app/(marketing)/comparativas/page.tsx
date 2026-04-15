@@ -40,9 +40,35 @@ const comparativas = [
     }
 ]
 
+const collectionSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'PRAGMA.investments vs Alternativas — Comparativas de Software Financiero',
+    url: 'https://pragma.investments/comparativas',
+    description: 'Comparativas técnicas y funcionales de PRAGMA.investments contra Delta App, Portfolio Performance y Excel para inversores argentinos.',
+    hasPart: [
+        {
+            '@type': 'Article',
+            headline: 'PRAGMA.investments vs Delta App — La Alternativa Definitiva',
+            url: 'https://pragma.investments/comparativas/alternativa-a-delta-app',
+        },
+        {
+            '@type': 'Article',
+            headline: 'PRAGMA.investments vs Portfolio Performance — Nube vs Desktop',
+            url: 'https://pragma.investments/comparativas/pragma-vs-portfolio-performance',
+        },
+        {
+            '@type': 'Article',
+            headline: 'Por qué Excel No Alcanza para Gestionar Inversiones Serias',
+            url: 'https://pragma.investments/comparativas/por-que-excel-no-alcanza',
+        },
+    ],
+}
+
 export default function ComparativasIndex() {
     return (
         <div className="min-h-screen bg-black text-white pt-24 pb-16 px-6 relative selection:bg-blue-500/30">
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema) }} />
             <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-blue-900/10 blur-[150px] rounded-full pointer-events-none" />
 
             <div className="max-w-4xl mx-auto relative z-10">

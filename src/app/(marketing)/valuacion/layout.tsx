@@ -18,6 +18,22 @@ export const metadata: Metadata = {
     },
 }
 
+const schema = {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Valuación de Activos en Tiempo Real — PRAGMA.investments',
+    url: 'https://pragma.investments/valuacion',
+    applicationCategory: 'FinanceApplication',
+    description: 'Valuá tu portafolio con tipos de cambio argentinos en tiempo real: Dólar Blue, MEP, CCL, Cripto y Oficial.',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    inLanguage: 'es-AR',
+}
+
 export default function ValuacionLayout({ children }: { children: React.ReactNode }) {
-    return <>{children}</>
+    return (
+        <>
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+            {children}
+        </>
+    )
 }
