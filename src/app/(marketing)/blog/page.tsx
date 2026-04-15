@@ -50,9 +50,32 @@ const featuredPosts = [
     },
 ]
 
+const blogSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Blog',
+    '@id': 'https://pragma.investments/blog',
+    name: 'Blog — Gobernanza de Capital e Inteligencia Narrativa',
+    url: 'https://pragma.investments/blog',
+    description: 'Artículos sobre gobernanza de capital, métricas de riesgo y el mercado financiero argentino.',
+    inLanguage: 'es-AR',
+    publisher: {
+        '@type': 'Organization',
+        name: 'PRAGMA.investments',
+        url: 'https://pragma.investments',
+    },
+    blogPost: featuredPosts.map((p) => ({
+        '@type': 'BlogPosting',
+        headline: p.title,
+        description: p.description,
+        url: `https://pragma.investments/blog/${p.slug}`,
+        articleSection: p.category,
+    })),
+}
+
 export default function BlogIndex() {
     return (
         <div className="min-h-screen bg-black text-white pt-24 pb-16 px-6 relative selection:bg-emerald-500/30">
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(blogSchema) }} />
             <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-emerald-900/10 blur-[150px] rounded-full pointer-events-none" />
 
             <div className="max-w-4xl mx-auto relative z-10">

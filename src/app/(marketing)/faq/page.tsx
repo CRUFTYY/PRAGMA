@@ -33,7 +33,7 @@ const faqs: FAQItem[] = [
     },
     {
         question: '¿Es gratis usar PRAGMA.investments?',
-        answer: 'PRAGMA.investments cuenta con funcionalidades principales gratuitas para el análisis básico de patrimonio. Algunas herramientas avanzadas, simulaciones y características del Coherence Radar profundo pueden ser parte de planes premium en un futuro.',
+        answer: 'Sí. PRAGMA.investments tiene un plan gratuito permanente con seguimiento de patrimonio y precios en tiempo real. El Plan PRO desbloquea el Simulador de Escenarios, Stress Testing, Bitácora de Tesis y reportes PDF. Podés ver todos los detalles en la <a href="/pricing">página de precios</a>.',
     },
     {
         question: '¿Cómo se vinculan mis cuentas?',
@@ -45,7 +45,7 @@ const faqs: FAQItem[] = [
     },
     {
         question: '¿Qué significa "gobernanza de capital sistémica"?',
-        answer: 'Significa dejar de ver tu dinero como montos aislados y empezar a entenderlo como un sistema interconectado, donde cada activo y cada decisión tiene un propósito claro en tu historia financiera general.',
+        answer: 'Significa dejar de ver tu dinero como montos aislados y empezar a entenderlo como un sistema interconectado, donde cada activo y cada decisión tiene un propósito claro en tu historia financiera general. Leé más en nuestro artículo <a href="/blog/por-que-inversores-pierden-sin-gobernanza">Por qué el 90% de los inversores pierde sin gobernanza</a>.',
     },
 ]
 

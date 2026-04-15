@@ -313,6 +313,12 @@ export default async function BlogPost({ params }: Props) {
         datePublished: post.dateISO,
         dateModified: post.dateISO,
         url,
+        image: {
+            '@type': 'ImageObject',
+            url: 'https://pragma.investments/opengraph-image',
+            width: 1200,
+            height: 630,
+        },
         mainEntityOfPage: { '@type': 'WebPage', '@id': url },
         author: { '@type': 'Organization', name: 'PRAGMA.investments', url: 'https://pragma.investments' },
         publisher: {
