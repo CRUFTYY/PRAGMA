@@ -1,4 +1,9 @@
+import type { Metadata } from 'next'
 import { DashboardNav } from '@/components/dashboard/dashboard-nav'
+
+export const metadata: Metadata = {
+    robots: { index: false, follow: false },
+}
 import { PriceProvider } from '@/context/price-context'
 import { AlertManager } from '@/components/dashboard/alerts/alert-manager'
 import Footer from '@/components/footer'

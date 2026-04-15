@@ -45,6 +45,24 @@ export default function sitemap(): MetadataRoute.Sitemap {
             changeFrequency: 'monthly',
             priority: 0.8,
         },
+        {
+            url: `${baseUrl}/blog/como-calcular-maximum-drawdown`,
+            lastModified: new Date('2026-03-10'),
+            changeFrequency: 'monthly',
+            priority: 0.8,
+        },
+        {
+            url: `${baseUrl}/blog/cedears-guia-completa-2026`,
+            lastModified: new Date('2026-03-15'),
+            changeFrequency: 'monthly',
+            priority: 0.8,
+        },
+        {
+            url: `${baseUrl}/blog/dolar-mep-vs-ccl-diferencias`,
+            lastModified: new Date('2026-03-20'),
+            changeFrequency: 'monthly',
+            priority: 0.8,
+        },
 
         // ── Comparativas ("alternativa a X" = high intent long-tail) ──────────
         {
@@ -73,6 +91,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
         },
 
         // ── Feature landing pages ──────────────────────────────────────────────
+        {
+            url: `${baseUrl}/valuacion`,
+            lastModified: new Date(),
+            changeFrequency: 'monthly',
+            priority: 0.7,
+        },
         {
             url: `${baseUrl}/bitacora`,
             lastModified: new Date(),
