@@ -33,7 +33,10 @@
       "Bash(git commit -m ':*)",
       "Bash(grep -v \"^src$\\\\|^node_modules$\\\\|^\\\\.git\\\\|^prisma$\\\\|^public$\\\\|^scripts$\\\\|^supabase$\\\\|^tmp$\\\\|^docs$\")",
       "Bash(ls -lh /d/github/pragma/pragma-*.png)",
-      "Bash(grep:*)"
+      "Bash(grep:*)",
+      "mcp__claude_ai_Vercel__list_teams",
+      "mcp__claude_ai_Vercel__get_runtime_logs",
+      "mcp__claude_ai_Vercel__list_projects"
     ]
   }
 }
