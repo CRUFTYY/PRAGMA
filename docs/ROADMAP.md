@@ -1,55 +1,110 @@
-# Roadmap de PRAGMA.investments 🚀
+# Roadmap de PRAGMA.investments
 
-Este documento contiene las ideas y propuestas de mejora para evolucionar la plataforma PRAGMA.investments hacia una solución de gestión patrimonial "Premium". Los puntos se irán implementando por módulos según sea necesario.
-
----
-
-## 1. Análisis de Exposición (Exposure Analytics) 📊
-*   **Módulo de Divisas:** Gráfico dinámico que separe la cartera por exposición monetaria (Moneda Dura vs. Moneda Local), permitiendo ver la cobertura contra devaluación.
-*   **Distribución Sectorial:** Clasificación automática de activos por sectores (Tecnología, Energía, Salud, etc.) para detectar sobre-exposición o falta de diversificación.
-
-## 2. Herramientas Operativas Inteligentes (Smart Tools) 🛠️
-*   **Calculadora de Rebalanceo:** Herramienta para definir un "Portfolio Objetivo" (ej: 60/40) y calcular automáticamente qué comprar o vender para volver a ese equilibrio.
-*   **Frontera Eficiente (Markowitz):** Análisis avanzado de riesgo-retorno basado en la volatilidad histórica de los activos actuales para sugerir optimizaciones.
-
-## 3. Planificación y Objetivos (Planning) 🎯
-*   **Metas de Patrimonio:** Tracker visual para definir metas específicas (ej: "Freedom Fund", "Reserva de Emergencia") con barras de progreso vinculadas al valor real de la cartera.
-*   **Agenda de Dividendos:** Calendario proyectado con las fechas de pago confirmadas de las empresas en el portafolio.
-
-## 4. Experiencia de Usuario & Estética (Premium UX) ✨
-*   **Modo Privacidad (Ghost Mode):** Atajo global (tecla o botón) para ocultar todos los valores monetarios con desenfoque (Privacy Mask) instantáneamente.
-*   **Reportes PDF Pro:** Generación de un resumen ejecutivo estético y minimalista con las métricas clave del mes listo para compartir o archivar.
-*   **Smart News Feed:** Feed de noticias financieras filtrado automáticamente para mostrar solo información relevante sobre los activos que el usuario posee.
-
-
-## 5. [Solo para pros, pero visible para todos]: Elección de actualización de cotizaciones.
-
-Poder elegir cada cuántos segundos se actualiza la cotización de los activos. En rangos (1 cada x segundos) de 3,5,10,15,30,60 segundos.
-
-## 6. Que la alerta te la envíe al gmail sin importar si estás o no en la app, ni bien el precio ejecute la orden.
-
-## 7. mejora en el apartado de noticias, poder filtrar las noticias por empresas que tengo en mi portafolio. Filtrar por sectores, por ejemplo, tecnología, energía, salud, etc. Y también poder filtrar por noticias de acciones, bonos, criptomonedas, etc. Mejorar la UI y UX de este apartado de noticias.
-
-## 8. añadir un apartado de bonos, poder ver los bonos que tengo en mi portafolio y poder ver los bonos que tengo en mi wishlist. Que se integre como una operación más, antes estaba compra, venta, depósito, retiro y dividendo, ahora quiero que esté compra, venta, depósito, retiro, dividendo y bonos. Los bonos deben ser un apartado muy importante, ya que es una parte fundamental para muchos portafolios.
-
-## 9. Integrar mejor el pago de dividendos, ahora no se refleja en el portafolio, solo en el historial de operaciones. Y tampoco se agrega a al desglose de activos. 
-
-## 10. Mejorar el apartado de "Operaciones" para que sea más intuitivo y fácil de usar. Al seleccionar criptoactivos aparece, por ejemplo "BINANCE:BTCUSDT" y no "BTC/USDT". 
-
-## 11. En el apartado de "Operaciones" el boton de confirmar o lo que sea que diga, está completamente en blanco y no se lee, lo mismo con "Tipo Operación", donde el texto es ilegible. En este mismo apartado de "Operaciones" que se pueda también crear un Portafolio al hacer click en "Portafolio Destino" debajo del todo que la opcion sea crear un portafolio. 
-
-## 12. Mejorar velocidad de carga de los componentes, por ejemplo: La carga del apartado de configuracion, tarda más de lo normal en cargar (1 segundo). El boton de Compartir Telemetría Anónima tarda más de lo normal en hacer la animación de que activó/desactivó (cerca de 2 segundos), hace parecer a la web lenta. Otro apartado a mejorar es la velocidad de carga del dashboard en general.
-
-## 13. Investigar y analizar para posteriormente arreglar: La página tarde muchísimo tiempo en cargar los endpoints de todo de forma local. Al ejecutarse de forma local tarde demasiado y casi que no se pueden probar las funcionalidades de forma local, la compilacion toma demasiado tiempo y es súper lenta en todo aspecto de forma local. 
-
-## 14. Historial y Gestión de Posiciones (Posiciones Activas e Históricas)
-
-Añadir una sección de "Posiciones" o "Historial de Posiciones" dedicada a mostrar las posiciones activas e históricas de forma estética mediante tarjetas (cards).
-*   **Tarjetas Compartibles:** Opción para generar una imagen de la posición (con el logo de pragma.investments, porcentaje de PNL y nombre del activo). Posibilidad de elegir si mostrar los saldos reales (ej. posición valorada en $500) o modo privado (solo precio de compra, precio actual y si está abierta/cerrada).
-*   **Posiciones Activas e Históricas:** Diferenciar entre operaciones cerradas del historial y las que siguen abiertas (mostrando su precio promedio de compra y PNL).
-*   **Cierre Rápido de Posiciones:** En las posiciones activas, incluir un botón de "Cerrar Posición" que permita cargar el precio seleccionado por el usuario o usar el precio de mercado actual consultado automáticamente a la API al momento de cerrar.
-
----
+Este documento es el backlog oficial de mejoras y funcionalidades pendientes. Los módulos completamente implementados están marcados y sirven como registro histórico del avance.
 
 > [!NOTE]
-> Este archivo sirve como backlog. La prioridad de cada módulo será definida por el usuario durante el desarrollo.
+> La prioridad de cada módulo pendiente es definida dinámicamente durante el desarrollo. Este archivo se actualiza a medida que los ítems se implementan.
+
+---
+
+## ✅ Implementado
+
+Los siguientes módulos están en producción y funcionando:
+
+- **Dashboard principal:** Net Worth, tipos de cambio en vivo (Blue, MEP, CCL, Cripto, Oficial), radar de salud patrimonial.
+- **Portafolios y activos:** CRUD completo, soporte para Cripto, Acciones, CEDEARs, Bonos y FIAT.
+- **Módulo de Bonos Soberanos:** AL30, GD30, AL35, GD35 y más, con precios en tiempo real (Bonistas → Yahoo Finance).
+- **Análisis de Riesgo:** Alpha (vs SPY), Sharpe Ratio, Volatilidad Anualizada, Max Drawdown.
+- **Radar de Salud Patrimonial:** 5 dimensiones (Liquidez, Diversificación, Riesgo, Crecimiento, Rentabilidad).
+- **Simulador de Escenarios:** Stress testing macroeconómico client-side, instantáneo.
+- **Bitácora de Tesis y Auditoría:** Journaling de decisiones de inversión con revisión de coherencia.
+- **Importación CSV:** Compatibilidad con exportaciones de brokers y exchanges.
+- **Exportación PDF/Excel:** Diagnóstico descargable en ambos formatos (libre y premium).
+- **Alertas de Precio:** Notificaciones por email vía cron job con `CRON_SECRET`.
+- **Posiciones Activas e Históricas:** Tarjetas de PnL, cierre rápido de posición.
+- **Calendario de Dividendos:** Proyección de flujos de caja e ingreso pasivo estimado.
+- **Leak Finder:** Detector de fugas de riqueza con costo de oportunidad proyectado.
+- **Mapa de Calor:** Heatmap de rendimientos.
+- **Exposición de Activos:** Desglose geográfico y por clase de activo.
+- **Feed de Noticias:** Noticias financieras externas integradas en el dashboard.
+- **Privacy Mode:** Ofuscación global de montos con un clic (blur).
+- **Plan PRO con Mercado Pago:** Suscripción mensual y trimestral. Cobro en ARS al tipo de cambio cripto.
+- **Panel de Administración:** Control de pricing dinámico, usuarios, pagos y brand identity.
+- **Elección de intervalo de actualización de cotizaciones:** Configurable (3s, 5s, 10s, 15s, 30s, 60s) para usuarios PRO.
+
+---
+
+## 🔄 Pendiente / En Progreso
+
+### 1. Mejoras al Módulo de Noticias
+
+El módulo de noticias actual muestra noticias generales. Se busca:
+- **Filtros por empresa:** Mostrar solo noticias de activos que el usuario posee en su portafolio.
+- **Filtros por sector:** Tecnología, Energía, Salud, Finanzas, etc.
+- **Filtros por tipo de activo:** Noticias de acciones, bonos, criptomonedas, etc.
+- **Mejoras de UI/UX:** Rediseño del layout de noticias para mayor densidad de información y legibilidad.
+
+---
+
+### 2. Calculadora de Arbitraje / Análisis Cuantitativo Avanzado
+
+- **Frontera Eficiente (Markowitz):** Análisis de riesgo-retorno basado en volatilidad histórica de los activos actuales. Sugiere la asignación óptima para maximizar Sharpe Ratio.
+- **Calculadora de Rebalanceo:** Definir un "Portfolio Objetivo" (ej. 60/40) y calcular automáticamente qué comprar o vender para volver al equilibrio.
+
+---
+
+### 3. Integración con Brokers Locales
+
+- Conectividad automática (sin exponer credenciales) con APIs de brokers argentinos (PPI, Balanz, etc.).
+- Importación automática de transacciones y saldos.
+
+---
+
+### 4. Alertas Avanzadas (Canales Adicionales)
+
+- Alertas vía **Telegram** o **Discord** además de email.
+- Alertas por condiciones múltiples (ej. "Notificar si BTC cae 10% Y el dólar blue sube 5%").
+
+---
+
+### 5. Optimización de Velocidad de Carga
+
+Áreas identificadas con margen de mejora:
+- **Compilación local:** La compilación de Turbopack en desarrollo tarda demasiado. Investigar opciones de caché persistente y configuración de `NODE_OPTIONS`.
+- **Endpoints locales:** Los endpoints de market data y analytics tienen alta latencia en desarrollo local. Analizar mocking local de APIs externas.
+- **Panel de Configuración:** Demora ~1s en cargar. Optimizar con Suspense boundaries + skeleton loaders.
+- **Toggle de "Telemetría Anónima":** El switch tiene ~2s de latencia perceptible, lo que hace parecer la app lenta. Implementar optimistic update inmediato en la UI.
+
+---
+
+### 6. Módulo de Posiciones — Mejoras
+
+- **Tarjetas Compartibles:** Generar imagen de la posición (logo PRAGMA, % PnL, nombre del activo) lista para compartir en redes. Opción de modo privado (solo precio de entrada/salida y estado abierta/cerrada).
+- **Cierre de Posición con Precio de Mercado:** El botón "Cerrar Posición" debe poder usar el precio actual de la API en el momento del cierre, no solo el precio manual.
+
+---
+
+### 7. Mejoras al Módulo de Operaciones (Transactions)
+
+- **Display de símbolos cripto:** Actualmente muestra `BINANCE:BTCUSDT` en lugar de `BTC/USDT`. Usar `sanitizeSymbolForYahoo()` o un formateador dedicado en la UI.
+- **Contraste en formularios:** Revisar legibilidad del botón de confirmación y el selector "Tipo Operación" (texto ilegible por bajo contraste).
+- **Crear portafolio inline:** En el campo "Portafolio Destino", agregar opción al final del dropdown para crear un nuevo portafolio sin salir del formulario.
+
+---
+
+### 8. Dividendos — Integración con Portafolio
+
+- Los dividendos registrados como operación no se reflejan en el balance del portafolio ni en el desglose de activos.
+- Implementar acumulación de dividendos como ingreso sobre el activo correspondiente (aumenta la base de cálculo de ROI).
+
+---
+
+### 9. Planificación y Objetivos (Planning)
+
+- **Metas de Patrimonio:** Tracker visual con metas específicas ("Freedom Fund", "Reserva de Emergencia") y barras de progreso vinculadas al valor real del portafolio.
+
+---
+
+## Descartado / Sin Prioridad Inmediata
+
+- Optimización de Tax Loss Harvesting (requiere integración con AFIP, alta complejidad regulatoria).

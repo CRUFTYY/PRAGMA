@@ -11,7 +11,7 @@
 
 ## Introducción
 
-**PRAGMA.investments** no es solo un tracker de portafolios. Es un sistema integral de **Gobernanza de Capital** diseñado para inversores que buscan alinear su ejecución financiera con una tesis lógica y estructurada. 
+**PRAGMA.investments** no es solo un tracker de portafolios. Es un sistema integral de **Gobernanza de Capital** diseñado para inversores que buscan alinear su ejecución financiera con una tesis lógica y estructurada.
 
 En un mercado saturado de ruido y volatilidad, PRAGMA actúa como un **filtro de racionalidad**, permitiéndote consolidar activos (Cripto, Acciones, Bonos, Liquidez) y auditar cada movimiento bajo el lente de una "Bitácora de Tesis".
 
@@ -21,7 +21,7 @@ En un mercado saturado de ruido y volatilidad, PRAGMA actúa como un **filtro de
 > - [Fuentes de Datos](./docs/fuentes_de_datos.md)
 > - [Guía de Métricas Financieras](./docs/METRICS_GUIDE.md)
 > - [Roadmap del Proyecto](./docs/ROADMAP.md)
-> - [Instrucciones para Claude Code](./docs/CLAUDE.md)
+> - [Instrucciones para Claude Code / Antigravity](./docs/CLAUDE.md)
 
 ---
 
@@ -29,21 +29,25 @@ En un mercado saturado de ruido y volatilidad, PRAGMA actúa como un **filtro de
 
 ### 1. Visibilidad (The Cockpit)
 - **Net Worth Global**: Consolidación total de patrimonio en tiempo real.
-- **Soporte Multimoneda**: Gestión nativa de **USD/ARS** con tipos de cambio (Blue, MEP, Crypto) actualizados dinámicamente.
-- **Mercado Argentino**: Seguimiento especializado de **Cedears** (ratios y paridad) y **Bonos Soberanos** (AL30, GD30, etc.).
+- **Soporte Multimoneda**: Gestión nativa de **USD/ARS** con tipos de cambio (Blue, MEP, CCL, Cripto, Oficial) actualizados dinámicamente.
+- **Mercado Argentino**: Seguimiento especializado de **CEDEARs** (ratios y paridad) y **Bonos Soberanos** (AL30, GD30, etc.) con precios en tiempo real.
 - **Mapa de Calor & Exposición**: Visualización geográfica y por clase de activo de la distribución de riqueza.
+- **Dashboard de Análisis**: Radar de Salud Patrimonial, backtesting técnico (Alpha, Sharpe, Drawdown) y telemetría institucional.
 
 ### 2. Análisis (The Audit)
 - **Bitácora de Tesis**: Cada operación exige una justificación. Audita si tus decisiones fueron inversiones racionales o sesgos especulativos.
-- **Motor de Riesgo**: Medición de **Sharpe Ratio, Alpha, Beta y Volatilidad** para entender la calidad de tu retorno.
+- **Motor de Riesgo**: Medición de **Sharpe Ratio, Alpha, Beta y Volatilidad** para entender la calidad del retorno.
+- **Radar de Salud Patrimonial**: Evaluación multidimensional del portafolio (Liquidez, Diversificación, Riesgo, Crecimiento, Rentabilidad).
 - **Leak Finder**: Identificación de "fugas de riqueza" (gastos recurrentes) y cálculo de su costo de oportunidad proyectado.
 - **Calendario de Dividendos**: Tracking automático de flujos de caja futuros y proyectados.
+- **Posiciones Activas e Históricas**: Tarjetas de posición con PnL, cierre rápido y modo privacidad.
 
 ### 3. Ejecución (The Sandbox)
 - **Simulador de Escenarios**: Stress tests macroeconómicos. ¿Qué pasa si el dólar sube 50% y el Nasdaq cae 20%?
-- **Sintetizador de Fondos**: Creación de fondos de inversión propios e índices personalizados para benchmark interno.
-- **Reportes Profesionales**: Generación de informes en PDF con estética premium para revisiones periódicas.
-- **Monetización Pro**: Integración con **Mercado Pago** para acceso a funcionalidades avanzadas de gobernanza.
+- **Importación CSV**: Compatibilidad con exportaciones de brokers y exchanges.
+- **Reportes Profesionales**: Generación de informes en PDF con estética premium (`jsPDF` + `html-to-image`).
+- **Alertas de Precio**: Notificaciones automáticas por email cuando un activo alcanza el precio objetivo (cron job independiente).
+- **Monetización Pro**: Integración con **Mercado Pago** (suscripciones mensuales y trimestrales) para acceso a funcionalidades avanzadas.
 
 ---
 
@@ -51,36 +55,90 @@ En un mercado saturado de ruido y volatilidad, PRAGMA actúa como un **filtro de
 
 Construido sobre una infraestructura de vanguardia para garantizar alta precisión y performance:
 
-- **Frontend**: [Next.js 16](https://nextjs.org/) (App Router, React 19, Server Components).
-- **Cálculo Preciso**: `decimal.js` para evitar errores de punto flotante en finanzas.
-- **Gráficos & Visualización**: `recharts` y `framer-motion` para una interfaz viva y densa en datos.
-- **Base de Datos & ORM**: [Supabase](https://supabase.com/) (PostgreSQL) + [Prisma](https://www.prisma.io/) (RLS habilitado).
-- **Diseño**: Tailwind CSS 4 + Sileo + Lucide Icons.
-- **Integraciones**: Yahoo Finance 2 API y Mercado Pago SDK.
+- **Framework**: [Next.js 16.1](https://nextjs.org/) — App Router, React 19, TypeScript 5, turbopack.
+- **Base de Datos & ORM**: [Supabase](https://supabase.com/) (PostgreSQL) + [Prisma 5](https://www.prisma.io/) (RLS habilitado).
+- **Cálculo Preciso**: `decimal.js` — obligatorio para toda aritmética financiera.
+- **Gráficos & Visualización**: `recharts`, `framer-motion`, `GSAP` y `@paper-design/shaders-react`.
+- **Diseño**: Tailwind CSS 4 + Radix UI + `sileo` + Lucide Icons + `@number-flow/react`.
+- **Integraciones de Datos**: Yahoo Finance 2, Finnhub, DolarAPI, ArgentinaDatos, open.er-api.com.
+- **Integraciones de Producto**: Mercado Pago SDK v2, Nodemailer (Gmail SMTP), Vercel Analytics.
 
 ---
 
 ## Estructura del Proyecto
 
-```bash
+```
 PRAGMA.investments/
-├── prisma/                 # Esquema y migraciones de DB
+├── docs/                   # Documentación técnica y de producto
+├── prisma/                 # Esquema Prisma y migraciones de DB
 ├── public/                 # Assets estáticos y logos
+├── scripts/                # Scripts utilitarios
 ├── src/
-│   ├── app/                # Next.js App Router (Rutas y Lógica Server)
-│   │   ├── api/            # Endpoints: Checkout, Cron, Market, News, Alerts
-│   │   ├── dashboard/      # Rutas Core: Analytics, Bonds, Exposure, Heatmap, Leak-Finder
-│   │   └── (marketing)/    # Landing Page
-│   ├── components/         # UI & Widgets Premium
-│   │   ├── dashboard/      # Widgets: Radar de Coherencia, Hero, Simulations, Import
-│   │   └── ui/             # Design System tokens
-│   ├── context/            # Global State: PriceContext, SimulationContext
-│   ├── lib/                # Engine Financiero
-│   │   ├── risk.ts         # Cálculo de Alpha, Beta, Sharpe
-│   │   ├── finance.ts      # PnL & ROI Logic
-│   │   ├── bonds_data.ts   # Lógica de Amortización de Bonos
-│   │   └── exchange.ts     # Tipos de Cambio Multimoneda
-│   └── types/              # Tipos TypeScript Estrictos
+│   ├── app/                # Next.js App Router
+│   │   ├── (marketing)/    # Páginas públicas: landing, pricing, blog, faq, simulador, etc.
+│   │   ├── admin/          # Panel administrativo (pricing, usuarios, brand, pagos)
+│   │   ├── auth/           # Flujo de autenticación (Supabase Auth + Google OAuth)
+│   │   ├── dashboard/      # Rutas protegidas — core de la app
+│   │   │   ├── analysis/   # Backtesting: Alpha, Sharpe, Volatilidad, Drawdown
+│   │   │   ├── analytics/  # Métricas y Radar de Salud Patrimonial
+│   │   │   ├── audit/      # Bitácora de Tesis
+│   │   │   ├── bonds/      # Módulo de Bonos Soberanos
+│   │   │   ├── diagnostic/ # Reportes y exportación de diagnóstico
+│   │   │   ├── exposure/   # Mapa de exposición por clase de activo
+│   │   │   ├── heatmap/    # Mapa de calor geográfico
+│   │   │   ├── leak-finder/# Detector de fugas de riqueza
+│   │   │   ├── news/       # Feed de noticias financieras
+│   │   │   ├── portfolios/ # CRUD de portafolios
+│   │   │   ├── positions/  # Posiciones activas e históricas
+│   │   │   └── transactions/ # Historial de operaciones
+│   │   ├── api/            # Route Handlers (backend)
+│   │   │   ├── alerts/     # CRUD de alertas de precio
+│   │   │   ├── analytics/  # Cálculos y benchmarking
+│   │   │   ├── checkout/   # Inicio de pago con Mercado Pago
+│   │   │   ├── cron/       # Jobs programados (check-alerts, backup)
+│   │   │   ├── export-diagnostic/ # Exportación PDF/Excel diagnóstico
+│   │   │   ├── landing-data/      # Datos para la landing (pricing, cripto rate)
+│   │   │   ├── market/     # Precios y tasas de cambio
+│   │   │   ├── news/       # Feed de noticias externas
+│   │   │   ├── notifications/     # Sistema de notificaciones
+│   │   │   ├── search/     # Búsqueda de activos (acciones, bonos, cripto)
+│   │   │   └── webhook/    # Webhook de Mercado Pago
+│   │   └── shared/         # Páginas compartidas (legales, etc.)
+│   ├── components/
+│   │   ├── admin/          # Componentes del panel de administración
+│   │   ├── dashboard/      # Widgets del dashboard (charts, forms, modals)
+│   │   ├── landing/        # Componentes de marketing
+│   │   ├── layout/         # Layouts compartidos
+│   │   └── ui/             # Design system (botones, inputs, cards, etc.)
+│   ├── context/
+│   │   ├── price-context.tsx      # Estado global de precios (LivePrices, Rates, Settings)
+│   │   └── simulation-context.tsx # Estado de simulaciones de escenarios
+│   ├── hooks/              # React hooks custom
+│   ├── lib/                # Motor financiero — lógica de negocio pura
+│   │   ├── finance.ts      # PnL, ROI, rendimientos
+│   │   ├── risk.ts         # Sharpe Ratio, Alpha, Beta, Volatilidad
+│   │   ├── benchmark.ts    # Comparación contra benchmarks (SPY, etc.)
+│   │   ├── bonds.ts        # Amortización, YTM, bonos locales
+│   │   ├── bonds_data.ts   # Base de datos de bonos argentinos (AL30, GD30, etc.)
+│   │   ├── cedears.ts      # Lógica específica de CEDEARs y ratios BYMA
+│   │   ├── exchange.ts     # Conversión USD/ARS (Blue, MEP, CCL, Cripto, Oficial)
+│   │   ├── market.ts       # Cotizaciones: Yahoo Finance, Finnhub, Bonistas
+│   │   ├── prices.ts       # Gestión y caché de cotizaciones
+│   │   ├── pricing.ts      # Configuración de precios de suscripción
+│   │   ├── exposure.ts     # Cálculo de exposición por clase de activo
+│   │   ├── simulation-engine.ts   # Simulador de escenarios macroeconómicos
+│   │   ├── dividend-calendar.ts   # Calendario de dividendos
+│   │   ├── leak_utils.ts   # Detector de fugas de riqueza
+│   │   ├── email-alert.ts  # Envío de alertas de precio por email
+│   │   ├── pdf-generator.ts       # Exportación a PDF (jsPDF + html-to-image)
+│   │   ├── csv-parsers.ts  # Import desde brokers/exchanges
+│   │   ├── data-management.ts     # Utilidades de gestión de datos de usuario
+│   │   ├── prisma.ts       # Cliente Prisma singleton
+│   │   ├── rate-limit.ts   # Rate limiting para endpoints de precios
+│   │   ├── supabase.ts     # Cliente Supabase (browser)
+│   │   ├── supabase-server.ts     # Cliente Supabase (server-side)
+│   │   └── validations/    # Esquemas Zod para validación
+│   └── types/              # Tipos TypeScript globales
 └── package.json            # Ciclo de vida y dependencias
 ```
 
@@ -90,23 +148,64 @@ PRAGMA.investments/
 
 ### Prerrequisitos
 - Node.js 20+
-- Gestión de paquetes: `npm` o `pnpm`
-- Instancia de PostgreSQL (Supabase recomendado)
+- `npm` o `pnpm`
+- Instancia PostgreSQL (Supabase recomendado)
 
 ### Instalación Rápida
-1. **Instalar dependencias:** `npm install`
-2. **Configurar .env.local:** Seguir el ejemplo de credenciales de Supabase y Mercado Pago.
-3. **Sincronizar Esquema:** `npx prisma db push`
-4. **Lanzar Entorno:** `npm run dev`
+
+```bash
+# 1. Instalar dependencias
+npm install
+
+# 2. Configurar variables de entorno
+cp .env.example .env.local
+# Editar .env.local con tus credenciales
+
+# 3. Sincronizar esquema de base de datos
+npm run db:push
+
+# 4. Lanzar entorno de desarrollo
+npm run dev
+```
+
+### Variables de Entorno Requeridas
+
+```env
+# Supabase
+DATABASE_URL                    # Conexión pooled (PgBouncer) para Prisma
+DIRECT_URL                      # Conexión directa para migraciones
+NEXT_PUBLIC_SUPABASE_URL
+NEXT_PUBLIC_SUPABASE_ANON_KEY
+
+# Seguridad
+CRON_SECRET                     # Token para autenticar cron jobs
+```
+
+Variables opcionales para funcionalidad completa: `MERCADOPAGO_*`, `FINNHUB_API_KEY`, `FMP_API_KEY`, `EXCHANGE_API_KEY`, `EMAIL_USER`, `EMAIL_PASS`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`.
+
+### Scripts de Desarrollo
+
+```bash
+npm run dev          # Next.js dev server con 8GB heap (Turbopack)
+npm run build        # Build de producción
+npm run lint         # ESLint
+npm run db:push      # Sync schema sin migraciones (dev rápido)
+npm run db:migrate   # Migraciones formales con historial
+npm run db:generate  # Regenerar cliente Prisma tras cambios al schema
+```
 
 ---
 
 ## Roadmap
 
-- [ ] **Calculadora de Arbitraje** (En desarrollo)
+Ver [`docs/ROADMAP.md`](./docs/ROADMAP.md) para el backlog completo.
+
+**En progreso / próximos:**
+- [ ] Calculadora de Arbitraje CEDEARs (Frontera Eficiente / Markowitz)
 - [ ] Conectividad automática con APIs de Brokers Locales
 - [ ] Alertas avanzadas vía Telegram/Discord
-- [ ] Optimización de Tax Loss Harvesting
+- [ ] Mejoras al módulo de noticias (filtros por sector y tipo de activo)
+- [ ] Optimización de velocidad de carga local (compilación y endpoints)
 
 ---
 
@@ -115,4 +214,4 @@ PRAGMA.investments/
 
 ---
 
-> *"El mercado es un mecanismo para transferir dinero del impaciente al paciente."* - Warren Buffett
+> *"El mercado es un mecanismo para transferir dinero del impaciente al paciente."* — Warren Buffett
