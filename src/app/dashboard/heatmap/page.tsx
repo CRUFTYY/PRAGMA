@@ -30,31 +30,46 @@ export default async function HeatmapPage() {
     // Fetch prices
     const prices = await getBulkPrices(symbols).catch(() => ({} as Record<string, number>))
 
+    // For shorts with leverage, value = margin + pnl (mirrors usePortfolioMetrics logic)
+    function positionValue(pos: any, price: number) {
+        const qty = pos.quantity.toNumber()
+        const tc = pos.totalCost.toNumber()
+        const isShort = pos.isShort || qty < 0
+        const leverage = pos.leverage || 1
+        if (isShort && leverage > 1) {
+            const absTC = Math.abs(tc)
+            const absNocional = Math.abs(qty) * price
+            const margin = absTC / leverage
+            const pnl = absTC - absNocional
+            return { value: Math.max(margin + pnl, 0), cost: margin, pnl }
+        }
+        const value = qty * price
+        const pnl = value - tc
+        return { value, cost: tc, pnl }
+    }
+
     // Map to HeatmapAsset structure
     // CASH quantity IS the USD value (price = 1), other assets use market price
     const totalNetWorth = positions.reduce((acc, pos) => {
-        const isCash = pos.symbol === 'CASH'
-        const p = isCash ? 1 : (prices[pos.symbol] || pos.averageCost?.toNumber?.() || 0)
-        return acc + (pos.quantity.toNumber() * p)
+        if (pos.symbol === 'CASH') return acc + pos.quantity.toNumber()
+        const price = prices[pos.symbol] || pos.averageCost?.toNumber?.() || 0
+        return acc + positionValue(pos, price).value
     }, 0)
 
     const heatmapAssets = positions
         .filter(pos => pos.symbol !== 'CASH')
         .map(pos => {
             const currentPrice = prices[pos.symbol] || pos.averageCost?.toNumber?.() || 0
-            const qty = pos.quantity.toNumber()
-            const cost = pos.totalCost.toNumber()
-            const currentValue = qty * currentPrice
-            const weight = totalNetWorth > 0 ? (currentValue / totalNetWorth) * 100 : 0
-            const pl = currentValue - cost
-            const plPercent = cost > 0 ? (pl / cost) * 100 : 0
+            const { value, cost, pnl } = positionValue(pos, currentPrice)
+            const weight = totalNetWorth > 0 ? (value / totalNetWorth) * 100 : 0
+            const plPercent = cost > 0 ? (pnl / cost) * 100 : 0
 
             return {
                 symbol: pos.symbol,
-                quantity: qty,
-                value: currentValue,
+                quantity: Math.abs(pos.quantity.toNumber()),
+                value,
                 weight,
-                pl,
+                pl: pnl,
                 plPercent,
                 type: pos.type || 'STOCK'
             }
