@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { LogOut } from 'lucide-react'
 import { getURL } from '@/lib/utils'
 
-export function LogoutButton() {
+export function LogoutButton({ collapsed }: { collapsed?: boolean } = {}) {
     const supabase = createClient()
     const router = useRouter()
 
@@ -24,10 +24,11 @@ export function LogoutButton() {
     return (
         <button
             onClick={handleLogout}
-            className="flex items-center gap-3 px-4 py-2 text-sm text-zinc-500 hover:text-red-400 transition-colors w-full text-left font-medium rounded-xl hover:bg-red-500/5 group"
+            className={`flex items-center text-zinc-500 hover:text-red-400 transition-colors font-medium hover:bg-red-500/5 group ${collapsed ? 'justify-center p-2 rounded-lg w-full' : 'gap-3 px-4 py-2 text-sm w-full text-left rounded-xl'}`}
+            title={collapsed ? 'Cerrar Sesión' : undefined}
         >
-            <LogOut className="w-4 h-4 group-hover:scale-110 transition-transform" />
-            Cerrar Sesión
+            <LogOut className="w-4 h-4 group-hover:scale-110 transition-transform shrink-0" />
+            {!collapsed && 'Cerrar Sesión'}
         </button>
     )
 }

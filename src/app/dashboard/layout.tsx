@@ -1,8 +1,10 @@
 import { createClient } from '@/lib/supabase-server'
 import { redirect } from 'next/navigation'
 import { DashboardNav } from '@/components/dashboard/dashboard-nav'
+import { DashboardShell } from '@/components/dashboard/dashboard-shell'
 import { TopHeader } from '@/components/dashboard/top-header'
 import { PriceProvider } from '@/context/price-context'
+import { SidebarProvider } from '@/context/sidebar-context'
 import { DEFAULT_RATES } from '@/lib/exchange'
 
 import { AlertManager } from '@/components/dashboard/alerts/alert-manager'
@@ -108,6 +110,7 @@ export default async function DashboardLayout({
     return (
         <>
         <PopupClose />
+        <SidebarProvider>
         <PriceProvider
             initialPrices={{}}
             initialRates={initialRates}
@@ -115,12 +118,7 @@ export default async function DashboardLayout({
             initialPrivacyMode={profile?.privacy_mode || false}
             initialPreferredFx={profile?.preferred_fx || 'mep'}
         >
-            <div
-                className="min-h-screen bg-[var(--app-bg)] flex flex-col md:grid"
-                style={{
-                    gridTemplateColumns: 'var(--sidebar-width) minmax(0, 1fr)'
-                }}
-            >
+            <DashboardShell>
                 {/* Navigation (Desktop Sidebar + Mobile Header/Menu) */}
                 <DashboardNav userEmail={user?.email} activePortfolioId={activePortfolioId} isPro={profile?.is_pro} />
 
@@ -138,8 +136,9 @@ export default async function DashboardLayout({
                     </div>
                     <Footer />
                 </main>
-            </div>
+            </DashboardShell>
         </PriceProvider>
+        </SidebarProvider>
         </>
     )
 }

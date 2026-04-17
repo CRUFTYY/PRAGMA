@@ -1,12 +1,13 @@
 'use client'
 
 import React, { useState } from 'react'
-import { Home, History, Menu, X, TrendingUp, RefreshCw, Settings, Shield, Crown, PieChart, ScrollText, BarChart2, LayoutGrid, Briefcase, Search, Activity, BookOpen } from 'lucide-react'
+import { Home, History, Menu, X, TrendingUp, RefreshCw, Settings, Shield, Crown, PieChart, ScrollText, BarChart2, LayoutGrid, Briefcase, Search, Activity, BookOpen, ChevronsLeft, ChevronsRight } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import { LogoutButton } from '@/components/logout-button'
 import { DolarTicker } from '@/components/dashboard/dolar-ticker'
+import { useSidebar } from '@/context/sidebar-context'
 
 import { switchPortfolio } from '@/app/actions'
 
@@ -19,21 +20,17 @@ interface DashboardNavProps {
 export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardNavProps) {
     const [isOpen, setIsOpen] = useState(false)
     const pathname = usePathname()
+    const { collapsed, toggle } = useSidebar()
 
     const isMock = pathname?.startsWith('/dashmock')
     const basePath = isMock ? '/dashmock' : '/dashboard'
 
-    // ─── Agrupación de nav items ───────────────────────────────────────
-    // "Registrar Operación" se eliminó del nav: el botón "+ Operación" del TopHeader
-    // cumple esa función con mejor UX (modal en contexto, siempre visible).
-    // Tener dos puntos de entrada al mismo flujo generaba confusión.
-    // href: navega con Link | onClick: acción pura sin navegación (ej. abrir modal)
     type NavItem = {
         label: string
         href?: string
         icon: React.ElementType
-        action?: () => void   // server action on click (ej. switchPortfolio)
-        onClick?: () => void  // client action sin navegación (ej. abrir modal)
+        action?: () => void
+        onClick?: () => void
         id: string
     }
     type NavGroup = { section: string; items: NavItem[] }
@@ -67,7 +64,6 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
         {
             section: 'Sistema',
             items: [
-                // onClick → dispara evento → TopHeader abre GlobalSettingsModal (igual al botón del header)
                 { label: 'Configuración', icon: Settings, onClick: () => window.dispatchEvent(new Event('open-settings-modal')), id: 'tour-nav-settings' },
             ]
         },
@@ -75,70 +71,110 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
 
     const isAdmin = userEmail === 'crufty01@gmail.com'
 
-    const NavContent = () => (
-        <div className="flex flex-col h-full bg-[#050505] border-r border-white/[0.08] overflow-hidden shadow-[1px_0_20px_-4px_rgba(0,0,0,0.5)] w-64 min-w-[256px]">
-            <div className="px-5 pt-4 pb-1">
-                <div className="flex items-center gap-3 mb-0.5">
-                    <img src="/logo.svg" alt="PRAGMA.investments" className="w-7 h-7 pointer-events-none select-none" draggable={false} onContextMenu={(e) => e.preventDefault()} />
-                    <h2 className="text-base font-bold tracking-tighter bg-gradient-to-r from-white to-zinc-400 bg-clip-text text-transparent flex items-baseline gap-0.5 whitespace-nowrap overflow-hidden pr-2">
-                        PRAGMA<span className="text-[12px] lowercase opacity-70 font-medium tracking-normal">.investments</span>
-                    </h2>
+    const NavContent = ({ isCollapsed = false }: { isCollapsed?: boolean }) => (
+        <div className={`flex flex-col h-full bg-[#050505] border-r border-white/[0.08] overflow-hidden shadow-[1px_0_20px_-4px_rgba(0,0,0,0.5)] transition-[width,min-width] duration-300 ease-in-out ${isCollapsed ? 'w-16 min-w-[64px]' : 'w-64 min-w-[256px]'}`}>
+            {/* Header */}
+            <div className={`pt-4 pb-1 transition-all duration-300 ${isCollapsed ? 'px-2' : 'px-5'}`}>
+                <div className={`flex items-center mb-0.5 ${isCollapsed ? 'justify-center' : 'gap-3'}`}>
+                    <img src="/logo.svg" alt="PRAGMA.investments" className="w-7 h-7 pointer-events-none select-none shrink-0" draggable={false} onContextMenu={(e) => e.preventDefault()} />
+                    {!isCollapsed && (
+                        <h2 className="flex-1 text-base font-bold tracking-tighter bg-gradient-to-r from-white to-zinc-400 bg-clip-text text-transparent flex items-baseline gap-0.5 whitespace-nowrap overflow-hidden">
+                            PRAGMA<span className="text-[12px] lowercase opacity-70 font-medium tracking-normal">.investments</span>
+                        </h2>
+                    )}
+                    <button
+                        onClick={toggle}
+                        className={`flex items-center justify-center rounded-md text-zinc-500 hover:text-white hover:bg-white/10 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 group shrink-0 ${isCollapsed ? 'w-7 h-7 mt-2' : 'w-6 h-6'}`}
+                        aria-label={isCollapsed ? 'Expandir panel' : 'Contraer panel'}
+                        title={isCollapsed ? 'Expandir panel' : 'Contraer panel'}
+                    >
+                        {isCollapsed
+                            ? <ChevronsRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                            : <ChevronsLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
+                        }
+                    </button>
                 </div>
-                <p className="text-[9px] text-zinc-500 uppercase tracking-widest pl-10">Capital Governance</p>
+                {!isCollapsed && (
+                    <p className="text-[9px] text-zinc-500 uppercase tracking-widest pl-10">Capital Governance</p>
+                )}
             </div>
 
-            <nav className="flex-1 px-3 mt-1 overflow-y-auto scrollbar-thin scrollbar-thumb-zinc-800 scrollbar-track-transparent space-y-1">
+            {/* Nav items */}
+            <nav className={`flex-1 mt-1 overflow-y-auto scrollbar-thin scrollbar-thumb-zinc-800 scrollbar-track-transparent space-y-1 transition-all duration-300 ${isCollapsed ? 'px-1.5' : 'px-3'}`}>
                 {navGroups.map((group, groupIdx) => (
                     <div key={group.section}>
-                        {groupIdx > 0 && (
+                        {groupIdx > 0 && !isCollapsed && (
                             <p className="text-[8px] uppercase tracking-widest text-zinc-600 font-bold px-3 pb-0.5 pt-2">
                                 {group.section}
                             </p>
+                        )}
+                        {groupIdx > 0 && isCollapsed && (
+                            <div className="mx-2 my-1.5 border-t border-white/5" />
                         )}
                         <div className="space-y-0.5">
                             {group.items.map((item) => {
                                 const Icon = item.icon
                                 const isActive = item.href ? pathname === item.href : false
-                                const sharedClass = `flex items-center gap-2.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-all duration-[var(--transition-base)] focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] w-full ${isActive
+
+                                const baseClass = `flex items-center rounded-lg transition-all duration-[var(--transition-base)] focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] w-full ${isActive
                                     ? 'bg-[var(--nav-bg-active)] text-[var(--nav-text-active)] shadow-[var(--nav-shadow-active)]'
                                     : 'text-[var(--nav-text-default)] hover:bg-[var(--nav-bg-hover)] hover:text-[var(--btn-text-hover)]'
-                                    }`
+                                }`
 
-                                // Items sin href → botón puro (abre modal, etc.)
-                                if (!item.href) {
-                                    return (
-                                        <motion.div key={item.id} whileHover={{ x: 4 }} whileTap={{ scale: 0.95 }}>
-                                            <button
-                                                id={item.id}
-                                                onClick={() => {
-                                                    setIsOpen(false)
-                                                    item.onClick?.()
-                                                }}
-                                                className={sharedClass}
-                                            >
-                                                <Icon className="w-4 h-4 shrink-0" />
-                                                {item.label}
-                                            </button>
+                                const layoutClass = isCollapsed
+                                    ? 'justify-center px-0 py-2'
+                                    : 'gap-2.5 px-3 py-1.5 text-xs font-medium'
+
+                                const sharedClass = `${baseClass} ${layoutClass}`
+
+                                const content = (
+                                    <>
+                                        <Icon className="w-4 h-4 shrink-0" />
+                                        {!isCollapsed && <span>{item.label}</span>}
+                                    </>
+                                )
+
+                                const wrapper = (child: React.ReactNode) => (
+                                    <div key={item.id} className="relative group">
+                                        <motion.div whileHover={isCollapsed ? undefined : { x: 4 }} whileTap={{ scale: 0.95 }}>
+                                            {child}
                                         </motion.div>
-                                    )
-                                }
+                                        {isCollapsed && (
+                                            <div className="absolute left-full top-1/2 -translate-y-1/2 ml-2 px-2.5 py-1 bg-zinc-900 border border-white/10 rounded-md text-[11px] text-zinc-200 font-medium whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity duration-200 z-50 shadow-xl">
+                                                {item.label}
+                                            </div>
+                                        )}
+                                    </div>
+                                )
 
-                                return (
-                                    <motion.div key={item.href} whileHover={{ x: 4 }} whileTap={{ scale: 0.95 }}>
-                                        <Link
+                                if (!item.href) {
+                                    return wrapper(
+                                        <button
                                             id={item.id}
-                                            href={item.href}
-                                            prefetch={true}
-                                            onClick={async () => {
+                                            onClick={() => {
                                                 setIsOpen(false)
-                                                if (item.action) await item.action()
+                                                item.onClick?.()
                                             }}
                                             className={sharedClass}
                                         >
-                                            <Icon className="w-4 h-4 shrink-0" />
-                                            {item.label}
-                                        </Link>
-                                    </motion.div>
+                                            {content}
+                                        </button>
+                                    )
+                                }
+
+                                return wrapper(
+                                    <Link
+                                        id={item.id}
+                                        href={item.href}
+                                        prefetch={true}
+                                        onClick={async () => {
+                                            setIsOpen(false)
+                                            if (item.action) await item.action()
+                                        }}
+                                        className={sharedClass}
+                                    >
+                                        {content}
+                                    </Link>
                                 )
                             })}
                         </div>
@@ -146,24 +182,32 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
                 ))}
 
                 {isAdmin && (
-                    <motion.div whileHover={{ x: 4 }} whileTap={{ scale: 0.95 }} className="pt-2 border-t border-white/5 mt-2">
-                        <Link
-                            href="/admin"
-                            prefetch={true}
-                            className={`flex items-center gap-3 px-4 py-2 text-sm font-bold rounded-xl transition-all duration-300 ${
-                                pathname === '/admin'
-                                    ? 'bg-zinc-800 text-white border-l-2 border-emerald-500 rounded-l-none'
-                                    : 'text-zinc-400 hover:bg-zinc-800 hover:text-white'
-                            }`}
-                        >
-                            <Shield className="w-5 h-5 shrink-0" />
-                            Panel Admin
-                        </Link>
-                    </motion.div>
+                    <div className="relative group">
+                        <motion.div whileHover={isCollapsed ? undefined : { x: 4 }} whileTap={{ scale: 0.95 }} className="pt-2 border-t border-white/5 mt-2">
+                            <Link
+                                href="/admin"
+                                prefetch={true}
+                                className={`flex items-center transition-all duration-300 font-bold rounded-xl ${isCollapsed ? 'justify-center px-0 py-2 text-xs' : 'gap-3 px-4 py-2 text-sm'} ${
+                                    pathname === '/admin'
+                                        ? 'bg-zinc-800 text-white border-l-2 border-emerald-500 rounded-l-none'
+                                        : 'text-zinc-400 hover:bg-zinc-800 hover:text-white'
+                                }`}
+                            >
+                                <Shield className="w-5 h-5 shrink-0" />
+                                {!isCollapsed && 'Panel Admin'}
+                            </Link>
+                        </motion.div>
+                        {isCollapsed && (
+                            <div className="absolute left-full top-1/2 -translate-y-1/2 ml-2 px-2.5 py-1 bg-zinc-900 border border-white/10 rounded-md text-[11px] text-zinc-200 font-medium whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity duration-200 z-50 shadow-xl">
+                                Panel Admin
+                            </div>
+                        )}
+                    </div>
                 )}
             </nav>
 
-            {!isPro && (
+            {/* Upgrade banner */}
+            {!isPro && !isCollapsed && (
                 <div className="mx-3 mb-1.5">
                     <motion.a
                         href="/pricing"
@@ -180,41 +224,89 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
                     </motion.a>
                 </div>
             )}
-
-            <div className="p-3 border-t border-white/5 space-y-2">
-                <div className="px-1">
-                    <h3 className="text-[8px] uppercase tracking-widest text-zinc-400 font-bold mb-1.5">Mercado Argentino</h3>
-                    <DolarTicker />
-                </div>
-
-                <div className="flex items-center gap-2 px-2 py-1">
-                    <div className="relative">
-                        <div className="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center border border-white/10 shrink-0">
-                            <span className="text-[9px] font-bold text-white uppercase">{userEmail?.[0] || 'U'}</span>
-                        </div>
-                        {isPro && (
-                            <div className="absolute -top-1 -right-1 drop-shadow-[0_0_8px_rgba(234,179,8,0.5)]">
-                                <Crown className="w-3 h-3 text-yellow-500 fill-yellow-500" strokeWidth={1.5} />
-                            </div>
-                        )}
-                    </div>
-                    <span className="truncate text-[10px] font-medium text-zinc-400 min-w-0">{userEmail}</span>
-                </div>
-
-                <div className="flex items-center gap-2">
-                    <div className="flex-1"><LogoutButton /></div>
-                    <motion.button
-                        id="tour-restart-button"
-                        onClick={() => window.dispatchEvent(new Event('restart-tour'))}
-                        whileHover={{ x: 2 }}
+            {!isPro && isCollapsed && (
+                <div className="mx-1.5 mb-1.5 relative group">
+                    <motion.a
+                        href="/pricing"
+                        whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
-                        className="text-[10px] text-zinc-500 hover:text-emerald-400 transition-colors duration-[var(--transition-base)] flex items-center gap-1 focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] rounded-md px-1 shrink-0"
-                        aria-label="Reiniciar tutorial"
-                        title="Reiniciar Tutorial"
+                        className="flex items-center justify-center p-2 rounded-lg bg-emerald-950/50 border border-emerald-500/20 hover:border-emerald-500/40 transition-colors cursor-pointer"
                     >
-                        <RefreshCw className="w-3 h-3" />
-                    </motion.button>
+                        <Crown className="w-4 h-4 text-emerald-400" />
+                    </motion.a>
+                    <div className="absolute left-full top-1/2 -translate-y-1/2 ml-2 px-2.5 py-1 bg-zinc-900 border border-white/10 rounded-md text-[11px] text-zinc-200 font-medium whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity duration-200 z-50 shadow-xl">
+                        Upgrade a PRO
+                    </div>
                 </div>
+            )}
+
+            {/* Bottom section */}
+            <div className={`border-t border-white/5 transition-all duration-300 ${isCollapsed ? 'p-1.5 space-y-1.5' : 'p-3 space-y-2'}`}>
+                {/* Dólar ticker — only when expanded */}
+                {!isCollapsed && (
+                    <div className="px-1">
+                        <h3 className="text-[8px] uppercase tracking-widest text-zinc-400 font-bold mb-1.5">Mercado Argentino</h3>
+                        <DolarTicker />
+                    </div>
+                )}
+
+                {/* User avatar */}
+                {!isCollapsed ? (
+                    <div className="flex items-center gap-2 px-2 py-1">
+                        <div className="relative">
+                            <div className="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center border border-white/10 shrink-0">
+                                <span className="text-[9px] font-bold text-white uppercase">{userEmail?.[0] || 'U'}</span>
+                            </div>
+                            {isPro && (
+                                <div className="absolute -top-1 -right-1 drop-shadow-[0_0_8px_rgba(234,179,8,0.5)]">
+                                    <Crown className="w-3 h-3 text-yellow-500 fill-yellow-500" strokeWidth={1.5} />
+                                </div>
+                            )}
+                        </div>
+                        <span className="truncate text-[10px] font-medium text-zinc-400 min-w-0">{userEmail}</span>
+                    </div>
+                ) : (
+                    <div className="flex justify-center py-1 relative group">
+                        <div className="relative">
+                            <div className="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center border border-white/10">
+                                <span className="text-[10px] font-bold text-white uppercase">{userEmail?.[0] || 'U'}</span>
+                            </div>
+                            {isPro && (
+                                <div className="absolute -top-1 -right-1 drop-shadow-[0_0_8px_rgba(234,179,8,0.5)]">
+                                    <Crown className="w-3 h-3 text-yellow-500 fill-yellow-500" strokeWidth={1.5} />
+                                </div>
+                            )}
+                        </div>
+                        <div className="absolute left-full top-1/2 -translate-y-1/2 ml-2 px-2.5 py-1 bg-zinc-900 border border-white/10 rounded-md text-[11px] text-zinc-200 font-medium whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity duration-200 z-50 shadow-xl">
+                            {userEmail}
+                        </div>
+                    </div>
+                )}
+
+                {/* Actions */}
+                {!isCollapsed ? (
+                    <div className="flex items-center gap-2">
+                        <div className="flex-1"><LogoutButton /></div>
+                        <motion.button
+                            id="tour-restart-button"
+                            onClick={() => window.dispatchEvent(new Event('restart-tour'))}
+                            whileHover={{ x: 2 }}
+                            whileTap={{ scale: 0.95 }}
+                            className="text-[10px] text-zinc-500 hover:text-emerald-400 transition-colors duration-[var(--transition-base)] flex items-center gap-1 focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] rounded-md px-1 shrink-0"
+                            aria-label="Reiniciar tutorial"
+                            title="Reiniciar Tutorial"
+                        >
+                            <RefreshCw className="w-3 h-3" />
+                        </motion.button>
+                    </div>
+                ) : (
+                    <div className="flex flex-col items-center gap-1">
+                        <div className="relative group w-full">
+                            <LogoutButton collapsed />
+                        </div>
+                    </div>
+                )}
+
             </div>
         </div>
     )
@@ -222,8 +314,8 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
     return (
         <>
             {/* Desktop Sidebar */}
-            <aside id="tour-sidebar-nav" className="w-64 hidden md:flex flex-col sticky top-0 h-screen shrink-0 z-30">
-                <NavContent />
+            <aside id="tour-sidebar-nav" className={`hidden md:flex flex-col sticky top-0 h-screen shrink-0 z-30 transition-[width] duration-300 ease-in-out ${collapsed ? 'w-16' : 'w-64'}`}>
+                <NavContent isCollapsed={collapsed} />
             </aside>
 
             {/* Mobile Header */}
@@ -254,7 +346,7 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
                         className="fixed inset-0 z-50 md:hidden overflow-hidden flex"
                     >
                         <div className="w-full max-w-[280px] h-full shadow-lg">
-                            <NavContent />
+                            <NavContent isCollapsed={false} />
                         </div>
                         <motion.div
                             initial={{ opacity: 0 }}
