@@ -117,14 +117,28 @@ export function usePortfolioMetrics({
             const rawValueUSD = new Decimal(pos.quantity).times(price);
             const rawTotalCostUSD = new Decimal(pos.totalCost);
 
-            // Para net worth y total cost: shorts apalancados usan margen, no nocional
-            // Margin = |nocional| / leverage  →  siempre positivo
-            const valueUSD = (isShortPos && leverage > 1)
-                ? rawValueUSD.abs().div(leverage)
-                : rawValueUSD;
-            const posTotalCostUSD = (isShortPos && leverage > 1)
-                ? rawTotalCostUSD.abs().div(leverage)
-                : rawTotalCostUSD;
+            // Para net worth y total cost:
+            // Shorts apalancados: margen_inicial + PnL (refleja dirección short correctamente)
+            //   margen_inicial = |totalCost| / leverage
+            //   PnL_short = |totalCost| - |nocional_actual|  (gana cuando precio baja)
+            // Shorts sin leverage o longs: valor directo
+            let valueUSD: InstanceType<typeof Decimal>;
+            let posTotalCostUSD: InstanceType<typeof Decimal>;
+            if (isShortPos && leverage > 1) {
+                const absTC = rawTotalCostUSD.abs();
+                const absNocional = rawValueUSD.abs();
+                const marginInicial = absTC.div(leverage);
+                const pnl = absTC.minus(absNocional); // positivo = ganancia short
+                valueUSD = Decimal.max(marginInicial.plus(pnl), new Decimal(0));
+                posTotalCostUSD = marginInicial;
+            } else if (isShortPos) {
+                // Short sin leverage (acciones clásicas): nocional negativo
+                valueUSD = rawValueUSD;
+                posTotalCostUSD = rawTotalCostUSD;
+            } else {
+                valueUSD = rawValueUSD;
+                posTotalCostUSD = rawTotalCostUSD;
+            }
 
             // ARS Conversion: stablecoins → cripto, resto → MEP
             const rate = getRateRaw(pos.type, pos.symbol);
