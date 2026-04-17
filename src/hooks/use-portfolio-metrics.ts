@@ -11,6 +11,7 @@ interface UsePortfolioMetricsProps {
     simActive: boolean
     adjustments: Record<string, number>
     preferredFx?: string
+    hiddenClasses?: string[]
 }
 
 export function usePortfolioMetrics({
@@ -21,7 +22,8 @@ export function usePortfolioMetrics({
     currency,
     simActive,
     adjustments,
-    preferredFx = 'mep'
+    preferredFx = 'mep',
+    hiddenClasses = []
 }: UsePortfolioMetricsProps) {
     
     // 1. Process Raw Transactions into Positions
@@ -85,9 +87,18 @@ export function usePortfolioMetrics({
             
             // 0. Handle Historical Adjustment Memory (Hidden)
             if (sym === '_HIST_PROFIT_') {
-                adjUSD = adjUSD.plus(new Decimal(pos.quantity));
+                // When filtering by class, historical memory from sold positions of ALL classes
+                // would corrupt the per-class ROI. Only include it when showing everything.
+                if (hiddenClasses.length === 0) {
+                    adjUSD = adjUSD.plus(new Decimal(pos.quantity));
+                }
                 return;
             }
+
+            // Skip positions whose asset class is hidden — filtering happens here (output)
+            // not at the transaction level, so CASH is always computed from all transactions.
+            const posType = (pos.type || 'STOCK').toUpperCase()
+            if (hiddenClasses.length > 0 && hiddenClasses.includes(posType)) return
 
             // Stablecoins have price = $1 USD. Other FIAT (ARS) needs exchange rate.
             const isStablecoin = sym === 'CASH' || STABLECOINS.includes(sym);
@@ -307,7 +318,7 @@ export function usePortfolioMetrics({
             allocationData: allocation,
             radarData: radar
         }
-    }, [currentPositions, prices, currency, dolarRates, simActive, adjustments, preferredFx])
+    }, [currentPositions, prices, currency, dolarRates, simActive, adjustments, preferredFx, hiddenClasses])
 
     return metrics
 }

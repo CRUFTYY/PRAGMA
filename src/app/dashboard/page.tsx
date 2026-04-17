@@ -40,16 +40,14 @@ export default async function DashboardPage() {
     // Initial Server-Side Calculation
     const positions = processPortfolio(transactions || [], initialRates)
     let serializedPositions = serializePositions(positions)
-    let filteredTransactions = transactions || []
 
-    // Support both legacy single-class filter AND new hidden-classes exclusion
+    // Filter POSITIONS for display (initial render + simulator) — never filter transactions.
+    // Filtering transactions inflates CASH because the purchases that spent that cash disappear.
     if (hiddenClasses.length > 0) {
         serializedPositions = serializedPositions.filter(p => !hiddenClasses.includes(p.type))
-        filteredTransactions = filteredTransactions.filter(tx => !hiddenClasses.includes(tx.asset_type))
     } else if (activeAssetClass) {
         // Legacy fallback
         serializedPositions = serializedPositions.filter(p => p.type === activeAssetClass)
-        filteredTransactions = filteredTransactions.filter(tx => tx.asset_type === activeAssetClass)
     }
 
     return (
@@ -57,7 +55,8 @@ export default async function DashboardPage() {
             <div className="relative" suppressHydrationWarning>
                 <DashboardLiveView
                     initialPositions={serializedPositions}
-                    transactions={filteredTransactions}
+                    transactions={transactions || []}
+                    hiddenClasses={hiddenClasses}
                     portfolioName={portfolioName}
                 />
                 <SimulatorPanel initialPositions={serializedPositions} />

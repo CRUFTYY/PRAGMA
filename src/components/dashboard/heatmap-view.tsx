@@ -29,18 +29,21 @@ export function HeatmapView({ assets }: HeatmapViewProps) {
         return filtered.sort((a, b) => b.value - a.value)
     }, [assets, filter])
 
-    // Color based on P/L performance
+    // Color based on P/L performance — dark enough to keep white text readable
     const getColor = (plPercent: number) => {
-        const abs = Math.abs(plPercent)
-        const intensity = Math.min(abs * 5, 80) / 100
+        const intensity = Math.min(Math.abs(plPercent) / 25, 1) // saturates at ±25%
         if (plPercent >= 0) {
-            return `hsla(142, 70%, 45%, ${0.2 + intensity})`
+            const l = Math.round(12 + intensity * 16) // 12% → 28%
+            const s = Math.round(40 + intensity * 25) // 40% → 65%
+            return `hsl(142, ${s}%, ${l}%)`
         }
-        return `hsla(0, 70%, 45%, ${0.2 + intensity})`
+        const l = Math.round(10 + intensity * 18) // 10% → 28%
+        const s = Math.round(40 + intensity * 30) // 40% → 70%
+        return `hsl(0, ${s}%, ${l}%)`
     }
 
     const getBorderColor = (plPercent: number) => {
-        return plPercent >= 0 ? 'rgba(16, 185, 129, 0.4)' : 'rgba(239, 68, 68, 0.4)'
+        return plPercent >= 0 ? 'rgba(34, 197, 94, 0.35)' : 'rgba(248, 113, 113, 0.35)'
     }
 
     const getPlSign = (plPercent: number) => plPercent >= 0 ? '+' : ''
@@ -104,7 +107,7 @@ export function HeatmapView({ assets }: HeatmapViewProps) {
                                 <AssetLogo symbol={asset.symbol} type={asset.type as any} className={`${isLarge ? 'w-12 h-12' : 'w-8 h-8'} mb-3 shadow-xl border border-white/10 rounded-xl`} />
 
                                 {/* Symbol */}
-                                <span className={`${isLarge ? 'text-xl' : 'text-sm'} font-black text-white drop-shadow-md`}>{asset.symbol}</span>
+                                <span className={`${isLarge ? 'text-xl' : 'text-sm'} font-black text-white drop-shadow-md`}>{asset.symbol.replace(/^[A-Z0-9]+:/, '')}</span>
 
                                 {/* Portfolio Weight (primary metric) */}
                                 <span className="text-xs font-bold text-white/70 mt-1">

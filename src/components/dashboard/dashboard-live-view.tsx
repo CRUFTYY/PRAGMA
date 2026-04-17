@@ -25,9 +25,10 @@ interface DashboardLiveViewProps {
     initialPositions: SerializedAssetPosition[]
     transactions: any[]
     portfolioName?: string
+    hiddenClasses?: string[]
 }
 
-export function DashboardLiveView({ initialPositions, transactions, portfolioName }: DashboardLiveViewProps) {
+export function DashboardLiveView({ initialPositions, transactions, portfolioName, hiddenClasses = [] }: DashboardLiveViewProps) {
     const { prices = {}, extendedPrices = {}, exchangeRates = {}, dolarRates = {}, privacyMode, togglePrivacyMode } = usePrices()
     const { preferredFx } = useSettings()
     const [currency, setCurrency] = useState<'USD' | 'ARS'>('USD')
@@ -79,7 +80,8 @@ export function DashboardLiveView({ initialPositions, transactions, portfolioNam
         currency,
         simActive,
         adjustments,
-        preferredFx
+        preferredFx,
+        hiddenClasses
     })
 
     // 2. Live Metrics (for Hero and Assets List)
@@ -97,7 +99,8 @@ export function DashboardLiveView({ initialPositions, transactions, portfolioNam
         currency,
         simActive,
         adjustments,
-        preferredFx
+        preferredFx,
+        hiddenClasses
     })
 
     // Format helper now just formatting, conversion logic moved upstream
