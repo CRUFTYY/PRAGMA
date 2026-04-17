@@ -1,10 +1,12 @@
 import type { Metadata } from 'next'
 import { DashboardNav } from '@/components/dashboard/dashboard-nav'
+import { DashboardShell } from '@/components/dashboard/dashboard-shell'
 
 export const metadata: Metadata = {
     robots: { index: false, follow: false },
 }
 import { PriceProvider } from '@/context/price-context'
+import { SidebarProvider } from '@/context/sidebar-context'
 import { AlertManager } from '@/components/dashboard/alerts/alert-manager'
 import Footer from '@/components/footer'
 
@@ -36,13 +38,14 @@ export default async function DashmockLayout({
     }
 
     return (
+        <SidebarProvider>
         <PriceProvider
             initialPrices={initialPrices}
             initialRates={initialRates}
             symbols={symbols}
             initialPrivacyMode={false}
         >
-            <div className="flex flex-col md:flex-row min-h-screen bg-background">
+            <DashboardShell>
                 {/* Navigation */}
                 <DashboardNav userEmail="investor@pragma.dev" activePortfolioId={null} />
 
@@ -56,7 +59,8 @@ export default async function DashmockLayout({
                     </div>
                     <Footer />
                 </main>
-            </div>
+            </DashboardShell>
         </PriceProvider>
+        </SidebarProvider>
     )
 }

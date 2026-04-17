@@ -228,6 +228,7 @@
 
     /* ── Layout Tokens ── */
     --sidebar-width: 16rem;              /* 256px */
+    --sidebar-width-collapsed: 4rem;     /* 64px  */
     --content-max-width: 80rem;          /* 1280px — 7xl */
     --grid-gap: var(--space-6);
     --grid-gap-lg: var(--space-8);
