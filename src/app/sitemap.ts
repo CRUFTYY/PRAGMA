@@ -1,7 +1,23 @@
 import { MetadataRoute } from 'next'
+import { posts } from './(marketing)/blog/[slug]/page'
+import { comparativas } from './(marketing)/comparativas/[slug]/page'
 
 export default function sitemap(): MetadataRoute.Sitemap {
     const baseUrl = 'https://pragma.investments'
+
+    const blogEntries: MetadataRoute.Sitemap = Object.entries(posts).map(([slug, post]) => ({
+        url: `${baseUrl}/blog/${slug}`,
+        lastModified: new Date(post.dateISO),
+        changeFrequency: 'monthly',
+        priority: 0.8,
+    }))
+
+    const comparativaEntries: MetadataRoute.Sitemap = Object.entries(comparativas).map(([slug, data]) => ({
+        url: `${baseUrl}/comparativas/${slug}`,
+        lastModified: new Date(data.datePublished),
+        changeFrequency: 'monthly',
+        priority: 0.8,
+    }))
 
     return [
         // ── Core ──────────────────────────────────────────────────────────────
@@ -32,63 +48,23 @@ export default function sitemap(): MetadataRoute.Sitemap {
             priority: 0.9,
         },
 
-        // ── Blog ──────────────────────────────────────────────────────────────
+        // ── Blog (auto-generated from posts data) ─────────────────────────────
         {
             url: `${baseUrl}/blog`,
             lastModified: new Date(),
             changeFrequency: 'weekly',
             priority: 0.9,
         },
-        {
-            url: `${baseUrl}/blog/por-que-inversores-pierden-sin-gobernanza`,
-            lastModified: new Date('2026-02-27'),
-            changeFrequency: 'monthly',
-            priority: 0.8,
-        },
-        {
-            url: `${baseUrl}/blog/como-calcular-maximum-drawdown`,
-            lastModified: new Date('2026-03-10'),
-            changeFrequency: 'monthly',
-            priority: 0.8,
-        },
-        {
-            url: `${baseUrl}/blog/cedears-guia-completa-2026`,
-            lastModified: new Date('2026-03-15'),
-            changeFrequency: 'monthly',
-            priority: 0.8,
-        },
-        {
-            url: `${baseUrl}/blog/dolar-mep-vs-ccl-diferencias`,
-            lastModified: new Date('2026-03-20'),
-            changeFrequency: 'monthly',
-            priority: 0.8,
-        },
+        ...blogEntries,
 
-        // ── Comparativas ("alternativa a X" = high intent long-tail) ──────────
+        // ── Comparativas (auto-generated from comparativas data) ───────────────
         {
             url: `${baseUrl}/comparativas`,
             lastModified: new Date(),
             changeFrequency: 'monthly',
             priority: 0.8,
         },
-        {
-            url: `${baseUrl}/comparativas/alternativa-a-delta-app`,
-            lastModified: new Date(),
-            changeFrequency: 'monthly',
-            priority: 0.8,
-        },
-        {
-            url: `${baseUrl}/comparativas/pragma-vs-portfolio-performance`,
-            lastModified: new Date(),
-            changeFrequency: 'monthly',
-            priority: 0.8,
-        },
-        {
-            url: `${baseUrl}/comparativas/por-que-excel-no-alcanza`,
-            lastModified: new Date(),
-            changeFrequency: 'monthly',
-            priority: 0.7,
-        },
+        ...comparativaEntries,
 
         // ── Feature landing pages ──────────────────────────────────────────────
         {
