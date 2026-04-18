@@ -27,7 +27,7 @@ type ComparativaConfig = {
     datePublished: string
 }
 
-const comparativas: Record<string, ComparativaConfig> = {
+export const comparativas: Record<string, ComparativaConfig> = {
     'alternativa-a-delta-app': {
         competitorName: 'Delta App',
         accentColor: 'blue',
@@ -154,6 +154,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
             type: 'article',
             publishedTime: data.datePublished,
             authors: ['PRAGMA.investments'],
+            images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: data.ogTitle }],
+        },
+        twitter: {
+            card: 'summary_large_image',
+            title: data.metaTitle,
+            description: data.description,
+            images: ['/opengraph-image'],
         },
     }
 }

@@ -27,7 +27,7 @@ type Post = {
 }
 
 // ─── Post data ─────────────────────────────────────────────────────────────────
-const posts: Record<string, Post> = {
+export const posts: Record<string, Post> = {
 
     'por-que-inversores-pierden-sin-gobernanza': {
         title: 'Por qué el 90% de los inversores pierde dinero sin Gobernanza de Capital',
@@ -220,6 +220,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
             modifiedTime: post.dateISO,
             authors: ['PRAGMA.investments'],
             tags: post.keywords,
+            images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: post.title }],
+        },
+        twitter: {
+            card: 'summary_large_image',
+            title: post.title,
+            description: post.description,
+            images: ['/opengraph-image'],
         },
     }
 }
