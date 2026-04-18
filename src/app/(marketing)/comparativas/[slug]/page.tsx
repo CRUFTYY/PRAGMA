@@ -209,6 +209,7 @@ export default async function ComparativaPage({ params }: Props) {
         headline: data.title,
         description: data.description,
         datePublished: data.datePublished,
+        dateModified: data.datePublished,
         url,
         mainEntityOfPage: { '@type': 'WebPage', '@id': url },
         author: { '@type': 'Organization', name: 'PRAGMA.investments', url: 'https://pragma.investments' },
