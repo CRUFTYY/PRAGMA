@@ -30,10 +30,20 @@ const schema = {
     inLanguage: 'es-AR',
 }
 
+const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Inicio', item: 'https://pragma.investments' },
+        { '@type': 'ListItem', position: 2, name: 'Simulador de Escenarios', item: 'https://pragma.investments/simulador' },
+    ],
+}
+
 export default function SimuladorLayout({ children }: { children: React.ReactNode }) {
     return (
         <>
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
             {children}
         </>
     )
