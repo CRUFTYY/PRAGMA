@@ -1,6 +1,6 @@
 import { Metadata } from 'next'
 import Link from 'next/link'
-import { Calculator } from 'lucide-react'
+import { Calculator, GitCompare, TrendingUp, RefreshCw } from 'lucide-react'
 
 export const metadata: Metadata = {
     title: 'Herramientas Financieras Gratuitas — Calculadoras de Riesgo | PRAGMA.investments',
@@ -24,9 +24,27 @@ const herramientas = [
     {
         title: 'Calculadora de Riesgo de Portafolio',
         slug: 'calculadora-riesgo-portafolio',
-        description: 'Mide la volatilidad sistémica y el "Maximum Drawdown" potencial de tus inversiones actuales antes de que el mercado colapse.',
-        icon: <Calculator className="w-6 h-6" />
-    }
+        description: 'Medí la volatilidad sistémica y el Maximum Drawdown potencial de tus inversiones actuales antes de que el mercado colapse.',
+        icon: <Calculator className="w-6 h-6" />,
+    },
+    {
+        title: 'Calculadora de Arbitraje CEDEARs',
+        slug: 'calculadora-arbitraje-cedears',
+        description: 'Compará el precio ARS de un CEDEAR con su precio teórico calculado desde el subyacente en USD y el CCL. Detectá primas y descuentos de forma instantánea.',
+        icon: <GitCompare className="w-6 h-6" />,
+    },
+    {
+        title: 'Calculadora de Tipo de Cambio Implícito',
+        slug: 'calculadora-tipo-cambio-implicito',
+        description: 'Calculá el CCL implícito de cualquier activo con cotización dual (bonos, CEDEARs, cripto) y comparalo contra el MEP, CCL, Blue y Oficial.',
+        icon: <TrendingUp className="w-6 h-6" />,
+    },
+    {
+        title: 'Calculadora de Rebalanceo de Portafolio',
+        slug: 'calculadora-rebalanceo-portafolio',
+        description: 'Ingresá los valores actuales y tu allocación objetivo. Obtené los montos exactos de compra y venta para volver al equilibrio de tu estrategia.',
+        icon: <RefreshCw className="w-6 h-6" />,
+    },
 ]
 
 const toolsListSchema = {
@@ -40,6 +58,27 @@ const toolsListSchema = {
             '@type': 'WebApplication',
             name: 'Calculadora de Riesgo de Portafolio',
             url: 'https://pragma.investments/herramientas/calculadora-riesgo-portafolio',
+            applicationCategory: 'FinanceApplication',
+            offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+        },
+        {
+            '@type': 'WebApplication',
+            name: 'Calculadora de Arbitraje CEDEARs',
+            url: 'https://pragma.investments/herramientas/calculadora-arbitraje-cedears',
+            applicationCategory: 'FinanceApplication',
+            offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+        },
+        {
+            '@type': 'WebApplication',
+            name: 'Calculadora de Tipo de Cambio Implícito',
+            url: 'https://pragma.investments/herramientas/calculadora-tipo-cambio-implicito',
+            applicationCategory: 'FinanceApplication',
+            offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+        },
+        {
+            '@type': 'WebApplication',
+            name: 'Calculadora de Rebalanceo de Portafolio',
+            url: 'https://pragma.investments/herramientas/calculadora-rebalanceo-portafolio',
             applicationCategory: 'FinanceApplication',
             offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
         },
