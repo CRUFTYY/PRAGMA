@@ -1,9 +1,17 @@
 "use client"
 import { useEffect, useRef, useState } from "react"
-import { MeshGradient, PulsingBorder } from "@paper-design/shaders-react"
 import { motion } from "framer-motion"
 import AuthButton from '@/components/auth-button'
 import dynamic from 'next/dynamic'
+
+// Optimización: Deshabilitar SSR para los shaders WebGL para evitar Timeouts (RPC::DEADLINE_EXCEEDED) en Lighthouse/Vercel
+const MeshGradient = dynamic(() => import("@paper-design/shaders-react").then(m => m.MeshGradient), { 
+    ssr: false, 
+    loading: () => <div className="absolute inset-0 bg-black" /> 
+})
+const PulsingBorder = dynamic(() => import("@paper-design/shaders-react").then(m => m.PulsingBorder), { 
+    ssr: false 
+})
 
 const HeroDashboardMock = dynamic(() => import('@/components/landing/hero-dashboard-mock').then(mod => mod.HeroDashboardMock), {
     ssr: false,
