@@ -735,6 +735,73 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
         return bitacoraItems.slice((bitacoraPage - 1) * bitacoraLimit, bitacoraPage * bitacoraLimit);
     }, [bitacoraItems, bitacoraPage]);
 
+    const handleExportCSV = () => {
+        const headers = ['ID', 'Fecha', 'Tipo', 'Descripcion', 'Categoria', 'Importancia', 'Monto', 'Moneda', 'Contexto', 'Boveda']
+        const rows = expenses.map(e => {
+            const fecha = typeof e.executed_at === 'string'
+                ? e.executed_at.split('T')[0]
+                : format(new Date(e.executed_at), 'yyyy-MM-dd')
+            const boveda = e.wallet_id ? (wallets.find(w => w.id === e.wallet_id)?.name ?? '') : ''
+            return [
+                e.id,
+                fecha,
+                e.is_income ? 'INGRESO' : 'EGRESO',
+                `"${String(e.description).replace(/"/g, '""')}"`,
+                e.category,
+                e.is_income ? '-' : e.importance_level,
+                Number(e.amount),
+                e.currency,
+                e.context ?? '',
+                boveda
+            ].join(',')
+        })
+        const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n')
+        const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }))
+        const a = document.createElement('a')
+        a.href = url
+        a.download = `diagnostico_${format(new Date(), 'yyyy-MM-dd')}.csv`
+        a.click()
+        URL.revokeObjectURL(url)
+        toast.success('CSV exportado')
+    }
+
+    const handleExportJSON = () => {
+        const payload = {
+            exportedAt: new Date().toISOString(),
+            source: 'PRAGMA.investments — Módulo Diagnóstico',
+            expenses: expenses.map(e => ({
+                id: e.id,
+                date: typeof e.executed_at === 'string' ? e.executed_at : new Date(e.executed_at).toISOString(),
+                type: e.is_income ? 'INGRESO' : 'EGRESO',
+                description: e.description,
+                category: e.category,
+                importance_level: e.is_income ? null : e.importance_level,
+                amount: Number(e.amount),
+                currency: e.currency,
+                context: e.context ?? null,
+                wallet: e.wallet_id ? (wallets.find(w => w.id === e.wallet_id)?.name ?? null) : null,
+            })),
+            commercial_products: products.map(p => ({
+                id: p.id,
+                name: p.name,
+                cost: p.cost,
+                price_full: p.price_full,
+                is_fractioned: p.is_fractioned,
+                parts: p.parts ?? null,
+                price_part: p.price_part ?? null,
+                currency: p.currency,
+            })),
+            wallets: wallets.map(w => ({ id: w.id, name: w.name, currency: w.currency })),
+        }
+        const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }))
+        const a = document.createElement('a')
+        a.href = url
+        a.download = `diagnostico_${format(new Date(), 'yyyy-MM-dd')}.json`
+        a.click()
+        URL.revokeObjectURL(url)
+        toast.success('JSON exportado')
+    }
+
     const handleExportExcel = async () => {
         setIsExporting(true)
         const toastId = toast.loading('Generando reporte...')
@@ -808,6 +875,20 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                     >
                         <Download className="w-3 h-3" />
                         {isExporting ? 'Procesando...' : 'Exportar (.xlsx)'}
+                    </button>
+                    <button
+                        onClick={handleExportCSV}
+                        className="flex items-center gap-2 bg-emerald-600/20 hover:bg-emerald-600/40 border border-emerald-500/30 text-emerald-400 text-xs px-3 py-1.5 rounded-md transition-colors"
+                    >
+                        <Download className="w-3 h-3" />
+                        .csv
+                    </button>
+                    <button
+                        onClick={handleExportJSON}
+                        className="flex items-center gap-2 bg-amber-600/20 hover:bg-amber-600/40 border border-amber-500/30 text-amber-400 text-xs px-3 py-1.5 rounded-md transition-colors"
+                    >
+                        <Download className="w-3 h-3" />
+                        .json
                     </button>
                     <div className="flex bg-zinc-900 border border-zinc-800 rounded-lg p-1">
                         {['1M', '3M', '6M', '12M', 'YTD', 'ALL'].map(p => (
