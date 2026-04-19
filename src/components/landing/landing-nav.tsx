@@ -14,6 +14,7 @@ const menuItems = [
     { name: 'Bitácora', href: '/bitacora' },
     { name: 'Simulador', href: '/simulador' },
     { name: 'Manifiesto', href: '/manifiesto' },
+    { name: 'Precios', href: '/pricing' },
 ]
 
 export function LandingNav() {
