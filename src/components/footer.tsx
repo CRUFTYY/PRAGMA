@@ -35,8 +35,8 @@ export default function Footer() {
 
                 {/* Centered Authorship */}
                 <div className="text-center">
-                    <p className="text-[10px] tracking-[0.2em] text-zinc-400 uppercase font-medium">
-                        CREATED BY <span className="text-zinc-300 font-bold">ELÍAS MATEO · CRUFTY</span>
+                    <p className="text-[10px] tracking-[0.2em] text-zinc-400 uppercase font-medium mt-1 md:mt-0">
+                        CREATED BY <Link href="/autor/elias-mateo" className="text-zinc-300 font-bold hover:text-white transition-colors">ELÍAS MATEO</Link> · CRUFTY
                     </p>
                 </div>
 
