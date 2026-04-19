@@ -42,7 +42,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        source: '/(.*)',
+        source: '/((?!_next/static|_next/image|_next/webpack-hmr|favicon.ico).*)',
         headers: [
           {
             key: 'X-Frame-Options',
