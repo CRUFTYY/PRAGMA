@@ -122,7 +122,7 @@ export default function RootLayout({
                                         caption: 'PRAGMA.investments',
                                     },
                                     image: { '@id': 'https://pragma.investments/#logo' },
-                                    sameAs: ['https://x.com/cruftyy'],
+                                    sameAs: [''],
                                     contactPoint: {
                                         '@type': 'ContactPoint',
                                         contactType: 'customer support',
