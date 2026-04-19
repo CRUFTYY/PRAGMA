@@ -31,9 +31,11 @@ export type SerializedAssetPosition = {
     averageCost: number;
     totalCost: number;
     currentValue?: number;
+    currentPrice?: number;
     unrealizedPL?: number;
     unrealizedPLPercent?: number;
     realizedPL?: number;
+    realizedCost?: number;
     isShort?: boolean;
     leverage?: number;
     liquidationPrice?: number;
@@ -46,9 +48,11 @@ export type AssetPosition = {
     averageCost: any;
     totalCost: any;
     currentValue?: any;
+    currentPrice?: any;
     unrealizedPL?: any;
     unrealizedPLPercent?: any;
     realizedPL?: any;
+    realizedCost?: any;
     isShort?: boolean;
     leverage?: number;
     liquidationPrice?: number;
@@ -63,9 +67,11 @@ export function serializePositions(positions: AssetPosition[]): SerializedAssetP
             averageCost: p.averageCost.toNumber(),
             totalCost: p.totalCost.toNumber(),
             currentValue: p.currentValue ? p.currentValue.toNumber() : 0,
+            currentPrice: (p as any).currentPrice?.toNumber?.() ?? undefined,
             unrealizedPL: p.unrealizedPL ? p.unrealizedPL.toNumber() : 0,
             unrealizedPLPercent: p.unrealizedPLPercent ? p.unrealizedPLPercent.toNumber() : 0,
             realizedPL: p.realizedPL ? p.realizedPL.toNumber() : 0,
+            realizedCost: (p as any).realizedCost?.toNumber?.() ?? undefined,
             isShort: p.isShort || false,
             leverage: p.leverage || undefined,
             liquidationPrice: p.liquidationPrice || undefined,
@@ -244,11 +250,25 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
                 }
                 position.qty = position.qty.plus(txQty); // less negative or zero
 
-                // Pay to buy back (deduct from cash)
-                cashPosition.qty = cashPosition.qty.minus(txValueUSD);
-                cashPosition.totalCost = cashPosition.totalCost.minus(txValueUSD);
-                if (!cashBreakdown.has('USD')) cashBreakdown.set('USD', { qty: new D(0), label: 'USD' });
-                cashBreakdown.get('USD')!.qty = cashBreakdown.get('USD')!.qty.minus(txValueUSD);
+                // Cash effect depends on whether the short was leveraged
+                const closeLeverage = position.leverage ? new D(position.leverage) : undefined;
+                if (closeLeverage && closeLeverage.gt(1)) {
+                    // Leveraged short close: return margin + PnL to cash
+                    // openNocional = avgCost × qty (at open price), closeNocional = txValueUSD (at close price)
+                    const pnl = costOfSharesCovered.minus(txValueUSD); // positive when price fell
+                    const marginReturned = costOfSharesCovered.div(closeLeverage);
+                    const netReturn = marginReturned.plus(pnl);
+                    cashPosition.qty = cashPosition.qty.plus(netReturn);
+                    cashPosition.totalCost = cashPosition.totalCost.plus(netReturn);
+                    if (!cashBreakdown.has('USD')) cashBreakdown.set('USD', { qty: new D(0), label: 'USD' });
+                    cashBreakdown.get('USD')!.qty = cashBreakdown.get('USD')!.qty.plus(netReturn);
+                } else {
+                    // Classic (non-leveraged) short close: pay full buy-back price
+                    cashPosition.qty = cashPosition.qty.minus(txValueUSD);
+                    cashPosition.totalCost = cashPosition.totalCost.minus(txValueUSD);
+                    if (!cashBreakdown.has('USD')) cashBreakdown.set('USD', { qty: new D(0), label: 'USD' });
+                    cashBreakdown.get('USD')!.qty = cashBreakdown.get('USD')!.qty.minus(txValueUSD);
+                }
             } else {
                 // Regular long sell
                 let costOfSharesSold = new D(0);
@@ -415,7 +435,7 @@ export function processAllPositions(transactions: EnrichedTransaction[], rates: 
         new Date(a.executed_at).getTime() - new Date(b.executed_at).getTime()
     );
 
-    const map = new Map<string, { qty: any, totalCost: any, type: string, realizedPL: any }>();
+    const map = new Map<string, { qty: any, totalCost: any, type: string, realizedPL: any, realizedCost: any, isShort: boolean }>();
 
     for (const tx of sortedTx) {
         const type = tx.transaction_type || tx.type;
@@ -429,20 +449,22 @@ export function processAllPositions(transactions: EnrichedTransaction[], rates: 
         const targetType = isLiquid ? 'FIAT' : (tx.asset_type?.toUpperCase() || 'STOCK');
 
         if (!map.has(symbol)) {
-            map.set(symbol, { qty: new D(0), totalCost: new D(0), type: targetType, realizedPL: new D(0) });
+            map.set(symbol, { qty: new D(0), totalCost: new D(0), type: targetType, realizedPL: new D(0), realizedCost: new D(0), isShort: false });
         }
 
         const position = map.get(symbol)!;
         const txQty = new D(tx.quantity);
-        
+
         position.type = targetType;
         const txPriceInUSD = normalizeToUSD(tx.price_per_unit || 0, tx.currency || 'USD', rates);
         const txValueUSD = txQty.times(txPriceInUSD);
 
         if (type === 'BUY') {
+            if ((tx as any).is_short) position.isShort = true;
             position.qty = position.qty.plus(txQty);
             position.totalCost = position.totalCost.plus(txValueUSD);
         } else if (type === 'SELL') {
+            const isClosingShort = !!(tx as any).is_short || position.isShort;
             let avgCost = new D(0);
             if (!position.qty.isZero()) {
                 avgCost = position.totalCost.div(position.qty);
@@ -450,8 +472,15 @@ export function processAllPositions(transactions: EnrichedTransaction[], rates: 
             const costRemoved = avgCost.times(txQty);
             position.totalCost = position.totalCost.minus(costRemoved);
             position.qty = position.qty.minus(txQty);
-            
-            const pl = txPriceInUSD.minus(avgCost).times(txQty);
+            if (position.qty.isZero()) position.isShort = false;
+
+            // Track cumulative cost basis of realized portions for % calculation
+            position.realizedCost = position.realizedCost.plus(costRemoved.abs());
+
+            // SHORT profits when close price < open price (sign is flipped vs long)
+            const pl = isClosingShort
+                ? avgCost.minus(txPriceInUSD).times(txQty)
+                : txPriceInUSD.minus(avgCost).times(txQty);
             position.realizedPL = position.realizedPL.plus(pl);
         } else if (type === 'DIVIDEND') {
             const dividendValueUSD = (tx.price_per_unit && tx.price_per_unit > 0) 
@@ -491,7 +520,9 @@ export function processAllPositions(transactions: EnrichedTransaction[], rates: 
             quantity: safeQty,
             totalCost: pos.totalCost,
             averageCost: safeAvgCost,
-            realizedPL: pos.realizedPL
+            realizedPL: pos.realizedPL,
+            realizedCost: pos.realizedCost,
+            isShort: pos.isShort,
         });
     });
 
