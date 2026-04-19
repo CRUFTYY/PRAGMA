@@ -55,6 +55,30 @@ const principles = [
     },
 ]
 
+const foundationalReads = [
+    {
+        href: '/blog/por-que-inversores-pierden-sin-gobernanza',
+        category: 'Estrategia',
+        title: 'Por qué el 90% de los inversores pierde sin Gobernanza de Capital',
+        accent: 'text-emerald-400',
+        hoverBorder: 'hover:border-emerald-500/30',
+    },
+    {
+        href: '/blog/como-calcular-maximum-drawdown',
+        category: 'Métricas de Riesgo',
+        title: 'Qué es el Maximum Drawdown y cómo calcularlo para tu portafolio',
+        accent: 'text-orange-400',
+        hoverBorder: 'hover:border-orange-500/30',
+    },
+    {
+        href: '/blog/sharpe-ratio-que-es-como-calcularlo',
+        category: 'Métricas de Riesgo',
+        title: 'Sharpe Ratio: Qué Es, Cómo Calcularlo y Para Qué Sirve',
+        accent: 'text-blue-400',
+        hoverBorder: 'hover:border-blue-500/30',
+    },
+]
+
 const fadeUp = {
     hidden: { opacity: 0, y: 30 },
     visible: (i: number) => ({
@@ -133,7 +157,50 @@ export default function ManifestoPage() {
                     })}
                 </div>
 
-                {/* Closing statement */}
+                {/* Foundational Reads */}
+                <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: "-50px" }}
+                    transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                    className="mb-20"
+                >
+                    <div className="border-t border-white/5 pt-16 mb-10">
+                        <p className="text-xs font-bold uppercase tracking-[0.2em] text-zinc-500 mb-3">Profundizá los Fundamentos</p>
+                        <h2 className="text-2xl md:text-3xl font-bold text-white">
+                            La teoría detrás de los principios
+                        </h2>
+                        <p className="text-zinc-400 mt-3 text-sm max-w-xl">
+                            Cada principio del manifiesto tiene un correlato cuantitativo. Estos artículos explican las métricas y la lógica que los sustentan.
+                        </p>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        {foundationalReads.map((post, index) => (
+                            <motion.a
+                                key={post.href}
+                                href={post.href}
+                                custom={index}
+                                initial="hidden"
+                                whileInView="visible"
+                                viewport={{ once: true, margin: "-30px" }}
+                                variants={fadeUp}
+                                className={`group block border border-zinc-800 rounded-xl bg-zinc-950/50 p-5 transition-all duration-300 ${post.hoverBorder} hover:bg-zinc-900/40`}
+                            >
+                                <span className={`text-xs font-semibold uppercase tracking-wider ${post.accent} mb-3 block`}>
+                                    {post.category}
+                                </span>
+                                <h3 className="text-sm font-semibold text-zinc-200 group-hover:text-white leading-snug transition-colors">
+                                    {post.title}
+                                </h3>
+                                <span className={`mt-4 inline-flex items-center gap-1 text-xs font-medium ${post.accent} opacity-0 group-hover:opacity-100 transition-opacity`}>
+                                    Leer artículo <span className="group-hover:translate-x-0.5 transition-transform inline-block">→</span>
+                                </span>
+                            </motion.a>
+                        ))}
+                    </div>
+                </motion.div>
+
+                {/* Closing CTA */}
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
@@ -148,8 +215,14 @@ export default function ManifestoPage() {
                     <p className="text-zinc-400 max-w-lg mx-auto">
                         Dejá de improvisar. Empezá a construir un patrimonio con lógica, estructura y datos reales.
                     </p>
-                    <div className="flex justify-center">
+                    <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
                         <AuthButton text="Comenzar Gratis" />
+                        <a
+                            href="/pricing"
+                            className="text-sm font-semibold text-zinc-400 hover:text-white transition-colors underline underline-offset-4 decoration-zinc-700 hover:decoration-zinc-400"
+                        >
+                            Ver planes y funcionalidades →
+                        </a>
                     </div>
                 </motion.div>
             </div>
