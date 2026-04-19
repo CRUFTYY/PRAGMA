@@ -13,6 +13,7 @@ type Block =
     | { t: 'table'; headers: string[]; rows: string[][] }
     | { t: 'formula'; formula: string; description: string }
     | { t: 'warning'; text: string }
+    | { t: 'faq'; items: Array<{ q: string; a: string }> }
 
 type Post = {
     title: string
@@ -53,6 +54,11 @@ export const posts: Record<string, Post> = {
             { t: 'p', html: '<a href="/comparativas/por-que-excel-no-alcanza" title="Por qué Excel no alcanza para invertir">Las hojas de cálculo</a> y la mayoría de los <a href="/comparativas" title="Comparativas de trackers financieros">trackers</a> no te protegen de tu peor enemigo como inversor: vos mismo. Estudios de finanzas conductuales —como los de Daniel Kahneman y Amos Tversky— demuestran sistemáticamente que los inversores sobre-ponderan ganancias recientes (<em>recency bias</em>), atribuyen aciertos a habilidad y errores a mala suerte, y evitan cerrar posiciones perdedoras para no confirmar el error (<em>disposition effect</em>).' },
             { t: 'p', html: 'Una <strong>Bitácora de Tesis</strong> obliga a escribir el razonamiento <em>antes</em> de ejecutar la operación. Esto crea un registro histórico que elimina la narrativa retrospectiva: no podés reescribir la historia de por qué compraste algo si la tesis original está fechada y guardada.' },
             { t: 'callout', title: 'La Solución de PRAGMA.investments', body: 'PRAGMA.investments integra un motor de precios en tiempo real con un Simulador de Escenarios y una Bitácora de Tesis obligatoria, transformando datos crudos en inteligencia accionable. No podés completar una transacción sin antes documentar tu razonamiento.', cta: { href: '/pricing', label: 'Ver planes disponibles' } },
+            { t: 'faq', items: [
+                { q: '¿PRAGMA.investments reemplaza a un asesor financiero?', a: 'No. PRAGMA.investments es una herramienta de análisis, visualización y auditoría de decisiones. No emite recomendaciones de compra/venta ni actúa como asesor regulado. Las decisiones de inversión son exclusivamente tuyas. Para asesoramiento personalizado, consultá a un agente de Liquidación y Compensación (ALyC) o un asesor financiero matriculado.' },
+                { q: '¿Qué diferencia hay entre un tracker de portafolio y una plataforma de gobernanza?', a: 'Un tracker te dice cuánto tenés y cómo cambió el valor. Una plataforma de gobernanza te exige documentar por qué compraste cada activo, simular escenarios adversos, medir el riesgo real y auditar si tus decisiones son coherentes con tu estrategia. Es la diferencia entre mirar el tablero y pilotar el avión.' },
+                { q: '¿Cuánto tiempo lleva implementar un sistema de gobernanza de capital?', a: 'Con PRAGMA.investments, el proceso inicial lleva entre 30 y 90 minutos: cargás tus posiciones actuales y escribís la tesis de cada una. La gobernanza no es un setup único sino un hábito: dedicar 15-20 minutos semanales a revisar tu Bitácora de Tesis es suficiente para la mayoría de los inversores.' },
+            ] },
         ],
     },
 
@@ -100,6 +106,11 @@ export const posts: Record<string, Post> = {
             { t: 'p', html: 'Para el <a href="/blog/cedears-guia-completa-2026" title="CEDEARs: guía completa para el inversor argentino">inversor argentino</a>, la moneda de medición del MDD es crítica. Un portafolio medido en pesos puede mostrar un MDD moderado mientras que, en dólares, la caída fue devastadora (o viceversa). Las devaluaciones bruscas del peso —como la de 2018 o las correcciones post-PASO— generan MDDs en USD que no se ven en la curva en pesos.' },
             { t: 'p', html: 'PRAGMA.investments calcula el MDD de tu portafolio en la moneda de tu elección: ARS, USD oficial, <a href="/blog/dolar-mep-vs-ccl-diferencias" title="Dólar MEP vs CCL: diferencias clave">Dólar MEP o Dólar CCL</a>. La diferencia entre estas curvas suele revelar riesgos que de otro modo quedarían ocultos.' },
             { t: 'callout', title: 'Calculá el MDD de tu portafolio ahora', body: 'Usá nuestra calculadora gratuita de riesgo de portafolio para estimar el Maximum Drawdown potencial de tu cartera actual ante diferentes escenarios de mercado. No necesitás crear una cuenta.', cta: { href: '/herramientas/calculadora-riesgo-portafolio', label: 'Calcular Maximum Drawdown gratis' } },
+            { t: 'faq', items: [
+                { q: '¿Cuál es un Maximum Drawdown aceptable para un portafolio?', a: 'Depende del perfil de riesgo. Portafolios conservadores apuntan a un MDD máximo del 10-15%; moderados del 20-30%; agresivos pueden tolerar hasta 50% si el horizonte es largo. El S&P 500 históricamente ha tenido MDDs superiores al 50% en crisis como 2000 y 2008.' },
+                { q: '¿Cómo se diferencia el Maximum Drawdown del Value at Risk (VaR)?', a: 'El MDD mide la peor caída histórica real que ocurrió. El VaR es una medida probabilística: estima cuánto podés perder en un período dado con cierto nivel de confianza (ej. "hay 95% de probabilidad de no perder más del X% en 1 día"). El MDD es retrospectivo; el VaR es prospectivo.' },
+                { q: '¿El Maximum Drawdown se aplica solo a criptomonedas?', a: 'No. El MDD es una métrica universal aplicable a cualquier activo: acciones, bonos, fondos, CEDEARs, cripto. Bitcoin históricamente ha tenido MDDs superiores al 80%, mientras que un bono del tesoro americano puede tener MDDs menores al 5%.' },
+            ] },
         ],
     },
 
@@ -150,6 +161,11 @@ export const posts: Record<string, Post> = {
             { t: 'warning', text: 'El régimen impositivo argentino sobre inversiones financieras cambia con frecuencia. La siguiente información es de carácter general y puede estar desactualizada. Consultá siempre a un contador matriculado antes de tomar decisiones con base en consideraciones fiscales.' },
             { t: 'p', html: 'Al momento de redacción de este artículo, la <strong>Ley 27.430</strong> establecía la exención del Impuesto a las Ganancias sobre las ganancias de capital obtenidas por personas físicas residentes en Argentina en operaciones con títulos valores (incluyendo CEDEARs) que cotizaran en mercados autorizados. Sin embargo, los <strong>dividendos</strong> distribuidos sí están sujetos a imposición. Las personas jurídicas tienen un tratamiento diferente.' },
             { t: 'callout', title: '¿Cómo seguir el rendimiento de tus CEDEARs?', body: 'PRAGMA.investments consolida el valor de tus CEDEARs junto con el resto de tu portafolio (cripto, bonos, cash) y los valúa en el tipo de cambio de tu elección: Dólar MEP, CCL o Blue. Así tenés una visión real de tu patrimonio.', cta: { href: '/pricing', label: 'Ver planes y empezar gratis' } },
+            { t: 'faq', items: [
+                { q: '¿Cuánto capital mínimo necesito para invertir en CEDEARs?', a: 'No existe un mínimo formal establecido por la CNV. En la práctica, podés comenzar con el precio de una sola unidad de CEDEAR, que puede ser desde unos pocos pesos hasta varios cientos según el activo y su ratio de conversión. La mayoría de los brokers argentinos permiten operar desde montos muy bajos.' },
+                { q: '¿Los dividendos de CEDEARs se pagan en pesos o dólares?', a: 'Los dividendos se acreditan en pesos en tu cuenta comitente, convertidos al tipo de cambio que aplique según la normativa vigente al momento de la distribución. No se acreditan directamente en dólares en cuentas locales.' },
+                { q: '¿Qué pasa con mis CEDEARs si mi broker quiebra?', a: 'Los CEDEARs están registrados a nombre del inversor en la Caja de Valores (CVSA), no del broker. En caso de insolvencia, los activos no forman parte de la masa concursal y podés recuperarlos a través de la CVSA.' },
+            ] },
         ],
     },
 
@@ -193,6 +209,187 @@ export const posts: Record<string, Post> = {
                 '<strong>Considerá ambos si:</strong> manejás <a href="/blog/por-que-inversores-pierden-sin-gobernanza" title="Gobernanza de capital para inversores">grandes patrimonios</a> donde la diferencia de precio entre MEP y CCL tiene un impacto significativo en tu costo de dolarización.',
             ]},
             { t: 'callout', title: 'MEP y CCL en tu portafolio de PRAGMA', body: 'PRAGMA.investments valúa tu portafolio simultáneamente en Dólar MEP, CCL, Blue y Oficial. Ver tu patrimonio en las cuatro referencias de cambio a la vez te da una imagen completa y honesta de tu situación financiera real.', cta: { href: '/pricing', label: 'Empezar ahora' } },
+            { t: 'faq', items: [
+                { q: '¿Cuánto tiempo dura el período de parking del MEP?', a: 'El período de parking cambia por resolución del BCRA y la CNV. Históricamente ha variado entre 0 y 5 días hábiles según el instrumento y el período. Siempre verificá la normativa vigente con tu broker antes de operar, ya que puede cambiar sin previo aviso.' },
+                { q: '¿Hay límite de cuántos dólares MEP puedo comprar por mes?', a: 'No existe un límite mensual formal para el dólar MEP, a diferencia del cupo mensual del dólar oficial (USD 200). Sin embargo, operaciones frecuentes pueden generar incompatibilidades con otras operaciones en el MULC. Consultá con tu broker para tu perfil específico.' },
+                { q: '¿El dólar MEP y el CCL son iguales al dólar blue?', a: 'No son lo mismo. El MEP y CCL se operan dentro del mercado de capitales regulado por la CNV y BYMA. El dólar blue es informal, no regulado. Sus cotizaciones pueden ser similares o divergir significativamente según las condiciones del mercado y las regulaciones vigentes.' },
+            ] },
+        ],
+    },
+
+    'sharpe-ratio-que-es-como-calcularlo': {
+        title: 'Sharpe Ratio: Qué Es, Cómo Calcularlo y Para Qué Sirve en tu Portafolio',
+        description: 'El Sharpe Ratio mide el retorno de una inversión ajustado por su riesgo. Aprende a calcularlo, interpretarlo y usarlo para comparar portafolios de manera objetiva y tomar mejores decisiones.',
+        keywords: ['sharpe ratio qué es', 'cómo calcular sharpe ratio', 'ratio de sharpe inversiones', 'retorno ajustado por riesgo', 'sharpe ratio portafolio', 'métricas de riesgo argentina', 'sharpe ratio cripto', 'analizar portafolio inversiones', 'sortino ratio diferencia'],
+        date: '25 Mar 2026',
+        dateISO: '2026-03-25T00:00:00Z',
+        category: 'Métricas de Riesgo',
+        accentColor: 'orange',
+        subtitle: 'Un portafolio que gana un 30% anual puede ser peor que uno que gana un 15%, si el primero asumió el doble de riesgo para lograrlo. El Sharpe Ratio cuantifica esa relación en un único número.',
+        blocks: [
+            { t: 'h2', text: '¿Qué es el Sharpe Ratio?' },
+            { t: 'p', html: 'El <strong>Sharpe Ratio</strong> es una métrica financiera que mide la <strong>eficiencia de un portafolio</strong>: cuánto retorno excedente obtenés por cada unidad de riesgo que asumís. Fue desarrollado por el economista William F. Sharpe en 1966, quien ganó el Premio Nobel de Economía en 1990, en parte, por esta contribución.' },
+            { t: 'p', html: 'La intuición es directa: si dos portafolios tienen el mismo retorno, el que asumió <em>menos riesgo</em> para lograrlo es objetivamente superior. Si asumieron el mismo riesgo, el de <em>mayor retorno</em> gana. El Sharpe Ratio combina ambas dimensiones en un número comparable.' },
+            { t: 'h2', text: 'La Fórmula del Sharpe Ratio' },
+            { t: 'formula', formula: 'Sharpe Ratio = (Rp − Rf) / σp', description: 'Rp: retorno del portafolio. Rf: tasa libre de riesgo (ej. rendimiento de Letras del Tesoro de EEUU). σp: desviación estándar de los retornos del portafolio (su volatilidad).' },
+            { t: 'p', html: 'El numerador <strong>(Rp − Rf)</strong> es el <em>retorno excedente</em>: cuánto rindió tu portafolio por encima de lo que podrías haber ganado sin riesgo. El denominador <strong>σp</strong> penaliza ese retorno en función de cuánto fluctuó el portafolio para lograrlo.' },
+            { t: 'h2', text: 'Cómo Interpretar el Resultado' },
+            { t: 'table', headers: ['Sharpe Ratio', 'Interpretación'], rows: [
+                ['Negativo', 'El portafolio rindió menos que la tasa libre de riesgo. Cada unidad de riesgo fue en vano.'],
+                ['0 — 0.5', 'Retorno modesto por unidad de riesgo. Portafolio sub-óptimo.'],
+                ['0.5 — 1.0', 'Aceptable. Siendo compensado razonablemente por el riesgo asumido.'],
+                ['1.0 — 2.0', 'Bueno. Relación riesgo/retorno claramente favorable.'],
+                ['Mayor a 2.0', 'Excelente. Muy difícil de mantener de forma consistente en el tiempo.'],
+            ]},
+            { t: 'h2', text: 'Ejemplo Práctico: Dos Portafolios, un Solo Ganador' },
+            { t: 'p', html: 'Supongamos dos portafolios durante el último año, con una tasa libre de riesgo del 4% anual:' },
+            { t: 'table', headers: ['Portafolio', 'Retorno Anual', 'Volatilidad (σ)', 'Sharpe Ratio'], rows: [
+                ['A — 100% Cripto', '+60%', '80%', '(60% − 4%) / 80% = 0.70'],
+                ['B — Multi-activo diversificado', '+22%', '12%', '(22% − 4%) / 12% = 1.50'],
+            ]},
+            { t: 'p', html: 'El Portafolio A aparenta ganar con +60% vs +22%. Pero el Portafolio B tiene un Sharpe de 1.50 contra 0.70 del A. <strong>B es objetivamente más eficiente</strong>: generó más retorno por unidad de riesgo. El inversor de cripto asumió una volatilidad brutal sin ser compensado proporcionalmente.' },
+            { t: 'h2', text: 'Sharpe Ratio vs. Sortino Ratio: ¿Cuál Usar?' },
+            { t: 'p', html: 'El Sharpe Ratio tiene una limitación importante: trata la volatilidad al alza y a la baja de igual manera. Pero los movimientos hacia arriba no son "riesgo" en el sentido negativo — son lo que queremos. Por eso existe el <strong>Sortino Ratio</strong>, que usa en su denominador solo la <em>desviación estándar de los retornos negativos</em>.' },
+            { t: 'ul', items: [
+                '<strong>Usá Sharpe Ratio</strong> para comparaciones generales entre portafolios. Es el estándar de la industria y el más fácil de benchmarkear.',
+                '<strong>Usá Sortino Ratio</strong> cuando tu portafolio tiene alta asimetría (muchas opciones, cripto, activos con skewness positivo). Penaliza solo el riesgo a la baja.',
+                '<strong>Ambos se complementan:</strong> si el Sortino es significativamente mayor que el Sharpe, tu portafolio tiene "buena volatilidad" (sube mucho, baja poco). Si son similares, la volatilidad es simétrica.',
+            ]},
+            { t: 'h2', text: 'Limitaciones del Sharpe Ratio que Debes Conocer' },
+            { t: 'ul', items: [
+                '<strong>No captura el riesgo de cola:</strong> un portafolio puede tener un Sharpe alto y sufrir un <a href="/blog/como-calcular-maximum-drawdown" title="Qué es el Maximum Drawdown">Maximum Drawdown</a> catastrófico. Un Sharpe de 2.0 no protege de un crash del 70%.',
+                '<strong>Depende del período analizado:</strong> un Sharpe calculado en un año alcista puede ser muy diferente al de un ciclo completo. Calculá siempre sobre períodos de al menos 3-5 años.',
+                '<strong>La tasa libre de riesgo importa:</strong> para el <a href="/blog/cedears-guia-completa-2026" title="CEDEARs: guía para el inversor argentino">inversor argentino</a>, la elección de Rf es compleja. ¿Usás la tasa de letras de EEUU? ¿Una Letes? La métrica cambia según la elección.',
+                '<strong>Asume distribución normal:</strong> activos como opciones o ciertos derivados tienen distribuciones asimétricas. En esos casos el Sharpe puede ser engañoso.',
+            ]},
+            { t: 'h2', text: 'El Sharpe Ratio y la Gobernanza de Capital' },
+            { t: 'p', html: 'Calculár el Sharpe Ratio no sirve de nada si no lo usás como insumo para decisiones concretas. En el contexto de la <a href="/blog/por-que-inversores-pierden-sin-gobernanza" title="Gobernanza de capital para inversores">gobernanza de capital sistémica</a>, el Sharpe Ratio debería revisarse periódicamente para verificar que cada nueva posición mejora o al menos no deteriora la eficiencia del portafolio en su conjunto.' },
+            { t: 'p', html: 'PRAGMA.investments calcula el Sharpe Ratio de tu portafolio en múltiples monedas simultáneamente: ARS, USD oficial, <a href="/blog/dolar-mep-vs-ccl-diferencias" title="Dólar MEP vs CCL: diferencias clave">Dólar MEP y Dólar CCL</a>. Esta perspectiva múltiple es la única forma de tener una visión honesta de la eficiencia real en el contexto argentino.' },
+            { t: 'callout', title: 'Analizá la eficiencia de tu portafolio', body: 'PRAGMA.investments calcula automáticamente el Sharpe Ratio, Sortino Ratio, Alpha, Beta y Maximum Drawdown. Sin fórmulas manuales ni hojas de cálculo.', cta: { href: '/pricing', label: 'Ver planes y funcionalidades' } },
+            { t: 'faq', items: [
+                { q: '¿Cuál es un buen Sharpe Ratio para un portafolio de criptomonedas?', a: 'En cripto, un Sharpe Ratio por encima de 1.0 ya es notable dada la alta volatilidad. Bitcoin históricamente ha tenido Sharpe Ratios entre -0.5 y 1.5 según el período analizado. En ciclos alcistas puede superar 2.0; en inviernos cripto cae drásticamente. El Sortino Ratio suele ser más informativo para portafolios cripto.' },
+                { q: '¿El Sharpe Ratio del S&P 500 es un buen benchmark?', a: 'El S&P 500 históricamente ha tenido un Sharpe Ratio de aproximadamente 0.5 a 0.6 en períodos largos (30+ años). Es un benchmark razonable para portafolios diversificados. Si tu portafolio tiene Sharpe consistentemente inferior al del S&P 500 con más activos y más complejidad, probablemente estés asumiendo riesgo innecesario.' },
+                { q: '¿Cómo afecta la inflación argentina al Sharpe Ratio?', a: 'Significativamente. Si medís el Sharpe en pesos con una tasa libre de riesgo en pesos (ej. tasa de plazo fijo), las altas tasas nominales argentinas elevan el Rf y reducen el numerador. Por eso recomendamos calcular el Sharpe tanto en pesos como en Dólar MEP para tener una imagen completa.' },
+            ]},
+        ],
+    },
+
+    'como-armar-portafolio-desde-cero-argentina': {
+        title: 'Cómo Armar un Portafolio de Inversiones desde Cero en Argentina (2026)',
+        description: 'Guía paso a paso para construir un portafolio de inversiones en Argentina: cómo elegir activos, diversificar entre CEDEARs, cripto, bonos y pesos, gestionar el riesgo y evitar los errores más comunes.',
+        keywords: ['cómo armar un portafolio de inversiones', 'portafolio de inversiones argentina 2026', 'cómo invertir desde cero argentina', 'diversificación de portafolio', 'armado de cartera argentina', 'portafolio cedears cripto bonos', 'estrategia de inversión argentina', 'gestión de portafolio argentina', 'invertir en argentina guía'],
+        date: '1 Abr 2026',
+        dateISO: '2026-04-01T00:00:00Z',
+        category: 'Estrategia',
+        accentColor: 'emerald',
+        subtitle: 'No existe el portafolio perfecto, pero sí existen principios matemáticos y conductuales que separan a los inversores que sobreviven las crisis de los que se destruyen en ellas. Esta es la guía que nadie te da completa.',
+        blocks: [
+            { t: 'h2', text: 'El Error que Comete el 90% de los Inversores al Empezar' },
+            { t: 'p', html: 'La mayoría de los inversores novatos empiezan comprando activos antes de tener una estrategia. Ven que Bitcoin subió 40%, compran. Ven que Apple cayó 10%, compran. Reaccionan al precio, no a un plan. El resultado es un conjunto desorganizado de activos sin coherencia entre sí, sin criterio de salida y con más riesgo del que el inversor realmente tolera.' },
+            { t: 'p', html: 'Armar un portafolio no es elegir activos: es construir un sistema. Un sistema que define <em>por qué</em> entrás, <em>cuándo</em> salís y <em>cuánto</em> estás dispuesto a perder en el proceso. Sin esa estructura, no estás invirtiendo: estás especulando.' },
+            { t: 'h2', text: 'Paso 1: Definir tu Objetivo y Horizonte Temporal' },
+            { t: 'p', html: 'Antes de elegir un solo activo, necesitás responder: <strong>¿para qué estás invirtiendo y en cuánto tiempo necesitás ese dinero?</strong> La respuesta determina absolutamente todo lo demás.' },
+            { t: 'table', headers: ['Horizonte', 'Perfil', 'Ejemplos de Objetivo'], rows: [
+                ['1-2 años', 'Corto plazo', 'Ahorro para viaje, auto, capital de trabajo'],
+                ['3-7 años', 'Mediano plazo', 'Entrada a inmueble, fondo de educación, emprendimiento'],
+                ['7+ años', 'Largo plazo', 'Jubilación, libertad financiera, patrimonio generacional'],
+            ]},
+            { t: 'p', html: 'Un portafolio de corto plazo <em>no puede</em> tener alta concentración en cripto o acciones de crecimiento. Si necesitás el dinero en 18 meses y tu portafolio cae un 60%, no tenés tiempo de recuperarte. El horizonte temporal es el filtro más importante antes de cualquier decisión de activo.' },
+            { t: 'h2', text: 'Paso 2: Determinar tu Tolerancia Real al Riesgo' },
+            { t: 'p', html: 'Atención: la tolerancia al riesgo "real" es distinta a la que declarás en un formulario. La tolerancia real es la que determina si vas a mantener las posiciones cuando tu portafolio caiga un 30%. Los estudios de finanzas conductuales demuestran sistemáticamente que la mayoría de los inversores sobreestima su tolerancia al riesgo hasta que experimentan una caída real.' },
+            { t: 'p', html: 'Una heurística práctica: si ver tu portafolio caer un X% te genera la urgencia de vender todo, eso es tu límite real, no el que declaraste. Diseñá tu portafolio para que el <a href="/blog/como-calcular-maximum-drawdown" title="Qué es el Maximum Drawdown">Maximum Drawdown</a> máximo esté dentro de ese umbral.' },
+            { t: 'h2', text: 'Paso 3: Los Activos Disponibles en Argentina' },
+            { t: 'ul', items: [
+                '<strong><a href="/blog/cedears-guia-completa-2026" title="CEDEARs: guía completa para el inversor argentino">CEDEARs</a>:</strong> acciones y ETFs globales (Apple, S&P 500, Nasdaq) en pesos con cobertura cambiaria natural. Ideal para exposición internacional desde una cuenta local.',
+                '<strong>Bonos Soberanos Argentinos (AL30, GD30):</strong> renta fija en dólares con riesgo soberano. Alta volatilidad histórica, pero también altos rendimientos en momentos de normalización.',
+                '<strong>Criptomonedas:</strong> Bitcoin, Ethereum y altcoins. Acceso a través de exchanges como Lemon, Buenbit, Binance. Volatilidad extrema pero liquidez 24/7.',
+                '<strong>Fondos Comunes de Inversión (FCI):</strong> acceso a carteras diversificadas gestionadas profesionalmente, disponibles desde los brokers.',
+                '<strong><a href="/blog/dolar-mep-vs-ccl-diferencias" title="Dólar MEP vs CCL: diferencias clave">Dólar MEP / CCL</a>:</strong> dolarización legal del ahorro como parte de la estrategia de preservación de valor.',
+                '<strong>Efectivo en pesos (liquidez de emergencia):</strong> siempre necesaria. Plazos fijos, money markets o FCI de renta fija de muy corto plazo.',
+            ]},
+            { t: 'h2', text: 'Paso 4: Construir la Cartera con Principios de Diversificación' },
+            { t: 'p', html: 'Diversificar no es solo tener muchos activos: es tener activos con <strong>baja correlación entre sí</strong>. Si Bitcoin y una acción tecnológica caen juntos en los mismos momentos (correlación alta), tenés dos activos pero un solo riesgo.' },
+            { t: 'table', headers: ['Perfil de Riesgo', 'CEDEARs / Acciones', 'Bonos / Renta Fija', 'Cripto', 'Dólar / Liquidez'], rows: [
+                ['Conservador', '20%', '50%', '5%', '25%'],
+                ['Moderado', '40%', '30%', '10%', '20%'],
+                ['Balanceado', '50%', '20%', '15%', '15%'],
+                ['Agresivo', '40%', '10%', '35%', '15%'],
+                ['Muy Agresivo', '30%', '0%', '55%', '15%'],
+            ]},
+            { t: 'warning', text: 'Las allocations de la tabla son ilustrativas y no constituyen asesoramiento financiero. Tu distribución óptima depende de tu situación fiscal, horizonte temporal, tolerancia al riesgo y objetivos personales. Consultá a un asesor financiero matriculado.' },
+            { t: 'h2', text: 'Paso 5: Límites de Posición y Gestión del Riesgo' },
+            { t: 'p', html: 'Una de las reglas más importantes del portfolio management profesional es la <strong>limitación de concentración por activo individual</strong>. Una posición individual nunca debería representar más del 10-15% del portafolio total en activos de alta volatilidad (cripto, acciones individuales). Para activos estables (bonos soberanos de alta calificación, cash) puede ser mayor.' },
+            { t: 'ul', items: [
+                '<strong>Regla del 5%:</strong> ninguna posición individual representa más del 5% del portafolio para inversores con perfil moderado.',
+                '<strong>Stop Loss conceptual:</strong> definí de antemano a qué nivel de pérdida revisás o cerrás una posición. No lo decidás en el momento de la caída.',
+                '<strong>Rebalanceo periódico:</strong> si un activo crece y supera tu allocación objetivo (ej. pasó de 10% a 20%), rebalanceás vendiendo parte y redistribuyendo. Esto fuerza el "buy low, sell high" de forma sistemática.',
+            ]},
+            { t: 'h2', text: 'Paso 6: La Bitácora de Tesis como Columna Vertebral' },
+            { t: 'p', html: 'El componente más ignorado de la construcción de portafolios es <strong>documentar por qué comprás cada activo antes de comprarlo</strong>. Esto parece trivial hasta que tu posición cae un 40% y tenés que decidir si agregar, mantener o salir.' },
+            { t: 'p', html: 'Sin una tesis escrita, la decisión en ese momento la toma el miedo, no la razón. Una bitácora obliga a formular: ¿cuál es mi hipótesis sobre este activo? ¿Qué debería pasar para que esa hipótesis sea incorrecta? ¿Cuál es mi precio objetivo y mi stop loss? Esto es lo que distingue la <a href="/blog/por-que-inversores-pierden-sin-gobernanza" title="Gobernanza de capital para inversores">gobernanza de capital sistémica</a> de la especulación reactiva.' },
+            { t: 'callout', title: 'Construí tu portafolio con estructura real', body: 'PRAGMA.investments consolida tus CEDEARs, cripto, bonos y cash en una sola plataforma. Incluye Simulador de Escenarios para testear la resiliencia de tu cartera antes de commitear capital.', cta: { href: '/pricing', label: 'Empezar gratis' } },
+            { t: 'faq', items: [
+                { q: '¿Con cuánto dinero conviene empezar a invertir en Argentina?', a: 'No existe un mínimo técnico formal: podés empezar con el equivalente a un CEDEAR (desde pocos pesos). Sin embargo, con montos muy pequeños los costos de transacción (comisiones) representan un porcentaje alto. Un punto de partida razonable para construir un portafolio mínimamente diversificado suele estar entre ARS 100.000 y USD 500.' },
+                { q: '¿Cuántos activos distintos debería tener un portafolio?', a: 'La teoría moderna de portafolios sugiere que la mayor parte de la reducción de riesgo por diversificación se logra con 15-20 activos no correlacionados. Más de eso agrega complejidad sin reducir el riesgo significativamente. Para la mayoría de los inversores individuales, 5-10 posiciones bien elegidas es suficiente.' },
+                { q: '¿Con qué frecuencia debo revisar y rebalancear mi portafolio?', a: 'Para la mayoría de los inversores de largo plazo, una revisión trimestral es suficiente. Rebalancear con demasiada frecuencia genera costos de transacción y puede interferir con las tesis de largo plazo. Una buena regla: rebalanceá cuando algún activo se desvíe más de un 5% de su allocación objetivo.' },
+            ]},
+        ],
+    },
+
+    'bonos-soberanos-argentinos-al30-gd30': {
+        title: 'Bonos Soberanos Argentinos AL30 y GD30: Guía para Invertir en Renta Fija',
+        description: 'Guía completa sobre los bonos soberanos AL30 y GD30: qué son, cómo cotizan, por qué se usan para el dólar MEP y CCL, sus riesgos reales y cómo incorporarlos a un portafolio equilibrado.',
+        keywords: ['al30 qué es', 'gd30 bono argentino', 'bonos soberanos argentina', 'como invertir al30', 'bono al30 dólar mep', 'renta fija argentina', 'bonos en dólares argentina', 'diferencia al30 gd30', 'ley argentina bonos ley nueva york', 'invertir renta fija argentina 2026'],
+        date: '8 Abr 2026',
+        dateISO: '2026-04-08T00:00:00Z',
+        category: 'Mercado Argentino',
+        accentColor: 'blue',
+        subtitle: 'El AL30 y el GD30 son los bonos soberanos argentinos más operados del mercado local. Entenderlos es clave para acceder al dólar MEP, construir exposición a renta fija en dólares y navegar el riesgo soberano argentino.',
+        blocks: [
+            { t: 'h2', text: '¿Qué Son los Bonos Soberanos Argentinos?' },
+            { t: 'p', html: 'Los <strong>bonos soberanos</strong> son instrumentos de deuda emitidos por el Estado Nacional argentino. Al comprar un bono soberano, le prestás dinero al Estado a cambio de una tasa de interés (cupón) y la devolución del capital al vencimiento. Son instrumentos de <strong>renta fija</strong> porque el flujo de pagos está predeterminado al momento de la emisión.' },
+            { t: 'p', html: 'A diferencia de las acciones o <a href="/blog/cedears-guia-completa-2026" title="CEDEARs: guía completa para el inversor argentino">CEDEARs</a>, los bonos no representan participación en una empresa. Representan una deuda del Estado. Su riesgo principal no es la volatilidad de una empresa, sino el <strong>riesgo soberano</strong>: la capacidad y voluntad del Estado de cumplir sus compromisos de pago.' },
+            { t: 'h2', text: 'AL30 y GD30: Las Diferencias Clave' },
+            { t: 'p', html: 'El <strong>AL30</strong> (Bono del Estado Nacional en Dólares Ley Argentina 2030) y el <strong>GD30</strong> (Bono del Estado Nacional en Dólares Ley Nueva York 2030) son los dos bonos soberanos más operados en Argentina. Ambos pagan en dólares y vencen en 2030, pero difieren en un aspecto fundamental: la ley bajo la cual se rigen.' },
+            { t: 'table', headers: ['Dimensión', 'AL30', 'GD30'], rows: [
+                ['Denominación legal', 'Ley Argentina', 'Ley Nueva York (EE.UU.)'],
+                ['¿Dónde cotiza en USD?', 'BYMA (Argentina)', 'NYSE/Euroclear (exterior)'],
+                ['Acceso MEP', 'Sí — operación local', 'Sí — operación local'],
+                ['Acceso CCL', 'Limitado', 'Sí — operación exterior'],
+                ['Precio típico en USD', 'Ligeramente menor', 'Ligeramente mayor'],
+                ['Riesgo de default', 'Mayor — ley local', 'Menor — jurisdicción extranjera'],
+                ['Liquidez local', 'Muy alta', 'Alta'],
+            ]},
+            { t: 'p', html: 'La diferencia de precio entre AL30 y GD30 refleja la <strong>"prima de jurisdicción"</strong>: el mercado paga más por el GD30 porque, en caso de default soberano, los tenedores de bonos bajo ley de Nueva York tienen mayor capacidad de litigar contra el Estado argentino en tribunales extranjeros. Los episodios de 2001 y 2020 demuestran que esta distinción no es teórica.' },
+            { t: 'h2', text: '¿Por Qué Se Usan el AL30 y GD30 para el Dólar MEP y CCL?' },
+            { t: 'p', html: 'La razón es estructural: el AL30 y el GD30 cotizan <em>en dos monedas</em> en el mercado local. Podés comprarlos en pesos (tramo ARS) y venderlos en dólares (tramo USD), o viceversa. Esta dualidad de cotización es exactamente lo que permite el mecanismo del <a href="/blog/dolar-mep-vs-ccl-diferencias" title="Dólar MEP vs CCL: diferencias clave">Dólar MEP y el Dólar CCL</a>.' },
+            { t: 'ul', items: [
+                '<strong>Para el MEP:</strong> comprás AL30 o GD30 en pesos en Argentina → esperás el período de parking → vendés en dólares en Argentina. Los USD quedan en tu cuenta comitente local.',
+                '<strong>Para el CCL:</strong> comprás GD30 en pesos en Argentina → esperás el parking → vendés en dólares en el exterior (NYSE o Euroclear). Los USD quedan en tu cuenta offshore.',
+            ]},
+            { t: 'h2', text: 'Cómo Se Calcula el Rendimiento de un Bono' },
+            { t: 'p', html: 'Los bonos no se analizan por su precio sino por su <strong>Tasa Interna de Retorno (TIR)</strong> o <em>yield to maturity</em>: la tasa de rendimiento implícita si comprás el bono al precio actual y lo mantenés hasta el vencimiento, cobrando todos los cupones. Esta tasa está inversamente relacionada con el precio: cuando el precio sube, la TIR baja y viceversa.' },
+            { t: 'formula', formula: 'Precio del Bono = Σ [Cupón / (1 + TIR)^t] + [Valor Nominal / (1 + TIR)^n]', description: 'Donde t es cada período de pago de cupones y n es el vencimiento. Cuanto mayor es el riesgo percibido del emisor (ej. Argentina), mayor es la TIR que exige el mercado y menor el precio.' },
+            { t: 'h2', text: 'Riesgos de Invertir en Bonos Soberanos Argentinos' },
+            { t: 'ul', items: [
+                '<strong>Riesgo de default:</strong> Argentina tiene 9 defaults soberanos en su historia. El más reciente fue en 2020. La probabilidad de un nuevo evento de estrés es un riesgo real que el mercado descuenta en la TIR.',
+                '<strong>Riesgo de tipo de cambio:</strong> aunque el bono está denominado en USD, comprarlo en pesos implica exposición al tipo de cambio. Un cambio en las brechas entre <a href="/blog/dolar-mep-vs-ccl-diferencias" title="Dólar MEP vs CCL: diferencias clave">MEP, CCL y oficial</a> afecta el retorno en términos reales.',
+                '<strong>Riesgo de duración:</strong> los bonos con vencimiento más largo son más sensibles a cambios en las tasas de interés. Si la TIR sube un 1%, los bonos de mayor duration caen más en precio.',
+                '<strong>Riesgo de liquidez:</strong> aunque el AL30 y GD30 son los más líquidos del mercado local, en momentos de pánico la liquidez puede reducirse drásticamente y los spreads bid-ask se amplían.',
+                '<strong>Riesgo regulatorio:</strong> el BCRA y la CNV pueden modificar las condiciones de operación, parking y acceso a los tramos en USD.',
+            ]},
+            { t: 'h2', text: 'Tratamiento Impositivo de los Bonos' },
+            { t: 'warning', text: 'El régimen impositivo sobre bonos soberanos argentinos puede cambiar. Lo siguiente es orientativo y puede estar desactualizado. Consultá siempre a un contador matriculado antes de tomar decisiones.' },
+            { t: 'p', html: 'Bajo la normativa vigente al momento de redacción, las ganancias de capital por la venta de bonos públicos (diferencia entre precio de compra y precio de venta) estaban <strong>exentas del Impuesto a las Ganancias para personas físicas residentes</strong>. Sin embargo, los intereses (cupones) pueden tener tratamiento diferente. Las personas jurídicas tienen tratamiento distinto al de las personas físicas.' },
+            { t: 'h2', text: 'Los Bonos en un Portafolio Equilibrado' },
+            { t: 'p', html: 'Los bonos soberanos argentinos tienen un comportamiento singular en el contexto de un portafolio local. No ofrecen la "seguridad" clásica de la renta fija de países desarrollados, pero sí ofrecen <strong>exposición a dólares con alta liquidez</strong> y la posibilidad de capturar mejoras en el riesgo soberano (compression de spread) cuando el contexto macroeconómico mejora.' },
+            { t: 'p', html: 'Dentro de una estrategia de <a href="/blog/como-armar-portafolio-desde-cero-argentina" title="Cómo armar un portafolio de inversiones en Argentina">armado de portafolio</a>, los bonos soberanos argentinos suelen ocupar el rol de "renta fija de alto rendimiento con riesgo soberano": mayor rentabilidad que un bono del tesoro americano, pero con riesgo de default no despreciable. No son sustitutos del cash o los bonos investment grade.' },
+            { t: 'callout', title: 'Seguí tus bonos con valuación real', body: 'PRAGMA.investments valúa tu posición en AL30, GD30 y otros bonos soberanos a precio de mercado en tiempo real, en ARS, MEP y CCL simultáneamente.', cta: { href: '/pricing', label: 'Empezar gratis' } },
+            { t: 'faq', items: [
+                { q: '¿Cuál es la diferencia entre AL30 y AL30D?', a: 'El AL30D es el tramo del AL30 que cotiza en dólares en el mercado local (la "D" indica dólares). El AL30 base cotiza en pesos. Son el mismo bono subyacente pero en distintos tramos de moneda. La relación entre ambos precios determina el tipo de cambio implícito MEP.' },
+                { q: '¿Puedo comprar AL30 o GD30 con un broker digital como Lemon o Cocos?', a: 'Depende del broker. La mayoría de los brokers habilitados por la CNV (IOL, PPI, Cocos Capital, Balanz, entre otros) permiten operar bonos soberanos. Algunos brokers enfocados en cripto pueden no tener acceso al mercado de capitales regulado. Verificá las habilitaciones de tu broker antes de operar.' },
+                { q: '¿Cuándo conviene comprar bonos soberanos argentinos vs CEDEARs?', a: 'Los bonos son preferibles cuando querés exposición en dólares con un flujo de pagos predeterminado (cupones periódicos), cuando el contexto macro favorece la compresión del riesgo soberano, o cuando necesitás el instrumento para una operación MEP/CCL. Los CEDEARs son preferibles para capturar crecimiento de empresas globales con cobertura cambiaria. No son sustitutos entre sí.' },
+            ]},
         ],
     },
 }
@@ -297,6 +494,20 @@ function renderBlock(block: Block, index: number, accentColor: string) {
                     <p className="text-yellow-200/80 text-sm mb-0">⚠️ {block.text}</p>
                 </div>
             )
+        case 'faq':
+            return (
+                <div key={index} className="not-prose my-10">
+                    <h2 className="text-xl font-bold text-white mb-5">Preguntas Frecuentes</h2>
+                    <div className="space-y-3">
+                        {block.items.map((item, i) => (
+                            <div key={i} className="border border-zinc-800 rounded-xl p-5 bg-zinc-950/30">
+                                <p className="font-semibold text-zinc-100 text-sm mb-2">{item.q}</p>
+                                <p className="text-zinc-400 text-sm leading-relaxed m-0">{item.a}</p>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )
         default:
             return null
     }
@@ -320,12 +531,17 @@ export default async function BlogPost({ params }: Props) {
         url,
         image: {
             '@type': 'ImageObject',
-            url: 'https://pragma.investments/opengraph-image',
+            url: `https://pragma.investments/blog/${slug}/opengraph-image`,
             width: 1200,
             height: 630,
         },
         mainEntityOfPage: { '@type': 'WebPage', '@id': url },
-        author: { '@type': 'Organization', name: 'PRAGMA.investments', url: 'https://pragma.investments' },
+        author: {
+            '@type': 'Person',
+            '@id': 'https://pragma.investments/autor/elias-mateo',
+            name: 'Elías Mateo',
+            url: 'https://pragma.investments/autor/elias-mateo',
+        },
         publisher: {
             '@type': 'Organization',
             name: 'PRAGMA.investments',
@@ -336,6 +552,19 @@ export default async function BlogPost({ params }: Props) {
         keywords: post.keywords.join(', '),
         isAccessibleForFree: true,
     }
+
+    const faqBlocks = post.blocks.filter(
+        (b): b is { t: 'faq'; items: Array<{ q: string; a: string }> } => b.t === 'faq',
+    )
+    const faqSchema = faqBlocks.length > 0 ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: faqBlocks.flatMap(b => b.items).map(item => ({
+            '@type': 'Question',
+            name: item.q,
+            acceptedAnswer: { '@type': 'Answer', text: item.a },
+        })),
+    } : null
 
     const breadcrumbSchema = {
         '@context': 'https://schema.org',
@@ -361,6 +590,7 @@ export default async function BlogPost({ params }: Props) {
         <div className={`min-h-screen bg-black text-white pt-24 pb-16 px-6 relative ${selectionColor}`}>
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
+            {faqSchema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />}
             <div className={`absolute top-0 right-1/4 w-[600px] h-[600px] ${glowColor} blur-[150px] rounded-full pointer-events-none`} />
 
             <article className="max-w-3xl mx-auto relative z-10">
