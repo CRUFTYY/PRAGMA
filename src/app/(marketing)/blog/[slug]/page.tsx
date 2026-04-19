@@ -430,42 +430,42 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 function renderBlock(block: Block, index: number, accentColor: string) {
     switch (block.t) {
         case 'h2':
-            return <h2 key={index}>{block.text}</h2>
+            return <h2 key={index} className="text-2xl md:text-3xl mt-16 mb-6 font-bold text-white tracking-tight">{block.text}</h2>
         case 'h3':
-            return <h3 key={index}>{block.text}</h3>
+            return <h3 key={index} className="text-xl mt-12 mb-4 font-bold text-white tracking-tight">{block.text}</h3>
         case 'p':
-            return <p key={index} dangerouslySetInnerHTML={{ __html: block.html }} />
+            return <p key={index} className="mb-8 text-[17px] md:text-lg leading-[1.85] text-zinc-300" dangerouslySetInnerHTML={{ __html: block.html }} />
         case 'ul':
             return (
-                <ul key={index}>
+                <ul key={index} className="mb-10 space-y-4 list-none pl-0">
                     {block.items.map((item, i) => (
-                        <li key={i} dangerouslySetInnerHTML={{ __html: item }} />
+                        <li key={i} className="text-[17px] md:text-lg leading-[1.85] text-zinc-300 relative pl-6 before:content-[''] before:absolute before:left-1 before:top-[14px] before:w-1.5 before:h-1.5 before:bg-zinc-500 before:rounded-full" dangerouslySetInnerHTML={{ __html: item }} />
                     ))}
                 </ul>
             )
         case 'formula':
             return (
-                <div key={index} className="bg-zinc-900 border border-zinc-700 rounded-xl p-6 my-6 font-mono">
-                    <div className="text-white text-sm md:text-base font-semibold mb-2">{block.formula}</div>
-                    <div className="text-zinc-400 text-sm font-sans">{block.description}</div>
+                <div key={index} className="bg-zinc-900/80 border border-zinc-700/50 rounded-xl p-6 md:p-8 my-10 font-mono shadow-lg shadow-black/20">
+                    <div className="text-white text-sm md:text-base font-semibold mb-3">{block.formula}</div>
+                    <div className="text-zinc-400 text-sm font-sans leading-relaxed">{block.description}</div>
                 </div>
             )
         case 'table':
             return (
-                <div key={index} className="overflow-x-auto my-6">
-                    <table className="w-full text-sm border-collapse">
+                <div key={index} className="overflow-x-auto my-10 border border-zinc-800 rounded-xl">
+                    <table className="w-full text-sm border-collapse min-w-[600px]">
                         <thead>
-                            <tr className="bg-zinc-900">
+                            <tr className="bg-zinc-900/80 border-b border-zinc-800">
                                 {block.headers.map((h, i) => (
-                                    <th key={i} className="p-3 text-left text-zinc-300 border border-zinc-800 font-semibold">{h}</th>
+                                    <th key={i} className="p-4 text-left text-zinc-300 font-semibold">{h}</th>
                                 ))}
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody className="divide-y divide-zinc-800">
                             {block.rows.map((row, ri) => (
                                 <tr key={ri} className="hover:bg-zinc-900/40 transition-colors">
                                     {row.map((cell, ci) => (
-                                        <td key={ci} className="p-3 text-zinc-400 border border-zinc-800">{cell}</td>
+                                        <td key={ci} className="p-4 text-zinc-400 leading-relaxed">{cell}</td>
                                     ))}
                                 </tr>
                             ))}
@@ -475,34 +475,35 @@ function renderBlock(block: Block, index: number, accentColor: string) {
             )
         case 'callout':
             return (
-                <div key={index} className={`bg-zinc-900/50 border border-${accentColor}-500/20 p-6 rounded-xl my-8`}>
-                    <h3 className="text-xl font-bold text-white mb-2 mt-0">{block.title}</h3>
-                    <p className={`text-zinc-400 ${block.cta ? 'mb-4' : 'mb-0'}`}>{block.body}</p>
+                <div key={index} className={`bg-zinc-900/40 border border-${accentColor}-500/30 p-8 rounded-2xl my-12 shadow-lg shadow-${accentColor}-900/5`}>
+                    <h3 className="text-xl font-bold text-white mb-3 mt-0">{block.title}</h3>
+                    <p className={`text-zinc-300 text-[17px] leading-[1.8] ${block.cta ? 'mb-6' : 'mb-0'}`}>{block.body}</p>
                     {block.cta && (
                         <a
                             href={block.cta.href}
-                            className={`inline-flex items-center gap-2 text-sm font-semibold text-${accentColor}-400 hover:text-${accentColor}-300 transition-colors no-underline`}
+                            className={`inline-flex items-center gap-2 text-sm font-bold text-${accentColor}-400 hover:text-${accentColor}-300 transition-colors no-underline uppercase tracking-wide`}
                         >
-                            {block.cta.label} <span>→</span>
+                            {block.cta.label} <span className="text-lg leading-none transition-transform hover:translate-x-1">→</span>
                         </a>
                     )}
                 </div>
             )
         case 'warning':
             return (
-                <div key={index} className="bg-yellow-950/30 border border-yellow-600/30 p-5 rounded-xl my-6">
-                    <p className="text-yellow-200/80 text-sm mb-0">⚠️ {block.text}</p>
+                <div key={index} className="bg-yellow-950/20 border border-yellow-600/30 p-6 md:p-8 rounded-xl my-10 flex items-start gap-4">
+                    <span className="text-2xl leading-none mt-0.5">⚠️</span>
+                    <p className="text-yellow-200/90 text-[17px] leading-[1.8] m-0">{block.text}</p>
                 </div>
             )
         case 'faq':
             return (
-                <div key={index} className="not-prose my-10">
-                    <h2 className="text-xl font-bold text-white mb-5">Preguntas Frecuentes</h2>
-                    <div className="space-y-3">
+                <div key={index} className="not-prose my-16">
+                    <h2 className="text-2xl md:text-3xl font-bold text-white mb-8 tracking-tight">Preguntas Frecuentes</h2>
+                    <div className="space-y-5">
                         {block.items.map((item, i) => (
-                            <div key={i} className="border border-zinc-800 rounded-xl p-5 bg-zinc-950/30">
-                                <p className="font-semibold text-zinc-100 text-sm mb-2">{item.q}</p>
-                                <p className="text-zinc-400 text-sm leading-relaxed m-0">{item.a}</p>
+                            <div key={i} className="border border-zinc-800 rounded-2xl p-6 md:p-8 bg-zinc-950/50 hover:bg-zinc-900/50 transition-colors">
+                                <p className="font-bold text-zinc-100 text-lg mb-3">{item.q}</p>
+                                <p className="text-zinc-400 text-[17px] leading-[1.85] m-0">{item.a}</p>
                             </div>
                         ))}
                     </div>
@@ -608,7 +609,12 @@ export default async function BlogPost({ params }: Props) {
                     </p>
                 </header>
 
-                <div className={`prose prose-invert prose-${accent} max-w-none text-zinc-300 leading-relaxed`}>
+                <div className={`
+                    prose prose-invert max-w-none text-zinc-300
+                    [&_strong]:text-white
+                    [&_:is(p,li)_a]:relative [&_:is(p,li)_a]:inline [&_:is(p,li)_a]:font-medium [&_:is(p,li)_a]:text-${accent}-300 [&_:is(p,li)_a]:no-underline [&_:is(p,li)_a]:bg-${accent}-500/10 [&_:is(p,li)_a]:border [&_:is(p,li)_a]:border-${accent}-500/30 [&_:is(p,li)_a]:px-2 [&_:is(p,li)_a]:py-[2px] [&_:is(p,li)_a]:rounded-md hover:[&_:is(p,li)_a]:bg-${accent}-500/20 hover:[&_:is(p,li)_a]:border-${accent}-500/50 [&_:is(p,li)_a]:transition-all
+                    [&_:is(p,li)_a]:after:content-['↗'] [&_:is(p,li)_a]:after:ml-1 [&_:is(p,li)_a]:after:font-sans [&_:is(p,li)_a]:after:text-[10px] [&_:is(p,li)_a]:after:opacity-70
+                `}>
                     {post.blocks.map((block, i) => renderBlock(block, i, accent))}
                 </div>
             </article>
