@@ -32,7 +32,7 @@ export default function Footer() {
                     <span className="text-zinc-800 hidden sm:inline" aria-hidden="true">•</span>
                     <Link href="/contact" className="hover:text-white hover:-translate-y-px transition-all duration-[var(--transition-base)] focus-visible:outline-none focus-visible:text-white shrink-0">Contacto</Link>
                     <span className="text-zinc-800 hidden sm:inline" aria-hidden="true">•</span>
-                    <Link href="/autor/elias-mateo" className="hover:text-white hover:-translate-y-px transition-all duration-[var(--transition-base)] focus-visible:outline-none focus-visible:text-white shrink-0 text-emerald-400">Autor</Link>
+                    <Link href="/autor/elias-mateo" className="hover:text-white hover:-translate-y-px transition-all duration-[var(--transition-base)] focus-visible:outline-none focus-visible:text-white shrink-0">Autor</Link>
                 </div>
 
                 {/* Centered Authorship */}
