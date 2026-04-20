@@ -833,7 +833,7 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
                 )}
 
                 {/* Descontar de liquidez */}
-                {((txType === 'BUY' && assetType !== 'FIAT') || txType === 'ADJUSTMENT') && (
+                {((txType === 'BUY' && assetType !== 'FIAT') || txType === 'ADJUSTMENT' || (txType === 'DEPOSIT' && assetType === 'FIAT')) && (
                     <div className="space-y-3">
                         <div
                             className="group flex items-start gap-4 p-5 rounded-2xl bg-zinc-900/30 border border-zinc-800/50 hover:border-zinc-700/50 transition-all cursor-pointer"
@@ -848,19 +848,21 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
                             <div className="flex-1 space-y-1">
                                 <div className="flex items-center gap-2">
                                     <span className="text-sm font-bold text-white">
-                                        {txType === 'ADJUSTMENT' ? 'Sumar al saldo de liquidez actual' : 'Descontar de la liquidez'}
+                                        {txType === 'ADJUSTMENT' ? 'Sumar al saldo de liquidez actual' : txType === 'DEPOSIT' ? 'Registrar como liquidez disponible' : 'Descontar de la liquidez'}
                                     </span>
                                     <Info className="w-3.5 h-3.5 text-zinc-500" />
                                 </div>
                                 <p className="text-xs text-zinc-500 leading-relaxed">
                                     {txType === 'ADJUSTMENT'
                                         ? 'Si se activa, el ajuste se sumará como efectivo disponible en tu billetera. Si no, solo afectará el ROI histórico.'
-                                        : 'Usa el saldo disponible en tu cuenta para financiar esta compra.'}
+                                        : txType === 'DEPOSIT'
+                                            ? 'El depósito se sumará al saldo de liquidez del portafolio seleccionado.'
+                                            : 'Usa el saldo disponible en tu cuenta para financiar esta compra.'}
                                 </p>
                             </div>
                         </div>
 
-                        {txType === 'BUY' && deductFromCash && !batchMode && qty && price && (
+                        {(txType === 'BUY' || (txType === 'DEPOSIT' && assetType === 'FIAT')) && deductFromCash && !batchMode && qty && price && (
                             <div className="p-4 rounded-xl bg-black/40 border border-white/5 space-y-2 animate-in fade-in slide-in-from-top-2 duration-300">
                                 {useLeverage && leverage > 1 ? (
                                     <>
