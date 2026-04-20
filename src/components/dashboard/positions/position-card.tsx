@@ -23,8 +23,17 @@ export function PositionCard({ position, portfolioId, isHistorical = false, hist
 
     const pnl = isHistorical ? (position.realizedPL || 0) : (position.unrealizedPL || 0)
     const isPositive = pnl >= 0
-    const pnlPercent = isHistorical 
-        ? (position.totalCost > 0 ? (pnl / position.totalCost) * 100 : 0)
+    const pnlPercent = isHistorical
+        ? (() => {
+            // Use cumulative cost basis tracked at close time; fall back to abs(totalCost)
+            const base = position.realizedCost && position.realizedCost > 0
+                ? position.realizedCost
+                : Math.abs(position.totalCost);
+            if (base === 0) return 0;
+            const leverage = position.leverage && position.leverage > 1 ? position.leverage : 1;
+            const margin = leverage > 1 ? base / leverage : base;
+            return (pnl / margin) * 100;
+        })()
         : (position.unrealizedPLPercent || 0)
 
     const handleShare = () => {
@@ -54,9 +63,12 @@ export function PositionCard({ position, portfolioId, isHistorical = false, hist
         })
     }
 
-    const currentPrice = isHistorical 
-        ? position.averageCost + (pnl / (position.quantity || 1)) 
-        : position.currentValue && position.quantity ? position.currentValue / position.quantity : 0
+    const currentPrice = isHistorical
+        ? position.averageCost + (pnl / (Math.abs(position.quantity) || 1))
+        : position.currentPrice
+            || (position.currentValue && position.quantity
+                ? Math.abs(position.currentValue) / Math.abs(position.quantity)
+                : 0)
 
     return (
         <motion.div 
@@ -168,10 +180,16 @@ export function PositionCard({ position, portfolioId, isHistorical = false, hist
                     <p className="text-[9px] text-zinc-500 uppercase tracking-widest font-bold mb-1.5">Inversión</p>
                     <div>
                         <p className="text-[10px] text-zinc-600 mb-1 leading-none">
-                            <PrivacyMask value={`(${position.quantity.toFixed(4)} nom.)`} />
+                            <PrivacyMask value={`(${Math.abs(position.quantity).toFixed(4)} nom.)`} />
                         </p>
                         <p className="text-sm font-bold text-white font-mono leading-none tracking-tight">
-                            <PrivacyMask value={formatCurrency(position.totalCost)} />
+                            <PrivacyMask value={formatCurrency(
+                                position.isShort
+                                    ? (position.leverage && position.leverage > 1
+                                        ? Math.abs(position.totalCost) / position.leverage
+                                        : Math.abs(position.totalCost))
+                                    : (isHistorical ? (position.realizedCost || Math.abs(position.totalCost)) : position.totalCost)
+                            )} />
                         </p>
                     </div>
                 </div>

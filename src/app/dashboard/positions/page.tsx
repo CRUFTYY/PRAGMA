@@ -60,17 +60,33 @@ export default async function PositionsPage() {
             const qtyNum = pos.quantity.toNumber();
             const isShort = !!(pos as any).isShort;
             const leverage = (pos as any).leverage || 1;
-            const currentPrice = marketPrices[pos.symbol] || Math.abs(pos.averageCost.toNumber());
-            const nocional = qtyNum * currentPrice; // negativo para shorts
-            const pl = nocional - pos.totalCost.toNumber();
+            const price = marketPrices[pos.symbol] || Math.abs(pos.averageCost.toNumber());
             const absTotalCost = Math.abs(pos.totalCost.toNumber());
             const margin = leverage > 1 ? absTotalCost / leverage : absTotalCost;
+
+            let pl: number;
+            let displayValue: number;
+
+            if (isShort) {
+                // Profit when price falls: openNocional > currentNocional
+                const openNocional = absTotalCost;
+                const currentNocional = Math.abs(qtyNum) * price;
+                pl = openNocional - currentNocional;
+                displayValue = leverage > 1
+                    ? Math.max(margin + pl, 0)  // equity (margen ± PnL) para leveraged
+                    : currentNocional;           // costo de recompra para non-leveraged
+            } else {
+                pl = qtyNum * price - pos.totalCost.toNumber();
+                displayValue = qtyNum * price;
+            }
+
             const unPlPct = margin === 0 ? 0 : (pl / margin) * 100;
-            // Valor que se muestra: margen para apalancados, nocional para el resto
-            const displayValue = leverage > 1 ? Math.abs(nocional) / leverage : nocional;
+            const nocional = qtyNum * price;
+
             return {
                 ...pos,
                 currentValue: { toNumber: () => displayValue },
+                currentPrice: { toNumber: () => price },
                 nocionalValue: { toNumber: () => nocional },
                 unrealizedPL: { toNumber: () => pl },
                 unrealizedPLPercent: { toNumber: () => unPlPct }

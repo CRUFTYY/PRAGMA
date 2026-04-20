@@ -23,9 +23,14 @@ export function HistoricalPositionsList({ positions }: { positions: SerializedAs
                     // For historical, unrealizedPL is 0 or null, realizedPL has the final PNL.
                     const pnl = pos.realizedPL || 0;
                     const isPositive = pnl >= 0;
-                    // Total return % based on the cost base
-                    const pnlPercent = pos.totalCost > 0 ? (pnl / pos.totalCost) * 100 : 0;
-                    const finalCap = pos.totalCost + pnl;
+                    // Use realizedCost (cost basis at close) for %; totalCost is 0 after full close
+                    const base = pos.realizedCost && pos.realizedCost > 0
+                        ? pos.realizedCost
+                        : Math.abs(pos.totalCost);
+                    const leverage = pos.leverage && pos.leverage > 1 ? pos.leverage : 1;
+                    const margin = leverage > 1 ? base / leverage : base;
+                    const pnlPercent = margin > 0 ? (pnl / margin) * 100 : 0;
+                    const finalCap = (pos.realizedCost || Math.abs(pos.totalCost)) + pnl;
 
                     return (
                         <div key={`hist-${symbol}`} className="grid grid-cols-2 md:grid-cols-5 items-center px-4 py-4 md:py-5 bg-[#121215] border border-white/[0.05] hover:bg-[#18181C] hover:border-white/10 rounded-2xl transition-all shadow-lg hover:shadow-[0_8px_30px_rgba(0,0,0,0.4)]">
