@@ -260,46 +260,100 @@ export function usePortfolioMetrics({
             liqScore = Math.max(0, 90 - (fiatPct - 30) * 1.5); // Drops faster
         }
 
-        // 2. Diversificación (Riesgo de Concentración)
-        const nonFiatAssets = valued.filter(p => (p.type || 'STOCK').toUpperCase() !== 'FIAT');
-        const totalNonFiat = nonFiatAssets.reduce((sum, p) => sum + (currency === 'USD' ? p.currentValue : p.currentValueARS), 0);
-        let maxAllocationPct = 0;
-        let activeAssetCount = 0;
-        
-        if (totalNonFiat > 0) {
-            const maxVal = Math.max(...nonFiatAssets.map(p => (currency === 'USD' ? p.currentValue : p.currentValueARS)));
-            activeAssetCount = nonFiatAssets.filter(p => (currency === 'USD' ? p.currentValue : p.currentValueARS) > 0).length;
-            maxAllocationPct = (maxVal / totalNonFiat) * 100;
+        // 2. Diversificación (Riesgo de Concentración) — v3
+        // Tres componentes independientes que capturan realidades distintas:
+        //   A) Diversidad de TIPOS de activo (STOCK / BOND / CRYPTO) — 35 pts
+        //      10 stocks tech = peor que 5 stocks + 2 bonos + algo de cripto.
+        //      La correlación entre activos del mismo tipo destruye la diversificación real.
+        //   B) Cantidad de posiciones significativas (sin dust) — 35 pts
+        //      3 empresas = concentrado, sin importar que sean "buenas".
+        //   C) Concentración del activo dominante — 30 pts
+        //      MSFT al 65% del portafolio no-FIAT = riesgo de nombre individual alto.
+
+        const nonFiatAssets = valued.filter(p => (p.type || 'STOCK').toUpperCase() !== 'FIAT')
+        const totalNonFiat = nonFiatAssets.reduce((sum, p) => sum + (currency === 'USD' ? p.currentValue : p.currentValueARS), 0)
+
+        // Excluir dust (< 0.5% del non-FIAT) del conteo real
+        const DUST_THRESHOLD_PCT = 0.5
+        const meaningfulAssets = totalNonFiat > 0
+            ? nonFiatAssets.filter(p => {
+                const val = currency === 'USD' ? p.currentValue : p.currentValueARS
+                return val > 0 && (val / totalNonFiat * 100) >= DUST_THRESHOLD_PCT
+            })
+            : []
+
+        const activeAssetCount = meaningfulAssets.length
+        let maxAllocationPct = 0
+
+        if (totalNonFiat > 0 && meaningfulAssets.length > 0) {
+            const maxVal = Math.max(...meaningfulAssets.map(p => currency === 'USD' ? p.currentValue : p.currentValueARS))
+            maxAllocationPct = (maxVal / totalNonFiat) * 100
         }
-        
-        // Diversification Score Math (Strict):
-        // Needs multiple assets to even qualify for 100.
-        let baseCountScore = 0;
-        if (activeAssetCount === 1) baseCountScore = 20;
-        else if (activeAssetCount === 2) baseCountScore = 40;
-        else if (activeAssetCount === 3) baseCountScore = 55;
-        else if (activeAssetCount === 4) baseCountScore = 65;
-        else if (activeAssetCount >= 5 && activeAssetCount <= 9) baseCountScore = 75 + (activeAssetCount - 5) * 2.5;
-        else if (activeAssetCount >= 10) baseCountScore = 90 + (activeAssetCount - 10) * 2;
-        baseCountScore = Math.min(100, baseCountScore);
 
-        // Penalty for dominant asset (> 15% is bad)
-        const allocPenalty = maxAllocationPct > 15 ? (maxAllocationPct - 15) * 1.5 : 0;
-        const divScore = totalNonFiat === 0 ? 0 : Math.max(0, baseCountScore - allocPenalty);
+        // Componente A — Diversidad de TIPOS de activo no-FIAT (0–35 pts)
+        // STOCK, BOND y CRYPTO pertenecen a clases de riesgo distintas y descorrelacionadas.
+        // Solo equities = todo el portafolio se mueve bajo los mismos drivers macro.
+        // Bonus de convergencia: tener BONDs o cash-equivalents aporta protección real.
+        const presentTypes = new Set(
+            meaningfulAssets.map(p => (p.type || 'STOCK').toUpperCase())
+        )
+        const typeCount = presentTypes.size
+        // 1 tipo: sólo stocks (o sólo crypto) → sin descorrelación real entre clases
+        // 2 tipos: stocks + algo (bonds o crypto) → algo de cobertura
+        // 3 tipos: stocks + bonds + crypto → descorrelación máxima alcanzable en PRAGMA
+        let typeDiversityScore = 0
+        if (typeCount === 0) typeDiversityScore = 0
+        else if (typeCount === 1) typeDiversityScore = 8   // Un solo tipo: muy concentrado
+        else if (typeCount === 2) typeDiversityScore = 22  // Dos tipos: diversificación básica
+        else if (typeCount >= 3) typeDiversityScore = 35   // Tres tipos: diversificación real
 
-        // 3. Control de Riesgo (Volatilidad y Estabilidad)
-        // Penalize Crypto > 5% and Equities > 60% (lack of safe havens)
-        const cryptoPenalty = cryptoPct > 5 ? (cryptoPct - 5) * 2 : 0;
-        const equityPenalty = stockPct > 60 ? Math.min(40, (stockPct - 60) * 1.5) : 0; // Cap penalty at 40
-        const riskScore = Math.max(0, 100 - cryptoPenalty - equityPenalty);
+        // Bonus por tener BONDs (activo anti-correlacionado con equity en crisis)
+        const hasBonds = presentTypes.has('BOND')
+        if (hasBonds && typeDiversityScore < 35) typeDiversityScore = Math.min(35, typeDiversityScore + 8)
 
-        // 4. Motor de Crecimiento (Acciones/Equities)
-        // Optimal > 60% for full growth engine.
-        const growthScore = stockPct >= 60 ? 100 : (stockPct / 60) * 100;
+        // Componente B — Cantidad de posiciones individuales significativas (0–35 pts)
+        // 2-3 posiciones = riesgo de empresa individual muy alto (fraude, quiebra, evento)
+        // Mínimo recomendado para un portafolio accionario: 8-10 posiciones
+        let countScore = 0
+        if      (activeAssetCount === 0) countScore = 0
+        else if (activeAssetCount === 1) countScore = 4
+        else if (activeAssetCount === 2) countScore = 8
+        else if (activeAssetCount === 3) countScore = 12
+        else if (activeAssetCount === 4) countScore = 17
+        else if (activeAssetCount === 5) countScore = 22
+        else if (activeAssetCount === 6) countScore = 26
+        else if (activeAssetCount === 7) countScore = 29
+        else if (activeAssetCount === 8) countScore = 32
+        else if (activeAssetCount === 9) countScore = 34
+        else if (activeAssetCount >= 10) countScore = 35
 
-        // 5. Rendimiento (Eficiencia Global Estricta)
-        // 0% ROI = 50. +40% ROI = 100. -40% ROI = 0.
-        const perfScore = Math.max(0, Math.min(100, 50 + (gROI / 40) * 50));
+        // Componente C — Concentración del activo dominante (0–30 pts)
+        // Óptimo: ningún activo supera el 20% del portafolio no-FIAT.
+        // Problema: un activo al 65% = exposición fatal a un único evento de empresa.
+        // La penalización es rápida: cada % por encima de 20% resta 0.75pts.
+        const concentrationScore = Math.max(0, 30 - Math.max(0, maxAllocationPct - 20) * 0.75)
+
+        const divScore = totalNonFiat === 0 ? 0 : Math.min(100, typeDiversityScore + countScore + concentrationScore)
+
+        // 3. Control de Riesgo (Volatilidad Estructural) — v2
+        // Threshold de equity: 60% (antes) → 80% (ahora).
+        // Razón: 60% stocks es el objetivo óptimo de Motor Crecimiento.
+        // Penalizar desde 60% creaba conflicto directo — era imposible maximizar ambos ejes.
+        // Penalizamos concentración extrema (>80%) y exceso de crypto (>10%).
+        const cryptoPenalty = cryptoPct > 10 ? Math.min(60, (cryptoPct - 10) * 2) : 0
+        const equityPenalty = stockPct > 80 ? Math.min(50, (stockPct - 80) * 2.5) : 0
+        const riskScore = Math.max(0, 100 - cryptoPenalty - equityPenalty)
+
+        // 4. Motor de Crecimiento (Acciones + Cripto) — v2
+        // Crypto recibe 50% del crédito como activo de crecimiento.
+        // 40% stocks + 40% crypto = growthPct 60 → score 100 (portafolio growth válido).
+        const growthPct = stockPct + cryptoPct * 0.5
+        const growthScore = growthPct >= 60 ? 100 : (growthPct / 60) * 100
+
+        // 5. Rendimiento (Eficiencia Global) — v2
+        // Rango ±25% ROI (antes ±40%). Más sensible a retornos reales de mercado:
+        // ROI 0% = 50 | ROI +10% = 70 | ROI +25% = 100 | ROI −25% = 0.
+        const perfScore = Math.max(0, Math.min(100, 50 + (gROI / 25) * 50))
 
         const radar = [
             { subject: 'Liquidez', A: Math.round(liqScore), fullMark: 100 },

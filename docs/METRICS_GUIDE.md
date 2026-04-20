@@ -6,62 +6,143 @@ Esta guía detalla la metodología y las fórmulas matemáticas utilizadas en **
 
 ## 1. Radar de Salud Patrimonial
 
-El Radar evalúa la estructura de tu portafolio a través de **5 dimensiones fundamentales**, otorgando un puntaje estricto de **0 a 100** para cada eje. Para lograr un portafolio de "Excelente Salud", es necesario mantener un balance institucional en todas sus áreas.
+El Radar evalúa la estructura del portafolio a través de **5 dimensiones fundamentales**, otorgando un puntaje de **0 a 100** para cada eje. El resultado se visualiza como un gráfico de araña (radar chart) con un indicador de salud general.
 
-El dashboard muestra el resultado como un gráfico de araña (radar chart) junto con un indicador de salud general.
+**Archivos clave:** `src/hooks/use-portfolio-metrics.ts` (cálculo de scores), `src/components/dashboard/coherence-radar.tsx` (visualización y score global).
+
+---
+
+### Score Global (Bottleneck Penalty)
+
+El score general **no es un promedio aritmético simple**. Usa una fórmula de penalización por cuello de botella:
+
+```
+scores = [Liquidez, Diversificación, Control Riesgo, Motor Crecimiento, Rentabilidad]
+media = promedio(scores)
+worstScore = mínimo(scores)
+weakPenaltyFactor = max(0, (50 - worstScore) / 50) × 0.5
+score_global = media × (1 - weakPenaltyFactor)
+```
+
+**Razón:** Un promedio aritmético puro permitiría que 4 dimensiones de 100 enmascaren una falla crítica (Diversificación=0 → score 80 "Excelente"). Con esta fórmula, si la dimensión más débil está bajo 50, aplica un descuento de hasta el 50% sobre la media — haciendo imposible alcanzar "Excelente" con fallas estructurales.
+
+**Umbrales:**
+- `≥ 75` → **Excelente Salud** (verde) — requiere que todas las dimensiones sean sólidas
+- `≥ 50` → **Salud Moderada** (ámbar)
+- `< 50` → **Desbalanceado** (rojo)
 
 ---
 
 ### 1.1. Liquidez (Cushion & Drag)
 Mide la eficiencia en la gestión del dinero en efectivo (FIAT).
 
-- **Objetivo:** Mantener "pólvora seca" para emergencias o caídas de mercado, sin incurrir en pérdida de valor adquisitivo por inflación (*cash drag*).
-- **Regla Matemática:**
-  - **100 pts (Perfecto):** La liquidez representa entre el **5% y el 20%** del patrimonio total.
-  - **Penalización por Iliquidez:** Cae agresivamente a 0 si la liquidez baja del 5% — riesgo inminente de ruina ante imprevistos.
-  - **Penalización por Exceso:** Cae gradualmente a partir del 20%, y más agresivamente a partir del 30%, castigando el costo inflacionario de mantener demasiado efectivo.
+- **Objetivo:** Mantener "pólvora seca" para emergencias sin incurrir en pérdida adquisitiva por inflación (*cash drag*).
+- **Rango óptimo:** 5% – 20% del patrimonio total = 100 pts.
+- **Por debajo del 5%:** Cae agresivamente a 0 (riesgo de ruina ante imprevistos).
+- **Por encima del 20%:** Cae gradualmente hasta el 30%, y más agresivamente más allá, castigando el *cash drag* inflacionario.
 
 ---
 
-### 1.2. Diversificación (Riesgo Idiosincrático)
-Penaliza la falta de distribución entre activos (excluyendo el efectivo), evitando portafolios hiper-concentrados.
+### 1.2. Diversificación (Riesgo Idiosincrático) — v3
 
-- **Objetivo:** Evitar que el colapso de un solo activo, sector o empresa destruya el patrimonio.
-- **Regla Matemática:**
-  - **Tope por Conteo:** Es matemáticamente imposible obtener 100/100 con menos de 10 posiciones. Con 1 o 2 activos en cartera, la diversificación no superará los 40 puntos.
-  - **Penalizador por Concentración:** Se evalúa el activo con mayor peso sobre el total invertido. Cada punto porcentual que supere el **15%** de las inversiones resta gravemente el puntaje, visibilizando la concentración extrema.
+Evalúa tres dimensiones independientes que capturan riesgos distintos:
+
+#### Componente A — Diversidad de Tipos de Activo (0–35 pts)
+STOCK, BOND y CRYPTO son clases de riesgo **descorrelacionadas**. Un portafolio 100% en acciones se mueve bajo los mismos drivers macro que otro portafolio 100% en acciones — independientemente de cuántas empresas tenga.
+
+| Tipos presentes (sin dust) | Puntos |
+|---|---|
+| 1 tipo (ej: solo STOCK) | 8 |
+| 2 tipos (ej: STOCK + BOND o CRYPTO) | 22 |
+| 3 tipos (STOCK + BOND + CRYPTO) | 35 |
+| Bonus adicional por tener BOND | +8 (hasta max 35) |
+
+#### Componente B — Cantidad de Posiciones Significativas (0–35 pts)
+Solo se cuentan posiciones **meaningfulAssets**: aquellas que representan ≥ 0.5% del total no-FIAT. Las posiciones "dust" (ej: $1 residual en AAPL) se excluyen del conteo para no inflar el score artificialmente.
+
+| Posiciones reales | Puntos |
+|---|---|
+| 1 | 4 |
+| 2 | 8 |
+| 3 | 12 |
+| 4 | 17 |
+| 5 | 22 |
+| 6 | 26 |
+| 7 | 29 |
+| 8 | 32 |
+| 9 | 34 |
+| ≥ 10 | 35 |
+
+#### Componente C — Concentración del Activo Dominante (0–30 pts)
+Evalúa el % del activo más pesado sobre el total no-FIAT. Tolerancia libre hasta el 20%; penalización de 0.75 pts por cada % de exceso.
+
+```
+concentrationScore = max(0, 30 - max(0, maxAllocationPct - 20) × 0.75)
+```
+
+**Ejemplo:** MSFT al 65% del portafolio no-FIAT → max(0, 30 - 45×0.75) = 0 pts.
+
+**Score total:**
+```
+divScore = min(100, componente_A + componente_B + componente_C)
+```
+
+> **Referencia práctica:**
+> - MSFT + MELI solamente (todo STOCK, 2 posiciones, MSFT al 65%): **~16/100** ← concentrado
+> - 5 stocks + bonos equilibrados (≤25% c/u): **~76/100** ← bien diversificado
+> - 10 posiciones cross-asset: **~96/100** ← excelente
+
+**Alertas:** Si divScore < 30, el widget muestra: *"ATENCIÓN — Diversificación insuficiente: pocas posiciones y/o todos los activos del mismo tipo."*
 
 ---
 
-### 1.3. Control de Riesgo (Volatilidad y Estabilidad)
-Mide la exposición de la cartera frente a clases de activos volátiles sin refugios estructurales.
+### 1.3. Control de Riesgo (Volatilidad Estructural) — v2
 
-- **Objetivo:** Garantizar que el portafolio pueda aguantar "Bear Markets" o recesiones macroeconómicas.
-- **Regla Matemática:**
-  - Parte de un puntaje ideal (100) y se restan puntos frente a exposiciones de alto riesgo.
-  - **Penalización Cripto:** Cada punto porcentual que el total en Criptomonedas supere el **5%** del patrimonio total resta fuertemente.
-  - **Penalización Agresiva:** Todo portafolio con más del **60%** en Renta Variable pierde puntos al carecer de refugio en Renta Fija o reservas.
+Parte de 100 y resta penalizaciones por exposición excesiva a clases de alto riesgo.
 
----
+```
+cryptoPenalty = crypto% > 10% → min(60, (crypto% - 10) × 2)
+equityPenalty = stocks% > 80% → min(50, (stocks% - 80) × 2.5)
+riskScore = max(0, 100 - cryptoPenalty - equityPenalty)
+```
 
-### 1.4. Motor de Crecimiento (Acciones / Cripto)
-Verifica que el portafolio tenga suficiente tracción a largo plazo para producir el efecto de interés compuesto.
+**Cambio clave respecto a v1:** El threshold de equities fue corregido de **60% → 80%**. La razón: 60% en acciones es el *objetivo óptimo* de Motor Crecimiento — penalizarlo en Control Riesgo creaba un conflicto matemático irresoluble donde era imposible maximizar ambos ejes simultáneamente. La penalización real aplica solo cuando la concentración en equities es extrema (>80%), dejando sin colchón de bonos o activos defensivos.
 
-- **Objetivo:** Confirmar que no estás invertido exclusivamente en activos letárgicos incapaces de vencer la devaluación real del dinero.
-- **Regla Matemática:**
-  - **100 pts (Perfecto):** Al menos el **60%** del portafolio está en Renta Variable (acciones + cripto).
-  - Toda asignación inferior al 60% reduce el puntaje progresivamente, indicando un motor demasiado conservador a largo plazo.
+**Cripto:** La tolerancia libre subió de 5% → 10%. Una posición táctica de hasta el 10% es razonable; por encima empieza la penalización.
+
+**Alerta:** Si riskScore < 60, el widget muestra: *"ALERTA — Exceso de riesgo estructural."*
 
 ---
 
-### 1.5. Rentabilidad (Eficiencia Global Estricta)
-Calcula la eficiencia histórica total del portafolio ponderando el historial completo de P&L contra el costo de adquisición.
+### 1.4. Motor de Crecimiento (Acciones + Cripto) — v2
 
-- **Objetivo:** Evaluar si las rentabilidades obtenidas compensan el riesgo asumido.
-- **Regla Matemática:**
-  - **ROI = 0%** → Puntaje base: `50/100` (el portafolio se mantiene sin perder capital nominal).
-  - **Escala positiva:** Crece linealmente hasta 100 al alcanzar un **+40% de ROI global**.
-  - **Escala negativa:** Cae linealmente hasta 0 en caso de destruirse valor histórico (-40% ROI).
+Verifica que el portafolio tenga suficiente tracción a largo plazo para producir interés compuesto real.
+
+```
+growthPct = stocks% + crypto% × 0.5
+growthScore = growthPct >= 60% ? 100 : (growthPct / 60) × 100
+```
+
+**Cambio v2:** Crypto ahora cuenta al 50% como activo de crecimiento. Un portafolio con 40% stocks + 40% crypto = growthPct 60% → score 100. Antes, el crypto era ignorado completamente en esta métrica.
+
+---
+
+### 1.5. Rentabilidad (Eficiencia Global) — v2
+
+Evalúa si el ROI histórico global del portafolio (incluyendo posiciones cerradas) es competitivo.
+
+```
+perfScore = max(0, min(100, 50 + (gROI / 25) × 50))
+```
+
+| ROI global | Score |
+|---|---|
+| -25% | 0 |
+| 0% | 50 (neutral) |
+| +10% | 70 (bueno) |
+| +25% | 100 (excelente) |
+
+**Cambio v2:** El rango se redujo de ±40% a **±25%**. Esto hace el score más sensible a retornos típicos de mercado: un ROI del +10% (retorno anual sólido) ahora puntúa 70 en lugar de 62.5. Un inversor con +25% tiene un portafolio excelente; el rango anterior requería +40% para 100 pts, lo cual es irreal para un portafolio diversificado.
 
 ---
 
