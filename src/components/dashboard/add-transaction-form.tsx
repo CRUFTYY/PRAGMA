@@ -408,7 +408,13 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
                             id="category-select"
                             className="w-full bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-xl p-3 text-white focus:border-[var(--input-border-focus)] outline-none transition-colors"
                             value={assetType}
-                            onChange={e => setAssetType(e.target.value)}
+                            onChange={e => {
+                                const next = e.target.value
+                                setAssetType(next)
+                                if (next === 'FIAT' && (txType === 'BUY' || txType === 'SELL')) {
+                                    setTxType('DEPOSIT')
+                                }
+                            }}
                         >
                             <option value="CRYPTO" className="bg-zinc-950 text-white">Criptoactivos</option>
                             <option value="STOCK" className="bg-zinc-950 text-white">Acciones / ETFs</option>
@@ -468,11 +474,11 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
                             value={txType}
                             onChange={e => setTxType(e.target.value)}
                         >
-                            <option value="BUY" className="bg-zinc-950 text-white">Comprar</option>
-                            <option value="SELL" className="bg-zinc-950 text-white">Vender</option>
+                            {assetType !== 'FIAT' && <option value="BUY" className="bg-zinc-950 text-white">Comprar</option>}
+                            {assetType !== 'FIAT' && <option value="SELL" className="bg-zinc-950 text-white">Vender</option>}
                             <option value="DEPOSIT" className="bg-zinc-950 text-white">Depósito</option>
                             <option value="WITHDRAWAL" className="bg-zinc-950 text-white">Retiro</option>
-                            <option value="DIVIDEND" className="bg-zinc-950 text-white">Dividendo</option>
+                            {assetType !== 'FIAT' && <option value="DIVIDEND" className="bg-zinc-950 text-white">Dividendo</option>}
                             <option value="ADJUSTMENT" className="bg-zinc-950 text-white">Ajuste de Saldo (Histórico)</option>
                         </select>
                     </div>
