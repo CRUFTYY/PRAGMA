@@ -493,7 +493,7 @@ export default function PricingSection({
 
       {/* Fine print */}
       <p className="text-center text-xs text-zinc-600 mt-8 relative z-10">
-        Precios en USD. El cobro se procesa en ARS al tipo de cambio cripto del día vía Mercado Pago.
+        Precios en USD. El cobro se procesa en ARS al tipo de cambio del día vía Mercado Pago.
         <br />
         Podés cancelar tu suscripción en cualquier momento desde Configuración.
       </p>
