@@ -705,23 +705,37 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                             )}
                                         </div>
 
-                                        {/* Cancel */}
-                                        {profile?.mp_subscription_id && !showCancelConfirm && (
+                                        {/* Cancel — visible para todos los usuarios PRO */}
+                                        {profile?.is_pro && profile?.mp_subscription_id && !showCancelConfirm && (
                                             <button onClick={() => setShowCancelConfirm(true)} disabled={cancelling}
                                                 className="text-xs bg-red-500/10 text-red-500 hover:bg-red-500/20 font-bold py-2 px-4 rounded-lg flex items-center gap-2 transition-colors">
                                                 <XCircle className="w-3 h-3" />
-                                                Cancelar Renovación
+                                                Cancelar Renovación Automática
                                             </button>
+                                        )}
+
+                                        {/* Fallback: PRO sin mp_subscription_id (webhook pendiente o suscripción externa) */}
+                                        {profile?.is_pro && !profile?.mp_subscription_id && !showCancelConfirm && (
+                                            <div className="bg-amber-500/5 border border-amber-500/20 rounded-xl p-4 flex items-start gap-3">
+                                                <AlertTriangle className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
+                                                <div>
+                                                    <p className="text-xs font-bold text-amber-300 mb-1">Cancelación manual requerida</p>
+                                                    <p className="text-xs text-amber-200/70 leading-relaxed">
+                                                        Tu suscripción no tiene un ID de renovación automática registrado. Para cancelarla, escribinos a{' '}
+                                                        <a href="mailto:hola@pragma.investments" className="underline hover:text-amber-200 transition-colors">hola@pragma.investments</a>{' '}y lo gestionamos en minutos.
+                                                    </p>
+                                                </div>
+                                            </div>
                                         )}
 
                                         {showCancelConfirm && (
                                             <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }}
                                                 className="bg-red-500/5 border border-red-500/20 rounded-xl p-4 space-y-3">
-                                                <p className="text-sm text-red-300">¿Confirmar cancelación? Perderás el acceso PRO al vencer el período actual.</p>
+                                                <p className="text-sm text-red-300">¿Confirmar cancelación? Cancelás la renovación automática. Tu acceso PRO continúa hasta que venza el período ya pagado.</p>
                                                 <div className="flex gap-2">
                                                     <button onClick={handleCancelSubscription} disabled={cancelling}
                                                         className="flex-1 bg-red-600 hover:bg-red-500 text-white text-xs font-bold py-2 rounded-lg transition-colors">
-                                                        {cancelling ? 'Cancelando...' : 'Sí, cancelar'}
+                                                        {cancelling ? 'Cancelando...' : 'Sí, cancelar renovación'}
                                                     </button>
                                                     <button onClick={() => setShowCancelConfirm(false)}
                                                         className="flex-1 bg-white/5 hover:bg-white/10 text-zinc-300 text-xs font-bold py-2 rounded-lg transition-colors">
