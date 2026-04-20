@@ -35,13 +35,24 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
 
     const pnl = isHistorical ? (position.realizedPL || 0) : (position.unrealizedPL || 0)
     const isPositive = pnl >= 0
-    const pnlPercent = isHistorical 
-        ? (position.totalCost > 0 ? (pnl / position.totalCost) * 100 : 0)
+    const pnlPercent = isHistorical
+        ? (() => {
+            const base = position.realizedCost && position.realizedCost > 0
+                ? position.realizedCost
+                : Math.abs(position.totalCost);
+            if (base === 0) return 0;
+            const leverage = position.leverage && position.leverage > 1 ? position.leverage : 1;
+            const margin = leverage > 1 ? base / leverage : base;
+            return (pnl / margin) * 100;
+        })()
         : (position.unrealizedPLPercent || 0)
 
-    const currentPrice = isHistorical 
-        ? position.averageCost + (pnl / (position.quantity || 1)) 
-        : position.currentValue && position.quantity ? position.currentValue / position.quantity : 0
+    const currentPrice = isHistorical
+        ? position.averageCost + (pnl / (Math.abs(position.quantity) || 1))
+        : position.currentPrice
+            || (position.currentValue && position.quantity
+                ? Math.abs(position.currentValue) / Math.abs(position.quantity)
+                : 0)
 
     const handleFetchMarketPrice = async () => {
         setIsFetchingPrice(true)
