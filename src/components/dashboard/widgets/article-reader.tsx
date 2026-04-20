@@ -1,8 +1,8 @@
 'use client'
 
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
-import { X, ExternalLink, BookOpen, Loader2, ArrowLeft, Globe } from 'lucide-react'
+import { X, ExternalLink, BookOpen, Loader2, ArrowLeft, Globe, Languages } from 'lucide-react'
 import { formatDistanceToNow, parseISO } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { cn } from '@/lib/utils'
@@ -274,6 +274,9 @@ export function ArticleReader({ item, onClose }: ArticleReaderProps) {
     const [loading, setLoading] = useState(false)
     const [fontSize, setFontSize] = useState<FontSize>('base')
     const [progress, setProgress] = useState(0)
+    const [translatedData, setTranslatedData] = useState<{ title: string; description: string; content: string } | null>(null)
+    const [isTranslated, setIsTranslated] = useState(false)
+    const [translating, setTranslating] = useState(false)
     const scrollRef = useRef<HTMLDivElement>(null)
 
     useEffect(() => {
@@ -281,6 +284,8 @@ export function ArticleReader({ item, onClose }: ArticleReaderProps) {
         setData(null)
         setProgress(0)
         setLoading(true)
+        setIsTranslated(false)
+        setTranslatedData(null)
 
         const controller = new AbortController()
 
@@ -303,6 +308,45 @@ export function ArticleReader({ item, onClose }: ArticleReaderProps) {
 
     const decreaseFont = () => setFontSize(f => FONT_SIZES[Math.max(0, FONT_SIZES.indexOf(f) - 1)])
     const increaseFont = () => setFontSize(f => FONT_SIZES[Math.min(FONT_SIZES.length - 1, FONT_SIZES.indexOf(f) + 1)])
+
+    const handleTranslate = useCallback(async () => {
+        if (isTranslated) { setIsTranslated(false); return }
+        if (translatedData) { setIsTranslated(true); return }
+        if (!data) return
+        setTranslating(true)
+        try {
+            const res = await fetch('/api/news/translate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    title: data.title || item?.title || '',
+                    description: data.description || '',
+                    content: data.hasFullContent ? data.content : '',
+                    isHtml: true,
+                }),
+            })
+            if (!res.ok) throw new Error(`Error ${res.status}`)
+            const result = await res.json()
+            if (result.error) throw new Error(result.error)
+            setTranslatedData(result)
+            setIsTranslated(true)
+        } catch {
+            // Fallo silencioso — el botón queda en estado original
+        } finally {
+            setTranslating(false)
+        }
+    }, [data, item, isTranslated, translatedData])
+
+    const effectiveData = useMemo(() => {
+        if (!data) return null
+        if (!isTranslated || !translatedData) return data
+        return {
+            ...data,
+            title: translatedData.title || data.title,
+            description: translatedData.description || data.description,
+            content: translatedData.content || data.content,
+        }
+    }, [data, isTranslated, translatedData])
 
     return (
         <Dialog.Root open={!!item} onOpenChange={open => !open && onClose()}>
@@ -365,6 +409,31 @@ export function ArticleReader({ item, onClose }: ArticleReaderProps) {
 
                             <div className="w-px h-4 bg-white/10 mx-1" />
 
+                            {/* Traducir al español */}
+                            <button
+                                onClick={handleTranslate}
+                                disabled={translating || !data}
+                                className={cn(
+                                    "flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all duration-200",
+                                    isTranslated
+                                        ? "text-blue-400 bg-blue-500/10 hover:bg-blue-500/20"
+                                        : "text-zinc-600 hover:text-white hover:bg-white/5",
+                                    (translating || !data) && "opacity-40 cursor-not-allowed"
+                                )}
+                                aria-label={isTranslated ? "Ver en inglés" : "Traducir al español"}
+                                title={isTranslated ? "Ver en inglés" : "Traducir al español"}
+                            >
+                                {translating
+                                    ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                    : <Languages className="w-3.5 h-3.5" />
+                                }
+                                <span className="hidden sm:inline">
+                                    {isTranslated ? 'Original' : 'Traducir'}
+                                </span>
+                            </button>
+
+                            <div className="w-px h-4 bg-white/10 mx-1" />
+
                             <a
                                 href={item?.link}
                                 target="_blank"
@@ -399,9 +468,9 @@ export function ArticleReader({ item, onClose }: ArticleReaderProps) {
                             </div>
                         )}
 
-                        {!loading && item && data && data.hasFullContent && (
+                        {!loading && item && effectiveData && effectiveData.hasFullContent && (
                             <FullArticle
-                                data={data}
+                                data={effectiveData}
                                 item={item}
                                 fontSize={fontSize}
                                 onScroll={handleScroll}
@@ -409,8 +478,8 @@ export function ArticleReader({ item, onClose }: ArticleReaderProps) {
                             />
                         )}
 
-                        {!loading && item && data && !data.hasFullContent && (
-                            <RichPreview data={data} item={item} />
+                        {!loading && item && effectiveData && !effectiveData.hasFullContent && (
+                            <RichPreview data={effectiveData} item={item} />
                         )}
 
                         {/* Fallo total: ni meta tags se pudieron extraer */}

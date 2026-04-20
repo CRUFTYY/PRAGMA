@@ -1,8 +1,8 @@
 'use client'
 
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
-import { ArrowLeft, ExternalLink, BookOpen, Loader2, Globe, Link2, Check } from 'lucide-react'
+import { ArrowLeft, ExternalLink, BookOpen, Loader2, Globe, Link2, Check, Languages } from 'lucide-react'
 import { formatDistanceToNow, parseISO } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { cn } from '@/lib/utils'
@@ -111,6 +111,9 @@ export function ArticlePageClient({ uuid, articleUrl, publisher, title, timestam
     const [loading, setLoading] = useState(true)
     const [fontSize, setFontSize] = useState<FontSize>('base')
     const [progress, setProgress] = useState(0)
+    const [translatedData, setTranslatedData] = useState<{ title: string; description: string; content: string } | null>(null)
+    const [isTranslated, setIsTranslated] = useState(false)
+    const [translating, setTranslating] = useState(false)
     const scrollRef = useRef<HTMLDivElement>(null)
     const { copied, copy } = useCopyLink(uuid, articleUrl, publisher, title, timestamp, thumbnail)
 
@@ -133,11 +136,50 @@ export function ArticlePageClient({ uuid, articleUrl, publisher, title, timestam
     const decreaseFont = () => setFontSize(f => FONT_SIZES[Math.max(0, FONT_SIZES.indexOf(f) - 1)])
     const increaseFont = () => setFontSize(f => FONT_SIZES[Math.min(FONT_SIZES.length - 1, FONT_SIZES.indexOf(f) + 1)])
 
-    const heroImage = data?.image || thumbnail
-    const articleTitle = data?.title || title
-    const publishedDate = formatDate(data?.date || '', timestamp)
-    const sanitizedHtml = data?.content && data.hasFullContent
-        ? sanitizeAndFixHtml(data.content, articleUrl)
+    const handleTranslate = useCallback(async () => {
+        if (isTranslated) { setIsTranslated(false); return }
+        if (translatedData) { setIsTranslated(true); return }
+        if (!data) return
+        setTranslating(true)
+        try {
+            const res = await fetch('/api/news/translate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    title: data.title || title,
+                    description: data.description || '',
+                    content: data.hasFullContent ? data.content : '',
+                    isHtml: true,
+                }),
+            })
+            if (!res.ok) throw new Error(`Error ${res.status}`)
+            const result = await res.json()
+            if (result.error) throw new Error(result.error)
+            setTranslatedData(result)
+            setIsTranslated(true)
+        } catch {
+            // Fallo silencioso
+        } finally {
+            setTranslating(false)
+        }
+    }, [data, title, isTranslated, translatedData])
+
+    const effectiveData = useMemo(() => {
+        if (!data) return null
+        if (!isTranslated || !translatedData) return data
+        return {
+            ...data,
+            title: translatedData.title || data.title,
+            description: translatedData.description || data.description,
+            content: translatedData.content || data.content,
+        }
+    }, [data, isTranslated, translatedData])
+
+    const heroImage = effectiveData?.image || thumbnail
+    const articleTitle = effectiveData?.title || title
+    const publishedDate = formatDate(effectiveData?.date || '', timestamp)
+    const sanitizedHtml = effectiveData?.content && effectiveData.hasFullContent
+        ? sanitizeAndFixHtml(effectiveData.content, articleUrl)
         : ''
     const readingTime = sanitizedHtml ? estimateReadingTime(sanitizedHtml) : null
     const bodyFont = { sm: 'text-sm', base: 'text-[15px]', lg: 'text-base md:text-lg' }[fontSize]
@@ -212,6 +254,29 @@ export function ArticlePageClient({ uuid, articleUrl, publisher, title, timestam
                         <span className="hidden sm:inline">{copied ? '¡Copiado!' : 'Compartir'}</span>
                     </button>
 
+                    {/* Traducir al español */}
+                    <button
+                        onClick={handleTranslate}
+                        disabled={translating || !data}
+                        className={cn(
+                            "flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all duration-200",
+                            isTranslated
+                                ? "text-blue-400 bg-blue-500/10 hover:bg-blue-500/20"
+                                : "text-zinc-600 hover:text-white hover:bg-white/5",
+                            (translating || !data) && "opacity-40 cursor-not-allowed"
+                        )}
+                        aria-label={isTranslated ? "Ver en inglés" : "Traducir al español"}
+                        title={isTranslated ? "Ver en inglés" : "Traducir al español"}
+                    >
+                        {translating
+                            ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            : <Languages className="w-3.5 h-3.5" />
+                        }
+                        <span className="hidden sm:inline">
+                            {isTranslated ? 'Original' : 'Traducir'}
+                        </span>
+                    </button>
+
                     {/* Abrir original */}
                     <a
                         href={articleUrl}
@@ -275,12 +340,12 @@ export function ArticlePageClient({ uuid, articleUrl, publisher, title, timestam
                         </h1>
 
                         {/* Bajada */}
-                        {data.description && (
+                        {effectiveData?.description && (
                             <p className={cn(
                                 "text-zinc-400 leading-relaxed mb-7 font-medium border-l-2 border-emerald-500/30 pl-4",
                                 fontSize === 'sm' ? 'text-sm' : 'text-base'
                             )}>
-                                {data.description}
+                                {effectiveData.description}
                             </p>
                         )}
 
@@ -362,9 +427,9 @@ export function ArticlePageClient({ uuid, articleUrl, publisher, title, timestam
                             </figure>
                         )}
 
-                        {data.description && (
+                        {effectiveData?.description && (
                             <p className="text-base text-zinc-300 leading-relaxed mb-8 border-l-2 border-emerald-500/30 pl-5">
-                                {data.description}
+                                {effectiveData.description}
                             </p>
                         )}
 
