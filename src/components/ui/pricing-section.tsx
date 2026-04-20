@@ -153,7 +153,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "¿Cómo cancelo?",
-    a: "Desde el dashboard, en Configuración → Suscripción → Cancelar. La cancelación es inmediata y no hay penalidad. Mantenés el acceso PRO hasta que expire el período ya pagado.",
+    a: "Desde el dashboard, en Configuración → Suscripción → Cancelar Renovación Automática. Cancelás la facturación futura sin penalidad y mantenés el acceso PRO hasta que venza el período ya pagado.",
   },
   {
     q: "¿Mis datos financieros están seguros?",
@@ -495,7 +495,7 @@ export default function PricingSection({
       <p className="text-center text-xs text-zinc-600 mt-8 relative z-10">
         Precios en USD. El cobro se procesa en ARS al tipo de cambio del día vía Mercado Pago.
         <br />
-        Podés cancelar tu suscripción en cualquier momento desde Configuración.
+        Podés cancelar la renovación automática en cualquier momento desde Configuración. Sin penalidades.
       </p>
 
       {/* FAQ */}
