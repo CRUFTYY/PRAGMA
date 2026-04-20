@@ -1,4 +1,7 @@
+'use client'
+
 import Link from 'next/link'
+// import { Github, Linkedin } from 'lucide-react'
 
 export default function Footer() {
     return (
@@ -28,7 +31,38 @@ export default function Footer() {
                     <Link href="/faq" className="hover:text-white hover:-translate-y-px transition-all duration-[var(--transition-base)] focus-visible:outline-none focus-visible:text-white shrink-0">FAQ</Link>
                     <span className="text-zinc-800 hidden sm:inline" aria-hidden="true">•</span>
                     <Link href="/contact" className="hover:text-white hover:-translate-y-px transition-all duration-[var(--transition-base)] focus-visible:outline-none focus-visible:text-white shrink-0">Contacto</Link>
+                    {/* <span className="text-zinc-800 hidden sm:inline" aria-hidden="true">•</span> */}
+                    {/* <Link href="/autor/elias-mateo" className="hover:text-white hover:-translate-y-px transition-all duration-[var(--transition-base)] focus-visible:outline-none focus-visible:text-white shrink-0">Autor</Link> */}
                 </div>
+
+                {/* Centered Authorship — comentado temporalmente */}
+                {/* <div className="text-center">
+                    <p className="text-[10px] tracking-[0.2em] text-zinc-400 uppercase font-medium mt-1 md:mt-0">
+                        CREATED BY <Link href="/autor/elias-mateo" className="text-zinc-300 font-bold hover:text-white transition-colors">ELÍAS MATEO</Link> · CRUFTY
+                    </p>
+                </div> */}
+
+                {/* Right Social Icons — comentado temporalmente */}
+                {/* <div className="flex items-center gap-6">
+                    <Link
+                        href="https://github.com/CRUFTYY"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-zinc-400 hover:text-white hover:-translate-y-px transition-all duration-[var(--transition-base)] focus-visible:outline-none focus-visible:text-white"
+                        aria-label="GitHub"
+                    >
+                        <Github className="w-5 h-5" />
+                    </Link>
+                    <Link
+                        href="https://www.linkedin.com/in/elias-mateo/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-zinc-400 hover:text-white hover:-translate-y-px transition-all duration-[var(--transition-base)] focus-visible:outline-none focus-visible:text-white"
+                        aria-label="LinkedIn"
+                    >
+                        <Linkedin className="w-5 h-5" />
+                    </Link>
+                </div> */}
 
             </div>
         </footer>
