@@ -57,7 +57,7 @@ export default async function HeatmapPage() {
     }, 0)
 
     const heatmapAssets = positions
-        .filter(pos => pos.symbol !== 'CASH')
+        .filter(pos => pos.symbol !== 'CASH' && pos.symbol !== '_HIST_PROFIT_')
         .map(pos => {
             const currentPrice = prices[pos.symbol] || pos.averageCost?.toNumber?.() || 0
             const { value, cost, pnl } = positionValue(pos, currentPrice)
