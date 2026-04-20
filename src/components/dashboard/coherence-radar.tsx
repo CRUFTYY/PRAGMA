@@ -12,11 +12,20 @@ interface CoherenceRadarProps {
 }
 
 export function CoherenceRadar({ data }: CoherenceRadarProps) {
-    // Calculate overall coherence score (average of all dimensions as % of fullMark)
+    // Score global con penalización por cuello de botella (bottleneck penalty).
+    // El promedio aritmético puro es engañoso: 4 dimensiones de 100 + Diversificación=16
+    // produce 82/100 “Excelente” — cuando en realidad el portafolio tiene una falla crítica.
+    // Solución: la dimensión más débil arrastra el score total según su severidad.
+    // Si la peor dimensión está bajo 50: descuento proporcional de hasta el 50%.
+    // Sobre 50: sin descuento (no se castiga ser bueno en todo).
     const score = useMemo(() => {
         if (!data || data.length === 0) return 0
-        const avg = data.reduce((sum, d) => sum + (d.A / d.fullMark) * 100, 0) / data.length
-        return Math.round(avg * 10) / 10
+        const scores = data.map(d => (d.A / d.fullMark) * 100)
+        const arithmeticMean = scores.reduce((s, v) => s + v, 0) / scores.length
+        const worstScore = Math.min(...scores)
+        // weakPenaltyFactor: 0 si worst ≥ 50, hasta 0.5 si worst = 0
+        const weakPenaltyFactor = Math.max(0, (50 - worstScore) / 50) * 0.5
+        return Math.round(arithmeticMean * (1 - weakPenaltyFactor) * 10) / 10
     }, [data])
 
     // Find the weakest dimension
@@ -25,8 +34,15 @@ export function CoherenceRadar({ data }: CoherenceRadarProps) {
         return data.reduce((min, d) => (d.A / d.fullMark) < (min.A / min.fullMark) ? d : min, data[0])
     }, [data])
 
-    const scoreColor = score >= 70 ? 'text-emerald-400' : score >= 40 ? 'text-amber-400' : 'text-red-400'
-    const scoreLabel = score >= 70 ? 'Excelente Salud' : score >= 40 ? 'Salud Moderada' : 'Desbalanceado'
+    // ≥ 75: Excelente (requiere que no haya ningún eje crítico, el descuento lo hace imposible con fallas)
+    // ≥ 50: Salud Moderada
+    // < 50: Desbalanceado
+    const scoreColor = score >= 75 ? 'text-emerald-400' : score >= 50 ? 'text-amber-400' : 'text-red-400'
+    const scoreLabel = score >= 75 ? 'Excelente Salud' : score >= 50 ? 'Salud Moderada' : 'Desbalanceado'
+
+    // Alerta: Diversificación crítica (< 30 = solo 1-2 activos o todo concentrado en un tipo)
+    const divObj = data.find(d => d.subject === 'Diversificación')
+    const lowDivScore = divObj ? divObj.A < 30 : false
 
     // Specific Crypto Warning
     // En las nuevas métricas, Control Riesgo evalúa la exposición a Cripto. Un score menor a 60 indica exceso de volatilidad.
@@ -95,6 +111,13 @@ export function CoherenceRadar({ data }: CoherenceRadarProps) {
                     <div className="bg-rose-500/10 border border-rose-500/20 rounded-lg p-2 flex items-center gap-2 animate-in fade-in slide-in-from-top-1 duration-500">
                         <span className="text-rose-400 text-[10px] font-black uppercase tracking-tighter shrink-0">ALERTA</span>
                         <p className="text-[10px] text-rose-300 font-medium leading-tight">Exceso de riesgo estructural.</p>
+                    </div>
+                )}
+
+                {lowDivScore && (
+                    <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-2 flex items-center gap-2 animate-in fade-in slide-in-from-top-1 duration-500">
+                        <span className="text-amber-400 text-[10px] font-black uppercase tracking-tighter shrink-0">ATENCIÓN</span>
+                        <p className="text-[10px] text-amber-300 font-medium leading-tight">Diversificación insuficiente: pocas posiciones y/o todos los activos del mismo tipo.</p>
                     </div>
                 )}
             </div>

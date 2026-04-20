@@ -130,6 +130,7 @@ src/
 - `/api/checkout` + `/api/webhook/mp` — integración Mercado Pago (suscripciones)
 - `/api/landing-data` — provee pricing dinámico y cripto rate para la landing page
 - `/api/search` — búsqueda de activos vía Finnhub (stocks/cripto) + Yahoo Finance (bonos)
+- `/api/news/translate` — traducción server-side de artículos al español via Google Translate público (sin API key). Usa `LRUCache` (100 entradas, 24h TTL) y timeout de 10s con `AbortController`. Batch de fragmentos separados por `|||` para preservar estructura HTML.
 
 **Cotizaciones en tiempo real** (`src/lib/market.ts`): Cascada de fuentes para máxima resiliencia:
 1. **Bonistas.com** (scraping del `__NEXT_DATA__`) — máxima prioridad para activos `.BA`
@@ -193,3 +194,5 @@ GOOGLE_CLIENT_SECRET
 - **Planes de suscripción**: Free, PRO (mensual/trimestral) y Enterprise. Los precios son dinámicos: se configuran desde el panel de `/admin/pricing` y se leen de `system_settings`. El checkout dispara `/api/checkout` → Mercado Pago → `/api/webhook/mp` confirma el pago y actualiza el perfil.
 - **Cripto symbols**: Finnhub usa el formato `BINANCE:BTCUSDT`. La función `sanitizeSymbolForYahoo()` en `market.ts` convierte este formato a `BTC-USD` para Yahoo Finance. Ten en cuenta este mapeo al mostrar símbolos en la UI.
 - **Cron jobs**: Los endpoints `/api/cron/*` deben recibir el header `Authorization: Bearer <CRON_SECRET>`. Configurar en Vercel Cron o similar.
+- **Radar de Salud Patrimonial**: El score global en `coherence-radar.tsx` usa una fórmula de *bottleneck penalty* — NO es un promedio aritmético simple. Modificar sin entender la lógica romperá la calibración. Ver `docs/METRICS_GUIDE.md` §1 para el detalle completo. Los scores individuales se calculan en `src/hooks/use-portfolio-metrics.ts` en la sección `// Radar Data (Coherence & Balance)`. Las posiciones dust (< 0.5% del total non-FIAT) se excluyen del conteo de diversificación.
+- **Traducción de artículos**: `src/app/api/news/translate/route.ts` usa el endpoint público de Google Translate (sin API key). Si en producción se detectan rate limits, considerar reemplazar con DeepL o OpenAI. El componente de noticia (`article-reader.tsx` y `article-page-client.tsx`) cachea localmente el resultado para no re-llamar al endpoint al volver a togglear.
