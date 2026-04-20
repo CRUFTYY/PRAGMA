@@ -267,60 +267,6 @@ export default function LandingPage({ pricing }: { pricing?: Pick<PricingSection
                 </div>
             </motion.section>
 
-            {/* How It Works - Step-by-Step */}
-            <motion.section
-                initial={{ opacity: 0, y: 50 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-10%" }}
-                transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-                className="py-24 px-6 border-y border-white/5 bg-black"
-            >
-                <div className="max-w-5xl mx-auto">
-                    <div className="text-center mb-16">
-                        <h2 className="text-3xl md:text-4xl font-black tracking-tight mb-4">En 3 pasos tenés tu portafolio funcionando.</h2>
-                        <p className="text-zinc-400">Sin integraciones complejas. Mantén el control total de tus datos.</p>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                        {/* Step 1 */}
-                        <div className="bg-zinc-900/40 border border-zinc-800 rounded-2xl p-8 relative overflow-hidden group">
-                            <div className="absolute top-0 right-0 p-4 font-mono text-zinc-800 font-bold text-5xl tracking-tighter opacity-50 group-hover:opacity-100 transition-opacity">01</div>
-                            <div className="w-12 h-12 bg-blue-500/10 border border-blue-500/20 rounded-xl flex items-center justify-center mb-6">
-                                <Layers className="w-6 h-6 text-blue-400" />
-                            </div>
-                            <h3 className="text-xl font-bold text-white mb-3">Registrá tus activos</h3>
-                            <p className="text-zinc-400 text-sm leading-relaxed">
-                                Ingresá qué cantidad tenés de AAPL, BTC, AL30 o dólares. No te pedimos conectar tu broker ni exchange. Solo decinos qué tenés, PRAGMA hace el resto.
-                            </p>
-                        </div>
-
-                        {/* Step 2 */}
-                        <div className="bg-zinc-900/40 border border-zinc-800 rounded-2xl p-8 relative overflow-hidden group">
-                            <div className="absolute top-0 right-0 p-4 font-mono text-zinc-800 font-bold text-5xl tracking-tighter opacity-50 group-hover:opacity-100 transition-opacity">02</div>
-                            <div className="w-12 h-12 bg-orange-500/10 border border-orange-500/20 rounded-xl flex items-center justify-center mb-6">
-                                <Brain className="w-6 h-6 text-orange-400" />
-                            </div>
-                            <h3 className="text-xl font-bold text-white mb-3">Establecé tus tesis</h3>
-                            <p className="text-zinc-400 text-sm leading-relaxed">
-                                Por cada activo, obligate a definir: ¿por qué lo compraste?, ¿cuál es el precio de salida (Take Profit)? y ¿dónde cortás pérdida (Stop Loss)?
-                            </p>
-                        </div>
-
-                        {/* Step 3 */}
-                        <div className="bg-zinc-900/40 border border-zinc-800 rounded-2xl p-8 relative overflow-hidden group">
-                            <div className="absolute top-0 right-0 p-4 font-mono text-zinc-800 font-bold text-5xl tracking-tighter opacity-50 group-hover:opacity-100 transition-opacity">03</div>
-                            <div className="w-12 h-12 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-center justify-center mb-6">
-                                <Activity className="w-6 h-6 text-emerald-400" />
-                            </div>
-                            <h3 className="text-xl font-bold text-white mb-3">Monitoreo automático</h3>
-                            <p className="text-zinc-400 text-sm leading-relaxed">
-                                Nosotros cruzamos tus cantidades con precios en vivo. Vas a ver tu patrimonio real fluctuar en dólares MEP, CCL o Pesos, y tu bitácora auditará tu disciplina.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </motion.section>
-
             {/* Pricing Section — precios inyectados desde el server component padre */}
             <PricingSection {...pricing} />
 
