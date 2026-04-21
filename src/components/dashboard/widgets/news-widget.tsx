@@ -152,15 +152,17 @@ export const NewsWidget = memo(function NewsWidget({ symbols }: NewsWidgetProps)
             }
 
             const res = await fetch(url, { signal })
-            if (!res.ok) throw new Error('Failed to fetch')
+            if (!res.ok) {
+                setError('No se pudieron cargar las noticias actualizadas.')
+                return
+            }
 
             const data = await res.json()
             cachRef.current[tab] = { data: data.news || [], timestamp: Date.now() }
             setRenderTick(t => t + 1)
         } catch (err: any) {
             if (err.name === 'AbortError') return
-            console.error(err)
-            setError('No se pudieron cargar las noticias.')
+            setError('No se pudieron cargar las noticias actualizadas.')
         } finally {
             setIsFetching(false)
             setIsBackgroundRefresh(false)

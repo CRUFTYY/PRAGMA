@@ -36,7 +36,11 @@ export async function GET(request: Request) {
         const timeoutId = setTimeout(() => controller.abort(), 4500); // 4.5s internal timeout
 
         const res = await fetch(`https://query2.finance.yahoo.com/v1/finance/search?q=${query}&newsCount=15&quotesCount=0`, {
-            signal: controller.signal
+            signal: controller.signal,
+            headers: {
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+                'Accept': 'application/json'
+            }
         })
         clearTimeout(timeoutId);
 
