@@ -1,15 +1,17 @@
 'use client'
 
-import React, { useState, useMemo, useEffect } from 'react'
+import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react'
 import { Card, CardContent, CardTitle } from '@/components/ui/card'
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, CartesianGrid, Legend, Sankey, BarChart } from 'recharts'
-import { AlertTriangle, Plus, Trash2, ArrowRightLeft, Store, TrendingUp, Edit2, Save, X, Download, ChevronLeft, ChevronRight } from 'lucide-react'
+import { AlertTriangle, Plus, Trash2, ArrowRightLeft, Store, TrendingUp, Edit2, Save, X, Download, ChevronLeft, ChevronRight, HelpCircle } from 'lucide-react'
 import { format, subMonths, startOfYear, isAfter } from 'date-fns'
 import { addExpense, updateExpense, deleteExpense, sweepToLiquidity, addCommercialProduct, updateCommercialProduct, deleteCommercialProduct, addDiagnosticWallet, deleteDiagnosticWallet, setDiagnosticSyncPref } from '@/app/dashboard/diagnostic/actions'
 import { toast } from 'sonner'
 import { useRates, useSettings } from '@/context/price-context'
 import { Calendar } from '@/components/ui/calendar'
 import { TooltipProvider, Tooltip as UITooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip'
+import { driver } from 'driver.js'
+import 'driver.js/dist/driver.css'
 
 const COLORS: Record<string, string> = {
     VITAL: '#3b82f6',
@@ -84,13 +86,97 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
     const [bitacoraPage, setBitacoraPage] = useState(1)
     const [isExporting, setIsExporting] = useState(false)
 
+    const hasFiredTour = useRef(false)
+
+    // Tutorial Dinámico
+    const startTour = useCallback(() => {
+        const driverObj = driver({
+            showProgress: true,
+            animate: true,
+            nextBtnText: 'Siguiente',
+            prevBtnText: 'Anterior',
+            doneBtnText: 'Finalizar',
+            progressText: '{{current}} de {{total}}',
+            steps: [
+                {
+                    element: '#tour-hero-capital',
+                    popover: {
+                        title: 'Capital Libre',
+                        description: 'Aquí se concentra el saldo excedente real. Es tu norte táctico: ingresos menos egresos estructurales.'
+                    }
+                },
+                {
+                    element: '#tour-calendar',
+                    popover: {
+                        title: 'Calor Diario',
+                        description: 'Este radar expone las transacciones del mes. Los puntos verdes representan ingresos líquidos y los rojos los cobros.'
+                    }
+                },
+                {
+                    element: '#tour-wallets',
+                    popover: {
+                        title: 'Bóvedas Registrales',
+                        description: 'Requisito inicial: debes dar de alta las carteras desde las cuales fluirá el dinero, tanto orígenes de ingreso como destinos de pago.'
+                    }
+                },
+                {
+                    element: '#tour-manual-box',
+                    popover: {
+                        title: 'Inoculación Operativa',
+                        description: 'Tu caja central. Agrega ingresos extra o egresos ordinarios asignando montos a las Bóvedas, divididos estratégicamente por su importancia vital.'
+                    }
+                },
+                {
+                    element: '#tour-static-products',
+                    popover: {
+                        title: 'Productos Estáticos',
+                        description: 'Aquí das de alta un catálogo fijo si vendes artículos. Venderlos inyecta ingresos automáticos directo en la bóveda que asignes.'
+                    }
+                },
+                {
+                    element: '#tour-dynamic-lab',
+                    popover: {
+                        title: 'Simulador Dinámico',
+                        description: 'Crea ingresos relámpago con un artículo volátil que puedes fraccionar en el momento sin registrarlo permanentemente en tu catálogo.'
+                    }
+                },
+                {
+                    element: '#tour-sankey',
+                    popover: {
+                        title: 'Sankey de Flujos',
+                        description: 'Un mapa algorítmico que cruza tus ingresos netos y distribuye el capital a través de tus bóvedas hacia sus destinos vitales o eliminables.'
+                    }
+                },
+                {
+                    element: '#tour-bitacora',
+                    popover: {
+                        title: 'Bitácora Inmutable',
+                        description: 'Auditoría absoluta de cada peso movido, editable en el instante y exportable en el más puro formato analítico.'
+                    }
+                }
+            ]
+        });
+        driverObj.drive();
+    }, [])
+
     // Bitácora Editable
     const [editingExpenseId, setEditingExpenseId] = useState<string | null>(null)
     const [editExpData, setEditExpData] = useState<Partial<Expense>>({})
 
     useEffect(() => {
         setIsMounted(true)
-    }, [])
+        if (hasFiredTour.current) return
+        
+        const hasSeenTour = sessionStorage.getItem('diagnostic_tour_seen')
+        if (!hasSeenTour) {
+            hasFiredTour.current = true
+            const tourTimer = setTimeout(() => {
+                sessionStorage.setItem('diagnostic_tour_seen', 'true')
+                startTour()
+            }, 1000)
+            return () => clearTimeout(tourTimer)
+        }
+    }, [startTour]) // eslint-disable-line react-hooks/exhaustive-deps
 
     // Formulario de Caja Central
     const [isIncomeInput, setIsIncomeInput] = useState<boolean>(false)
@@ -861,6 +947,46 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
 
     return (
         <div className="space-y-6 fade-in pb-12">
+            <style jsx global>{`
+                .driver-popover {
+                    background-color: #09090b !important;
+                    border: 1px solid #27272a !important;
+                    color: #fff !important;
+                    border-radius: 12px !important;
+                    box-shadow: 0 10px 40px -10px rgba(0,0,0,0.5) !important;
+                }
+                .driver-popover-title {
+                    color: #34d399 !important;
+                    font-size: 1rem !important;
+                    font-weight: 700 !important;
+                }
+                .driver-popover-description {
+                    color: #a1a1aa !important;
+                    font-size: 0.875rem !important;
+                }
+                .driver-popover-footer {
+                    margin-top: 1rem !important;
+                }
+                .driver-popover-next-btn, .driver-popover-prev-btn {
+                    background-color: rgba(16, 185, 129, 0.2) !important;
+                    color: #34d399 !important;
+                    text-shadow: none !important;
+                    border: 1px solid rgba(16, 185, 129, 0.3) !important;
+                    border-radius: 6px !important;
+                }
+                .driver-popover-next-btn:hover, .driver-popover-prev-btn:hover {
+                    background-color: rgba(16, 185, 129, 0.4) !important;
+                }
+                .driver-popover-close-btn {
+                    color: #a1a1aa !important;
+                }
+                .driver-popover-close-btn:hover {
+                    color: #fff !important;
+                }
+                .driver-popover-progress-text {
+                    color: #52525b !important;
+                }
+            `}</style>
             {/* Header Global */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-zinc-950 p-4 rounded-xl border border-zinc-900 shadow-sm">
                 <div>
@@ -875,6 +1001,13 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                     >
                         <Download className="w-3 h-3" />
                         {isExporting ? 'Procesando...' : 'Exportar (.xlsx)'}
+                    </button>
+                    <button
+                        onClick={startTour}
+                        className="flex items-center gap-2 bg-zinc-900/50 hover:bg-zinc-800 border border-zinc-700/50 text-zinc-300 text-xs px-3 py-1.5 rounded-md transition-colors"
+                    >
+                        <HelpCircle className="w-3 h-3 text-emerald-400" />
+                        Guía Activa
                     </button>
                     <button
                         onClick={handleExportCSV}
@@ -931,7 +1064,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
 
             {/* CABECERA CAPITAL LIBRE Y RADAR DE INGRESOS */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div className="lg:col-span-8 xl:col-span-9 flex flex-col items-center justify-center p-8 bg-zinc-950/50 rounded-2xl border border-zinc-800/50 shadow-xl overflow-hidden relative group h-full">
+                <div id="tour-hero-capital" className="lg:col-span-8 xl:col-span-9 flex flex-col items-center justify-center p-8 bg-zinc-950/50 rounded-2xl border border-zinc-800/50 shadow-xl overflow-hidden relative group h-full">
                     <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 via-transparent to-blue-500/5 opacity-50 transition-opacity group-hover:opacity-100 duration-1000"></div>
                     <p className="text-sm text-zinc-400 uppercase tracking-[0.2em] font-medium mb-3 relative z-10 flex items-center gap-2">
                         <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)] animate-pulse"></span>
@@ -954,7 +1087,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                         </p>
                     )}
                 </div>
-                <div className="lg:col-span-4 xl:col-span-3 bg-zinc-950 rounded-2xl border border-zinc-800/50 shadow-xl p-4 flex justify-center items-center">
+                <div id="tour-calendar" className="lg:col-span-4 xl:col-span-3 bg-zinc-950 rounded-2xl border border-zinc-800/50 shadow-xl p-4 flex justify-center items-center">
                     <TooltipProvider delayDuration={100}>
                         <Calendar
                             mode="single"
@@ -1001,7 +1134,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                 
                 {/* COLUMNA IZQUIERDA: PRODUCTOS ESTATICOS */}
                 <div className="xl:col-span-4 flex flex-col gap-6">
-                    <Card className="bg-zinc-950 border-zinc-800/80 shadow-lg h-full">
+                    <Card id="tour-static-products" className="bg-zinc-950 border-zinc-800/80 shadow-lg h-full">
                         <CardContent className="p-5 flex flex-col h-full">
                             <div className="flex justify-between items-center mb-5 border-b border-zinc-800/50 pb-3">
                                 <CardTitle className="text-zinc-200 text-sm flex items-center gap-2">
@@ -1119,7 +1252,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                         </CardContent>
                     </Card>
 
-                    <Card className="bg-zinc-950 border-zinc-800/80 shadow-lg mt-6">
+                    <Card id="tour-wallets" className="bg-zinc-950 border-zinc-800/80 shadow-lg mt-6">
                         <CardContent className="p-5">
                             <div className="flex justify-between items-center mb-5 border-b border-zinc-800/50 pb-3">
                                 <CardTitle className="text-zinc-200 text-sm flex items-center gap-2">
@@ -1161,7 +1294,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                 {/* COLUMNA DERECHA: DOBLE ENTRADA Y LAB DINAMICO */}
                 <div className="xl:col-span-8 space-y-6">
                     {/* Registro Manual */}
-                    <Card className="bg-zinc-950 border-zinc-800/80 shadow-lg relative overflow-hidden">
+                    <Card id="tour-manual-box" className="bg-zinc-950 border-zinc-800/80 shadow-lg relative overflow-hidden">
                         <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/5 rounded-full blur-3xl translate-x-1/2 -translate-y-1/2"></div>
                         <CardContent className="p-6 relative z-10">
                             <CardTitle className="text-white text-sm mb-5 flex items-center gap-2">
@@ -1225,7 +1358,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                     </Card>
 
                     {/* Laboratorio Dinámico Original */}
-                    <Card className="bg-zinc-950/50 border-emerald-900/20">
+                    <Card id="tour-dynamic-lab" className="bg-zinc-950/50 border-emerald-900/20">
                         <CardContent className="p-5">
                             <div className="flex items-center gap-2 mb-4">
                                 <Store className="w-4 h-4 text-emerald-500" />
@@ -1321,7 +1454,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                     </CardContent>
                 </Card>
 
-                <Card className="bg-zinc-900 border-zinc-800 md:col-span-9">
+                <Card id="tour-sankey" className="bg-zinc-900 border-zinc-800 md:col-span-9">
                     <CardContent className="p-6 h-full flex flex-col">
                         <div className="flex justify-between items-start mb-6">
                             <div>
@@ -1558,7 +1691,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
 
             </div>
 
-            <Card className="bg-zinc-900 border-zinc-800 mt-6">
+            <Card id="tour-bitacora" className="bg-zinc-900 border-zinc-800 mt-6">
                 <CardContent className="p-6">
                     <CardTitle className="text-white text-sm mb-6">Bitácora Operacional (Registro Puro Inmutable)</CardTitle>
                     <div className="overflow-x-auto rounded-xl border border-white/5">
