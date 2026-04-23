@@ -29,6 +29,19 @@ export default async function PositionsPage() {
     const firstPortfolioId = allPortfolios && allPortfolios.length > 0 ? allPortfolios[0].id : undefined
     const workingPortfolioId = validPortfolioId || firstPortfolioId || 'global'
 
+    // Fetch user profile for userName (used in share cards)
+    let userName = 'Usuario'
+    if (userId) {
+        const { data: profile } = await supabase
+            .from('profiles')
+            .select('full_name, username')
+            .eq('id', userId)
+            .single()
+        if (profile) {
+            userName = profile.username || profile.full_name || 'Usuario'
+        }
+    }
+
     let query = supabase
         .from('transactions')
         .select('*')
@@ -124,13 +137,14 @@ export default async function PositionsPage() {
                                 portfolioId={workingPortfolioId} 
                                 isHistorical={false} 
                                 history={(transactions || []).filter((t: any) => (t.asset_symbol || t.symbol) === pos.symbol)}
+                                userName={userName}
                             />
                         ))}
                     </div>
                 )}
             </div>
 
-            <HistoricalPositionsList positions={historicalPositions} />
+            <HistoricalPositionsList positions={historicalPositions} userName={userName} />
 
             {/* Global History Feed */}
             <HistoryList transactions={filteredTransactions as EnrichedTransaction[]} />
