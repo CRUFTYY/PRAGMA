@@ -2,24 +2,25 @@
 
 import React, { useState, useTransition } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Link2, Lock, Unlock, CheckCircle2, ChevronDown, AlertTriangle, History, ArrowRight } from 'lucide-react'
+import { Share2, Lock, Unlock, ArrowRight } from 'lucide-react'
 import { formatCurrency, formatPrice, SerializedAssetPosition } from '@/lib/finance'
 import { cleanSymbol } from '@/lib/utils'
 import { PrivacyMask } from '@/components/ui/privacy-mask'
 import { PositionDetailPanel } from '@/components/dashboard/positions/position-detail-panel'
+import { ShareCardModal } from '@/components/dashboard/positions/share-card-modal'
 
 interface Props {
     position: SerializedAssetPosition
     portfolioId: string
     isHistorical?: boolean
     history?: any[]
+    userName?: string
 }
 
-export function PositionCard({ position, portfolioId, isHistorical = false, history = [] }: Props) {
+export function PositionCard({ position, portfolioId, isHistorical = false, history = [], userName = 'Usuario' }: Props) {
     const [privacyMode, setPrivacyMode] = useState(false)
-    const [isSharing, setIsSharing] = useState(false)
-    const [isCopied, setIsCopied] = useState(false)
     const [isDetailOpen, setIsDetailOpen] = useState(false)
+    const [isShareOpen, setIsShareOpen] = useState(false)
 
     const pnl = isHistorical ? (position.realizedPL || 0) : (position.unrealizedPL || 0)
     const isPositive = pnl >= 0
@@ -35,33 +36,6 @@ export function PositionCard({ position, portfolioId, isHistorical = false, hist
             return (pnl / margin) * 100;
         })()
         : (position.unrealizedPLPercent || 0)
-
-    const handleShare = () => {
-        setIsSharing(true)
-        const payload = {
-            s: position.symbol,
-            t: position.type,
-            q: position.quantity,
-            tc: position.totalCost,
-            ac: position.averageCost,
-            cv: position.currentValue,
-            upnl: position.unrealizedPL,
-            upnlp: position.unrealizedPLPercent,
-            rpnl: position.realizedPL,
-            h: isHistorical,
-            p: privacyMode
-        }
-        const encoded = btoa(JSON.stringify(payload))
-        const url = `${window.location.origin}/shared/position?d=${encoded}`
-        
-        navigator.clipboard.writeText(url).then(() => {
-            setIsCopied(true)
-            setTimeout(() => {
-                setIsCopied(false)
-                setIsSharing(false)
-            }, 2000)
-        })
-    }
 
     const currentPrice = isHistorical
         ? position.averageCost + (pnl / (Math.abs(position.quantity) || 1))
@@ -224,11 +198,12 @@ export function PositionCard({ position, portfolioId, isHistorical = false, hist
                     </button>
 
                     <button 
-                        onClick={handleShare}
+                        id={`share-btn-${position.symbol}`}
+                        onClick={() => setIsShareOpen(true)}
                         className="flex-1 py-2.5 flex items-center justify-center gap-1.5 text-[9px] md:text-[10px] uppercase tracking-widest font-bold text-zinc-400 bg-white/[0.03] border border-white/[0.05] rounded-xl hover:text-white hover:bg-white/[0.08] hover:border-white/10 transition-all duration-300"
                     >
-                        {isCopied ? <CheckCircle2 className="w-3 h-3" /> : <Link2 className="w-3 h-3" />}
-                        {isCopied ? 'Copiado' : 'Share'}
+                        <Share2 className="w-3 h-3" />
+                        Share
                     </button>
                 </div>
             </div>
@@ -240,6 +215,14 @@ export function PositionCard({ position, portfolioId, isHistorical = false, hist
                 portfolioId={portfolioId} 
                 isHistorical={isHistorical} 
                 history={history} 
+            />
+
+            <ShareCardModal
+                isOpen={isShareOpen}
+                onClose={() => setIsShareOpen(false)}
+                position={position}
+                isHistorical={isHistorical}
+                userName={userName}
             />
         </motion.div>
     )
