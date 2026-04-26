@@ -495,17 +495,22 @@ export async function getLiveQuote(symbol: string): Promise<number> {
         }
     }
 
-    // 2. BingX direct price fetch
+    // 2. BingX direct price fetch (spot + futures)
     if (symbolUpper.startsWith('BINGX:')) {
-        const pair = symbolUpper.replace('BINGX:', ''); // e.g. BTC-USDT
+        const pair = symbolUpper.replace('BINGX:', ''); // e.g. BTC-USDT or NCCOGOLD2USD-USDT
+        const isFutures = pair.startsWith('NCCO') || pair.startsWith('NCFX');
         try {
-            const res = await fetch(
-                `https://open-api.bingx.com/openApi/spot/v1/ticker/price?symbol=${pair}`,
-                { next: { revalidate: 30 } }
-            );
+            const url = isFutures
+                ? `https://open-api.bingx.com/openApi/swap/v2/quote/ticker?symbol=${pair}`
+                : `https://open-api.bingx.com/openApi/spot/v1/ticker/24hr?symbol=${pair}`;
+            const res = await fetch(url, { next: { revalidate: 30 } });
             if (res.ok) {
                 const json = await res.json();
-                const price = parseFloat(json?.data?.trades?.[0]?.price ?? json?.data?.price ?? '0');
+                const d = json?.data;
+                const price = parseFloat(
+                    (Array.isArray(d) ? d[0]?.lastPrice : d?.lastPrice) ??
+                    d?.price ?? d?.trades?.[0]?.price ?? '0'
+                );
                 if (price > 0) {
                     quoteCache.set(symbolUpper, { price, timestamp: Date.now() });
                     return price;
@@ -562,12 +567,27 @@ export async function getLiveQuotes(symbols: string[]): Promise<Record<string, L
     if (!symbols || symbols.length === 0) return {};
 
     const results: Record<string, LiveMarketData> = {};
+
+    // Separate BingX symbols — they need direct API calls, not Yahoo Finance
+    const bingxSymbols = symbols.filter(s => s.toUpperCase().startsWith('BINGX:'));
+    const yahooSymbols = symbols.filter(s => !s.toUpperCase().startsWith('BINGX:'));
+
+    // Fetch BingX prices in parallel
+    if (bingxSymbols.length > 0) {
+        await Promise.all(bingxSymbols.map(async (s) => {
+            const price = await getLiveQuote(s);
+            if (price > 0) results[s] = { price };
+        }));
+    }
+
+    if (yahooSymbols.length === 0) return results;
+
     const symbolMap: Record<string, string> = {};
     const cleanSymbolsSet = new Set<string>();
 
-    symbols.forEach(s => {
+    yahooSymbols.forEach(s => {
         const sym = sanitizeSymbolForYahoo(s);
-        symbolMap[sym] = s; // Map sanitized -> original
+        symbolMap[sym] = s;
         cleanSymbolsSet.add(sym);
     });
 

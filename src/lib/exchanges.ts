@@ -107,10 +107,15 @@ export function sanitizeCryptoSymbolForYahoo(symbol: string): string {
     // Kraken uses XBT instead of BTC
     s = s.replace(/^XBT/, 'BTC').replace(/XBT$/, 'BTC')
 
-    // Coinbase already uses BTC-USD format
-    if (s.includes('-')) return s
+    // Normalize hyphenated pairs: BTC-USDT → BTC-USD, PAXG-USDT → PAXG-USD
+    if (s.includes('-')) {
+        return s
+            .replace(/-USDT$/, '-USD')
+            .replace(/-USDC$/, '-USD')
+            .replace(/-BUSD$/, '-USD')
+    }
 
-    // Strip quote assets to get base
+    // Strip quote assets from concatenated symbols (e.g. BTCUSDT → BTC-USD)
     const quoteAssets = ['USDT', 'USDC', 'BUSD', 'USD', 'EUR', 'BTC', 'ETH', 'BNB']
     for (const quote of quoteAssets) {
         if (s.endsWith(quote) && s.length > quote.length) {
