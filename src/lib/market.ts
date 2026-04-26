@@ -2,9 +2,10 @@ import { MarketAsset, BondMetadata } from './types';
 export type { MarketAsset, BondMetadata };
 
 
-// Cache for crypto symbols
-let globalCryptoCache: MarketAsset[] | null = null;
-let lastCacheUpdate = 0;
+import { ExchangeId, EXCHANGES, sanitizeCryptoSymbolForYahoo } from './exchanges';
+
+// Per-exchange cache
+const cryptoCacheByExchange = new Map<ExchangeId, { data: MarketAsset[]; ts: number }>();
 const CACHE_DURATION = 1000 * 60 * 60; // 1 hour
 
 import { ARGENTINE_SOVEREIGN_BONDS } from '@/lib/bonds_data';
@@ -71,44 +72,63 @@ const COMMODITY_ALIASES: Record<string, string[]> = {
 
 
 
-async function getCryptoSymbols(apiKey: string): Promise<MarketAsset[]> {
-    // Return cache if valid
-    if (globalCryptoCache && (Date.now() - lastCacheUpdate < CACHE_DURATION)) {
-        return globalCryptoCache;
-    }
+async function getCryptoSymbols(apiKey: string, exchangeId: ExchangeId = 'binance'): Promise<MarketAsset[]> {
+    const cached = cryptoCacheByExchange.get(exchangeId);
+    if (cached && Date.now() - cached.ts < CACHE_DURATION) return cached.data;
+
+    const config = EXCHANGES[exchangeId];
+    if (!config.finnhubId) return []; // DeFi handled separately
 
     try {
-        console.log("Fetching full crypto list from Finnhub (Binance)...");
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 8000); // 8s timeout for large list
-
-        const res = await fetch(`https://finnhub.io/api/v1/crypto/symbol?exchange=binance&token=${apiKey}`, { signal: controller.signal });
+        const timeoutId = setTimeout(() => controller.abort(), 8000);
+        const res = await fetch(
+            `https://finnhub.io/api/v1/crypto/symbol?exchange=${config.finnhubId}&token=${apiKey}`,
+            { signal: controller.signal }
+        );
         clearTimeout(timeoutId);
 
-        if (!res.ok) throw new Error("Failed to fetch crypto symbols");
-
+        if (!res.ok) throw new Error(`Failed to fetch ${exchangeId} symbols`);
         const data = await res.json();
         if (!Array.isArray(data)) return [];
 
-        // Map and filter for useful pairs (e.g., primarily USDT pairs for standardized pricing)
-        // We include all, but prioritization in search is key.
         const assets: MarketAsset[] = data.map((item: any) => ({
-            symbol: item.symbol, // e.g. BINANCE:BTCUSDT
-            name: item.description, // e.g. Binance BTC/USDT
+            symbol: item.symbol,
+            name: item.description,
             type: 'CRYPTO' as const,
-            exchange: 'Binance'
+            exchange: config.name,
         }));
 
-        globalCryptoCache = assets;
-        lastCacheUpdate = Date.now();
+        cryptoCacheByExchange.set(exchangeId, { data: assets, ts: Date.now() });
         return assets;
     } catch (error) {
-        console.error("Error fetching crypto symbols:", error);
-        return globalCryptoCache || []; // Return stale cache if available, else empty
+        console.error(`Error fetching ${exchangeId} symbols:`, error);
+        return cached?.data ?? [];
     }
 }
 
-export async function searchAssets(query: string, typeFilter?: 'STOCK' | 'CRYPTO' | 'BOND'): Promise<MarketAsset[]> {
+async function searchDefiTokens(query: string): Promise<MarketAsset[]> {
+    try {
+        const res = await fetch(
+            `https://api.coingecko.com/api/v3/search?query=${encodeURIComponent(query)}`,
+            { next: { revalidate: 300 } }
+        );
+        if (!res.ok) return [];
+        const data = await res.json();
+        const coins: any[] = data.coins ?? [];
+
+        return coins.slice(0, 20).map((c: any) => ({
+            symbol: c.symbol.toUpperCase(),
+            name: `${c.name}${c.market_cap_rank ? ` — Rank #${c.market_cap_rank}` : ''}`,
+            type: 'CRYPTO' as const,
+            exchange: 'DeFi / DEX',
+        }));
+    } catch {
+        return [];
+    }
+}
+
+export async function searchAssets(query: string, typeFilter?: 'STOCK' | 'CRYPTO' | 'BOND', exchangeId: ExchangeId = 'binance'): Promise<MarketAsset[]> {
     if (!query || query.length < 1) return [];
 
     const apiKey = process.env.FINNHUB_API_KEY;
@@ -127,33 +147,45 @@ export async function searchAssets(query: string, typeFilter?: 'STOCK' | 'CRYPTO
         return [];
     }
 
-    // 1. Advanced Crypto Search (Cached Full List + local commodity fallback)
+    // 1. Advanced Crypto Search
     if (typeFilter === 'CRYPTO') {
-        const lowerQuery = query.toLowerCase();
+        // DeFi: use CoinGecko
+        if (exchangeId === 'defi') {
+            return searchDefiTokens(query);
+        }
 
-        // Always check local commodity tokens first (no API needed)
+        const lowerQuery = query.toLowerCase();
+        const config = EXCHANGES[exchangeId];
+        const prefix = config.symbolPrefix;
+
+        // Local commodity tokens (exchange-agnostic, always available)
         const localCommodityMatches: MarketAsset[] = COMMODITY_CRYPTO_TOKENS
             .filter(t => t.aliases.some(a => a.includes(lowerQuery) || lowerQuery.includes(a)))
-            .map(({ aliases: _aliases, ...asset }) => asset)
+            .map(({ aliases: _aliases, ...asset }) => ({
+                ...asset,
+                // Remap symbol prefix to the selected exchange
+                symbol: asset.symbol.replace('BINANCE:', prefix),
+                exchange: config.name,
+            }))
 
-        const allCryptos = await getCryptoSymbols(apiKey);
+        const allCryptos = await getCryptoSymbols(apiKey, exchangeId);
+        const quoteAsset = config.quoteAsset;
 
         const apiMatches = allCryptos
             .filter(c => {
-                const cleanSymbol = c.symbol.replace('BINANCE:', '').replace(/USDT|BUSD|BTC|ETH|BNB$/, '').toLowerCase();
+                const cleanSymbol = c.symbol.replace(prefix, '').replace(new RegExp(`${quoteAsset}|BUSD|BTC|ETH|BNB$`), '').toLowerCase();
                 const cleanName = c.name.toLowerCase();
                 return cleanSymbol.includes(lowerQuery) || cleanName.includes(lowerQuery);
             })
             .sort((a, b) => {
-                const aSym = a.symbol.replace('BINANCE:', '').replace(/USDT|BUSD|BTC|ETH|BNB$/, '');
-                const bSym = b.symbol.replace('BINANCE:', '').replace(/USDT|BUSD|BTC|ETH|BNB$/, '');
+                const aSym = a.symbol.replace(prefix, '').replace(new RegExp(`${quoteAsset}$`), '');
+                const bSym = b.symbol.replace(prefix, '').replace(new RegExp(`${quoteAsset}$`), '');
                 if (aSym === query.toUpperCase()) return -1;
                 if (bSym === query.toUpperCase()) return 1;
                 return aSym.length - bSym.length;
             })
             .slice(0, 48);
 
-        // Deduplicate: local tokens take priority (already most specific)
         const localSymbols = new Set(localCommodityMatches.map(t => t.symbol));
         const merged = [...localCommodityMatches, ...apiMatches.filter(t => !localSymbols.has(t.symbol))];
         return merged.slice(0, 50);
@@ -409,19 +441,10 @@ export async function getLiveQuote(symbol: string): Promise<number> {
 }
 
 /**
- * Sanitizes symbols for Yahoo Finance.
+ * Sanitizes symbols for Yahoo Finance — delegates to centralized exchange logic.
  */
 export function sanitizeSymbolForYahoo(symbol: string): string {
-    let sym = symbol.toUpperCase().trim();
-    if (sym.startsWith('BINANCE:')) sym = sym.replace('BINANCE:', '');
-    if (sym.endsWith('USDT')) sym = sym.replace('USDT', '-USD');
-    else if (sym.endsWith('USDC')) sym = sym.replace('USDC', '-USD');
-    
-    // Explicit crypto list for -USD suffix
-    const commonCryptos = ['BTC', 'ETH', 'SOL', 'BNB', 'XRP', 'ADA', 'DOGE', 'AVAX', 'DOT', 'MATIC'];
-    if (commonCryptos.includes(sym) && !sym.includes('-')) sym = `${sym}-USD`;
-    
-    return sym;
+    return sanitizeCryptoSymbolForYahoo(symbol);
 }
 
 export type LiveMarketData = {
