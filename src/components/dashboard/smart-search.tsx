@@ -72,11 +72,31 @@ const EXCHANGE_TYPE_LABEL: Record<string, string> = {
     defi: 'DeFi · DEX',
 }
 
-function ExchangeDot({ color, size = 10 }: { color: string; size?: number }) {
+function ExchangeLogo({ domain, color, size = 18 }: { domain: string; color: string; size?: number }) {
+    const [failed, setFailed] = useState(false)
+    const src = `https://www.google.com/s2/favicons?domain=${domain}&sz=64`
+
+    if (failed) {
+        return (
+            <span
+                style={{ width: size, height: size, backgroundColor: color + '33', border: `1.5px solid ${color}66` }}
+                className="rounded-md flex-shrink-0 inline-flex items-center justify-center text-[8px] font-black"
+            >
+                <span style={{ color }}>{domain[0].toUpperCase()}</span>
+            </span>
+        )
+    }
+
     return (
-        <span
-            style={{ width: size, height: size, backgroundColor: color, boxShadow: `0 0 6px ${color}80` }}
-            className="rounded-full flex-shrink-0 inline-block"
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+            src={src}
+            alt=""
+            width={size}
+            height={size}
+            onError={() => setFailed(true)}
+            style={{ width: size, height: size }}
+            className="rounded-md flex-shrink-0 object-contain"
         />
     )
 }
@@ -105,7 +125,7 @@ function ExchangeDropdown({ selected, onSelect }: { selected: ExchangeId; onSele
                 onMouseDown={e => { e.preventDefault(); setOpen(o => !o) }}
                 className="w-full flex items-center gap-2.5 px-4 py-2.5 text-left hover:bg-zinc-800/40 transition-colors group"
             >
-                <ExchangeDot color={selectedConfig.color} size={8} />
+                <ExchangeLogo domain={selectedConfig.domain} color={selectedConfig.color} size={16} />
                 <span className="text-[11px] font-bold text-zinc-300 group-hover:text-white transition-colors">
                     {selectedConfig.name}
                 </span>
@@ -136,7 +156,7 @@ function ExchangeDropdown({ selected, onSelect }: { selected: ExchangeId; onSele
                                         selected === ex.id ? 'bg-zinc-900/80' : ''
                                     }`}
                                 >
-                                    <ExchangeDot color={ex.color} size={8} />
+                                    <ExchangeLogo domain={ex.domain} color={ex.color} size={20} />
                                     <div className="flex-1 min-w-0">
                                         <p className="text-[11px] font-bold text-zinc-200 leading-tight">{ex.name}</p>
                                         <p className="text-[9px] text-zinc-600 font-medium truncate leading-tight mt-0.5">
