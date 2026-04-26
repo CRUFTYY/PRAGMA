@@ -151,6 +151,8 @@ enum transaction_type {
   DEPOSIT
   WITHDRAWAL
   ADJUSTMENT
+  TRANSFER_OUT
+  TRANSFER_IN
 }
 
 enum payment_status {
