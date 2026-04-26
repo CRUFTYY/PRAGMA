@@ -188,15 +188,21 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
                 }
                 cashBreakdown.get(bkKey)!.qty = cashBreakdown.get(bkKey)!.qty.plus(txQty);
 
-                // If user chose to deduct cost from cash (currency exchange), subtract the cost
-                if (tx.deduct_from_cash !== false && txValueUSD.gt(0)) {
+                // Currency exchange: deduct cost only when payment currency differs from asset bought
+                // (e.g. buying EUR with USD). Simple deposits have currency === symbol → skip.
+                const paymentCurrency = (tx.currency || 'USD').toUpperCase();
+                const isCurrencyExchange = tx.deduct_from_cash !== false
+                    && txValueUSD.gt(0)
+                    && paymentCurrency !== symbol
+                    && paymentCurrency !== 'CASH';
+                if (isCurrencyExchange) {
                     cashPosition.qty = cashPosition.qty.minus(txValueUSD);
                     cashPosition.totalCost = cashPosition.totalCost.minus(txValueUSD);
-                    const costKey = tx.currency && tx.currency !== 'USD' ? tx.currency : 'USD';
+                    const costKey = paymentCurrency === 'USD' ? 'USD' : paymentCurrency;
                     if (!cashBreakdown.has(costKey)) cashBreakdown.set(costKey, { qty: new D(0), label: costKey });
-                    cashBreakdown.get(costKey)!.qty = cashBreakdown.get(costKey)!.qty.minus(
-                        tx.currency && tx.currency !== 'USD' ? txQty : txValueUSD
-                    );
+                    // Deduct the payment amount from the source currency breakdown
+                    const costQty = paymentCurrency === 'USD' ? txValueUSD : normalizeToUSD(txValueUSD, 'USD', rates);
+                    cashBreakdown.get(costKey)!.qty = cashBreakdown.get(costKey)!.qty.minus(costQty);
                 }
             } else if (isShortTx) {
                 // Opening a short position
