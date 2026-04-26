@@ -177,7 +177,7 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
 
         if (type === 'BUY') {
             if (isLiquid) {
-                // If buying a fiat/stablecoin, normalize the quantity to USD before adding to cash
+                // Buying a fiat/stablecoin: add received currency to cash breakdown
                 const normalizedQty = normalizeToUSD(txQty, tx.currency || 'USD', rates);
                 cashPosition.qty = cashPosition.qty.plus(normalizedQty);
                 cashPosition.totalCost = cashPosition.totalCost.plus(normalizedQty);
@@ -187,6 +187,17 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
                     cashBreakdown.set(bkKey, { qty: new D(0), label: bkKey });
                 }
                 cashBreakdown.get(bkKey)!.qty = cashBreakdown.get(bkKey)!.qty.plus(txQty);
+
+                // If user chose to deduct cost from cash (currency exchange), subtract the cost
+                if (tx.deduct_from_cash !== false && txValueUSD.gt(0)) {
+                    cashPosition.qty = cashPosition.qty.minus(txValueUSD);
+                    cashPosition.totalCost = cashPosition.totalCost.minus(txValueUSD);
+                    const costKey = tx.currency && tx.currency !== 'USD' ? tx.currency : 'USD';
+                    if (!cashBreakdown.has(costKey)) cashBreakdown.set(costKey, { qty: new D(0), label: costKey });
+                    cashBreakdown.get(costKey)!.qty = cashBreakdown.get(costKey)!.qty.minus(
+                        tx.currency && tx.currency !== 'USD' ? txQty : txValueUSD
+                    );
+                }
             } else if (isShortTx) {
                 // Opening a short position
                 position.qty = position.qty.minus(txQty);

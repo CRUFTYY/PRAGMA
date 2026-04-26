@@ -3,10 +3,11 @@ export type ExchangeId = 'binance' | 'coinbase' | 'kraken' | 'bitstamp' | 'bybit
 export type ExchangeConfig = {
     id: ExchangeId
     name: string
-    finnhubId: string | null  // null = not on Finnhub (uses custom source)
-    symbolPrefix: string      // e.g. "BINANCE:"
-    quoteAsset: string        // default quote (USDT, USD, etc.)
+    finnhubId: string | null
+    symbolPrefix: string
+    quoteAsset: string
     color: string
+    domain: string  // used to resolve the exchange logo
 }
 
 export const EXCHANGES: Record<ExchangeId, ExchangeConfig> = {
@@ -17,6 +18,7 @@ export const EXCHANGES: Record<ExchangeId, ExchangeConfig> = {
         symbolPrefix: 'BINANCE:',
         quoteAsset: 'USDT',
         color: '#F0B90B',
+        domain: 'binance.com',
     },
     coinbase: {
         id: 'coinbase',
@@ -25,6 +27,7 @@ export const EXCHANGES: Record<ExchangeId, ExchangeConfig> = {
         symbolPrefix: 'COINBASE:',
         quoteAsset: 'USD',
         color: '#0052FF',
+        domain: 'coinbase.com',
     },
     kraken: {
         id: 'kraken',
@@ -33,6 +36,7 @@ export const EXCHANGES: Record<ExchangeId, ExchangeConfig> = {
         symbolPrefix: 'KRAKEN:',
         quoteAsset: 'USD',
         color: '#5741D9',
+        domain: 'kraken.com',
     },
     bitstamp: {
         id: 'bitstamp',
@@ -41,6 +45,7 @@ export const EXCHANGES: Record<ExchangeId, ExchangeConfig> = {
         symbolPrefix: 'BITSTAMP:',
         quoteAsset: 'USD',
         color: '#00CC99',
+        domain: 'bitstamp.net',
     },
     bybit: {
         id: 'bybit',
@@ -49,6 +54,7 @@ export const EXCHANGES: Record<ExchangeId, ExchangeConfig> = {
         symbolPrefix: 'BYBIT:',
         quoteAsset: 'USDT',
         color: '#F7A600',
+        domain: 'bybit.com',
     },
     okx: {
         id: 'okx',
@@ -57,6 +63,7 @@ export const EXCHANGES: Record<ExchangeId, ExchangeConfig> = {
         symbolPrefix: 'OKX:',
         quoteAsset: 'USDT',
         color: '#FFFFFF',
+        domain: 'okx.com',
     },
     bingx: {
         id: 'bingx',
@@ -65,6 +72,7 @@ export const EXCHANGES: Record<ExchangeId, ExchangeConfig> = {
         symbolPrefix: 'BINGX:',
         quoteAsset: 'USDT',
         color: '#1DB8C1',
+        domain: 'bingx.com',
     },
     defi: {
         id: 'defi',
@@ -73,6 +81,7 @@ export const EXCHANGES: Record<ExchangeId, ExchangeConfig> = {
         symbolPrefix: '',
         quoteAsset: 'USD',
         color: '#A78BFA',
+        domain: 'uniswap.org',
     },
 }
 

@@ -10,7 +10,7 @@ import { ThesisInput } from './thesis-input'
 import { InvestmentThesis } from '@/types/thesis'
 import { transactionSchema } from '@/lib/validations/transaction'
 import { toast } from 'sonner'
-import { Check, Info, TrendingDown, TrendingUp, Plus, Trash2, Layers, Zap, ChevronDown, ChevronUp, X, AlertTriangle } from 'lucide-react'
+import { Check, Info, TrendingDown, TrendingUp, Plus, Trash2, Layers, Zap, ChevronDown, ChevronUp, X, AlertTriangle, ChevronsUp } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 type Lot = {
@@ -133,6 +133,24 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
     const [liquidationPrice, setLiquidationPrice] = useState('')
 
     const [thesis, setThesis] = useState<Partial<InvestmentThesis>>({})
+    const [maxLoading, setMaxLoading] = useState(false)
+
+    const fetchMaxQty = async () => {
+        if (!assetSymbol || !portfolioId) return
+        setMaxLoading(true)
+        try {
+            const res = await fetch(`/api/portfolio/position?portfolioId=${portfolioId}&symbol=${encodeURIComponent(assetSymbol)}`)
+            if (res.ok) {
+                const { qty } = await res.json()
+                if (qty > 0) setQty(String(qty))
+                else toast.info('No tenés posición abierta en este activo')
+            }
+        } catch {
+            toast.error('No se pudo obtener la posición actual')
+        } finally {
+            setMaxLoading(false)
+        }
+    }
 
     // Batch mode
     const [batchMode, setBatchMode] = useState(false)
@@ -487,7 +505,20 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
                     {!batchMode && (
                         <>
                             <div className="space-y-3">
-                                <label htmlFor="qty-input" className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Cantidad</label>
+                                <div className="flex items-center justify-between">
+                                    <label htmlFor="qty-input" className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Cantidad</label>
+                                    {(txType === 'SELL' || txType === 'WITHDRAWAL') && assetSymbol && assetType !== 'FIAT' && (
+                                        <button
+                                            type="button"
+                                            onClick={fetchMaxQty}
+                                            disabled={maxLoading}
+                                            className="flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold text-emerald-400 border border-emerald-500/25 bg-emerald-500/8 hover:bg-emerald-500/15 hover:border-emerald-500/40 transition-all disabled:opacity-50"
+                                        >
+                                            <ChevronsUp className="w-3 h-3" />
+                                            MAX
+                                        </button>
+                                    )}
+                                </div>
                                 <input
                                     id="qty-input"
                                     type="number" step="any" placeholder="0.00"
@@ -833,7 +864,7 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
                 )}
 
                 {/* Descontar de liquidez */}
-                {((txType === 'BUY' && assetType !== 'FIAT') || txType === 'ADJUSTMENT' || (txType === 'DEPOSIT' && assetType === 'FIAT')) && (
+                {(txType === 'BUY' || txType === 'ADJUSTMENT' || (txType === 'DEPOSIT' && assetType === 'FIAT')) && (
                     <div className="space-y-3">
                         <div
                             className="group flex items-start gap-4 p-5 rounded-2xl bg-zinc-900/30 border border-zinc-800/50 hover:border-zinc-700/50 transition-all cursor-pointer"
@@ -848,7 +879,13 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
                             <div className="flex-1 space-y-1">
                                 <div className="flex items-center gap-2">
                                     <span className="text-sm font-bold text-white">
-                                        {txType === 'ADJUSTMENT' ? 'Sumar al saldo de liquidez actual' : txType === 'DEPOSIT' ? 'Registrar como liquidez disponible' : 'Descontar de la liquidez'}
+                                        {txType === 'ADJUSTMENT'
+                                            ? 'Sumar al saldo de liquidez actual'
+                                            : txType === 'DEPOSIT'
+                                            ? 'Registrar como liquidez disponible'
+                                            : assetType === 'FIAT'
+                                            ? 'Descontar costo de la liquidez'
+                                            : 'Descontar de la liquidez'}
                                     </span>
                                     <Info className="w-3.5 h-3.5 text-zinc-500" />
                                 </div>
@@ -856,8 +893,10 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
                                     {txType === 'ADJUSTMENT'
                                         ? 'Si se activa, el ajuste se sumará como efectivo disponible en tu billetera. Si no, solo afectará el ROI histórico.'
                                         : txType === 'DEPOSIT'
-                                            ? 'El depósito se sumará al saldo de liquidez del portafolio seleccionado.'
-                                            : 'Usa el saldo disponible en tu cuenta para financiar esta compra.'}
+                                        ? 'El depósito se sumará al saldo de liquidez del portafolio seleccionado.'
+                                        : assetType === 'FIAT'
+                                        ? `Se descontará el costo (${qty && price ? `${(parseFloat(qty)||0) * (parseFloat(price)||0)} ${currency}` : `qty × precio`}) de tu liquidez. Usalo para registrar conversiones entre divisas.`
+                                        : 'Usa el saldo disponible en tu cuenta para financiar esta compra.'}
                                 </p>
                             </div>
                         </div>
