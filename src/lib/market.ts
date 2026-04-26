@@ -72,32 +72,83 @@ const COMMODITY_ALIASES: Record<string, string[]> = {
 
 
 
+const BINGX_NCCO_NAMES: Record<string, string> = {
+    'NCCOGOLD2USD-USDT':        'Gold (XAU) — BingX Futures',
+    'NCCOXAG2USD-USDT':         'Silver (XAG) — BingX Futures',
+    'NCCO1OILWTI2USD-USDT':     'Crude Oil WTI — BingX Futures',
+    'NCCO1OILBRENT2USD-USDT':   'Crude Oil Brent — BingX Futures',
+    'NCCO724OILBRENT2USD-USDT': 'Crude Oil Brent 24/7 — BingX Futures',
+    'NCCO7241OILWTI2USD-USDT':  'Crude Oil WTI 24/7 — BingX Futures',
+    'NCCO7241OILBRENT2USD-USDT':'Crude Oil Brent 24/7 v2 — BingX Futures',
+    'NCCONATURALGAS2USD-USDT':  'Natural Gas — BingX Futures',
+    'NCCO7241NATGAS2USD-USDT':  'Natural Gas 24/7 — BingX Futures',
+    'NCCOCOPPER2USD-USDT':      'Copper — BingX Futures',
+    'NCCO724COPPER2USD-USDT':   'Copper 24/7 — BingX Futures',
+    'NCCOPALLADIUM2USD-USDT':   'Palladium — BingX Futures',
+    'NCCONICKEL2USD-USDT':      'Nickel — BingX Futures',
+    'NCCOZINC2USD-USDT':        'Zinc — BingX Futures',
+    'NCCOHEATINGOIL2USD-USDT':  'Heating Oil — BingX Futures',
+    'NCCOSOYBEANS2USD-USDT':    'Soybeans — BingX Futures',
+    'NCCOCOCOA2USD-USDT':       'Cocoa — BingX Futures',
+    'NCCOLEAD2USD-USDT':        'Lead — BingX Futures',
+    'NCCOALUMINIUM2USD-USDT':   'Aluminium — BingX Futures',
+    'NCCOXPT2USD-USDT':         'Platinum (XPT) — BingX Futures',
+    'NCCOWHEAT2USD-USDT':       'Wheat — BingX Futures',
+    'NCCOCOTTON2USD-USDT':      'Cotton — BingX Futures',
+    'NCCOSUGAR2USD-USDT':       'Sugar — BingX Futures',
+    'NCCOCOFFEE2USD-USDT':      'Coffee — BingX Futures',
+    'NCFXAUD2USD-USDT':         'AUD/USD — BingX FX Futures',
+    'NCFXAUD2JPY-USDT':         'AUD/JPY — BingX FX Futures',
+}
+
 async function getBingXSymbols(): Promise<MarketAsset[]> {
     const cached = cryptoCacheByExchange.get('bingx');
     if (cached && Date.now() - cached.ts < CACHE_DURATION) return cached.data;
 
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 8000);
+
     try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 8000);
-        const res = await fetch('https://open-api.bingx.com/openApi/spot/v1/common/symbols', {
-            signal: controller.signal,
-        });
+        const [spotRes, futuresRes] = await Promise.allSettled([
+            fetch('https://open-api.bingx.com/openApi/spot/v1/common/symbols', { signal: controller.signal }),
+            fetch('https://open-api.bingx.com/openApi/swap/v2/quote/contracts', { signal: controller.signal }),
+        ]);
         clearTimeout(timeoutId);
 
-        if (!res.ok) throw new Error('BingX symbols fetch failed');
-        const json = await res.json();
-        const pairs: any[] = json?.data?.symbols ?? [];
+        const assets: MarketAsset[] = [];
 
-        const assets: MarketAsset[] = pairs.map((p: any) => ({
-            symbol: `BINGX:${p.symbol}`,   // e.g. BINGX:BTC-USDT
-            name: `${p.baseAsset} / ${p.quoteAsset}`,
-            type: 'CRYPTO' as const,
-            exchange: 'BingX',
-        }));
+        if (spotRes.status === 'fulfilled' && spotRes.value.ok) {
+            const json = await spotRes.value.json();
+            const pairs: any[] = json?.data?.symbols ?? [];
+            for (const p of pairs) {
+                assets.push({
+                    symbol: `BINGX:${p.symbol}`,
+                    name: `${p.baseAsset} / ${p.quoteAsset}`,
+                    type: 'CRYPTO' as const,
+                    exchange: 'BingX Spot',
+                });
+            }
+        }
+
+        if (futuresRes.status === 'fulfilled' && futuresRes.value.ok) {
+            const json = await futuresRes.value.json();
+            const contracts: any[] = json?.data ?? [];
+            for (const c of contracts) {
+                const sym: string = c.symbol ?? '';
+                const readableName = BINGX_NCCO_NAMES[sym] ?? `${sym} — BingX Futures`;
+                assets.push({
+                    symbol: `BINGX:${sym}`,
+                    name: readableName,
+                    type: 'CRYPTO' as const,
+                    exchange: 'BingX Futures',
+                });
+            }
+        }
 
         cryptoCacheByExchange.set('bingx', { data: assets, ts: Date.now() });
         return assets;
     } catch (error) {
+        clearTimeout(timeoutId);
         console.error('Error fetching BingX symbols:', error);
         return cryptoCacheByExchange.get('bingx')?.data ?? [];
     }
