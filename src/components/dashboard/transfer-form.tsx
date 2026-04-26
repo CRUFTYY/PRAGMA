@@ -3,15 +3,157 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
-import { SmartSearch, type MarketAsset } from './smart-search'
 import { AssetLogo } from '@/components/ui/asset-logo'
 import { toast } from 'sonner'
-import { ArrowRight, ChevronsUp, AlertTriangle, ArrowLeftRight } from 'lucide-react'
+import { ArrowRight, ChevronsUp, AlertTriangle, ArrowLeftRight, ChevronDown, Search, Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { transferAsset } from '@/app/dashboard/transactions/transfer/actions'
 import { Database } from '@/lib/database.types'
+import type { HeldAsset } from '@/app/api/portfolio/holdings/route'
 
 type Portfolio = Database['public']['Tables']['portfolios']['Row']
+
+const TYPE_LABELS: Record<string, string> = {
+    STOCK: 'Acción / ETF',
+    CRYPTO: 'Cripto',
+    BOND: 'Bono',
+    FIAT: 'Divisa',
+    FUND: 'Fondo',
+}
+
+function AssetPicker({
+    assets,
+    selected,
+    onSelect,
+    loading,
+}: {
+    assets: HeldAsset[]
+    selected: HeldAsset | null
+    onSelect: (a: HeldAsset) => void
+    loading: boolean
+}) {
+    const [open, setOpen] = useState(false)
+    const [filter, setFilter] = useState('')
+
+    const filtered = assets.filter(a =>
+        a.symbol.toLowerCase().includes(filter.toLowerCase())
+    )
+
+    const close = () => { setOpen(false); setFilter('') }
+
+    return (
+        <div className="relative">
+            {/* Trigger */}
+            <button
+                type="button"
+                onClick={() => setOpen(o => !o)}
+                className={cn(
+                    "w-full flex items-center gap-3 p-3 rounded-xl border text-left transition-all",
+                    open
+                        ? "border-white/20 bg-[var(--input-bg-default)]"
+                        : "border-[var(--input-border-default)] bg-[var(--input-bg-default)] hover:border-zinc-600/60"
+                )}
+            >
+                {loading ? (
+                    <Loader2 className="w-4 h-4 text-zinc-500 animate-spin" />
+                ) : selected ? (
+                    <AssetLogo
+                        symbol={selected.symbol}
+                        type={selected.asset_type as 'STOCK' | 'CRYPTO'}
+                        className="w-7 h-7 rounded-lg flex-shrink-0"
+                    />
+                ) : (
+                    <div className="w-7 h-7 rounded-lg bg-zinc-800 flex-shrink-0" />
+                )}
+
+                <div className="flex-1 min-w-0">
+                    {selected ? (
+                        <div className="flex items-center gap-2">
+                            <span className="text-sm font-bold text-white font-mono truncate">
+                                {selected.symbol.replace(/^[A-Z]+:/, '')}
+                            </span>
+                            <span className="text-[10px] font-bold text-zinc-500 bg-zinc-800/60 px-1.5 py-0.5 rounded">
+                                {TYPE_LABELS[selected.asset_type] ?? selected.asset_type}
+                            </span>
+                        </div>
+                    ) : (
+                        <span className="text-sm text-zinc-500">
+                            {loading ? 'Cargando posiciones…' : assets.length === 0 ? 'Sin posiciones en este portafolio' : 'Seleccioná un activo'}
+                        </span>
+                    )}
+                </div>
+
+                <ChevronDown className={cn("w-4 h-4 text-zinc-500 transition-transform flex-shrink-0", open && "rotate-180")} />
+            </button>
+
+            {/* Dropdown */}
+            {open && (
+                <>
+                    <div className="fixed inset-0 z-40" onClick={close} />
+                    <div className="absolute left-0 right-0 top-full mt-1 z-50 bg-zinc-950 border border-[var(--widget-border)] rounded-xl shadow-2xl overflow-hidden">
+                        {/* Filter input */}
+                        <div className="flex items-center gap-2 px-3 py-2 border-b border-zinc-800/60">
+                            <Search className="w-3.5 h-3.5 text-zinc-500 flex-shrink-0" />
+                            <input
+                                autoFocus
+                                type="text"
+                                placeholder="Filtrar…"
+                                className="flex-1 bg-transparent text-sm text-white outline-none placeholder:text-zinc-600"
+                                value={filter}
+                                onChange={e => setFilter(e.target.value)}
+                                onClick={e => e.stopPropagation()}
+                            />
+                        </div>
+
+                        {filtered.length === 0 ? (
+                            <div className="px-4 py-6 text-center text-sm text-zinc-500">
+                                {assets.length === 0 ? 'No tenés posiciones en este portafolio' : 'Sin resultados'}
+                            </div>
+                        ) : (
+                            <ul className="max-h-56 overflow-y-auto divide-y divide-zinc-800/40 custom-scrollbar">
+                                {filtered.map(a => (
+                                    <li key={a.symbol}>
+                                        <button
+                                            type="button"
+                                            onClick={() => { onSelect(a); close() }}
+                                            className={cn(
+                                                "w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-zinc-800/50 transition-colors",
+                                                selected?.symbol === a.symbol && "bg-zinc-800/30"
+                                            )}
+                                        >
+                                            <AssetLogo
+                                                symbol={a.symbol}
+                                                type={a.asset_type as 'STOCK' | 'CRYPTO'}
+                                                className="w-8 h-8 rounded-lg flex-shrink-0"
+                                            />
+                                            <div className="flex-1 min-w-0">
+                                                <div className="flex items-center gap-2">
+                                                    <span className="text-sm font-bold text-white font-mono">
+                                                        {a.symbol.replace(/^[A-Z]+:/, '')}
+                                                    </span>
+                                                    <span className="text-[10px] font-bold text-zinc-500 bg-zinc-800/60 px-1.5 py-0.5 rounded">
+                                                        {TYPE_LABELS[a.asset_type] ?? a.asset_type}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <span className="text-xs font-mono font-bold text-zinc-300 tabular-nums text-right flex-shrink-0">
+                                                {a.qty.toLocaleString('en-US', { maximumFractionDigits: 8 })}
+                                            </span>
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+
+                        <div className="px-3 py-1.5 border-t border-zinc-800/60 text-[10px] text-zinc-600 font-bold uppercase tracking-widest">
+                            {assets.length} activo{assets.length !== 1 ? 's' : ''} con saldo positivo
+                        </div>
+                    </div>
+                </>
+            )}
+        </div>
+    )
+}
 
 export default function TransferForm({ onSuccess }: { onSuccess?: () => void }) {
     const supabase = createClient()
@@ -20,12 +162,14 @@ export default function TransferForm({ onSuccess }: { onSuccess?: () => void }) 
     const [portfolios, setPortfolios] = useState<Portfolio[]>([])
     const [fromId, setFromId] = useState('')
     const [toId, setToId] = useState('')
-    const [asset, setAsset] = useState<MarketAsset | null>(null)
+
+    const [holdings, setHoldings] = useState<HeldAsset[]>([])
+    const [holdingsLoading, setHoldingsLoading] = useState(false)
+    const [selectedAsset, setSelectedAsset] = useState<HeldAsset | null>(null)
+
     const [qty, setQty] = useState('')
     const [date, setDate] = useState(new Date().toISOString().slice(0, 16))
     const [notes, setNotes] = useState('')
-    const [available, setAvailable] = useState<number | null>(null)
-    const [maxLoading, setMaxLoading] = useState(false)
     const [loading, setLoading] = useState(false)
 
     useEffect(() => {
@@ -38,39 +182,36 @@ export default function TransferForm({ onSuccess }: { onSuccess?: () => void }) 
         })
     }, [supabase])
 
-    // Fetch available balance when asset + source portfolio changes
+    // Reload holdings whenever source portfolio changes
     useEffect(() => {
-        if (!asset || !fromId) { setAvailable(null); return }
-        setAvailable(null)
-        fetch(`/api/portfolio/position?portfolioId=${fromId}&symbol=${encodeURIComponent(asset.symbol)}`)
+        if (!fromId) return
+        setHoldings([])
+        setSelectedAsset(null)
+        setQty('')
+        setHoldingsLoading(true)
+        fetch(`/api/portfolio/holdings?portfolioId=${fromId}`)
             .then(r => r.json())
-            .then(({ qty }) => setAvailable(typeof qty === 'number' ? qty : null))
-            .catch(() => setAvailable(null))
-    }, [asset, fromId])
+            .then(data => setHoldings(Array.isArray(data) ? data : []))
+            .catch(() => setHoldings([]))
+            .finally(() => setHoldingsLoading(false))
+    }, [fromId])
 
-    const handleMax = async () => {
-        if (available === null || !asset || !fromId) return
-        setMaxLoading(true)
-        try {
-            const res = await fetch(`/api/portfolio/position?portfolioId=${fromId}&symbol=${encodeURIComponent(asset.symbol)}`)
-            const { qty: q } = await res.json()
-            if (q > 0) setQty(String(q))
-            else toast.info('No tenés posición en este activo en este portafolio')
-        } finally {
-            setMaxLoading(false)
-        }
+    const available = selectedAsset?.qty ?? null
+
+    const handleMax = () => {
+        if (available && available > 0) setQty(String(available))
     }
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
-        if (!asset) { toast.error('Seleccioná un activo'); return }
+        if (!selectedAsset) { toast.error('Seleccioná un activo'); return }
         if (!toId) { toast.error('Seleccioná un portafolio destino'); return }
         if (fromId === toId) { toast.error('Origen y destino no pueden ser el mismo'); return }
 
         const qtyNum = parseFloat(qty)
         if (!qtyNum || qtyNum <= 0) { toast.error('Ingresá una cantidad válida'); return }
         if (available !== null && qtyNum > available) {
-            toast.error(`Superás el saldo disponible (${available.toLocaleString('en-US', { maximumFractionDigits: 8 })} ${asset.symbol})`)
+            toast.error(`Superás el saldo disponible (${available.toLocaleString('en-US', { maximumFractionDigits: 8 })} ${selectedAsset.symbol})`)
             return
         }
 
@@ -78,8 +219,8 @@ export default function TransferForm({ onSuccess }: { onSuccess?: () => void }) 
         const result = await transferAsset({
             fromPortfolioId: fromId,
             toPortfolioId: toId,
-            assetSymbol: asset.symbol,
-            assetType: asset.type,
+            assetSymbol: selectedAsset.symbol,
+            assetType: selectedAsset.asset_type,
             quantity: qtyNum,
             currency: 'USD',
             executedAt: new Date(date).toISOString(),
@@ -87,10 +228,7 @@ export default function TransferForm({ onSuccess }: { onSuccess?: () => void }) 
         })
         setLoading(false)
 
-        if (!result.success) {
-            toast.error(result.error)
-            return
-        }
+        if (!result.success) { toast.error(result.error); return }
 
         toast.success('Transferencia registrada')
         onSuccess?.()
@@ -123,7 +261,7 @@ export default function TransferForm({ onSuccess }: { onSuccess?: () => void }) 
         <div className="max-w-2xl mx-auto p-[var(--card-padding-lg)] bg-[var(--widget-bg)] border border-[var(--widget-border)] rounded-[var(--widget-radius)] shadow-[var(--widget-shadow)]">
             <div className="mb-8">
                 <h2 className="text-xl font-bold text-white">Transferir Activo</h2>
-                <p className="text-sm text-[var(--text-secondary)]">Mové activos entre tus portafolios. Solo podés transferir lo que tenés.</p>
+                <p className="text-sm text-[var(--text-secondary)]">Solo aparecen los activos con saldo positivo en el portafolio origen.</p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-8">
@@ -135,10 +273,7 @@ export default function TransferForm({ onSuccess }: { onSuccess?: () => void }) 
                         <select
                             className="w-full bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-xl p-3 text-white focus:border-[var(--input-border-focus)] outline-none transition-colors"
                             value={fromId}
-                            onChange={e => {
-                                setFromId(e.target.value)
-                                if (e.target.value === toId) setToId('')
-                            }}
+                            onChange={e => { setFromId(e.target.value); if (e.target.value === toId) setToId('') }}
                         >
                             {portfolios.map(p => (
                                 <option key={p.id} value={p.id} className="bg-zinc-950">{p.name}</option>
@@ -167,45 +302,22 @@ export default function TransferForm({ onSuccess }: { onSuccess?: () => void }) 
                     </div>
                 </div>
 
-                {/* Activo */}
+                {/* Selector de activo */}
                 <div className="space-y-3">
-                    <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Activo a Transferir</label>
-                    <div className="flex gap-3 items-start">
-                        <div className="flex-shrink-0 pt-1">
-                            <AssetLogo
-                                symbol={asset?.symbol ?? ''}
-                                type={(asset?.type as 'STOCK' | 'CRYPTO') ?? 'STOCK'}
-                                className="w-10 h-10 rounded-xl"
-                            />
-                        </div>
-                        <div className="flex-1">
-                            <SmartSearch
-                                onSelect={a => setAsset(a)}
-                                defaultValue={asset?.symbol ?? ''}
-                                clearOnSelect={false}
-                            />
-                        </div>
-                    </div>
-
-                    {/* Saldo disponible en origen */}
-                    {asset && fromPortfolio && (
-                        <div className={cn(
-                            "flex items-center justify-between px-4 py-2.5 rounded-xl border text-xs font-mono",
-                            available === 0
-                                ? "bg-rose-500/5 border-rose-500/20 text-rose-400"
-                                : "bg-zinc-900/40 border-zinc-800/50 text-zinc-400"
-                        )}>
-                            <span className="text-[10px] uppercase tracking-widest font-bold text-zinc-500">
-                                Disponible en {fromPortfolio.name}
+                    <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">
+                        Activo a Transferir
+                        {!holdingsLoading && holdings.length > 0 && (
+                            <span className="ml-2 normal-case tracking-normal text-zinc-600">
+                                ({holdings.length} disponible{holdings.length !== 1 ? 's' : ''})
                             </span>
-                            <span className={cn("font-black tabular-nums", available === 0 ? "text-rose-400" : "text-white")}>
-                                {available === null
-                                    ? '…'
-                                    : `${available.toLocaleString('en-US', { maximumFractionDigits: 8 })} ${asset.symbol.replace(/^[A-Z]+:/, '').replace(/USDT$/, '')}`
-                                }
-                            </span>
-                        </div>
-                    )}
+                        )}
+                    </label>
+                    <AssetPicker
+                        assets={holdings}
+                        selected={selectedAsset}
+                        onSelect={a => { setSelectedAsset(a); setQty('') }}
+                        loading={holdingsLoading}
+                    />
                 </div>
 
                 {/* Cantidad + Fecha */}
@@ -213,16 +325,20 @@ export default function TransferForm({ onSuccess }: { onSuccess?: () => void }) 
                     <div className="space-y-3">
                         <div className="flex items-center justify-between">
                             <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Cantidad</label>
-                            {asset && available !== null && available > 0 && (
-                                <button
-                                    type="button"
-                                    onClick={handleMax}
-                                    disabled={maxLoading}
-                                    className="flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold text-emerald-400 border border-emerald-500/25 bg-emerald-500/8 hover:bg-emerald-500/15 transition-all disabled:opacity-50"
-                                >
-                                    <ChevronsUp className="w-3 h-3" />
-                                    MAX
-                                </button>
+                            {selectedAsset && (
+                                <div className="flex items-center gap-2">
+                                    <span className="text-[10px] font-mono text-zinc-500">
+                                        máx {available?.toLocaleString('en-US', { maximumFractionDigits: 8 })}
+                                    </span>
+                                    <button
+                                        type="button"
+                                        onClick={handleMax}
+                                        className="flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold text-emerald-400 border border-emerald-500/25 bg-emerald-500/8 hover:bg-emerald-500/15 transition-all"
+                                    >
+                                        <ChevronsUp className="w-3 h-3" />
+                                        MAX
+                                    </button>
+                                </div>
                             )}
                         </div>
                         <input
@@ -260,7 +376,9 @@ export default function TransferForm({ onSuccess }: { onSuccess?: () => void }) 
 
                 {/* Notas */}
                 <div className="space-y-3">
-                    <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Notas <span className="normal-case tracking-normal text-zinc-600">(opcional)</span></label>
+                    <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">
+                        Notas <span className="normal-case tracking-normal text-zinc-600">(opcional)</span>
+                    </label>
                     <input
                         type="text"
                         placeholder="ej: Rebalanceo mensual"
@@ -271,23 +389,33 @@ export default function TransferForm({ onSuccess }: { onSuccess?: () => void }) 
                 </div>
 
                 {/* Resumen */}
-                {asset && qtyNum > 0 && fromPortfolio && toPortfolio && !overMax && (
-                    <div className="p-4 rounded-xl bg-black/40 border border-white/5 flex items-center gap-3 animate-in fade-in slide-in-from-top-2 duration-300">
-                        <div className="flex-1 text-center">
+                {selectedAsset && qtyNum > 0 && fromPortfolio && toPortfolio && !overMax && (
+                    <div className="p-4 rounded-xl bg-black/40 border border-white/5 grid grid-cols-[1fr_auto_1fr] items-center gap-3 animate-in fade-in slide-in-from-top-2 duration-300">
+                        <div className="text-center">
                             <p className="text-[10px] uppercase tracking-widest text-zinc-500 font-bold mb-1">{fromPortfolio.name}</p>
-                            <p className="text-sm font-black text-rose-400 font-mono">−{qtyNum.toLocaleString('en-US', { maximumFractionDigits: 8 })}</p>
+                            <p className="text-sm font-black text-rose-400 font-mono tabular-nums">
+                                −{qtyNum.toLocaleString('en-US', { maximumFractionDigits: 8 })}
+                            </p>
+                            <p className="text-[10px] text-zinc-600 font-mono mt-0.5">
+                                {selectedAsset.symbol.replace(/^[A-Z]+:/, '')}
+                            </p>
                         </div>
                         <ArrowRight className="w-4 h-4 text-zinc-600 flex-shrink-0" />
-                        <div className="flex-1 text-center">
+                        <div className="text-center">
                             <p className="text-[10px] uppercase tracking-widest text-zinc-500 font-bold mb-1">{toPortfolio.name}</p>
-                            <p className="text-sm font-black text-emerald-400 font-mono">+{qtyNum.toLocaleString('en-US', { maximumFractionDigits: 8 })}</p>
+                            <p className="text-sm font-black text-emerald-400 font-mono tabular-nums">
+                                +{qtyNum.toLocaleString('en-US', { maximumFractionDigits: 8 })}
+                            </p>
+                            <p className="text-[10px] text-zinc-600 font-mono mt-0.5">
+                                {selectedAsset.symbol.replace(/^[A-Z]+:/, '')}
+                            </p>
                         </div>
                     </div>
                 )}
 
                 <button
                     type="submit"
-                    disabled={loading || overMax || !asset || !toId || !qty}
+                    disabled={loading || overMax || !selectedAsset || !toId || !qty}
                     className="w-full py-5 bg-white text-black font-extrabold uppercase tracking-[0.3em] text-xs hover:bg-zinc-200 active:scale-[0.98] transition-all rounded-2xl disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                     {loading ? 'Transfiriendo…' : 'Confirmar Transferencia'}
