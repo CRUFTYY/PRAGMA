@@ -1,12 +1,13 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
-import { Search, Loader2, ServerCog, PlusCircle } from 'lucide-react'
+import { Search, Loader2, ServerCog, PlusCircle, ChevronDown } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useDebounce } from '@/hooks/use-debounce'
 import { AssetLogo } from '@/components/ui/asset-logo'
 import { Input } from '@/components/ui/input'
 import { CreateFundModal } from './create-fund-modal'
+import { EXCHANGE_LIST, type ExchangeId } from '@/lib/exchanges'
 
 export type MarketAsset = {
     symbol: string;
@@ -62,11 +63,12 @@ const COMMODITY_DEFAULTS: MarketAsset[] = [
 
 export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSelect = false }: SmartSearchProps) {
     const formatSymbolDisplay = (sym: string, type?: string) => {
-        if (type === 'CRYPTO' && sym.startsWith('BINANCE:')) {
-            const pair = sym.replace('BINANCE:', '');
-            if (pair.endsWith('USDT')) return pair.replace('USDT', '/USDT');
-            if (pair.endsWith('USD')) return pair.replace('USD', '/USD');
-            return pair;
+        if (type === 'CRYPTO') {
+            // Handle any exchange prefix: BINANCE:BTCUSDT, COINBASE:BTC-USD, etc.
+            const withoutPrefix = sym.replace(/^[A-Z]+:/, '')
+            if (withoutPrefix.endsWith('USDT')) return withoutPrefix.replace('USDT', '/USDT')
+            if (withoutPrefix.endsWith('USD') && !withoutPrefix.endsWith('-USD')) return withoutPrefix.replace('USD', '/USD')
+            return withoutPrefix
         }
         return sym;
     }
@@ -76,8 +78,9 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
     const [userFunds, setUserFunds] = useState<MarketAsset[]>([])
     const [isLoading, setIsLoading] = useState(false)
     const [isFocused, setIsFocused] = useState(false)
-    const [hasTyped, setHasTyped] = useState(false) // Track if user initiated a search
+    const [hasTyped, setHasTyped] = useState(false)
     const [isFundModalOpen, setIsFundModalOpen] = useState(false)
+    const [selectedExchange, setSelectedExchange] = useState<ExchangeId>('binance')
 
     const debouncedQuery = useDebounce(query, 300)
     const isInitialMount = useRef(true)
@@ -110,7 +113,14 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
             if (!debouncedQuery || debouncedQuery.length < 1) {
                 let defaultOptions: MarketAsset[]
                 if (filterType === 'CRYPTO') {
-                    defaultOptions = CRYPTO_DEFAULTS
+                    // Remap default symbols to the selected exchange prefix
+                    const { EXCHANGES } = await import('@/lib/exchanges')
+                    const prefix = EXCHANGES[selectedExchange]?.symbolPrefix ?? 'BINANCE:'
+                    defaultOptions = CRYPTO_DEFAULTS.map(a => ({
+                        ...a,
+                        symbol: a.symbol.replace('BINANCE:', prefix),
+                        exchange: EXCHANGES[selectedExchange]?.name ?? a.exchange,
+                    }))
                 } else if (filterType === 'STOCK') {
                     defaultOptions = [...COMMODITY_DEFAULTS, ...MAGNIFICENT_SEVEN]
                 } else if (filterType && filterType !== 'FIAT') {
@@ -132,12 +142,13 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
             setIsLoading(true)
             try {
                 const typeParam = filterType && filterType !== 'FIAT' ? `&type=${filterType}` : '';
-                const res = await fetch(`/api/market/search?q=${encodeURIComponent(debouncedQuery)}${typeParam}`)
+                const exchangeParam = filterType === 'CRYPTO' ? `&exchange=${selectedExchange}` : '';
+                const res = await fetch(`/api/market/search?q=${encodeURIComponent(debouncedQuery)}${typeParam}${exchangeParam}`)
                 const data = await res.json()
-                
+
                 const validApiResults = Array.isArray(data) ? data : [];
                 const matchedFunds = userFunds.filter(f => f.symbol.toLowerCase().includes(debouncedQuery.toLowerCase()) || f.name.toLowerCase().includes(debouncedQuery.toLowerCase()));
-                
+
                 setResults([...matchedFunds, ...validApiResults])
             } catch (error) {
                 console.error("Search fetch error:", error)
@@ -149,7 +160,7 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
         }
 
         fetchResults()
-    }, [debouncedQuery, isFocused, filterType, defaultValue, hasTyped, userFunds])
+    }, [debouncedQuery, isFocused, filterType, defaultValue, hasTyped, userFunds, selectedExchange])
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setQuery(e.target.value)
@@ -266,6 +277,27 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
                             animate="show"
                             exit="exit"
                         >
+                            {/* Exchange selector — solo para Criptoactivos */}
+                            {filterType === 'CRYPTO' && (
+                                <div className="flex items-center gap-1 px-3 py-2 border-b border-[var(--widget-border)] bg-zinc-900/60 overflow-x-auto scrollbar-none">
+                                    {EXCHANGE_LIST.map(ex => (
+                                        <button
+                                            key={ex.id}
+                                            type="button"
+                                            onMouseDown={e => { e.preventDefault(); setSelectedExchange(ex.id); setHasTyped(true); }}
+                                            className={`flex-shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all border ${
+                                                selectedExchange === ex.id
+                                                    ? 'text-white border-transparent'
+                                                    : 'text-zinc-500 border-zinc-800/60 hover:text-zinc-300 hover:border-zinc-700/60'
+                                            }`}
+                                            style={selectedExchange === ex.id ? { backgroundColor: ex.color + '22', borderColor: ex.color + '55', color: ex.color } : {}}
+                                        >
+                                            {ex.name}
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+
                             {results.length > 0 ? (
                                 <motion.ul className="max-h-64 overflow-y-auto divide-y divide-[var(--widget-border)] pointer-events-auto custom-scrollbar">
                                     
