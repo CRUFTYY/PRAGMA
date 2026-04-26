@@ -34,6 +34,32 @@ const MAGNIFICENT_SEVEN: MarketAsset[] = [
     { symbol: 'TSLA', name: 'Tesla, Inc.', type: 'STOCK' },
 ]
 
+const CRYPTO_DEFAULTS: MarketAsset[] = [
+    { symbol: 'BINANCE:BTCUSDT', name: 'Bitcoin', type: 'CRYPTO', exchange: 'Binance' },
+    { symbol: 'BINANCE:ETHUSDT', name: 'Ethereum', type: 'CRYPTO', exchange: 'Binance' },
+    { symbol: 'BINANCE:SOLUSDT', name: 'Solana', type: 'CRYPTO', exchange: 'Binance' },
+    { symbol: 'BINANCE:BNBUSDT', name: 'BNB', type: 'CRYPTO', exchange: 'Binance' },
+    { symbol: 'BINANCE:XRPUSDT', name: 'XRP', type: 'CRYPTO', exchange: 'Binance' },
+    { symbol: 'BINANCE:PAXGUSDT', name: 'PAX Gold (Oro tokenizado)', type: 'CRYPTO', exchange: 'Binance' },
+    { symbol: 'BINANCE:XAUTUSDT', name: 'Tether Gold (Oro tokenizado)', type: 'CRYPTO', exchange: 'Binance' },
+    { symbol: 'BINANCE:ADAUSDT', name: 'Cardano', type: 'CRYPTO', exchange: 'Binance' },
+    { symbol: 'BINANCE:AVAXUSDT', name: 'Avalanche', type: 'CRYPTO', exchange: 'Binance' },
+    { symbol: 'BINANCE:DOTUSDT', name: 'Polkadot', type: 'CRYPTO', exchange: 'Binance' },
+]
+
+const COMMODITY_DEFAULTS: MarketAsset[] = [
+    { symbol: 'GLD', name: 'SPDR Gold Shares ETF', type: 'STOCK' },
+    { symbol: 'IAU', name: 'iShares Gold Trust ETF', type: 'STOCK' },
+    { symbol: 'SLV', name: 'iShares Silver Trust ETF', type: 'STOCK' },
+    { symbol: 'USO', name: 'United States Oil Fund ETF', type: 'STOCK' },
+    { symbol: 'UNG', name: 'United States Natural Gas Fund', type: 'STOCK' },
+    { symbol: 'URA', name: 'Global X Uranium ETF', type: 'STOCK' },
+    { symbol: 'URNM', name: 'Sprott Uranium Miners ETF', type: 'STOCK' },
+    { symbol: 'GDX', name: 'VanEck Gold Miners ETF', type: 'STOCK' },
+    { symbol: 'GDXJ', name: 'VanEck Junior Gold Miners ETF', type: 'STOCK' },
+    { symbol: 'DBO', name: 'Invesco DB Oil Fund', type: 'STOCK' },
+]
+
 export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSelect = false }: SmartSearchProps) {
     const formatSymbolDisplay = (sym: string, type?: string) => {
         if (type === 'CRYPTO' && sym.startsWith('BINANCE:')) {
@@ -80,12 +106,18 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
         if (!isFocused) return;
 
         const fetchResults = async () => {
-            // Un-filtered or empty search brings the "magnificent" default suggestions
+            // Un-filtered or empty search brings contextual default suggestions
             if (!debouncedQuery || debouncedQuery.length < 1) {
-                const defaultOptions = filterType && filterType !== 'FIAT'
-                    ? MAGNIFICENT_SEVEN.filter(a => a.type === filterType)
-                    : MAGNIFICENT_SEVEN;
-                // Add funds to defaults if applicable
+                let defaultOptions: MarketAsset[]
+                if (filterType === 'CRYPTO') {
+                    defaultOptions = CRYPTO_DEFAULTS
+                } else if (filterType === 'STOCK') {
+                    defaultOptions = [...COMMODITY_DEFAULTS, ...MAGNIFICENT_SEVEN]
+                } else if (filterType && filterType !== 'FIAT') {
+                    defaultOptions = MAGNIFICENT_SEVEN.filter(a => a.type === filterType)
+                } else {
+                    defaultOptions = MAGNIFICENT_SEVEN
+                }
                 const fundsToAdd = (filterType !== 'FIAT') ? userFunds : [];
                 setResults([...fundsToAdd, ...defaultOptions]);
                 return
@@ -172,7 +204,13 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
             <div className="relative">
                 <Input
                     type="text"
-                    placeholder="Busca un activo (ej: Apple, Bitcoin, CVX...)"
+                    placeholder={
+                        filterType === 'CRYPTO'
+                            ? 'Busca cripto (ej: Bitcoin, PAXG, Ethereum...)'
+                            : filterType === 'STOCK'
+                            ? 'Busca activo (ej: Apple, GLD, SLV, URA...)'
+                            : 'Busca un activo (ej: Apple, Bitcoin, CVX...)'
+                    }
                     value={query}
                     onChange={handleInputChange}
                     onFocus={handleFocus}
@@ -291,7 +329,11 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
 
                                             {(!filterType || filterType !== 'FUND') && (
                                                 <div className="px-4 py-2 bg-zinc-900/80 sticky top-0 z-10 text-[10px] font-bold text-zinc-500 tracking-widest uppercase border-b border-[var(--widget-border)] backdrop-blur-md">
-                                                    Las 7 Magníficas
+                                                    {filterType === 'CRYPTO'
+                                                        ? 'Populares + Commodities Tokenizadas'
+                                                        : filterType === 'STOCK'
+                                                        ? 'Commodities + Las 7 Magníficas'
+                                                        : 'Las 7 Magníficas'}
                                                 </div>
                                             )}
                                         </>
