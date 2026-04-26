@@ -55,7 +55,9 @@
       "Bash(curl -s \"https://open-api.bingx.com/openApi/swap/v2/quote/contracts\")",
       "Bash(python -c \"import json,sys; data=json.load\\(sys.stdin\\); contracts=data.get\\('data',[]\\); gold=[c.get\\('symbol',''\\) for c in contracts if 'GOLD' in c.get\\('symbol',''\\) or 'XAU' in c.get\\('symbol',''\\)]; print\\('Futures GOLD/XAU:', gold\\)\")",
       "Bash(curl -s \"https://open-api.bingx.com/openApi/spot/v1/ticker/price?symbol=GOLD-USDT\")",
-      "Bash(python -c \"import json,sys; print\\(json.load\\(sys.stdin\\)\\)\")"
+      "Bash(python -c \"import json,sys; print\\(json.load\\(sys.stdin\\)\\)\")",
+      "mcp__claude_ai_Supabase__list_projects",
+      "mcp__claude_ai_Supabase__apply_migration"
     ]
   }
 }
