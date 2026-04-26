@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase-server'
+import { processPortfolio } from '@/lib/finance'
+import { fetchExchangeRates } from '@/lib/exchange'
 
 export type HeldAsset = {
     symbol: string
@@ -18,35 +20,40 @@ export async function GET(request: Request) {
 
     const { data: txs, error } = await supabase
         .from('transactions')
-        .select('asset_symbol, asset_type, transaction_type, quantity, is_short')
+        .select('*')
         .eq('user_id', user.id)
         .eq('portfolio_id', portfolioId)
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+    if (!txs || txs.length === 0) return NextResponse.json([])
 
-    const map = new Map<string, { asset_type: string; qty: number }>()
-
-    for (const tx of txs ?? []) {
-        const sym = (tx.asset_symbol ?? '').toUpperCase().trim()
-        if (!sym) continue
-        const type = (tx.transaction_type ?? '').toUpperCase()
-        const q = Number(tx.quantity)
-        const short = !!tx.is_short
-
-        if (!map.has(sym)) map.set(sym, { asset_type: tx.asset_type ?? 'STOCK', qty: 0 })
-        const entry = map.get(sym)!
-
-        if ((type === 'BUY' || type === 'TRANSFER_IN') && !short) entry.qty += q
-        if ((type === 'SELL' || type === 'TRANSFER_OUT') && !short) entry.qty -= q
-        if (type === 'DIVIDEND') entry.qty += q
-        // DEPOSIT/WITHDRAWAL are FIAT cash movements — treat as BUY/SELL for display
-        if (type === 'DEPOSIT') entry.qty += q
-        if (type === 'WITHDRAWAL') entry.qty -= q
-    }
+    const rates = await fetchExchangeRates()
+    const positions = processPortfolio(txs as any, rates)
 
     const held: HeldAsset[] = []
-    for (const [symbol, { asset_type, qty }] of map.entries()) {
-        if (qty > 0.000000001) held.push({ symbol, asset_type, qty })
+
+    for (const pos of positions) {
+        const qty = Number(pos.quantity ?? 0)
+        if (qty <= 0.000000001) continue
+
+        // CASH is pooled — break it down per currency using cashBreakdown
+        if (pos.symbol === 'CASH') {
+            const breakdown: { symbol: string; quantity: number }[] | undefined = (pos as any).cashBreakdown
+            if (breakdown) {
+                for (const bk of breakdown) {
+                    if (bk.quantity > 0.000000001) {
+                        held.push({ symbol: bk.symbol, asset_type: 'FIAT', qty: bk.quantity })
+                    }
+                }
+            }
+            continue
+        }
+
+        held.push({
+            symbol: pos.symbol,
+            asset_type: pos.type ?? 'STOCK',
+            qty,
+        })
     }
 
     held.sort((a, b) => a.symbol.localeCompare(b.symbol))
