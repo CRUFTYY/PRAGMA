@@ -49,7 +49,13 @@
       "WebFetch(domain:github.com)",
       "WebFetch(domain:docs.ccxt.com)",
       "WebFetch(domain:bingx-py.readthedocs.io)",
-      "WebFetch(domain:open-api.bingx.com)"
+      "WebFetch(domain:open-api.bingx.com)",
+      "Bash(curl -s \"https://open-api.bingx.com/openApi/spot/v1/common/symbols\")",
+      "Bash(python -c \"import json,sys; data=json.load\\(sys.stdin\\); symbols=[s['symbol'] for s in data.get\\('data',{}\\).get\\('symbols',[]\\)]; gold=[s for s in symbols if 'GOLD' in s or 'XAU' in s]; print\\('GOLD/XAU symbols:', gold\\)\")",
+      "Bash(curl -s \"https://open-api.bingx.com/openApi/swap/v2/quote/contracts\")",
+      "Bash(python -c \"import json,sys; data=json.load\\(sys.stdin\\); contracts=data.get\\('data',[]\\); gold=[c.get\\('symbol',''\\) for c in contracts if 'GOLD' in c.get\\('symbol',''\\) or 'XAU' in c.get\\('symbol',''\\)]; print\\('Futures GOLD/XAU:', gold\\)\")",
+      "Bash(curl -s \"https://open-api.bingx.com/openApi/spot/v1/ticker/price?symbol=GOLD-USDT\")",
+      "Bash(python -c \"import json,sys; print\\(json.load\\(sys.stdin\\)\\)\")"
     ]
   }
 }

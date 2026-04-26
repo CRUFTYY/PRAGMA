@@ -1,7 +1,7 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
-import { Search, Loader2, ServerCog, PlusCircle, ChevronDown } from 'lucide-react'
+import { useState, useEffect, useRef, useCallback } from 'react'
+import { Search, Loader2, ServerCog, PlusCircle, ChevronDown, Check } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useDebounce } from '@/hooks/use-debounce'
 import { AssetLogo } from '@/components/ui/asset-logo'
@@ -60,6 +60,101 @@ const COMMODITY_DEFAULTS: MarketAsset[] = [
     { symbol: 'GDXJ', name: 'VanEck Junior Gold Miners ETF', type: 'STOCK' },
     { symbol: 'DBO', name: 'Invesco DB Oil Fund', type: 'STOCK' },
 ]
+
+const EXCHANGE_TYPE_LABEL: Record<string, string> = {
+    binance: 'CeFi · Spot',
+    coinbase: 'CeFi · Spot',
+    kraken: 'CeFi · Spot',
+    bitstamp: 'CeFi · Spot',
+    bybit: 'CeFi · Spot',
+    okx: 'CeFi · Spot',
+    bingx: 'CeFi · Spot + Futuros',
+    defi: 'DeFi · DEX',
+}
+
+function ExchangeDot({ color, size = 10 }: { color: string; size?: number }) {
+    return (
+        <span
+            style={{ width: size, height: size, backgroundColor: color, boxShadow: `0 0 6px ${color}80` }}
+            className="rounded-full flex-shrink-0 inline-block"
+        />
+    )
+}
+
+function ExchangeDropdown({ selected, onSelect }: { selected: ExchangeId; onSelect: (id: ExchangeId) => void }) {
+    const [open, setOpen] = useState(false)
+    const ref = useRef<HTMLDivElement>(null)
+    const selectedConfig = EXCHANGE_LIST.find(e => e.id === selected)!
+
+    const close = useCallback(() => setOpen(false), [])
+
+    useEffect(() => {
+        if (!open) return
+        const handler = (e: MouseEvent) => {
+            if (ref.current && !ref.current.contains(e.target as Node)) close()
+        }
+        document.addEventListener('mousedown', handler)
+        return () => document.removeEventListener('mousedown', handler)
+    }, [open, close])
+
+    return (
+        <div ref={ref} className="relative border-b border-[var(--widget-border)] bg-zinc-900/40">
+            {/* Trigger */}
+            <button
+                type="button"
+                onMouseDown={e => { e.preventDefault(); setOpen(o => !o) }}
+                className="w-full flex items-center gap-2.5 px-4 py-2.5 text-left hover:bg-zinc-800/40 transition-colors group"
+            >
+                <ExchangeDot color={selectedConfig.color} size={8} />
+                <span className="text-[11px] font-bold text-zinc-300 group-hover:text-white transition-colors">
+                    {selectedConfig.name}
+                </span>
+                <span className="text-[10px] text-zinc-600 font-medium">
+                    {EXCHANGE_TYPE_LABEL[selected]}
+                </span>
+                <ChevronDown className={`w-3 h-3 text-zinc-500 ml-auto transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+            </button>
+
+            {/* Dropdown panel */}
+            <AnimatePresence>
+                {open && (
+                    <motion.div
+                        initial={{ opacity: 0, y: -4, scaleY: 0.95 }}
+                        animate={{ opacity: 1, y: 0, scaleY: 1 }}
+                        exit={{ opacity: 0, y: -4, scaleY: 0.95 }}
+                        transition={{ duration: 0.15 }}
+                        style={{ transformOrigin: 'top' }}
+                        className="absolute left-0 right-0 top-full z-50 bg-zinc-950 border border-[var(--widget-border)] rounded-b-xl shadow-2xl overflow-hidden"
+                    >
+                        <div className="grid grid-cols-2 gap-px bg-zinc-800/40 p-px">
+                            {EXCHANGE_LIST.map(ex => (
+                                <button
+                                    key={ex.id}
+                                    type="button"
+                                    onMouseDown={e => { e.preventDefault(); onSelect(ex.id); setOpen(false) }}
+                                    className={`flex items-center gap-2.5 px-3 py-2.5 text-left transition-all bg-zinc-950 hover:bg-zinc-900 ${
+                                        selected === ex.id ? 'bg-zinc-900/80' : ''
+                                    }`}
+                                >
+                                    <ExchangeDot color={ex.color} size={8} />
+                                    <div className="flex-1 min-w-0">
+                                        <p className="text-[11px] font-bold text-zinc-200 leading-tight">{ex.name}</p>
+                                        <p className="text-[9px] text-zinc-600 font-medium truncate leading-tight mt-0.5">
+                                            {EXCHANGE_TYPE_LABEL[ex.id]}
+                                        </p>
+                                    </div>
+                                    {selected === ex.id && (
+                                        <Check className="w-3 h-3 flex-shrink-0" style={{ color: ex.color }} />
+                                    )}
+                                </button>
+                            ))}
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+        </div>
+    )
+}
 
 export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSelect = false }: SmartSearchProps) {
     const formatSymbolDisplay = (sym: string, type?: string) => {
@@ -277,25 +372,12 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
                             animate="show"
                             exit="exit"
                         >
-                            {/* Exchange selector — solo para Criptoactivos */}
+                            {/* Exchange selector — dropdown, solo para Criptoactivos */}
                             {filterType === 'CRYPTO' && (
-                                <div className="flex items-center gap-1 px-3 py-2 border-b border-[var(--widget-border)] bg-zinc-900/60 overflow-x-auto scrollbar-none">
-                                    {EXCHANGE_LIST.map(ex => (
-                                        <button
-                                            key={ex.id}
-                                            type="button"
-                                            onMouseDown={e => { e.preventDefault(); setSelectedExchange(ex.id); setHasTyped(true); }}
-                                            className={`flex-shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all border ${
-                                                selectedExchange === ex.id
-                                                    ? 'text-white border-transparent'
-                                                    : 'text-zinc-500 border-zinc-800/60 hover:text-zinc-300 hover:border-zinc-700/60'
-                                            }`}
-                                            style={selectedExchange === ex.id ? { backgroundColor: ex.color + '22', borderColor: ex.color + '55', color: ex.color } : {}}
-                                        >
-                                            {ex.name}
-                                        </button>
-                                    ))}
-                                </div>
+                                <ExchangeDropdown
+                                    selected={selectedExchange}
+                                    onSelect={id => { setSelectedExchange(id); setHasTyped(true); }}
+                                />
                             )}
 
                             {results.length > 0 ? (
