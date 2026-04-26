@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { extractCryptoBase } from '@/lib/exchanges'
 
 /**
  * Proxy route to fetch asset logos server-side (no CORS restrictions).
@@ -16,17 +17,13 @@ export async function GET(req: NextRequest) {
         return new NextResponse(null, { status: 400 })
     }
 
-    // Clean crypto symbol: BINANCE:BTCUSDT → btc
-    const cleanCrypto = symbol
-        .replace('BINANCE:', '')
-        .replace(/USDT$/, '')
-        .replace(/USD$/, '')
-        .toLowerCase()
+    // Clean crypto symbol using centralised extractor (handles all exchanges)
+    const cleanCrypto = extractCryptoBase(symbol)  // e.g. "paxg", "btc", "gold"
 
     const candidateUrls: string[] = type === 'CRYPTO'
         ? [
             `https://assets.coincap.io/assets/icons/${cleanCrypto}@2x.png`,
-            `https://cryptoicons.org/api/icon/${cleanCrypto}/200`,
+            `https://raw.githubusercontent.com/spothq/cryptocurrency-icons/master/128/color/${cleanCrypto}.png`,
         ]
         : [
             `https://assets.parqet.com/logos/symbol/${symbol}?format=png`,

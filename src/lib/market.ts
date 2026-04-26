@@ -2,7 +2,7 @@ import { MarketAsset, BondMetadata } from './types';
 export type { MarketAsset, BondMetadata };
 
 
-import { ExchangeId, EXCHANGES, sanitizeCryptoSymbolForYahoo } from './exchanges';
+import { ExchangeId, EXCHANGES, sanitizeCryptoSymbolForYahoo, extractCryptoBase } from './exchanges';
 
 // Per-exchange cache
 const cryptoCacheByExchange = new Map<ExchangeId, { data: MarketAsset[]; ts: number }>();
@@ -449,9 +449,29 @@ async function fetchBonistasData(): Promise<any[]> {
     return bonistasCache || [];
 }
 
+/** CoinCap price lookup by base token symbol — free, no API key, works for any crypto. */
+async function getCoinCapPrice(symbol: string): Promise<number> {
+    const base = extractCryptoBase(symbol)
+    if (!base || base.length < 2) return 0
+    try {
+        const res = await fetch(
+            `https://api.coincap.io/v2/assets?search=${encodeURIComponent(base)}&limit=5`,
+            { next: { revalidate: 60 } }
+        )
+        if (!res.ok) return 0
+        const json = await res.json()
+        const assets: any[] = json?.data ?? []
+        // Find exact symbol match first, then fuzzy
+        const exact = assets.find(a => a.symbol?.toLowerCase() === base)
+        const match = exact ?? assets[0]
+        const price = parseFloat(match?.priceUsd ?? '0')
+        return price > 0 ? price : 0
+    } catch { return 0 }
+}
+
 export async function getLiveQuote(symbol: string): Promise<number> {
     if (!symbol) return 0;
-    
+
     const symbolUpper = symbol.toUpperCase();
 
     // Check in-memory cache first
@@ -522,32 +542,64 @@ export async function getLiveQuote(symbol: string): Promise<number> {
     }
 
     // 3. Fallback to Finnhub for US Stocks/Other
+    const isCryptoExchange = /^[A-Z]+:/.test(symbolUpper)
+
+    // 3. Finnhub — works well for Binance symbols (BINANCE:BTCUSDT)
+    //    For other exchange formats, Finnhub may not accept the exact symbol.
     const apiKey = process.env.FINNHUB_API_KEY;
-    if (!apiKey) return 0;
+    if (apiKey) {
+        try {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 3000);
+            const res = await fetch(`https://finnhub.io/api/v1/quote?symbol=${symbolUpper}&token=${apiKey}`, {
+                signal: controller.signal,
+                next: { revalidate: 60 }
+            });
+            clearTimeout(timeoutId);
+            if (res.ok) {
+                const data = await res.json();
+                const price = data.c || 0;
+                if (price > 0) {
+                    quoteCache.set(symbolUpper, { price, timestamp: Date.now() });
+                    return price;
+                }
+            }
+        } catch { /* fall through */ }
+    }
 
-    try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 3000); // 3s timeout (reduced from 5s)
+    // 4. Yahoo Finance individual call (BASE-USD) — for any crypto token
+    if (isCryptoExchange) {
+        try {
+            const yahooSym = sanitizeCryptoSymbolForYahoo(symbolUpper)
+            const yfHeaders = {
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
+                'Accept': 'application/json'
+            }
+            const res = await fetch(`https://query1.finance.yahoo.com/v7/finance/quote?symbols=${yahooSym}`, {
+                headers: yfHeaders, next: { revalidate: 60 }
+            })
+            if (res.ok) {
+                const data = await res.json()
+                const q = data.quoteResponse?.result?.[0]
+                const price = q?.regularMarketPrice || 0
+                if (price > 0) {
+                    quoteCache.set(symbolUpper, { price, timestamp: Date.now() });
+                    return price;
+                }
+            }
+        } catch { /* fall through */ }
+    }
 
-        const res = await fetch(`https://finnhub.io/api/v1/quote?symbol=${symbolUpper}&token=${apiKey}`, {
-            signal: controller.signal,
-            next: { revalidate: 60 }
-        });
-        clearTimeout(timeoutId);
-
-        if (!res.ok) return 0;
-        const data = await res.json();
-        const price = data.c || 0;
-        
-        // Update cache
+    // 5. CoinCap — free, no key, covers virtually any crypto by base symbol
+    if (isCryptoExchange) {
+        const price = await getCoinCapPrice(symbolUpper)
         if (price > 0) {
             quoteCache.set(symbolUpper, { price, timestamp: Date.now() });
+            return price;
         }
-        
-        return price;
-    } catch (error) {
-        return 0;
     }
+
+    return 0;
 }
 
 /**
