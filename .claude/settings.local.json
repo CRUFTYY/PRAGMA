@@ -41,7 +41,8 @@
       "Skill(update-config)",
       "Bash(npx next *)",
       "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); pkg=d.get\\('packages',{}\\).get\\('node_modules/@supabase/ssr',{}\\); print\\(pkg.get\\('version','not found'\\)\\)\")",
-      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\(d.get\\('dependencies',{}\\).get\\('@supabase/ssr','not found'\\)\\)\")"
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\(d.get\\('dependencies',{}\\).get\\('@supabase/ssr','not found'\\)\\)\")",
+      "Bash(xargs ls *)"
     ]
   }
 }
