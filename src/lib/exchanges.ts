@@ -88,43 +88,69 @@ export const EXCHANGES: Record<ExchangeId, ExchangeConfig> = {
 export const EXCHANGE_LIST = Object.values(EXCHANGES)
 
 /**
- * Normalizes a crypto symbol from any exchange to Yahoo Finance format (e.g. "BTC-USD").
- * Used for price lookups via Yahoo Finance.
+ * Extracts the bare base token from any exchange-prefixed crypto symbol.
+ * Works for any exchange format.
+ * Examples:
+ *   BINANCE:PAXGUSDT  → paxg
+ *   COINBASE:BTC-USD  → btc
+ *   KRAKEN:XBTUSD     → btc
+ *   BINGX:PAXG-USDT   → paxg
+ *   BINGX:NCCOGOLD2USD-USDT → gold
  */
-export function sanitizeCryptoSymbolForYahoo(symbol: string): string {
-    // Already clean
-    if (!symbol.includes(':') && symbol.includes('-')) return symbol
+export function extractCryptoBase(symbol: string): string {
+    let s = symbol.toUpperCase()
 
-    // Strip exchange prefix
-    let s = symbol
-    for (const ex of EXCHANGE_LIST) {
-        if (ex.symbolPrefix && s.startsWith(ex.symbolPrefix)) {
-            s = s.slice(ex.symbolPrefix.length)
+    // Strip any known exchange prefix (BINANCE:, COINBASE:, BINGX:, etc.)
+    s = s.replace(/^[A-Z0-9]+:/, '')
+
+    // Kraken: XBT → BTC
+    s = s.replace(/^XBT(?=-|$|USDT|USD|EUR|BTC)/, 'BTC')
+
+    // BingX NCCO futures: NCCOGOLD2USD-USDT → GOLD
+    if (s.startsWith('NCCO') || s.startsWith('NCFX')) {
+        s = s
+            .replace(/^NCCO/, '')
+            .replace(/^NCFX/, '')
+            .replace(/2USD.*$/, '')
+            .replace(/2JPY.*$/, '')
+            .replace(/^1/, '')
+            .replace(/^724/, '')
+            .replace(/^7241/, '')
+        // Normalise common aliases
+        const aliases: Record<string, string> = {
+            'NATURALGASE': 'gas', 'NATURALGAS': 'gas', 'NATGAS': 'gas',
+            'OILBRENT': 'brent', 'OILWTI': 'wti', 'OIL': 'oil',
+            'XAG': 'silver', 'XPT': 'platinum',
+            'HEATINGOIL': 'oil', 'GASOLINE': 'gas',
+        }
+        return (aliases[s] ?? s).toLowerCase()
+    }
+
+    // Strip hyphenated quote suffix: BTC-USD → BTC, PAXG-USDT → PAXG
+    if (s.includes('-')) s = s.split('-')[0]
+
+    // Strip concatenated quote suffixes: BTCUSDT → BTC, BTCUSD → BTC
+    const quotes = ['USDT', 'USDC', 'BUSD', 'TUSD', 'USD', 'EUR', 'GBP', 'BTC', 'ETH', 'BNB']
+    for (const q of quotes) {
+        if (s.endsWith(q) && s.length > q.length) {
+            s = s.slice(0, s.length - q.length)
             break
         }
     }
 
-    // Kraken uses XBT instead of BTC
-    s = s.replace(/^XBT/, 'BTC').replace(/XBT$/, 'BTC')
+    return s.toLowerCase()
+}
 
-    // Normalize hyphenated pairs: BTC-USDT → BTC-USD, PAXG-USDT → PAXG-USD
-    if (s.includes('-')) {
-        return s
-            .replace(/-USDT$/, '-USD')
-            .replace(/-USDC$/, '-USD')
-            .replace(/-BUSD$/, '-USD')
-    }
+/** Converts any exchange-prefixed crypto symbol to Yahoo Finance format (BASE-USD). */
+export function cryptoSymbolToYahoo(symbol: string): string {
+    const base = extractCryptoBase(symbol)
+    return `${base.toUpperCase()}-USD`
+}
 
-    // Strip quote assets from concatenated symbols (e.g. BTCUSDT → BTC-USD)
-    const quoteAssets = ['USDT', 'USDC', 'BUSD', 'USD', 'EUR', 'BTC', 'ETH', 'BNB']
-    for (const quote of quoteAssets) {
-        if (s.endsWith(quote) && s.length > quote.length) {
-            const base = s.slice(0, s.length - quote.length)
-            const normalized = quote === 'USDT' || quote === 'USDC' || quote === 'BUSD' ? 'USD' : quote
-            return `${base}-${normalized}`
-        }
-    }
-
-    // Fallback: append -USD
-    return `${s}-USD`
+/**
+ * Normalizes any crypto symbol (any exchange) to Yahoo Finance format (BASE-USD).
+ * Delegates to extractCryptoBase for consistent behaviour.
+ */
+export function sanitizeCryptoSymbolForYahoo(symbol: string): string {
+    return cryptoSymbolToYahoo(symbol)
 }

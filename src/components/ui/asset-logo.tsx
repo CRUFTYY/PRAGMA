@@ -2,7 +2,8 @@
 
 import { useState } from 'react'
 import Image from 'next/image'
-import { Building2, Bitcoin, ScrollText, PieChart } from 'lucide-react'
+import { Building2, Bitcoin, ScrollText, PieChart, DollarSign } from 'lucide-react'
+import { extractCryptoBase } from '@/lib/exchanges'
 
 interface AssetLogoProps {
     symbol: string
@@ -10,48 +11,99 @@ interface AssetLogoProps {
     className?: string
 }
 
-export function AssetLogo({ symbol, type, className = "w-8 h-8" }: AssetLogoProps) {
-    const [error, setError] = useState(false)
+const FIAT_SYMBOLS: Record<string, string> = {
+    USD: '$', ARS: '$', EUR: '€', BRL: 'R$', GBP: '£',
+    JPY: '¥', CHF: 'Fr', CLP: '$', UYU: '$', MXN: '$',
+    PEN: 'S/', COP: '$', CNY: '¥', USDT: '₮', USDC: '₵', DAI: '◈',
+}
 
-    if (error || !symbol || type === 'BOND' || type === 'FUND') {
-        const Icon = type === 'CRYPTO' ? Bitcoin : (type === 'BOND' ? ScrollText : (type === 'FUND' ? PieChart : Building2))
+export function AssetLogo({ symbol, type, className = "w-8 h-8" }: AssetLogoProps) {
+    const [imgError, setImgError] = useState(false)
+    const [fallbackError, setFallbackError] = useState(false)
+
+    if (!symbol) {
         return (
             <div className={`${className} bg-white/5 flex items-center justify-center rounded-lg text-zinc-500`}>
-                <Icon className="w-1/2 h-1/2" />
+                <Building2 className="w-1/2 h-1/2" />
             </div>
         )
     }
 
-    // Determine URL based on type
-    let src = ''
-    if (type === 'STOCK') {
-        // Parqet is great for US stocks
-        src = `https://assets.parqet.com/logos/symbol/${symbol}?format=png`
-    } else if (type === 'CRYPTO') {
-        // CoinCap requires lowercase and stripped symbols (e.g. BTC instead of BINANCE:BTCUSDT)
-        // We assume symbol might come in dirty
-        const cleanSymbol = symbol.replace('BINANCE:', '').replace('USDT', '').toLowerCase()
-        src = `https://assets.coincap.io/assets/icons/${cleanSymbol}@2x.png`
-    } else if (type === 'FIAT') {
-        // Flag CDN or generic
-        // Trying a flag CDN based on currency code (e.g. USD -> US, ARS -> AR)
-        // Mapping is hard without a map. Fallback to icon for now or simple circle flags if available.
-        // Let's use a generic icon for FIAT for now to avoid broken flags
+    if (type === 'FIAT') {
+        const sign = FIAT_SYMBOLS[symbol.toUpperCase()] ?? symbol.slice(0, 1)
         return (
-            <div className={`${className} bg-white/5 flex items-center justify-center rounded-lg text-green-500 font-bold border border-green-500/20`}>
-                $
+            <div className={`${className} bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center rounded-lg text-emerald-400 font-black text-[10px]`}>
+                {sign}
             </div>
         )
     }
+
+    if (type === 'BOND') {
+        return (
+            <div className={`${className} bg-white/5 flex items-center justify-center rounded-lg text-zinc-500`}>
+                <ScrollText className="w-1/2 h-1/2" />
+            </div>
+        )
+    }
+
+    if (type === 'FUND') {
+        return (
+            <div className={`${className} bg-white/5 flex items-center justify-center rounded-lg text-zinc-500`}>
+                <PieChart className="w-1/2 h-1/2" />
+            </div>
+        )
+    }
+
+    if (type === 'CRYPTO') {
+        // Extract clean base token from any exchange format
+        const base = extractCryptoBase(symbol)  // e.g. "paxg", "btc", "gold"
+
+        // Primary: CoinCap icons (covers most crypto tokens)
+        const primarySrc = `https://assets.coincap.io/assets/icons/${base}@2x.png`
+        // Fallback: CryptoIcons
+        const fallbackSrc = `https://raw.githubusercontent.com/spothq/cryptocurrency-icons/master/128/color/${base}.png`
+
+        if (imgError && fallbackError) {
+            return (
+                <div className={`${className} bg-white/5 flex items-center justify-center rounded-lg text-zinc-500`}>
+                    <Bitcoin className="w-1/2 h-1/2" />
+                </div>
+            )
+        }
+
+        return (
+            <div className={`${className} relative rounded-lg overflow-hidden bg-white/5`}>
+                <Image
+                    src={imgError ? fallbackSrc : primarySrc}
+                    alt={base}
+                    fill
+                    className="object-contain p-0.5"
+                    onError={() => imgError ? setFallbackError(true) : setImgError(true)}
+                    unoptimized
+                />
+            </div>
+        )
+    }
+
+    // STOCK
+    if ((imgError && fallbackError)) {
+        return (
+            <div className={`${className} bg-white/5 flex items-center justify-center rounded-lg text-zinc-500`}>
+                <Building2 className="w-1/2 h-1/2" />
+            </div>
+        )
+    }
+
+    const stockFallback = `https://logo.clearbit.com/${symbol.toLowerCase().replace('.ba', '')}.com`
 
     return (
         <div className={`${className} relative rounded-lg overflow-hidden bg-white/5`}>
             <Image
-                src={src}
+                src={imgError ? stockFallback : `https://assets.parqet.com/logos/symbol/${symbol}?format=png`}
                 alt={symbol}
                 fill
                 className="object-cover"
-                onError={() => setError(true)}
+                onError={() => imgError ? setFallbackError(true) : setImgError(true)}
                 unoptimized
             />
         </div>
