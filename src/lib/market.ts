@@ -72,12 +72,43 @@ const COMMODITY_ALIASES: Record<string, string[]> = {
 
 
 
+async function getBingXSymbols(): Promise<MarketAsset[]> {
+    const cached = cryptoCacheByExchange.get('bingx');
+    if (cached && Date.now() - cached.ts < CACHE_DURATION) return cached.data;
+
+    try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 8000);
+        const res = await fetch('https://open-api.bingx.com/openApi/spot/v1/common/symbols', {
+            signal: controller.signal,
+        });
+        clearTimeout(timeoutId);
+
+        if (!res.ok) throw new Error('BingX symbols fetch failed');
+        const json = await res.json();
+        const pairs: any[] = json?.data?.symbols ?? [];
+
+        const assets: MarketAsset[] = pairs.map((p: any) => ({
+            symbol: `BINGX:${p.symbol}`,   // e.g. BINGX:BTC-USDT
+            name: `${p.baseAsset} / ${p.quoteAsset}`,
+            type: 'CRYPTO' as const,
+            exchange: 'BingX',
+        }));
+
+        cryptoCacheByExchange.set('bingx', { data: assets, ts: Date.now() });
+        return assets;
+    } catch (error) {
+        console.error('Error fetching BingX symbols:', error);
+        return cryptoCacheByExchange.get('bingx')?.data ?? [];
+    }
+}
+
 async function getCryptoSymbols(apiKey: string, exchangeId: ExchangeId = 'binance'): Promise<MarketAsset[]> {
     const cached = cryptoCacheByExchange.get(exchangeId);
     if (cached && Date.now() - cached.ts < CACHE_DURATION) return cached.data;
 
     const config = EXCHANGES[exchangeId];
-    if (!config.finnhubId) return []; // DeFi handled separately
+    if (!config.finnhubId) return []; // DeFi handled separately (BingX has its own getter)
 
     try {
         const controller = new AbortController();
@@ -168,7 +199,9 @@ export async function searchAssets(query: string, typeFilter?: 'STOCK' | 'CRYPTO
                 exchange: config.name,
             }))
 
-        const allCryptos = await getCryptoSymbols(apiKey, exchangeId);
+        const allCryptos = exchangeId === 'bingx'
+            ? await getBingXSymbols()
+            : await getCryptoSymbols(apiKey, exchangeId);
         const quoteAsset = config.quoteAsset;
 
         const apiMatches = allCryptos
@@ -411,7 +444,28 @@ export async function getLiveQuote(symbol: string): Promise<number> {
         }
     }
 
-    // 2. Fallback to Finnhub for US Stocks/Other
+    // 2. BingX direct price fetch
+    if (symbolUpper.startsWith('BINGX:')) {
+        const pair = symbolUpper.replace('BINGX:', ''); // e.g. BTC-USDT
+        try {
+            const res = await fetch(
+                `https://open-api.bingx.com/openApi/spot/v1/ticker/price?symbol=${pair}`,
+                { next: { revalidate: 30 } }
+            );
+            if (res.ok) {
+                const json = await res.json();
+                const price = parseFloat(json?.data?.trades?.[0]?.price ?? json?.data?.price ?? '0');
+                if (price > 0) {
+                    quoteCache.set(symbolUpper, { price, timestamp: Date.now() });
+                    return price;
+                }
+            }
+        } catch (e) {
+            console.error('BingX quote error:', e);
+        }
+    }
+
+    // 3. Fallback to Finnhub for US Stocks/Other
     const apiKey = process.env.FINNHUB_API_KEY;
     if (!apiKey) return 0;
 

@@ -1,4 +1,4 @@
-export type ExchangeId = 'binance' | 'coinbase' | 'kraken' | 'bitstamp' | 'bybit' | 'okx' | 'defi'
+export type ExchangeId = 'binance' | 'coinbase' | 'kraken' | 'bitstamp' | 'bybit' | 'okx' | 'bingx' | 'defi'
 
 export type ExchangeConfig = {
     id: ExchangeId
@@ -57,6 +57,14 @@ export const EXCHANGES: Record<ExchangeId, ExchangeConfig> = {
         symbolPrefix: 'OKX:',
         quoteAsset: 'USDT',
         color: '#FFFFFF',
+    },
+    bingx: {
+        id: 'bingx',
+        name: 'BingX',
+        finnhubId: null,
+        symbolPrefix: 'BINGX:',
+        quoteAsset: 'USDT',
+        color: '#1DB8C1',
     },
     defi: {
         id: 'defi',
