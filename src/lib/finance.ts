@@ -11,7 +11,7 @@ export type Transaction = {
     portfolio_id: string;
     asset_symbol: string;
     asset_type?: string;
-    type: 'BUY' | 'SELL' | 'DIVIDEND' | 'DEPOSIT' | 'WITHDRAWAL';
+    type: 'BUY' | 'SELL' | 'DIVIDEND' | 'DEPOSIT' | 'WITHDRAWAL' | 'TRANSFER_OUT' | 'TRANSFER_IN';
     transaction_type: string; // Prisma/Supabase compatibility
     quantity: number;
     price_per_unit: number;
@@ -323,6 +323,33 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
                 cashBreakdown.set(bkKey, { qty: new D(0), label: bkKey });
             }
             cashBreakdown.get(bkKey)!.qty = cashBreakdown.get(bkKey)!.qty.minus(txQty);
+        } else if (type === 'TRANSFER_OUT') {
+            if (isLiquid) {
+                const val = normalizeToUSD(txQty, tx.currency || 'USD', rates);
+                cashPosition.qty = cashPosition.qty.minus(val);
+                cashPosition.totalCost = cashPosition.totalCost.minus(val);
+                const bkKey = symbol === 'CASH' ? 'USD' : symbol;
+                if (!cashBreakdown.has(bkKey)) cashBreakdown.set(bkKey, { qty: new D(0), label: bkKey });
+                cashBreakdown.get(bkKey)!.qty = cashBreakdown.get(bkKey)!.qty.minus(txQty);
+            } else {
+                if (!position.qty.isZero()) {
+                    const avgCost = position.totalCost.div(position.qty);
+                    position.totalCost = position.totalCost.minus(avgCost.times(txQty));
+                }
+                position.qty = position.qty.minus(txQty);
+            }
+        } else if (type === 'TRANSFER_IN') {
+            if (isLiquid) {
+                const val = normalizeToUSD(txQty, tx.currency || 'USD', rates);
+                cashPosition.qty = cashPosition.qty.plus(val);
+                cashPosition.totalCost = cashPosition.totalCost.plus(val);
+                const bkKey = symbol === 'CASH' ? 'USD' : symbol;
+                if (!cashBreakdown.has(bkKey)) cashBreakdown.set(bkKey, { qty: new D(0), label: bkKey });
+                cashBreakdown.get(bkKey)!.qty = cashBreakdown.get(bkKey)!.qty.plus(txQty);
+            } else {
+                position.qty = position.qty.plus(txQty);
+                position.totalCost = position.totalCost.plus(txValueUSD);
+            }
         } else if (type === 'DIVIDEND') {
             const val = (tx.price_per_unit && tx.price_per_unit > 0) ? txValueUSD : normalizeToUSD(tx.quantity, tx.currency || 'USD', rates);
             cashPosition.qty = cashPosition.qty.plus(val);
@@ -450,7 +477,7 @@ export function processAllPositions(transactions: EnrichedTransaction[], rates: 
 
     for (const tx of sortedTx) {
         const type = tx.transaction_type || tx.type;
-        if (type === 'DEPOSIT' || type === 'WITHDRAWAL') continue;
+        if (type === 'DEPOSIT' || type === 'WITHDRAWAL' || type === 'TRANSFER_OUT' || type === 'TRANSFER_IN') continue;
 
         const symbol = (tx.asset_symbol || (tx as any).symbol || '').toUpperCase().trim();
         if (!symbol) continue;
