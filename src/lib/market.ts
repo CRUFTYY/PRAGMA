@@ -9,6 +9,66 @@ const CACHE_DURATION = 1000 * 60 * 60; // 1 hour
 
 import { ARGENTINE_SOVEREIGN_BONDS } from '@/lib/bonds_data';
 
+// Commodity-backed crypto tokens — always available as fallback, never depend on Finnhub
+const COMMODITY_CRYPTO_TOKENS: (MarketAsset & { aliases: string[] })[] = [
+    { symbol: 'BINANCE:PAXGUSDT', name: 'PAX Gold — Oro tokenizado (1 token = 1 oz troy)', type: 'CRYPTO', exchange: 'Binance', aliases: ['xau', 'gold', 'oro', 'paxg'] },
+    { symbol: 'BINANCE:XAUTUSDT', name: 'Tether Gold — Oro tokenizado (1 token = 1 oz troy)', type: 'CRYPTO', exchange: 'Binance', aliases: ['xau', 'gold', 'oro', 'xaut', 'tether gold'] },
+]
+
+// TradFi commodity ETFs — fallback when Finnhub fails or returns nothing
+const COMMODITY_STOCK_TOKENS: MarketAsset[] = [
+    { symbol: 'GLD',  name: 'SPDR Gold Shares ETF — Oro',            type: 'STOCK' },
+    { symbol: 'IAU',  name: 'iShares Gold Trust ETF — Oro',           type: 'STOCK' },
+    { symbol: 'GDX',  name: 'VanEck Gold Miners ETF — Mineras oro',   type: 'STOCK' },
+    { symbol: 'GDXJ', name: 'VanEck Junior Gold Miners ETF',          type: 'STOCK' },
+    { symbol: 'SLV',  name: 'iShares Silver Trust ETF — Plata',       type: 'STOCK' },
+    { symbol: 'PSLV', name: 'Sprott Physical Silver Trust — Plata',   type: 'STOCK' },
+    { symbol: 'USO',  name: 'United States Oil Fund — Petróleo WTI',  type: 'STOCK' },
+    { symbol: 'BNO',  name: 'United States Brent Oil Fund — Brent',   type: 'STOCK' },
+    { symbol: 'UNG',  name: 'United States Natural Gas Fund',         type: 'STOCK' },
+    { symbol: 'URA',  name: 'Global X Uranium ETF — Uranio',          type: 'STOCK' },
+    { symbol: 'URNM', name: 'Sprott Uranium Miners ETF — Uranio',     type: 'STOCK' },
+    { symbol: 'NLR',  name: 'VanEck Uranium+Nuclear Energy ETF',      type: 'STOCK' },
+    { symbol: 'PDBC', name: 'Invesco Optimum Yield Diversified Commodity', type: 'STOCK' },
+    { symbol: 'GSG',  name: 'iShares S&P GSCI Commodity-Indexed ETF', type: 'STOCK' },
+    { symbol: 'DJP',  name: 'iPath Bloomberg Commodity Index ETN',    type: 'STOCK' },
+    { symbol: 'COPX', name: 'Global X Copper Miners ETF — Cobre',     type: 'STOCK' },
+    { symbol: 'JJC',  name: 'iPath Bloomberg Copper Subindex ETN',    type: 'STOCK' },
+    { symbol: 'WEAT', name: 'Teucrium Wheat Fund — Trigo',            type: 'STOCK' },
+    { symbol: 'CORN', name: 'Teucrium Corn Fund — Maíz',              type: 'STOCK' },
+    { symbol: 'SOYB', name: 'Teucrium Soybean Fund — Soja',           type: 'STOCK' },
+]
+
+// Alias map for commodity searches — maps common terms to symbols in COMMODITY_STOCK_TOKENS
+const COMMODITY_ALIASES: Record<string, string[]> = {
+    'xau': ['GLD', 'IAU', 'GDX', 'GDXJ'],
+    'gold': ['GLD', 'IAU', 'GDX'],
+    'oro': ['GLD', 'IAU', 'GDX'],
+    'xag': ['SLV', 'PSLV'],
+    'silver': ['SLV', 'PSLV'],
+    'plata': ['SLV', 'PSLV'],
+    'oil': ['USO', 'BNO'],
+    'petrol': ['USO', 'BNO'],
+    'petroleo': ['USO', 'BNO'],
+    'crude': ['USO', 'BNO'],
+    'brent': ['BNO'],
+    'wti': ['USO'],
+    'gas': ['UNG'],
+    'uranium': ['URA', 'URNM', 'NLR'],
+    'uranio': ['URA', 'URNM', 'NLR'],
+    'nuclear': ['NLR', 'URA'],
+    'copper': ['COPX', 'JJC'],
+    'cobre': ['COPX', 'JJC'],
+    'wheat': ['WEAT'],
+    'trigo': ['WEAT'],
+    'corn': ['CORN'],
+    'maiz': ['CORN'],
+    'soy': ['SOYB'],
+    'soja': ['SOYB'],
+    'commodity': ['GLD', 'SLV', 'USO', 'URA', 'PDBC'],
+    'commodities': ['GLD', 'SLV', 'USO', 'URA', 'PDBC'],
+}
+
 
 
 async function getCryptoSymbols(apiKey: string): Promise<MarketAsset[]> {
@@ -53,36 +113,50 @@ export async function searchAssets(query: string, typeFilter?: 'STOCK' | 'CRYPTO
 
     const apiKey = process.env.FINNHUB_API_KEY;
     if (!apiKey) {
-        // Mock fallback...
+        // No API key — return local commodity fallback for STOCK, empty for others
+        if (typeFilter === 'STOCK') {
+            const lq = query.toLowerCase()
+            const aliasHits = COMMODITY_ALIASES[lq] || []
+            const byAlias = COMMODITY_STOCK_TOKENS.filter(t => aliasHits.includes(t.symbol))
+            const bySymbol = COMMODITY_STOCK_TOKENS.filter(t =>
+                t.symbol.toLowerCase().includes(lq) || t.name.toLowerCase().includes(lq)
+            )
+            const combined = [...byAlias, ...bySymbol.filter(t => !aliasHits.includes(t.symbol))]
+            return combined.slice(0, 15)
+        }
         return [];
     }
 
-    // 1. Advanced Crypto Search (Cached Full List)
+    // 1. Advanced Crypto Search (Cached Full List + local commodity fallback)
     if (typeFilter === 'CRYPTO') {
-        const allCryptos = await getCryptoSymbols(apiKey);
         const lowerQuery = query.toLowerCase();
 
-        return allCryptos
-            .filter(c => {
-                // Remove 'BINANCE:' and 'USDT' for cleaner matching
-                const cleanSymbol = c.symbol.replace('BINANCE:', '').replace('USDT', '').toLowerCase();
-                const cleanName = c.name.toLowerCase();
+        // Always check local commodity tokens first (no API needed)
+        const localCommodityMatches: MarketAsset[] = COMMODITY_CRYPTO_TOKENS
+            .filter(t => t.aliases.some(a => a.includes(lowerQuery) || lowerQuery.includes(a)))
+            .map(({ aliases: _aliases, ...asset }) => asset)
 
-                // Exact match priority (starts with)
+        const allCryptos = await getCryptoSymbols(apiKey);
+
+        const apiMatches = allCryptos
+            .filter(c => {
+                const cleanSymbol = c.symbol.replace('BINANCE:', '').replace(/USDT|BUSD|BTC|ETH|BNB$/, '').toLowerCase();
+                const cleanName = c.name.toLowerCase();
                 return cleanSymbol.includes(lowerQuery) || cleanName.includes(lowerQuery);
             })
-            // Sort by relevance: shortest symbol match first (e.g. "BTC" should come before "BTCUP")
             .sort((a, b) => {
-                const aSym = a.symbol.replace('BINANCE:', '').replace('USDT', '');
-                const bSym = b.symbol.replace('BINANCE:', '').replace('USDT', '');
-
-                // Exact matches to top
+                const aSym = a.symbol.replace('BINANCE:', '').replace(/USDT|BUSD|BTC|ETH|BNB$/, '');
+                const bSym = b.symbol.replace('BINANCE:', '').replace(/USDT|BUSD|BTC|ETH|BNB$/, '');
                 if (aSym === query.toUpperCase()) return -1;
                 if (bSym === query.toUpperCase()) return 1;
-
                 return aSym.length - bSym.length;
             })
-            .slice(0, 50); // increased limit for crypto exploration
+            .slice(0, 48);
+
+        // Deduplicate: local tokens take priority (already most specific)
+        const localSymbols = new Set(localCommodityMatches.map(t => t.symbol));
+        const merged = [...localCommodityMatches, ...apiMatches.filter(t => !localSymbols.has(t.symbol))];
+        return merged.slice(0, 50);
     }
 
     // 2. Bond Hybrid Search via Yahoo Finance (Search + Dynamic .BA Check)
@@ -171,20 +245,28 @@ export async function searchAssets(query: string, typeFilter?: 'STOCK' | 'CRYPTO
         return results.slice(0, 15);
     }
 
-    // 3. Stock Search (Finnhub Live API)
+    // 3. Stock Search (Finnhub Live API + local commodity fallback)
+    const lowerQuery = query.toLowerCase()
+    const aliasHits = COMMODITY_ALIASES[lowerQuery] || []
+    const localCommodityMatches = [
+        ...COMMODITY_STOCK_TOKENS.filter(t => aliasHits.includes(t.symbol)),
+        ...COMMODITY_STOCK_TOKENS.filter(t =>
+            !aliasHits.includes(t.symbol) &&
+            (t.symbol.toLowerCase().includes(lowerQuery) || t.name.toLowerCase().includes(lowerQuery))
+        ),
+    ]
+
     try {
         const urlSafeQuery = encodeURIComponent(query);
         const res = await fetch(`https://finnhub.io/api/v1/search?q=${urlSafeQuery}&token=${apiKey}`);
         const data = await res.json();
 
-        return (data.result || [])
+        const apiResults: MarketAsset[] = (data.result || [])
             .map((item: any) => {
                 let assetType: 'STOCK' | 'CRYPTO' | 'BOND' = 'STOCK';
-
                 if (item.type && (item.type.toLowerCase().includes('crypto') || item.type.toLowerCase().includes('digital currency'))) {
                     assetType = 'CRYPTO';
                 }
-
                 return {
                     symbol: item.symbol,
                     name: item.description,
@@ -193,10 +275,14 @@ export async function searchAssets(query: string, typeFilter?: 'STOCK' | 'CRYPTO
                 };
             })
             .filter((asset: MarketAsset) => typeFilter ? asset.type === typeFilter : true)
-            .slice(0, 15);
+
+        // Local commodity matches take top priority, deduplicate against API results
+        const localSymbols = new Set(localCommodityMatches.map(t => t.symbol))
+        const merged = [...localCommodityMatches, ...apiResults.filter(t => !localSymbols.has(t.symbol))]
+        return merged.slice(0, 15);
     } catch (error) {
         console.error("Market Search Error:", error);
-        return [];
+        return localCommodityMatches.slice(0, 15);
     }
 }
 
