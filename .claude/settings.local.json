@@ -42,7 +42,14 @@
       "Bash(npx next *)",
       "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); pkg=d.get\\('packages',{}\\).get\\('node_modules/@supabase/ssr',{}\\); print\\(pkg.get\\('version','not found'\\)\\)\")",
       "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\(d.get\\('dependencies',{}\\).get\\('@supabase/ssr','not found'\\)\\)\")",
-      "Bash(xargs ls *)"
+      "Bash(xargs ls *)",
+      "WebSearch",
+      "WebFetch(domain:bingx-api.github.io)",
+      "WebFetch(domain:finnhub.io)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:docs.ccxt.com)",
+      "WebFetch(domain:bingx-py.readthedocs.io)",
+      "WebFetch(domain:open-api.bingx.com)"
     ]
   }
 }
