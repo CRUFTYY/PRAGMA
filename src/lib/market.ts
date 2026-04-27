@@ -541,65 +541,67 @@ export async function getLiveQuote(symbol: string): Promise<number> {
         }
     }
 
-    // 3. Fallback to Finnhub for US Stocks/Other
-    const isCryptoExchange = /^[A-Z]+:/.test(symbolUpper)
+    const isCryptoExchange = /^[A-Z0-9]+:/.test(symbolUpper)
+    const apiKey = process.env.FINNHUB_API_KEY
 
-    // 3. Finnhub — works well for Binance symbols (BINANCE:BTCUSDT)
-    //    For other exchange formats, Finnhub may not accept the exact symbol.
-    const apiKey = process.env.FINNHUB_API_KEY;
-    if (apiKey) {
-        try {
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 3000);
-            const res = await fetch(`https://finnhub.io/api/v1/quote?symbol=${symbolUpper}&token=${apiKey}`, {
-                signal: controller.signal,
-                next: { revalidate: 60 }
-            });
-            clearTimeout(timeoutId);
-            if (res.ok) {
-                const data = await res.json();
-                const price = data.c || 0;
-                if (price > 0) {
-                    quoteCache.set(symbolUpper, { price, timestamp: Date.now() });
-                    return price;
-                }
-            }
-        } catch { /* fall through */ }
-    }
-
-    // 4. Yahoo Finance individual call (BASE-USD) — for any crypto token
+    // 3. Crypto: lanzar Finnhub + Yahoo + CoinCap en PARALELO y tomar el primero > 0
     if (isCryptoExchange) {
-        try {
-            const yahooSym = sanitizeCryptoSymbolForYahoo(symbolUpper)
-            const yfHeaders = {
-                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
-                'Accept': 'application/json'
-            }
-            const res = await fetch(`https://query1.finance.yahoo.com/v7/finance/quote?symbols=${yahooSym}`, {
-                headers: yfHeaders, next: { revalidate: 60 }
-            })
-            if (res.ok) {
+        const yahooSym = sanitizeCryptoSymbolForYahoo(symbolUpper)
+        const yfHeaders = { 'User-Agent': 'Mozilla/5.0', 'Accept': 'application/json' }
+
+        const fetchFinnhub = async (): Promise<number> => {
+            if (!apiKey) return 0
+            try {
+                const ctrl = new AbortController()
+                const t = setTimeout(() => ctrl.abort(), 3000)
+                const res = await fetch(`https://finnhub.io/api/v1/quote?symbol=${symbolUpper}&token=${apiKey}`, {
+                    signal: ctrl.signal, next: { revalidate: 30 }
+                })
+                clearTimeout(t)
                 const data = await res.json()
-                const q = data.quoteResponse?.result?.[0]
-                const price = q?.regularMarketPrice || 0
-                if (price > 0) {
-                    quoteCache.set(symbolUpper, { price, timestamp: Date.now() });
-                    return price;
-                }
-            }
-        } catch { /* fall through */ }
-    }
-
-    // 5. CoinCap — free, no key, covers virtually any crypto by base symbol
-    if (isCryptoExchange) {
-        const price = await getCoinCapPrice(symbolUpper)
-        if (price > 0) {
-            quoteCache.set(symbolUpper, { price, timestamp: Date.now() });
-            return price;
+                return data.c > 0 ? data.c : 0
+            } catch { return 0 }
         }
+
+        const fetchYahoo = async (): Promise<number> => {
+            try {
+                const res = await fetch(
+                    `https://query1.finance.yahoo.com/v7/finance/quote?symbols=${yahooSym}`,
+                    { headers: yfHeaders, next: { revalidate: 30 } }
+                )
+                const data = await res.json()
+                return data.quoteResponse?.result?.[0]?.regularMarketPrice || 0
+            } catch { return 0 }
+        }
+
+        const [prices] = await Promise.all([
+            Promise.allSettled([fetchFinnhub(), fetchYahoo(), getCoinCapPrice(symbolUpper)])
+        ])
+        const price = (prices as PromiseSettledResult<number>[])
+            .filter((r): r is PromiseFulfilledResult<number> => r.status === 'fulfilled' && r.value > 0)
+            .map(r => r.value)[0] ?? 0
+
+        if (price > 0) {
+            quoteCache.set(symbolUpper, { price, timestamp: Date.now() })
+            return price
+        }
+        return 0
     }
 
-    return 0;
+    // 4. TradFi / Stocks — Finnhub
+    if (!apiKey) return 0
+    try {
+        const ctrl = new AbortController()
+        const t = setTimeout(() => ctrl.abort(), 3000)
+        const res = await fetch(`https://finnhub.io/api/v1/quote?symbol=${symbolUpper}&token=${apiKey}`, {
+            signal: ctrl.signal, next: { revalidate: 60 }
+        })
+        clearTimeout(t)
+        const data = await res.json()
+        const price = data.c || 0
+        if (price > 0) quoteCache.set(symbolUpper, { price, timestamp: Date.now() })
+        return price
+    } catch { return 0 }
 }
 
 /**
