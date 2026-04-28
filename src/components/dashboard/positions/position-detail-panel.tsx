@@ -35,23 +35,28 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
 
     const pnl = isHistorical ? (position.realizedPL || 0) : (position.unrealizedPL || 0)
     const isPositive = pnl >= 0
+    const isShortPosition = position.isShort === true
+    const leverage = (position.leverage && position.leverage > 1) ? position.leverage : 1
+    const absQty   = Math.abs(position.quantity)
+    const absCost  = Math.abs(position.totalCost)
+    const margin   = leverage > 1 ? absCost / leverage : absCost
+
     const pnlPercent = isHistorical
         ? (() => {
             const base = position.realizedCost && position.realizedCost > 0
                 ? position.realizedCost
-                : Math.abs(position.totalCost);
+                : absCost;
             if (base === 0) return 0;
-            const leverage = position.leverage && position.leverage > 1 ? position.leverage : 1;
-            const margin = leverage > 1 ? base / leverage : base;
-            return (pnl / margin) * 100;
+            const m = leverage > 1 ? base / leverage : base;
+            return (pnl / m) * 100;
         })()
         : (position.unrealizedPLPercent || 0)
 
     const currentPrice = isHistorical
-        ? position.averageCost + (pnl / (Math.abs(position.quantity) || 1))
+        ? position.averageCost + (pnl / (absQty || 1))
         : position.currentPrice
             || (position.currentValue && position.quantity
-                ? Math.abs(position.currentValue) / Math.abs(position.quantity)
+                ? Math.abs(position.currentValue) / (absQty || 1)
                 : 0)
 
     const handleFetchMarketPrice = async () => {
@@ -64,13 +69,14 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
     const handleCloseSubmit = () => {
         if (!closePrice || isNaN(Number(closePrice))) return
         if (!sellQuantity || isNaN(Number(sellQuantity)) || Number(sellQuantity) <= 0) return
+        if (Number(sellQuantity) > absQty) return   // can't sell/cover more than held
         
         startTransition(() => {
             closePositionAction(portfolioId, position.symbol, Number(sellQuantity), Number(closePrice), position.type)
                 .then(() => {
                     setIsClosing(false)
                     router.refresh()
-                    onClose() // close panel after sell
+                    onClose()
                 })
         })
     }
@@ -134,11 +140,20 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
                                 </button>
                             </div>
 
-                            {/* Valor Total */}
+                            {/* Valor Total / Equity */}
                             <div className="mb-6">
-                                <p className="text-[10px] text-zinc-500 uppercase tracking-widest font-bold mb-2">Valor Total</p>
+                                <p className="text-[10px] text-zinc-500 uppercase tracking-widest font-bold mb-2">
+                                    {isShortPosition ? 'Equity' : 'Valor Total'}
+                                </p>
                                 <h3 className="text-3xl font-mono font-black text-white tracking-tighter mb-1">
-                                    <PrivacyMask value={formatCurrency(isHistorical ? position.totalCost + pnl : (position.currentValue || 0))} />
+                                    <PrivacyMask value={formatCurrency(
+                                        isHistorical
+                                            ? absCost + pnl
+                                            : isShortPosition
+                                                // equity = margin ± unrealizedPnl
+                                                ? Math.max(margin + (position.unrealizedPL || 0), 0)
+                                                : (position.currentValue || 0)
+                                    )} />
                                 </h3>
                                 <p className={`text-sm font-bold flex items-center tracking-tight ${isPositive ? 'text-[#A3E635]' : 'text-rose-500'}`}>
                                     {isPositive ? '+' : ''}<PrivacyMask value={formatCurrency(pnl)} /> 
@@ -157,12 +172,22 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
                                     <p className="text-sm font-mono font-bold text-white tracking-tight"><PrivacyMask value={formatCurrency(currentPrice)} /></p>
                                 </div>
                                 <div className="bg-[#1A1A1F] border border-white/[0.03] rounded-xl p-4 flex flex-col justify-between">
-                                    <p className="text-[9px] uppercase tracking-widest text-zinc-500 font-bold mb-2">Inversión</p>
-                                    <p className="text-sm font-mono font-bold text-white tracking-tight"><PrivacyMask value={formatCurrency(position.totalCost)} /></p>
+                                    <p className="text-[9px] uppercase tracking-widest text-zinc-500 font-bold mb-2">Inversión / Margen</p>
+                                    <p className="text-sm font-mono font-bold text-white tracking-tight">
+                                        <PrivacyMask value={formatCurrency(margin)} />
+                                    </p>
+                                    {leverage > 1 && (
+                                        <p className="text-[9px] text-zinc-600 mt-1">{leverage}× sobre {formatCurrency(absCost)}</p>
+                                    )}
                                 </div>
                                 <div className="bg-[#1A1A1F] border border-white/[0.03] rounded-xl p-4 flex flex-col justify-between">
-                                    <p className="text-[9px] uppercase tracking-widest text-zinc-500 font-bold mb-2">Acciones</p>
-                                    <p className="text-sm font-mono font-bold text-white tracking-tight"><PrivacyMask value={position.quantity.toFixed(4)} /></p>
+                                    <p className="text-[9px] uppercase tracking-widest text-zinc-500 font-bold mb-2">
+                                        {isShortPosition ? 'Nominales' : 'Acciones'}
+                                        {isShortPosition && (
+                                            <span className="ml-1.5 text-[8px] text-rose-400 bg-rose-500/10 border border-rose-500/20 px-1 py-0.5 rounded-full">SHORT</span>
+                                        )}
+                                    </p>
+                                    <p className="text-sm font-mono font-bold text-white tracking-tight"><PrivacyMask value={absQty.toFixed(4)} /></p>
                                 </div>
                             </div>
 
@@ -230,7 +255,7 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
                                             {[25, 50, 75, 100].map((percent) => (
                                                 <button
                                                     key={percent}
-                                                    onClick={() => setSellQuantity((position.quantity * percent) / 100)}
+                                                    onClick={() => setSellQuantity((absQty * percent) / 100)}
                                                     className="flex-1 py-1.5 text-[10px] font-bold bg-white/5 border border-white/10 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition-colors"
                                                 >
                                                     {percent}%
@@ -241,8 +266,8 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
                                         <div className="grid grid-cols-2 gap-2">
                                             <div className="flex flex-col gap-1.5">
                                                 <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest ml-1 flex justify-between">
-                                                    <span>Cantidad</span>
-                                                    <span className="opacity-50 lowercase tracking-normal">Disp: {position.quantity.toFixed(2)}</span>
+                                                    <span>{isShortPosition ? 'Nominales a cubrir' : 'Cantidad'}</span>
+                                                    <span className="opacity-50 lowercase tracking-normal">Disp: {absQty.toFixed(2)}</span>
                                                 </label>
                                                 <input 
                                                     type="number"
@@ -276,13 +301,18 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
 
                                         <button 
                                             onClick={handleCloseSubmit}
-                                            disabled={isPending || !closePrice || !sellQuantity || Number(sellQuantity) > position.quantity}
+                                            disabled={isPending || !closePrice || !sellQuantity || Number(sellQuantity) > absQty}
                                             className="w-full mt-1 py-2.5 text-xs font-bold bg-rose-500/90 text-white rounded-xl hover:bg-rose-500 disabled:opacity-50"
                                         >
-                                            {isPending ? 'Cerrando...' : 'Confirmar Venta'}
+                                            {isPending ? 'Cerrando...' : isShortPosition ? 'Confirmar Cobertura' : 'Confirmar Venta'}
                                         </button>
-                                        {Number(sellQuantity) > position.quantity && (
-                                            <p className="text-[9px] text-rose-500 font-bold text-center">No puedes vender más de lo que tienes.</p>
+                                        {Number(sellQuantity) > absQty && (
+                                            <p className="text-[9px] text-rose-500 font-bold text-center">
+                                                {isShortPosition
+                                                    ? 'No puedes cubrir más de lo que tienes abierto.'
+                                                    : 'No puedes vender más de lo que tienes.'
+                                                }
+                                            </p>
                                         )}
                                     </div>
                                 </motion.div>
@@ -290,12 +320,10 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
 
                             <div className="grid grid-cols-2 gap-3">
                                 <button 
-                                    onClick={() => {
-                                        setIsClosing(!isClosing)
-                                    }}
+                                    onClick={() => setIsClosing(!isClosing)}
                                     className={`py-3.5 rounded-xl text-[13px] font-bold transition-all border ${isClosing ? 'bg-white/5 border-white/10 text-white' : 'bg-[#1A1A1F] border-white/5 text-zinc-300 hover:text-white hover:border-white/20'}`}
                                 >
-                                    Vender
+                                    {isShortPosition ? 'Cubrir' : 'Vender'}
                                 </button>
                                 <button 
                                     className="py-3.5 rounded-xl bg-[#A3E635] text-[#121215] border border-[#bef264]/50 shadow-[0_0_20px_rgba(163,230,53,0.2)] hover:bg-[#bef264] hover:shadow-[0_0_25px_rgba(163,230,53,0.3)] text-[13px] font-extrabold transition-all"

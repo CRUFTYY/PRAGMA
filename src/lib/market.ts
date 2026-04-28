@@ -605,10 +605,15 @@ export async function getLiveQuote(symbol: string): Promise<number> {
 }
 
 /**
- * Sanitizes symbols for Yahoo Finance — delegates to centralized exchange logic.
+ * Sanitizes symbols for Yahoo Finance.
+ * Only converts exchange-prefixed crypto symbols (e.g. "BINANCE:BTCUSDT" → "BTC-USD").
+ * Stock tickers and already-formatted symbols (e.g. "MSFT", "BTC-USD") pass through unchanged.
  */
 export function sanitizeSymbolForYahoo(symbol: string): string {
-    return sanitizeCryptoSymbolForYahoo(symbol);
+    if (symbol.includes(':')) {
+        return sanitizeCryptoSymbolForYahoo(symbol);
+    }
+    return symbol;
 }
 
 export type LiveMarketData = {

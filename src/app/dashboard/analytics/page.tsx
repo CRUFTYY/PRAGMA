@@ -69,24 +69,44 @@ export default async function AnalyticsPage(props: { searchParams: Promise<{ sym
 
     // 7. Build enriched positions for the navigator sidebar
     const navigatorPositions = serializedPositions.map(p => {
-        // Fallback: if batch fetch fails (0/missing), and it's THE current asset, use the working effectiveLivePrice from meta
         const isCurrentAsset = p.symbol === symbol;
         const marketData = livePrices[p.symbol];
         const rawBatchPrice = marketData?.price || 0;
         const price = (rawBatchPrice > 0) ? rawBatchPrice : (isCurrentAsset ? effectiveLivePrice : 0);
 
-        const value = price > 0 ? p.quantity * price : p.totalCost;
-        const pnl = price > 0 ? (p.quantity * price) - p.totalCost : 0;
-        const pnlPct = price > 0 && p.totalCost > 0 ? (pnl / p.totalCost) * 100 : 0;
-        
+        const isShort   = p.isShort === true;
+        const leverage  = (p.leverage && p.leverage > 1) ? p.leverage : 1;
+        const absQty    = Math.abs(p.quantity);
+        const absCost   = Math.abs(p.totalCost);
+        const margin    = leverage > 1 ? absCost / leverage : absCost;
+
+        let pnl: number;
+        let displayValue: number;
+
+        if (isShort) {
+            // Short: profit when price falls (openNocional > currentNocional)
+            const openNocional    = absCost;
+            const currentNocional = absQty * price;
+            pnl = price > 0 ? openNocional - currentNocional : 0;
+            displayValue = price > 0
+                ? (leverage > 1 ? Math.max(margin + pnl, 0) : currentNocional)
+                : absCost;
+        } else {
+            // Long
+            pnl = price > 0 ? p.quantity * price - p.totalCost : 0;
+            displayValue = price > 0 ? p.quantity * price : p.totalCost;
+        }
+
+        const pnlPct = price > 0 && margin > 0 ? (pnl / margin) * 100 : 0;
+
         return {
             ...p,
-            shortName: marketData?.shortName, // Inject name from live data if available
-            currentValue: value,
+            shortName: marketData?.shortName,
+            currentValue: displayValue,
             unrealizedPL: pnl,
             unrealizedPLPercent: pnlPct
         };
-    }).sort((a, b) => b.currentValue - a.currentValue);
+    }).sort((a, b) => Math.abs(b.currentValue) - Math.abs(a.currentValue));
 
 
     return (

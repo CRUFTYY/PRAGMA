@@ -22,12 +22,14 @@ export function OperationToolbar({ symbol, position, portfolioId }: Props) {
     const [isFetchingPrice, setIsFetchingPrice] = useState(false)
     const router = useRouter()
 
+    const isShortPosition = position?.isShort === true
+
     const handleOpenSell = () => {
-        if (!position || position.quantity <= 0) {
-            alert('No tienes posición activa para vender.')
+        if (!position || position.quantity === 0) {
+            alert('No tienes posición activa para cerrar.')
             return
         }
-        setSellQuantity(position.quantity)
+        setSellQuantity(Math.abs(position.quantity))
         setSellPrice('')
         setIsSellOpen(true)
     }
@@ -53,7 +55,7 @@ export function OperationToolbar({ symbol, position, portfolioId }: Props) {
         })
     }
 
-    const maxQty = position?.quantity || 0
+    const maxQty = Math.abs(position?.quantity || 0)
     const isOverMax = Number(sellQuantity) > maxQty
 
     return (
@@ -69,7 +71,7 @@ export function OperationToolbar({ symbol, position, portfolioId }: Props) {
                 </Link>
 
                 <button
-                    disabled={!position || position.quantity <= 0 || isPending}
+                    disabled={!position || position.quantity === 0 || isPending}
                     onClick={isSellOpen ? () => setIsSellOpen(false) : handleOpenSell}
                     className={`flex-1 min-w-[120px] py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 transition-all active:scale-95 disabled:opacity-30 disabled:grayscale ${
                         isSellOpen 
@@ -78,7 +80,7 @@ export function OperationToolbar({ symbol, position, portfolioId }: Props) {
                     }`}
                 >
                     <ArrowDownRight className="w-4 h-4" />
-                    Vender
+                    {isShortPosition ? 'Cubrir Short' : 'Vender'}
                 </button>
 
                 <Link
@@ -113,7 +115,7 @@ export function OperationToolbar({ symbol, position, portfolioId }: Props) {
                             <div className="flex justify-between items-center mb-4">
                                 <h4 className="text-sm font-bold text-white flex items-center gap-2">
                                     <AlertTriangle className="w-4 h-4 text-rose-500" />
-                                    Cerrar Operación — {symbol}
+                                    {isShortPosition ? `Cubrir Short — ${symbol}` : `Cerrar Operación — ${symbol}`}
                                 </h4>
                                 <button onClick={() => setIsSellOpen(false)} className="text-zinc-500 hover:text-white transition-colors p-1">
                                     <X className="w-4 h-4"/>
@@ -141,7 +143,7 @@ export function OperationToolbar({ symbol, position, portfolioId }: Props) {
                             <div className="grid grid-cols-2 gap-3 mb-4">
                                 <div className="flex flex-col gap-1.5">
                                     <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest flex justify-between">
-                                        <span>Cantidad</span>
+                                        <span>{isShortPosition ? 'Nominales a cubrir' : 'Cantidad'}</span>
                                         <span className="opacity-50 lowercase tracking-normal">Disp: {maxQty.toFixed(4)}</span>
                                     </label>
                                     <input 
@@ -191,12 +193,17 @@ export function OperationToolbar({ symbol, position, portfolioId }: Props) {
                                     disabled={isPending || !sellPrice || !sellQuantity || isOverMax || Number(sellQuantity) <= 0}
                                     className="px-6 py-2.5 text-xs font-bold bg-rose-500/90 text-white rounded-xl hover:bg-rose-500 disabled:opacity-40 disabled:grayscale transition-all active:scale-95"
                                 >
-                                    {isPending ? 'Procesando...' : 'Confirmar Venta'}
+                                    {isPending ? 'Procesando...' : isShortPosition ? 'Confirmar Cobertura' : 'Confirmar Venta'}
                                 </button>
                             </div>
                             
                             {isOverMax && (
-                                <p className="text-[9px] text-rose-500 font-bold mt-2">No puedes vender más de lo que tienes ({maxQty.toFixed(4)}).</p>
+                                <p className="text-[9px] text-rose-500 font-bold mt-2">
+                                    {isShortPosition
+                                        ? `No puedes cubrir más de lo que tienes abierto (${maxQty.toFixed(4)}).`
+                                        : `No puedes vender más de lo que tienes (${maxQty.toFixed(4)}).`
+                                    }
+                                </p>
                             )}
                         </div>
                     </motion.div>
