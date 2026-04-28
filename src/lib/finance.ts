@@ -479,7 +479,7 @@ export function processAllPositions(transactions: EnrichedTransaction[], rates: 
         new Date(a.executed_at).getTime() - new Date(b.executed_at).getTime()
     );
 
-    const map = new Map<string, { qty: any, totalCost: any, type: string, realizedPL: any, realizedCost: any, isShort: boolean }>();
+    const map = new Map<string, { qty: any, totalCost: any, type: string, realizedPL: any, realizedCost: any, isShort: boolean, leverage?: number }>();
 
     for (const tx of sortedTx) {
         const type = tx.transaction_type || tx.type;
@@ -505,6 +505,7 @@ export function processAllPositions(transactions: EnrichedTransaction[], rates: 
 
         if (type === 'BUY') {
             if ((tx as any).is_short) position.isShort = true;
+            if ((tx as any).leverage) position.leverage = Number((tx as any).leverage);
             position.qty = position.qty.plus(txQty);
             position.totalCost = position.totalCost.plus(txValueUSD);
         } else if (type === 'SELL') {
@@ -567,6 +568,7 @@ export function processAllPositions(transactions: EnrichedTransaction[], rates: 
             realizedPL: pos.realizedPL,
             realizedCost: pos.realizedCost,
             isShort: pos.isShort,
+            leverage: pos.leverage,
         });
     });
 
