@@ -454,7 +454,7 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
                     </div>
 
                     {/* Descontar de liquidez */}
-                    {((txType === 'BUY' && assetType !== 'FIAT') || txType === 'ADJUSTMENT') && (
+                    {((txType === 'BUY' && assetType !== 'FIAT') || txType === 'ADJUSTMENT' || (txType === 'DEPOSIT' && assetType === 'FIAT')) && (
                         <div className="space-y-3">
                             <div
                                 className="group flex items-start gap-4 p-5 rounded-2xl bg-zinc-900/30 border border-zinc-800/50 hover:border-zinc-700/50 transition-all cursor-pointer"
@@ -469,13 +469,19 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
                                 <div className="flex-1 space-y-1">
                                     <div className="flex items-center gap-2">
                                         <span className="text-sm font-bold text-white">
-                                            {txType === 'ADJUSTMENT' ? 'Sumar al saldo de liquidez actual' : 'Descontar de la liquidez'}
+                                            {txType === 'ADJUSTMENT'
+                                                ? 'Sumar al saldo de liquidez actual'
+                                                : txType === 'DEPOSIT'
+                                                ? 'Descontar costo de la liquidez'
+                                                : 'Descontar de la liquidez'}
                                         </span>
                                         <Info className="w-3.5 h-3.5 text-zinc-500" />
                                     </div>
                                     <p className="text-xs text-zinc-500 leading-relaxed">
                                         {txType === 'ADJUSTMENT'
                                             ? 'Si se activa, el ajuste se sumará como efectivo disponible en tu billetera. Si no, solo afectará el ROI histórico.'
+                                            : txType === 'DEPOSIT'
+                                            ? `Se descontará el costo equivalente de tu liquidez. Usalo para registrar conversiones entre divisas.`
                                             : 'Usa el saldo disponible en tu cuenta para financiar esta compra.'}
                                     </p>
                                 </div>
