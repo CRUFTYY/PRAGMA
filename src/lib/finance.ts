@@ -188,21 +188,34 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
                 }
                 cashBreakdown.get(bkKey)!.qty = cashBreakdown.get(bkKey)!.qty.plus(txQty);
 
-                // Currency exchange: deduct cost only when payment currency differs from asset bought
-                // (e.g. buying EUR with USD). Simple deposits have currency === symbol → skip.
+                // Currency exchange / convert: deduct from existing liquidity.
+                // Two cases:
+                //   A) Traditional: currency !== symbol (e.g. buying USDT with explicit USD currency)
+                //   B) FIAT-form convert: currency === symbol because the form disables the currency
+                //      selector for FIAT assets (e.g. BUY 87.70 USDT, currency='USDT') — user
+                //      explicitly checks "descontar de liquidez" to signal a convert operation.
                 const paymentCurrency = (tx.currency || 'USD').toUpperCase();
-                const isCurrencyExchange = tx.deduct_from_cash !== false
+                const isTraditionalExchange = tx.deduct_from_cash !== false
                     && txValueUSD.gt(0)
                     && paymentCurrency !== symbol
                     && paymentCurrency !== 'CASH';
-                if (isCurrencyExchange) {
+                const isFiatConvert = tx.deduct_from_cash === true
+                    && txValueUSD.gt(0)
+                    && paymentCurrency === symbol;  // form sets currency = symbol for FIAT assets
+
+                if (isTraditionalExchange) {
                     cashPosition.qty = cashPosition.qty.minus(txValueUSD);
                     cashPosition.totalCost = cashPosition.totalCost.minus(txValueUSD);
                     const costKey = paymentCurrency === 'USD' ? 'USD' : paymentCurrency;
                     if (!cashBreakdown.has(costKey)) cashBreakdown.set(costKey, { qty: new D(0), label: costKey });
-                    // Deduct the payment amount from the source currency breakdown
                     const costQty = paymentCurrency === 'USD' ? txValueUSD : normalizeToUSD(txValueUSD, 'USD', rates);
                     cashBreakdown.get(costKey)!.qty = cashBreakdown.get(costKey)!.qty.minus(costQty);
+                } else if (isFiatConvert) {
+                    // Deduct equivalent USD from the base liquidity pool (source of the conversion)
+                    cashPosition.qty = cashPosition.qty.minus(txValueUSD);
+                    cashPosition.totalCost = cashPosition.totalCost.minus(txValueUSD);
+                    if (!cashBreakdown.has('USD')) cashBreakdown.set('USD', { qty: new D(0), label: 'USD' });
+                    cashBreakdown.get('USD')!.qty = cashBreakdown.get('USD')!.qty.minus(txValueUSD);
                 }
             } else if (isShortTx) {
                 // Opening a short position
