@@ -36,6 +36,8 @@ export async function GET(request: Request) {
         const qty = Number(pos.quantity ?? 0)
         if (qty <= 0.000000001) continue
 
+        if (pos.symbol === '_HIST_PROFIT_') continue
+
         // CASH is pooled — break it down per currency using cashBreakdown
         if (pos.symbol === 'CASH') {
             const breakdown: { symbol: string; quantity: number }[] | undefined = (pos as any).cashBreakdown
