@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Share2 } from 'lucide-react'
+import { Share2, ArrowRight } from 'lucide-react'
 import { SerializedAssetPosition, formatCurrency } from '@/lib/finance'
 import { ShareCardModal } from '@/components/dashboard/positions/share-card-modal'
 
@@ -87,17 +87,11 @@ function HistoricalRow({ pos, userName }: { pos: SerializedAssetPosition, userNa
                 </div>
 
                 {/* Capital Flow */}
-                <div className="hidden md:flex justify-center items-center gap-4 font-mono text-sm col-span-2">
-                    <div className="text-zinc-500 flex flex-col items-end">
-                        <span className="text-[9px] uppercase tracking-widest font-bold mb-0.5 text-zinc-600">Inversión</span>
-                        <span>{formatCurrency(pos.totalCost)}</span>
-                    </div>
-                    <div className="w-8 h-[1px] bg-zinc-700/50 relative">
-                        <div className="absolute right-0 top-1/2 -translate-y-1/2 w-1.5 h-1.5 border-t border-r border-zinc-700/50 rotate-45"></div>
-                    </div>
-                    <div className="text-white flex flex-col items-start">
-                        <span className="text-[9px] uppercase tracking-widest font-bold mb-0.5 text-zinc-500">Capital Final</span>
-                        <span>{formatCurrency(finalCap)}</span>
+                <div className="hidden md:flex justify-center items-center col-span-2">
+                    <div className="flex items-center gap-2 font-mono text-sm">
+                        <span className="text-zinc-400">{formatCurrency(base)}</span>
+                        <ArrowRight className={`w-3.5 h-3.5 flex-shrink-0 ${isPositive ? 'text-emerald-500/60' : 'text-rose-500/60'}`} />
+                        <span className={`font-bold ${isPositive ? 'text-emerald-400' : 'text-rose-400'}`}>{formatCurrency(finalCap)}</span>
                     </div>
                 </div>
 
@@ -117,21 +111,27 @@ function HistoricalRow({ pos, userName }: { pos: SerializedAssetPosition, userNa
                     </button>
                 </div>
 
-                {/* Mobile: Net PNL row + Share */}
-                <div className="md:hidden col-span-2 flex justify-between items-center mt-3 pt-3 border-t border-white/5 font-mono text-sm">
-                    <span className="text-[10px] uppercase font-bold text-zinc-500 tracking-widest font-sans">Ganancia Neta</span>
-                    <div className="flex items-center gap-2">
-                        <span className={`font-bold ${isPositive ? 'text-emerald-400' : 'text-rose-500'}`}>
-                            {isPositive ? '+' : ''}{formatCurrency(pnl)}
-                        </span>
-                        <button
-                            id={`hist-share-btn-mobile-${symbol}`}
-                            onClick={() => setIsShareOpen(true)}
-                            className="p-1.5 rounded-lg text-zinc-600 hover:text-white hover:bg-white/[0.06] border border-transparent hover:border-white/[0.08] transition-all duration-200"
-                            aria-label={`Compartir posición ${symbol}`}
-                        >
-                            <Share2 className="w-3 h-3" />
-                        </button>
+                {/* Mobile: Capital flow + PNL + Share */}
+                <div className="md:hidden col-span-2 mt-3 pt-3 border-t border-white/5 space-y-2">
+                    <div className="flex items-center justify-between font-mono text-sm">
+                        <div className="flex items-center gap-2">
+                            <span className="text-zinc-400">{formatCurrency(base)}</span>
+                            <ArrowRight className={`w-3 h-3 flex-shrink-0 ${isPositive ? 'text-emerald-500/60' : 'text-rose-500/60'}`} />
+                            <span className={`font-bold ${isPositive ? 'text-emerald-400' : 'text-rose-400'}`}>{formatCurrency(finalCap)}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <span className={`font-bold ${isPositive ? 'text-emerald-400' : 'text-rose-500'}`}>
+                                {isPositive ? '+' : ''}{formatCurrency(pnl)}
+                            </span>
+                            <button
+                                id={`hist-share-btn-mobile-${symbol}`}
+                                onClick={() => setIsShareOpen(true)}
+                                className="p-1.5 rounded-lg text-zinc-600 hover:text-white hover:bg-white/[0.06] border border-transparent hover:border-white/[0.08] transition-all duration-200"
+                                aria-label={`Compartir posición ${symbol}`}
+                            >
+                                <Share2 className="w-3 h-3" />
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
