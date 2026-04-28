@@ -432,6 +432,10 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
                                 if (next !== 'FIAT' && txType === 'ADJUSTMENT') {
                                     setTxType('BUY')
                                 }
+                                // When switching to FIAT in BUY (convert) mode, source currency = USD
+                                if (next === 'FIAT' && txType === 'BUY') {
+                                    setCurrency('USD')
+                                }
                             }}
                         >
                             <option value="CRYPTO" className="bg-zinc-950 text-white">Criptoactivos</option>
@@ -452,7 +456,8 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
                                 onChange={e => {
                                     setAssetSymbol(e.target.value)
                                     setPrice('1')
-                                    setCurrency(e.target.value)
+                                    // BUY = convert: keep currency as the source (USD), not the asset being received
+                                    if (txType !== 'BUY') setCurrency(e.target.value)
                                 }}
                             >
                                 <option value="" disabled className="bg-zinc-950 text-white">Seleccionar Moneda</option>
@@ -490,7 +495,16 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
                             id="tx-type-select"
                             className="w-full bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-xl p-3 text-white focus:border-[var(--input-border-focus)] outline-none transition-colors"
                             value={txType}
-                            onChange={e => setTxType(e.target.value)}
+                            onChange={e => {
+                                const next = e.target.value
+                                setTxType(next)
+                                if (assetType === 'FIAT') {
+                                    // BUY = convert mode: currency is the SOURCE (USD by default)
+                                    // Other types: currency matches the asset symbol
+                                    if (next === 'BUY') setCurrency('USD')
+                                    else if (assetSymbol) setCurrency(assetSymbol)
+                                }
+                            }}
                         >
                             <option value="BUY" className="bg-zinc-950 text-white">Comprar</option>
                             <option value="SELL" className="bg-zinc-950 text-white">Vender</option>
@@ -541,13 +555,14 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
                                     />
                                     <select
                                         aria-label="Moneda de ejecución"
-                                        className={`absolute right-2 top-2 bottom-2 bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-lg px-2 text-[10px] font-bold text-zinc-400 ${assetType === 'FIAT' ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                        className={`absolute right-2 top-2 bottom-2 bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-lg px-2 text-[10px] font-bold text-zinc-400 ${assetType === 'FIAT' && txType !== 'BUY' ? 'opacity-50 cursor-not-allowed' : ''}`}
                                         value={currency}
                                         onChange={e => setCurrency(e.target.value)}
-                                        disabled={assetType === 'FIAT'}
+                                        disabled={assetType === 'FIAT' && txType !== 'BUY'}
                                     >
                                         <option value={currency} className="bg-zinc-950 text-white">{currency}</option>
-                                        {assetType !== 'FIAT' && (
+                                        {assetType === 'FIAT' && txType === 'BUY' ? (
+                                            // Convert mode: choose SOURCE currency to deduct from
                                             <>
                                                 <option value="USD" className="bg-zinc-950 text-white">USD</option>
                                                 <option value="USDT" className="bg-zinc-950 text-white">USDT</option>
@@ -556,7 +571,16 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
                                                 <option value="EUR" className="bg-zinc-950 text-white">EUR</option>
                                                 <option value="ARS" className="bg-zinc-950 text-white">ARS</option>
                                             </>
-                                        )}
+                                        ) : assetType !== 'FIAT' ? (
+                                            <>
+                                                <option value="USD" className="bg-zinc-950 text-white">USD</option>
+                                                <option value="USDT" className="bg-zinc-950 text-white">USDT</option>
+                                                <option value="USDC" className="bg-zinc-950 text-white">USDC</option>
+                                                <option value="DAI" className="bg-zinc-950 text-white">DAI</option>
+                                                <option value="EUR" className="bg-zinc-950 text-white">EUR</option>
+                                                <option value="ARS" className="bg-zinc-950 text-white">ARS</option>
+                                            </>
+                                        ) : null}
                                     </select>
                                 </div>
                             </div>
@@ -883,8 +907,8 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
                                             ? 'Sumar al saldo de liquidez actual'
                                             : txType === 'DEPOSIT'
                                             ? 'Registrar como liquidez disponible'
-                                            : assetType === 'FIAT'
-                                            ? 'Descontar costo de la liquidez'
+                                            : (assetType === 'FIAT' && currency !== assetSymbol)
+                                            ? `Convertir ${currency} → ${assetSymbol}`
                                             : 'Descontar de la liquidez'}
                                     </span>
                                     <Info className="w-3.5 h-3.5 text-zinc-500" />
@@ -894,8 +918,8 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
                                         ? 'Si se activa, el ajuste se sumará como efectivo disponible en tu billetera. Si no, solo afectará el ROI histórico.'
                                         : txType === 'DEPOSIT'
                                         ? 'El depósito se sumará al saldo de liquidez del portafolio seleccionado.'
-                                        : assetType === 'FIAT'
-                                        ? `Se descontará el costo (${qty && price ? `${(parseFloat(qty)||0) * (parseFloat(price)||0)} ${currency}` : `qty × precio`}) de tu liquidez. Usalo para registrar conversiones entre divisas.`
+                                        : (assetType === 'FIAT' && currency !== assetSymbol)
+                                        ? `Se descontarán ${qty ? parseFloat(qty).toFixed(2) : '—'} ${currency} de tu saldo para recibir ${qty ? parseFloat(qty).toFixed(2) : '—'} ${assetSymbol}.`
                                         : 'Usa el saldo disponible en tu cuenta para financiar esta compra.'}
                                 </p>
                             </div>
