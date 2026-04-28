@@ -317,6 +317,17 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
                 cashBreakdown.set(bkKey, { qty: new D(0), label: bkKey });
             }
             cashBreakdown.get(bkKey)!.qty = cashBreakdown.get(bkKey)!.qty.plus(txQty);
+
+            // Currency exchange: DEPOSIT of a non-USD FIAT with deduct_from_cash=true
+            // means the user bought this currency using existing USD liquidity.
+            // Deduct the USD equivalent so net cash is unchanged (just recomposed).
+            const STABLECOINS_SET = ['USD', 'USDT', 'USDC', 'DAI', 'BUSD', 'UST'];
+            if (tx.deduct_from_cash === true && val.gt(0) && !STABLECOINS_SET.includes(symbol)) {
+                cashPosition.qty = cashPosition.qty.minus(val);
+                cashPosition.totalCost = cashPosition.totalCost.minus(val);
+                if (!cashBreakdown.has('USD')) cashBreakdown.set('USD', { qty: new D(0), label: 'USD' });
+                cashBreakdown.get('USD')!.qty = cashBreakdown.get('USD')!.qty.minus(val);
+            }
         } else if (type === 'WITHDRAWAL') {
             const val = normalizeToUSD(tx.quantity, tx.currency || 'USD', rates);
             cashPosition.qty = cashPosition.qty.minus(val);
