@@ -76,12 +76,14 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
             {/* Header */}
             <div className={`pt-4 pb-1 transition-all duration-300 ${isCollapsed ? 'px-2' : 'px-5'}`}>
                 <div className={`flex items-center mb-0.5 ${isCollapsed ? 'justify-center' : 'gap-3'}`}>
-                    <img src="/logo.svg" alt="PRAGMA.investments" className="w-7 h-7 pointer-events-none select-none shrink-0" draggable={false} onContextMenu={(e) => e.preventDefault()} />
-                    {!isCollapsed && (
-                        <h2 className="flex-1 text-base font-bold tracking-tighter bg-gradient-to-r from-white to-zinc-400 bg-clip-text text-transparent flex items-baseline gap-0.5 whitespace-nowrap overflow-hidden">
-                            PRAGMA<span className="text-[12px] lowercase opacity-70 font-medium tracking-normal">.investments</span>
-                        </h2>
-                    )}
+                    <Link href="/" className="flex items-center gap-3 shrink-0 group/logo">
+                        <img src="/logo.svg" alt="PRAGMA.investments" className="w-7 h-7 pointer-events-none select-none shrink-0" draggable={false} onContextMenu={(e) => e.preventDefault()} />
+                        {!isCollapsed && (
+                            <h2 className="flex-1 text-base font-bold tracking-tighter bg-gradient-to-r from-white to-zinc-400 bg-clip-text text-transparent flex items-baseline gap-0.5 whitespace-nowrap group-hover/logo:opacity-80 transition-opacity">
+                                PRAGMA<span className="text-[12px] lowercase opacity-70 font-medium tracking-normal">.investments</span>
+                            </h2>
+                        )}
+                    </Link>
                     <button
                         onClick={toggle}
                         className={`flex items-center justify-center rounded-md text-zinc-500 hover:text-white hover:bg-white/10 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 group shrink-0 ${isCollapsed ? 'w-7 h-7 mt-2' : 'w-6 h-6'}`}
@@ -320,12 +322,12 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
 
             {/* Mobile Header */}
             <header className="md:hidden flex items-center justify-between p-4 bg-[#050505] border-b border-white/5 sticky top-0 z-40">
-                <div className="flex items-center gap-3">
+                <Link href="/" className="flex items-center gap-3 hover:opacity-80 transition-opacity">
                     <img src="/logo.svg" alt="PRAGMA.investments" className="w-8 h-8 pointer-events-none select-none" draggable={false} onContextMenu={(e) => e.preventDefault()} />
-                    <div className="text-base font-bold text-white/80 leading-tight uppercase tracking-tighter mt-1 flex items-baseline gap-0.5 whitespace-nowrap overflow-hidden pr-2">
+                    <div className="text-base font-bold text-white/80 leading-tight uppercase tracking-tighter mt-1 flex items-baseline gap-0.5 whitespace-nowrap">
                         PRAGMA<span className="text-[12px] lowercase opacity-60 font-medium">.investments</span>
                     </div>
-                </div>
+                </Link>
                 <button
                     onClick={() => setIsOpen(!isOpen)}
                     className="p-2 text-zinc-400 hover:text-white transition-all duration-[var(--transition-base)] border border-[var(--btn-border-default)] rounded-lg bg-[var(--btn-bg-default)] hover:bg-[var(--btn-bg-hover)] hover:border-[var(--btn-border-hover)] focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] active:scale-95"
