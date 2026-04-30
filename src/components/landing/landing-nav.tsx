@@ -55,7 +55,7 @@ export function LandingNav() {
                                 className="flex items-center gap-2 transition-opacity hover:opacity-80">
                                 <img src="/logo.svg" alt="PRAGMA.investments Logo" width={32} height={32} className="w-8 h-8 pointer-events-none select-none" suppressHydrationWarning draggable={false} onContextMenu={(e) => e.preventDefault()} />
                                 <span className={cn(
-                                    "font-bold tracking-tight text-sm flex items-baseline gap-0.5 transition-colors",
+                                    "font-bold tracking-tight text-sm flex items-baseline gap-0.5 transition-colors whitespace-nowrap",
                                     isScrolled ? "text-white" : "text-zinc-300"
                                 )}>
                                     PRAGMA<span className="text-[17px] lowercase opacity-60 font-medium hidden sm:inline-block">.investments</span>
