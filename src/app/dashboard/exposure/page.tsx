@@ -3,7 +3,8 @@ import { processPortfolio, serializePositions } from '@/lib/finance'
 import { fetchExchangeRates } from '@/lib/exchange'
 import { cookies } from 'next/headers'
 import { ExposureDashboard } from '@/components/dashboard/exposure/exposure-dashboard'
-
+import { EmptyState } from '@/components/shared/empty-state'
+import { Wallet } from 'lucide-react'
 export default async function ExposurePage() {
     const supabase = await createClient()
     const cookieStore = await cookies()
@@ -121,9 +122,20 @@ export default async function ExposurePage() {
                 </p>
             </div>
 
-            <ExposureDashboard 
-                positions={serializedPositions} 
-            />
+            {serializedPositions.length === 0 ? (
+                <EmptyState
+                    icon={Wallet}
+                    title="Sin Exposición"
+                    description="No hay posiciones activas en este portafolio para analizar la exposición."
+                    actionLabel="Ir a Posiciones"
+                    actionHref="/dashboard/positions"
+                    className="mt-8"
+                />
+            ) : (
+                <ExposureDashboard 
+                    positions={serializedPositions} 
+                />
+            )}
         </div>
     )
 }

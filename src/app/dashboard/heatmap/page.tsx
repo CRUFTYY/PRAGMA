@@ -3,7 +3,10 @@ import { processPortfolio } from '@/lib/finance'
 import { fetchExchangeRates, DEFAULT_RATES } from '@/lib/exchange'
 import { getBulkPrices } from '@/lib/prices'
 import { HeatmapView } from '@/components/dashboard/heatmap-view'
+import { EmptyState } from '@/components/shared/empty-state'
+import { LayoutGrid } from 'lucide-react'
 import { cookies } from 'next/headers'
+import { redirect } from 'next/navigation'
 
 export default async function HeatmapPage() {
     const supabase = await createClient()
@@ -11,7 +14,7 @@ export default async function HeatmapPage() {
     const activePortfolioId = cookieStore.get('pragma_portfolio_id')?.value
 
     const { data: { user } } = await supabase.auth.getUser()
-    if (!user) return null
+    if (!user) redirect('/auth')
 
     // Fetch transactions
     let query = supabase.from('transactions').select('*')
@@ -78,7 +81,18 @@ export default async function HeatmapPage() {
 
     return (
         <div className="max-w-[1400px] mx-auto p-4 md:p-8">
-            <HeatmapView assets={heatmapAssets} />
+            {heatmapAssets.length === 0 ? (
+                <EmptyState
+                    icon={LayoutGrid}
+                    title="Sin Activos"
+                    description="No hay posiciones activas en este portafolio para generar el mapa de calor."
+                    actionLabel="Ir a Posiciones"
+                    actionHref="/dashboard/positions"
+                    className="mt-4"
+                />
+            ) : (
+                <HeatmapView assets={heatmapAssets} />
+            )}
         </div>
     )
 }

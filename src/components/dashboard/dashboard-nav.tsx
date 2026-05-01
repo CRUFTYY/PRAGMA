@@ -71,12 +71,12 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
 
     const isAdmin = userEmail === 'crufty01@gmail.com'
 
-    const NavContent = ({ isCollapsed = false }: { isCollapsed?: boolean }) => (
+    const NavContent = ({ isCollapsed = false, onClose }: { isCollapsed?: boolean; onClose?: () => void }) => (
         <div className={`flex flex-col h-full bg-[#050505] border-r border-white/[0.08] overflow-hidden shadow-[1px_0_20px_-4px_rgba(0,0,0,0.5)] transition-[width,min-width] duration-300 ease-in-out ${isCollapsed ? 'w-16 min-w-[64px]' : 'w-64 min-w-[256px]'}`}>
             {/* Header */}
             <div className={`pt-4 pb-1 transition-all duration-300 ${isCollapsed ? 'px-2' : 'px-5'}`}>
-                <div className={`flex items-center mb-0.5 ${isCollapsed ? 'justify-center' : 'gap-3'}`}>
-                    <Link href="/" className="flex items-center gap-3 shrink-0 group/logo">
+                <div className={`flex items-center justify-between mb-0.5`}>
+                    <Link href="/" className={`flex items-center gap-3 shrink-0 group/logo ${isCollapsed ? 'mx-auto' : ''}`}>
                         <img src="/logo.svg" alt="PRAGMA.investments" className="w-7 h-7 pointer-events-none select-none shrink-0" draggable={false} onContextMenu={(e) => e.preventDefault()} />
                         {!isCollapsed && (
                             <h2 className="flex-1 text-base font-bold tracking-tighter bg-gradient-to-r from-white to-zinc-400 bg-clip-text text-transparent flex items-baseline gap-0.5 whitespace-nowrap group-hover/logo:opacity-80 transition-opacity">
@@ -84,20 +84,31 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
                             </h2>
                         )}
                     </Link>
-                    <button
-                        onClick={toggle}
-                        className={`flex items-center justify-center rounded-md text-zinc-500 hover:text-white hover:bg-white/10 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 group shrink-0 ${isCollapsed ? 'w-7 h-7 mt-2' : 'w-6 h-6'}`}
-                        aria-label={isCollapsed ? 'Expandir panel' : 'Contraer panel'}
-                        title={isCollapsed ? 'Expandir panel' : 'Contraer panel'}
-                    >
-                        {isCollapsed
-                            ? <ChevronsRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-                            : <ChevronsLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
-                        }
-                    </button>
+                    
+                    {onClose ? (
+                        <button
+                            onClick={onClose}
+                            className="md:hidden flex items-center justify-center w-10 h-10 -mr-2 rounded-lg text-zinc-500 hover:text-white hover:bg-white/10 transition-all duration-200"
+                            aria-label="Cerrar menú"
+                        >
+                            <X className="w-5 h-5" />
+                        </button>
+                    ) : (
+                        <button
+                            onClick={toggle}
+                            className={`hidden md:flex items-center justify-center rounded-md text-zinc-500 hover:text-white hover:bg-white/10 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 group shrink-0 ${isCollapsed ? 'w-7 h-7 mt-2 mx-auto' : 'w-6 h-6'}`}
+                            aria-label={isCollapsed ? 'Expandir panel' : 'Contraer panel'}
+                            title={isCollapsed ? 'Expandir panel' : 'Contraer panel'}
+                        >
+                            {isCollapsed
+                                ? <ChevronsRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                                : <ChevronsLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
+                            }
+                        </button>
+                    )}
                 </div>
                 {!isCollapsed && (
-                    <p className="text-[9px] text-zinc-500 uppercase tracking-widest pl-10">Capital Governance</p>
+                    <p className="text-[9px] text-zinc-500 uppercase tracking-widest pl-10 mt-1">Capital Governance</p>
                 )}
             </div>
 
@@ -348,7 +359,7 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
                         className="fixed inset-0 z-50 md:hidden overflow-hidden flex"
                     >
                         <div className="w-full max-w-[280px] h-full shadow-lg">
-                            <NavContent isCollapsed={false} />
+                            <NavContent isCollapsed={false} onClose={() => setIsOpen(false)} />
                         </div>
                         <motion.div
                             initial={{ opacity: 0 }}

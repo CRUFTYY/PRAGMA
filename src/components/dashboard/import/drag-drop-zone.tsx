@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useRef } from 'react'
-import { CloudUpload, FileType, Check, AlertCircle } from 'lucide-react'
+import { CloudUpload, Check, AlertCircle } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 
 interface DragDropZoneProps {
@@ -12,6 +12,7 @@ interface DragDropZoneProps {
 export function DragDropZone({ onFileSelected, isLoading }: DragDropZoneProps) {
     const [isDragging, setIsDragging] = useState(false)
     const [fileName, setFileName] = useState<string | null>(null)
+    const [fileError, setFileError] = useState<string | null>(null)
     const fileInputRef = useRef<HTMLInputElement>(null)
 
     const handleDragOver = (e: React.DragEvent) => {
@@ -42,22 +43,31 @@ export function DragDropZone({ onFileSelected, isLoading }: DragDropZoneProps) {
 
     const validateAndSelectFile = (file: File) => {
         if (file.type !== 'text/csv' && !file.name.endsWith('.csv')) {
-            // Only CSV allowed
-            alert('Solo archivos CSV permitidos.')
+            setFileError('Solo archivos CSV permitidos.')
             return
         }
+        setFileError(null)
         setFileName(file.name)
         onFileSelected(file)
     }
 
     return (
+        <div className="space-y-2">
+        {fileError && (
+            <div className="flex items-center gap-2 text-sm text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                {fileError}
+            </div>
+        )}
         <div
             className={`
                 relative border-2 border-dashed rounded-[var(--widget-radius)] p-[var(--card-padding-lg)] transition-all duration-[var(--transition-base)]
                 flex flex-col items-center justify-center text-center cursor-pointer
                 ${isDragging
                     ? 'border-blue-500 bg-blue-500/10 scale-[1.02]'
-                    : 'border-[var(--btn-border-default)] hover:border-[var(--btn-border-hover)] bg-[var(--btn-bg-disabled)] hover:bg-[var(--btn-bg-hover)]'
+                    : fileError
+                        ? 'border-red-500/40 bg-red-500/5'
+                        : 'border-[var(--btn-border-default)] hover:border-[var(--btn-border-hover)] bg-[var(--btn-bg-disabled)] hover:bg-[var(--btn-bg-hover)]'
                 }
             `}
             onDragOver={handleDragOver}
@@ -109,6 +119,7 @@ export function DragDropZone({ onFileSelected, isLoading }: DragDropZoneProps) {
                     </motion.div>
                 )}
             </AnimatePresence>
+        </div>
         </div>
     )
 }

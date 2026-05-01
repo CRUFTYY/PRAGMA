@@ -10,6 +10,8 @@ import { createClient } from '@/lib/supabase-server'
 import { fetchExchangeRates } from '@/lib/exchange'
 import { getLiveQuotes } from '@/lib/market'
 import { cookies } from 'next/headers'
+import { EmptyState } from '@/components/shared/empty-state'
+import { LineChart } from 'lucide-react'
 
 export default async function AnalyticsPage(props: { searchParams: Promise<{ symbol?: string }> }) {
     const searchParams = await props.searchParams;
@@ -129,26 +131,39 @@ export default async function AnalyticsPage(props: { searchParams: Promise<{ sym
                             assetType={currentPosition?.type}
                         />
 
-                        {/* INTELLIGENCE GRID */}
-                        <UnifiedStatsGrid 
-                            position={currentPosition} 
-                            livePrice={effectiveLivePrice} 
-                            meta={meta}
-                        />
-
-                        {/* CHART + HISTORY */}
-                        <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
-                            <div className="xl:col-span-2">
-                                <MainChartCard 
-                                    symbol={symbol} 
-                                    initialData={initialData} 
-                                    averageCost={currentPosition?.averageCost} 
+                        {serializedPositions.length === 0 && !searchParams.symbol ? (
+                            <EmptyState
+                                icon={LineChart}
+                                title="Sin Datos Analíticos"
+                                description="No hay activos en tu portafolio para analizar. Busca un símbolo en la terminal o registra una transacción."
+                                actionLabel="Registrar Operación"
+                                actionHref="/dashboard/transactions"
+                                className="mt-8"
+                            />
+                        ) : (
+                            <>
+                                {/* INTELLIGENCE GRID */}
+                                <UnifiedStatsGrid 
+                                    position={currentPosition} 
+                                    livePrice={effectiveLivePrice} 
+                                    meta={meta}
                                 />
-                            </div>
-                            <div className="xl:col-span-1">
-                                <TransactionHistory transactions={symbolTxs} />
-                            </div>
-                        </div>
+
+                                {/* CHART + HISTORY */}
+                                <div className="grid grid-cols-1 xl:grid-cols-3 gap-5 mt-8">
+                                    <div className="xl:col-span-2">
+                                        <MainChartCard 
+                                            symbol={symbol} 
+                                            initialData={initialData} 
+                                            averageCost={currentPosition?.averageCost} 
+                                        />
+                                    </div>
+                                    <div className="xl:col-span-1">
+                                        <TransactionHistory transactions={symbolTxs} />
+                                    </div>
+                                </div>
+                            </>
+                        )}
                     </div>
                 </div>
 

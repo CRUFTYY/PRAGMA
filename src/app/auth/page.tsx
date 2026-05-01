@@ -27,7 +27,7 @@ export default async function AuthPage() {
                 <div className="space-y-3">
                     <h2 className="text-2xl font-bold text-white">Acceder a tu cuenta</h2>
                     <p className="text-sm text-zinc-400">
-                        Iniciá sesión para continuar con tu suscripción PRO.
+                        Accedé a tu cuenta o creá una nueva. No conectamos cuentas financieras.
                     </p>
                 </div>
 

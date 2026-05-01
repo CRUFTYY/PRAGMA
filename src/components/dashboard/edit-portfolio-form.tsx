@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import { Database } from '@/lib/database.types'
 import { createPortal } from 'react-dom'
+import { toast } from 'sonner'
 
 type Portfolio = Database['public']['Tables']['portfolios']['Row']
 
@@ -44,9 +45,12 @@ export function EditPortfolioForm({ portfolio, isOpen, onClose }: EditPortfolioF
             .eq('id', portfolio.id)
 
         if (error) {
-            alert("Error: " + error.message)
+            toast.error('Error al actualizar el portafolio: ' + error.message)
             setLoading(false)
         } else {
+            toast.success('Portafolio actualizado')
+            onClose()
+            router.refresh()
         }
     }
 

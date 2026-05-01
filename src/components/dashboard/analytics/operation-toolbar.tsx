@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation'
 import { closePositionAction, getMarketPriceAction } from '@/app/dashboard/positions/actions'
 import { SerializedAssetPosition, formatCurrency } from '@/lib/finance'
 import { motion, AnimatePresence } from 'framer-motion'
+import { toast } from 'sonner'
 
 interface Props {
     symbol: string
@@ -26,7 +27,7 @@ export function OperationToolbar({ symbol, position, portfolioId }: Props) {
 
     const handleOpenSell = () => {
         if (!position || position.quantity === 0) {
-            alert('No tienes posición activa para cerrar.')
+            toast.warning('No tenés posición activa para cerrar.')
             return
         }
         setSellQuantity(Math.abs(position.quantity))
