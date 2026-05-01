@@ -44,7 +44,7 @@ export function AnalyticsHeader({ symbol, meta, assetType }: Props) {
             {/* Breadcrumb + Search Row */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <p className="text-[10px] text-zinc-600 font-mono uppercase tracking-widest">
-                    TERMINAL / ASSETS / <span className="text-zinc-400">{symbol}</span>
+                    ANALYTICS / ASSETS / <span className="text-zinc-400">{symbol}</span>
                 </p>
                 <div className="w-full md:w-72 relative z-50">
                     <SmartSearch 

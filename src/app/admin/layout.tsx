@@ -81,9 +81,9 @@ export default async function AdminLayout({
                         <img src="/logo.svg" alt="PRAGMA.investments" className="w-6 h-6" />
                         <span className="text-white font-black tracking-tighter text-lg uppercase">PRAGMA.investments <span className="text-[var(--nav-text-active)] text-[8px] font-bold tracking-widest">ADMIN</span></span>
                     </div>
-                    <nav className="flex gap-4">
+                    <nav className="flex gap-1 overflow-x-auto custom-scrollbar -mr-2 pr-2 pb-1">
                         {navItems.map((item) => (
-                            <Link key={item.href} href={item.href}>
+                            <Link key={item.href} href={item.href} className="p-2.5 hover:bg-white/5 rounded-lg transition-colors flex-shrink-0">
                                 <item.icon className="w-5 h-5 text-zinc-400" />
                             </Link>
                         ))}

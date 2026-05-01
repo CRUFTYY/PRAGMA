@@ -8,6 +8,7 @@ import { Database } from '@/lib/database.types'
 import { DeleteConfirmation } from '@/components/ui/delete-confirmation'
 import { useRouter } from 'next/navigation'
 import { EditPortfolioForm } from './edit-portfolio-form'
+import { toast } from 'sonner'
 
 type Portfolio = Database['public']['Tables']['portfolios']['Row']
 
@@ -21,7 +22,7 @@ export function PortfolioList({ hideHeader = false }: { hideHeader?: boolean }) 
     const handleDelete = async (id: string) => {
         const { error } = await supabase.from('portfolios').delete().eq('id', id)
         if (error) {
-            alert('Error al eliminar: ' + error.message)
+            toast.error('Error al eliminar el portafolio: ' + error.message)
         } else {
             setPortfolios(prev => prev.filter(p => p.id !== id))
             router.refresh()

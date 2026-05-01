@@ -7,6 +7,7 @@ import { X, Calculator, RefreshCw, AlertTriangle, ArrowRight, TrendingUp, Wallet
 import { usePrices, useRates } from '@/context/price-context'
 import { AssetLogo } from '@/components/ui/asset-logo'
 import Decimal from 'decimal.js'
+import { toast } from 'sonner'
 
 interface Allocation {
     id: string
@@ -400,11 +401,7 @@ export function LiquidityAllocatorWidget({ positions }: LiquidityAllocatorWidget
                         </div>
                         <button
                             className="bg-[#22c55e] text-black px-5 py-2.5 rounded-xl text-[11px] font-black uppercase tracking-widest hover:bg-[#1db954] transition-all flex items-center gap-2 group shadow-lg shadow-[#22c55e]/20 hover:shadow-[#22c55e]/30"
-                            onClick={() => {
-                                if (typeof window !== "undefined") {
-                                    alert("Funcionalidad de ejecución múltiple en desarrollo.");
-                                }
-                            }}
+                            onClick={() => toast.info('Ejecución múltiple en desarrollo. Podés registrar cada operación desde Transacciones.')}
                         >
                             Ejecutar <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                         </button>

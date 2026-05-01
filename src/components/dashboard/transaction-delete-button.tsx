@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase'
 import { DeleteConfirmation } from '@/components/ui/delete-confirmation'
 import { useRouter } from 'next/navigation'
 import { Trash2 } from 'lucide-react'
+import { toast } from 'sonner'
 
 export function TransactionDeleteButton({ id }: { id: string }) {
     const supabase = createClient()
@@ -12,7 +13,7 @@ export function TransactionDeleteButton({ id }: { id: string }) {
     const handleDelete = async () => {
         const { error } = await supabase.from('transactions').delete().eq('id', id)
         if (error) {
-            alert('Error al eliminar transacción: ' + error.message)
+            toast.error('Error al eliminar transacción: ' + error.message)
         } else {
             router.refresh()
         }
