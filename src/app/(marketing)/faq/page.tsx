@@ -73,7 +73,7 @@ const breadcrumbSchema = {
 
 export default function FAQPage() {
     return (
-        <div className="min-h-screen bg-black text-white pt-24 pb-16 px-6 relative selection:bg-purple-500/30">
+        <div className="min-h-screen text-white pt-24 pb-16 px-6 relative">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}

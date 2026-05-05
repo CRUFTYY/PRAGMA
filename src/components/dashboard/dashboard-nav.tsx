@@ -117,7 +117,7 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
                 {navGroups.map((group, groupIdx) => (
                     <div key={group.section}>
                         {groupIdx > 0 && !isCollapsed && (
-                            <p className="text-[8px] uppercase tracking-widest text-zinc-600 font-bold px-3 pb-0.5 pt-2">
+                            <p className="text-[9px] uppercase tracking-widest text-zinc-500 font-medium px-3 pb-0.5 pt-2">
                                 {group.section}
                             </p>
                         )}
@@ -200,10 +200,10 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
                             <Link
                                 href="/admin"
                                 prefetch={true}
-                                className={`flex items-center transition-all duration-300 font-bold rounded-xl ${isCollapsed ? 'justify-center px-0 py-2 text-xs' : 'gap-3 px-4 py-2 text-sm'} ${
+                                className={`flex items-center transition-all duration-[var(--transition-base)] font-bold rounded-lg ${isCollapsed ? 'justify-center px-0 py-2' : 'gap-2.5 px-3 py-1.5 text-xs'} ${
                                     pathname === '/admin'
-                                        ? 'bg-zinc-800 text-white border-l-2 border-emerald-500 rounded-l-none'
-                                        : 'text-zinc-400 hover:bg-zinc-800 hover:text-white'
+                                        ? 'bg-[var(--nav-bg-active)] text-[var(--nav-text-active)] shadow-[var(--nav-shadow-active)]'
+                                        : 'text-[var(--nav-text-default)] hover:bg-[var(--nav-bg-hover)] hover:text-[var(--btn-text-hover)]'
                                 }`}
                             >
                                 <Shield className="w-5 h-5 shrink-0" />

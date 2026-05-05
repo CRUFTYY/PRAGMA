@@ -23,7 +23,7 @@ const HeroDashboardMock = dynamic(() => import('@/components/landing/hero-dashbo
 
 export default function LandingPage({ pricing }: { pricing?: Pick<PricingSectionProps, 'priceMonthlyUsd' | 'priceQuarterlyUsd' | 'quarterlyDiscountPct'> }) {
     return (
-        <main className="min-h-screen bg-[#050505] text-white selection:bg-emerald-500/30 selection:text-emerald-200 overflow-clip">
+        <main className="min-h-screen bg-[#050505] text-white overflow-clip">
 
             {/* Ambient Background */}
             <div className="fixed inset-0 z-0 pointer-events-none">
@@ -41,7 +41,7 @@ export default function LandingPage({ pricing }: { pricing?: Pick<PricingSection
             <motion.section
                 initial={{ opacity: 0, y: 50 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: false, margin: "-20%" }}
+                viewport={{ once: true, margin: "-15%" }}
                 transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
                 className="py-20 px-6 border-y border-white/5 bg-white/[0.02]"
             >
@@ -60,7 +60,7 @@ export default function LandingPage({ pricing }: { pricing?: Pick<PricingSection
             <motion.section
                 initial={{ opacity: 0, y: 50 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: false, margin: "-20%" }}
+                viewport={{ once: true, margin: "-15%" }}
                 transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
                 id="valuation-engine"
                 className="relative z-10 py-32 px-6 max-w-5xl mx-auto"
@@ -75,7 +75,7 @@ export default function LandingPage({ pricing }: { pricing?: Pick<PricingSection
                     <motion.div
                         initial={{ scale: 0.95, opacity: 0 }}
                         whileInView={{ scale: 1, opacity: 1 }}
-                        viewport={{ once: false, margin: "-15%" }}
+                        viewport={{ once: true, margin: "-15%" }}
                         transition={{ duration: 0.6, ease: "backOut" }}
                         className="bg-black/40 border border-[var(--widget-border)] rounded-xl p-6 relative overflow-hidden group/board hover:border-[var(--widget-border-hover)] transition-all duration-500"
                     >
@@ -144,7 +144,7 @@ export default function LandingPage({ pricing }: { pricing?: Pick<PricingSection
             <motion.section
                 initial={{ opacity: 0, y: 50 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: false, margin: "-20%" }}
+                viewport={{ once: true, margin: "-15%" }}
                 transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
                 id="thesis-journal"
                 className="py-32 px-6 bg-white/[0.02] border-t border-white/5"
@@ -152,7 +152,7 @@ export default function LandingPage({ pricing }: { pricing?: Pick<PricingSection
                 <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
                     {/* Text Context - Order 2 on Mobile */}
                     <div className="space-y-6 order-2 md:order-1">
-                        <div className="inline-flex items-center gap-2 text-orange-400 text-xs font-bold uppercase tracking-wider">
+                        <div className="inline-flex items-center gap-2 text-[var(--color-analytical)] text-xs font-bold uppercase tracking-wider">
                             <Brain className="w-4 h-4" />
                             <span>Auditoría Lógica</span>
                         </div>
@@ -169,7 +169,7 @@ export default function LandingPage({ pricing }: { pricing?: Pick<PricingSection
                     <motion.div
                         initial={{ scale: 0.95, opacity: 0 }}
                         whileInView={{ scale: 1, opacity: 1 }}
-                        viewport={{ once: false, margin: "-15%" }}
+                        viewport={{ once: true, margin: "-15%" }}
                         transition={{ duration: 0.6, ease: "backOut" }}
                         className="order-1 md:order-2"
                     >
@@ -185,7 +185,7 @@ export default function LandingPage({ pricing }: { pricing?: Pick<PricingSection
             <motion.section
                 initial={{ opacity: 0, y: 50 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: false, margin: "-20%" }}
+                viewport={{ once: true, margin: "-15%" }}
                 transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
                 id="simulator"
                 className="py-32 px-6 max-w-5xl mx-auto"
@@ -195,7 +195,7 @@ export default function LandingPage({ pricing }: { pricing?: Pick<PricingSection
                     <motion.div
                         initial={{ scale: 0.95, opacity: 0 }}
                         whileInView={{ scale: 1, opacity: 1 }}
-                        viewport={{ once: false, margin: "-15%" }}
+                        viewport={{ once: true, margin: "-15%" }}
                         transition={{ duration: 0.6, ease: "backOut" }}
                     >
                         <div className="relative">
@@ -206,7 +206,7 @@ export default function LandingPage({ pricing }: { pricing?: Pick<PricingSection
 
                     {/* Text Context */}
                     <div className="space-y-6">
-                        <div className="inline-flex items-center gap-2 text-red-500 text-xs font-bold uppercase tracking-wider">
+                        <div className="inline-flex items-center gap-2 text-[var(--color-danger)] text-xs font-bold uppercase tracking-wider">
                             <Shield className="w-4 h-4" />
                             <span>Stress Testing</span>
                         </div>
@@ -226,13 +226,13 @@ export default function LandingPage({ pricing }: { pricing?: Pick<PricingSection
             <motion.section
                 initial={{ opacity: 0, y: 50 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: false, margin: "-20%" }}
+                viewport={{ once: true, margin: "-15%" }}
                 transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
                 className="py-24 px-6 border-y border-white/5 bg-[#080808]"
             >
-                <div className="max-w-4xl mx-auto flex flex-col md:flex-row items-center gap-12">
-                    <div className="flex-1 space-y-6 text-center md:text-left">
-                        <div className="inline-flex items-center justify-center md:justify-start gap-2 text-zinc-400 font-mono text-xs uppercase tracking-widest">
+                <div className="max-w-2xl mx-auto">
+                    <div className="space-y-6 text-center">
+                        <div className="inline-flex items-center justify-center gap-2 text-zinc-400 font-mono text-xs uppercase tracking-widest">
                             <Lock className="w-4 h-4" />
                             <span>Privacidad Radical</span>
                         </div>
@@ -245,7 +245,7 @@ export default function LandingPage({ pricing }: { pricing?: Pick<PricingSection
                             <motion.div
                                 initial={{ scale: 0.95, opacity: 0 }}
                                 whileInView={{ scale: 1, opacity: 1 }}
-                                viewport={{ once: false, margin: "-15%" }}
+                                viewport={{ once: true, margin: "-15%" }}
                                 transition={{ duration: 0.6, ease: "backOut" }}
                                 className="bg-white/5 p-4 rounded-lg border border-white/5 text-center"
                             >
@@ -255,7 +255,7 @@ export default function LandingPage({ pricing }: { pricing?: Pick<PricingSection
                             <motion.div
                                 initial={{ scale: 0.95, opacity: 0 }}
                                 whileInView={{ scale: 1, opacity: 1 }}
-                                viewport={{ once: false, margin: "-15%" }}
+                                viewport={{ once: true, margin: "-15%" }}
                                 transition={{ duration: 0.6, ease: "backOut", delay: 0.1 }}
                                 className="bg-white/5 p-4 rounded-lg border border-white/5 text-center"
                             >
@@ -333,7 +333,7 @@ export default function LandingPage({ pricing }: { pricing?: Pick<PricingSection
             <motion.section
                 initial={{ opacity: 0, y: 50 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: false, margin: "-20%" }}
+                viewport={{ once: true, margin: "-15%" }}
                 transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
                 className="py-20 border-t border-white/5 mt-20"
             >

@@ -42,7 +42,7 @@ export default function ContactPage() {
         }
     }, [state])
     return (
-        <div className="min-h-screen bg-black text-white pt-24 pb-16 px-6 relative selection:bg-blue-500/30">
+        <div className="min-h-screen text-white pt-24 pb-16 px-6 relative">
             {/* Background elements */}
             <div className="absolute top-20 left-10 w-[400px] h-[400px] bg-blue-900/10 blur-[120px] rounded-full pointer-events-none" />
 

@@ -9,7 +9,7 @@ function RateItem({ label, value, color }: { label: string, value: number, color
         <div className="flex flex-col items-center gap-0.5 flex-1">
             <div className="flex items-center gap-1">
                 <div className={`w-1.5 h-1.5 rounded-full shrink-0 ${color}`}></div>
-                <span className="text-[8px] uppercase font-bold text-[var(--text-tertiary)]">{label}</span>
+                <span className="text-[10px] uppercase font-bold text-[var(--text-tertiary)]">{label}</span>
             </div>
             <span className="text-[10px] font-mono font-bold text-white">
                 ${Math.floor(value)}

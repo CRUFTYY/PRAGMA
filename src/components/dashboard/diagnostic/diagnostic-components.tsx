@@ -6,7 +6,7 @@ import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, ComposedChart, Bar, 
 import { AlertTriangle, Plus, Trash2, ArrowRightLeft, Store, TrendingUp, Edit2, Save, X, Download, ChevronLeft, ChevronRight, HelpCircle } from 'lucide-react'
 import { format, subMonths, startOfYear, isAfter } from 'date-fns'
 import { addExpense, updateExpense, deleteExpense, sweepToLiquidity, addCommercialProduct, updateCommercialProduct, deleteCommercialProduct, addDiagnosticWallet, deleteDiagnosticWallet, setDiagnosticSyncPref } from '@/app/dashboard/diagnostic/actions'
-import { toast } from 'sonner'
+import { sileo as toast } from 'sileo'
 import { useRates, useSettings } from '@/context/price-context'
 import { Calendar } from '@/components/ui/calendar'
 import { TooltipProvider, Tooltip as UITooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip'

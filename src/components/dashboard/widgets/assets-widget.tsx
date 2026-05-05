@@ -223,11 +223,11 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                                     </td>
                                     <td className={`px-1.5 py-3 md:p-4 text-right font-mono`}>
                                         <div className="flex flex-col items-end">
-                                            <div className={pos.unrealizedPLPercent >= 0 ? 'text-green-400' : 'text-red-400'}>
+                                            <div className={pos.unrealizedPLPercent >= 0 ? 'text-emerald-400' : 'text-red-400'}>
                                                 {isCash ? '-' : <>{pos.unrealizedPLPercent >= 0 ? '+' : ''}{pos.unrealizedPLPercent?.toFixed(2)}%</>}
                                             </div>
                                             {!isCash && pos.unrealizedPL !== undefined && (
-                                                <span className={`text-[10px] font-medium ${pos.unrealizedPL >= 0 ? 'text-green-500/70' : 'text-red-500/70'} mt-0.5`}>
+                                                <span className={`text-[10px] font-medium ${pos.unrealizedPL >= 0 ? 'text-emerald-400/70' : 'text-red-400/70'} mt-0.5`}>
                                                     <PrivacyMask value={`${pos.unrealizedPL > 0 ? '+' : ''}${formatMoney(pos.unrealizedPL)}`} />
                                                 </span>
                                             )}
