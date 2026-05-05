@@ -82,14 +82,14 @@ function LeverageSection({
 
             {leverage > 1 && (
                 <div className="pt-2 border-t border-zinc-800/50 space-y-2">
-                    <label className="text-[10px] uppercase tracking-widest font-bold text-rose-400/70">
+                    <label className="text-[10px] uppercase tracking-widest font-bold text-red-400/70">
                         Precio de Liquidación <span className="text-zinc-600 normal-case tracking-normal">(opcional)</span>
                     </label>
                     <input
                         type="number"
                         step="any"
                         placeholder="0.00"
-                        className="w-full bg-zinc-950 border border-rose-500/20 rounded-xl p-2.5 text-white text-sm font-mono tabular-nums outline-none focus:border-rose-500/40 transition-colors placeholder:text-zinc-700"
+                        className="w-full bg-zinc-950 border border-[var(--input-border-default)] rounded-xl p-2.5 text-white text-sm font-mono tabular-nums outline-none focus:border-[var(--input-border-focus)] transition-colors placeholder:text-zinc-700"
                         value={liquidationPrice}
                         onChange={e => onLiquidationChange(e.target.value)}
                     />
@@ -376,7 +376,7 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
                                             className={cn(
                                                 "flex items-center gap-1.5 px-4 py-2 text-xs font-bold transition-all",
                                                 isShort
-                                                    ? 'bg-rose-500/15 text-rose-400'
+                                                    ? 'bg-red-500/15 text-red-400'
                                                     : 'bg-zinc-900 text-zinc-500 hover:text-zinc-300'
                                             )}
                                         >
@@ -408,8 +408,8 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
 
                                 {/* WARNING SHORT */}
                                 {isShort && (
-                                    <div className="flex gap-3 p-4 rounded-2xl bg-rose-500/8 border border-rose-500/25 animate-in fade-in slide-in-from-top-1 duration-200">
-                                        <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+                                    <div className="flex gap-3 p-4 rounded-2xl bg-red-500/[0.08] border border-red-500/25 animate-in fade-in slide-in-from-top-1 duration-200">
+                                        <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
                                         <div className="space-y-1">
                                             <p className="text-[11px] font-black text-rose-300 uppercase tracking-widest">Posición Corta Activa</p>
                                             <p className="text-[11px] text-zinc-400 leading-relaxed">

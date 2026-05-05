@@ -72,7 +72,7 @@ export function StressTest({ positions }: StressTestProps) {
                                 </div>
                                 <div>
                                     <span className="block text-xs uppercase text-zinc-500 font-bold">Pérdida Estimada</span>
-                                    <span className={`text-3xl font-bold font-mono ${result.netWorthDetails.change >= 0 ? 'text-green-500' : 'text-red-500'}`}>
+                                    <span className={`text-3xl font-bold font-mono ${result.netWorthDetails.change >= 0 ? 'text-emerald-400' : 'text-red-500'}`}>
                                         {result.netWorthDetails.changePercent.toFixed(2)}%
                                     </span>
                                     <span className={`text-sm block ${result.netWorthDetails.change >= 0 ? 'text-green-800' : 'text-red-800'}`}>

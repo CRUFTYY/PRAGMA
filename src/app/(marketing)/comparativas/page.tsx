@@ -1,21 +1,21 @@
-import { Metadata } from 'next'
+﻿import { Metadata } from 'next'
 import Link from 'next/link'
 import { comparativas as comparativasData } from './[slug]/page'
 
 export const metadata: Metadata = {
-    title: 'PRAGMA.investments vs Alternativas — Comparativas de Software Financiero',
-    description: 'Descubrí por qué PRAGMA.investments es la alternativa superior a Delta App, Portfolio Performance y Excel. Comparativas técnicas y funcionales para inversores argentinos.',
+    title: 'PRAGMA.investments vs Alternativas â€” Comparativas de Software Financiero',
+    description: 'DescubrÃ­ por quÃ© PRAGMA.investments es la alternativa superior a Delta App, Portfolio Performance y Excel. Comparativas tÃ©cnicas y funcionales para inversores argentinos.',
     alternates: {
         canonical: '/comparativas',
     },
     keywords: [
         'alternativa a delta app', 'pragma vs portfolio performance', 'mejor tracker de crypto',
-        'software de gestión patrimonial argentina', 'mejor alternativa a excel para inversiones',
+        'software de gestiÃ³n patrimonial argentina', 'mejor alternativa a excel para inversiones',
         'pragma vs blockfolio', 'tracker portafolio comparativa',
     ],
     openGraph: {
-        title: 'PRAGMA.investments vs Alternativas — Comparativas',
-        description: 'Comparativas técnicas de PRAGMA.investments contra Delta App, Portfolio Performance y Excel.',
+        title: 'PRAGMA.investments vs Alternativas â€” Comparativas',
+        description: 'Comparativas tÃ©cnicas de PRAGMA.investments contra Delta App, Portfolio Performance y Excel.',
         url: '/comparativas',
     },
 }
@@ -30,11 +30,11 @@ const comparativas = [
     {
         competitor: 'Portfolio Performance',
         slug: 'pragma-vs-portfolio-performance',
-        subtitle: 'Automatización y Nube vs Ingreso Manual y Software Local.',
+        subtitle: 'AutomatizaciÃ³n y Nube vs Ingreso Manual y Software Local.',
         icon: 'P'
     },
     {
-        competitor: 'Hojas de Cálculo (Excel/Sheets)',
+        competitor: 'Hojas de CÃ¡lculo (Excel/Sheets)',
         slug: 'por-que-excel-no-alcanza',
         subtitle: 'El riesgo de la opacidad y los errores manuales en montos grandes.',
         icon: 'X'
@@ -44,9 +44,9 @@ const comparativas = [
 const collectionSchema = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: 'PRAGMA.investments vs Alternativas — Comparativas de Software Financiero',
+    name: 'PRAGMA.investments vs Alternativas â€” Comparativas de Software Financiero',
     url: 'https://pragma.investments/comparativas',
-    description: 'Comparativas técnicas y funcionales de PRAGMA.investments contra Delta App, Portfolio Performance y Excel para inversores argentinos.',
+    description: 'Comparativas tÃ©cnicas y funcionales de PRAGMA.investments contra Delta App, Portfolio Performance y Excel para inversores argentinos.',
     hasPart: Object.entries(comparativasData).map(([slug, data]) => ({
         '@type': 'Article',
         headline: data.title,
@@ -67,7 +67,7 @@ const breadcrumbSchema = {
 
 export default function ComparativasIndex() {
     return (
-        <div className="min-h-screen bg-black text-white pt-24 pb-16 px-6 relative selection:bg-blue-500/30">
+        <div className="min-h-screen text-white pt-24 pb-16 px-6 relative">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema) }} />
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
             <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-blue-900/10 blur-[150px] rounded-full pointer-events-none" />
@@ -76,7 +76,7 @@ export default function ComparativasIndex() {
                 <div className="text-center mb-16">
                     <h1 className="text-4xl md:text-5xl font-black tracking-tight mb-4">PRAGMA.investments vs Alternativas</h1>
                     <p className="text-zinc-400 text-lg max-w-2xl mx-auto">
-                        Análisis exhaustivo, técnico y objetivo comparando nuestro motor de Gobernanza de Capital con los clásicos trackers del mercado.
+                        AnÃ¡lisis exhaustivo, tÃ©cnico y objetivo comparando nuestro motor de Gobernanza de Capital con los clÃ¡sicos trackers del mercado.
                     </p>
                 </div>
 
@@ -92,7 +92,7 @@ export default function ComparativasIndex() {
                                     {comp.subtitle}
                                 </p>
                                 <div className="mt-6 flex items-center text-sm font-medium text-blue-400 group-hover:text-blue-300">
-                                    Ver comparativa <span className="ml-2 transition-transform group-hover:translate-x-1">→</span>
+                                    Ver comparativa <span className="ml-2 transition-transform group-hover:translate-x-1">â†’</span>
                                 </div>
                             </article>
                         </Link>
@@ -102,3 +102,4 @@ export default function ComparativasIndex() {
         </div>
     )
 }
+

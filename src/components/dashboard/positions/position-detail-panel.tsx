@@ -234,10 +234,10 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
                                     exit={{ opacity: 0, height: 0, marginBottom: 0 }}
                                     className="overflow-hidden"
                                 >
-                                    <div className="bg-[#1A1A1F] border border-rose-500/20 rounded-2xl p-4 flex flex-col gap-3 relative shadow-2xl">
+                                    <div className="bg-white/[0.03] border border-red-500/20 rounded-2xl p-4 flex flex-col gap-3 relative shadow-2xl">
                                         <div className="flex justify-between items-center mb-1">
                                             <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                                                <AlertTriangle className="w-4 h-4 text-rose-500" />
+                                                <AlertTriangle className="w-4 h-4 text-red-400" />
                                                 Cerrar Operación
                                             </h4>
                                             <button onClick={() => setIsClosing(false)} className="text-zinc-500 hover:text-white"><X className="w-4 h-4"/></button>
@@ -302,12 +302,12 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
                                         <button 
                                             onClick={handleCloseSubmit}
                                             disabled={isPending || !closePrice || !sellQuantity || Number(sellQuantity) > absQty}
-                                            className="w-full mt-1 py-2.5 text-xs font-bold bg-rose-500/90 text-white rounded-xl hover:bg-rose-500 disabled:opacity-50"
+                                            className="w-full mt-1 py-2.5 text-xs font-bold bg-red-500/90 text-white rounded-xl hover:bg-red-500 disabled:opacity-50"
                                         >
                                             {isPending ? 'Cerrando...' : isShortPosition ? 'Confirmar Cobertura' : 'Confirmar Venta'}
                                         </button>
                                         {Number(sellQuantity) > absQty && (
-                                            <p className="text-[9px] text-rose-500 font-bold text-center">
+                                            <p className="text-[9px] text-red-400 font-bold text-center">
                                                 {isShortPosition
                                                     ? 'No puedes cubrir más de lo que tienes abierto.'
                                                     : 'No puedes vender más de lo que tienes.'

@@ -159,7 +159,7 @@ export function CreateFundModal({ children, onCreated, open: controlledOpen, onO
                 <div className="p-6 border-b border-white/5 bg-white/[0.02]">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2 text-xl font-bold">
-                            <PieChart className="w-5 h-5 text-[#22c55e]" />
+                            <PieChart className="w-5 h-5 text-emerald-400" />
                             Crear Fondo de Inversión
                         </DialogTitle>
                     </DialogHeader>
@@ -178,7 +178,7 @@ export function CreateFundModal({ children, onCreated, open: controlledOpen, onO
                             placeholder="Ej: Mi Fondo Tech, Portafolio Seguro..."
                             value={fundName}
                             onChange={(e) => setFundName(e.target.value)}
-                            className="w-full bg-zinc-900/50 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#22c55e]/50 transition-all font-medium"
+                            className="w-full bg-zinc-900/50 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all font-medium"
                         />
                     </div>
 
@@ -192,7 +192,7 @@ export function CreateFundModal({ children, onCreated, open: controlledOpen, onO
                                 placeholder="Buscar símbolo (ej: AAPL, BTC...)"
                                 value={query}
                                 onChange={(e) => setQuery(e.target.value)}
-                                className="w-full bg-zinc-900/50 border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#22c55e]/50 transition-all"
+                                className="w-full bg-zinc-900/50 border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all"
                             />
                             
                             {/* Search Results Dropdown */}
@@ -216,7 +216,7 @@ export function CreateFundModal({ children, onCreated, open: controlledOpen, onO
                                                     <div className="flex items-center gap-3">
                                                         <AssetLogo symbol={asset.symbol} type={asset.type as any} className="w-6 h-6 rounded-md" />
                                                         <div>
-                                                            <div className="font-bold text-sm text-white group-hover:text-[#22c55e] transition-colors">{cleanSymbol(asset.symbol)}</div>
+                                                            <div className="font-bold text-sm text-white group-hover:text-emerald-400 transition-colors">{cleanSymbol(asset.symbol)}</div>
                                                             <div className="text-[10px] text-zinc-500 truncate max-w-[150px]">{asset.name}</div>
                                                         </div>
                                                     </div>
@@ -237,7 +237,7 @@ export function CreateFundModal({ children, onCreated, open: controlledOpen, onO
                         <div className="space-y-4 pt-2">
                             <div className="flex items-center justify-between text-xs font-bold text-zinc-400 uppercase tracking-wider">
                                 <span>Activos Seleccionados</span>
-                                <span className={totalWeight === 100 ? 'text-[#22c55e]' : totalWeight > 100 ? 'text-red-400' : 'text-blue-400'}>
+                                <span className={totalWeight === 100 ? 'text-emerald-400' : totalWeight > 100 ? 'text-red-400' : 'text-blue-400'}>
                                     Total: {totalWeight.toFixed(1)}%
                                 </span>
                             </div>
@@ -273,7 +273,7 @@ export function CreateFundModal({ children, onCreated, open: controlledOpen, onO
                                                         type="number"
                                                         value={asset.weight}
                                                         onChange={(e) => updateWeight(asset.symbol, Number(e.target.value))}
-                                                        className="w-full bg-black/40 border border-white/10 rounded-lg pr-6 pl-2 py-1.5 text-right text-sm font-mono focus:outline-none focus:border-[#22c55e]/50"
+                                                        className="w-full bg-black/40 border border-white/10 rounded-lg pr-6 pl-2 py-1.5 text-right text-sm font-mono focus:outline-none focus:border-emerald-500/50"
                                                         min={0}
                                                         max={100}
                                                         step={0.1}
@@ -314,7 +314,7 @@ export function CreateFundModal({ children, onCreated, open: controlledOpen, onO
                     <button
                         onClick={handleCreateFund}
                         disabled={loading || totalWeight !== 100 || !fundName.trim() || assets.length === 0}
-                        className="w-full bg-[#22c55e] hover:bg-[#1ea950] disabled:bg-zinc-800 disabled:text-zinc-500 text-black py-3 rounded-xl font-bold transition-all disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                        className="w-full bg-emerald-500 hover:bg-emerald-400 disabled:bg-zinc-800 disabled:text-zinc-500 text-black py-3 rounded-xl font-bold transition-all disabled:cursor-not-allowed flex items-center justify-center gap-2"
                     >
                         {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Confirmar y Guardar Fondo'}
                     </button>

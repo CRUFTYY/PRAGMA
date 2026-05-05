@@ -74,7 +74,7 @@ export const BenchmarkSection = memo(function BenchmarkSection({ positions, isWi
         <div className={containerClass}>
             {!isWidget && (
                 <div className="flex items-center gap-2 mb-4">
-                    <Activity className="w-5 h-5 text-green-400" />
+                    <Activity className="w-5 h-5 text-emerald-400" />
                     <h2 className="text-xl font-bold text-white">Análisis de Rendimiento & Riesgo</h2>
                 </div>
             )}

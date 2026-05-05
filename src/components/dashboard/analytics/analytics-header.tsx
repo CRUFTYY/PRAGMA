@@ -81,7 +81,7 @@ export function AnalyticsHeader({ symbol, meta, assetType }: Props) {
                             <span className="text-2xl font-mono font-black text-white tracking-tighter">
                                 {formatCurrency(price)}
                             </span>
-                            <span className={`text-sm font-mono font-bold ${isPositive ? 'text-[#00ffa3]' : 'text-rose-500'}`}>
+                            <span className={`text-sm font-mono font-bold ${isPositive ? 'text-emerald-400' : 'text-red-400'}`}>
                                 {isPositive ? '+' : ''}{formatCurrency(change)} ({isPositive ? '+' : ''}{changePercent.toFixed(2)}%)
                             </span>
                         </div>
@@ -97,7 +97,7 @@ export function AnalyticsHeader({ symbol, meta, assetType }: Props) {
                         </div>
                         <div className="relative h-1.5 bg-white/5 rounded-full overflow-hidden">
                             <div 
-                                className="absolute top-0 left-0 h-full rounded-full bg-gradient-to-r from-rose-500 via-amber-400 to-[#00ffa3] transition-all"
+                                className="absolute top-0 left-0 h-full rounded-full bg-gradient-to-r from-red-400 via-amber-400 to-emerald-400 transition-all"
                                 style={{ width: `${Math.min(100, Math.max(0, position52Pct))}%` }}
                             />
                         </div>

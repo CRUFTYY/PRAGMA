@@ -60,7 +60,7 @@ export function PortfolioFilter({
                                 className="w-full text-left px-4 py-2.5 text-sm text-zinc-300 hover:text-white hover:bg-white/[0.04] transition-colors flex justify-between items-center"
                             >
                                 Portafolio Principal
-                                {!validPortfolioId && <Check className="w-4 h-4 text-[#A3E635]" />}
+                                {!validPortfolioId && <Check className="w-4 h-4 text-emerald-400" />}
                             </button>
                             
                             {allPortfolios?.map(p => (
@@ -73,7 +73,7 @@ export function PortfolioFilter({
                                     className="w-full text-left px-4 py-2.5 text-sm text-zinc-300 hover:text-white hover:bg-white/[0.04] transition-colors flex justify-between items-center"
                                 >
                                     {p.name}
-                                    {validPortfolioId === p.id && <Check className="w-4 h-4 text-[#A3E635]" />}
+                                    {validPortfolioId === p.id && <Check className="w-4 h-4 text-emerald-400" />}
                                 </button>
                             ))}
                         </div>
@@ -84,11 +84,11 @@ export function PortfolioFilter({
                             </div>
                             <div className="flex flex-col gap-1 px-3">
                                 <label className="flex items-center gap-3 px-2 py-2 cursor-pointer hover:bg-white/[0.02] rounded-lg group transition-colors">
-                                    <div className="w-3.5 h-3.5 rounded-full flex items-center justify-center bg-[#A3E635]"></div>
+                                    <div className="w-3.5 h-3.5 rounded-full flex items-center justify-center bg-emerald-400"></div>
                                     <span className="text-sm text-zinc-300 group-hover:text-white transition-colors">Acciones</span>
                                 </label>
                                 <label className="flex items-center gap-3 px-2 py-2 cursor-pointer hover:bg-white/[0.02] rounded-lg group transition-colors">
-                                    <div className="w-3.5 h-3.5 rounded-full flex items-center justify-center bg-[#A3E635]"></div>
+                                    <div className="w-3.5 h-3.5 rounded-full flex items-center justify-center bg-emerald-400"></div>
                                     <span className="text-sm text-zinc-300 group-hover:text-white transition-colors">ETFs</span>
                                 </label>
                                 <label className="flex items-center gap-3 px-2 py-2 cursor-pointer hover:bg-white/[0.02] rounded-lg group transition-colors">

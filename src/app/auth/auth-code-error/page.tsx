@@ -6,8 +6,8 @@ import { ShieldAlert } from 'lucide-react'
 export default function AuthCodeError() {
     return (
         <div className="flex flex-col items-center justify-center min-h-[60vh] p-6 text-center animate-in fade-in zoom-in-95 duration-500">
-            <div className="w-20 h-20 bg-rose-500/10 text-rose-500 rounded-full flex items-center justify-center mb-6 border border-rose-500/20">
-                <ShieldAlert className="w-10 h-10 text-rose-500" />
+            <div className="w-20 h-20 bg-red-500/10 text-red-400 rounded-full flex items-center justify-center mb-6 border border-red-500/20">
+                <ShieldAlert className="w-10 h-10 text-red-400" />
             </div>
             <h1 className="text-3xl font-black tracking-tight mb-4 text-white">El enlace ha expirado</h1>
             <p className="text-zinc-400 mb-8 max-w-sm text-sm leading-relaxed">

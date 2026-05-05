@@ -82,7 +82,7 @@ export function UnifiedStatsGrid({ position, livePrice, meta, isLoading }: Props
                         {isShort ? 'Equity Short' : 'Tenencia Total'}
                     </span>
                     {isShort && (
-                        <span className="text-[10px] font-black uppercase tracking-wide text-rose-400 bg-rose-500/10 border border-rose-500/20 px-1.5 py-0.5 rounded-full">
+                        <span className="text-[10px] font-black uppercase tracking-wide text-red-400 bg-red-500/10 border border-red-500/20 px-1.5 py-0.5 rounded-full">
                             SHORT{leverage > 1 ? ` ${leverage}×` : ''}
                         </span>
                     )}
@@ -114,7 +114,7 @@ export function UnifiedStatsGrid({ position, livePrice, meta, isLoading }: Props
                         <PrivacyMask value={avgPrice > 0 ? formatCurrency(avgPrice) : '—'} />
                     </span>
                     {avgPrice > 0 && effectivePrice > 0 && (
-                        <span className={`text-xs font-mono mt-1.5 ${beatMarket ? 'text-[#00ffa3]/60' : 'text-rose-500/60'}`}>
+                        <span className={`text-xs font-mono mt-1.5 ${beatMarket ? 'text-emerald-400/60' : 'text-red-400/60'}`}>
                             {isShort
                                 ? (beatMarket ? '↓ Bajo entrada' : '↑ Sobre entrada')
                                 : (beatMarket ? '↑' : '↓') + ' vs Market'
@@ -130,12 +130,12 @@ export function UnifiedStatsGrid({ position, livePrice, meta, isLoading }: Props
                     ? 'bg-[#0E0E10] border-white/[0.04]'
                     : isPnlPositive
                         ? 'bg-emerald-500/[0.04] border-emerald-500/10 hover:border-emerald-500/20'
-                        : 'bg-rose-500/[0.04] border-rose-500/10 hover:border-rose-500/20'
+                        : 'bg-red-500/[0.04] border-red-500/10 hover:border-red-500/20'
             }`}>
                 <span className="text-[11px] text-zinc-500 uppercase tracking-[0.12em] font-bold mb-2">Resultado Flotante</span>
                 <div className="flex flex-col">
                     <span className={`text-lg lg:text-xl font-mono font-black tracking-tighter leading-none ${
-                        absQty <= 0 || effectivePrice <= 0 ? 'text-zinc-600' : isPnlPositive ? 'text-[#00ffa3]' : 'text-rose-500'
+                        absQty <= 0 || effectivePrice <= 0 ? 'text-zinc-600' : isPnlPositive ? 'text-emerald-400' : 'text-red-400'
                     }`}>
                         {absQty > 0 && effectivePrice > 0
                             ? <PrivacyMask value={`${isPnlPositive ? '+' : ''}${formatCurrency(unrealizedPnl)}`} />
@@ -143,7 +143,7 @@ export function UnifiedStatsGrid({ position, livePrice, meta, isLoading }: Props
                         }
                     </span>
                     {absQty > 0 && effectivePrice > 0 && (
-                        <span className={`text-xs font-mono font-bold mt-1.5 ${isPnlPositive ? 'text-emerald-400/70' : 'text-rose-400/70'}`}>
+                        <span className={`text-xs font-mono font-bold mt-1.5 ${isPnlPositive ? 'text-emerald-400/70' : 'text-red-400/70'}`}>
                             {isPnlPositive ? '+' : ''}{unrealizedPnlPct.toFixed(2)}%
                             {leverage > 1 && <span className="text-zinc-600 font-normal ml-1">s/margen</span>}
                         </span>
@@ -162,7 +162,7 @@ export function UnifiedStatsGrid({ position, livePrice, meta, isLoading }: Props
                         <>
                             <div className="relative h-1.5 bg-white/5 rounded-full overflow-hidden mt-2.5">
                                 <div
-                                    className="absolute top-0 left-0 h-full rounded-full bg-gradient-to-r from-rose-500 via-amber-400 to-[#00ffa3] transition-all duration-500"
+                                    className="absolute top-0 left-0 h-full rounded-full bg-gradient-to-r from-red-400 via-amber-400 to-emerald-400 transition-all duration-500"
                                     style={{ width: `${position52Pct}%` }}
                                 />
                                 <div

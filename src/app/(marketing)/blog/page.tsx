@@ -1,21 +1,21 @@
-import { Metadata } from 'next'
+﻿import { Metadata } from 'next'
 import Link from 'next/link'
 import { posts } from './[slug]/page'
 
 export const metadata: Metadata = {
-    title: 'Blog — Gobernanza de Capital e Inteligencia Narrativa | PRAGMA.investments',
-    description: 'Artículos expertos sobre gobernanza de capital, auditoría de portafolio, estrategias de inversión sistemática y cómo tomar el control analítico de tu patrimonio en Argentina.',
+    title: 'Blog â€” Gobernanza de Capital e Inteligencia Narrativa | PRAGMA.investments',
+    description: 'ArtÃ­culos expertos sobre gobernanza de capital, auditorÃ­a de portafolio, estrategias de inversiÃ³n sistemÃ¡tica y cÃ³mo tomar el control analÃ­tico de tu patrimonio en Argentina.',
     alternates: {
         canonical: '/blog',
     },
     keywords: [
-        'blog finanzas argentina', 'gobernanza de capital artículos', 'tracker de portafolio guía',
-        'inversiones argentina educación', 'auditoría portafolio', 'educación financiera argentina',
-        'inteligencia narrativa inversiones', 'gestión patrimonial blog',
+        'blog finanzas argentina', 'gobernanza de capital artÃ­culos', 'tracker de portafolio guÃ­a',
+        'inversiones argentina educaciÃ³n', 'auditorÃ­a portafolio', 'educaciÃ³n financiera argentina',
+        'inteligencia narrativa inversiones', 'gestiÃ³n patrimonial blog',
     ],
     openGraph: {
-        title: 'Blog — Gobernanza de Capital e Inteligencia Narrativa',
-        description: 'Análisis profundo sobre inversión sistemática, gestión de riesgo y gobernanza de capital para el inversor moderno.',
+        title: 'Blog â€” Gobernanza de Capital e Inteligencia Narrativa',
+        description: 'AnÃ¡lisis profundo sobre inversiÃ³n sistemÃ¡tica, gestiÃ³n de riesgo y gobernanza de capital para el inversor moderno.',
         url: '/blog',
     },
 }
@@ -28,9 +28,9 @@ const blogSchema = {
     '@context': 'https://schema.org',
     '@type': 'Blog',
     '@id': 'https://pragma.investments/blog',
-    name: 'Blog — Gobernanza de Capital e Inteligencia Narrativa',
+    name: 'Blog â€” Gobernanza de Capital e Inteligencia Narrativa',
     url: 'https://pragma.investments/blog',
-    description: 'Artículos sobre gobernanza de capital, métricas de riesgo y el mercado financiero argentino.',
+    description: 'ArtÃ­culos sobre gobernanza de capital, mÃ©tricas de riesgo y el mercado financiero argentino.',
     inLanguage: 'es-AR',
     publisher: {
         '@type': 'Organization',
@@ -59,7 +59,7 @@ const breadcrumbSchema = {
 
 export default function BlogIndex() {
     return (
-        <div className="min-h-screen bg-black text-white pt-24 pb-16 px-6 relative selection:bg-emerald-500/30">
+        <div className="min-h-screen text-white pt-24 pb-16 px-6 relative">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(blogSchema) }} />
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
             <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-emerald-900/10 blur-[150px] rounded-full pointer-events-none" />
@@ -68,7 +68,7 @@ export default function BlogIndex() {
                 <div className="text-center mb-16">
                     <h1 className="text-4xl md:text-5xl font-black tracking-tight mb-4">Gobernanza Patrimonial</h1>
                     <p className="text-zinc-400 text-lg max-w-2xl mx-auto">
-                        Análisis profundo sobre inteligencia narrativa, gestión del riesgo y metodologías cuantitativas para el inversor moderno.
+                        AnÃ¡lisis profundo sobre inteligencia narrativa, gestiÃ³n del riesgo y metodologÃ­as cuantitativas para el inversor moderno.
                     </p>
                 </div>
 
@@ -78,7 +78,7 @@ export default function BlogIndex() {
                             <article className="border border-zinc-800 rounded-2xl bg-zinc-950/50 p-6 md:p-8 hover:bg-zinc-900/50 hover:border-emerald-500/30 transition-all duration-300">
                                 <div className="flex items-center gap-4 text-sm text-zinc-500 mb-4">
                                     <span className="text-emerald-400 font-medium">{post.category}</span>
-                                    <span>•</span>
+                                    <span>â€¢</span>
                                     <time dateTime={post.dateISO}>{post.date}</time>
                                 </div>
                                 <h2 className="text-2xl font-bold text-zinc-100 group-hover:text-white mb-3 transition-colors">{post.title}</h2>
@@ -86,7 +86,7 @@ export default function BlogIndex() {
                                     {post.description}
                                 </p>
                                 <div className="mt-6 flex items-center text-sm font-medium text-emerald-400 group-hover:text-emerald-300">
-                                    Leer artículo completo <span className="ml-2 transition-transform group-hover:translate-x-1">→</span>
+                                    Leer artÃ­culo completo <span className="ml-2 transition-transform group-hover:translate-x-1">â†’</span>
                                 </div>
                             </article>
                         </Link>
@@ -96,3 +96,4 @@ export default function BlogIndex() {
         </div>
     )
 }
+

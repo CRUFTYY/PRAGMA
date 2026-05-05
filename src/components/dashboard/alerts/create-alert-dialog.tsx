@@ -93,7 +93,7 @@ export function CreateAlertDialog({ children, onCreated }: { children: React.Rea
             <DialogTrigger asChild>
                 {children}
             </DialogTrigger>
-            <DialogContent className="bg-stone-950 border border-white/5 text-white sm:max-w-[425px] shadow-[var(--shadow-xl)]">
+            <DialogContent className="bg-zinc-950 border border-white/5 text-white sm:max-w-[425px] shadow-[var(--shadow-xl)]">
                 <DialogHeader>
                     <DialogTitle>Crear Alerta de Precio</DialogTitle>
                 </DialogHeader>
@@ -159,7 +159,7 @@ export function CreateAlertDialog({ children, onCreated }: { children: React.Rea
                                     <button
                                         type="button"
                                         onClick={() => setCondition('ABOVE')}
-                                        className={`flex-1 py-[var(--space-1\.5)] text-xs font-bold rounded-md transition-all duration-[var(--transition-base)] ${condition === 'ABOVE' ? 'bg-[var(--tab-bg-active)] text-green-400 shadow-[var(--tab-shadow-active)]' : 'text-[var(--text-tertiary)] hover:text-[var(--text-secondary)] hover:bg-[var(--tab-bg-hover)]'}`}
+                                        className={`flex-1 py-[var(--space-1\.5)] text-xs font-bold rounded-md transition-all duration-[var(--transition-base)] ${condition === 'ABOVE' ? 'bg-[var(--tab-bg-active)] text-emerald-400 shadow-[var(--tab-shadow-active)]' : 'text-[var(--text-tertiary)] hover:text-[var(--text-secondary)] hover:bg-[var(--tab-bg-hover)]'}`}
                                     >
                                         Mayor que
                                     </button>

@@ -12,7 +12,7 @@ export function HistoryList({ transactions }: { transactions: EnrichedTransactio
         <div className="w-full mt-8">
             <div className="flex justify-between items-center mb-6 pb-4 border-b border-zinc-800">
                 <h2 className="text-lg font-bold text-white tracking-tight">Historial Reciente</h2>
-                <button className="text-[#A3E635] text-sm font-semibold flex items-center gap-1 hover:text-[#bef264] transition-colors">
+                <button className="text-emerald-400 text-sm font-semibold flex items-center gap-1 hover:text-emerald-300 transition-colors">
                     Ver Todo <span className="text-lg leading-none">&rarr;</span>
                 </button>
             </div>

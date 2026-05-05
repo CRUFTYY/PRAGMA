@@ -33,7 +33,7 @@ export function TransactionHistory({ transactions }: Props) {
                             <div key={tx.id || idx} className="flex justify-between items-start group">
                                 <div className="flex flex-col">
                                     <span className={`text-[10px] font-black uppercase tracking-widest mb-0.5 ${
-                                        isBuy ? 'text-emerald-400' : 'text-rose-400'
+                                        isBuy ? 'text-emerald-400' : 'text-red-400'
                                     }`}>
                                         {type === 'ADJUSTMENT' ? 'AJUSTE' : isBuy ? 'COMPRA' : 'VENTA'}
                                     </span>

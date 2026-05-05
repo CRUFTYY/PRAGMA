@@ -225,7 +225,7 @@ export function WealthProjection({ initialWealth, currency = 'USD' }: WealthProj
                             {formatValue(finalValue, currency)}
                         </span>
                         <div className="flex flex-col gap-0.5">
-                            <span className="text-xs text-green-400 flex items-center gap-1">
+                            <span className="text-xs text-emerald-400 flex items-center gap-1">
                                 <TrendingUp className="w-3 h-3" /> Futuro
                             </span>
                             {isARS && (

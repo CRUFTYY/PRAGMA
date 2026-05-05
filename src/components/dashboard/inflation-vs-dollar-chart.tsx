@@ -171,9 +171,9 @@ export function InflationVsDollarChart() {
                                 <p className="text-xs text-zinc-500">Dólar Blue</p>
                                 <p className="text-2xl font-mono font-bold text-blue-400">+{bluePerf.toFixed(1)}%</p>
                             </div>
-                            <div className={`p-3 rounded-lg bg-zinc-950/50 border ${realDifference > 0 ? 'border-emerald-500/20' : 'border-rose-500/20'}`}>
+                            <div className={`p-3 rounded-lg bg-zinc-950/50 border ${realDifference > 0 ? 'border-emerald-500/20' : 'border-red-500/20'}`}>
                                 <p className="text-xs text-zinc-500">Dólar Real (vs Inflación)</p>
-                                <p className={`text-2xl font-mono font-bold ${realDifference > 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                                <p className={`text-2xl font-mono font-bold ${realDifference > 0 ? 'text-emerald-400' : 'text-red-400'}`}>
                                     {realDifference > 0 ? '+' : ''}{realDifference.toFixed(1)}%
                                 </p>
                             </div>

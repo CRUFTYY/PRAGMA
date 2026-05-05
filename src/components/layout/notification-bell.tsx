@@ -70,7 +70,7 @@ export function NotificationBell() {
                 <div className="p-4 border-b border-white/5 bg-white/5 font-bold text-[10px] text-white flex justify-between items-center uppercase tracking-widest">
                     <span>Notificaciones</span>
                     {unreadCount > 0 && (
-                        <span className="text-[9px] bg-[#00ffa3] px-2 py-0.5 rounded-full text-black font-black animate-pulse">
+                        <span className="text-[9px] bg-emerald-400 px-2 py-0.5 rounded-full text-black font-black animate-pulse">
                             {unreadCount} NUEVAS
                         </span>
                     )}
@@ -88,7 +88,7 @@ export function NotificationBell() {
                             >
                                 <h4 className="font-bold text-xs text-zinc-200">{n.title}</h4>
                                 <p className="text-[11px] text-zinc-500 mt-1 leading-relaxed">{n.message}</p>
-                                <div className="mt-2 text-[8px] text-zinc-700 font-bold uppercase tracking-tighter">
+                                <div className="mt-2 text-[10px] text-zinc-600 font-medium uppercase tracking-wide">
                                     {new Date(n.created_at).toLocaleDateString()}
                                 </div>
                             </div>

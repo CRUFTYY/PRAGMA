@@ -108,7 +108,7 @@ export function AlertsWidget() {
                                     {activeAlerts.map(alert => (
                                         <div key={alert.id} className="bg-zinc-900/50 border border-zinc-800/80 rounded-xl p-3.5 flex items-center justify-between group transition-all hover:border-emerald-500/40 hover:bg-zinc-900 shadow-sm hover:shadow-emerald-500/5">
                                             <div className="flex items-center gap-3">
-                                                <div className={`w-10 h-10 rounded-xl flex items-center justify-center border ${alert.condition === 'ABOVE' ? 'bg-green-500/5 text-green-500 border-green-500/10' : 'bg-red-500/5 text-red-500 border-red-500/10'}`}>
+                                                <div className={`w-10 h-10 rounded-xl flex items-center justify-center border ${alert.condition === 'ABOVE' ? 'bg-emerald-500/5 text-emerald-400 border-emerald-500/10' : 'bg-red-500/5 text-red-500 border-red-500/10'}`}>
                                                     {alert.condition === 'ABOVE' ? <ArrowUp className="w-5 h-5" /> : <ArrowDown className="w-5 h-5" />}
                                                 </div>
                                                 <div>
