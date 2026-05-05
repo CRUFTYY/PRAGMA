@@ -58,7 +58,7 @@ export function CoherenceRadar({ data }: CoherenceRadarProps) {
                             <PolarGrid stroke="#ffffff10" />
                             <PolarAngleAxis
                                 dataKey="subject"
-                                tick={{ fill: '#a1a1aa', fontSize: 10, fontWeight: 'bold' }}
+                                tick={{ fill: '#a1a1aa', fontSize: 11, fontWeight: 'bold' }}
                             />
                             <PolarRadiusAxis
                                 angle={30}
@@ -96,12 +96,12 @@ export function CoherenceRadar({ data }: CoherenceRadarProps) {
             <div className="flex flex-col gap-2 px-2 pt-2 border-t border-[var(--widget-border)]">
                 <div className="flex items-center justify-between min-w-0 gap-2">
                     <div className="flex items-center gap-2 truncate">
-                        <span className="text-[10px] text-[var(--text-tertiary)] uppercase tracking-wider font-bold shrink-0">Coherencia</span>
+                        <span className="text-[11px] text-[var(--text-tertiary)] uppercase tracking-widest font-bold shrink-0">Coherencia</span>
                         <span className={`text-sm font-bold font-mono shrink-0 ${scoreColor}`}>{score}/100</span>
-                        <span className="text-[10px] text-[var(--text-tertiary)] truncate">— {scoreLabel}</span>
+                        <span className="text-[11px] text-[var(--text-tertiary)] truncate">— {scoreLabel}</span>
                     </div>
                     {weakest && (
-                        <span className="text-[10px] text-[var(--text-tertiary)] hidden md:inline shrink-0">
+                        <span className="text-[11px] text-[var(--text-tertiary)] hidden md:inline shrink-0">
                             Débil: <span className="text-[var(--text-secondary)] font-medium">{weakest.subject}</span>
                         </span>
                     )}
@@ -109,15 +109,15 @@ export function CoherenceRadar({ data }: CoherenceRadarProps) {
                 
                 {lowRiskScore && (
                     <div className="bg-rose-500/10 border border-rose-500/20 rounded-lg p-2 flex items-center gap-2 animate-in fade-in slide-in-from-top-1 duration-500">
-                        <span className="text-rose-400 text-[10px] font-black uppercase tracking-tighter shrink-0">ALERTA</span>
-                        <p className="text-[10px] text-rose-300 font-medium leading-tight">Exceso de riesgo estructural.</p>
+                        <span className="text-rose-400 text-[11px] font-black uppercase tracking-widest shrink-0">ALERTA</span>
+                        <p className="text-[11px] text-rose-300 font-medium leading-tight">Exceso de riesgo estructural.</p>
                     </div>
                 )}
 
                 {lowDivScore && (
                     <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-2 flex items-center gap-2 animate-in fade-in slide-in-from-top-1 duration-500">
-                        <span className="text-amber-400 text-[10px] font-black uppercase tracking-tighter shrink-0">ATENCIÓN</span>
-                        <p className="text-[10px] text-amber-300 font-medium leading-tight">Diversificación insuficiente: pocas posiciones y/o todos los activos del mismo tipo.</p>
+                        <span className="text-amber-400 text-[11px] font-black uppercase tracking-widest shrink-0">ATENCIÓN</span>
+                        <p className="text-[11px] text-amber-300 font-medium leading-tight">Diversificación insuficiente: pocas posiciones y/o todos los activos del mismo tipo.</p>
                     </div>
                 )}
             </div>

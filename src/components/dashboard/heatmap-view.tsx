@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Info } from 'lucide-react'
+import { Info, LayoutGrid } from 'lucide-react'
 import { AssetLogo } from '@/components/ui/asset-logo'
 import { formatCurrency } from '@/lib/finance'
+import { EmptyState } from '@/components/ui/empty-state'
 
 interface HeatmapAsset {
     symbol: string
@@ -74,9 +75,16 @@ export function HeatmapView({ assets }: HeatmapViewProps) {
 
             {/* Treemap Grid Container */}
             <div className="relative min-h-[500px] w-full bg-black/20 rounded-3xl border border-white/[0.05] overflow-hidden p-2">
-                <div className="flex flex-wrap h-full w-full gap-2" style={{ minHeight: '500px' }}>
-                    {filteredAssets.map((asset) => {
-                        const color = getColor(asset.plPercent)
+                {filteredAssets.length === 0 ? (
+                    <EmptyState
+                        icon={LayoutGrid}
+                        title="Sin Datos para Heatmap"
+                        description="No se encontraron posiciones activas para este filtro."
+                    />
+                ) : (
+                    <div className="flex flex-wrap h-full w-full gap-2" style={{ minHeight: '500px' }}>
+                        {filteredAssets.map((asset) => {
+                            const color = getColor(asset.plPercent)
                         const borderColor = getBorderColor(asset.plPercent)
                         const isLarge = asset.weight > 20
                         const isMedium = asset.weight > 8 && !isLarge
@@ -149,6 +157,7 @@ export function HeatmapView({ assets }: HeatmapViewProps) {
                         )
                     })}
                 </div>
+                )}
             </div>
 
             {/* Legend */}

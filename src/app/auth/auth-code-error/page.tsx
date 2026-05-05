@@ -4,17 +4,28 @@ import Link from 'next/link'
 
 export default function AuthCodeError() {
     return (
-        <div className="flex flex-col items-center justify-center min-h-[60vh] p-6 text-center">
-            <h1 className="text-4xl font-bold mb-4">Error de Autenticación</h1>
-            <p className="text-zinc-400 mb-8 max-w-md">
-                Hubo un problema al procesar tu inicio de sesión. Esto puede deberse a un código de autorización expirado o inválido.
+        <div className="flex flex-col items-center justify-center min-h-[60vh] p-6 text-center animate-in fade-in zoom-in-95 duration-500">
+            <div className="w-20 h-20 bg-rose-500/10 text-rose-500 rounded-full flex items-center justify-center mb-6 border border-rose-500/20">
+                <span className="text-3xl">⚠️</span>
+            </div>
+            <h1 className="text-3xl font-black tracking-tight mb-4 text-white">El enlace ha expirado</h1>
+            <p className="text-zinc-400 mb-8 max-w-sm text-sm leading-relaxed">
+                Por seguridad, los enlaces mágicos de acceso son de un solo uso y expiran rápidamente. Por favor, solicita uno nuevo para ingresar a tu panel.
             </p>
-            <Link
-                href="/"
-                className="px-8 py-3 bg-white text-black font-semibold rounded-full hover:bg-gray-200 transition-all"
-            >
-                Volver al inicio
-            </Link>
+            <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+                <Link
+                    href="/auth"
+                    className="px-8 py-3 bg-white text-black text-sm font-bold rounded-full hover:bg-zinc-200 hover:-translate-y-0.5 transition-all shadow-lg"
+                >
+                    Solicitar nuevo acceso
+                </Link>
+                <Link
+                    href="/"
+                    className="px-8 py-3 bg-transparent text-white text-sm font-bold rounded-full border border-white/20 hover:bg-white/5 transition-all"
+                >
+                    Volver a Inicio
+                </Link>
+            </div>
         </div>
     )
 }
