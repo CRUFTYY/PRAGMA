@@ -4,13 +4,14 @@ import { useState, Fragment } from 'react'
 import { PrivacyMask } from '@/components/ui/privacy-mask'
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
-import { Pencil, FileSpreadsheet, Plus, BookOpen } from 'lucide-react'
+import { Pencil, FileSpreadsheet, Plus, BookOpen, FileText } from 'lucide-react'
 import { AssetLogo } from '@/components/ui/asset-logo'
 import { formatCurrency, formatPrice } from '@/lib/finance'
 import { cleanSymbol } from '@/lib/utils'
 import { TransactionDeleteButton } from '@/components/dashboard/transaction-delete-button'
 import { EditTransactionForm } from '@/components/dashboard/edit-transaction-form'
 import { CsvImporter } from '@/components/dashboard/csv-importer'
+import { EmptyState } from '@/components/ui/empty-state'
 import Link from 'next/link'
 
 interface TransactionsListProps {
@@ -22,6 +23,7 @@ export function TransactionsList({ transactions, portfolios }: TransactionsListP
     const [editingTx, setEditingTx] = useState<any | null>(null)
     const [showImporter, setShowImporter] = useState(false)
     const [expandedTx, setExpandedTx] = useState<string | null>(null)
+    const [expandedNote, setExpandedNote] = useState<string | null>(null)
 
     return (
         <>
@@ -78,7 +80,7 @@ export function TransactionsList({ transactions, portfolios }: TransactionsListP
                                                         {cleanSymbol(tx.asset_symbol)}
                                                         {tx.notes && <BookOpen className="w-3 h-3 text-green-500" />}
                                                     </span>
-                                                    <span className="text-[8px] text-zinc-600 font-bold uppercase">{tx.asset_type}</span>
+                                                    <span className="text-[10px] text-zinc-500 font-bold uppercase">{tx.asset_type}</span>
                                                 </div>
                                             </div>
                                         </td>
@@ -91,19 +93,19 @@ export function TransactionsList({ transactions, portfolios }: TransactionsListP
                                                     {tx.transaction_type}
                                                 </span>
                                                 {tx.is_short && (
-                                                    <span className="px-1.5 py-0.5 rounded-full text-[9px] font-black uppercase bg-rose-500/10 text-rose-400">
+                                                    <span className="px-1.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-rose-500/10 text-rose-400">
                                                         SHORT
                                                     </span>
                                                 )}
                                                 {tx.leverage && Number(tx.leverage) > 1 && (
-                                                    <span className="px-1.5 py-0.5 rounded-full text-[9px] font-black bg-amber-500/10 text-amber-400">
+                                                    <span className="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-amber-500/10 text-amber-400">
                                                         {Number(tx.leverage)}x
                                                     </span>
                                                 )}
                                             </div>
                                         </td>
                                         <td className="p-4 md:p-5 text-right font-mono text-zinc-300 tabular-nums">
-                                            {tx.quantity}
+                                            <PrivacyMask value={String(tx.quantity)} />
                                         </td>
                                         <td className="p-4 md:p-5 text-right font-mono text-zinc-500 tabular-nums">
                                             {tx.price_per_unit ? (
@@ -127,7 +129,7 @@ export function TransactionsList({ transactions, portfolios }: TransactionsListP
                                             ) : '-'}
                                         </td>
                                         <td className="p-4 md:p-5 text-zinc-500 text-xs">
-                                            <div className="truncate max-w-[100px]">{tx.portfolios?.name}</div>
+                                            <div className="truncate max-w-[100px]" title={tx.portfolios?.name}>{tx.portfolios?.name}</div>
                                         </td>
                                         <td className="p-4 md:p-5 text-right">
                                             <div className="flex justify-end gap-2" onClick={(e) => e.stopPropagation()}>
@@ -160,8 +162,13 @@ export function TransactionsList({ transactions, portfolios }: TransactionsListP
                             ))}
                             {(!transactions || transactions.length === 0) && (
                                 <tr>
-                                    <td colSpan={8} className="p-12 text-center text-zinc-500 italic">
-                                        No se encontraron transacciones.
+                                    <td colSpan={8} className="p-8">
+                                        <EmptyState
+                                            icon={FileText}
+                                            title="Sin Transacciones"
+                                            description="Registrá tu primera operación para comenzar a rastrear tu portafolio."
+                                            action={{ label: 'Nueva Transacción', href: '/dashboard/transactions/add' }}
+                                        />
                                     </td>
                                 </tr>
                             )}
@@ -194,21 +201,34 @@ export function TransactionsList({ transactions, portfolios }: TransactionsListP
                                         {tx.transaction_type}
                                     </span>
                                     {tx.is_short && (
-                                        <span className="px-1.5 py-0.5 rounded-full text-[9px] font-black uppercase bg-rose-500/10 text-rose-400">SHORT</span>
+                                        <span className="px-1.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-rose-500/10 text-rose-400">SHORT</span>
                                     )}
                                 </div>
                             </div>
                             
-                            <div className="grid grid-cols-2 gap-4 bg-black/20 p-3 rounded-xl border border-white/5">
+                            <div className="grid grid-cols-3 gap-3 bg-black/20 p-3 rounded-xl border border-white/5">
                                 <div className="flex flex-col">
                                     <span className="text-[10px] text-zinc-500 uppercase tracking-widest font-bold">Cantidad</span>
-                                    <span className="text-sm font-mono text-zinc-300">{tx.quantity}</span>
+                                    <span className="text-sm font-mono text-zinc-300">
+                                        <PrivacyMask value={String(tx.quantity)} />
+                                    </span>
                                 </div>
-                                <div className="flex flex-col items-end">
+                                <div className="flex flex-col">
                                     <span className="text-[10px] text-zinc-500 uppercase tracking-widest font-bold">Precio</span>
                                     <span className="text-sm font-mono text-zinc-300">
                                         {tx.price_per_unit ? (
                                             <PrivacyMask value={tx.currency === 'USD' ? formatPrice(tx.price_per_unit) : `${tx.price_per_unit} ${tx.currency}`} blur={false} />
+                                        ) : '-'}
+                                    </span>
+                                </div>
+                                <div className="flex flex-col items-end">
+                                    <span className="text-[10px] text-zinc-500 uppercase tracking-widest font-bold">Total</span>
+                                    <span className="text-sm font-mono text-white font-bold">
+                                        {tx.price_per_unit ? (
+                                            <PrivacyMask value={tx.currency === 'USD'
+                                                ? formatCurrency(tx.quantity * tx.price_per_unit)
+                                                : `${(tx.quantity * tx.price_per_unit).toLocaleString()} ${tx.currency}`}
+                                            />
                                         ) : '-'}
                                     </span>
                                 </div>
@@ -226,17 +246,34 @@ export function TransactionsList({ transactions, portfolios }: TransactionsListP
 
                             {tx.notes && (
                                 <div className="mt-2 pl-3 border-l-2 border-green-500/50">
-                                    <div className="flex items-center gap-2 text-green-400 text-[10px] uppercase tracking-widest font-bold mb-1">
-                                        <BookOpen className="w-3 h-3" /> Tesis
+                                    <div className="flex items-center justify-between gap-2 mb-1">
+                                        <div className="flex items-center gap-2 text-green-400 text-[10px] uppercase tracking-widest font-bold">
+                                            <BookOpen className="w-3 h-3" /> Tesis
+                                        </div>
+                                        {tx.notes.length > 120 && (
+                                            <button
+                                                onClick={() => setExpandedNote(expandedNote === tx.id ? null : tx.id)}
+                                                className="text-[10px] text-zinc-500 hover:text-zinc-300 transition-colors"
+                                            >
+                                                {expandedNote === tx.id ? 'ver menos' : 'ver más'}
+                                            </button>
+                                        )}
                                     </div>
-                                    <p className="text-xs font-mono text-zinc-400 line-clamp-3">{tx.notes}</p>
+                                    <p className={`text-xs font-mono text-zinc-400 ${expandedNote === tx.id ? '' : 'line-clamp-3'}`}>
+                                        {tx.notes}
+                                    </p>
                                 </div>
                             )}
                         </div>
                     ))}
                     {(!transactions || transactions.length === 0) && (
-                        <div className="p-8 text-center text-zinc-500 text-sm italic">
-                            No se encontraron transacciones.
+                        <div className="p-4">
+                            <EmptyState
+                                icon={FileText}
+                                title="Sin Transacciones"
+                                description="Registrá tu primera operación para comenzar a rastrear tu portafolio."
+                                action={{ label: 'Nueva Transacción', href: '/dashboard/transactions/add' }}
+                            />
                         </div>
                     )}
                 </div>

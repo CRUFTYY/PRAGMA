@@ -6,6 +6,7 @@ import { Info, LayoutGrid } from 'lucide-react'
 import { AssetLogo } from '@/components/ui/asset-logo'
 import { formatCurrency } from '@/lib/finance'
 import { EmptyState } from '@/components/ui/empty-state'
+import { PrivacyMask } from '@/components/ui/privacy-mask'
 
 interface HeatmapAsset {
     symbol: string
@@ -23,6 +24,7 @@ interface HeatmapViewProps {
 
 export function HeatmapView({ assets }: HeatmapViewProps) {
     const [hovered, setHovered] = useState<string | null>(null)
+    const [tapped, setTapped] = useState<string | null>(null)
     const [filter, setFilter] = useState<'ALL' | 'STOCK' | 'CRYPTO'>('ALL')
 
     const filteredAssets = useMemo(() => {
@@ -98,6 +100,7 @@ export function HeatmapView({ assets }: HeatmapViewProps) {
                                 whileHover={{ scale: 0.98, zIndex: 10 }}
                                 onHoverStart={() => setHovered(asset.symbol)}
                                 onHoverEnd={() => setHovered(null)}
+                                onClick={() => setTapped(tapped === asset.symbol ? null : asset.symbol)}
                                 className="relative rounded-2xl overflow-hidden cursor-pointer group border flex flex-col justify-center items-center text-center p-4 transition-all duration-500"
                                 style={{
                                     flexGrow: Math.max(asset.weight, 5),
@@ -123,13 +126,13 @@ export function HeatmapView({ assets }: HeatmapViewProps) {
                                 </span>
 
                                 {/* P/L Badge */}
-                                <span className={`mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${asset.plPercent >= 0 ? 'bg-green-500/20 text-green-300' : 'bg-red-500/20 text-red-300'}`}>
+                                <span className={`mt-1 text-xs font-bold px-2 py-0.5 rounded-full ${asset.plPercent >= 0 ? 'bg-green-500/20 text-green-300' : 'bg-red-500/20 text-red-300'}`}>
                                     {getPlSign(asset.plPercent)}{asset.plPercent.toFixed(2)}%
                                 </span>
 
-                                {/* Detail Tooltip on Hover */}
+                                {/* Detail Tooltip on Hover (desktop) or Tap (mobile) */}
                                 <AnimatePresence>
-                                    {hovered === asset.symbol && (
+                                    {(hovered === asset.symbol || tapped === asset.symbol) && (
                                         <motion.div
                                             initial={{ opacity: 0, y: 10 }}
                                             animate={{ opacity: 1, y: 0 }}
@@ -137,17 +140,17 @@ export function HeatmapView({ assets }: HeatmapViewProps) {
                                             className="absolute bottom-3 left-3 right-3 bg-black/85 backdrop-blur-xl p-3 rounded-xl border border-white/10 text-left pointer-events-none space-y-1.5"
                                         >
                                             <div className="flex justify-between items-end">
-                                                <span className="text-[10px] text-zinc-500 uppercase font-bold tracking-widest">Valor Mercado</span>
-                                                <span className="text-xs font-mono text-white font-bold">{formatCurrency(asset.value)}</span>
+                                                <span className="text-[11px] text-zinc-500 uppercase font-bold tracking-widest">Valor Mercado</span>
+                                                <span className="text-xs font-mono text-white font-bold"><PrivacyMask value={formatCurrency(asset.value)} /></span>
                                             </div>
                                             <div className="flex justify-between items-end">
-                                                <span className="text-[10px] text-zinc-500 uppercase font-bold tracking-widest">Peso Portafolio</span>
+                                                <span className="text-[11px] text-zinc-500 uppercase font-bold tracking-widest">Peso Portafolio</span>
                                                 <span className="text-xs font-mono text-white font-bold">{asset.weight.toFixed(1)}%</span>
                                             </div>
                                             <div className="flex justify-between items-end border-t border-white/10 pt-1.5">
-                                                <span className="text-[10px] text-zinc-500 uppercase font-bold tracking-widest">Rendimiento</span>
+                                                <span className="text-[11px] text-zinc-500 uppercase font-bold tracking-widest">Rendimiento</span>
                                                 <span className={`text-xs font-mono font-bold ${asset.plPercent >= 0 ? 'text-green-400' : 'text-red-400'}`}>
-                                                    {getPlSign(asset.plPercent)}{asset.plPercent.toFixed(2)}% ({getPlSign(asset.pl)}{formatCurrency(Math.abs(asset.pl))})
+                                                    {getPlSign(asset.plPercent)}{asset.plPercent.toFixed(2)}% (<PrivacyMask value={`${getPlSign(asset.pl)}${formatCurrency(Math.abs(asset.pl))}`} />)
                                                 </span>
                                             </div>
                                         </motion.div>
@@ -164,15 +167,15 @@ export function HeatmapView({ assets }: HeatmapViewProps) {
             <div className="flex flex-wrap items-center gap-6 px-4">
                 <div className="flex items-center gap-2">
                     <div className="w-4 h-4 rounded bg-red-500/80" />
-                    <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest">Pérdida</span>
+                    <span className="text-xs text-zinc-500 font-bold uppercase tracking-widest">Pérdida</span>
                 </div>
                 <div className="flex items-center gap-2">
                     <div className="w-4 h-4 rounded bg-emerald-500/80" />
-                    <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest">Ganancia</span>
+                    <span className="text-xs text-zinc-500 font-bold uppercase tracking-widest">Ganancia</span>
                 </div>
                 <div className="flex items-center gap-2 border-l border-white/10 pl-6 ml-auto">
-                    <Info className="w-3 h-3 text-zinc-600" />
-                    <span className="text-[10px] text-zinc-600 font-bold uppercase tracking-widest italic">El tamaño refleja el % del portafolio · El color refleja el rendimiento</span>
+                    <Info className="w-3 h-3 text-zinc-500" />
+                    <span className="text-xs text-zinc-500 font-bold uppercase tracking-widest italic">El tamaño refleja el % del portafolio · El color refleja el rendimiento</span>
                 </div>
             </div>
         </div>

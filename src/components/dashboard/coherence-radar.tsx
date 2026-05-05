@@ -2,6 +2,8 @@
 
 import { useMemo } from 'react'
 import { ResponsiveContainer, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, Tooltip } from 'recharts'
+import { Activity } from 'lucide-react'
+import { EmptyState } from '@/components/ui/empty-state'
 
 interface CoherenceRadarProps {
     data: {
@@ -39,20 +41,30 @@ export function CoherenceRadar({ data }: CoherenceRadarProps) {
     // < 50: Desbalanceado
     const scoreColor = score >= 75 ? 'text-emerald-400' : score >= 50 ? 'text-amber-400' : 'text-red-400'
     const scoreLabel = score >= 75 ? 'Excelente Salud' : score >= 50 ? 'Salud Moderada' : 'Desbalanceado'
+    const radarColor = score >= 75 ? '#10b981' : score >= 50 ? '#f59e0b' : '#f43f5e'
 
     // Alerta: Diversificación crítica (< 30 = solo 1-2 activos o todo concentrado en un tipo)
     const divObj = data.find(d => d.subject === 'Diversificación')
     const lowDivScore = divObj ? divObj.A < 30 : false
 
-    // Specific Crypto Warning
-    // En las nuevas métricas, Control Riesgo evalúa la exposición a Cripto. Un score menor a 60 indica exceso de volatilidad.
+    // Control Riesgo evalúa la exposición a Cripto. Score < 60 indica exceso de volatilidad.
     const riskObj = data.find(d => d.subject === 'Control Riesgo')
     const lowRiskScore = riskObj ? riskObj.A < 60 : false
 
+    if (!data || data.length === 0) {
+        return (
+            <EmptyState
+                icon={Activity}
+                title="Sin Datos de Coherencia"
+                description="Agrega al menos 3 posiciones para calcular la salud estructural de tu portafolio."
+                action={{ label: 'Agregar Transacción', href: '/dashboard/transactions/add' }}
+            />
+        )
+    }
+
     return (
         <div id="tour-coherence-radar" className="w-full">
-            <div className="h-[260px] relative">
-                <div className="w-full h-full min-h-[300px]">
+            <div className="h-[300px] relative">
                     <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
                         <RadarChart cx="50%" cy="50%" outerRadius="80%" data={data}>
                             <PolarGrid stroke="#ffffff10" />
@@ -69,9 +81,9 @@ export function CoherenceRadar({ data }: CoherenceRadarProps) {
                             <Radar
                                 name="Salud Patrimonial"
                                 dataKey="A"
-                                stroke={lowRiskScore ? "#f43f5e" : "#3b82f6"}
+                                stroke={radarColor}
                                 strokeWidth={2}
-                                fill={lowRiskScore ? "#f43f5e" : "#3b82f6"}
+                                fill={radarColor}
                                 fillOpacity={0.2}
                                 animationBegin={0}
                                 animationDuration={1500}
@@ -81,7 +93,7 @@ export function CoherenceRadar({ data }: CoherenceRadarProps) {
                                     backgroundColor: '#000',
                                     border: '1px solid #ffffff10',
                                     borderRadius: '12px',
-                                    fontSize: '10px',
+                                    fontSize: '12px',
                                     fontWeight: 'bold'
                                 }}
                                 itemStyle={{ color: '#fff' }}
@@ -89,20 +101,17 @@ export function CoherenceRadar({ data }: CoherenceRadarProps) {
                             />
                         </RadarChart>
                     </ResponsiveContainer>
-                </div>
             </div>
 
             {/* Score interpretation */}
             <div className="flex flex-col gap-2 px-2 pt-2 border-t border-[var(--widget-border)]">
-                <div className="flex items-center justify-between min-w-0 gap-2">
-                    <div className="flex items-center gap-2 truncate">
-                        <span className="text-[11px] text-[var(--text-tertiary)] uppercase tracking-widest font-bold shrink-0">Coherencia</span>
-                        <span className={`text-sm font-bold font-mono shrink-0 ${scoreColor}`}>{score}/100</span>
-                        <span className="text-[11px] text-[var(--text-tertiary)] truncate">— {scoreLabel}</span>
-                    </div>
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
+                    <span className="text-[11px] text-[var(--text-tertiary)] uppercase tracking-widest font-bold shrink-0">Coherencia</span>
+                    <span className={`text-sm font-bold font-mono shrink-0 ${scoreColor}`}>{score}/100</span>
+                    <span className="text-[11px] text-[var(--text-tertiary)]">— {scoreLabel}</span>
                     {weakest && (
-                        <span className="text-[11px] text-[var(--text-tertiary)] hidden md:inline shrink-0">
-                            Débil: <span className="text-[var(--text-secondary)] font-medium">{weakest.subject}</span>
+                        <span className="text-[10px] text-[var(--text-tertiary)] bg-white/5 px-2 py-0.5 rounded-full shrink-0">
+                            ↓ <span className="text-[var(--text-secondary)] font-medium">{weakest.subject}</span>
                         </span>
                     )}
                 </div>
