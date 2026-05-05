@@ -74,16 +74,16 @@ export function UnifiedStatsGrid({ position, livePrice, meta }: Props) {
             {/* Total Holding / Equity */}
             <div className="p-4 lg:p-5 rounded-2xl bg-[#0E0E10] border border-white/[0.04] flex flex-col justify-between hover:border-white/[0.08] transition-all group min-h-[100px]">
                 <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10px] text-zinc-500 uppercase tracking-[0.15em] font-bold">
+                    <span className="text-[11px] text-zinc-500 uppercase tracking-[0.12em] font-bold">
                         {isShort ? 'Equity Short' : 'Tenencia Total'}
                     </span>
                     {isShort && (
-                        <span className="text-[8px] font-black uppercase tracking-wider text-rose-400 bg-rose-500/10 border border-rose-500/20 px-1.5 py-0.5 rounded-full">
+                        <span className="text-[10px] font-black uppercase tracking-wide text-rose-400 bg-rose-500/10 border border-rose-500/20 px-1.5 py-0.5 rounded-full">
                             SHORT{leverage > 1 ? ` ${leverage}×` : ''}
                         </span>
                     )}
                     {!isShort && leverage > 1 && (
-                        <span className="text-[8px] font-black uppercase tracking-wider text-amber-400 bg-amber-500/10 border border-amber-500/20 px-1.5 py-0.5 rounded-full">
+                        <span className="text-[10px] font-black uppercase tracking-wide text-amber-400 bg-amber-500/10 border border-amber-500/20 px-1.5 py-0.5 rounded-full">
                             {leverage}×
                         </span>
                     )}
@@ -102,7 +102,7 @@ export function UnifiedStatsGrid({ position, livePrice, meta }: Props) {
 
             {/* Average Cost / Entry Price */}
             <div className="p-4 lg:p-5 rounded-2xl bg-[#0E0E10] border border-white/[0.04] flex flex-col justify-between hover:border-white/[0.08] transition-all group min-h-[100px]">
-                <span className="text-[10px] text-zinc-500 uppercase tracking-[0.15em] font-bold mb-2">
+                <span className="text-[11px] text-zinc-500 uppercase tracking-[0.12em] font-bold mb-2">
                     {isShort ? 'Precio Entrada' : 'Costo Promedio'}
                 </span>
                 <div className="flex flex-col">
@@ -128,7 +128,7 @@ export function UnifiedStatsGrid({ position, livePrice, meta }: Props) {
                         ? 'bg-emerald-500/[0.04] border-emerald-500/10 hover:border-emerald-500/20'
                         : 'bg-rose-500/[0.04] border-rose-500/10 hover:border-rose-500/20'
             }`}>
-                <span className="text-[10px] text-zinc-500 uppercase tracking-[0.15em] font-bold mb-2">Resultado Flotante</span>
+                <span className="text-[11px] text-zinc-500 uppercase tracking-[0.12em] font-bold mb-2">Resultado Flotante</span>
                 <div className="flex flex-col">
                     <span className={`text-lg lg:text-xl font-mono font-black tracking-tighter leading-none ${
                         absQty <= 0 || effectivePrice <= 0 ? 'text-zinc-600' : isPnlPositive ? 'text-[#00ffa3]' : 'text-rose-500'
@@ -149,7 +149,7 @@ export function UnifiedStatsGrid({ position, livePrice, meta }: Props) {
 
             {/* 52W Position */}
             <div className="p-4 lg:p-5 rounded-2xl bg-[#0E0E10] border border-white/[0.04] flex flex-col justify-between hover:border-white/[0.08] transition-all group min-h-[100px]">
-                <span className="text-[10px] text-zinc-500 uppercase tracking-[0.15em] font-bold mb-2">Posición 52W</span>
+                <span className="text-[11px] text-zinc-500 uppercase tracking-[0.12em] font-bold mb-2">Posición 52W</span>
                 <div className="flex flex-col">
                     <span className="text-lg lg:text-xl font-mono font-black text-white tracking-tighter leading-none">
                         {low52 > 0 ? `${position52Pct.toFixed(1)}%` : '—'}
@@ -166,7 +166,7 @@ export function UnifiedStatsGrid({ position, livePrice, meta }: Props) {
                                     style={{ left: `calc(${position52Pct}% - 4px)` }}
                                 />
                             </div>
-                            <div className="flex justify-between text-[10px] font-mono text-zinc-400 mt-1.5 font-bold">
+                            <div className="flex justify-between text-[11px] font-mono text-zinc-300 mt-1.5 font-bold">
                                 <span>{formatCurrency(low52)}</span>
                                 <span>{formatCurrency(high52)}</span>
                             </div>
