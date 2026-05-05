@@ -1,8 +1,10 @@
 'use client'
 
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts'
+import { PieChart as PieChartIcon } from 'lucide-react'
 import { PrivacyMask } from '@/components/ui/privacy-mask'
 import { formatCurrency } from '@/lib/finance'
+import { EmptyState } from '@/components/ui/empty-state'
 
 interface CurrencyExposureChartProps {
     data: {
@@ -16,8 +18,13 @@ interface CurrencyExposureChartProps {
 export function CurrencyExposureChart({ data }: CurrencyExposureChartProps) {
     if (data.every(d => d.value === 0)) {
         return (
-            <div className="h-[300px] flex items-center justify-center text-zinc-500 text-sm italic">
-                No hay datos suficientes para mostrar la exposición por divisa.
+            <div className="mt-4">
+                <EmptyState
+                    icon={PieChartIcon}
+                    title="Sin Exposición"
+                    description="No hay datos suficientes para calcular la exposición por divisa. Añade posiciones a tu portafolio."
+                    action={{ label: "Añadir Transacción", href: "/dashboard/transactions/add" }}
+                />
             </div>
         )
     }
