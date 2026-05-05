@@ -83,6 +83,7 @@ export default function RootLayout({
         <html lang="es" className="dark" data-theme="dark" suppressHydrationWarning>
             <head>
                 <meta name="darkreader-lock" />
+                <meta name="color-scheme" content="dark" />
                 {/* Global Schema.org — WebSite + Organization */}
                 <script
                     id="schema-global"

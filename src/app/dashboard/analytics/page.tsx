@@ -113,7 +113,7 @@ export default async function AnalyticsPage(props: { searchParams: Promise<{ sym
 
     return (
         // Negative margin to break out of the dashboard layout's padding and max-width
-        <div className="-m-4 md:-m-[var(--space-8)] flex h-[calc(100vh-64px)] overflow-hidden bg-[#050505]">
+        <div className="-m-4 md:-m-[var(--space-8)] flex h-[calc(100vh-var(--top-header-height))] overflow-hidden bg-[var(--app-bg)]">
             {/* LEFT SIDEBAR: Position Navigator */}
             <aside className="w-72 xl:w-80 h-full hidden lg:flex flex-col border-r border-white/[0.04] bg-[#0A0A0B] flex-shrink-0">
                 <PositionNavigator positions={navigatorPositions} currentSymbol={symbol} />
@@ -122,7 +122,7 @@ export default async function AnalyticsPage(props: { searchParams: Promise<{ sym
             {/* MAIN CONTENT — flex column so toolbar can be sticky at bottom */}
             <main className="flex-1 h-full flex flex-col overflow-hidden relative">
                 {/* Scrollable content area */}
-                <div className="flex-1 overflow-y-auto custom-scrollbar">
+                <div className="flex-1 overflow-y-auto">
                     <div className="max-w-6xl mx-auto px-5 lg:px-8 py-6 lg:py-8">
                         {/* DIGITAL HEADER */}
                         <AnalyticsHeader 

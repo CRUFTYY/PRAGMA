@@ -8,6 +8,7 @@ import { cleanSymbol } from '@/lib/utils'
 import { PrivacyMask } from '@/components/ui/privacy-mask'
 import { PositionDetailPanel } from '@/components/dashboard/positions/position-detail-panel'
 import { ShareCardModal } from '@/components/dashboard/positions/share-card-modal'
+import { useSettings } from '@/context/price-context'
 
 interface Props {
     position: SerializedAssetPosition
@@ -18,7 +19,7 @@ interface Props {
 }
 
 export function PositionCard({ position, portfolioId, isHistorical = false, history = [], userName = 'Usuario' }: Props) {
-    const [privacyMode, setPrivacyMode] = useState(false)
+    const { privacyMode, togglePrivacyMode } = useSettings()
     const [isDetailOpen, setIsDetailOpen] = useState(false)
     const [isShareOpen, setIsShareOpen] = useState(false)
 
@@ -118,7 +119,7 @@ export function PositionCard({ position, portfolioId, isHistorical = false, hist
                     <div className={`flex items-baseline gap-1 px-4 py-1.5 rounded-2xl border backdrop-blur-md ${
                         isPositive 
                             ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.1)]' 
-                            : 'bg-rose-500/10 border-rose-500/20 text-rose-400 shadow-[0_0_20px_rgba(244,63,94,0.1)]'
+                            : 'bg-red-500/10 border-red-500/20 text-red-400 shadow-[0_0_20px_rgba(244,63,94,0.1)]'
                     }`}>
                         <span className="text-3xl font-bold tracking-tighter">
                             {isPositive ? '+' : ''}{pnlPercent.toFixed(2)}%
@@ -181,8 +182,8 @@ export function PositionCard({ position, portfolioId, isHistorical = false, hist
             {/* ACTION FOOTER */}
             <div className="relative z-10 flex flex-col gap-2 mt-auto pt-4 border-t border-white/5">
                 <div className="flex gap-2">
-                    <button 
-                        onClick={() => setPrivacyMode(!privacyMode)}
+                    <button
+                        onClick={togglePrivacyMode}
                         className="flex-1 py-2.5 flex items-center justify-center gap-1.5 text-[9px] md:text-[10px] uppercase tracking-widest font-bold text-zinc-400 bg-white/[0.03] border border-white/[0.05] rounded-xl hover:text-white hover:bg-white/[0.08] hover:border-white/10 transition-all duration-300"
                     >
                         {privacyMode ? <Lock className="w-3 h-3" /> : <Unlock className="w-3 h-3" />}

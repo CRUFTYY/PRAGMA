@@ -30,7 +30,7 @@ export const LimelightNav = ({
   limelightClassName = "",
 }: LimelightNavProps) => {
   const [internalActive, setInternalActive] = useState(activeIndex)
-  const navItemRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  const navItemRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const limelightRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -67,10 +67,11 @@ export const LimelightNav = ({
       </div>
 
       {items.map(({ id, icon, onClick }, index) => (
-          <a
+          <button
             key={id}
+            type="button"
             ref={el => { navItemRefs.current[index] = el; }}
-            className={`relative z-20 flex h-full cursor-pointer items-center justify-center p-2 text-zinc-400 hover:text-white transition-colors duration-200 group`}
+            className={`relative z-20 flex h-full cursor-pointer items-center justify-center p-2 text-zinc-400 hover:text-white transition-colors duration-200 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/20 rounded-lg`}
             onClick={() => {
                 setInternalActive(index);
                 onTabChange?.(index);
@@ -85,7 +86,7 @@ export const LimelightNav = ({
                 internalActive === index ? 'text-white' : ''
               } ${icon.props.className || ''}`,
             })}
-          </a>
+          </button>
       ))}
 
       <div 

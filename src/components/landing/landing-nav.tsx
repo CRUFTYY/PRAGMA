@@ -115,7 +115,7 @@ export function LandingNav() {
                                                     href={item.href}
                                                     onClick={() => setMenuState(false)}
                                                     className={cn(
-                                                        "block w-full duration-150 py-2 border-b border-white/5",
+                                                        "block w-full duration-150 py-2 border-b border-white/[0.05] last:border-0",
                                                         isActive 
                                                             ? "text-emerald-400 font-medium" 
                                                             : "text-zinc-400 hover:text-white hover:border-white/20"

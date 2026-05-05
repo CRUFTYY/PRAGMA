@@ -167,17 +167,17 @@ export const DashboardGrid = memo(function DashboardGrid({ metricsData, allocati
                                     <div role="tabpanel" style={{ display: analysisTab === 'leaks' ? 'block' : 'none' }}>
                                         <div className="space-y-6">
                                             <div className="flex items-center justify-between">
-                                                <h4 className="text-xs font-bold uppercase tracking-widest text-[#22c55e]">Análisis de Fugas</h4>
+                                                <h4 className="text-xs font-bold uppercase tracking-widest text-emerald-400">Análisis de Fugas</h4>
                                                 <Link href="/dashboard/leak-finder" className="text-[10px] font-bold uppercase tracking-widest text-zinc-500 hover:text-white transition-colors">
                                                     Abrir Herramienta Full →
                                                 </Link>
                                             </div>
-                                            <div className="p-8 rounded-2xl bg-[#22c55e]/5 border border-[#22c55e]/10 text-center space-y-4">
+                                            <div className="p-8 rounded-2xl bg-emerald-500/5 border border-emerald-500/10 text-center space-y-4">
                                                 <p className="text-sm text-zinc-400">
                                                     Detecta gastos recurrentes que están erosionando tu riqueza a largo plazo. 
                                                     ¿Sabías que $50/mes se convierten en <span className="text-white font-bold">$9,000</span> en 10 años?
                                                 </p>
-                                                <Link href="/dashboard/leak-finder" className="inline-block bg-[#22c55e] text-black px-6 py-2 rounded-full text-[10px] font-black uppercase tracking-widest hover:bg-[#1db954] transition-all">
+                                                <Link href="/dashboard/leak-finder" className="inline-block bg-emerald-500 text-black px-6 py-2 rounded-full text-[10px] font-black uppercase tracking-widest hover:bg-emerald-400 transition-all">
                                                     Empezar Análisis
                                                 </Link>
                                             </div>

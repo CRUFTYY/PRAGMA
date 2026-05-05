@@ -147,7 +147,7 @@ export function MainChartCard({ symbol, initialData, averageCost }: { symbol: st
         }
     }
 
-    const neonColor = isPositive ? '#00ffa3' : '#f43f5e'
+    const neonColor = isPositive ? '#34d399' : '#f87171'
 
     const renderTooltipContent = () => {
         if (!selection || !data) return null;
@@ -182,7 +182,7 @@ export function MainChartCard({ symbol, initialData, averageCost }: { symbol: st
         
         return (
             <>
-                <div className={`flex items-center gap-1.5 font-mono font-bold text-xs md:text-sm ${isUp ? 'text-[#00ffa3]' : 'text-rose-500'}`}>
+                <div className={`flex items-center gap-1.5 font-mono font-bold text-xs md:text-sm ${isUp ? 'text-emerald-400' : 'text-red-400'}`}>
                     <span>{isUp ? '+' : ''}{formatCurrency(diff)} ({isUp ? '+' : ''}{perc.toFixed(2)}%)</span>
                     <span className="text-xs">{isUp ? '↑' : '↓'}</span>
                 </div>
@@ -200,7 +200,7 @@ export function MainChartCard({ symbol, initialData, averageCost }: { symbol: st
             {/* Loading Overlay */}
             {isPending && (
                 <div className="absolute inset-0 bg-black/20 backdrop-blur-[1px] z-50 flex items-center justify-center rounded-xl pointer-events-auto">
-                    <div className="w-8 h-8 rounded-full border-2 border-t-[#00ffa3] border-r-[#00ffa3] border-transparent animate-spin"></div>
+                    <div className="w-8 h-8 rounded-full border-2 border-t-emerald-400 border-r-emerald-400 border-transparent animate-spin"></div>
                 </div>
             )}
 
@@ -210,7 +210,7 @@ export function MainChartCard({ symbol, initialData, averageCost }: { symbol: st
                     <span className="text-[10px] text-zinc-500 uppercase tracking-widest font-bold mb-2">Global Liquidity Index</span>
                     <div className="flex items-baseline gap-2 md:gap-4 flex-wrap w-full">
                         <h2 className="text-3xl md:text-4xl font-black text-white font-mono tracking-tighter">{formatCurrency(price)}</h2>
-                        <span className={`text-sm md:text-base font-bold font-mono ${isPositive ? 'text-[#00ffa3]' : 'text-rose-500'}`}>
+                        <span className={`text-sm md:text-base font-bold font-mono ${isPositive ? 'text-emerald-400' : 'text-red-400'}`}>
                             {isPositive ? '+' : ''}{formatCurrency(change)} ({isPositive ? '+' : ''}{changePercent.toFixed(2)}%)
                         </span>
                     </div>
@@ -227,7 +227,7 @@ export function MainChartCard({ symbol, initialData, averageCost }: { symbol: st
                             }}
                             className={`px-3 py-1.5 text-[10px] md:text-xs font-black rounded-md uppercase tracking-wider transition-all duration-300 relative ${
                                 range === t 
-                                ? 'text-[#00ffa3] bg-[#00ffa3]/10 border border-[#00ffa3]/30 shadow-[0_0_12px_rgba(0,255,163,0.15)] z-40' 
+                                ? 'text-emerald-400 bg-emerald-400/10 border border-emerald-400/30 shadow-[0_0_12px_rgba(52,211,153,0.15)] z-40' 
                                 : 'text-zinc-600 hover:text-white border border-transparent z-40'
                             } pointer-events-auto flex-1 md:flex-none text-center`}
                         >
@@ -297,14 +297,14 @@ export function MainChartCard({ symbol, initialData, averageCost }: { symbol: st
                     <svg className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none z-10" viewBox={`0 0 ${width} ${height}`}>
                         <defs>
                             <linearGradient id="chartGradientPos" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stopColor="#00ffa3" stopOpacity="0.3" />
-                                <stop offset="50%" stopColor="#00ffa3" stopOpacity="0.1" />
-                                <stop offset="100%" stopColor="#00ffa3" stopOpacity="0" />
+                                <stop offset="0%" stopColor="#34d399" stopOpacity="0.3" />
+                                <stop offset="50%" stopColor="#34d399" stopOpacity="0.1" />
+                                <stop offset="100%" stopColor="#34d399" stopOpacity="0" />
                             </linearGradient>
                             <linearGradient id="chartGradientNeg" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stopColor="#f43f5e" stopOpacity="0.3" />
-                                <stop offset="50%" stopColor="#f43f5e" stopOpacity="0.1" />
-                                <stop offset="100%" stopColor="#f43f5e" stopOpacity="0" />
+                                <stop offset="0%" stopColor="#f87171" stopOpacity="0.3" />
+                                <stop offset="50%" stopColor="#f87171" stopOpacity="0.1" />
+                                <stop offset="100%" stopColor="#f87171" stopOpacity="0" />
                             </linearGradient>
                         </defs>
                         {validPrices.length > 0 && width > 0 && height > 0 && (
@@ -410,7 +410,7 @@ export function MainChartCard({ symbol, initialData, averageCost }: { symbol: st
                                     transform: 'translateX(-50%)'
                                 }}
                             >
-                                <div className="bg-[#0b0b0b] border border-[#00ffa3]/50 rounded-lg px-2 md:px-3 py-1 md:py-2 shadow-[0_0_30px_rgba(0,0,0,0.8)] flex flex-row items-center justify-center whitespace-nowrap">
+                                <div className="bg-[#0b0b0b] border border-emerald-400/50 rounded-lg px-2 md:px-3 py-1 md:py-2 shadow-[0_0_30px_rgba(0,0,0,0.8)] flex flex-row items-center justify-center whitespace-nowrap">
                                     {renderTooltipContent()}
                                 </div>
                             </motion.div>

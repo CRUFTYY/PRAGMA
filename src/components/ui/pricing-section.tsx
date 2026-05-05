@@ -168,7 +168,7 @@ const FAQ_ITEMS = [
 function FaqItem({ q, a }: { q: string; a: string }) {
   const [open, setOpen] = useState(false)
   return (
-    <div className="border-b border-white/8 last:border-0">
+    <div className="border-b border-white/[0.08] last:border-0">
       <button
         onClick={() => setOpen(!open)}
         className="w-full flex items-center justify-between gap-4 py-4 text-left group"
@@ -350,7 +350,7 @@ export default function PricingSection({
                     "relative text-white h-full flex flex-col",
                     plan.popular
                       ? "border-emerald-500/40 bg-gradient-to-b from-emerald-950/40 via-[#0a0f0b] to-[#050505] shadow-[0px_-8px_120px_-20px_rgba(16,185,129,0.25)] z-20"
-                      : "border-white/8 bg-gradient-to-b from-white/[0.03] to-[#050505] z-10"
+                      : "border-white/[0.08] bg-gradient-to-b from-white/[0.03] to-[#050505] z-10"
                   )}
                 >
                   {plan.popular && (
@@ -457,7 +457,7 @@ export default function PricingSection({
                       <p className="text-xs text-red-400 mb-4 -mt-3 leading-relaxed">{checkoutError}</p>
                     )}
 
-                    <div className="space-y-2.5 pt-4 border-t border-white/8 flex-1">
+                    <div className="space-y-2.5 pt-4 border-t border-white/[0.08] flex-1">
                       <h4 className={cn(
                         "font-semibold text-xs uppercase tracking-wider mb-3",
                         plan.popular ? "text-emerald-400" : "text-zinc-400"

@@ -155,7 +155,7 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
                                                 : (position.currentValue || 0)
                                     )} />
                                 </h3>
-                                <p className={`text-sm font-bold flex items-center tracking-tight ${isPositive ? 'text-[#A3E635]' : 'text-rose-500'}`}>
+                                <p className={`text-sm font-bold flex items-center tracking-tight ${isPositive ? 'text-emerald-400' : 'text-red-400'}`}>
                                     {isPositive ? '+' : ''}<PrivacyMask value={formatCurrency(pnl)} /> 
                                     <span className="opacity-80 ml-1">({isPositive ? '+' : ''}{pnlPercent.toFixed(2)}%)</span>
                                 </p>
@@ -184,7 +184,7 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
                                     <p className="text-[9px] uppercase tracking-widest text-zinc-500 font-bold mb-2">
                                         {isShortPosition ? 'Nominales' : 'Acciones'}
                                         {isShortPosition && (
-                                            <span className="ml-1.5 text-[8px] text-rose-400 bg-rose-500/10 border border-rose-500/20 px-1 py-0.5 rounded-full">SHORT</span>
+                                            <span className="ml-1.5 text-[8px] text-red-400 bg-red-500/10 border border-red-500/20 px-1 py-0.5 rounded-full">SHORT</span>
                                         )}
                                     </p>
                                     <p className="text-sm font-mono font-bold text-white tracking-tight"><PrivacyMask value={absQty.toFixed(4)} /></p>
@@ -275,7 +275,7 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
                                                     value={sellQuantity}
                                                     onChange={(e) => setSellQuantity(e.target.value === '' ? '' : Number(e.target.value))}
                                                     placeholder="Cantidad"
-                                                    className="w-full bg-black border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-rose-500/50"
+                                                    className="w-full bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-xl px-3 py-2 text-sm text-white transition-[border-color] duration-[var(--transition-base)] hover:border-[var(--input-border-hover)] focus:outline-none focus:border-[var(--input-border-focus)] focus:shadow-[var(--input-focus-ring)]"
                                                 />
                                             </div>
                                             <div className="flex flex-col gap-1.5">
@@ -286,7 +286,7 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
                                                         value={closePrice}
                                                         onChange={(e) => setClosePrice(e.target.value === '' ? '' : Number(e.target.value))}
                                                         placeholder="Precio"
-                                                        className="w-full bg-black border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-rose-500/50 pr-12"
+                                                        className="w-full bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-xl px-3 py-2 text-sm text-white transition-[border-color] duration-[var(--transition-base)] hover:border-[var(--input-border-hover)] focus:outline-none focus:border-[var(--input-border-focus)] focus:shadow-[var(--input-focus-ring)] pr-12"
                                                     />
                                                     <button 
                                                         onClick={handleFetchMarketPrice}
@@ -325,8 +325,9 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
                                 >
                                     {isShortPosition ? 'Cubrir' : 'Vender'}
                                 </button>
-                                <button 
-                                    className="py-3.5 rounded-xl bg-[#A3E635] text-[#121215] border border-[#bef264]/50 shadow-[0_0_20px_rgba(163,230,53,0.2)] hover:bg-[#bef264] hover:shadow-[0_0_25px_rgba(163,230,53,0.3)] text-[13px] font-extrabold transition-all"
+                                <button
+                                    onClick={() => { onClose(); router.push(`/dashboard/transactions/add?symbol=${position.symbol}&type=BUY`) }}
+                                    className="py-3.5 rounded-xl bg-emerald-500 text-black border border-emerald-400/50 shadow-[0_0_20px_rgba(52,211,153,0.2)] hover:bg-emerald-400 hover:shadow-[0_0_25px_rgba(52,211,153,0.3)] text-[13px] font-extrabold transition-all"
                                 >
                                     Comprar
                                 </button>

@@ -114,6 +114,12 @@
     --heading-line-height-md: 1.2;       /* text-xl – text-2xl */
     --heading-line-height-sm: 1.3;       /* text-lg */
 
+    /* ── App Shell Token ── */
+    --app-bg: #050505;
+
+    /* ── Layout Measurement Tokens ── */
+    --top-header-height: 56px;
+
     /* ── Brand Primary Scale (Emerald) ── */
     --brand-50: #ecfdf5;
     --brand-100: #d1fae5;
@@ -128,12 +134,12 @@
     --brand-950: #022c22;
 
     /* ── Strict Semantic Colors ── */
-    --color-danger: #f87171;              /* red-400 — ONLY danger/urgency */
+    --color-danger: #f87171;              /* red-400 — ONLY danger/urgency/negative P&L */
     --color-danger-light: #fca5a5;        /* red-300 */
     --color-danger-dark: #dc2626;         /* red-600 */
     --color-danger-bg: rgba(248, 113, 113, 0.1);
     --color-danger-border: rgba(248, 113, 113, 0.2);
-    --color-success: #34d399;             /* emerald-400 — ONLY success */
+    --color-success: #34d399;             /* emerald-400 — ONLY success/positive P&L */
     --color-success-light: #6ee7b7;       /* emerald-300 */
     --color-success-dark: #059669;        /* emerald-600 */
     --color-success-bg: rgba(52, 211, 153, 0.1);
@@ -143,6 +149,13 @@
     --color-trust-dark: #2563eb;          /* blue-600 */
     --color-trust-bg: rgba(96, 165, 250, 0.1);
     --color-trust-border: rgba(96, 165, 250, 0.2);
+    --color-analytical: #fb923c;          /* orange-400 — cognitive/narrative/analytical features */
+    --color-analytical-bg: rgba(251, 146, 60, 0.1);
+    --color-analytical-border: rgba(251, 146, 60, 0.2);
+
+    /* ── Chart Color Tokens ── */
+    --color-chart-positive: #34d399;      /* emerald-400 — on-brand positive */
+    --color-chart-negative: #f87171;      /* red-400 — on-brand negative */
 
     /* ── Shadow Scale — Dark Mode ──
        Uses border-contrast reduction + subtly lighter surfaces
@@ -304,15 +317,16 @@
     @apply border-border;
   }
 
+  :root {
+    color-scheme: dark;
+  }
+
   body {
     @apply bg-background text-foreground;
     background-color: #050505;
     color: #ffffff;
-    /* ── 8pt Baseline Typography Enforcement ── */
-    line-height: 1.5rem;
-    /* 24px baseline */
+    line-height: 1.5;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-    /* Inter specific features */
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -347,6 +361,12 @@
 /* ═══════════════════════════════════════════════════════════
    SCROLLBAR
    ═══════════════════════════════════════════════════════════ */
+
+/* ── Global Text Selection — Brand Color ── */
+::selection {
+  background-color: rgba(52, 211, 153, 0.25);
+  color: #ffffff;
+}
 
 ::-webkit-scrollbar {
   width: 10px;

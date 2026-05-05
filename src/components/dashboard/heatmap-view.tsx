@@ -67,7 +67,7 @@ export function HeatmapView({ assets }: HeatmapViewProps) {
                         <button
                             key={f}
                             onClick={() => setFilter(f)}
-                            className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all ${filter === f ? 'bg-white text-black shadow-lg shadow-white/5' : 'text-zinc-500 hover:text-zinc-300'}`}
+                            className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all duration-[var(--transition-base)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 ${filter === f ? 'bg-[var(--tab-bg-active)] text-[var(--tab-text-active)] shadow-[var(--tab-shadow-active)]' : 'text-[var(--tab-text-default)] hover:text-[var(--tab-text-hover)] hover:bg-[var(--tab-bg-hover)]'}`}
                         >
                             {f === 'ALL' ? 'Todo' : f === 'STOCK' ? 'Acciones' : 'Cripto'}
                         </button>

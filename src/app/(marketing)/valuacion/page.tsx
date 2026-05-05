@@ -68,10 +68,10 @@ const fadeUp = {
 
 export default function ValuacionPage() {
     return (
-        <div className="min-h-screen bg-black text-white pt-32 pb-24 px-6 relative selection:bg-emerald-500/30 overflow-hidden">
+        <div className="min-h-screen text-white pt-32 pb-24 px-6 relative overflow-hidden">
             {/* Background */}
-            <div className="absolute top-0 right-0 w-[700px] h-[700px] bg-emerald-900/8 blur-[200px] rounded-full pointer-events-none" />
-            <div className="absolute bottom-[-20%] left-[-10%] w-[500px] h-[500px] bg-blue-900/6 blur-[150px] rounded-full pointer-events-none" />
+            <div className="absolute top-0 right-0 w-[700px] h-[700px] bg-emerald-900/10 blur-[200px] rounded-full pointer-events-none" />
+            <div className="absolute bottom-[-20%] left-[-10%] w-[500px] h-[500px] bg-blue-900/5 blur-[150px] rounded-full pointer-events-none" />
 
             <div className="max-w-5xl mx-auto relative z-10">
                 {/* Header */}

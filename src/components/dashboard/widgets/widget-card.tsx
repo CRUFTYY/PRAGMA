@@ -59,20 +59,18 @@ export function WidgetCard({
     const layoutContent = (
         <>
             {/* Header */}
-            <div className="flex items-center justify-between p-4 border-b border-[var(--widget-border)] bg-[var(--widget-header-bg)]">
-                <div className="flex items-center gap-4">
-                    <div className="flex flex-col">
-                        <div className="flex items-center gap-2">
-                            <div className="w-1.5 h-1.5 rounded-full bg-emerald-500/50"></div>
-                            <h3 className="text-sm font-bold text-white uppercase tracking-wider">{title}</h3>
-                        </div>
-                        {subtitle && <span className="text-[9px] text-zinc-500 font-mono mt-0.5">{subtitle}</span>}
+            <div className="flex items-center justify-between gap-3 p-4 border-b border-[var(--widget-border)] bg-[var(--widget-header-bg)]">
+                <div className="flex items-center gap-2 min-w-0">
+                    <div className="w-1.5 h-1.5 rounded-full bg-emerald-500/50 shrink-0"></div>
+                    <div className="flex flex-col min-w-0">
+                        <h3 className="text-sm font-bold text-white uppercase tracking-wider truncate">{title}</h3>
+                        {subtitle && <span className="text-[10px] text-zinc-500 font-mono mt-0.5">{subtitle}</span>}
                     </div>
-                    {action && <div>{action}</div>}
                 </div>
 
-                {
-                    isDraggable && (
+                <div className="flex items-center gap-2 shrink-0">
+                    {action && <div>{action}</div>}
+                    {isDraggable && (
                         <div
                             className="p-1.5 text-zinc-600 hover:text-white cursor-grab active:cursor-grabbing rounded-md hover:bg-[var(--btn-bg-hover)] transition-all duration-[var(--transition-fast)] touch-none select-none"
                             onPointerDown={(e) => {
@@ -82,8 +80,8 @@ export function WidgetCard({
                         >
                             <GripVertical className="w-4 h-4" />
                         </div>
-                    )
-                }
+                    )}
+                </div>
             </div>
 
             {/* Content */}

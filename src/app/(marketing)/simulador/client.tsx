@@ -60,10 +60,10 @@ const fadeUp = {
 
 export default function SimuladorPage() {
     return (
-        <div className="min-h-screen bg-black text-white pt-32 pb-24 px-6 relative selection:bg-red-500/30 overflow-hidden">
+        <div className="min-h-screen text-white pt-32 pb-24 px-6 relative overflow-hidden">
             {/* Background */}
-            <div className="absolute top-[-10%] right-[-5%] w-[700px] h-[700px] bg-red-900/8 blur-[200px] rounded-full pointer-events-none" />
-            <div className="absolute bottom-[-10%] left-[-5%] w-[500px] h-[500px] bg-orange-900/6 blur-[150px] rounded-full pointer-events-none" />
+            <div className="absolute top-[-10%] right-[-5%] w-[700px] h-[700px] bg-red-900/10 blur-[200px] rounded-full pointer-events-none" />
+            <div className="absolute bottom-[-10%] left-[-5%] w-[500px] h-[500px] bg-orange-900/5 blur-[150px] rounded-full pointer-events-none" />
 
             <div className="max-w-5xl mx-auto relative z-10">
                 {/* Header */}
@@ -73,7 +73,7 @@ export default function SimuladorPage() {
                     transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
                     className="text-center mb-20"
                 >
-                    <div className="inline-flex items-center gap-2 text-red-500 text-xs font-bold uppercase tracking-[0.2em] mb-6">
+                    <div className="inline-flex items-center gap-2 text-[var(--color-danger)] text-xs font-bold uppercase tracking-[0.2em] mb-6">
                         <Shield className="w-4 h-4" />
                         <span>Simulador de Escenarios</span>
                     </div>
