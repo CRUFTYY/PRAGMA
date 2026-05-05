@@ -64,7 +64,7 @@ export default function ContactPage() {
 
                         <div className="space-y-6">
                             <div className="flex items-center gap-4 text-zinc-300">
-                                <div className="w-12 h-12 rounded-full bg-zinc-900 flex items-center justify-center border border-zinc-800">
+                                <div className="w-12 h-12 rounded-full bg-[var(--widget-bg)] flex items-center justify-center border border-[var(--widget-border)]">
                                     <Mail className="w-5 h-5 text-blue-400" />
                                 </div>
                                 <div>
@@ -73,7 +73,7 @@ export default function ContactPage() {
                             </div>
 
                             <div className="flex items-center gap-4 text-zinc-300">
-                                <div className="w-12 h-12 rounded-full bg-zinc-900 flex items-center justify-center border border-zinc-800">
+                                <div className="w-12 h-12 rounded-full bg-[var(--widget-bg)] flex items-center justify-center border border-[var(--widget-border)]">
                                     <MapPin className="w-5 h-5 text-emerald-400" />
                                 </div>
                                 <div>
@@ -85,7 +85,7 @@ export default function ContactPage() {
                     </div>
 
                     {/* Contact Form Area with SVG Animations */}
-                    <div className="bg-zinc-950 border border-zinc-800 rounded-2xl p-8 relative overflow-hidden min-h-[480px]">
+                    <div className="bg-[var(--widget-bg)] border border-[var(--widget-border)] rounded-2xl p-8 relative overflow-hidden min-h-[480px]">
                         <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/5 blur-[50px] rounded-full pointer-events-none" />
 
                         <AnimatePresence mode="wait">
@@ -168,7 +168,7 @@ export default function ContactPage() {
                                                         name="name"
                                                         required
                                                         maxLength={60}
-                                                        className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-2.5 text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all"
+                                                        className="w-full h-[var(--input-height)] bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-md px-3 py-2 text-sm text-white placeholder:text-zinc-600 transition-[border-color,box-shadow,background-color] duration-[var(--transition-base)] hover:bg-[var(--input-bg-hover)] hover:border-[var(--input-border-hover)] focus-visible:outline-none focus-visible:border-[var(--input-border-focus)] focus-visible:shadow-[var(--input-focus-ring)]"
                                                         placeholder="Tu nombre"
                                                     />
                                                     {state.errors?.name && <p className="text-red-400 text-xs mt-1">{state.errors.name[0]}</p>}
@@ -180,7 +180,7 @@ export default function ContactPage() {
                                                         name="email"
                                                         required
                                                         maxLength={100}
-                                                        className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-2.5 text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all"
+                                                        className="w-full h-[var(--input-height)] bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-md px-3 py-2 text-sm text-white placeholder:text-zinc-600 transition-[border-color,box-shadow,background-color] duration-[var(--transition-base)] hover:bg-[var(--input-bg-hover)] hover:border-[var(--input-border-hover)] focus-visible:outline-none focus-visible:border-[var(--input-border-focus)] focus-visible:shadow-[var(--input-focus-ring)]"
                                                         placeholder="tu@email.com"
                                                     />
                                                     {state.errors?.email && <p className="text-red-400 text-xs mt-1">{state.errors.email[0]}</p>}
@@ -194,7 +194,7 @@ export default function ContactPage() {
                                                     name="subject"
                                                     required
                                                     maxLength={120}
-                                                    className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-2.5 text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all"
+                                                    className="w-full h-[var(--input-height)] bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-md px-3 py-2 text-sm text-white placeholder:text-zinc-600 transition-[border-color,box-shadow,background-color] duration-[var(--transition-base)] hover:bg-[var(--input-bg-hover)] hover:border-[var(--input-border-hover)] focus-visible:outline-none focus-visible:border-[var(--input-border-focus)] focus-visible:shadow-[var(--input-focus-ring)]"
                                                     placeholder="Soporte Técnico"
                                                 />
                                                 {state.errors?.subject && <p className="text-red-400 text-xs mt-1">{state.errors.subject[0]}</p>}
@@ -207,7 +207,7 @@ export default function ContactPage() {
                                                     required
                                                     rows={4}
                                                     maxLength={2000}
-                                                    className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-2.5 text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all resize-none"
+                                                    className="w-full min-h-[120px] bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-md px-3 py-2 text-sm text-white placeholder:text-zinc-600 transition-[border-color,box-shadow,background-color] duration-[var(--transition-base)] hover:bg-[var(--input-bg-hover)] hover:border-[var(--input-border-hover)] focus-visible:outline-none focus-visible:border-[var(--input-border-focus)] focus-visible:shadow-[var(--input-focus-ring)] resize-none"
                                                     placeholder="¿En qué te podemos ayudar?"
                                                 ></textarea>
                                                 {state.errors?.message && <p className="text-red-400 text-xs mt-1">{state.errors.message[0]}</p>}
@@ -218,7 +218,7 @@ export default function ContactPage() {
                                                     type="checkbox"
                                                     id="rgpd-consent"
                                                     required
-                                                    className="mt-1 w-4 h-4 bg-zinc-900 border-zinc-800 rounded text-blue-500 focus:ring-blue-500/50 transition-all cursor-pointer"
+                                                    className="mt-1 w-4 h-4 bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded accent-emerald-500 focus:ring-emerald-500/50 transition-all cursor-pointer"
                                                 />
                                                 <label htmlFor="rgpd-consent" className="text-xs text-zinc-400 cursor-pointer leading-relaxed">
                                                     He leído y acepto la <Link href="/privacy" className="text-blue-400 hover:text-blue-300 underline underline-offset-4 decoration-blue-500/30">Política de Privacidad</Link> y el consentimiento para el tratamiento de mis datos personales.

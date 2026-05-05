@@ -107,7 +107,7 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
                         animate={{ x: 0 }}
                         exit={{ x: '100%' }}
                         transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-                        className="fixed right-0 top-0 h-full w-full sm:w-[400px] bg-[#121215] border-l border-white/5 shadow-2xl z-50 flex flex-col overflow-y-auto"
+                        className="fixed right-0 top-0 h-full w-full sm:w-[400px] bg-[#0D0D0D] border-l border-white/[0.06] shadow-2xl z-50 flex flex-col overflow-y-auto"
                     >
                         <div className="p-6 flex-1 flex flex-col">
                             {/* Header */}
@@ -163,15 +163,15 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
 
                             {/* Grid Metrics */}
                             <div className="grid grid-cols-2 gap-3 mb-8">
-                                <div className="bg-[#1A1A1F] border border-white/[0.03] rounded-xl p-4 flex flex-col justify-between">
+                                <div className="bg-white/[0.03] border border-white/[0.06] rounded-xl p-4 flex flex-col justify-between">
                                     <p className="text-[9px] uppercase tracking-widest text-zinc-500 font-bold mb-2">Costo Promedio</p>
                                     <p className="text-sm font-mono font-bold text-white tracking-tight"><PrivacyMask value={formatCurrency(position.averageCost)} /></p>
                                 </div>
-                                <div className="bg-[#1A1A1F] border border-white/[0.03] rounded-xl p-4 flex flex-col justify-between">
+                                <div className="bg-white/[0.03] border border-white/[0.06] rounded-xl p-4 flex flex-col justify-between">
                                     <p className="text-[9px] uppercase tracking-widest text-zinc-500 font-bold mb-2">Precio Actual</p>
                                     <p className="text-sm font-mono font-bold text-white tracking-tight"><PrivacyMask value={formatCurrency(currentPrice)} /></p>
                                 </div>
-                                <div className="bg-[#1A1A1F] border border-white/[0.03] rounded-xl p-4 flex flex-col justify-between">
+                                <div className="bg-white/[0.03] border border-white/[0.06] rounded-xl p-4 flex flex-col justify-between">
                                     <p className="text-[9px] uppercase tracking-widest text-zinc-500 font-bold mb-2">Inversión / Margen</p>
                                     <p className="text-sm font-mono font-bold text-white tracking-tight">
                                         <PrivacyMask value={formatCurrency(margin)} />
@@ -180,7 +180,7 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
                                         <p className="text-[9px] text-zinc-600 mt-1">{leverage}× sobre {formatCurrency(absCost)}</p>
                                     )}
                                 </div>
-                                <div className="bg-[#1A1A1F] border border-white/[0.03] rounded-xl p-4 flex flex-col justify-between">
+                                <div className="bg-white/[0.03] border border-white/[0.06] rounded-xl p-4 flex flex-col justify-between">
                                     <p className="text-[9px] uppercase tracking-widest text-zinc-500 font-bold mb-2">
                                         {isShortPosition ? 'Nominales' : 'Acciones'}
                                         {isShortPosition && (
@@ -226,7 +226,7 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
                         </div>
 
                         {/* Sticky Bottom Actions */}
-                        <div className="p-6 bg-[#121215] border-t border-white/[0.05] mt-auto">
+                        <div className="p-6 bg-[#0D0D0D] border-t border-white/[0.06] mt-auto">
                             {!isHistorical && portfolioId !== 'global' && isClosing && (
                                 <motion.div 
                                     initial={{ opacity: 0, height: 0, marginBottom: 0 }}
