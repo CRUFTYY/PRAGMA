@@ -78,7 +78,7 @@ export function TransactionsList({ transactions, portfolios }: TransactionsListP
                                                 <div className="flex flex-col">
                                                     <span className="font-bold text-white uppercase flex items-center gap-2">
                                                         {cleanSymbol(tx.asset_symbol)}
-                                                        {tx.notes && <BookOpen className="w-3 h-3 text-green-500" />}
+                                                        {tx.notes && <BookOpen className="w-3 h-3 text-emerald-400" />}
                                                     </span>
                                                     <span className="text-[10px] text-zinc-500 font-bold uppercase">{tx.asset_type}</span>
                                                 </div>
@@ -86,14 +86,14 @@ export function TransactionsList({ transactions, portfolios }: TransactionsListP
                                         </td>
                                         <td className="p-4 md:p-5 text-center">
                                             <div className="flex items-center justify-center gap-1.5 flex-wrap">
-                                                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${tx.transaction_type === 'BUY' ? 'bg-green-500/10 text-green-400' :
+                                                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${tx.transaction_type === 'BUY' ? 'bg-emerald-500/10 text-emerald-400' :
                                                     tx.transaction_type === 'SELL' ? 'bg-red-500/10 text-red-400' :
                                                         'bg-blue-500/10 text-blue-400'
                                                     }`}>
                                                     {tx.transaction_type}
                                                 </span>
                                                 {tx.is_short && (
-                                                    <span className="px-1.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-rose-500/10 text-rose-400">
+                                                    <span className="px-1.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-red-500/10 text-red-400">
                                                         SHORT
                                                     </span>
                                                 )}
@@ -148,7 +148,7 @@ export function TransactionsList({ transactions, portfolios }: TransactionsListP
                                             <td colSpan={8} className="p-4 md:p-6 relative">
                                                 <div className="absolute left-0 top-0 bottom-0 w-1 bg-green-500/50"></div>
                                                 <div className="ml-4 space-y-2">
-                                                    <div className="flex items-center gap-2 text-green-400 text-[10px] uppercase tracking-widest font-bold">
+                                                    <div className="flex items-center gap-2 text-emerald-400 text-[10px] uppercase tracking-widest font-bold">
                                                         <BookOpen className="w-3 h-3" /> Tesis de Inversión
                                                     </div>
                                                     <p className="text-sm font-mono text-zinc-300 leading-relaxed max-w-4xl">
@@ -188,7 +188,7 @@ export function TransactionsList({ transactions, portfolios }: TransactionsListP
                                     <div className="flex flex-col">
                                         <span className="font-bold text-white uppercase flex items-center gap-2">
                                             {cleanSymbol(tx.asset_symbol)}
-                                            {tx.notes && <BookOpen className="w-3 h-3 text-green-500" />}
+                                            {tx.notes && <BookOpen className="w-3 h-3 text-emerald-400" />}
                                         </span>
                                         <span className="text-[10px] text-zinc-500 font-mono">
                                             {format(new Date(tx.executed_at), 'dd MMM yyyy', { locale: es })}
@@ -196,14 +196,14 @@ export function TransactionsList({ transactions, portfolios }: TransactionsListP
                                     </div>
                                 </div>
                                 <div className="flex flex-col items-end gap-1">
-                                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${tx.transaction_type === 'BUY' ? 'bg-green-500/10 text-green-400' :
+                                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${tx.transaction_type === 'BUY' ? 'bg-emerald-500/10 text-emerald-400' :
                                         tx.transaction_type === 'SELL' ? 'bg-red-500/10 text-red-400' :
                                             'bg-blue-500/10 text-blue-400'
                                         }`}>
                                         {tx.transaction_type}
                                     </span>
                                     {tx.is_short && (
-                                        <span className="px-1.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-rose-500/10 text-rose-400">SHORT</span>
+                                        <span className="px-1.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-red-500/10 text-red-400">SHORT</span>
                                     )}
                                 </div>
                             </div>
@@ -249,7 +249,7 @@ export function TransactionsList({ transactions, portfolios }: TransactionsListP
                             {tx.notes && (
                                 <div className="mt-2 pl-3 border-l-2 border-green-500/50">
                                     <div className="flex items-center justify-between gap-2 mb-1">
-                                        <div className="flex items-center gap-2 text-green-400 text-[10px] uppercase tracking-widest font-bold">
+                                        <div className="flex items-center gap-2 text-emerald-400 text-[10px] uppercase tracking-widest font-bold">
                                             <BookOpen className="w-3 h-3" /> Tesis
                                         </div>
                                         {tx.notes.length > 120 && (

@@ -57,7 +57,7 @@ export function ImportPreview({ data, onConfirm, onCancel, isUploading }: Import
                                 <td className="p-4">
                                     <span className={`
                                         text-[10px] font-bold px-2 py-0.5 rounded border
-                                        ${tx.type === 'BUY' ? 'bg-green-500/10 text-green-400 border-green-500/20' :
+                                        ${tx.type === 'BUY' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' :
                                             tx.type === 'SELL' ? 'bg-red-500/10 text-red-400 border-red-500/20' :
                                                 'bg-blue-500/10 text-blue-400 border-blue-500/20'}
                                     `}>

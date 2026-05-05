@@ -151,7 +151,7 @@ export function HeatmapView({ assets }: HeatmapViewProps) {
                                             </div>
                                             <div className="flex justify-between items-end border-t border-white/10 pt-1.5">
                                                 <span className="text-[11px] text-zinc-500 uppercase font-bold tracking-widest">Rendimiento</span>
-                                                <span className={`text-xs font-mono font-bold ${asset.plPercent >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+                                                <span className={`text-xs font-mono font-bold ${asset.plPercent >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
                                                     {getPlSign(asset.plPercent)}{asset.plPercent.toFixed(2)}% (<PrivacyMask value={`${getPlSign(asset.pl)}${formatCurrency(Math.abs(asset.pl))}`} />)
                                                 </span>
                                             </div>

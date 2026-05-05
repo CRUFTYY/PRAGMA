@@ -258,7 +258,7 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
                 {/* Dólar ticker — only when expanded */}
                 {!isCollapsed && (
                     <div className="px-1">
-                        <h3 className="text-[8px] uppercase tracking-widest text-zinc-400 font-bold mb-1.5">Mercado Argentino</h3>
+                        <h3 className="text-[9px] uppercase tracking-widest text-zinc-400 font-bold mb-1.5">Mercado Argentino</h3>
                         <DolarTicker />
                     </div>
                 )}

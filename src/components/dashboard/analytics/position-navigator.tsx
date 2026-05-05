@@ -51,8 +51,8 @@ export function PositionNavigator({ positions, currentSymbol }: Props) {
             <div className="flex-1 overflow-y-auto custom-scrollbar relative">
                 {/* Global loading indicator */}
                 {isPending && (
-                    <div className="absolute top-0 left-0 right-0 h-0.5 bg-[#00ffa3]/20 overflow-hidden z-10">
-                        <div className="h-full w-1/3 bg-[#00ffa3] animate-[slide_1s_ease-in-out_infinite]" 
+                    <div className="absolute top-0 left-0 right-0 h-0.5 bg-emerald-400/20 overflow-hidden z-10">
+                        <div className="h-full w-1/3 bg-emerald-400 animate-[slide_1s_ease-in-out_infinite]" 
                             style={{ animation: 'slide 1s ease-in-out infinite' }}
                         />
                     </div>
@@ -77,7 +77,7 @@ export function PositionNavigator({ positions, currentSymbol }: Props) {
                                 isActive 
                                     ? 'bg-white/[0.04]' 
                                     : isLoading
-                                        ? 'bg-[#00ffa3]/[0.03]'
+                                        ? 'bg-emerald-400/[0.03]'
                                         : 'hover:bg-white/[0.02]'
                             } ${isPending && !isLoading ? 'opacity-50' : ''}`}
                         >
@@ -85,8 +85,8 @@ export function PositionNavigator({ positions, currentSymbol }: Props) {
                             {(isActive || isLoading) && (
                                 <div className={`absolute left-0 top-0 bottom-0 w-[3px] transition-all duration-300 ${
                                     isLoading 
-                                        ? 'bg-[#00ffa3]/50 animate-pulse' 
-                                        : 'bg-[#00ffa3] shadow-[0_0_12px_rgba(0,255,163,0.4)]'
+                                        ? 'bg-emerald-400/50 animate-pulse' 
+                                        : 'bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.4)]'
                                 }`} />
                             )}
 
@@ -98,12 +98,12 @@ export function PositionNavigator({ positions, currentSymbol }: Props) {
                                 <div className="flex-1 min-w-0">
                                     <div className="flex justify-between items-baseline mb-0.5">
                                         <span className={`text-sm font-bold tracking-tight truncate transition-colors duration-200 ${
-                                            isActive ? 'text-white' : isLoading ? 'text-[#00ffa3]' : 'text-zinc-300 group-hover:text-white'
+                                            isActive ? 'text-white' : isLoading ? 'text-emerald-400' : 'text-zinc-300 group-hover:text-white'
                                         }`}>
                                             {pos.shortName || cleanSymbol(pos.symbol)}
                                         </span>
                                         <span className={`text-[10px] font-mono font-bold ml-2 flex-shrink-0 ${
-                                            !showPnl ? 'text-zinc-600' : isPositive ? 'text-[#00ffa3]' : 'text-rose-500'
+                                            !showPnl ? 'text-zinc-600' : isPositive ? 'text-emerald-400' : 'text-red-400'
                                         }`}>
                                             {showPnl ? `${isPositive ? '+' : ''}${(pos.unrealizedPLPercent || 0).toFixed(1)}%` : '—'}
                                         </span>

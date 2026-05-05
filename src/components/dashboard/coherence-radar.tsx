@@ -119,9 +119,9 @@ export function CoherenceRadar({ data }: CoherenceRadarProps) {
                 </div>
                 
                 {lowRiskScore && (
-                    <div className="bg-rose-500/10 border border-rose-500/20 rounded-lg p-2 flex items-center gap-2 animate-in fade-in slide-in-from-top-1 duration-500">
-                        <span className="text-rose-400 text-[11px] font-black uppercase tracking-widest shrink-0">ALERTA</span>
-                        <p className="text-[11px] text-rose-300 font-medium leading-tight">Exceso de riesgo estructural.</p>
+                    <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-2 flex items-center gap-2 animate-in fade-in slide-in-from-top-1 duration-500">
+                        <span className="text-red-400 text-[11px] font-black uppercase tracking-widest shrink-0">ALERTA</span>
+                        <p className="text-[11px] text-red-300 font-medium leading-tight">Exceso de riesgo estructural.</p>
                     </div>
                 )}
 

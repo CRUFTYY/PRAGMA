@@ -78,7 +78,7 @@ function HistoricalRow({ pos, userName }: { pos: SerializedAssetPosition, userNa
                     <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border backdrop-blur-md shadow-inner ${
                         isPositive
                             ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
-                            : 'bg-rose-500/10 text-rose-400 border-rose-500/20'
+                            : 'bg-red-500/10 text-red-400 border-red-500/20'
                     }`}>
                         <span className="text-sm font-bold tracking-tight">
                             {isPositive ? '+' : ''}{pnlPercent.toFixed(2)}%
@@ -90,14 +90,14 @@ function HistoricalRow({ pos, userName }: { pos: SerializedAssetPosition, userNa
                 <div className="hidden md:flex justify-center items-center col-span-2">
                     <div className="flex items-center gap-2 font-mono text-sm">
                         <span className="text-zinc-400">{formatCurrency(base)}</span>
-                        <ArrowRight className={`w-3.5 h-3.5 flex-shrink-0 ${isPositive ? 'text-emerald-500/60' : 'text-rose-500/60'}`} />
-                        <span className={`font-bold ${isPositive ? 'text-emerald-400' : 'text-rose-400'}`}>{formatCurrency(finalCap)}</span>
+                        <ArrowRight className={`w-3.5 h-3.5 flex-shrink-0 ${isPositive ? 'text-emerald-500/60' : 'text-red-400/60'}`} />
+                        <span className={`font-bold ${isPositive ? 'text-emerald-400' : 'text-red-400'}`}>{formatCurrency(finalCap)}</span>
                     </div>
                 </div>
 
                 {/* Net Realized PNL + Share button */}
                 <div className="hidden md:flex justify-end items-center gap-3 font-mono text-lg font-bold col-span-1">
-                    <span className={isPositive ? 'text-emerald-400' : 'text-rose-500'}>
+                    <span className={isPositive ? 'text-emerald-400' : 'text-red-400'}>
                         {isPositive ? '+' : ''}{formatCurrency(pnl)}
                     </span>
                     <button
@@ -116,11 +116,11 @@ function HistoricalRow({ pos, userName }: { pos: SerializedAssetPosition, userNa
                     <div className="flex items-center justify-between font-mono text-sm">
                         <div className="flex items-center gap-2">
                             <span className="text-zinc-400">{formatCurrency(base)}</span>
-                            <ArrowRight className={`w-3 h-3 flex-shrink-0 ${isPositive ? 'text-emerald-500/60' : 'text-rose-500/60'}`} />
-                            <span className={`font-bold ${isPositive ? 'text-emerald-400' : 'text-rose-400'}`}>{formatCurrency(finalCap)}</span>
+                            <ArrowRight className={`w-3 h-3 flex-shrink-0 ${isPositive ? 'text-emerald-500/60' : 'text-red-400/60'}`} />
+                            <span className={`font-bold ${isPositive ? 'text-emerald-400' : 'text-red-400'}`}>{formatCurrency(finalCap)}</span>
                         </div>
                         <div className="flex items-center gap-2">
-                            <span className={`font-bold ${isPositive ? 'text-emerald-400' : 'text-rose-500'}`}>
+                            <span className={`font-bold ${isPositive ? 'text-emerald-400' : 'text-red-400'}`}>
                                 {isPositive ? '+' : ''}{formatCurrency(pnl)}
                             </span>
                             <button

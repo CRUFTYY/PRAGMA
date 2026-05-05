@@ -496,7 +496,7 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                             onClick={() => setTxType('SELL')}
                                             className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-bold transition-all ${
                                                 txType === 'SELL'
-                                                    ? 'bg-rose-500/15 text-rose-400'
+                                                    ? 'bg-red-500/15 text-red-400'
                                                     : 'bg-[#121212] text-zinc-500 hover:text-zinc-300'
                                             }`}
                                         >
@@ -527,7 +527,7 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                         onClick={() => setIsShort(true)}
                                         className={`flex-1 flex items-center justify-center gap-1.5 py-2 text-[11px] font-bold transition-all ${
                                             isShort
-                                                ? 'bg-rose-500/15 text-rose-400'
+                                                ? 'bg-red-500/15 text-red-400'
                                                 : 'bg-[#121212] text-zinc-500 hover:text-zinc-300'
                                         }`}
                                     >
@@ -610,7 +610,7 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                                                 type="button"
                                                                 onClick={() => removeLot(lot.id)}
                                                                 disabled={lots.length === 1}
-                                                                className="w-7 h-7 flex items-center justify-center rounded-lg text-zinc-600 hover:text-rose-400 hover:bg-rose-500/10 transition-all disabled:opacity-20 disabled:cursor-not-allowed"
+                                                                className="w-7 h-7 flex items-center justify-center rounded-lg text-zinc-600 hover:text-red-400 hover:bg-red-500/10 transition-all disabled:opacity-20 disabled:cursor-not-allowed"
                                                             >
                                                                 <Trash2 className="w-3 h-3" />
                                                             </button>
@@ -631,7 +631,7 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                                 </button>
                                                 {batchTotal > 0 && (
                                                     <div className="text-right">
-                                                        <div className={`text-xs font-mono font-black tabular-nums ${txType === 'BUY' ? 'text-emerald-400' : 'text-rose-400'}`}>
+                                                        <div className={`text-xs font-mono font-black tabular-nums ${txType === 'BUY' ? 'text-emerald-400' : 'text-red-400'}`}>
                                                             ${batchTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                                         </div>
                                                         <div className="text-[9px] text-zinc-600 font-mono">
@@ -671,7 +671,7 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                             {estimatedTotal && (
                                                 <div className="mt-3 p-2.5 rounded-xl bg-white/[0.02] border border-white/5 flex items-center justify-between">
                                                     <span className="text-[10px] uppercase tracking-widest text-zinc-500 font-bold">Total estimado</span>
-                                                    <span className={`text-sm font-mono font-bold ${txType === 'BUY' ? 'text-emerald-400' : 'text-rose-400'}`}>
+                                                    <span className={`text-sm font-mono font-bold ${txType === 'BUY' ? 'text-emerald-400' : 'text-red-400'}`}>
                                                         ${parseFloat(estimatedTotal).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                                                     </span>
                                                 </div>
@@ -701,7 +701,7 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                                 ? 'bg-zinc-800 text-zinc-500 cursor-not-allowed'
                                                 : txType === 'BUY'
                                                     ? 'bg-emerald-500 text-black hover:bg-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.2)]'
-                                                    : 'bg-rose-500 text-white hover:bg-rose-400 shadow-[0_0_20px_rgba(244,63,94,0.2)]'
+                                                    : 'bg-red-500 text-white hover:bg-red-400 shadow-[0_0_20px_rgba(248,113,113,0.2)]'
                                         }`}
                                     >
                                         {loading ? (

@@ -22,7 +22,7 @@ export function ThesisInput({ value, onChange }: ThesisInputProps) {
             <button
                 type="button"
                 onClick={() => setIsOpen(true)}
-                className="w-full flex items-center justify-center gap-2 p-[var(--card-padding)] border border-[var(--border-subtle)] border-dashed rounded-xl text-[var(--text-tertiary)] hover:text-green-500 hover:border-green-500/50 hover:bg-green-500/5 transition-all duration-[var(--transition-base)] group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50"
+                className="w-full flex items-center justify-center gap-2 p-[var(--card-padding)] border border-[var(--border-subtle)] border-dashed rounded-xl text-[var(--text-tertiary)] hover:text-emerald-400 hover:border-emerald-500/50 hover:bg-emerald-500/5 transition-all duration-[var(--transition-base)] group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50"
             >
                 <BrainCircuit className="w-5 h-5 group-hover:scale-110 transition-transform" />
                 <span className="font-medium text-sm">Agregar Tesis de Inversión (AI Auditor)</span>
@@ -33,7 +33,7 @@ export function ThesisInput({ value, onChange }: ThesisInputProps) {
     return (
         <div className="space-y-[var(--space-4)] p-[var(--card-padding)] bg-[var(--widget-bg)] border border-[var(--widget-border)] rounded-[var(--widget-radius)] animate-in fade-in slide-in-from-top-2">
             <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-green-400 flex items-center gap-2">
+                <h3 className="text-sm font-bold text-emerald-400 flex items-center gap-2">
                     <BrainCircuit className="w-4 h-4" />
                     Tesis de Inversión
                 </h3>
@@ -82,7 +82,7 @@ export function ThesisInput({ value, onChange }: ThesisInputProps) {
             <div className="space-y-2">
                 <div className="flex justify-between items-center">
                     <label className="text-[10px] uppercase tracking-widest text-zinc-500 font-bold">Convicción (1-10)</label>
-                    <span className="text-xs font-bold text-green-400">{value.conviction || 5}/10</span>
+                    <span className="text-xs font-bold text-emerald-400">{value.conviction || 5}/10</span>
                 </div>
                 <input
                     type="range"

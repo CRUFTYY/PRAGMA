@@ -14,7 +14,7 @@ export default function DashboardLoading() {
             {/* Metrics Cards Skeletons */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {[...Array(3)].map((_, i) => (
-                    <div key={i} className="p-6 rounded-2xl bg-stone-900/40 border border-white/5 space-y-4">
+                    <div key={i} className="p-6 rounded-2xl bg-zinc-900/40 border border-white/5 space-y-4">
                         <Skeleton className="h-4 w-24" />
                         <Skeleton className="h-10 w-32" />
                     </div>

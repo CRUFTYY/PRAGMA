@@ -46,13 +46,13 @@ export function AssetSummaryCard({ symbol, initialData, positionData }: { symbol
                         <div className="flex items-center gap-2 mt-1">
                             {/* Mock Sparkline bars */}
                             <div className="flex items-end gap-[2px] h-3 opacity-80">
-                                <div className={`w-1 ${isPositive ? 'bg-[#00ffa3]' : 'bg-rose-500'} h-[30%]`}></div>
-                                <div className={`w-1 ${isPositive ? 'bg-[#00ffa3]' : 'bg-rose-500'} h-[50%]`}></div>
-                                <div className={`w-1 ${isPositive ? 'bg-[#00ffa3]' : 'bg-rose-500'} h-[40%]`}></div>
-                                <div className={`w-1 ${isPositive ? 'bg-[#00ffa3]' : 'bg-rose-500'} h-[80%]`}></div>
-                                <div className={`w-1 ${isPositive ? 'bg-[#00ffa3]' : 'bg-rose-500'} h-[100%] shadow-[0_0_8px_rgba(0,255,163,0.8)]`}></div>
+                                <div className={`w-1 ${isPositive ? 'bg-emerald-400' : 'bg-red-400'} h-[30%]`}></div>
+                                <div className={`w-1 ${isPositive ? 'bg-emerald-400' : 'bg-red-400'} h-[50%]`}></div>
+                                <div className={`w-1 ${isPositive ? 'bg-emerald-400' : 'bg-red-400'} h-[40%]`}></div>
+                                <div className={`w-1 ${isPositive ? 'bg-emerald-400' : 'bg-red-400'} h-[80%]`}></div>
+                                <div className={`w-1 ${isPositive ? 'bg-emerald-400' : 'bg-red-400'} h-[100%] shadow-[0_0_8px_rgba(52,211,153,0.8)]`}></div>
                             </div>
-                            <span className={`${isPositive ? 'text-[#00ffa3]' : 'text-rose-500'} text-xs font-bold font-mono`}>
+                            <span className={`${isPositive ? 'text-emerald-400' : 'text-red-400'} text-xs font-bold font-mono`}>
                                 {isPositive ? '+' : ''}{changePercent.toFixed(2)}%
                             </span>
                         </div>
@@ -77,10 +77,10 @@ export function AssetSummaryCard({ symbol, initialData, positionData }: { symbol
                 </div>
                 <div className="p-6 border-r border-white/5 flex flex-col gap-1 hover:bg-white/[0.02] bg-white/[0.01]">
                     <span className="text-[9px] text-zinc-500 uppercase tracking-widest font-bold">Unrealized P/L</span>
-                    <span className={`text-xl font-black font-mono ${holdingAmount > 0 ? (isPnlPositive ? 'text-[#00ffa3] shadow-[0_0_15px_rgba(0,255,163,0.1)]' : 'text-rose-500') : 'text-zinc-600'}`}>
+                    <span className={`text-xl font-black font-mono ${holdingAmount > 0 ? (isPnlPositive ? 'text-emerald-400 shadow-[0_0_15px_rgba(52,211,153,0.1)]' : 'text-red-400') : 'text-zinc-600'}`}>
                         {holdingAmount > 0 ? (isPnlPositive ? '+' : '') + formatCurrency(unrealizedPnl) : '-'}
                     </span>
-                    <span className={`text-xs font-mono opacity-80 ${isPnlPositive ? 'text-[#00ffa3]' : 'text-rose-500'}`}>
+                    <span className={`text-xs font-mono opacity-80 ${isPnlPositive ? 'text-emerald-400' : 'text-red-400'}`}>
                         {holdingAmount > 0 ? (isPnlPositive ? '+' : '') + unrealizedPnlPct.toFixed(2) + '%' : ''}
                     </span>
                 </div>
@@ -97,7 +97,7 @@ export function AssetSummaryCard({ symbol, initialData, positionData }: { symbol
             <div className="p-4 border-t border-white/5 bg-[#161616] flex justify-between items-center group-hover:bg-[#1A1A1A] transition-colors">
                 <Link 
                     href={`/dashboard/analytics?symbol=${symbol}`}
-                    className="flex items-center gap-2 text-[10px] text-zinc-400 font-bold uppercase tracking-widest hover:text-[#00ffa3] transition-colors"
+                    className="flex items-center gap-2 text-[10px] text-zinc-400 font-bold uppercase tracking-widest hover:text-emerald-400 transition-colors"
                 >
                     <BarChart2 className="w-3.5 h-3.5" />
                     Detailed Report
@@ -105,7 +105,7 @@ export function AssetSummaryCard({ symbol, initialData, positionData }: { symbol
                 <div className="flex gap-2">
                     <Link 
                         href={`/dashboard/transactions/add?symbol=${symbol}`}
-                        className="w-7 h-7 rounded bg-white/5 border border-white/10 flex items-center justify-center hover:bg-[#00ffa3]/10 hover:text-[#00ffa3] hover:border-[#00ffa3]/30 text-zinc-400 transition-all active:scale-95"
+                        className="w-7 h-7 rounded bg-white/5 border border-white/10 flex items-center justify-center hover:bg-emerald-400/10 hover:text-emerald-400 hover:border-emerald-400/30 text-zinc-400 transition-all active:scale-95"
                         title="Registrar Operación"
                     >
                         <Plus className="w-4 h-4" />

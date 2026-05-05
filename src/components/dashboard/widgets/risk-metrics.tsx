@@ -46,7 +46,7 @@ export function RiskMetrics({ data }: RiskMetricsProps) {
                         <p>Rendimiento extra obtenido por encima del mercado (S&P 500). Un valor positivo indica que le ganaste al mercado.</p>
                     </PopoverContent>
                 </Popover>
-                <span className={`text-2xl font-bold ${alpha >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+                <span className={`text-2xl font-bold ${alpha >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
                     <PrivacyMask value={`${alpha > 0 ? '+' : ''}${alpha.toFixed(2)}%`} />
                 </span>
                 <span className="text-xs text-[var(--text-muted)]">Retorno excedente</span>
@@ -64,7 +64,7 @@ export function RiskMetrics({ data }: RiskMetricsProps) {
                         <p>Eficiencia de tu inversión. Mide cuánto ganaste por cada unidad de riesgo asumida. Mayor a 1 es considerado excelente.</p>
                     </PopoverContent>
                 </Popover>
-                <span className={`text-2xl font-bold ${portfolio.sharpe > 1 ? 'text-green-400' : portfolio.sharpe > 0 ? 'text-yellow-400' : 'text-red-400'}`}>
+                <span className={`text-2xl font-bold ${portfolio.sharpe > 1 ? 'text-emerald-400' : portfolio.sharpe > 0 ? 'text-yellow-400' : 'text-red-400'}`}>
                     <PrivacyMask value={(portfolio.sharpe || 0).toFixed(2)} />
                 </span>
                 <span className="text-xs text-[var(--text-muted)]">

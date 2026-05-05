@@ -212,13 +212,13 @@ export function ArbitrageCalculator() {
                                 <div>
                                     <p className="text-sm text-zinc-400 mb-1 font-medium">Tu Dólar de Compra (Implícito)</p>
                                     <div className="flex flex-col gap-2">
-                                        <span className={`text-2xl lg:text-3xl font-bold font-mono tracking-tight whitespace-nowrap overflow-hidden text-ellipsis ${result.gap < 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                                        <span className={`text-2xl lg:text-3xl font-bold font-mono tracking-tight whitespace-nowrap overflow-hidden text-ellipsis ${result.gap < 0 ? 'text-emerald-400' : 'text-red-400'}`}>
                                             ${formatCurrency(result.impliedRate, 'ARS').replace('$', '')}
                                         </span>
                                         <div className="flex">
                                             <span className={`text-xs font-bold px-3 py-1 rounded-full border ${result.gap < 0
                                                 ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
-                                                : 'bg-rose-500/10 text-rose-400 border-rose-500/20'
+                                                : 'bg-red-500/10 text-red-400 border-red-500/20'
                                                 }`}>
                                                 {result.gap > 0 ? '+' : ''}{result.gap.toFixed(2)}% vs CCL
                                             </span>
@@ -240,7 +240,7 @@ export function ArbitrageCalculator() {
                                 <div className={`p-4 rounded-lg flex gap-3 text-sm ${result.gap < -1.5
                                     ? 'bg-emerald-950/30 text-emerald-300 border border-emerald-900/50'
                                     : result.gap > 1.5
-                                        ? 'bg-rose-950/30 text-rose-300 border border-rose-900/50'
+                                        ? 'bg-red-950/30 text-red-300 border border-red-900/50'
                                         : 'bg-zinc-900 text-zinc-400 border border-zinc-800'
                                     }`}>
                                     {result.gap < -1.5 ? <TrendingUp className="w-5 h-5 shrink-0" /> : result.gap > 1.5 ? <AlertTriangle className="w-5 h-5 shrink-0" /> : <div className="w-5" />}

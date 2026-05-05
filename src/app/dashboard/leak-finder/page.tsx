@@ -69,7 +69,7 @@ export default function LeakFinderPage() {
       <div className="max-w-6xl mx-auto space-y-12">
         {/* Header */}
         <header className="space-y-4">
-          <div className="flex items-center gap-2 text-[#22c55e] text-sm font-bold uppercase tracking-widest">
+          <div className="flex items-center gap-2 text-emerald-400 text-sm font-bold uppercase tracking-widest">
             <TrendingDown className="w-4 h-4" />
             <span>Optimizador de Capital</span>
           </div>
@@ -85,7 +85,7 @@ export default function LeakFinderPage() {
           <div className="lg:col-span-2 space-y-8">
             <section className="p-8 rounded-[32px] bg-zinc-900/40 border border-white/5 backdrop-blur-xl">
               <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
-                <Plus className="w-5 h-5 text-[#22c55e]" />
+                <Plus className="w-5 h-5 text-emerald-400" />
                 Registrar nueva fuga
               </h2>
               <form onSubmit={addLeak} className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -96,7 +96,7 @@ export default function LeakFinderPage() {
                     value={newName}
                     onChange={e => setNewName(e.target.value)}
                     placeholder="Ej: Netflix, Google One, GYM, etc. "
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#22c55e]/50 transition-colors"
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-emerald-500/50 transition-colors"
                   />
                 </div>
                 <div>
@@ -106,7 +106,7 @@ export default function LeakFinderPage() {
                     value={newAmount || ''}
                     onChange={e => setNewAmount(parseFloat(e.target.value))}
                     placeholder="0"
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#22c55e]/50 transition-colors"
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-emerald-500/50 transition-colors"
                   />
                 </div>
                 <div>
@@ -114,14 +114,14 @@ export default function LeakFinderPage() {
                   <select
                     value={newFreq}
                     onChange={e => setNewFreq(e.target.value as Frequency)}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#22c55e]/50 transition-colors appearance-none"
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-emerald-500/50 transition-colors appearance-none"
                   >
                     <option value="monthly" className="bg-zinc-950 text-white">Mensual</option>
                     <option value="yearly" className="bg-zinc-950 text-white">Anual</option>
                     <option value="weekly" className="bg-zinc-950 text-white">Semanal</option>
                   </select>
                 </div>
-                <button type="submit" className="md:col-span-4 mt-2 bg-[#22c55e] text-black font-bold py-4 rounded-2xl hover:bg-[#1db954] transition-all shadow-lg shadow-[#22c55e]/10">
+                <button type="submit" className="md:col-span-4 mt-2 bg-emerald-500 text-black font-bold py-4 rounded-2xl hover:bg-emerald-400 transition-all shadow-lg shadow-emerald-500/10">
                   Analizar Impacto
                 </button>
               </form>
@@ -172,12 +172,12 @@ export default function LeakFinderPage() {
 
           {/* Results Analysis */}
           <div className="space-y-8">
-            <div className="p-10 rounded-[40px] bg-gradient-to-br from-[#22c55e]/20 to-transparent border border-[#22c55e]/20 relative overflow-hidden">
+            <div className="p-10 rounded-[40px] bg-gradient-to-br from-emerald-500/20 to-transparent border border-emerald-500/20 relative overflow-hidden">
               <div className="absolute top-0 right-0 p-8 opacity-5">
                 <TrendingUp className="w-32 h-32" />
               </div>
               <div className="relative z-10">
-                <span className="text-[10px] font-bold text-[#22c55e] uppercase tracking-[0.2em] mb-4 block">Costo Mensual Total</span>
+                <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-[0.2em] mb-4 block">Costo Mensual Total</span>
                 <p className="text-5xl font-black text-white">{formatCurrency(totals.monthlyTotal)}</p>
                 <p className="mt-4 text-sm text-zinc-400 leading-relaxed">
                   Si redireccionas este capital al mercado, estarías construyendo la siguiente fortuna:
@@ -189,7 +189,7 @@ export default function LeakFinderPage() {
               {[
                 { years: 5, value: totals.fv5, icon: Clock, color: 'text-zinc-400' },
                 { years: 10, value: totals.fv10, icon: TrendingUp, color: 'text-blue-400' },
-                { years: 20, value: totals.fv20, icon: DollarSign, color: 'text-[#22c55e]' }
+                { years: 20, value: totals.fv20, icon: DollarSign, color: 'text-emerald-400' }
               ].map((item, i) => (
                 <div key={i} className="p-6 rounded-3xl bg-white/5 border border-white/5 flex items-center justify-between hover:scale-[1.02] transition-transform cursor-default">
                   <div className="flex items-center gap-4">

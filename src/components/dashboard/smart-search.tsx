@@ -355,7 +355,7 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
                                 exit={{ y: 20, opacity: 0 }}
                                 transition={{ duration: 0.2 }}
                             >
-                                <Loader2 className="w-4 h-4 animate-spin text-[#22c55e]" />
+                                <Loader2 className="w-4 h-4 animate-spin text-emerald-400" />
                             </motion.div>
                         ) : query.length > 0 ? (
                             <motion.div
@@ -433,7 +433,7 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
                                                     <div className="flex items-center gap-3 min-w-0">
                                                         <AssetLogo symbol={asset.symbol} type={asset.type} className="w-8 h-8 flex-shrink-0 rounded-lg shadow-sm" />
                                                         <div className="flex flex-col items-start truncate min-w-0">
-                                                            <span className="text-sm font-bold text-white group-hover:text-[#22c55e] transition-colors truncate">
+                                                            <span className="text-sm font-bold text-white group-hover:text-emerald-400 transition-colors truncate">
                                                                 {formatSymbolDisplay(asset.symbol, asset.type)}
                                                             </span>
                                                             <span className="text-xs text-[var(--text-tertiary)] truncate max-w-[200px] md:max-w-xs">
@@ -455,7 +455,7 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
                                                     setIsFundModalOpen(true);
                                                     setIsFocused(false);
                                                 }}
-                                                className="px-4 py-3 flex items-center justify-center bg-zinc-900/30 hover:bg-zinc-800 cursor-pointer group transition-colors text-xs font-bold text-zinc-400 hover:text-[#22c55e] mb-2 border-b border-[var(--widget-border)]"
+                                                className="px-4 py-3 flex items-center justify-center bg-zinc-900/30 hover:bg-zinc-800 cursor-pointer group transition-colors text-xs font-bold text-zinc-400 hover:text-emerald-400 mb-2 border-b border-[var(--widget-border)]"
                                             >
                                                 <PlusCircle className="w-4 h-4 mr-2" />
                                                 NUEVO FONDO DE INVERSIÓN
@@ -496,7 +496,7 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
                                             <div className="flex items-center gap-3 min-w-0">
                                                 <AssetLogo symbol={asset.symbol} type={asset.type} className="w-8 h-8 flex-shrink-0 rounded-lg shadow-sm" />
                                                 <div className="flex flex-col items-start truncate min-w-0">
-                                                    <span className="text-sm font-bold text-white group-hover:text-[#22c55e] transition-colors truncate">
+                                                    <span className="text-sm font-bold text-white group-hover:text-emerald-400 transition-colors truncate">
                                                         {formatSymbolDisplay(asset.symbol, asset.type)}
                                                     </span>
                                                     <span className="text-xs text-[var(--text-tertiary)] truncate max-w-[200px] md:max-w-xs">
@@ -505,7 +505,7 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
                                                 </div>
                                             </div>
                                             <div className="flex items-center gap-2 pl-2">
-                                                <span className={`text-[10px] font-bold uppercase tracking-widest px-1.5 py-0.5 rounded border transition-colors ${asset.type === 'FUND' ? 'text-emerald-400 border-emerald-500/20 bg-emerald-500/10' : 'text-[var(--text-tertiary)] border-[var(--widget-border)] group-hover:border-[#22c55e]/30 group-hover:text-[#22c55e]'}`}>
+                                                <span className={`text-[10px] font-bold uppercase tracking-widest px-1.5 py-0.5 rounded border transition-colors ${asset.type === 'FUND' ? 'text-emerald-400 border-emerald-500/20 bg-emerald-500/10' : 'text-[var(--text-tertiary)] border-[var(--widget-border)] group-hover:border-emerald-400/30 group-hover:text-emerald-400'}`}>
                                                     {asset.type}
                                                 </span>
                                             </div>

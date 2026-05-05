@@ -10,7 +10,7 @@ interface AllocationChartProps {
     }[]
 }
 
-const COLORS = ['#f59e0b', '#3b82f6', '#8b5cf6', '#22c55e', '#f43f5e', '#06b6d4', '#ec4899']
+const COLORS = ['#f59e0b', '#3b82f6', '#8b5cf6', '#34d399', '#f87171', '#06b6d4', '#ec4899']
 
 const RADIAN = Math.PI / 180
 const renderCustomLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent }: any) => {

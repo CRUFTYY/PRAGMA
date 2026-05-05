@@ -348,7 +348,7 @@ export default function TransferForm({ onSuccess }: { onSuccess?: () => void }) 
                             className={cn(
                                 "w-full bg-[var(--input-bg-default)] border rounded-xl p-3 text-white font-mono tabular-nums outline-none transition-all",
                                 overMax
-                                    ? "border-rose-500/50 focus:border-rose-500/70"
+                                    ? "border-red-500/50 focus:border-red-500/70"
                                     : "border-[var(--input-border-default)] focus:border-white/20"
                             )}
                             value={qty}
@@ -356,7 +356,7 @@ export default function TransferForm({ onSuccess }: { onSuccess?: () => void }) 
                             required
                         />
                         {overMax && (
-                            <p className="flex items-center gap-1.5 text-[11px] text-rose-400 font-bold">
+                            <p className="flex items-center gap-1.5 text-[11px] text-red-400 font-bold">
                                 <AlertTriangle className="w-3 h-3" />
                                 Supera el saldo disponible
                             </p>
@@ -393,7 +393,7 @@ export default function TransferForm({ onSuccess }: { onSuccess?: () => void }) 
                     <div className="p-4 rounded-xl bg-black/40 border border-white/5 grid grid-cols-[1fr_auto_1fr] items-center gap-3 animate-in fade-in slide-in-from-top-2 duration-300">
                         <div className="text-center">
                             <p className="text-[10px] uppercase tracking-widest text-zinc-500 font-bold mb-1">{fromPortfolio.name}</p>
-                            <p className="text-sm font-black text-rose-400 font-mono tabular-nums">
+                            <p className="text-sm font-black text-red-400 font-mono tabular-nums">
                                 −{qtyNum.toLocaleString('en-US', { maximumFractionDigits: 8 })}
                             </p>
                             <p className="text-[10px] text-zinc-600 font-mono mt-0.5">

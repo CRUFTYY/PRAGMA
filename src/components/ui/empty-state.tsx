@@ -39,9 +39,9 @@ const variantStyles: Record<IconVariant, { wrapper: string; icon: string; border
         border:  'border-amber-500/10',
     },
     error: {
-        wrapper: 'bg-rose-500/10',
-        icon:    'text-rose-400',
-        border:  'border-rose-500/10',
+        wrapper: 'bg-red-500/10',
+        icon:    'text-red-400',
+        border:  'border-red-500/10',
     },
     info: {
         wrapper: 'bg-blue-500/10',

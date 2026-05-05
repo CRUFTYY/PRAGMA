@@ -174,7 +174,7 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                                 <tr onClick={() => isCash && setExpandedLiquidity(!expandedLiquidity)} className={`hover:bg-[var(--btn-bg-hover)] transition-colors duration-[var(--transition-base)] group ${isCash ? 'cursor-pointer' : ''}`}>
                                     <td className="px-1.5 py-3 md:p-4 font-bold text-white uppercase flex items-center gap-1.5 md:gap-3">
                                         {isCash ?
-                                            <div className="w-6 h-6 md:w-8 md:h-8 rounded md:rounded-lg bg-green-500/20 text-green-400 flex items-center justify-center font-bold">$</div>
+                                            <div className="w-6 h-6 md:w-8 md:h-8 rounded md:rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">$</div>
                                             : <AssetLogo symbol={pos.symbol} type={pos.type as 'STOCK' | 'CRYPTO' | 'FIAT'} className="w-6 h-6 md:w-8 md:h-8 rounded md:rounded-lg" />
                                         }
                                         <div className="flex items-center gap-1.5 flex-wrap">
@@ -232,7 +232,7 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                                                 </span>
                                             )}
                                             {!isCash && !isRegularMarket && extendedChange !== undefined && (
-                                                <span className={`text-[10px] font-medium ${extendedChange >= 0 ? 'text-green-500/70' : 'text-red-500/70'} mt-0.5`}>
+                                                <span className={`text-[10px] font-medium ${extendedChange >= 0 ? 'text-emerald-400/70' : 'text-red-500/70'} mt-0.5`}>
                                                     {extendedChange >= 0 ? '+' : ''}{extendedChange.toFixed(2)}%
                                                 </span>
                                             )}

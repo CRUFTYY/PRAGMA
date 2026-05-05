@@ -1,20 +1,20 @@
-import { Metadata } from 'next'
+﻿import { Metadata } from 'next'
 import Link from 'next/link'
 import { Calculator, GitCompare, TrendingUp, RefreshCw } from 'lucide-react'
 
 export const metadata: Metadata = {
-    title: 'Herramientas Financieras Gratuitas — Calculadoras de Riesgo | PRAGMA.investments',
-    description: 'Calculadoras de riesgo, simuladores de portafolio y herramientas de análisis cuantitativo gratuitas. Auditá tus decisiones financieras sin necesidad de crear una cuenta.',
+    title: 'Herramientas Financieras Gratuitas â€” Calculadoras de Riesgo | PRAGMA.investments',
+    description: 'Calculadoras de riesgo, simuladores de portafolio y herramientas de anÃ¡lisis cuantitativo gratuitas. AuditÃ¡ tus decisiones financieras sin necesidad de crear una cuenta.',
     alternates: {
         canonical: '/herramientas',
     },
     keywords: [
-        'calculadora de riesgo de inversión gratis', 'simulador de portafolio gratis',
-        'herramientas financieras gratuitas argentina', 'análisis cuantitativo inversiones',
+        'calculadora de riesgo de inversiÃ³n gratis', 'simulador de portafolio gratis',
+        'herramientas financieras gratuitas argentina', 'anÃ¡lisis cuantitativo inversiones',
         'calculadora maximum drawdown', 'herramientas tracker portafolio',
     ],
     openGraph: {
-        title: 'Herramientas Financieras Gratuitas — PRAGMA.investments',
+        title: 'Herramientas Financieras Gratuitas â€” PRAGMA.investments',
         description: 'Calculadoras de riesgo y simuladores de portafolio gratuitos. Sin registro.',
         url: '/herramientas',
     },
@@ -24,25 +24,25 @@ const herramientas = [
     {
         title: 'Calculadora de Riesgo de Portafolio',
         slug: 'calculadora-riesgo-portafolio',
-        description: 'Medí la volatilidad sistémica y el Maximum Drawdown potencial de tus inversiones actuales antes de que el mercado colapse.',
+        description: 'MedÃ­ la volatilidad sistÃ©mica y el Maximum Drawdown potencial de tus inversiones actuales antes de que el mercado colapse.',
         icon: <Calculator className="w-6 h-6" />,
     },
     {
         title: 'Calculadora de Arbitraje CEDEARs',
         slug: 'calculadora-arbitraje-cedears',
-        description: 'Compará el precio ARS de un CEDEAR con su precio teórico calculado desde el subyacente en USD y el CCL. Detectá primas y descuentos de forma instantánea.',
+        description: 'ComparÃ¡ el precio ARS de un CEDEAR con su precio teÃ³rico calculado desde el subyacente en USD y el CCL. DetectÃ¡ primas y descuentos de forma instantÃ¡nea.',
         icon: <GitCompare className="w-6 h-6" />,
     },
     {
-        title: 'Calculadora de Tipo de Cambio Implícito',
+        title: 'Calculadora de Tipo de Cambio ImplÃ­cito',
         slug: 'calculadora-tipo-cambio-implicito',
-        description: 'Calculá el CCL implícito de cualquier activo con cotización dual (bonos, CEDEARs, cripto) y comparalo contra el MEP, CCL, Blue y Oficial.',
+        description: 'CalculÃ¡ el CCL implÃ­cito de cualquier activo con cotizaciÃ³n dual (bonos, CEDEARs, cripto) y comparalo contra el MEP, CCL, Blue y Oficial.',
         icon: <TrendingUp className="w-6 h-6" />,
     },
     {
         title: 'Calculadora de Rebalanceo de Portafolio',
         slug: 'calculadora-rebalanceo-portafolio',
-        description: 'Ingresá los valores actuales y tu allocación objetivo. Obtené los montos exactos de compra y venta para volver al equilibrio de tu estrategia.',
+        description: 'IngresÃ¡ los valores actuales y tu allocaciÃ³n objetivo. ObtenÃ© los montos exactos de compra y venta para volver al equilibrio de tu estrategia.',
         icon: <RefreshCw className="w-6 h-6" />,
     },
 ]
@@ -50,7 +50,7 @@ const herramientas = [
 const toolsListSchema = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: 'Herramientas Financieras Gratuitas — PRAGMA.investments',
+    name: 'Herramientas Financieras Gratuitas â€” PRAGMA.investments',
     url: 'https://pragma.investments/herramientas',
     description: 'Calculadoras de riesgo y simuladores de portafolio gratuitos para inversores.',
     hasPart: [
@@ -70,7 +70,7 @@ const toolsListSchema = {
         },
         {
             '@type': 'WebApplication',
-            name: 'Calculadora de Tipo de Cambio Implícito',
+            name: 'Calculadora de Tipo de Cambio ImplÃ­cito',
             url: 'https://pragma.investments/herramientas/calculadora-tipo-cambio-implicito',
             applicationCategory: 'FinanceApplication',
             offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
@@ -96,7 +96,7 @@ const breadcrumbSchema = {
 
 export default function HerramientasIndex() {
     return (
-        <div className="min-h-screen bg-black text-white pt-24 pb-16 px-6 relative selection:bg-orange-500/30">
+        <div className="min-h-screen text-white pt-24 pb-16 px-6 relative">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(toolsListSchema) }} />
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
             <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-orange-900/10 blur-[150px] rounded-full pointer-events-none" />
@@ -105,14 +105,14 @@ export default function HerramientasIndex() {
                 <div className="text-center mb-16">
                     <h1 className="text-4xl md:text-5xl font-black tracking-tight mb-4">Herramientas Abiertas</h1>
                     <p className="text-zinc-400 text-lg max-w-2xl mx-auto">
-                        Utiliza nuestros motores de cálculo de forma gratuita. Audita tus decisiones financieras sin necesidad de crear una cuenta.
+                        Utiliza nuestros motores de cÃ¡lculo de forma gratuita. Audita tus decisiones financieras sin necesidad de crear una cuenta.
                     </p>
                 </div>
 
                 <p className="text-center text-zinc-500 text-sm mb-10 -mt-8">
-                    ¿Querés entender la teoría antes de usar la calculadora? Leé{' '}
+                    Â¿QuerÃ©s entender la teorÃ­a antes de usar la calculadora? LeÃ©{' '}
                     <a href="/blog/como-calcular-maximum-drawdown" className="text-orange-400 hover:text-orange-300 underline underline-offset-2">
-                        qué es el Maximum Drawdown y cómo calcularlo
+                        quÃ© es el Maximum Drawdown y cÃ³mo calcularlo
                     </a>.
                 </p>
 
@@ -128,7 +128,7 @@ export default function HerramientasIndex() {
                                     {tool.description}
                                 </p>
                                 <div className="mt-6 flex items-center text-sm font-medium text-orange-400 group-hover:text-orange-300">
-                                    Abrir herramienta <span className="ml-2 transition-transform group-hover:translate-x-1">→</span>
+                                    Abrir herramienta <span className="ml-2 transition-transform group-hover:translate-x-1">â†’</span>
                                 </div>
                             </article>
                         </Link>
@@ -138,3 +138,4 @@ export default function HerramientasIndex() {
         </div>
     )
 }
+

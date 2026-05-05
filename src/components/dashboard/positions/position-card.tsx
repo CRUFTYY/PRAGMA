@@ -53,7 +53,7 @@ export function PositionCard({ position, portfolioId, isHistorical = false, hist
             className="group relative flex flex-col overflow-hidden rounded-[24px] bg-[#0A0A0B] border border-white/[0.04] p-5 shadow-2xl transition-all duration-500 hover:border-white/[0.08] hover:shadow-[0_8px_30px_rgb(0,0,0,0.8)]"
         >
             {/* Ambient Background Glows */}
-            <div className={`absolute -top-32 -right-32 w-64 h-64 rounded-full blur-[100px] opacity-20 mix-blend-screen transition-opacity duration-700 group-hover:opacity-30 ${isPositive ? 'bg-emerald-500' : 'bg-rose-500'}`} />
+            <div className={`absolute -top-32 -right-32 w-64 h-64 rounded-full blur-[100px] opacity-20 mix-blend-screen transition-opacity duration-700 group-hover:opacity-30 ${isPositive ? 'bg-emerald-500' : 'bg-red-500'}`} />
             <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-white/[0.05] to-transparent" />
 
             {/* HEADER: Branding & Status */}
@@ -126,7 +126,7 @@ export function PositionCard({ position, portfolioId, isHistorical = false, hist
                         </span>
                     </div>
                     {/* PNL Amount */}
-                    <span className={`text-sm font-semibold mb-2 ml-1 ${isPositive ? 'text-emerald-400/80' : 'text-rose-400/80'}`}>
+                    <span className={`text-sm font-semibold mb-2 ml-1 ${isPositive ? 'text-emerald-400/80' : 'text-red-400/80'}`}>
                         {isPositive ? '+' : ''}
                         <PrivacyMask value={formatCurrency(pnl)} />
                     </span>
