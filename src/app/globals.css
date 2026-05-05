@@ -276,8 +276,8 @@
     --border-default: var(--widget-border-hover);
     --text-primary: #ffffff;
     --text-secondary: #a1a1aa;           /* zinc-400 */
-    --text-tertiary: #71717a;            /* zinc-500 */
-    --text-muted: #52525b;               /* zinc-600 */
+    --text-tertiary: #8b8b99;            /* custom — ~4.6:1 en #050505 — pasa WCAG AA */
+    --text-muted: #6b6b7a;              /* custom — ~3.6:1 — pasa para large text */
     --accent-positive: #34d399;          /* emerald-400 */
     --accent-negative: #f87171;          /* red-400 */
     --accent-info: #60a5fa;              /* blue-400 */

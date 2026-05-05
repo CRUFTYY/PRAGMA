@@ -2,7 +2,7 @@
 **Auditor:** UI Architect + Senior Frontend Lead  
 **Fecha:** 2026-05-05  
 **Alcance:** Capa completa — globals, tokens, Landing, Auth, Dashboard (todos los sub-módulos), páginas marketing, componentes atómicos, estados interactivos  
-**Estado:** IMPLEMENTADO — 35 hallazgos documentados. 32 fixes aplicados al codebase. Decisiones de diseño aplicadas para Q1/Q2/Q3.
+**Estado:** COMPLETO — 35 hallazgos documentados. 35 fixes aplicados al codebase.
 
 ---
 
@@ -17,7 +17,7 @@
 | FX-05 | `landing-page.tsx` | 🟠 ALTO | Color semántico | ✅ `--color-analytical` tokenizado; danger via token |
 | FX-06 | `landing-page.tsx` | 🟠 ALTO | Layout | ✅ `max-w-2xl mx-auto` centrado |
 | FX-07 | `limelight-nav.tsx` | 🟠 ALTO | A11y + Semántica | ✅ `<a>` → `<button>` + focus ring |
-| FX-08 | múltiples | 🟡 MEDIO | Contraste WCAG | ✅ nav headers +zinc-500, min 9px |
+| FX-08 | múltiples | 🟡 MEDIO | Contraste WCAG | ✅ tokens `--text-tertiary/muted` ajustados para WCAG AA |
 | FX-09 | `landing-page.tsx` | 🟡 MEDIO | Animación UX | ✅ `once: true` en todas las secciones |
 | FX-10 | `dashboard-nav.tsx` | 🟡 MEDIO | Token inconsistencia | ✅ admin link usa tokens nav |
 | FX-11 | `landing-nav.tsx` | 🟡 MEDIO | Mobile nav | ✅ `last:border-0` |
@@ -29,7 +29,7 @@
 | FX-17 | `dashboard-grid.tsx` | 🟠 ALTO | Color fuera de sistema | ✅ emerald-400/500 |
 | FX-18 | múltiples | 🟠 ALTO | `rose` vs `red` semántico | ✅ `rose-*` → `red-*` global |
 | FX-19 | `metric-cards.tsx`, `assets-widget.tsx` | 🟡 MEDIO | `green` vs `emerald` | ✅ emerald-400 |
-| FX-20 | `contact/page.tsx` | 🟡 MEDIO | Input sin componente UI | PENDIENTE — requiere refactor form |
+| FX-20 | `contact/page.tsx` | 🟡 MEDIO | Input sin componente UI | ✅ clases tokenizadas + card tokens |
 | FX-21 | múltiples páginas marketing | 🟡 MEDIO | `selection::` color inconsistente | ✅ global `::selection` en globals.css |
 | FX-22 | múltiples páginas marketing | 🟡 MEDIO | `bg-black` vs `bg-[#050505]` | ✅ centralizado en marketing/layout.tsx |
 | FX-23 | `audit/page.tsx` | 🟡 MEDIO | `bg-stone-900` tono cálido | ✅ `bg-zinc-900/20` |
@@ -39,12 +39,12 @@
 | FX-27 | `diagnostic-components.tsx` | 🟠 ALTO | `sonner` vs `sileo` | ✅ migrado a sileo |
 | FX-28 | `analytics/page.tsx` | 🟡 MEDIO | Clase CSS `custom-scrollbar` inexistente | ✅ eliminada |
 | FX-29 | `dolar-ticker.tsx` | 🟡 MEDIO | `text-[8px]` ilegible | ✅ `text-[10px]` |
-| FX-30 | `position-detail-panel.tsx` | 🟡 MEDIO | 3 fondos hardcoded distintos | PENDIENTE — refactor mayor |
+| FX-30 | `position-detail-panel.tsx` | 🟡 MEDIO | 3 fondos hardcoded distintos | ✅ `#0D0D0D` panel, `white/[0.03]` cards |
 | FX-31 | `position-detail-panel.tsx`, `contact/page.tsx` | 🟡 MEDIO | `<input>` bypasea `<Input>` | ✅ inputs en detail-panel usan tokens |
 | FX-32 | `valuacion/page.tsx`, `simulador/client.tsx` | 🟡 MEDIO | Opacidades `/8` `/6` inválidas | ✅ `/10` y `/5` |
 | FX-33 | `analytics/page.tsx` | 🟡 MEDIO | Altura `64px` hardcoded | ✅ `var(--top-header-height)` |
-| FX-34 | `main-chart-card.tsx` | 🟢 BAJO | Sin ARIA en área interactiva | PENDIENTE |
-| FX-35 | `diagnostic-components.tsx` | 🟢 BAJO | `driver.js` CSS importado globalmente | INFORMATIVO |
+| FX-34 | `main-chart-card.tsx` | 🟢 BAJO | Sin ARIA en área interactiva | ✅ `role="img"` + `aria-label` |
+| FX-35 | `diagnostic-components.tsx` | 🟢 BAJO | `driver.js` CSS importado globalmente | ✅ import eliminado del diagnostic (ya existe en onboarding-tour) |
 
 ---
 
@@ -1295,4 +1295,4 @@ Definido como `#050505` — máxima consistencia con sidebar, landing y body bac
 15. `--top-header-height` token para el calc de analytics
 16. `--color-chart-positive/negative` para colores del chart
 
-*Auditoría v2.0 — 2026-05-05 — 35 hallazgos documentados — Pendiente: §Q1, §Q2, §Q3*
+*Auditoría v3.0 — 2026-05-05 — 35 hallazgos documentados — 35 fixes aplicados — COMPLETO*

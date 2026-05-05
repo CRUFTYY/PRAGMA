@@ -274,8 +274,10 @@ export function MainChartCard({ symbol, initialData, averageCost }: { symbol: st
                 </AnimatePresence>
 
                 {/* SVG Chart Core Drawing Area */}
-                <div 
+                <div
                     ref={chartAreaRef}
+                    role="img"
+                    aria-label={`Gráfico de precio de ${symbol}. Arrastrá o tocá para seleccionar un rango de fechas.`}
                     className="flex-1 min-w-0 min-h-[250px] w-full h-full relative cursor-crosshair overflow-visible touch-none z-20"
                     onMouseDown={handleMouseDown}
                     onMouseMove={handleMouseMove}

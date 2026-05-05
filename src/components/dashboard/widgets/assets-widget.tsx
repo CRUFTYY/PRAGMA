@@ -181,7 +181,7 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                                             <span className="truncate max-w-[40px] md:max-w-none">{cleanDisplaySymbol(pos.symbol)}</span>
                                             {isCash && (expandedLiquidity ? <ChevronUp className="w-3 h-3 text-zinc-500" /> : <ChevronDown className="w-3 h-3 text-zinc-500" />)}
                                             {isShortPos && (
-                                                <span className="text-[8px] font-black px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-400 tracking-wider">SHORT</span>
+                                                <span className="text-[8px] font-black px-1.5 py-0.5 rounded bg-red-500/20 text-red-400 tracking-wider">SHORT</span>
                                             )}
                                             {posLeverage && posLeverage > 1 && (
                                                 <span className="text-[8px] font-black px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 tracking-wider">{posLeverage}x</span>

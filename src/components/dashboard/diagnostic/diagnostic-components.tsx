@@ -11,7 +11,6 @@ import { useRates, useSettings } from '@/context/price-context'
 import { Calendar } from '@/components/ui/calendar'
 import { TooltipProvider, Tooltip as UITooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip'
 import { driver } from 'driver.js'
-import 'driver.js/dist/driver.css'
 
 const COLORS: Record<string, string> = {
     VITAL: '#3b82f6',
