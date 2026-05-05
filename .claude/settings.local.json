@@ -60,7 +60,8 @@
       "mcp__claude_ai_Supabase__apply_migration",
       "Bash(Get-ChildItem D:\\\\Github\\\\pragma -MaxDepth 1 -File)",
       "Bash(Select-Object Name)",
-      "PowerShell(Get-ChildItem \"D:\\\\Github\\\\pragma\\\\src\" -Recurse -File | Where-Object { $_.Extension -match '\\\\.\\(tsx|ts|css|scss\\)$' } | Select-Object FullName | Sort-Object FullName)"
+      "PowerShell(Get-ChildItem \"D:\\\\Github\\\\pragma\\\\src\" -Recurse -File | Where-Object { $_.Extension -match '\\\\.\\(tsx|ts|css|scss\\)$' } | Select-Object FullName | Sort-Object FullName)",
+      "Bash(git commit -m ' *)"
     ]
   }
 }
