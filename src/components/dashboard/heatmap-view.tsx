@@ -80,8 +80,10 @@ export function HeatmapView({ assets }: HeatmapViewProps) {
                 {filteredAssets.length === 0 ? (
                     <EmptyState
                         icon={LayoutGrid}
-                        title="Sin Datos para Heatmap"
-                        description="No se encontraron posiciones activas para este filtro."
+                        iconVariant="neutral"
+                        title="Sin Datos para este Filtro"
+                        description="No se encontraron posiciones activas. Probá con otro filtro o agregá transacciones."
+                        action={{ label: 'Nueva Transacción', href: '/dashboard/transactions/add' }}
                     />
                 ) : (
                     <div className="flex flex-wrap h-full w-full gap-2" style={{ minHeight: '500px' }}>

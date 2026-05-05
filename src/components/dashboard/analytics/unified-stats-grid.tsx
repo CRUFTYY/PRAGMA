@@ -3,6 +3,7 @@
 import React from 'react'
 import { formatCurrency, SerializedAssetPosition } from '@/lib/finance'
 import { PrivacyMask } from '@/components/ui/privacy-mask'
+import { UnifiedStatsGridSkeleton } from '@/components/ui/skeleton'
 
 interface Props {
     position?: SerializedAssetPosition
@@ -12,9 +13,12 @@ interface Props {
         fiftyTwoWeekLow?: number
         fiftyTwoWeekHigh?: number
     }
+    isLoading?: boolean
 }
 
-export function UnifiedStatsGrid({ position, livePrice, meta }: Props) {
+export function UnifiedStatsGrid({ position, livePrice, meta, isLoading }: Props) {
+    if (isLoading) return <UnifiedStatsGridSkeleton />
+
     // Use the best available price: livePrice from batch API, or meta from chart data
     const effectivePrice = livePrice > 0 ? livePrice : (meta?.regularMarketPrice || 0)
 

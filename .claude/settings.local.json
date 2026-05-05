@@ -57,7 +57,9 @@
       "Bash(curl -s \"https://open-api.bingx.com/openApi/spot/v1/ticker/price?symbol=GOLD-USDT\")",
       "Bash(python -c \"import json,sys; print\\(json.load\\(sys.stdin\\)\\)\")",
       "mcp__claude_ai_Supabase__list_projects",
-      "mcp__claude_ai_Supabase__apply_migration"
+      "mcp__claude_ai_Supabase__apply_migration",
+      "Bash(Get-ChildItem D:\\\\Github\\\\pragma -MaxDepth 1 -File)",
+      "Bash(Select-Object Name)"
     ]
   }
 }
