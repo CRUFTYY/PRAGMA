@@ -525,8 +525,8 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
     // Mutaciones de Caja Central
     const handleAdd = async (e: React.FormEvent) => {
         e.preventDefault()
-        if (!amount || !description || !category) return toast.error('Campos de caja incompletos')
-        if (!manualWalletId) return toast.error('Selección de Cartera es Crítica')
+        if (!amount || !description || !category) return toast.error({ title: 'Campos de caja incompletos' })
+        if (!manualWalletId) return toast.error({ title: 'Selección de Cartera es Crítica' })
 
         const id = crypto.randomUUID()
         const newRecord: Expense = {
@@ -547,10 +547,10 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
         
         const res = await addExpense(newRecord)
         if (!res.success) {
-            toast.error(res.error)
+            toast.error({ title: res.error ?? 'Error desconocido' })
             setExpenses(prev => prev.filter(x => x.id !== id))
         } else {
-            toast.success('Transacción registrada inmaculadamente')
+            toast.success({ title: 'Transacción registrada inmaculadamente' })
         }
     }
 
@@ -560,7 +560,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
         const res = await deleteExpense(id)
         if (!res.success && deleted) {
             setExpenses([deleted, ...expenses])
-            toast.error(res.error)
+            toast.error({ title: res.error ?? 'Error desconocido' })
         }
     }
 
@@ -584,7 +584,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
         
         const payload = { ...editExpData }
         if (!payload.amount || !payload.description || !payload.category) {
-            toast.error('Campos obligatorios incompletos')
+            toast.error({ title: 'Campos obligatorios incompletos' })
             return
         }
 
@@ -598,9 +598,9 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
         const res = await updateExpense(editingExpenseId, payload as any)
         if (!res.success) {
             setExpenses(prevExpenses)
-            toast.error(res.error)
+            toast.error({ title: res.error ?? 'Error desconocido' })
         } else {
-            toast.success('Registro estructural actualizado correctamente')
+            toast.success({ title: 'Registro estructural actualizado correctamente' })
         }
     }
     
@@ -611,12 +611,12 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
 
     const handleSweep = React.useCallback(async (isSilent = false) => {
         if (periodCapitalLibre <= 0) {
-            if (!isSilent) toast.error('Capital nulo o insuficiente para liquidar.')
+            if (!isSilent) toast.error({ title: 'Capital nulo o insuficiente para liquidar.' })
             return
         }
-        
+
         if (!isSilent) setIsSweeping(true)
-        const toastId = !isSilent ? toast.loading('Calculando e inyectando reserva de liquidez...') : undefined
+        const toastId = !isSilent ? toast.show({ title: 'Calculando e inyectando reserva de liquidez...', type: 'loading' }) : undefined
         
         let rawARS = 0
         let rawUSD = 0
@@ -632,10 +632,11 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
         const res = await sweepToLiquidity(payloads)
         
         if (!isSilent) {
+            if (toastId) toast.dismiss(toastId)
             if (res.success) {
-                toast.success(`Sincronización de Flujos activos confirmada.`, { id: toastId })
+                toast.success({ title: 'Sincronización de Flujos activos confirmada.' })
             } else {
-                toast.error(`Fallo operacional: ${res.error}`, { id: toastId })
+                toast.error({ title: `Fallo operacional: ${res.error}` })
             }
             setIsSweeping(false)
         }
@@ -643,7 +644,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
 
     // Mutaciones de Productos Estáticos
     const handleSaveProduct = async () => {
-        if (!editName || !editCost || !editPriceFull) return toast.error('Faltan campos del producto')
+        if (!editName || !editCost || !editPriceFull) return toast.error({ title: 'Faltan campos del producto' })
         
         const id = editingProductId === 'new' ? crypto.randomUUID() : editingProductId!
         const productData = {
@@ -663,15 +664,15 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
             const res = await addCommercialProduct(productData)
             if (!res.success) {
                 setProducts(prevProducts)
-                toast.error(res.error)
-            } else toast.success('Producto estático inyectado')
+                toast.error({ title: res.error ?? 'Error desconocido' })
+            } else toast.success({ title: 'Producto estático inyectado' })
         } else {
             setProducts(products.map(p => p.id === id ? productData as CommercialProduct : p))
             const res = await updateCommercialProduct(id, productData as any) // Avoid typing exact match
             if (!res.success) {
                 setProducts(prevProducts)
-                toast.error(res.error)
-            } else toast.success('Producto actualizado estructuralmente')
+                toast.error({ title: res.error ?? 'Error desconocido' })
+            } else toast.success({ title: 'Producto actualizado estructuralmente' })
         }
         setEditingProductId(null)
     }
@@ -682,8 +683,8 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
         const res = await deleteCommercialProduct(id)
         if (!res.success) {
             setProducts(prevProducts)
-            toast.error(res.error)
-        } else toast.success('Producto purgado')
+            toast.error({ title: res.error ?? 'Error desconocido' })
+        } else toast.success({ title: 'Producto purgado' })
     }
 
     const startEditingProduct = (p?: CommercialProduct) => {
@@ -710,7 +711,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
 
     const handleSellProduct = async (product: CommercialProduct, isFraction: boolean) => {
         const walletId = productWalletId[product.id]
-        if (!walletId) return toast.error('Seleccione la Cartera de ingreso destino')
+        if (!walletId) return toast.error({ title: 'Seleccione la Cartera de ingreso destino' })
 
         const qtyToSell = productSaleQty[product.id] || 1
         const saleAmount = isFraction && product.price_part ? product.price_part * qtyToSell : product.price_full * qtyToSell
@@ -731,17 +732,17 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
         setExpenses([newRecord, ...expenses])
         const res = await addExpense(newRecord)
         if (!res.success) {
-            toast.error(res.error)
+            toast.error({ title: res.error ?? 'Error desconocido' })
             setExpenses(prev => prev.filter(x => x.id !== id))
         } else {
-            toast.success(`Venta de ${qtyToSell}x ${product.name} registrada exitosamente. (+${product.currency} ${saleAmount.toLocaleString()})`)
+            toast.success({ title: `Venta de ${qtyToSell}x ${product.name} registrada exitosamente. (+${product.currency} ${saleAmount.toLocaleString()})` })
         }
     }
 
     // Funciones del Lab de UE Dinámico Original
     const handleRegisterDynamicSale = async (type: 'FULL' | 'FRACTION') => {
-        if (!comName) return toast.error('Se requiere denominación del artículo comercial.')
-        if (!dynamicWalletId) return toast.error('Seleccione su Cartera de destino')
+        if (!comName) return toast.error({ title: 'Se requiere denominación del artículo comercial.' })
+        if (!dynamicWalletId) return toast.error({ title: 'Seleccione su Cartera de destino' })
         
         const cCost = Number(comCost) || 0
         const cFull = Number(comPriceFull) || 0
@@ -750,7 +751,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
         const qty = type === 'FULL' ? fullSaleQty : fractionSaleQty
         const unitPrice = type === 'FULL' ? cFull : cPartPrice
         const saleAmount = unitPrice * qty
-        if (saleAmount <= 0) return toast.error('Monto transaccional nulo.')
+        if (saleAmount <= 0) return toast.error({ title: 'Monto transaccional nulo.' })
 
         const id = crypto.randomUUID()
         const newRecord: Expense = {
@@ -768,10 +769,10 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
         setExpenses([newRecord, ...expenses])
         const res = await addExpense(newRecord)
         if (!res.success) {
-            toast.error(res.error)
+            toast.error({ title: res.error ?? 'Error desconocido' })
             setExpenses(prev => prev.filter(x => x.id !== id))
         } else {
-            toast.success(`Venta dinámica registrada exitosamente en caja operativa.`)
+            toast.success({ title: 'Venta dinámica registrada exitosamente en caja operativa.' })
         }
     }
 
@@ -783,7 +784,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
             setNewWalletName('')
             toast.success(`Bóveda ${newWalletName} operativa validada.`)
         } else {
-            toast.error(res.error)
+            toast.error({ title: res.error ?? 'Error desconocido' })
         }
     }
 
@@ -793,7 +794,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
         const res = await deleteDiagnosticWallet(id)
         if (!res.success && deleted) {
             setWallets([...wallets, deleted])
-            toast.error(res.error)
+            toast.error({ title: res.error ?? 'Error desconocido' })
         } else toast.success('Bóveda purgada exitosamente.')
     }
 
