@@ -525,3 +525,13 @@
 [data-sileo-toast] [data-sileo-description], .sileo-description {
   color: #a1a1aa !important;
 }
+
+/* ─── Skeleton shimmer ───────────────────────────────────────
+   Thin scan-line beam travels left→right: feels like data
+   materializing on a terminal rather than a generic pulse.
+   Duration: 2.6s  — unhurried, precise, premium.
+   ─────────────────────────────────────────────────────────── */
+@keyframes sk-shine {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}

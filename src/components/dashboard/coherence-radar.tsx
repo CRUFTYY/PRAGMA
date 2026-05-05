@@ -55,9 +55,11 @@ export function CoherenceRadar({ data }: CoherenceRadarProps) {
         return (
             <EmptyState
                 icon={Activity}
+                iconVariant="info"
                 title="Sin Datos de Coherencia"
                 description="Agrega al menos 3 posiciones para calcular la salud estructural de tu portafolio."
                 action={{ label: 'Agregar Transacción', href: '/dashboard/transactions/add' }}
+                secondaryAction={{ label: 'Ver Tutorial', href: '/blog' }}
             />
         )
     }

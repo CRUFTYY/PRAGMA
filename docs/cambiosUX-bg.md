@@ -113,8 +113,48 @@ En pantallas chicas (celular), la leyenda del gráfico de torta (que muestra USD
 
 ---
 
-## Próximas mejoras planeadas (Fase 3)
+---
 
-- Pantallas de "cargando" más sofisticadas mientras los gráficos traen datos (skeletons animados).
-- Pantalla vacía en el Radar de Coherencia cuando hay datos insuficientes.
-- Agrupación de divisas muy pequeñas en "Otras" en el gráfico de exposición.
+## Fase 3 — Pulido Premium
+
+---
+
+### Sistema de carga animada (Skeletons)
+
+**Qué cambió:**  
+Cuando los datos de análisis están cargando, ya no aparece una pantalla en blanco ni un "—". Aparecen formas animadas que ocupan exactamente el espacio donde van a aparecer los datos reales.
+
+**Cómo se ve:**  
+Una línea de luz fina viaja de izquierda a derecha sobre cada caja oscura — como un terminal escaneando datos. Las 4 cards de métricas de Analytics se cargan en secuencia (primero la izquierda, luego la derecha), como un Bloomberg actualizando posiciones una por columna. Para el Radar de Coherencia, aparecen tres anillos concéntricos animados que imitan la forma real del gráfico. Para el gráfico de torta de divisas, aparece un donut animado con stubs de leyenda.
+
+**Por qué importa:**  
+La diferencia entre "el sistema está cargando" y "el sistema está roto" es todo en una app financiera. Ahora siempre queda claro que hay datos en camino.
+
+---
+
+### Pantallas vacías con color y dos opciones
+
+**Qué cambió:**  
+El componente de "sin datos" ahora comunica urgencia según el contexto. Antes el ícono siempre era gris neutro — ahora:
+- **Azul**: cuando simplemente no hay datos todavía (informativo, sin alarma).
+- **Ámbar**: cuando hay un problema de configuración que vale la pena atender.
+- **Rojo**: cuando hay una alerta crítica (riesgo estructural, etc.).
+- **Verde**: cuando algo se completó exitosamente.
+
+Además, ahora pueden tener **dos botones de acción**: uno primario (blanco, principal) y uno secundario (transparente, alternativa). Por ejemplo:
+- Pantalla vacía de Transacciones → "Nueva Transacción" (primario) + "Importar CSV" (secundario).
+- Pantalla vacía del Radar de Coherencia → "Agregar Transacción" (primario) + "Ver Tutorial" (secundario).
+
+El borde del contenedor también cambia sutilmente de color según la variante, reforzando la señal pre-atentiva.
+
+---
+
+### Agrupación de divisas pequeñas en el gráfico de exposición
+
+**Qué cambió:**  
+Si el portafolio tiene varias divisas pero algunas representan menos del 2% del total, antes aparecían como astillas invisibles en el gráfico de torta (el `paddingAngle` consumía todo el espacio del segmento). Ahora esas divisas minoritarias se agrupan automáticamente en una categoría "Otras" de color zinc.
+
+**Ejemplo concreto:**  
+Portafolio con 85% USD, 10% ARS, 3% EUR, 1% BRL, 1% GBP → antes el gráfico tenía 5 segmentos, 2 de ellos invisibles. Ahora tiene 4: USD, ARS, EUR, Otras (2%).
+
+El gráfico se vuelve legible e informativo en lugar de confuso.

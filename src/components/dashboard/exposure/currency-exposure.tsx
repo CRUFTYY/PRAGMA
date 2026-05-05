@@ -16,6 +16,25 @@ interface CurrencyExposureChartProps {
     }[]
 }
 
+// Divisas con < 2% del portafolio se agrupan en "Otras" para evitar
+// segmentos micro que el paddingAngle consumiría completamente.
+const PCT_THRESHOLD = 2
+
+function groupMicroSegments(raw: CurrencyExposureChartProps['data']) {
+    const main   = raw.filter(d => d.percentage >= PCT_THRESHOLD)
+    const others = raw.filter(d => d.percentage < PCT_THRESHOLD)
+    if (others.length <= 1) return raw
+    return [
+        ...main,
+        {
+            name:       'Otras',
+            value:      others.reduce((s, d) => s + d.value, 0),
+            percentage: others.reduce((s, d) => s + d.percentage, 0),
+            color:      '#3f3f46', // zinc-700
+        },
+    ]
+}
+
 export function CurrencyExposureChart({ data }: CurrencyExposureChartProps) {
     const [isSmall, setIsSmall] = useState(false)
 
@@ -31,20 +50,23 @@ export function CurrencyExposureChart({ data }: CurrencyExposureChartProps) {
             <div className="mt-4">
                 <EmptyState
                     icon={PieChartIcon}
-                    title="Sin Exposición"
-                    description="No hay datos suficientes para calcular la exposición por divisa. Añade posiciones a tu portafolio."
-                    action={{ label: "Añadir Transacción", href: "/dashboard/transactions/add" }}
+                    iconVariant="warning"
+                    title="Sin Exposición por Divisa"
+                    description="No hay datos suficientes para calcular la exposición. Añade posiciones a tu portafolio."
+                    action={{ label: 'Añadir Transacción', href: '/dashboard/transactions/add' }}
                 />
             </div>
         )
     }
+
+    const displayData = groupMicroSegments(data)
 
     return (
         <div className="relative w-full mt-4" style={{ height: isSmall ? '360px' : '300px' }}>
             <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                     <Pie
-                        data={data}
+                        data={displayData}
                         cx="50%"
                         cy={isSmall ? '42%' : '50%'}
                         innerRadius={60}
@@ -55,7 +77,7 @@ export function CurrencyExposureChart({ data }: CurrencyExposureChartProps) {
                         animationBegin={0}
                         animationDuration={800}
                     >
-                        {data.map((entry, index) => (
+                        {displayData.map((entry, index) => (
                             <Cell key={`cell-${index}`} fill={entry.color} fillOpacity={0.8} />
                         ))}
                     </Pie>

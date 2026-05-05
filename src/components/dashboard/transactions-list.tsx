@@ -165,9 +165,11 @@ export function TransactionsList({ transactions, portfolios }: TransactionsListP
                                     <td colSpan={8} className="p-8">
                                         <EmptyState
                                             icon={FileText}
+                                            iconVariant="neutral"
                                             title="Sin Transacciones"
                                             description="Registrá tu primera operación para comenzar a rastrear tu portafolio."
                                             action={{ label: 'Nueva Transacción', href: '/dashboard/transactions/add' }}
+                                            secondaryAction={{ label: 'Importar CSV', onClick: () => setShowImporter(true) }}
                                         />
                                     </td>
                                 </tr>
@@ -270,9 +272,11 @@ export function TransactionsList({ transactions, portfolios }: TransactionsListP
                         <div className="p-4">
                             <EmptyState
                                 icon={FileText}
+                                iconVariant="neutral"
                                 title="Sin Transacciones"
                                 description="Registrá tu primera operación para comenzar a rastrear tu portafolio."
                                 action={{ label: 'Nueva Transacción', href: '/dashboard/transactions/add' }}
+                                secondaryAction={{ label: 'Importar CSV', onClick: () => setShowImporter(true) }}
                             />
                         </div>
                     )}
