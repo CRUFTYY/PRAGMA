@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { Calculator, GitCompare, TrendingUp, RefreshCw } from 'lucide-react'
 
 export const metadata: Metadata = {
-    title: 'Herramientas Financieras Gratuitas â€” Calculadoras de Riesgo | PRAGMA.investments',
+    title: 'Herramientas Financieras Gratuitas — Calculadoras de Riesgo | PRAGMA.investments',
     description: 'Calculadoras de riesgo, simuladores de portafolio y herramientas de análisis cuantitativo gratuitas. Auditá tus decisiones financieras sin necesidad de crear una cuenta.',
     alternates: {
         canonical: '/herramientas',
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
         'calculadora maximum drawdown', 'herramientas tracker portafolio',
     ],
     openGraph: {
-        title: 'Herramientas Financieras Gratuitas â€” PRAGMA.investments',
+        title: 'Herramientas Financieras Gratuitas — PRAGMA.investments',
         description: 'Calculadoras de riesgo y simuladores de portafolio gratuitos. Sin registro.',
         url: '/herramientas',
     },
@@ -50,7 +50,7 @@ const herramientas = [
 const toolsListSchema = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: 'Herramientas Financieras Gratuitas â€” PRAGMA.investments',
+    name: 'Herramientas Financieras Gratuitas — PRAGMA.investments',
     url: 'https://pragma.investments/herramientas',
     description: 'Calculadoras de riesgo y simuladores de portafolio gratuitos para inversores.',
     hasPart: [
@@ -128,7 +128,7 @@ export default function HerramientasIndex() {
                                     {tool.description}
                                 </p>
                                 <div className="mt-6 flex items-center text-sm font-medium text-orange-400 group-hover:text-orange-300">
-                                    Abrir herramienta <span className="ml-2 transition-transform group-hover:translate-x-1">â†’</span>
+                                    Abrir herramienta <span className="ml-2 transition-transform group-hover:translate-x-1">→</span>
                                 </div>
                             </article>
                         </Link>

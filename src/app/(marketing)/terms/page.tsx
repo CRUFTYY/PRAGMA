@@ -14,7 +14,7 @@ export default function TermsPage() {
             <div className="max-w-3xl mx-auto relative z-10">
                 <div className="mb-12 border-b border-zinc-800 pb-8">
                     <h1 className="text-4xl md:text-5xl font-bold mb-4 tracking-tight">Términos de Servicio</h1>
-                    <p className="text-zinc-400 text-lg">Ãšltima actualización: Febrero 2026</p>
+                    <p className="text-zinc-400 text-lg">Última actualización: Febrero 2026</p>
                 </div>
 
                 <div className="space-y-10 text-zinc-300 leading-relaxed font-light">

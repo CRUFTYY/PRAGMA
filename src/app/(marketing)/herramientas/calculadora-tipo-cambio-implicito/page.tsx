@@ -3,7 +3,7 @@ import { ImplicitExchangeClient } from '@/components/landing/implicit-exchange-c
 import Link from 'next/link'
 
 export const metadata: Metadata = {
-    title: 'Calculadora de Tipo de Cambio Implícito â€” Dólar MEP y CCL | PRAGMA.investments',
+    title: 'Calculadora de Tipo de Cambio Implícito — Dólar MEP y CCL | PRAGMA.investments',
     description: 'Calculá el tipo de cambio implícito de cualquier activo con dual listing (CEDEARs, bonos, cripto). Comparalo contra el dólar MEP, CCL, Blue y Oficial. Gratis, sin registro.',
     alternates: {
         canonical: '/herramientas/calculadora-tipo-cambio-implicito',
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
         'calcular ccl implícito gratis', 'tipo de cambio dólar blue mep ccl',
     ],
     openGraph: {
-        title: 'Calculadora de Tipo de Cambio Implícito â€” PRAGMA.investments',
+        title: 'Calculadora de Tipo de Cambio Implícito — PRAGMA.investments',
         description: 'Calculá el CCL implícito de cualquier activo con precios en ARS y USD. Gratis, sin registro.',
         url: '/herramientas/calculadora-tipo-cambio-implicito',
     },
@@ -89,7 +89,7 @@ export default function ImplicitExchangePage() {
                         <h3 className="text-lg font-bold text-white mb-2">¿Querés ver todos tus CCLs implícitos en un dashboard?</h3>
                         <p className="text-zinc-400 text-sm mb-4 max-w-md mx-auto">PRAGMA.investments calcula automáticamente el CCL implícito de cada posición de tu portafolio y lo muestra junto al MEP y Blue en tiempo real.</p>
                         <a href="/pricing" className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-400 hover:text-emerald-300 transition-colors no-underline">
-                            Ver planes disponibles â†’
+                            Ver planes disponibles →
                         </a>
                     </div>
                 </div>

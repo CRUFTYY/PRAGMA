@@ -2,7 +2,7 @@
 import { RiskCalculatorClient } from '@/components/landing/risk-calculator-client'
 
 export const metadata: Metadata = {
-    title: 'Calculadora de Riesgo de Portafolio Gratis â€” Maximum Drawdown | PRAGMA.investments',
+    title: 'Calculadora de Riesgo de Portafolio Gratis — Maximum Drawdown | PRAGMA.investments',
     description: 'Calculadora de riesgo de portafolio gratuita. Medí el Maximum Drawdown potencial de tus inversiones en cripto, acciones y CEDEARs ante un colapso de mercado. Sin registro requerido.',
     alternates: {
         canonical: '/herramientas/calculadora-riesgo-portafolio',
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
         'riesgo sistémico calculadora', 'herramientas financieras gratis argentina',
     ],
     openGraph: {
-        title: 'Calculadora de Riesgo de Portafolio Gratis â€” Maximum Drawdown',
+        title: 'Calculadora de Riesgo de Portafolio Gratis — Maximum Drawdown',
         description: 'Medí cuánto podés perder en un colapso de mercado. Calculadora gratuita de Maximum Drawdown para inversores.',
         url: '/herramientas/calculadora-riesgo-portafolio',
     },
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 const toolSchema = {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
-    name: 'Calculadora de Riesgo de Portafolio â€” Maximum Drawdown',
+    name: 'Calculadora de Riesgo de Portafolio — Maximum Drawdown',
     url: 'https://pragma.investments/herramientas/calculadora-riesgo-portafolio',
     description: 'Calculadora gratuita para medir el Maximum Drawdown potencial de tu portafolio de inversiones ante escenarios de colapso de mercado.',
     applicationCategory: 'FinanceApplication',
@@ -99,7 +99,7 @@ export default function RiskCalculatorPage() {
                             href="/pricing"
                             className="inline-flex items-center gap-2 text-sm font-semibold text-orange-400 hover:text-orange-300 transition-colors no-underline"
                         >
-                            Ver planes disponibles <span>â†’</span>
+                            Ver planes disponibles <span>→</span>
                         </a>
                     </div>
                 </div>

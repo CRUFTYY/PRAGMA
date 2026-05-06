@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { comparativas as comparativasData } from './[slug]/page'
 
 export const metadata: Metadata = {
-    title: 'PRAGMA.investments vs Alternativas â€” Comparativas de Software Financiero',
+    title: 'PRAGMA.investments vs Alternativas — Comparativas de Software Financiero',
     description: 'Descubrí por qué PRAGMA.investments es la alternativa superior a Delta App, Portfolio Performance y Excel. Comparativas técnicas y funcionales para inversores argentinos.',
     alternates: {
         canonical: '/comparativas',
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
         'pragma vs blockfolio', 'tracker portafolio comparativa',
     ],
     openGraph: {
-        title: 'PRAGMA.investments vs Alternativas â€” Comparativas',
+        title: 'PRAGMA.investments vs Alternativas — Comparativas',
         description: 'Comparativas técnicas de PRAGMA.investments contra Delta App, Portfolio Performance y Excel.',
         url: '/comparativas',
     },
@@ -44,7 +44,7 @@ const comparativas = [
 const collectionSchema = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: 'PRAGMA.investments vs Alternativas â€” Comparativas de Software Financiero',
+    name: 'PRAGMA.investments vs Alternativas — Comparativas de Software Financiero',
     url: 'https://pragma.investments/comparativas',
     description: 'Comparativas técnicas y funcionales de PRAGMA.investments contra Delta App, Portfolio Performance y Excel para inversores argentinos.',
     hasPart: Object.entries(comparativasData).map(([slug, data]) => ({
@@ -92,7 +92,7 @@ export default function ComparativasIndex() {
                                     {comp.subtitle}
                                 </p>
                                 <div className="mt-6 flex items-center text-sm font-medium text-blue-400 group-hover:text-blue-300">
-                                    Ver comparativa <span className="ml-2 transition-transform group-hover:translate-x-1">â†’</span>
+                                    Ver comparativa <span className="ml-2 transition-transform group-hover:translate-x-1">→</span>
                                 </div>
                             </article>
                         </Link>
