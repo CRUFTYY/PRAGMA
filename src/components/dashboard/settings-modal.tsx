@@ -620,7 +620,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                             <div className="flex items-center justify-between mb-4">
                                                 <div className="flex items-center gap-3">
                                                     <div className="w-9 h-9 rounded-xl bg-emerald-500/10 flex items-center justify-center">
-                                                        <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                                                        <img src="/logo.svg" alt="PRAGMA" className="w-5 h-5" />
                                                     </div>
                                                     <div>
                                                         <p className="font-bold text-white text-sm">PRAGMA PRO</p>
