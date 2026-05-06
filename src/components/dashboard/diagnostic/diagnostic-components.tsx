@@ -777,12 +777,12 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
     }
 
     const handleAddWallet = async () => {
-        if (!newWalletName) return toast.error('Se requiere denominación para la cartera.')
+        if (!newWalletName) return toast.error({ title: 'Se requiere denominación para la cartera.' })
         const res = await addDiagnosticWallet({ name: newWalletName, currency: newWalletCurrency })
         if (res.success && res.wallet) {
             setWallets([...wallets, res.wallet])
             setNewWalletName('')
-            toast.success(`Bóveda ${newWalletName} operativa validada.`)
+            toast.success({ title: `Bóveda ${newWalletName} operativa validada.` })
         } else {
             toast.error({ title: res.error ?? 'Error desconocido' })
         }
@@ -795,7 +795,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
         if (!res.success && deleted) {
             setWallets([...wallets, deleted])
             toast.error({ title: res.error ?? 'Error desconocido' })
-        } else toast.success('Bóveda purgada exitosamente.')
+        } else toast.success({ title: 'Bóveda purgada exitosamente.' })
     }
 
     const activeCategories = isIncomeInput ? INCOME_CATEGORIES : PREDEFINED_CATEGORIES
@@ -848,7 +848,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
         a.download = `diagnostico_${format(new Date(), 'yyyy-MM-dd')}.csv`
         a.click()
         URL.revokeObjectURL(url)
-        toast.success('CSV exportado')
+        toast.success({ title: 'CSV exportado' })
     }
 
     const handleExportJSON = () => {
@@ -885,12 +885,12 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
         a.download = `diagnostico_${format(new Date(), 'yyyy-MM-dd')}.json`
         a.click()
         URL.revokeObjectURL(url)
-        toast.success('JSON exportado')
+        toast.success({ title: 'JSON exportado' })
     }
 
     const handleExportExcel = async () => {
         setIsExporting(true)
-        const toastId = toast.loading('Generando reporte...')
+        const toastId = toast.show({ title: 'Generando reporte...', type: 'loading' })
         
         try {
             // Preparar matrices lógicas para inyección
@@ -936,10 +936,10 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
             a.click()
             window.URL.revokeObjectURL(url)
 
-            toast.success('Reporte Nativo generado exitosamente', { id: toastId })
+            toast.dismiss(toastId); toast.success({ title: 'Reporte Nativo generado exitosamente' })
         } catch (error: any) {
             console.error(error)
-            toast.error(error.message || 'Fallo en la generación matricial de Excel', { id: toastId })
+            toast.dismiss(toastId); toast.error({ title: error.message || 'Fallo en la generación matricial de Excel' })
         } finally {
             setIsExporting(false)
         }
@@ -1480,10 +1480,10 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                                 setSyncEnabled(enabled)
                                                 await setDiagnosticSyncPref(enabled)
                                                 if (enabled) {
-                                                    toast.success('Sincronización continua con Patrimonio Global activada.')
+                                                    toast.success({ title: 'Sincronización continua con Patrimonio Global activada.' })
                                                     handleSweep(false)
                                                 } else {
-                                                    toast.info('Sincronización con Patrimonio Global desactivada.')
+                                                    toast.info({ title: 'Sincronización con Patrimonio Global desactivada.' })
                                                 }
                                             }} 
                                         />
