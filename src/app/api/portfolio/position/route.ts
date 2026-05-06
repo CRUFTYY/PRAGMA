@@ -10,16 +10,19 @@ export async function GET(request: Request) {
     const portfolioId = searchParams.get('portfolioId')
     const symbol = searchParams.get('symbol')?.toUpperCase()
 
-    if (!portfolioId || !symbol) {
-        return NextResponse.json({ error: 'portfolioId and symbol required' }, { status: 400 })
+    if (!symbol) {
+        return NextResponse.json({ error: 'symbol required' }, { status: 400 })
     }
 
-    const { data: txs, error } = await supabase
+    let query = supabase
         .from('transactions')
         .select('transaction_type, quantity, is_short')
         .eq('user_id', user.id)
-        .eq('portfolio_id', portfolioId)
         .eq('asset_symbol', symbol)
+
+    if (portfolioId) query = query.eq('portfolio_id', portfolioId)
+
+    const { data: txs, error } = await query
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 

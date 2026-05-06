@@ -160,10 +160,10 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
     }
 
     const fetchMaxQty = async () => {
-        if (!assetSymbol || !portfolioId) return
+        if (!assetSymbol) return
         setMaxLoading(true)
         try {
-            const res = await fetch(`/api/portfolio/position?portfolioId=${portfolioId}&symbol=${encodeURIComponent(assetSymbol)}`)
+            const res = await fetch(`/api/portfolio/position?symbol=${encodeURIComponent(assetSymbol)}`)
             if (res.ok) {
                 const { qty } = await res.json()
                 if (qty > 0) setQty(String(qty))
@@ -187,7 +187,9 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
         supabase.from('portfolios').select('*').then(({ data }) => {
             if (data && data.length > 0) {
                 setPortfolios(data)
-                setPortfolioId(data[0].id)
+                const lastUsed = localStorage.getItem('pragma:lastPortfolioId')
+                const defaultId = lastUsed && data.find(p => p.id === lastUsed) ? lastUsed : data[0].id
+                setPortfolioId(defaultId)
             }
         })
     }, [supabase])
@@ -423,6 +425,7 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
                                     router.push('/dashboard/portfolios/new')
                                 } else {
                                     setPortfolioId(e.target.value)
+                                    localStorage.setItem('pragma:lastPortfolioId', e.target.value)
                                 }
                             }}
                         >
