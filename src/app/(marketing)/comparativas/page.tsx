@@ -4,18 +4,18 @@ import { comparativas as comparativasData } from './[slug]/page'
 
 export const metadata: Metadata = {
     title: 'PRAGMA.investments vs Alternativas â€” Comparativas de Software Financiero',
-    description: 'DescubrÃ­ por quÃ© PRAGMA.investments es la alternativa superior a Delta App, Portfolio Performance y Excel. Comparativas tÃ©cnicas y funcionales para inversores argentinos.',
+    description: 'Descubrí por qué PRAGMA.investments es la alternativa superior a Delta App, Portfolio Performance y Excel. Comparativas técnicas y funcionales para inversores argentinos.',
     alternates: {
         canonical: '/comparativas',
     },
     keywords: [
         'alternativa a delta app', 'pragma vs portfolio performance', 'mejor tracker de crypto',
-        'software de gestiÃ³n patrimonial argentina', 'mejor alternativa a excel para inversiones',
+        'software de gestión patrimonial argentina', 'mejor alternativa a excel para inversiones',
         'pragma vs blockfolio', 'tracker portafolio comparativa',
     ],
     openGraph: {
         title: 'PRAGMA.investments vs Alternativas â€” Comparativas',
-        description: 'Comparativas tÃ©cnicas de PRAGMA.investments contra Delta App, Portfolio Performance y Excel.',
+        description: 'Comparativas técnicas de PRAGMA.investments contra Delta App, Portfolio Performance y Excel.',
         url: '/comparativas',
     },
 }
@@ -30,11 +30,11 @@ const comparativas = [
     {
         competitor: 'Portfolio Performance',
         slug: 'pragma-vs-portfolio-performance',
-        subtitle: 'AutomatizaciÃ³n y Nube vs Ingreso Manual y Software Local.',
+        subtitle: 'Automatización y Nube vs Ingreso Manual y Software Local.',
         icon: 'P'
     },
     {
-        competitor: 'Hojas de CÃ¡lculo (Excel/Sheets)',
+        competitor: 'Hojas de Cálculo (Excel/Sheets)',
         slug: 'por-que-excel-no-alcanza',
         subtitle: 'El riesgo de la opacidad y los errores manuales en montos grandes.',
         icon: 'X'
@@ -46,7 +46,7 @@ const collectionSchema = {
     '@type': 'CollectionPage',
     name: 'PRAGMA.investments vs Alternativas â€” Comparativas de Software Financiero',
     url: 'https://pragma.investments/comparativas',
-    description: 'Comparativas tÃ©cnicas y funcionales de PRAGMA.investments contra Delta App, Portfolio Performance y Excel para inversores argentinos.',
+    description: 'Comparativas técnicas y funcionales de PRAGMA.investments contra Delta App, Portfolio Performance y Excel para inversores argentinos.',
     hasPart: Object.entries(comparativasData).map(([slug, data]) => ({
         '@type': 'Article',
         headline: data.title,
@@ -76,7 +76,7 @@ export default function ComparativasIndex() {
                 <div className="text-center mb-16">
                     <h1 className="text-4xl md:text-5xl font-black tracking-tight mb-4">PRAGMA.investments vs Alternativas</h1>
                     <p className="text-zinc-400 text-lg max-w-2xl mx-auto">
-                        AnÃ¡lisis exhaustivo, tÃ©cnico y objetivo comparando nuestro motor de Gobernanza de Capital con los clÃ¡sicos trackers del mercado.
+                        Análisis exhaustivo, técnico y objetivo comparando nuestro motor de Gobernanza de Capital con los clásicos trackers del mercado.
                     </p>
                 </div>
 
