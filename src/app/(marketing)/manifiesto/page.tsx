@@ -8,23 +8,23 @@ const principles = [
     {
         icon: Brain,
         title: 'Invertir es decidir, no apostar.',
-        description: 'Cada operaciÃ³n debe nacer de una tesis fundamentada. Si no podÃ©s explicar por quÃ© comprÃ¡s, no deberÃ­as comprar. PRAGMA te obliga a escribir tu razonamiento antes de actuar.',
+        description: 'Cada operación debe nacer de una tesis fundamentada. Si no podés explicar por qué comprás, no deberías comprar. PRAGMA te obliga a escribir tu razonamiento antes de actuar.',
         color: 'text-emerald-400',
         bg: 'bg-emerald-500/10',
         border: 'border-emerald-500/20',
     },
     {
         icon: Eye,
-        title: 'La transparencia mata al autoengaÃ±o.',
-        description: 'Los nÃºmeros no mienten, pero el ego sÃ­. Nuestro Radar de Salud Patrimonial te muestra la verdad de tu portafolio sin piedad: concentraciÃ³n excesiva, falta de diversificaciÃ³n, riesgo descontrolado.',
+        title: 'La transparencia mata al autoengaño.',
+        description: 'Los números no mienten, pero el ego sí. Nuestro Radar de Salud Patrimonial te muestra la verdad de tu portafolio sin piedad: concentración excesiva, falta de diversificación, riesgo descontrolado.',
         color: 'text-blue-400',
         bg: 'bg-blue-500/10',
         border: 'border-blue-500/20',
     },
     {
         icon: Shield,
-        title: 'Primero sobrevivir, despuÃ©s prosperar.',
-        description: 'El control de riesgo no es opcional. Un portafolio sin liquidez de emergencia, sin diversificaciÃ³n y sin lÃ­mites de exposiciÃ³n es una bomba de tiempo. PRAGMA penaliza la imprudencia.',
+        title: 'Primero sobrevivir, después prosperar.',
+        description: 'El control de riesgo no es opcional. Un portafolio sin liquidez de emergencia, sin diversificación y sin límites de exposición es una bomba de tiempo. PRAGMA penaliza la imprudencia.',
         color: 'text-red-400',
         bg: 'bg-red-500/10',
         border: 'border-red-500/20',
@@ -32,7 +32,7 @@ const principles = [
     {
         icon: Target,
         title: 'Tus datos son tuyos. Punto.',
-        description: 'No conectamos tus cuentas bancarias. No vendemos tu informaciÃ³n. No rastreamos tus movimientos. Vos controlÃ¡s lo que ingresÃ¡s. Nosotros solo ponemos el precio de mercado.',
+        description: 'No conectamos tus cuentas bancarias. No vendemos tu información. No rastreamos tus movimientos. Vos controlás lo que ingresás. Nosotros solo ponemos el precio de mercado.',
         color: 'text-purple-400',
         bg: 'bg-purple-500/10',
         border: 'border-purple-500/20',
@@ -40,7 +40,7 @@ const principles = [
     {
         icon: Compass,
         title: 'La disciplina vence al talento.',
-        description: 'No importa si sos un genio del anÃ¡lisis tÃ©cnico. Sin un sistema de gobernanza que regule tus impulsos, vas a terminar comprando caro y vendiendo barato como todos los demÃ¡s.',
+        description: 'No importa si sos un genio del análisis técnico. Sin un sistema de gobernanza que regule tus impulsos, vas a terminar comprando caro y vendiendo barato como todos los demás.',
         color: 'text-orange-400',
         bg: 'bg-orange-500/10',
         border: 'border-orange-500/20',
@@ -48,7 +48,7 @@ const principles = [
     {
         icon: Scale,
         title: 'Medir para mejorar.',
-        description: 'Si no medÃ­s tu rentabilidad real, tu diversificaciÃ³n efectiva y tu exposiciÃ³n al riesgo con honestidad matemÃ¡tica, estÃ¡s navegando a ciegas. PRAGMA convierte la intuiciÃ³n en datos.',
+        description: 'Si no medís tu rentabilidad real, tu diversificación efectiva y tu exposición al riesgo con honestidad matemática, estás navegando a ciegas. PRAGMA convierte la intuición en datos.',
         color: 'text-cyan-400',
         bg: 'bg-cyan-500/10',
         border: 'border-cyan-500/20',
@@ -59,21 +59,21 @@ const foundationalReads = [
     {
         href: '/blog/por-que-inversores-pierden-sin-gobernanza',
         category: 'Estrategia',
-        title: 'Por quÃ© el 90% de los inversores pierde sin Gobernanza de Capital',
+        title: 'Por qué el 90% de los inversores pierde sin Gobernanza de Capital',
         accent: 'text-emerald-400',
         hoverBorder: 'hover:border-emerald-500/30',
     },
     {
         href: '/blog/como-calcular-maximum-drawdown',
-        category: 'MÃ©tricas de Riesgo',
-        title: 'QuÃ© es el Maximum Drawdown y cÃ³mo calcularlo para tu portafolio',
+        category: 'Métricas de Riesgo',
+        title: 'Qué es el Maximum Drawdown y cómo calcularlo para tu portafolio',
         accent: 'text-orange-400',
         hoverBorder: 'hover:border-orange-500/30',
     },
     {
         href: '/blog/sharpe-ratio-que-es-como-calcularlo',
-        category: 'MÃ©tricas de Riesgo',
-        title: 'Sharpe Ratio: QuÃ© Es, CÃ³mo Calcularlo y Para QuÃ© Sirve',
+        category: 'Métricas de Riesgo',
+        title: 'Sharpe Ratio: Qué Es, Cómo Calcularlo y Para Qué Sirve',
         accent: 'text-blue-400',
         hoverBorder: 'hover:border-blue-500/30',
     },
@@ -111,7 +111,7 @@ export default function ManifestoPage() {
                         Manifiesto
                     </h1>
                     <p className="text-zinc-400 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed">
-                        PRAGMA no es una app de finanzas mÃ¡s. Es un sistema de gobernanza de capital
+                        PRAGMA no es una app de finanzas más. Es un sistema de gobernanza de capital
                         construido sobre principios inquebrantables.
                     </p>
                 </motion.div>
@@ -124,7 +124,7 @@ export default function ManifestoPage() {
                     className="border-l-2 border-emerald-500/40 pl-6 mb-20 max-w-2xl mx-auto"
                 >
                     <p className="text-xl md:text-2xl text-zinc-300 italic leading-relaxed">
-                        &ldquo;El mercado es irracional. Tu estrategia no deberÃ­a serlo.&rdquo;
+                        &ldquo;El mercado es irracional. Tu estrategia no debería serlo.&rdquo;
                     </p>
                     <p className="text-sm text-zinc-500 mt-3 font-mono">â€” Principio fundador de PRAGMA</p>
                 </motion.div>
@@ -166,12 +166,12 @@ export default function ManifestoPage() {
                     className="mb-20"
                 >
                     <div className="border-t border-white/5 pt-16 mb-10">
-                        <p className="text-xs font-bold uppercase tracking-[0.2em] text-zinc-500 mb-3">ProfundizÃ¡ los Fundamentos</p>
+                        <p className="text-xs font-bold uppercase tracking-[0.2em] text-zinc-500 mb-3">Profundizá los Fundamentos</p>
                         <h2 className="text-2xl md:text-3xl font-bold text-white">
-                            La teorÃ­a detrÃ¡s de los principios
+                            La teoría detrás de los principios
                         </h2>
                         <p className="text-zinc-400 mt-3 text-sm max-w-xl">
-                            Cada principio del manifiesto tiene un correlato cuantitativo. Estos artÃ­culos explican las mÃ©tricas y la lÃ³gica que los sustentan.
+                            Cada principio del manifiesto tiene un correlato cuantitativo. Estos artículos explican las métricas y la lógica que los sustentan.
                         </p>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -193,7 +193,7 @@ export default function ManifestoPage() {
                                     {post.title}
                                 </h3>
                                 <span className={`mt-4 inline-flex items-center gap-1 text-xs font-medium ${post.accent} opacity-0 group-hover:opacity-100 transition-opacity`}>
-                                    Leer artÃ­culo <span className="group-hover:translate-x-0.5 transition-transform inline-block">â†’</span>
+                                    Leer artículo <span className="group-hover:translate-x-0.5 transition-transform inline-block">â†’</span>
                                 </span>
                             </motion.a>
                         ))}
@@ -210,10 +210,10 @@ export default function ManifestoPage() {
                 >
                     <div className="border-t border-white/5 pt-12" />
                     <h2 className="text-2xl md:text-3xl font-bold text-white">
-                        Â¿Listo para invertir con <span className="text-emerald-400">disciplina</span>?
+                        ¿Listo para invertir con <span className="text-emerald-400">disciplina</span>?
                     </h2>
                     <p className="text-zinc-400 max-w-lg mx-auto">
-                        DejÃ¡ de improvisar. EmpezÃ¡ a construir un patrimonio con lÃ³gica, estructura y datos reales.
+                        Dejá de improvisar. Empezá a construir un patrimonio con lógica, estructura y datos reales.
                     </p>
                     <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
                         <AuthButton text="Comenzar Gratis" />

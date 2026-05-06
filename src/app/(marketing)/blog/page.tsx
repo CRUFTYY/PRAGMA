@@ -4,18 +4,18 @@ import { posts } from './[slug]/page'
 
 export const metadata: Metadata = {
     title: 'Blog â€” Gobernanza de Capital e Inteligencia Narrativa | PRAGMA.investments',
-    description: 'ArtÃ­culos expertos sobre gobernanza de capital, auditorÃ­a de portafolio, estrategias de inversiÃ³n sistemÃ¡tica y cÃ³mo tomar el control analÃ­tico de tu patrimonio en Argentina.',
+    description: 'Artículos expertos sobre gobernanza de capital, auditoría de portafolio, estrategias de inversión sistemática y cómo tomar el control analítico de tu patrimonio en Argentina.',
     alternates: {
         canonical: '/blog',
     },
     keywords: [
-        'blog finanzas argentina', 'gobernanza de capital artÃ­culos', 'tracker de portafolio guÃ­a',
-        'inversiones argentina educaciÃ³n', 'auditorÃ­a portafolio', 'educaciÃ³n financiera argentina',
-        'inteligencia narrativa inversiones', 'gestiÃ³n patrimonial blog',
+        'blog finanzas argentina', 'gobernanza de capital artículos', 'tracker de portafolio guía',
+        'inversiones argentina educación', 'auditoría portafolio', 'educación financiera argentina',
+        'inteligencia narrativa inversiones', 'gestión patrimonial blog',
     ],
     openGraph: {
         title: 'Blog â€” Gobernanza de Capital e Inteligencia Narrativa',
-        description: 'AnÃ¡lisis profundo sobre inversiÃ³n sistemÃ¡tica, gestiÃ³n de riesgo y gobernanza de capital para el inversor moderno.',
+        description: 'Análisis profundo sobre inversión sistemática, gestión de riesgo y gobernanza de capital para el inversor moderno.',
         url: '/blog',
     },
 }
@@ -30,7 +30,7 @@ const blogSchema = {
     '@id': 'https://pragma.investments/blog',
     name: 'Blog â€” Gobernanza de Capital e Inteligencia Narrativa',
     url: 'https://pragma.investments/blog',
-    description: 'ArtÃ­culos sobre gobernanza de capital, mÃ©tricas de riesgo y el mercado financiero argentino.',
+    description: 'Artículos sobre gobernanza de capital, métricas de riesgo y el mercado financiero argentino.',
     inLanguage: 'es-AR',
     publisher: {
         '@type': 'Organization',
@@ -68,7 +68,7 @@ export default function BlogIndex() {
                 <div className="text-center mb-16">
                     <h1 className="text-4xl md:text-5xl font-black tracking-tight mb-4">Gobernanza Patrimonial</h1>
                     <p className="text-zinc-400 text-lg max-w-2xl mx-auto">
-                        AnÃ¡lisis profundo sobre inteligencia narrativa, gestiÃ³n del riesgo y metodologÃ­as cuantitativas para el inversor moderno.
+                        Análisis profundo sobre inteligencia narrativa, gestión del riesgo y metodologías cuantitativas para el inversor moderno.
                     </p>
                 </div>
 
@@ -86,7 +86,7 @@ export default function BlogIndex() {
                                     {post.description}
                                 </p>
                                 <div className="mt-6 flex items-center text-sm font-medium text-emerald-400 group-hover:text-emerald-300">
-                                    Leer artÃ­culo completo <span className="ml-2 transition-transform group-hover:translate-x-1">â†’</span>
+                                    Leer artículo completo <span className="ml-2 transition-transform group-hover:translate-x-1">â†’</span>
                                 </div>
                             </article>
                         </Link>

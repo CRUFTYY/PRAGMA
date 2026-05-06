@@ -3,19 +3,19 @@ import { RiskCalculatorClient } from '@/components/landing/risk-calculator-clien
 
 export const metadata: Metadata = {
     title: 'Calculadora de Riesgo de Portafolio Gratis â€” Maximum Drawdown | PRAGMA.investments',
-    description: 'Calculadora de riesgo de portafolio gratuita. MedÃ­ el Maximum Drawdown potencial de tus inversiones en cripto, acciones y CEDEARs ante un colapso de mercado. Sin registro requerido.',
+    description: 'Calculadora de riesgo de portafolio gratuita. Medí el Maximum Drawdown potencial de tus inversiones en cripto, acciones y CEDEARs ante un colapso de mercado. Sin registro requerido.',
     alternates: {
         canonical: '/herramientas/calculadora-riesgo-portafolio',
     },
     keywords: [
         'calculadora de riesgo de portafolio', 'calculadora maximum drawdown gratis',
-        'evaluaciÃ³n de riesgo financiero', 'simulador de drawdown', 'maximum drawdown calculator',
+        'evaluación de riesgo financiero', 'simulador de drawdown', 'maximum drawdown calculator',
         'riesgo portafolio cripto', 'calculadora volatilidad inversiones', 'cisne negro portafolio',
-        'riesgo sistÃ©mico calculadora', 'herramientas financieras gratis argentina',
+        'riesgo sistémico calculadora', 'herramientas financieras gratis argentina',
     ],
     openGraph: {
         title: 'Calculadora de Riesgo de Portafolio Gratis â€” Maximum Drawdown',
-        description: 'MedÃ­ cuÃ¡nto podÃ©s perder en un colapso de mercado. Calculadora gratuita de Maximum Drawdown para inversores.',
+        description: 'Medí cuánto podés perder en un colapso de mercado. Calculadora gratuita de Maximum Drawdown para inversores.',
         url: '/herramientas/calculadora-riesgo-portafolio',
     },
 }
@@ -34,9 +34,9 @@ const toolSchema = {
         priceCurrency: 'USD',
     },
     featureList: [
-        'CÃ¡lculo de Maximum Drawdown',
-        'SimulaciÃ³n de colapso de mercado',
-        'AnÃ¡lisis de exposiciÃ³n por activo',
+        'Cálculo de Maximum Drawdown',
+        'Simulación de colapso de mercado',
+        'Análisis de exposición por activo',
         'Sin registro requerido',
     ],
     inLanguage: 'es-AR',
@@ -71,30 +71,30 @@ export default function RiskCalculatorPage() {
                         Herramientas Abiertas
                     </div>
                     <h1 className="text-4xl md:text-6xl font-black tracking-tight mb-6 leading-[1.1]">
-                        Mide el riesgo sistÃ©mico antes de que sea tarde
+                        Mide el riesgo sistémico antes de que sea tarde
                     </h1>
                     <p className="text-xl text-zinc-400 leading-relaxed font-light max-w-2xl mx-auto">
-                        Introduce tu distribuciÃ³n de activos actual (Asset Allocation) y descubre cuÃ¡nto podrÃ­as llegar a perder en un escenario de pÃ¡nico extremo ("Black Swan" o Cisne Negro).
+                        Introduce tu distribución de activos actual (Asset Allocation) y descubre cuánto podrías llegar a perder en un escenario de pánico extremo ("Black Swan" o Cisne Negro).
                     </p>
                 </header>
 
                 <RiskCalculatorClient />
 
                 <div className="prose prose-invert prose-orange max-w-none text-zinc-300 leading-relaxed mt-20">
-                    <h2>Por quÃ© necesitÃ¡s medir el <a href="/blog/como-calcular-maximum-drawdown" className="text-orange-400 hover:text-orange-300 no-underline">Maximum Drawdown</a></h2>
+                    <h2>Por qué necesitás medir el <a href="/blog/como-calcular-maximum-drawdown" className="text-orange-400 hover:text-orange-300 no-underline">Maximum Drawdown</a></h2>
                     <p>
-                        El <a href="/blog/como-calcular-maximum-drawdown" className="text-orange-400 hover:text-orange-300 no-underline">Drawdown MÃ¡ximo</a> no es otra cosa que la caÃ­da desde el punto mÃ¡s alto de tus inversiones hasta el mÃ¡s bajo. Si tu portafolio pasÃ³ de valer USD 10.000 a valer USD 5.000, <strong>tu drawdown fue del 50%.</strong>
+                        El <a href="/blog/como-calcular-maximum-drawdown" className="text-orange-400 hover:text-orange-300 no-underline">Drawdown Máximo</a> no es otra cosa que la caída desde el punto más alto de tus inversiones hasta el más bajo. Si tu portafolio pasó de valer USD 10.000 a valer USD 5.000, <strong>tu drawdown fue del 50%.</strong>
                     </p>
                     <p>
-                        La mayorÃ­a de inversores novatos arma su cartera optimizando ganancias ("Upside Potential"), pero nunca midiendo el riesgo. Una caÃ­da del 50% requiere ganar luego un 100% de rentabilidad <em>solo para volver a empatar</em> (Breakeven).
+                        La mayoría de inversores novatos arma su cartera optimizando ganancias ("Upside Potential"), pero nunca midiendo el riesgo. Una caída del 50% requiere ganar luego un 100% de rentabilidad <em>solo para volver a empatar</em> (Breakeven).
                     </p>
                     <p>
-                        Utilizando nuestra <strong>Calculadora de Riesgo de Portafolio</strong> de manera gratuita, puedes obtener una visiÃ³n general rÃ¡pida de la volatilidad potencial de tu "Asset Allocation".
+                        Utilizando nuestra <strong>Calculadora de Riesgo de Portafolio</strong> de manera gratuita, puedes obtener una visión general rápida de la volatilidad potencial de tu "Asset Allocation".
                     </p>
 
                     <div className="bg-zinc-900/50 p-6 rounded-xl border border-white/5 mt-8 text-center">
-                        <h3 className="mt-0 pt-0">Â¿QuerÃ©s medir el riesgo en tiempo real sobre tus activos reales de Argentina y el mundo?</h3>
-                        <p className="mb-4 text-zinc-400">CreÃ¡ una cuenta gratuita en PRAGMA.investments y usÃ¡ nuestro Simulador de Escenarios (Stress Testing) profesional con tu portafolio real.</p>
+                        <h3 className="mt-0 pt-0">¿Querés medir el riesgo en tiempo real sobre tus activos reales de Argentina y el mundo?</h3>
+                        <p className="mb-4 text-zinc-400">Creá una cuenta gratuita en PRAGMA.investments y usá nuestro Simulador de Escenarios (Stress Testing) profesional con tu portafolio real.</p>
                         <a
                             href="/pricing"
                             className="inline-flex items-center gap-2 text-sm font-semibold text-orange-400 hover:text-orange-300 transition-colors no-underline"

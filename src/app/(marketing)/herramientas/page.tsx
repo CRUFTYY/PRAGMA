@@ -4,13 +4,13 @@ import { Calculator, GitCompare, TrendingUp, RefreshCw } from 'lucide-react'
 
 export const metadata: Metadata = {
     title: 'Herramientas Financieras Gratuitas â€” Calculadoras de Riesgo | PRAGMA.investments',
-    description: 'Calculadoras de riesgo, simuladores de portafolio y herramientas de anÃ¡lisis cuantitativo gratuitas. AuditÃ¡ tus decisiones financieras sin necesidad de crear una cuenta.',
+    description: 'Calculadoras de riesgo, simuladores de portafolio y herramientas de análisis cuantitativo gratuitas. Auditá tus decisiones financieras sin necesidad de crear una cuenta.',
     alternates: {
         canonical: '/herramientas',
     },
     keywords: [
-        'calculadora de riesgo de inversiÃ³n gratis', 'simulador de portafolio gratis',
-        'herramientas financieras gratuitas argentina', 'anÃ¡lisis cuantitativo inversiones',
+        'calculadora de riesgo de inversión gratis', 'simulador de portafolio gratis',
+        'herramientas financieras gratuitas argentina', 'análisis cuantitativo inversiones',
         'calculadora maximum drawdown', 'herramientas tracker portafolio',
     ],
     openGraph: {
@@ -24,25 +24,25 @@ const herramientas = [
     {
         title: 'Calculadora de Riesgo de Portafolio',
         slug: 'calculadora-riesgo-portafolio',
-        description: 'MedÃ­ la volatilidad sistÃ©mica y el Maximum Drawdown potencial de tus inversiones actuales antes de que el mercado colapse.',
+        description: 'Medí la volatilidad sistémica y el Maximum Drawdown potencial de tus inversiones actuales antes de que el mercado colapse.',
         icon: <Calculator className="w-6 h-6" />,
     },
     {
         title: 'Calculadora de Arbitraje CEDEARs',
         slug: 'calculadora-arbitraje-cedears',
-        description: 'ComparÃ¡ el precio ARS de un CEDEAR con su precio teÃ³rico calculado desde el subyacente en USD y el CCL. DetectÃ¡ primas y descuentos de forma instantÃ¡nea.',
+        description: 'Compará el precio ARS de un CEDEAR con su precio teórico calculado desde el subyacente en USD y el CCL. Detectá primas y descuentos de forma instantánea.',
         icon: <GitCompare className="w-6 h-6" />,
     },
     {
-        title: 'Calculadora de Tipo de Cambio ImplÃ­cito',
+        title: 'Calculadora de Tipo de Cambio Implícito',
         slug: 'calculadora-tipo-cambio-implicito',
-        description: 'CalculÃ¡ el CCL implÃ­cito de cualquier activo con cotizaciÃ³n dual (bonos, CEDEARs, cripto) y comparalo contra el MEP, CCL, Blue y Oficial.',
+        description: 'Calculá el CCL implícito de cualquier activo con cotización dual (bonos, CEDEARs, cripto) y comparalo contra el MEP, CCL, Blue y Oficial.',
         icon: <TrendingUp className="w-6 h-6" />,
     },
     {
         title: 'Calculadora de Rebalanceo de Portafolio',
         slug: 'calculadora-rebalanceo-portafolio',
-        description: 'IngresÃ¡ los valores actuales y tu allocaciÃ³n objetivo. ObtenÃ© los montos exactos de compra y venta para volver al equilibrio de tu estrategia.',
+        description: 'Ingresá los valores actuales y tu allocación objetivo. Obtené los montos exactos de compra y venta para volver al equilibrio de tu estrategia.',
         icon: <RefreshCw className="w-6 h-6" />,
     },
 ]
@@ -70,7 +70,7 @@ const toolsListSchema = {
         },
         {
             '@type': 'WebApplication',
-            name: 'Calculadora de Tipo de Cambio ImplÃ­cito',
+            name: 'Calculadora de Tipo de Cambio Implícito',
             url: 'https://pragma.investments/herramientas/calculadora-tipo-cambio-implicito',
             applicationCategory: 'FinanceApplication',
             offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
@@ -105,14 +105,14 @@ export default function HerramientasIndex() {
                 <div className="text-center mb-16">
                     <h1 className="text-4xl md:text-5xl font-black tracking-tight mb-4">Herramientas Abiertas</h1>
                     <p className="text-zinc-400 text-lg max-w-2xl mx-auto">
-                        Utiliza nuestros motores de cÃ¡lculo de forma gratuita. Audita tus decisiones financieras sin necesidad de crear una cuenta.
+                        Utiliza nuestros motores de cálculo de forma gratuita. Audita tus decisiones financieras sin necesidad de crear una cuenta.
                     </p>
                 </div>
 
                 <p className="text-center text-zinc-500 text-sm mb-10 -mt-8">
-                    Â¿QuerÃ©s entender la teorÃ­a antes de usar la calculadora? LeÃ©{' '}
+                    ¿Querés entender la teoría antes de usar la calculadora? Leé{' '}
                     <a href="/blog/como-calcular-maximum-drawdown" className="text-orange-400 hover:text-orange-300 underline underline-offset-2">
-                        quÃ© es el Maximum Drawdown y cÃ³mo calcularlo
+                        qué es el Maximum Drawdown y cómo calcularlo
                     </a>.
                 </p>
 
