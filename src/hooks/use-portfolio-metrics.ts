@@ -12,6 +12,8 @@ interface UsePortfolioMetricsProps {
     adjustments: Record<string, number>
     preferredFx?: string
     hiddenClasses?: string[]
+    /** Pre-computed positions to skip the expensive processPortfolio step. */
+    precomputedPositions?: SerializedAssetPosition[]
 }
 
 export function usePortfolioMetrics({
@@ -23,14 +25,18 @@ export function usePortfolioMetrics({
     simActive,
     adjustments,
     preferredFx = 'mep',
-    hiddenClasses = []
+    hiddenClasses = [],
+    precomputedPositions,
 }: UsePortfolioMetricsProps) {
-    
-    // 1. Process Raw Transactions into Positions
-    const currentPositions = useMemo(() => {
+
+    // 1. Process Raw Transactions into Positions (skipped when caller provides pre-computed)
+    const derivedPositions = useMemo(() => {
+        if (precomputedPositions) return precomputedPositions
         const processed = processPortfolio(transactions, exchangeRates)
         return serializePositions(processed)
-    }, [transactions, exchangeRates])
+    }, [precomputedPositions, transactions, exchangeRates])
+
+    const currentPositions = derivedPositions
 
     // 2. Calculate Metrics (Net Worth, ROI, etc.)
     const metrics = useMemo(() => {

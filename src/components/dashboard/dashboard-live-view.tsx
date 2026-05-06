@@ -3,7 +3,7 @@
 import { usePrices, useSettings } from '@/context/price-context'
 import { Eye, EyeOff, Settings, Check } from 'lucide-react'
 import { useSimulation } from '@/context/simulation-context'
-import { SerializedAssetPosition } from '@/lib/finance'
+import { SerializedAssetPosition, processPortfolio, serializePositions } from '@/lib/finance'
 import Link from 'next/link'
 import Decimal from 'decimal.js'
 import { useMemo, useState, useEffect, useCallback } from 'react'
@@ -68,23 +68,29 @@ export function DashboardLiveView({ initialPositions, transactions, portfolioNam
         }
     }, [hasPrices, priceSnapshot])
 
-    // 1. Stable Metrics (for charts)
+    // Compute positions once — shared by both metrics calls below (avoids double processPortfolio)
+    const sharedPositions = useMemo(() => {
+        return serializePositions(processPortfolio(transactions, exchangeRates))
+    }, [transactions, exchangeRates])
+
+    // 1. Stable Metrics (for charts) — uses price snapshot to avoid chart jitter on every tick
     const {
         allocationData: stableAllocationData,
         radarData: stableRadarData
     } = usePortfolioMetrics({
         transactions,
         exchangeRates,
-        prices: priceSnapshot, // Use snapshot
+        prices: priceSnapshot,
         dolarRates,
         currency,
         simActive,
         adjustments,
         preferredFx,
-        hiddenClasses
+        hiddenClasses,
+        precomputedPositions: sharedPositions,
     })
 
-    // 2. Live Metrics (for Hero and Assets List)
+    // 2. Live Metrics (for Hero and Assets List) — uses live prices
     const {
         netWorth,
         totalCost,
@@ -94,13 +100,14 @@ export function DashboardLiveView({ initialPositions, transactions, portfolioNam
     } = usePortfolioMetrics({
         transactions,
         exchangeRates,
-        prices, // Use live prices
+        prices,
         dolarRates,
         currency,
         simActive,
         adjustments,
         preferredFx,
-        hiddenClasses
+        hiddenClasses,
+        precomputedPositions: sharedPositions,
     })
 
     // Format helper now just formatting, conversion logic moved upstream

@@ -12,10 +12,10 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useSettings, useLivePrices, useRates } from '@/context/price-context'
 import { processPortfolio, serializePositions } from '@/lib/finance'
 import { sileo as toast } from 'sileo'
-import { QuickAddModal } from '@/components/dashboard/transactions/quick-add-modal'
-import { GlobalSettingsModal } from '@/components/dashboard/settings-modal'
+import dynamic from 'next/dynamic'
+const QuickAddModal = dynamic(() => import('@/components/dashboard/transactions/quick-add-modal').then(m => m.QuickAddModal), { ssr: false })
+const GlobalSettingsModal = dynamic(() => import('@/components/dashboard/settings-modal').then(m => m.GlobalSettingsModal), { ssr: false })
 import { fetchExportData, downloadJSON, downloadCSV } from '@/lib/data-management'
-import { generateDashboardPDF } from '@/lib/pdf-generator'
 
 type Portfolio = Database['public']['Tables']['portfolios']['Row']
 
@@ -197,33 +197,32 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, in
         fetchPortfolios()
     }, [supabase, pathname])
 
-    // Calculate accurate per-portfolio market values using processPortfolio + live prices
-    const portfolioTotals = useMemo(() => {
-        if (portfolios.length === 0 || allTransactions.length === 0) return {} as Record<string, number>
-
-        const totals: Record<string, number> = {}
-        const STABLECOINS = ['USD', 'USDT', 'USDC', 'DAI', 'BUSD', 'UST']
-
+    // Paso 1: expensive — solo re-corre cuando cambian transacciones o tasas (no en cada tick de precio)
+    const portfolioPositions = useMemo(() => {
+        if (portfolios.length === 0 || allTransactions.length === 0) return {} as Record<string, ReturnType<typeof serializePositions>>
+        const result: Record<string, ReturnType<typeof serializePositions>> = {}
         for (const portfolio of portfolios) {
-            const txsForPortfolio = allTransactions.filter(tx => tx.portfolio_id === portfolio.id)
-            if (txsForPortfolio.length === 0) { totals[portfolio.id] = 0; continue }
+            const txs = allTransactions.filter(tx => tx.portfolio_id === portfolio.id)
+            result[portfolio.id] = txs.length > 0 ? serializePositions(processPortfolio(txs, exchangeRates)) : []
+        }
+        return result
+    }, [portfolios, allTransactions, exchangeRates])
 
-            const positions = serializePositions(processPortfolio(txsForPortfolio, exchangeRates))
+    // Paso 2: cheap — solo multiplica qty × precio en vivo (re-corre en cada tick, O(N) sin Decimal)
+    const PORTFOLIO_STABLECOINS = new Set(['CASH', 'USD', 'USDT', 'USDC', 'DAI', 'BUSD', 'UST'])
+    const portfolioTotals = useMemo(() => {
+        const totals: Record<string, number> = {}
+        for (const [id, positions] of Object.entries(portfolioPositions)) {
             let total = 0
-
             for (const pos of positions) {
                 if (pos.symbol === '_HIST_PROFIT_') continue
-                const sym = pos.symbol.toUpperCase()
-                const isStablecoin = sym === 'CASH' || STABLECOINS.includes(sym)
-                const price = isStablecoin ? 1 : (prices[pos.symbol] || pos.averageCost || 0)
-                total += pos.quantity * price
+                const isStable = PORTFOLIO_STABLECOINS.has(pos.symbol.toUpperCase())
+                total += pos.quantity * (isStable ? 1 : (prices[pos.symbol] || pos.averageCost || 0))
             }
-
-            totals[portfolio.id] = total
+            totals[id] = total
         }
-
         return totals
-    }, [portfolios, allTransactions, prices, exchangeRates])
+    }, [portfolioPositions, prices])
 
     const handleExportJSON = async () => {
         setIsExportOpen(false)
@@ -243,6 +242,7 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, in
         setIsExportOpen(false)
         setIsExportingPDF(true)
         try {
+            const { generateDashboardPDF } = await import('@/lib/pdf-generator')
             await toast.promise(generateDashboardPDF({
                 elementId: 'pdf-report-payload',
                 filenamePrefix: `PRAGMA_${activePortfolioName.replace(/\s+/g, '_')}`,

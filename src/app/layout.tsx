@@ -9,7 +9,7 @@ import Script from 'next/script'
 import CookieBanner from '@/components/cookie-banner'
 import Providers from '@/components/providers'
 
-const inter = Inter({ subsets: ['latin'] })
+const inter = Inter({ subsets: ['latin'], display: 'swap' })
 
 export const viewport = {
     themeColor: '#000000',
@@ -84,6 +84,11 @@ export default function RootLayout({
             <head>
                 <meta name="darkreader-lock" />
                 <meta name="color-scheme" content="dark" />
+                {/* Resource hints — reduce connection latency for critical third-party origins */}
+                <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+                <link rel="dns-prefetch" href="https://va.vercel-scripts.com" />
+                <link rel="dns-prefetch" href="https://ws.finnhub.io" />
+                <link rel="dns-prefetch" href="https://query1.finance.yahoo.com" />
                 {/* Global Schema.org — WebSite + Organization */}
                 <script
                     id="schema-global"

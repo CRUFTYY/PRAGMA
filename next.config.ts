@@ -37,6 +37,7 @@ const nextConfig: NextConfig = {
       'sileo',
       'cmdk',
       'papaparse',
+      '@number-flow/react',
     ],
   },
   async headers() {
