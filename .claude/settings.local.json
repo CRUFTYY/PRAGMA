@@ -65,7 +65,8 @@
       "Bash(not exist *)",
       "PowerShell(New-Item *)",
       "Bash(xargs wc -l)",
-      "Bash(git commit *)"
+      "Bash(git commit *)",
+      "Bash(git push *)"
     ]
   }
 }
