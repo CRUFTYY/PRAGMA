@@ -8,7 +8,7 @@ const journalFeatures = [
     {
         icon: PenTool,
         title: 'Tesis Obligatoria',
-        description: 'Cada compra o venta exige una justificaciÃ³n escrita. Horizonte temporal, nivel de convicciÃ³n, estrategia y notas. Si no podÃ©s argumentarlo, no deberÃ­as ejecutarlo.',
+        description: 'Cada compra o venta exige una justificación escrita. Horizonte temporal, nivel de convicción, estrategia y notas. Si no podés argumentarlo, no deberías ejecutarlo.',
         color: 'text-orange-400',
         bg: 'bg-orange-500/10',
         border: 'border-orange-500/20',
@@ -16,7 +16,7 @@ const journalFeatures = [
     {
         icon: TrendingUp,
         title: 'Price Target & Stop Loss',
-        description: 'DefinÃ­ de antemano a quÃ© precio vendÃ©s con ganancia y a cuÃ¡l cortÃ¡s la pÃ©rdida. Sin estos lÃ­mites, estÃ¡s apostando, no invirtiendo.',
+        description: 'Definí de antemano a qué precio vendés con ganancia y a cuál cortás la pérdida. Sin estos límites, estás apostando, no invirtiendo.',
         color: 'text-emerald-400',
         bg: 'bg-emerald-500/10',
         border: 'border-emerald-500/20',
@@ -24,15 +24,15 @@ const journalFeatures = [
     {
         icon: Clock,
         title: 'Horizonte Temporal',
-        description: 'Cada operaciÃ³n se clasifica por plazo: Scalping, Swing Trade, PosiciÃ³n o Hold a largo plazo. AsÃ­ podÃ©s auditar si estÃ¡s respetando tu propia estrategia.',
+        description: 'Cada operación se clasifica por plazo: Scalping, Swing Trade, Posición o Hold a largo plazo. Así podés auditar si estás respetando tu propia estrategia.',
         color: 'text-blue-400',
         bg: 'bg-blue-500/10',
         border: 'border-blue-500/20',
     },
     {
         icon: CheckCircle,
-        title: 'AuditorÃ­a de Decisiones',
-        description: 'MirÃ¡ tu historial de tesis en retrospectiva. Â¿CuÃ¡ntas veces tenÃ­as razÃ³n? Â¿CuÃ¡ntas veces dejaste que el miedo o la codicia decidieran por vos?',
+        title: 'Auditoría de Decisiones',
+        description: 'Mirá tu historial de tesis en retrospectiva. ¿Cuántas veces tenías razón? ¿Cuántas veces dejaste que el miedo o la codicia decidieran por vos?',
         color: 'text-purple-400',
         bg: 'bg-purple-500/10',
         border: 'border-purple-500/20',
@@ -40,10 +40,10 @@ const journalFeatures = [
 ]
 
 const process = [
-    { step: '01', title: 'RegistrÃ¡s una operaciÃ³n', description: 'ComprÃ¡s BTC, vendÃ©s AAPL, lo que sea.' },
-    { step: '02', title: 'EscribÃ­s tu tesis', description: 'Â¿Por quÃ©? Â¿CuÃ¡l es tu estrategia? Â¿QuÃ© horizonte?' },
-    { step: '03', title: 'DefinÃ­s tus lÃ­mites', description: 'Price target y stop loss. Sin excepciones.' },
-    { step: '04', title: 'El tiempo te juzga', description: 'PRAGMA guarda todo. DespuÃ©s podÃ©s auditar si fuiste disciplinado o impulsivo.' },
+    { step: '01', title: 'Registrás una operación', description: 'Comprás BTC, vendés AAPL, lo que sea.' },
+    { step: '02', title: 'Escribís tu tesis', description: '¿Por qué? ¿Cuál es tu estrategia? ¿Qué horizonte?' },
+    { step: '03', title: 'Definís tus límites', description: 'Price target y stop loss. Sin excepciones.' },
+    { step: '04', title: 'El tiempo te juzga', description: 'PRAGMA guarda todo. Después podés auditar si fuiste disciplinado o impulsivo.' },
 ]
 
 const fadeUp = {
@@ -72,14 +72,14 @@ export default function BitacoraPage() {
                 >
                     <div className="inline-flex items-center gap-2 text-orange-400 text-xs font-bold uppercase tracking-[0.2em] mb-6">
                         <BookOpen className="w-4 h-4" />
-                        <span>BitÃ¡cora de InversiÃ³n</span>
+                        <span>Bitácora de Inversión</span>
                     </div>
                     <h1 className="text-4xl md:text-6xl font-black tracking-[-0.03em] mb-6">
-                        Â¿Inversor o Apostador?
+                        ¿Inversor o Apostador?
                     </h1>
                     <p className="text-zinc-400 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed">
-                        La mayorÃ­a de los inversores pierden dinero no por falta de informaciÃ³n,
-                        sino por falta de disciplina. La BitÃ¡cora de Tesis te obliga a pensar antes de actuar.
+                        La mayoría de los inversores pierden dinero no por falta de información,
+                        sino por falta de disciplina. La Bitácora de Tesis te obliga a pensar antes de actuar.
                     </p>
                 </motion.div>
 
@@ -117,7 +117,7 @@ export default function BitacoraPage() {
                     transition={{ duration: 0.8 }}
                     className="mb-24"
                 >
-                    <h2 className="text-2xl font-bold text-center mb-12">CÃ³mo Funciona</h2>
+                    <h2 className="text-2xl font-bold text-center mb-12">Cómo Funciona</h2>
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
                         {process.map((item, index) => (
                             <motion.div
@@ -152,8 +152,8 @@ export default function BitacoraPage() {
                     <div>
                         <h3 className="text-lg font-bold text-orange-300 mb-2">Advertencia</h3>
                         <p className="text-zinc-400 text-sm leading-relaxed">
-                            La BitÃ¡cora no es opcional. Si operÃ¡s sin tesis, estÃ¡s jugando a la ruleta con tu patrimonio.
-                            PRAGMA estÃ¡ diseÃ±ado para inversores que quieren separar la suerte de la habilidad.
+                            La Bitácora no es opcional. Si operás sin tesis, estás jugando a la ruleta con tu patrimonio.
+                            PRAGMA está diseñado para inversores que quieren separar la suerte de la habilidad.
                         </p>
                     </div>
                 </motion.div>
@@ -168,10 +168,10 @@ export default function BitacoraPage() {
                 >
                     <div className="border-t border-white/5 pt-12" />
                     <h2 className="text-2xl md:text-3xl font-bold text-white">
-                        EmpezÃ¡ a documentar tus <span className="text-orange-400">decisiones</span>.
+                        Empezá a documentar tus <span className="text-orange-400">decisiones</span>.
                     </h2>
                     <p className="text-zinc-400 max-w-lg mx-auto">
-                        ConvertÃ­ cada operaciÃ³n en una lecciÃ³n. Tu yo del futuro te lo va a agradecer.
+                        Convertí cada operación en una lección. Tu yo del futuro te lo va a agradecer.
                     </p>
                     <div className="flex justify-center">
                         <AuthButton text="Comenzar Gratis" />
