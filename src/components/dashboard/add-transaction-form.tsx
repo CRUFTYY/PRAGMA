@@ -10,7 +10,7 @@ import { ThesisInput } from './thesis-input'
 import { InvestmentThesis } from '@/types/thesis'
 import { transactionSchema } from '@/lib/validations/transaction'
 import { toast } from 'sonner'
-import { Check, Info, TrendingDown, TrendingUp, Plus, Trash2, Layers, Zap, ChevronDown, ChevronUp, X, AlertTriangle, ChevronsUp } from 'lucide-react'
+import { Check, Info, TrendingDown, TrendingUp, Plus, Trash2, Layers, Zap, ChevronDown, ChevronUp, X, AlertTriangle, ChevronsUp, ArrowDownToLine } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 type Lot = {
@@ -134,6 +134,30 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
 
     const [thesis, setThesis] = useState<Partial<InvestmentThesis>>({})
     const [maxLoading, setMaxLoading] = useState(false)
+    const [priceLoading, setPriceLoading] = useState(false)
+
+    const fetchCurrentPrice = async () => {
+        if (!assetSymbol || assetType === 'FIAT') return
+        setPriceLoading(true)
+        try {
+            const res = await fetch(`/api/market/extended?symbols=${encodeURIComponent(assetSymbol)}`)
+            if (res.ok) {
+                const data = await res.json()
+                const quote = data[assetSymbol.toUpperCase()]
+                const marketPrice = quote?.regularMarketPrice
+                if (marketPrice) {
+                    setPrice(String(marketPrice))
+                    if (currency !== 'USD') setCurrency('USD')
+                } else {
+                    toast.error('No se encontró precio para este activo')
+                }
+            }
+        } catch {
+            toast.error('No se pudo obtener el precio actual')
+        } finally {
+            setPriceLoading(false)
+        }
+    }
 
     const fetchMaxQty = async () => {
         if (!assetSymbol || !portfolioId) return
@@ -543,7 +567,20 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
                                 />
                             </div>
                             <div className="space-y-3">
-                                <label htmlFor="price-input" className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Precio de Ejecución</label>
+                                <div className="flex items-center justify-between">
+                                    <label htmlFor="price-input" className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Precio de Ejecución</label>
+                                    {assetSymbol && assetType !== 'FIAT' && (
+                                        <button
+                                            type="button"
+                                            onClick={fetchCurrentPrice}
+                                            disabled={priceLoading}
+                                            className="flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold text-emerald-400 border border-emerald-500/25 bg-emerald-500/8 hover:bg-emerald-500/15 hover:border-emerald-500/40 transition-all disabled:opacity-50"
+                                        >
+                                            <ArrowDownToLine className="w-3 h-3" />
+                                            Actual
+                                        </button>
+                                    )}
+                                </div>
                                 <div className="relative">
                                     <input
                                         id="price-input"
