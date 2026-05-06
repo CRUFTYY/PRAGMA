@@ -1,6 +1,5 @@
 {
   "framework": "nextjs",
-  "ignoreCommand": "git diff --name-only HEAD~1 HEAD | grep -qvE '^(docs/|CHANGELOG|README|\\.md$)'",
   "headers": [
     {
       "source": "/logo\\.svg",
