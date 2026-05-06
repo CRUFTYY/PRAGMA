@@ -3,20 +3,20 @@ import Link from 'next/link'
 import { posts } from '../../blog/[slug]/page'
 
 export const metadata: Metadata = {
-    title: 'Elías Mateo â€” Fundador de PRAGMA.investments',
+    title: 'Elías Mateo — Fundador de PRAGMA.investments',
     description: 'Elías Mateo es inversor individual, fundador de PRAGMA.investments y autor de contenidos sobre gobernanza de capital, análisis de riesgo y mercados financieros en Argentina.',
     alternates: {
         canonical: '/autor/elias-mateo',
     },
     openGraph: {
-        title: 'Elías Mateo â€” Fundador de PRAGMA.investments',
+        title: 'Elías Mateo — Fundador de PRAGMA.investments',
         description: 'Inversor individual, fundador de PRAGMA.investments. Escribe sobre gobernanza de capital, métricas de riesgo y mercados financieros en Argentina.',
         url: '/autor/elias-mateo',
         type: 'profile',
     },
     twitter: {
         card: 'summary',
-        title: 'Elías Mateo â€” Fundador de PRAGMA.investments',
+        title: 'Elías Mateo — Fundador de PRAGMA.investments',
         description: 'Inversor individual, fundador de PRAGMA.investments. Escribe sobre gobernanza de capital y mercados financieros.',
     },
 }
@@ -90,7 +90,7 @@ export default function AutorEliasMateoPage() {
 
                         <p className="text-zinc-400 text-lg mb-6">
                             Fundador de{' '}
-                            <Link href="/" className="text-white hover:text-violet-400 transition-colors" title="PRAGMA.investments â€” plataforma de gobernanza de capital">
+                            <Link href="/" className="text-white hover:text-violet-400 transition-colors" title="PRAGMA.investments — plataforma de gobernanza de capital">
                                 PRAGMA.investments
                             </Link>
                             {' '}· Inversor Individual
@@ -104,8 +104,8 @@ export default function AutorEliasMateoPage() {
                         <div className="space-y-4 text-zinc-400 leading-relaxed">
                             <p>
                                 Soy inversor individual con foco en el mercado de capitales argentino y activos internacionales.
-                                Construí <Link href="/" className="text-zinc-300 hover:text-white transition-colors" title="PRAGMA.investments â€” gobernanza de capital">PRAGMA.investments</Link> porque ninguna herramienta existente me
-                                forzaba a documentar el <em>por qué</em> detrás de cada decisión â€”solo el resultado.
+                                Construí <Link href="/" className="text-zinc-300 hover:text-white transition-colors" title="PRAGMA.investments — gobernanza de capital">PRAGMA.investments</Link> porque ninguna herramienta existente me
+                                forzaba a documentar el <em>por qué</em> detrás de cada decisión —solo el resultado.
                             </p>
                             <p>
                                 La premisa es simple: la diferencia entre apostar e invertir es la trazabilidad de tus decisiones.
@@ -116,7 +116,7 @@ export default function AutorEliasMateoPage() {
                                 es un registro de resultados, no un sistema de decisiones.
                             </p>
                             <p>
-                                Escribo sobre métricas de riesgo cuantitativas â€”{' '}
+                                Escribo sobre métricas de riesgo cuantitativas —{' '}
                                 <Link href="/blog/como-calcular-maximum-drawdown" className="text-zinc-300 hover:text-white transition-colors" title="Qué es el Maximum Drawdown">
                                     Maximum Drawdown
                                 </Link>
@@ -124,7 +124,7 @@ export default function AutorEliasMateoPage() {
                                 <Link href="/blog/sharpe-ratio-que-es-como-calcularlo" className="text-zinc-300 hover:text-white transition-colors" title="Ratio de Sharpe: qué es y cómo calcularlo">
                                     Ratio de Sharpe
                                 </Link>{' '}
-                                â€”, sobre{' '}
+                                —, sobre{' '}
                                 <Link href="/blog/bonos-soberanos-argentinos-al30-gd30" className="text-zinc-300 hover:text-white transition-colors" title="Bonos soberanos argentinos AL30 y GD30">
                                     instrumentos del mercado argentino
                                 </Link>{' '}

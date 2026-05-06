@@ -3,7 +3,7 @@ import { CedearArbitrageClient } from '@/components/landing/cedear-arbitrage-cli
 import Link from 'next/link'
 
 export const metadata: Metadata = {
-    title: 'Calculadora de Arbitraje CEDEARs â€” Precio Teórico y CCL Implícito | PRAGMA.investments',
+    title: 'Calculadora de Arbitraje CEDEARs — Precio Teórico y CCL Implícito | PRAGMA.investments',
     description: 'Calculadora gratuita de arbitraje de CEDEARs. Compará el precio ARS de tu CEDEAR con su precio teórico basado en el subyacente en USD y el CCL. Detectá primas y descuentos sin registro.',
     alternates: {
         canonical: '/herramientas/calculadora-arbitraje-cedears',
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
         'calculadora cedear gratis', 'tipo de cambio implícito cedear',
     ],
     openGraph: {
-        title: 'Calculadora de Arbitraje CEDEARs â€” PRAGMA.investments',
+        title: 'Calculadora de Arbitraje CEDEARs — PRAGMA.investments',
         description: 'Detectá si tu CEDEAR cotiza con prima o descuento vs su precio teórico. Gratis, sin registro.',
         url: '/herramientas/calculadora-arbitraje-cedears',
     },
@@ -77,7 +77,7 @@ export default function CedearArbitragePage() {
                     <h2>¿Qué es el precio teórico de un CEDEAR y por qué importa?</h2>
                     <p>
                         El <strong>precio teórico de un CEDEAR</strong> es el valor en pesos que debería tener según el precio del activo subyacente en USD y el tipo de cambio de referencia (generalmente el <Link href="/blog/dolar-mep-vs-ccl-diferencias" className="text-blue-400 hover:text-blue-300 no-underline">Dólar CCL</Link>).
-                        La fórmula básica es: <em>Precio ARS â‰ˆ (Precio subyacente USD / Ratio de conversión) Ã— CCL</em>.
+                        La fórmula básica es: <em>Precio ARS ≈ (Precio subyacente USD / Ratio de conversión) × CCL</em>.
                     </p>
                     <p>
                         Si el CEDEAR cotiza <strong>por encima de su precio teórico</strong>, estás pagando una prima: implica que el CCL implícito del CEDEAR es más caro que el mercado.
@@ -88,7 +88,7 @@ export default function CedearArbitragePage() {
                         <h3 className="text-lg font-bold text-white mb-2">¿Querés seguir tus CEDEARs en tiempo real?</h3>
                         <p className="text-zinc-400 text-sm mb-4 max-w-md mx-auto">PRAGMA.investments valúa tus CEDEARs junto con el resto de tu portafolio en MEP, CCL y Blue simultáneamente.</p>
                         <a href="/pricing" className="inline-flex items-center gap-2 text-sm font-semibold text-blue-400 hover:text-blue-300 transition-colors no-underline">
-                            Ver planes disponibles â†’
+                            Ver planes disponibles →
                         </a>
                     </div>
                 </div>

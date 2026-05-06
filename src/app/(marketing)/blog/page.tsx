@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { posts } from './[slug]/page'
 
 export const metadata: Metadata = {
-    title: 'Blog â€” Gobernanza de Capital e Inteligencia Narrativa | PRAGMA.investments',
+    title: 'Blog — Gobernanza de Capital e Inteligencia Narrativa | PRAGMA.investments',
     description: 'Artículos expertos sobre gobernanza de capital, auditoría de portafolio, estrategias de inversión sistemática y cómo tomar el control analítico de tu patrimonio en Argentina.',
     alternates: {
         canonical: '/blog',
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
         'inteligencia narrativa inversiones', 'gestión patrimonial blog',
     ],
     openGraph: {
-        title: 'Blog â€” Gobernanza de Capital e Inteligencia Narrativa',
+        title: 'Blog — Gobernanza de Capital e Inteligencia Narrativa',
         description: 'Análisis profundo sobre inversión sistemática, gestión de riesgo y gobernanza de capital para el inversor moderno.',
         url: '/blog',
     },
@@ -28,7 +28,7 @@ const blogSchema = {
     '@context': 'https://schema.org',
     '@type': 'Blog',
     '@id': 'https://pragma.investments/blog',
-    name: 'Blog â€” Gobernanza de Capital e Inteligencia Narrativa',
+    name: 'Blog — Gobernanza de Capital e Inteligencia Narrativa',
     url: 'https://pragma.investments/blog',
     description: 'Artículos sobre gobernanza de capital, métricas de riesgo y el mercado financiero argentino.',
     inLanguage: 'es-AR',
@@ -78,7 +78,7 @@ export default function BlogIndex() {
                             <article className="border border-zinc-800 rounded-2xl bg-zinc-950/50 p-6 md:p-8 hover:bg-zinc-900/50 hover:border-emerald-500/30 transition-all duration-300">
                                 <div className="flex items-center gap-4 text-sm text-zinc-500 mb-4">
                                     <span className="text-emerald-400 font-medium">{post.category}</span>
-                                    <span>â€¢</span>
+                                    <span>•</span>
                                     <time dateTime={post.dateISO}>{post.date}</time>
                                 </div>
                                 <h2 className="text-2xl font-bold text-zinc-100 group-hover:text-white mb-3 transition-colors">{post.title}</h2>
@@ -86,7 +86,7 @@ export default function BlogIndex() {
                                     {post.description}
                                 </p>
                                 <div className="mt-6 flex items-center text-sm font-medium text-emerald-400 group-hover:text-emerald-300">
-                                    Leer artículo completo <span className="ml-2 transition-transform group-hover:translate-x-1">â†’</span>
+                                    Leer artículo completo <span className="ml-2 transition-transform group-hover:translate-x-1">→</span>
                                 </div>
                             </article>
                         </Link>

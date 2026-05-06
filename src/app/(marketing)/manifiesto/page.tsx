@@ -126,7 +126,7 @@ export default function ManifestoPage() {
                     <p className="text-xl md:text-2xl text-zinc-300 italic leading-relaxed">
                         &ldquo;El mercado es irracional. Tu estrategia no debería serlo.&rdquo;
                     </p>
-                    <p className="text-sm text-zinc-500 mt-3 font-mono">â€” Principio fundador de PRAGMA</p>
+                    <p className="text-sm text-zinc-500 mt-3 font-mono">— Principio fundador de PRAGMA</p>
                 </motion.div>
 
                 {/* Principles Grid */}
@@ -193,7 +193,7 @@ export default function ManifestoPage() {
                                     {post.title}
                                 </h3>
                                 <span className={`mt-4 inline-flex items-center gap-1 text-xs font-medium ${post.accent} opacity-0 group-hover:opacity-100 transition-opacity`}>
-                                    Leer artículo <span className="group-hover:translate-x-0.5 transition-transform inline-block">â†’</span>
+                                    Leer artículo <span className="group-hover:translate-x-0.5 transition-transform inline-block">→</span>
                                 </span>
                             </motion.a>
                         ))}
@@ -221,7 +221,7 @@ export default function ManifestoPage() {
                             href="/pricing"
                             className="text-sm font-semibold text-zinc-400 hover:text-white transition-colors underline underline-offset-4 decoration-zinc-700 hover:decoration-zinc-400"
                         >
-                            Ver planes y funcionalidades â†’
+                            Ver planes y funcionalidades →
                         </a>
                     </div>
                 </motion.div>

@@ -3,7 +3,7 @@ import { RebalancingCalculatorClient } from '@/components/landing/rebalancing-ca
 import Link from 'next/link'
 
 export const metadata: Metadata = {
-    title: 'Calculadora de Rebalanceo de Portafolio â€” Qué Comprar y Vender | PRAGMA.investments',
+    title: 'Calculadora de Rebalanceo de Portafolio — Qué Comprar y Vender | PRAGMA.investments',
     description: 'Calculadora gratuita de rebalanceo de portafolio. Ingresá los valores actuales y tu allocación objetivo y obtené exactamente cuánto comprar o vender de cada activo. Sin registro.',
     alternates: {
         canonical: '/herramientas/calculadora-rebalanceo-portafolio',
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
         'rebalanceo 60 40 calculadora', 'calculadora porcentaje activos portafolio',
     ],
     openGraph: {
-        title: 'Calculadora de Rebalanceo de Portafolio â€” PRAGMA.investments',
+        title: 'Calculadora de Rebalanceo de Portafolio — PRAGMA.investments',
         description: 'Calculá exactamente cuánto comprar y vender para volver a tu allocación objetivo. Gratis, sin registro.',
         url: '/herramientas/calculadora-rebalanceo-portafolio',
     },
@@ -96,7 +96,7 @@ export default function RebalancingPage() {
                         <h3 className="text-lg font-bold text-white mb-2">¿Querés rebalancear con datos reales y en tiempo real?</h3>
                         <p className="text-zinc-400 text-sm mb-4 max-w-md mx-auto">PRAGMA.investments muestra automáticamente la desviación de cada posición vs tu allocación objetivo y calcula el rebalanceo necesario con precios de mercado actualizados.</p>
                         <a href="/pricing" className="inline-flex items-center gap-2 text-sm font-semibold text-violet-400 hover:text-violet-300 transition-colors no-underline">
-                            Ver planes disponibles â†’
+                            Ver planes disponibles →
                         </a>
                     </div>
                 </div>
