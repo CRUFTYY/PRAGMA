@@ -13,7 +13,7 @@ export async function GET(req: NextRequest) {
     const symbol = (searchParams.get('symbol') || '').toUpperCase().trim()
     const type   = (searchParams.get('type')   || 'STOCK').toUpperCase().trim()
 
-    if (!symbol) {
+    if (!symbol || !/^[A-Z0-9.:]{1,20}$/.test(symbol)) {
         return new NextResponse(null, { status: 400 })
     }
 

@@ -4,8 +4,30 @@ import { createClient } from '@/lib/supabase-server'
 import prisma from '@/lib/prisma'
 import { revalidatePath } from 'next/cache'
 import { Database } from '@/lib/database.types'
+import { z } from 'zod'
+import type { transaction_type } from '@prisma/client'
 
 type TransactionRow = Database['public']['Tables']['transactions']['Row'] & { portfolio_name?: string }
+
+// SEC-006: Strict schema for imported transaction records — prevents arbitrary field injection
+const importedRecordSchema = z.object({
+    asset_symbol: z.string().min(1).max(30),
+    asset_type: z.string().min(1).max(20),
+    transaction_type: z.enum(['BUY', 'SELL', 'DIVIDEND', 'DEPOSIT', 'WITHDRAWAL', 'ADJUSTMENT', 'TRANSFER_OUT', 'TRANSFER_IN']),
+    quantity: z.union([z.number(), z.string()]).transform(v => Number(v)),
+    price_per_unit: z.union([z.number(), z.string(), z.null()]).optional().transform(v => v != null ? Number(v) : null),
+    currency: z.string().max(10).default('USD'),
+    executed_at: z.string(),
+    notes: z.string().max(500).optional().nullable(),
+    exchange: z.string().max(50).optional().nullable(),
+    deduct_from_cash: z.boolean().default(true),
+    is_short: z.boolean().default(false),
+    leverage: z.union([z.number(), z.string(), z.null()]).optional().transform(v => v != null ? Number(v) : undefined),
+    liquidation_price: z.union([z.number(), z.string(), z.null()]).optional().transform(v => v != null ? Number(v) : undefined),
+    portfolio_name: z.string().optional(),
+})
+
+const MAX_IMPORT_BATCH = 5000
 
 export async function checkImportDuplicates(incoming: any[]) {
     const supabase = await createClient()
@@ -44,6 +66,14 @@ export async function syncImportedTransactions(incoming: any[], resolution: 'ski
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) throw new Error("Unauthorized")
 
+    // SEC-006: Enforce batch size limit to prevent memory exhaustion
+    if (!Array.isArray(incoming) || incoming.length === 0) {
+        return { inserted: 0 }
+    }
+    if (incoming.length > MAX_IMPORT_BATCH) {
+        throw new Error(`Import batch too large (${incoming.length}). Maximum: ${MAX_IMPORT_BATCH}`)
+    }
+
     // 1. Resolve Portfolios
     const incomingNames = Array.from(new Set(incoming.map(t => t.portfolio_name || 'Importado')))
     
@@ -72,24 +102,41 @@ export async function syncImportedTransactions(incoming: any[], resolution: 'ski
     const transactionsToInsert = []
 
     for (const inc of incoming) {
-        // Strip out 'id', 'created_at' and 'portfolio_name'
-        const { id, created_at, portfolio_name, portfolios, ...cleanData } = inc
+        // SEC-006: Validate and extract only known fields via Zod (prevents arbitrary field injection)
+        const parsed = importedRecordSchema.safeParse(inc)
+        if (!parsed.success) {
+            console.warn('[Import] Skipped invalid record:', parsed.error.flatten().fieldErrors)
+            continue
+        }
+        const { portfolio_name, ...validData } = parsed.data
 
         if (resolution === 'skip') {
             const isDuplicate = existing.some(ex => 
-                ex.asset_symbol === inc.asset_symbol &&
-                ex.transaction_type === inc.transaction_type &&
-                Number(ex.quantity) === Number(inc.quantity) &&
-                Number(ex.price_per_unit) === Number(inc.price_per_unit) &&
-                new Date(ex.executed_at).getTime() === new Date(inc.executed_at).getTime()
+                ex.asset_symbol === validData.asset_symbol &&
+                ex.transaction_type === validData.transaction_type &&
+                Number(ex.quantity) === Number(validData.quantity) &&
+                Number(ex.price_per_unit) === Number(validData.price_per_unit) &&
+                new Date(ex.executed_at).getTime() === new Date(validData.executed_at).getTime()
             )
             if (isDuplicate) continue
         }
 
         transactionsToInsert.push({
-            ...cleanData,
+            asset_symbol: validData.asset_symbol,
+            asset_type: validData.asset_type,
+            transaction_type: validData.transaction_type as transaction_type,
+            quantity: validData.quantity,
+            price_per_unit: validData.price_per_unit,
+            currency: validData.currency,
+            executed_at: validData.executed_at,
+            notes: validData.notes ?? undefined,
+            exchange: validData.exchange ?? undefined,
+            deduct_from_cash: validData.deduct_from_cash,
+            is_short: validData.is_short,
+            leverage: validData.leverage,
+            liquidation_price: validData.liquidation_price,
             user_id: user.id,
-            portfolio_id: portfolioMap.get(inc.portfolio_name || 'Importado')!
+            portfolio_id: portfolioMap.get(portfolio_name || 'Importado')!
         })
     }
 

@@ -4,6 +4,7 @@ import prisma from '@/lib/prisma'
 import ExcelJS from 'exceljs'
 import { format } from 'date-fns'
 import { Decimal } from '@prisma/client/runtime/library'
+import { checkRateLimit } from '@/lib/rate-limit'
 
 export async function GET(request: Request) {
     try {
@@ -12,6 +13,11 @@ export async function GET(request: Request) {
 
         if (!user) {
             return new NextResponse('Unauthorized', { status: 401 })
+        }
+
+        // SEC-007: Rate limit Excel exports (5 per minute — CPU/memory intensive)
+        if (!checkRateLimit('export_diagnostic', user.id, 5, 60)) {
+            return new NextResponse('Too Many Requests', { status: 429 })
         }
 
         const expenses = await (prisma as any).expenses.findMany({

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase-server'
 import { z } from 'zod'
 import { LRUCache } from 'lru-cache'
+import { checkRateLimit } from '@/lib/rate-limit'
 
 const alertsCache = new LRUCache<string, any>({
     max: 500,
@@ -51,6 +52,11 @@ export async function POST(req: Request) {
 
         if (!user) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+        }
+
+        // SEC-007: Rate limit alert creation (10 per minute per user)
+        if (!checkRateLimit('alerts_create', user.id, 10, 60)) {
+            return NextResponse.json({ error: 'Too many requests' }, { status: 429 })
         }
 
         // Check if user is PRO

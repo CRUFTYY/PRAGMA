@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { MercadoPagoConfig, PreApproval } from 'mercadopago'
 import { createClient } from '@/lib/supabase-server'
 import { fetchExchangeRates } from '@/lib/exchange'
+import { checkRateLimit } from '@/lib/rate-limit'
 import { getPublicPricingSettings } from '@/lib/pricing'
 
 const client = new MercadoPagoConfig({ accessToken: process.env.MERCADOPAGO_ACCESS_TOKEN || '' })
@@ -13,6 +14,11 @@ export async function POST(req: Request) {
 
         if (!user) {
             return new NextResponse('Unauthorized', { status: 401 })
+        }
+
+        // SEC-007: Rate limit checkout creation (5 per minute per user)
+        if (!checkRateLimit('checkout', user.id, 5, 60)) {
+            return new NextResponse('Too Many Requests', { status: 429 })
         }
 
         const body = await req.json().catch(() => ({}))
