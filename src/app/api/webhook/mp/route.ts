@@ -7,6 +7,9 @@ import { fetchExchangeRates } from '@/lib/exchange'
 import { sendWelcomeEmail } from '@/app/admin/actions'
 import { revalidatePath } from 'next/cache'
 
+// SEC-013: PII masking for production logs
+function maskId(id: string): string { return id ? `${id.slice(0, 8)}…` : 'N/A' }
+
 // Cliente administrativo: usa service_role key si está disponible (bypasea RLS),
 // si no cae en ANON key con advertencia. Configurar SUPABASE_SERVICE_ROLE_KEY
 // en Supabase Dashboard → Settings → API → service_role para hardening máximo.
@@ -145,7 +148,7 @@ export async function POST(req: Request) {
                     if (updateError) {
                         console.error(`Webhook: Error actualizando a PRO al usuario ${userId}`, updateError)
                     } else {
-                        console.log(`User ${userId} upgraded/renewed to PRO via ${topic} ${entityId}.`)
+                        console.log(`User ${maskId(userId)} upgraded/renewed to PRO via ${topic} ${maskId(entityId)}.`)
 
                         // Log the payment
                         await prisma.payments.create({
@@ -200,7 +203,7 @@ export async function POST(req: Request) {
                 if (updateError) {
                     console.error(`Webhook: Error actualizando a PRO al usuario ${userId} (pago único)`, updateError)
                 } else {
-                    console.log(`User ${userId} upgraded to PRO via Payment ${entityId}`)
+                    console.log(`User ${maskId(userId)} upgraded to PRO via Payment ${maskId(entityId)}`)
 
                     // Log the payment
                     await prisma.payments.create({
@@ -237,5 +240,5 @@ export async function POST(req: Request) {
 }
 
 export async function GET() {
-    return new NextResponse('PRAGMA.investments MP Webhook Endpoint is Active', { status: 200 })
+    return new NextResponse(null, { status: 405 })
 }
