@@ -159,11 +159,13 @@ export function PositionCard({ position, portfolioId, isHistorical = false, hist
                         </p>
                         <p className="text-sm font-bold text-white font-mono leading-none tracking-tight">
                             <PrivacyMask value={formatCurrency(
-                                position.isShort
-                                    ? (position.leverage && position.leverage > 1
-                                        ? Math.abs(position.totalCost) / position.leverage
-                                        : Math.abs(position.totalCost))
-                                    : (isHistorical ? (position.realizedCost || Math.abs(position.totalCost)) : position.totalCost)
+                                (() => {
+                                    const lev = position.leverage && position.leverage > 1 ? position.leverage : 1;
+                                    const absTc = Math.abs(position.totalCost);
+                                    const effectiveCost = lev > 1 ? absTc / lev : absTc;
+                                    if (isHistorical) return position.realizedCost || absTc;
+                                    return effectiveCost;
+                                })()
                             )} />
                         </p>
                     </div>

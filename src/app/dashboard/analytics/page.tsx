@@ -96,7 +96,9 @@ export default async function AnalyticsPage(props: { searchParams: Promise<{ sym
         } else {
             // Long
             pnl = price > 0 ? p.quantity * price - p.totalCost : 0;
-            displayValue = price > 0 ? p.quantity * price : p.totalCost;
+            displayValue = price > 0
+                ? (leverage > 1 ? Math.max(margin + pnl, 0) : p.quantity * price)
+                : (leverage > 1 ? margin : p.totalCost);
         }
 
         const pnlPct = price > 0 && margin > 0 ? (pnl / margin) * 100 : 0;
