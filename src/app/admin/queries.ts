@@ -100,7 +100,7 @@ export async function getUsers(query?: string, sortBy: string = 'joined', order:
                 break
         }
 
-        return await prisma.profiles.findMany({
+        const users = await prisma.profiles.findMany({
             where: query ? {
                 OR: [
                     { full_name: { contains: query, mode: 'insensitive' } },
@@ -108,11 +108,119 @@ export async function getUsers(query?: string, sortBy: string = 'joined', order:
                     { email: { contains: query, mode: 'insensitive' } },
                 ]
             } : undefined,
-            orderBy
+            orderBy: sortBy === 'entries' ? undefined : orderBy
         })
+
+        const userIds = users.map(u => u.id)
+        const counts = await prisma.transactions.groupBy({
+            by: ['user_id'],
+            where: { user_id: { in: userIds } },
+            _count: { id: true }
+        })
+        const countMap = Object.fromEntries(counts.map(c => [c.user_id, c._count.id]))
+        const usersWithCounts = users.map(u => ({ ...u, entry_count: countMap[u.id] || 0 }))
+
+        if (sortBy === 'entries') {
+            usersWithCounts.sort((a, b) =>
+                order === 'desc' ? b.entry_count - a.entry_count : a.entry_count - b.entry_count
+            )
+        }
+
+        return usersWithCounts
     } catch (error: any) {
         console.error("[GetUsers] Error:", error.message)
         return []
+    }
+}
+
+export async function getActivityAverageData() {
+    try {
+        await ensureAdmin()
+        const twelveWeeksAgo = new Date(Date.now() - 12 * 7 * 24 * 60 * 60 * 1000)
+
+        const txs = await prisma.transactions.findMany({
+            where: { created_at: { gte: twelveWeeksAgo } },
+            select: { created_at: true, user_id: true },
+        })
+
+        const grouped: Record<string, { total: number; users: Set<string> }> = {}
+        for (const tx of txs) {
+            const key = getWeekLabel(tx.created_at)
+            if (!grouped[key]) grouped[key] = { total: 0, users: new Set() }
+            grouped[key].total++
+            grouped[key].users.add(tx.user_id)
+        }
+
+        const result: { week: string; promedio: number; total: number }[] = []
+        for (let i = 11; i >= 0; i--) {
+            const d = new Date(Date.now() - i * 7 * 24 * 60 * 60 * 1000)
+            const key = getWeekLabel(d)
+            const label = `${d.getDate()}/${d.getMonth() + 1}`
+            const g = grouped[key]
+            const promedio = g && g.users.size > 0 ? Math.round((g.total / g.users.size) * 10) / 10 : 0
+            result.push({ week: label, promedio, total: g?.total || 0 })
+        }
+
+        const totalEntries = txs.length
+        return { data: result, totalEntries }
+    } catch {
+        return { data: [], totalEntries: 0 }
+    }
+}
+
+export async function getUserActivityDetail(query: string) {
+    try {
+        await ensureAdmin()
+
+        const user = await prisma.profiles.findFirst({
+            where: {
+                OR: [
+                    { full_name: { contains: query, mode: 'insensitive' } },
+                    { email: { contains: query, mode: 'insensitive' } },
+                    { username: { contains: query, mode: 'insensitive' } },
+                ]
+            }
+        })
+
+        if (!user) return null
+
+        const twelveWeeksAgo = new Date(Date.now() - 12 * 7 * 24 * 60 * 60 * 1000)
+        const [totalCount, recentTxs] = await Promise.all([
+            prisma.transactions.count({ where: { user_id: user.id } }),
+            prisma.transactions.findMany({
+                where: { user_id: user.id, created_at: { gte: twelveWeeksAgo } },
+                select: { created_at: true },
+                orderBy: { created_at: 'desc' }
+            })
+        ])
+
+        const grouped: Record<string, number> = {}
+        for (const tx of recentTxs) {
+            const key = getWeekLabel(tx.created_at)
+            grouped[key] = (grouped[key] || 0) + 1
+        }
+
+        const weeklyData: { week: string; entradas: number }[] = []
+        for (let i = 11; i >= 0; i--) {
+            const d = new Date(Date.now() - i * 7 * 24 * 60 * 60 * 1000)
+            const key = getWeekLabel(d)
+            const label = `${d.getDate()}/${d.getMonth() + 1}`
+            weeklyData.push({ week: label, entradas: grouped[key] || 0 })
+        }
+
+        return {
+            user: {
+                id: user.id,
+                name: user.full_name || user.username || user.email || 'Usuario',
+                email: user.email,
+                avatar_url: user.avatar_url,
+                totalEntries: totalCount,
+                lastSeen: user.last_seen,
+            },
+            weeklyData
+        }
+    } catch {
+        return null
     }
 }
 

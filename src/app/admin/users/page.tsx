@@ -67,6 +67,7 @@ export default async function AdminUsersPage({
                             <tr className="border-b border-white/5 bg-white/[0.02]">
                                 <SortHeader field="name" label="Usuario" />
                                 <SortHeader field="status" label="Estado" />
+                                <SortHeader field="entries" label="Entradas" />
                                 <SortHeader field="activity" label="Actividad" />
                                 <SortHeader field="last_seen" label="Última Vez" />
                                 <SortHeader field="joined" label="Unido" />
@@ -102,6 +103,15 @@ export default async function AdminUsersPage({
                                                 FREE
                                             </span>
                                         )}
+                                    </td>
+                                    <td className="px-6 py-5">
+                                        <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold tabular-nums ${
+                                            user.entry_count > 0
+                                                ? 'bg-indigo-500/10 border border-indigo-500/20 text-indigo-300'
+                                                : 'bg-zinc-800/50 border border-white/5 text-zinc-600'
+                                        }`}>
+                                            {user.entry_count}
+                                        </span>
                                     </td>
                                     <td className="px-6 py-5">
                                         <div className="flex items-center gap-1.5">

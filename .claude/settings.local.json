@@ -71,7 +71,10 @@
       "mcp__claude_ai_Vercel__get_deployment_build_logs",
       "PowerShell(cd D:\\\\Github\\\\pragma; $env:VERCEL_TEAM_ID=\"team_hzp9fTvV3WdUmor1I1iPyIYJ\"; npx vercel inspect dpl_DfGuTHuUiEcpree5mXFdAFY5tmMU --scope cruftyys-projects --logs 2>&1 | Select-Object -First 100)",
       "mcp__plugin_vercel_vercel__list_deployments",
-      "Bash(python3 -c ' *)"
+      "Bash(python3 -c ' *)",
+      "Bash(dir D:\\\\github\\\\PRAGMA /s /b)",
+      "Bash(findstr /i admin)",
+      "PowerShell(head *)"
     ]
   }
 }
