@@ -47,9 +47,10 @@ export function UnifiedStatsGrid({ position, livePrice, meta, isLoading }: Props
                 ? Math.max(margin + unrealizedPnl, 0)
                 : currentNocional
         } else {
-            // Long standard
             unrealizedPnl = rawQty * effectivePrice - (position?.totalCost || 0)
-            holdingValue  = rawQty * effectivePrice
+            holdingValue = leverage > 1
+                ? Math.max(margin + unrealizedPnl, 0)  // equity (margen ± PnL) para leveraged long
+                : rawQty * effectivePrice
         }
         // % always over margin (real capital at risk)
         unrealizedPnlPct = margin > 0 ? (unrealizedPnl / margin) * 100 : 0
