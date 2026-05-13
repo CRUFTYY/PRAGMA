@@ -121,7 +121,7 @@ export function TransactionsList({ transactions, portfolios }: TransactionsListP
                                             {tx.price_per_unit ? (
                                                 <PrivacyMask 
                                                     value={tx.currency === 'USD'
-                                                        ? formatCurrency(tx.is_short && tx.leverage && Number(tx.leverage) > 1
+                                                        ? formatCurrency(tx.leverage && Number(tx.leverage) > 1
                                                             ? (tx.quantity * tx.price_per_unit) / Number(tx.leverage)
                                                             : tx.quantity * tx.price_per_unit)
                                                         : `${(tx.quantity * tx.price_per_unit).toLocaleString()} ${tx.currency}`}
