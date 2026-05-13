@@ -236,13 +236,17 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
                 if (txLiqPrice) position.liquidationPrice = txLiqPrice;
 
                 if (tx.deduct_from_cash !== false) {
-                    cashPosition.qty = cashPosition.qty.minus(txValueUSD);
-                    cashPosition.totalCost = cashPosition.totalCost.minus(txValueUSD);
+                    // Long apalancado: solo se debita el margen (nocional / leverage)
+                    const cashDeduction = txLeverage && txLeverage > 1
+                        ? txValueUSD.div(txLeverage)
+                        : txValueUSD;
+                    cashPosition.qty = cashPosition.qty.minus(cashDeduction);
+                    cashPosition.totalCost = cashPosition.totalCost.minus(cashDeduction);
 
                     if (!cashBreakdown.has('USD')) {
                         cashBreakdown.set('USD', { qty: new D(0), label: 'USD' });
                     }
-                    cashBreakdown.get('USD')!.qty = cashBreakdown.get('USD')!.qty.minus(txValueUSD);
+                    cashBreakdown.get('USD')!.qty = cashBreakdown.get('USD')!.qty.minus(cashDeduction);
                 }
             }
         } else if (type === 'SELL') {

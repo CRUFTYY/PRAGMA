@@ -152,6 +152,15 @@ export function usePortfolioMetrics({
                 // Short sin leverage (acciones clásicas): nocional negativo
                 valueUSD = rawValueUSD;
                 posTotalCostUSD = rawTotalCostUSD;
+            } else if (leverage > 1) {
+                // Long apalancado: margen_inicial + PnL (mismo modelo que short)
+                //   margen_inicial = totalCost / leverage
+                //   PnL_long = nocional_actual - nocional_open (gana cuando precio sube)
+                const absTc = rawTotalCostUSD.abs();
+                const pnl = rawValueUSD.minus(rawTotalCostUSD);
+                const marginInicial = absTc.div(leverage);
+                valueUSD = Decimal.max(marginInicial.plus(pnl), new Decimal(0));
+                posTotalCostUSD = marginInicial;
             } else {
                 valueUSD = rawValueUSD;
                 posTotalCostUSD = rawTotalCostUSD;

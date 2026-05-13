@@ -90,7 +90,9 @@ export default async function PositionsPage() {
                     : currentNocional;           // costo de recompra para non-leveraged
             } else {
                 pl = qtyNum * price - pos.totalCost.toNumber();
-                displayValue = qtyNum * price;
+                displayValue = leverage > 1
+                    ? Math.max(margin + pl, 0)  // equity (margen ± PnL) para leveraged long
+                    : qtyNum * price;
             }
 
             const unPlPct = margin === 0 ? 0 : (pl / margin) * 100;
