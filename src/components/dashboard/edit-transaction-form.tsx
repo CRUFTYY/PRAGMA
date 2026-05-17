@@ -7,8 +7,11 @@ import { Database } from '@/lib/database.types'
 import { SmartSearch } from './smart-search'
 import { AssetLogo } from '@/components/ui/asset-logo'
 import { toast } from 'sonner'
-import { Check, Info, TrendingDown, TrendingUp, Zap, AlertTriangle, X } from 'lucide-react'
+import { Check, Info, TrendingDown, TrendingUp, Zap, AlertTriangle, X, Target, Plus } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { OrderBuilder, draftsToLevels, type DraftOrder } from './positions/order-builder'
+import { ActiveOrdersList } from './positions/active-orders-list'
+import { createPositionOrdersAction } from '@/app/dashboard/positions/orders-actions'
 
 type Portfolio = Database['public']['Tables']['portfolios']['Row']
 type Transaction = Database['public']['Tables']['transactions']['Row']
@@ -122,6 +125,12 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
     const [leverage, setLeverage] = useState(initLeverage > 1 ? initLeverage : 1)
     const [liquidationPrice, setLiquidationPrice] = useState((transaction as any).liquidation_price?.toString() ?? '')
 
+    // TP/SL
+    const [showOrderBuilder, setShowOrderBuilder] = useState(false)
+    const [orderDrafts, setOrderDrafts] = useState<DraftOrder[]>([])
+    const [savingOrders, setSavingOrders] = useState(false)
+    const [ordersRefreshKey, setOrdersRefreshKey] = useState(0)
+
     useEffect(() => {
         supabase.from('portfolios').select('*').then(({ data }) => {
             if (data && data.length > 0) setPortfolios(data)
@@ -129,6 +138,35 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
     }, [supabase])
 
     if (!isOpen) return null
+
+    const canHaveOrders = (txType === 'BUY') && assetType !== 'FIAT' && !!transaction.price_per_unit
+
+    const handleSaveOrders = async () => {
+        const levels = draftsToLevels(orderDrafts)
+        if (levels.length === 0) { toast.error('Agregá al menos un nivel TP o SL.'); return }
+        const entryPrice = Number(price) || Number(transaction.price_per_unit) || 0
+        if (entryPrice <= 0) { toast.error('No se pudo determinar el precio de entrada.'); return }
+        setSavingOrders(true)
+        try {
+            await createPositionOrdersAction({
+                portfolio_id: portfolioId,
+                asset_symbol: assetSymbol.toUpperCase(),
+                asset_type: assetType,
+                is_short: isShort,
+                entry_price: entryPrice,
+                source_transaction_id: transaction.id,
+                levels,
+            })
+            toast.success(`${levels.length} orden${levels.length > 1 ? 'es' : ''} guardada${levels.length > 1 ? 's' : ''}`)
+            setOrderDrafts([])
+            setShowOrderBuilder(false)
+            setOrdersRefreshKey(k => k + 1)
+        } catch (e) {
+            toast.error(e instanceof Error ? e.message : 'Error al guardar órdenes')
+        } finally {
+            setSavingOrders(false)
+        }
+    }
 
     const showPositionControls = (txType === 'BUY' || txType === 'SELL') && assetType !== 'FIAT'
 
@@ -513,6 +551,70 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
                                             </span>
                                         </div>
                                     )}
+                                </div>
+                            )}
+                        </div>
+                    )}
+
+                    {/* TP / SL — sólo para operaciones BUY no-FIAT */}
+                    {canHaveOrders && (
+                        <div className="space-y-3">
+                            <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-2">
+                                    <Target className="w-3.5 h-3.5 text-violet-400" />
+                                    <span className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Take Profit / Stop Loss</span>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => setShowOrderBuilder(v => !v)}
+                                    className={cn(
+                                        'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[10px] font-bold border transition-all',
+                                        showOrderBuilder
+                                            ? 'bg-violet-500/15 border-violet-500/30 text-violet-200'
+                                            : 'bg-zinc-800/60 border-zinc-700/50 text-zinc-400 hover:text-white hover:border-zinc-600'
+                                    )}
+                                >
+                                    <Plus className="w-3 h-3" />
+                                    Agregar orden
+                                </button>
+                            </div>
+
+                            {/* Órdenes activas */}
+                            <ActiveOrdersList
+                                symbol={assetSymbol.toUpperCase()}
+                                portfolioId={portfolioId}
+                                refreshKey={ordersRefreshKey}
+                            />
+
+                            {/* Builder colapsable */}
+                            {showOrderBuilder && (
+                                <div className="space-y-2 animate-in fade-in slide-in-from-top-2 duration-200">
+                                    <OrderBuilder
+                                        compact
+                                        drafts={orderDrafts}
+                                        onChange={setOrderDrafts}
+                                        isShort={isShort}
+                                        entryPrice={Number(price) || Number(transaction.price_per_unit) || 0}
+                                        title="Nueva orden condicional"
+                                        subtitle={`Ejecución automática al cruzar el precio mientras la app esté abierta.`}
+                                    />
+                                    <div className="flex gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={() => { setShowOrderBuilder(false); setOrderDrafts([]) }}
+                                            className="flex-1 py-2 text-[11px] font-bold rounded-xl bg-white/5 border border-white/10 text-zinc-400 hover:text-white transition-colors"
+                                        >
+                                            Cancelar
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={handleSaveOrders}
+                                            disabled={savingOrders || orderDrafts.length === 0}
+                                            className="flex-1 py-2 text-[11px] font-extrabold rounded-xl bg-violet-500 text-white hover:bg-violet-400 disabled:opacity-50 transition-colors"
+                                        >
+                                            {savingOrders ? 'Guardando...' : 'Guardar órdenes'}
+                                        </button>
+                                    </div>
                                 </div>
                             )}
                         </div>
