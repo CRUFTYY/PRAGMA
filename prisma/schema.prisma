@@ -105,6 +105,22 @@ model price_alerts {
   @@map("price_alerts")
 }
 
+model trading_sessions {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id      String   @db.Uuid
+  name         String
+  trades       Json     @default("[]")
+  stats        Json     @default("{}")
+  adv_stats    Json     @default("{}")
+  total_pnl    Decimal? @db.Decimal
+  trades_count Int?
+  created_at   DateTime @default(now()) @db.Timestamptz(6)
+  updated_at   DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([user_id], map: "idx_trading_sessions_user")
+  @@map("trading_sessions")
+}
+
 model position_orders {
   id                      String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   user_id                 String                @db.Uuid

@@ -1,136 +1,77 @@
 'use client'
 
-import { TrendingUp, TrendingDown, Target, Zap, Clock, BarChart3, Activity, Award, AlertTriangle, ShieldAlert } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import type { TradeStats, TradeAdvStats } from '@/app/api/trading/analyze/route'
+import type { TradeStats, TradeAdvStats } from '@/lib/trading-analyzer'
 
-function fmt(n: number, prefix = '$') {
-    const abs = Math.abs(n)
-    const s = abs >= 1000
+function n2(v: number) { return v.toFixed(2) }
+function fmtUSDT(v: number) {
+    const abs = Math.abs(v)
+    const s = abs >= 10000
         ? abs.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
         : abs.toFixed(4).replace(/\.?0+$/, '')
-    return `${n < 0 ? '-' : ''}${prefix}${s}`
+    return `${v < 0 ? '−' : ''}$${s}`
 }
 
-function KPICard({
-    label, value, sub, icon: Icon, positive, neutral = false,
-}: {
+type Metric = {
     label: string
     value: string
     sub?: string
-    icon: React.ElementType
-    positive?: boolean
-    neutral?: boolean
-}) {
-    const colorClass = neutral ? 'text-zinc-300' : positive ? 'text-emerald-400' : 'text-red-400'
-    const bgClass = neutral
-        ? 'bg-white/[0.03] border-white/[0.06]'
-        : positive
-            ? 'bg-emerald-500/[0.04] border-emerald-500/[0.12]'
-            : 'bg-red-500/[0.04] border-red-500/[0.12]'
+    sign?: 'pos' | 'neg' | 'neutral'
+}
 
+function Stat({ label, value, sub, sign = 'neutral' }: Metric) {
+    const valueColor = sign === 'pos' ? 'text-emerald-400' : sign === 'neg' ? 'text-red-400' : 'text-white'
     return (
-        <div className={cn('relative rounded-2xl border p-5 flex flex-col gap-3 overflow-hidden group transition-all duration-300 hover:scale-[1.01]', bgClass)}>
-            <div className="flex items-center justify-between">
-                <p className="text-[9px] uppercase tracking-[0.2em] font-black text-zinc-500">{label}</p>
-                <div className={cn('p-1.5 rounded-lg', neutral ? 'bg-white/[0.05]' : positive ? 'bg-emerald-500/10' : 'bg-red-500/10')}>
-                    <Icon className={cn('w-3.5 h-3.5', colorClass)} />
-                </div>
+        <div className="flex flex-col justify-between p-4 border-b border-r border-white/[0.05] last:border-r-0">
+            <p className="text-[8.5px] uppercase tracking-[0.22em] font-bold text-zinc-600 mb-2">{label}</p>
+            <div>
+                <p className={cn('text-xl font-black font-mono tabular-nums tracking-tight leading-none', valueColor)}>
+                    {value}
+                </p>
+                {sub && <p className="text-[10px] text-zinc-600 font-mono mt-1 leading-snug">{sub}</p>}
             </div>
-            <p className={cn('text-2xl font-black font-mono tabular-nums tracking-tight leading-none', colorClass)}>
-                {value}
-            </p>
-            {sub && <p className="text-[10px] text-zinc-600 font-medium leading-snug">{sub}</p>}
         </div>
     )
 }
 
 export function TradingKPIs({ stats, advStats }: { stats: TradeStats; advStats: TradeAdvStats }) {
-    const isPositive = (n: number) => n >= 0
-    const pnlPos = isPositive(stats.totalPnL)
+    const p = stats.totalPnL >= 0 ? 'pos' : 'neg'
+    const rr = advStats.riskRewardRatio
 
     return (
-        <div className="space-y-4">
-            {/* Row 1 — Primary KPIs */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <KPICard
-                    label="PnL Total"
-                    value={fmt(stats.totalPnL)}
-                    sub={`${stats.trades} operaciones`}
-                    icon={pnlPos ? TrendingUp : TrendingDown}
-                    positive={pnlPos}
-                />
-                <KPICard
-                    label="Win Rate"
-                    value={`${stats.winRate.toFixed(1)}%`}
-                    sub={`${stats.winCount}W / ${stats.lossCount}L`}
-                    icon={Target}
-                    positive={stats.winRate >= 50}
-                />
-                <KPICard
-                    label="Profit Factor"
-                    value={stats.profitFactor >= 999 ? '∞' : stats.profitFactor.toFixed(2)}
-                    sub="ganancia / pérdida bruta"
-                    icon={BarChart3}
-                    positive={stats.profitFactor >= 1}
-                    neutral={stats.profitFactor >= 1.5}
-                />
-                <KPICard
-                    label="Expectativa"
-                    value={fmt(advStats.expectedValue)}
-                    sub="por operación"
-                    icon={Activity}
-                    positive={isPositive(advStats.expectedValue)}
-                />
+        <div className="border border-white/[0.05] rounded-xl overflow-hidden">
+            {/* Primary row */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 border-b border-white/[0.05]">
+                <Stat label="PnL Total" value={fmtUSDT(stats.totalPnL)} sub={`${stats.trades} operaciones`} sign={p} />
+                <Stat label="Win Rate" value={`${n2(stats.winRate)}%`} sub={`${stats.winCount}W / ${stats.lossCount}L`} sign={stats.winRate >= 50 ? 'pos' : 'neg'} />
+                <Stat label="Profit Factor" value={stats.profitFactor >= 999 ? '∞' : n2(stats.profitFactor)} sub="ganancia / pérdida bruta" sign={stats.profitFactor >= 1 ? 'pos' : 'neg'} />
+                <Stat label="Expectativa" value={fmtUSDT(advStats.expectedValue)} sub="por operación" sign={advStats.expectedValue >= 0 ? 'pos' : 'neg'} />
             </div>
-
-            {/* Row 2 — Secondary KPIs */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3">
-                <KPICard
-                    label="Mejor Op."
-                    value={fmt(stats.maxGain)}
-                    sub={`${stats.maxGainAsset} · ${stats.maxGainPercent.toFixed(1)}%`}
-                    icon={Award}
-                    positive
-                />
-                <KPICard
-                    label="Peor Op."
-                    value={fmt(advStats.maxLoss)}
-                    sub={`${advStats.maxLossPercent.toFixed(1)}%`}
-                    icon={AlertTriangle}
-                    positive={false}
-                />
-                <KPICard
-                    label="Max Drawdown"
-                    value={fmt(stats.maxDrawdown)}
-                    sub="caída desde el pico"
-                    icon={ShieldAlert}
-                    positive={stats.maxDrawdown < Math.abs(stats.totalPnL) * 0.2}
-                />
-                <KPICard
-                    label="Riesgo/Recomp."
-                    value={`${advStats.riskRewardRatio.toFixed(2)}R`}
-                    sub={`Avg W: ${fmt(advStats.avgWin)} · L: ${fmt(advStats.avgLoss)}`}
-                    icon={Zap}
-                    positive={advStats.riskRewardRatio >= 1}
-                    neutral={advStats.riskRewardRatio >= 2}
-                />
-                <KPICard
-                    label="Duración Media"
+            {/* Secondary row */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 border-b border-white/[0.05]">
+                <Stat label="Mejor Op." value={fmtUSDT(stats.maxGain)} sub={stats.maxGainAsset} sign="pos" />
+                <Stat label="Peor Op." value={fmtUSDT(advStats.maxLoss)} sub={`${n2(advStats.maxLossPercent)}%`} sign="neg" />
+                <Stat label="Max Drawdown" value={fmtUSDT(stats.maxDrawdown)} sign={stats.maxDrawdown < 5 ? 'pos' : 'neg'} />
+                <Stat label="Riesgo / Rdo." value={`${n2(rr)}R`} sub={`W ${fmtUSDT(advStats.avgWin)} · L ${fmtUSDT(advStats.avgLoss)}`} sign={rr >= 1 ? 'pos' : 'neg'} />
+                <Stat
+                    label="Duración media"
                     value={advStats.avgDurationHours < 1
                         ? `${Math.round(advStats.avgDurationHours * 60)}m`
-                        : `${advStats.avgDurationHours.toFixed(1)}h`}
-                    sub="por operación"
-                    icon={Clock}
-                    neutral
+                        : `${n2(advStats.avgDurationHours)}h`}
                 />
-                <KPICard
-                    label="Racha Max."
-                    value={`${advStats.maxWinStreak}W / ${advStats.maxLossStreak}L`}
-                    sub="ganadora / perdedora"
-                    icon={TrendingUp}
-                    positive={advStats.maxWinStreak > advStats.maxLossStreak}
-                />
+                <Stat label="Racha máx." value={`${advStats.maxWinStreak}W / ${advStats.maxLossStreak}L`} sub="ganadora / perdedora" />
+            </div>
+            {/* Tertiary row — asset summary */}
+            <div className="px-4 py-3 flex flex-wrap gap-x-6 gap-y-1.5 bg-white/[0.01]">
+                {Object.entries(stats.byAsset).sort((a, b) => b[1].pnl - a[1].pnl).map(([asset, d]) => (
+                    <div key={asset} className="flex items-center gap-2">
+                        <span className="text-[10px] font-bold text-zinc-400 font-mono">{asset}</span>
+                        <span className={cn('text-[10px] font-black font-mono tabular-nums', d.pnl >= 0 ? 'text-emerald-400' : 'text-red-400')}>
+                            {d.pnl >= 0 ? '+' : ''}${Math.abs(d.pnl).toFixed(2)}
+                        </span>
+                        <span className="text-[9px] text-zinc-700 font-mono">{d.count} ops</span>
+                    </div>
+                ))}
             </div>
         </div>
     )
