@@ -2,12 +2,13 @@
 
 import React, { useState, useTransition } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Share2, Lock, Unlock, ArrowRight } from 'lucide-react'
+import { Share2, Lock, Unlock, ArrowRight, Target } from 'lucide-react'
 import { formatCurrency, formatPrice, SerializedAssetPosition } from '@/lib/finance'
 import { cleanSymbol } from '@/lib/utils'
 import { PrivacyMask } from '@/components/ui/privacy-mask'
 import { PositionDetailPanel } from '@/components/dashboard/positions/position-detail-panel'
 import { ShareCardModal } from '@/components/dashboard/positions/share-card-modal'
+import { useOrdersCount } from '@/components/dashboard/positions/orders-count-provider'
 import { useSettings } from '@/context/price-context'
 
 interface Props {
@@ -22,6 +23,7 @@ export function PositionCard({ position, portfolioId, isHistorical = false, hist
     const { privacyMode, togglePrivacyMode } = useSettings()
     const [isDetailOpen, setIsDetailOpen] = useState(false)
     const [isShareOpen, setIsShareOpen] = useState(false)
+    const pendingOrdersCount = useOrdersCount(position.symbol)
 
     const pnl = isHistorical ? (position.realizedPL || 0) : (position.unrealizedPL || 0)
     const isPositive = pnl >= 0
@@ -94,18 +96,32 @@ export function PositionCard({ position, portfolioId, isHistorical = false, hist
                     </div>
                 </div>
 
-                {/* Status Badge */}
-                <div className={`px-2.5 py-1 rounded-full text-[9px] font-bold uppercase tracking-widest flex items-center gap-1.5 border backdrop-blur-md transition-colors ${
-                    isHistorical 
-                        ? 'bg-zinc-500/10 text-zinc-400 border-white/5' 
-                        : 'bg-white/[0.05] text-white border-white/10'
-                }`}>
-                    {!isHistorical && (
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 relative flex items-center justify-center">
-                            <span className="absolute animate-ping w-full h-full rounded-full bg-emerald-400 opacity-75"></span>
-                        </span>
+                <div className="flex flex-col items-end gap-1.5">
+                    {/* Status Badge */}
+                    <div className={`px-2.5 py-1 rounded-full text-[9px] font-bold uppercase tracking-widest flex items-center gap-1.5 border backdrop-blur-md transition-colors ${
+                        isHistorical
+                            ? 'bg-zinc-500/10 text-zinc-400 border-white/5'
+                            : 'bg-white/[0.05] text-white border-white/10'
+                    }`}>
+                        {!isHistorical && (
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 relative flex items-center justify-center">
+                                <span className="absolute animate-ping w-full h-full rounded-full bg-emerald-400 opacity-75"></span>
+                            </span>
+                        )}
+                        {isHistorical ? 'Histórico' : 'Activo'}
+                    </div>
+                    {/* TP/SL Badge */}
+                    {!isHistorical && pendingOrdersCount > 0 && (
+                        <button
+                            type="button"
+                            onClick={() => setIsDetailOpen(true)}
+                            title={`${pendingOrdersCount} orden${pendingOrdersCount > 1 ? 'es' : ''} TP/SL activa${pendingOrdersCount > 1 ? 's' : ''}`}
+                            className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-widest flex items-center gap-1 border bg-violet-500/10 border-violet-500/25 text-violet-300 hover:bg-violet-500/20 hover:border-violet-500/40 transition-colors"
+                        >
+                            <Target className="w-2.5 h-2.5" />
+                            {pendingOrdersCount} TP/SL
+                        </button>
                     )}
-                    {isHistorical ? 'Histórico' : 'Activo'}
                 </div>
             </div>
 
