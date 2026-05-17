@@ -3,10 +3,14 @@
 import React, { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
-import { X, AlertTriangle } from 'lucide-react'
+import { X, AlertTriangle, Target } from 'lucide-react'
+import { toast } from 'sonner'
 import { formatCurrency, SerializedAssetPosition, EnrichedTransaction } from '@/lib/finance'
 import { closePositionAction, getMarketPriceAction } from '@/app/dashboard/positions/actions'
+import { createPositionOrdersAction } from '@/app/dashboard/positions/orders-actions'
 import { PrivacyMask } from '@/components/ui/privacy-mask'
+import { OrderBuilder, draftsToLevels, type DraftOrder } from '@/components/dashboard/positions/order-builder'
+import { ActiveOrdersList } from '@/components/dashboard/positions/active-orders-list'
 
 interface Props {
     position: SerializedAssetPosition
@@ -23,6 +27,10 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
     const [sellQuantity, setSellQuantity] = useState<number | ''>(position.quantity)
     const [isFetchingPrice, setIsFetchingPrice] = useState(false)
     const [isPending, startTransition] = useTransition()
+    const [isOrdering, setIsOrdering] = useState(false)
+    const [orderDrafts, setOrderDrafts] = useState<DraftOrder[]>([])
+    const [ordersRefreshKey, setOrdersRefreshKey] = useState(0)
+    const [savingOrders, setSavingOrders] = useState(false)
     const router = useRouter()
 
     // Reset fields when opening/closing the sell form
@@ -64,6 +72,39 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
         const price = await getMarketPriceAction(position.symbol)
         setClosePrice(price)
         setIsFetchingPrice(false)
+    }
+
+    const handleSaveOrders = async () => {
+        const levels = draftsToLevels(orderDrafts)
+        if (levels.length === 0) {
+            toast.error('Agregá al menos un nivel TP o SL.')
+            return
+        }
+        const entry = currentPrice && currentPrice > 0 ? currentPrice : position.averageCost
+        if (!entry || entry <= 0) {
+            toast.error('No se pudo determinar un precio de referencia.')
+            return
+        }
+        setSavingOrders(true)
+        try {
+            await createPositionOrdersAction({
+                portfolio_id: portfolioId,
+                asset_symbol: position.symbol,
+                asset_type: position.type,
+                is_short: isShortPosition,
+                entry_price: entry,
+                levels,
+            })
+            toast.success(`${levels.length} orden${levels.length > 1 ? 'es' : ''} guardada${levels.length > 1 ? 's' : ''}`)
+            setOrderDrafts([])
+            setIsOrdering(false)
+            setOrdersRefreshKey(k => k + 1)
+            router.refresh()
+        } catch (e) {
+            toast.error(e instanceof Error ? e.message : 'No se pudieron guardar las órdenes')
+        } finally {
+            setSavingOrders(false)
+        }
     }
 
     const handleCloseSubmit = () => {
@@ -190,6 +231,21 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
                                     <p className="text-sm font-mono font-bold text-white tracking-tight"><PrivacyMask value={absQty.toFixed(4)} /></p>
                                 </div>
                             </div>
+
+                            {/* Órdenes Condicionales — sólo en posiciones abiertas */}
+                            {!isHistorical && portfolioId !== 'global' && (
+                                <div className="mb-6">
+                                    <h4 className="text-[13px] font-bold text-white mb-4 pb-3 border-b border-white/[0.08] flex items-center gap-2">
+                                        <Target className="w-3.5 h-3.5 text-violet-400" />
+                                        Take Profit / Stop Loss
+                                    </h4>
+                                    <ActiveOrdersList
+                                        symbol={position.symbol}
+                                        portfolioId={portfolioId}
+                                        refreshKey={ordersRefreshKey}
+                                    />
+                                </div>
+                            )}
 
                             {/* Actividad Reciente List */}
                             <div className="flex flex-col flex-1">
@@ -318,16 +374,64 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
                                 </motion.div>
                             )}
 
-                            <div className="grid grid-cols-2 gap-3">
-                                <button 
+                            {/* Builder TP/SL colapsable */}
+                            {!isHistorical && portfolioId !== 'global' && isOrdering && (
+                                <motion.div
+                                    initial={{ opacity: 0, height: 0, marginBottom: 0 }}
+                                    animate={{ opacity: 1, height: 'auto', marginBottom: 20 }}
+                                    exit={{ opacity: 0, height: 0, marginBottom: 0 }}
+                                    className="overflow-hidden"
+                                >
+                                    <OrderBuilder
+                                        compact
+                                        drafts={orderDrafts}
+                                        onChange={setOrderDrafts}
+                                        isShort={isShortPosition}
+                                        entryPrice={currentPrice && currentPrice > 0 ? currentPrice : position.averageCost}
+                                        title="Programar TP / SL"
+                                        subtitle="Se evalúan automáticamente con el precio en vivo mientras tengas la app abierta."
+                                    />
+                                    <div className="flex gap-2 mt-3">
+                                        <button
+                                            type="button"
+                                            onClick={() => { setIsOrdering(false); setOrderDrafts([]) }}
+                                            className="flex-1 py-2.5 text-[11px] font-bold rounded-xl bg-white/5 border border-white/10 text-zinc-400 hover:text-white"
+                                        >
+                                            Cancelar
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={handleSaveOrders}
+                                            disabled={savingOrders || orderDrafts.length === 0}
+                                            className="flex-1 py-2.5 text-[11px] font-extrabold rounded-xl bg-violet-500 text-white hover:bg-violet-400 disabled:opacity-50 transition-colors"
+                                        >
+                                            {savingOrders ? 'Guardando...' : 'Guardar órdenes'}
+                                        </button>
+                                    </div>
+                                </motion.div>
+                            )}
+
+                            <div className="grid grid-cols-3 gap-2">
+                                <button
                                     onClick={() => setIsClosing(!isClosing)}
-                                    className={`py-3.5 rounded-xl text-[13px] font-bold transition-all border ${isClosing ? 'bg-white/5 border-white/10 text-white' : 'bg-[#1A1A1F] border-white/5 text-zinc-300 hover:text-white hover:border-white/20'}`}
+                                    className={`py-3.5 rounded-xl text-[12px] font-bold transition-all border ${isClosing ? 'bg-white/5 border-white/10 text-white' : 'bg-[#1A1A1F] border-white/5 text-zinc-300 hover:text-white hover:border-white/20'}`}
                                 >
                                     {isShortPosition ? 'Cubrir' : 'Vender'}
                                 </button>
+                                {!isHistorical && portfolioId !== 'global' ? (
+                                    <button
+                                        onClick={() => setIsOrdering(o => !o)}
+                                        className={`py-3.5 rounded-xl text-[12px] font-bold transition-all border flex items-center justify-center gap-1.5 ${isOrdering ? 'bg-violet-500/15 border-violet-500/30 text-violet-200' : 'bg-[#1A1A1F] border-white/5 text-zinc-300 hover:text-white hover:border-violet-500/20'}`}
+                                    >
+                                        <Target className="w-3.5 h-3.5" />
+                                        TP/SL
+                                    </button>
+                                ) : (
+                                    <div />
+                                )}
                                 <button
                                     onClick={() => { onClose(); router.push(`/dashboard/transactions/add?symbol=${position.symbol}&type=BUY`) }}
-                                    className="py-3.5 rounded-xl bg-emerald-500 text-black border border-emerald-400/50 shadow-[0_0_20px_rgba(52,211,153,0.2)] hover:bg-emerald-400 hover:shadow-[0_0_25px_rgba(52,211,153,0.3)] text-[13px] font-extrabold transition-all"
+                                    className="py-3.5 rounded-xl bg-emerald-500 text-black border border-emerald-400/50 shadow-[0_0_20px_rgba(52,211,153,0.2)] hover:bg-emerald-400 hover:shadow-[0_0_25px_rgba(52,211,153,0.3)] text-[12px] font-extrabold transition-all"
                                 >
                                     Comprar
                                 </button>

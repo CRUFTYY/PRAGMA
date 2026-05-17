@@ -8,6 +8,8 @@ import { SidebarProvider } from '@/context/sidebar-context'
 import { DEFAULT_RATES } from '@/lib/exchange'
 
 import { AlertManager } from '@/components/dashboard/alerts/alert-manager'
+import { OrdersWatcher } from '@/components/dashboard/positions/orders-watcher'
+import { OrdersCountProvider } from '@/components/dashboard/positions/orders-count-provider'
 import { OnboardingTour } from '@/components/dashboard/onboarding-tour'
 import Footer from '@/components/footer'
 import { OfflineBanner } from '@/components/dashboard/offline-banner'
@@ -118,6 +120,7 @@ export default async function DashboardLayout({
             initialPrivacyMode={profile?.privacy_mode || false}
             initialPreferredFx={profile?.preferred_fx || 'mep'}
         >
+            <OrdersCountProvider>
             <DashboardShell>
                 {/* Navigation (Desktop Sidebar + Mobile Header/Menu) */}
                 <DashboardNav userEmail={user?.email} activePortfolioId={activePortfolioId} isPro={profile?.is_pro} />
@@ -129,6 +132,7 @@ export default async function DashboardLayout({
                     {!profile?.is_pro && <UpgradeBanner />}
                     <OnboardingTour hasSeenOnboarding={profile?.has_seen_onboarding} />
                     <AlertManager />
+                    <OrdersWatcher />
                     <div id="tour-welcome" className="flex-1 p-4 md:p-[var(--space-8)] space-y-[var(--space-8)]">
                         <div className="max-w-[var(--content-max-width)] mx-auto">
                             {children}
@@ -137,6 +141,7 @@ export default async function DashboardLayout({
                     <Footer />
                 </main>
             </DashboardShell>
+            </OrdersCountProvider>
         </PriceProvider>
         </SidebarProvider>
         </>

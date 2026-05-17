@@ -9,6 +9,8 @@ import { AssetLogo } from '@/components/ui/asset-logo'
 import { ThesisInput } from './thesis-input'
 import { InvestmentThesis } from '@/types/thesis'
 import { transactionSchema } from '@/lib/validations/transaction'
+import { OrderBuilder, draftsToLevels, type DraftOrder } from './positions/order-builder'
+import { createPositionOrdersAction } from '@/app/dashboard/positions/orders-actions'
 import { toast } from 'sonner'
 import { Check, Info, TrendingDown, TrendingUp, Plus, Trash2, Layers, Zap, ChevronDown, ChevronUp, X, AlertTriangle, ChevronsUp, ArrowDownToLine } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -133,6 +135,7 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
     const [liquidationPrice, setLiquidationPrice] = useState('')
 
     const [thesis, setThesis] = useState<Partial<InvestmentThesis>>({})
+    const [orderDrafts, setOrderDrafts] = useState<DraftOrder[]>([])
     const [maxLoading, setMaxLoading] = useState(false)
     const [priceLoading, setPriceLoading] = useState(false)
 
@@ -359,6 +362,28 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
             if (thesisError) {
                 console.error("Error saving thesis:", thesisError)
                 toast.warning("Operación registrada, pero no se pudo guardar la tesis: " + thesisError.message)
+            }
+        }
+
+        // Persistir TP/SL si el usuario los configuró (sólo apertura: BUY no-FIAT con precio)
+        const canHaveOrders = txType === 'BUY' && assetType !== 'FIAT' && !!validData.price_per_unit
+        if (canHaveOrders && orderDrafts.length > 0 && data) {
+            const levels = draftsToLevels(orderDrafts)
+            if (levels.length > 0) {
+                try {
+                    await createPositionOrdersAction({
+                        portfolio_id: validData.portfolio_id,
+                        asset_symbol: validData.asset_symbol,
+                        asset_type: validData.asset_type,
+                        is_short: validData.is_short ?? false,
+                        entry_price: validData.price_per_unit,
+                        source_transaction_id: data.id,
+                        levels,
+                    })
+                    toast.success(`${levels.length} orden${levels.length > 1 ? 'es' : ''} TP/SL programada${levels.length > 1 ? 's' : ''}`)
+                } catch (err) {
+                    toast.warning('Transacción registrada, pero las órdenes TP/SL fallaron: ' + (err instanceof Error ? err.message : 'error'))
+                }
             }
         }
 
@@ -1003,6 +1028,20 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
                                 </div>
                             </div>
                         )}
+                    </div>
+                )}
+
+                {/* TP/SL — sólo apertura (BUY no-FIAT) en modo único */}
+                {!batchMode && txType === 'BUY' && assetType !== 'FIAT' && (
+                    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+                        <OrderBuilder
+                            drafts={orderDrafts}
+                            onChange={setOrderDrafts}
+                            isShort={isShort}
+                            entryPrice={parseFloat(price) || 0}
+                            title="Órdenes Condicionales (TP / SL)"
+                            subtitle={`Se ejecutan automáticamente cuando el precio cruza el nivel definido. Soporta múltiples take-profits escalonados. ${isShort ? 'En short, los niveles van invertidos respecto a long.' : ''}`}
+                        />
                     </div>
                 )}
 
