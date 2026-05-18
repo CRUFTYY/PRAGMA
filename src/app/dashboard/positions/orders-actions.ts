@@ -2,6 +2,7 @@
 
 import { createClient } from '@/lib/supabase-server'
 import { getAssetPrice } from '@/lib/prices'
+import { sanitizeSymbolForYahoo } from '@/lib/market'
 import { revalidatePath } from 'next/cache'
 import {
     createPositionOrdersSchema,
@@ -455,4 +456,170 @@ export async function evaluatePendingOrdersAction(): Promise<{
     }
 
     return { checked: orders.length, triggered, failed, details }
+}
+
+// ─── Historical backcheck ─────────────────────────────────────────────────────
+
+export type HistoricalHit = {
+    orderId: string
+    kind: PositionOrderKind
+    trigger_price: number
+    hit_date: string        // ISO date string of the first candle that crossed
+    hit_price: number       // actual high or low that crossed
+}
+
+/**
+ * Fetches daily OHLC from Yahoo Finance between openDate and now,
+ * then checks which TP/SL orders had their trigger crossed historically.
+ * Returns a list of hits — the caller can decide to auto-execute or warn.
+ */
+export async function checkHistoricalOrdersAction(params: {
+    symbol: string
+    is_short: boolean
+    openDate: string       // ISO date — the position's first BUY date
+    orders: { id: string; kind: PositionOrderKind; trigger_price: number }[]
+}): Promise<{ hits: HistoricalHit[]; error?: string }> {
+    if (!params.orders.length) return { hits: [] }
+
+    const period1 = Math.floor(new Date(params.openDate).getTime() / 1000)
+    const period2 = Math.floor(Date.now() / 1000)
+
+    const yfSymbol = sanitizeSymbolForYahoo(params.symbol)
+    const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(yfSymbol)}?interval=1d&period1=${period1}&period2=${period2}`
+
+    try {
+        const res = await fetch(url, {
+            headers: {
+                'User-Agent': 'Mozilla/5.0',
+                'Accept': '*/*',
+                'Referer': 'https://finance.yahoo.com/',
+            },
+            next: { revalidate: 300 },
+        })
+        if (!res.ok) return { hits: [], error: `Yahoo Finance ${res.status}` }
+
+        const json = await res.json()
+        const result = json?.chart?.result?.[0]
+        if (!result) return { hits: [], error: 'Sin datos históricos' }
+
+        const timestamps: number[] = result.timestamp ?? []
+        const quote = result.indicators?.quote?.[0] ?? {}
+        const highs: (number | null)[] = quote.high ?? []
+        const lows: (number | null)[] = quote.low ?? []
+
+        const hits: HistoricalHit[] = []
+
+        for (const order of params.orders) {
+            for (let i = 0; i < timestamps.length; i++) {
+                const high = highs[i]
+                const low  = lows[i]
+                if (high == null || low == null) continue
+
+                let crossed = false
+                let hitPrice = 0
+
+                if (!params.is_short) {
+                    if (order.kind === 'TAKE_PROFIT' && high >= order.trigger_price) {
+                        crossed = true; hitPrice = high
+                    } else if (order.kind === 'STOP_LOSS' && low <= order.trigger_price) {
+                        crossed = true; hitPrice = low
+                    }
+                } else {
+                    // Short: TP = price drops below trigger, SL = price rises above
+                    if (order.kind === 'TAKE_PROFIT' && low <= order.trigger_price) {
+                        crossed = true; hitPrice = low
+                    } else if (order.kind === 'STOP_LOSS' && high >= order.trigger_price) {
+                        crossed = true; hitPrice = high
+                    }
+                }
+
+                if (crossed) {
+                    const hitDate = new Date(timestamps[i] * 1000).toISOString()
+                    hits.push({ orderId: order.id, kind: order.kind, trigger_price: order.trigger_price, hit_date: hitDate, hit_price: hitPrice })
+                    break  // first hit only per order
+                }
+            }
+        }
+
+        return { hits }
+    } catch (e) {
+        console.error('[checkHistoricalOrders]', e)
+        return { hits: [], error: e instanceof Error ? e.message : 'Error' }
+    }
+}
+
+/**
+ * Evalúa inmediatamente las órdenes recién creadas contra el precio actual.
+ * Para posiciones existentes que ya pueden tener el precio en zona de TP/SL.
+ */
+export async function evaluateNewOrdersImmediately(orderIds: string[]): Promise<{
+    triggered: number
+    details: { symbol: string; reason: string }[]
+}> {
+    if (!orderIds.length) return { triggered: 0, details: [] }
+
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return { triggered: 0, details: [] }
+
+    const { data: orders } = await supabase
+        .from('position_orders')
+        .select('id, asset_symbol, kind, is_short, trigger_price')
+        .in('id', orderIds)
+        .eq('user_id', user.id)
+        .eq('status', 'PENDING')
+
+    if (!orders?.length) return { triggered: 0, details: [] }
+
+    const symbols = Array.from(new Set(orders.map(o => o.asset_symbol)))
+    const priceResults = await Promise.allSettled(
+        symbols.map(async s => ({ symbol: s, price: await getAssetPrice(s) }))
+    )
+    const prices = new Map<string, number>()
+    for (const r of priceResults) {
+        if (r.status === 'fulfilled' && r.value.price > 0) {
+            prices.set(r.value.symbol, r.value.price)
+        }
+    }
+
+    const toFire = orders.filter(o => {
+        const price = prices.get(o.asset_symbol)
+        if (!price) return false
+        return shouldTriggerOrder({
+            kind: o.kind as PositionOrderKind,
+            is_short: !!o.is_short,
+            trigger_price: toNum(o.trigger_price),
+            current_price: price,
+        })
+    })
+
+    if (!toFire.length) return { triggered: 0, details: [] }
+
+    const results = await Promise.allSettled(
+        toFire.map(o =>
+            executeOrderWithPrice({
+                orderId: o.id,
+                livePrice: prices.get(o.asset_symbol)!,
+                supabase,
+                userId: user.id,
+            })
+        )
+    )
+
+    let triggered = 0
+    const details: { symbol: string; reason: string }[] = []
+    for (let i = 0; i < results.length; i++) {
+        const r = results[i]
+        if (r.status === 'fulfilled' && r.value.triggered) triggered++
+        else if (r.status === 'rejected') {
+            details.push({ symbol: toFire[i].asset_symbol, reason: r.reason?.message ?? 'error' })
+        }
+    }
+
+    if (triggered > 0) {
+        revalidatePath('/dashboard/positions')
+        revalidatePath('/dashboard')
+    }
+
+    return { triggered, details }
 }
