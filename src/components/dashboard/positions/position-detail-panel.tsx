@@ -3,11 +3,16 @@
 import React, { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
-import { X, AlertTriangle, Target } from 'lucide-react'
+import { X, AlertTriangle, Target, History } from 'lucide-react'
 import { toast } from 'sonner'
 import { formatCurrency, SerializedAssetPosition, EnrichedTransaction } from '@/lib/finance'
 import { closePositionAction, getMarketPriceAction } from '@/app/dashboard/positions/actions'
-import { createPositionOrdersAction } from '@/app/dashboard/positions/orders-actions'
+import {
+    createPositionOrdersAction,
+    evaluateNewOrdersImmediately,
+    checkHistoricalOrdersAction,
+    type HistoricalHit,
+} from '@/app/dashboard/positions/orders-actions'
 import { PrivacyMask } from '@/components/ui/privacy-mask'
 import { OrderBuilder, draftsToLevels, type DraftOrder } from '@/components/dashboard/positions/order-builder'
 import { ActiveOrdersList } from '@/components/dashboard/positions/active-orders-list'
@@ -31,6 +36,7 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
     const [orderDrafts, setOrderDrafts] = useState<DraftOrder[]>([])
     const [ordersRefreshKey, setOrdersRefreshKey] = useState(0)
     const [savingOrders, setSavingOrders] = useState(false)
+    const [historicalHits, setHistoricalHits] = useState<HistoricalHit[]>([])
     const router = useRouter()
 
     // Reset fields when opening/closing the sell form
@@ -76,18 +82,14 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
 
     const handleSaveOrders = async () => {
         const levels = draftsToLevels(orderDrafts)
-        if (levels.length === 0) {
-            toast.error('Agregá al menos un nivel TP o SL.')
-            return
-        }
+        if (levels.length === 0) { toast.error('Agregá al menos un nivel TP o SL.'); return }
         const entry = currentPrice && currentPrice > 0 ? currentPrice : position.averageCost
-        if (!entry || entry <= 0) {
-            toast.error('No se pudo determinar un precio de referencia.')
-            return
-        }
+        if (!entry || entry <= 0) { toast.error('No se pudo determinar un precio de referencia.'); return }
+
         setSavingOrders(true)
+        setHistoricalHits([])
         try {
-            await createPositionOrdersAction({
+            const created = await createPositionOrdersAction({
                 portfolio_id: portfolioId,
                 asset_symbol: position.symbol,
                 asset_type: position.type,
@@ -95,10 +97,50 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
                 entry_price: entry,
                 levels,
             })
-            toast.success(`${levels.length} orden${levels.length > 1 ? 'es' : ''} guardada${levels.length > 1 ? 's' : ''}`)
+
+            toast.success(`${created.length} orden${created.length > 1 ? 'es' : ''} guardada${created.length > 1 ? 's' : ''}`)
             setOrderDrafts([])
             setIsOrdering(false)
             setOrdersRefreshKey(k => k + 1)
+
+            const createdIds = created.map(o => o.id)
+
+            // Chequeo inmediato: ¿el precio actual ya cruzó algún nivel?
+            const immediateResult = await evaluateNewOrdersImmediately(createdIds)
+            if (immediateResult.triggered > 0) {
+                toast.success(
+                    `🎯 ${immediateResult.triggered} orden${immediateResult.triggered > 1 ? 'es' : ''} ejecutada${immediateResult.triggered > 1 ? 's' : ''} inmediatamente`,
+                    { description: 'El precio actual ya estaba en zona TP/SL.' }
+                )
+                router.refresh()
+                return  // órdenes ejecutadas → no hace falta backcheck histórico
+            }
+
+            // Backcheck histórico: ¿tocó el nivel desde que abrió la posición?
+            const openDate = history
+                .filter((tx: any) => {
+                    const type = (tx.transaction_type || tx.type || '').toUpperCase()
+                    return type === 'BUY' || type === 'TRANSFER_IN'
+                })
+                .sort((a: any, b: any) => new Date(a.executed_at).getTime() - new Date(b.executed_at).getTime())[0]
+                ?.executed_at
+
+            if (openDate) {
+                const { hits } = await checkHistoricalOrdersAction({
+                    symbol: position.symbol,
+                    is_short: isShortPosition,
+                    openDate,
+                    orders: created.map(o => ({ id: o.id, kind: o.kind, trigger_price: o.trigger_price })),
+                })
+                if (hits.length > 0) {
+                    setHistoricalHits(hits)
+                    toast.warning(
+                        `⚠️ ${hits.length} nivel${hits.length > 1 ? 'es' : ''} ya fue${hits.length > 1 ? 'ron' : ''} cruzado${hits.length > 1 ? 's' : ''} históricamente`,
+                        { description: 'El precio tocó la zona TP/SL desde que abriste la posición.' }
+                    )
+                }
+            }
+
             router.refresh()
         } catch (e) {
             toast.error(e instanceof Error ? e.message : 'No se pudieron guardar las órdenes')
@@ -244,6 +286,34 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
                                         portfolioId={portfolioId}
                                         refreshKey={ordersRefreshKey}
                                     />
+                                </div>
+                            )}
+
+                            {/* Histórico TP/SL cruzado */}
+                            {historicalHits.length > 0 && (
+                                <div className="mb-6 space-y-2">
+                                    <h4 className="text-[13px] font-bold text-white pb-3 border-b border-white/[0.08] flex items-center gap-2">
+                                        <History className="w-3.5 h-3.5 text-amber-400" />
+                                        Niveles cruzados históricamente
+                                    </h4>
+                                    {historicalHits.map(hit => (
+                                        <div key={hit.orderId} className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-amber-500/[0.06] border border-amber-500/20">
+                                            <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                                            <div className="flex-1 min-w-0">
+                                                <p className="text-[10px] font-black uppercase tracking-widest text-amber-300">
+                                                    {hit.kind === 'TAKE_PROFIT' ? 'Take Profit' : 'Stop Loss'} cruzado
+                                                </p>
+                                                <p className="text-[11px] text-zinc-400 font-mono mt-0.5">
+                                                    Nivel {formatCurrency(hit.trigger_price)} · cruzado el{' '}
+                                                    {new Date(hit.hit_date).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' })}
+                                                    {' '}(precio: {formatCurrency(hit.hit_price)})
+                                                </p>
+                                            </div>
+                                        </div>
+                                    ))}
+                                    <p className="text-[10px] text-zinc-600 leading-relaxed px-1">
+                                        El watcher solo ejecuta órdenes en tiempo real mientras la app está abierta. Estos niveles fueron cruzados antes de que se configurara el TP/SL.
+                                    </p>
                                 </div>
                             )}
 
