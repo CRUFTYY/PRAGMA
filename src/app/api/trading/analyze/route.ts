@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { analyzeRaw } from '@/lib/trading-analyzer'
 
-export type { CompletedTrade, TradeStats, TradeAdvStats } from '@/lib/trading-analyzer'
+export type { CompletedTrade, TradeStats, TradeAdvStats, SerializableRawTx } from '@/lib/trading-analyzer'
 
 export async function POST(req: NextRequest) {
     try {
