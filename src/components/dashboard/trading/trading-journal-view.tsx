@@ -1,8 +1,8 @@
 'use client'
 
-import { useState, useTransition, useEffect, useRef } from 'react'
+import { useState, useTransition, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Loader2, RotateCcw, Save, Plus, Trash2, ChevronRight } from 'lucide-react'
+import { Loader2, RotateCcw, Save, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { TradingKPIs } from './trading-kpis'
 import { TradingCharts } from './trading-charts'
@@ -12,9 +12,14 @@ import {
     deleteSessionAction, appendToSessionAction,
     type SessionSummary, type SessionFull,
 } from '@/app/dashboard/trading/sessions-actions'
-import type { CompletedTrade, TradeStats, TradeAdvStats } from '@/lib/trading-analyzer'
+import type { CompletedTrade, TradeStats, TradeAdvStats, SerializableRawTx } from '@/lib/trading-analyzer'
 
-type AnalysisResult = { trades: CompletedTrade[]; stats: TradeStats; advStats: TradeAdvStats }
+type AnalysisResult = {
+    trades: CompletedTrade[]
+    stats: TradeStats
+    advStats: TradeAdvStats
+    pendingOpeners: SerializableRawTx[]
+}
 
 function pnlColor(n: number) { return n >= 0 ? 'text-emerald-400' : 'text-red-400' }
 function fmtPnl(n: number) { return `${n >= 0 ? '+' : ''}$${Math.abs(n).toFixed(2)}` }
@@ -29,12 +34,12 @@ export function TradingJournalView() {
     const [showAppend, setShowAppend] = useState(false)
     const [appendData, setAppendData] = useState('')
     const [isPending, startTransition] = useTransition()
-    const textareaRef = useRef<HTMLTextAreaElement>(null)
 
     useEffect(() => {
         listSessionsAction().then(setSessions)
     }, [])
 
+    // ── Analyze fresh data ────────────────────────────────────────────────────
     const analyze = () => {
         if (!rawData.trim()) { toast.error('Pegá datos antes de analizar.'); return }
         startTransition(async () => {
@@ -46,65 +51,97 @@ export function TradingJournalView() {
                 })
                 const json = await res.json()
                 if (!json.success) throw new Error(json.error)
-                setResult(json.data)
+                setResult({ ...json.data, pendingOpeners: json.data.pendingOpeners ?? [] })
                 setActiveSession(null)
-                toast.success(`${json.data.trades.length} operaciones analizadas`)
+                const po = json.data.pendingOpeners?.length ?? 0
+                toast.success(
+                    `${json.data.trades.length} operaciones analizadas` +
+                    (po > 0 ? ` · ${po} posición${po > 1 ? 'es' : ''} abierta${po > 1 ? 's' : ''} guardada${po > 1 ? 's' : ''}` : '')
+                )
             } catch (e) { toast.error(e instanceof Error ? e.message : 'Error al analizar') }
         })
     }
 
+    // ── Save new session ──────────────────────────────────────────────────────
     const saveSession = () => {
         if (!result) return
         const name = sessionName.trim() || autoName(result)
         startTransition(async () => {
-            const res = await saveSessionAction({ name, trades: result.trades, stats: result.stats, advStats: result.advStats })
+            const res = await saveSessionAction({
+                name,
+                trades: result.trades,
+                stats: result.stats,
+                advStats: result.advStats,
+                pendingOpeners: result.pendingOpeners,
+            })
             if ('error' in res) { toast.error(res.error); return }
-            toast.success(`Sesión "${name}" guardada`)
+            // Set activeSession so "Agregar operaciones" is immediately available
+            setActiveSession(res)
             setShowSaveInput(false)
             setSessionName('')
+            toast.success(`Sesión "${name}" guardada`)
             const updated = await listSessionsAction()
             setSessions(updated)
         })
     }
 
+    // ── Load existing session ─────────────────────────────────────────────────
     const loadSession = (id: string) => {
         startTransition(async () => {
             const s = await loadSessionAction(id)
             if (!s) { toast.error('No se pudo cargar la sesión'); return }
             setActiveSession(s)
-            setResult({ trades: s.trades, stats: s.stats, advStats: s.advStats })
+            setResult({ trades: s.trades, stats: s.stats, advStats: s.advStats, pendingOpeners: s.pendingOpeners })
             setRawData('')
+            setShowSaveInput(false)
+            setShowAppend(false)
         })
     }
 
+    // ── Delete session ────────────────────────────────────────────────────────
     const deleteSession = (id: string, name: string) => {
         startTransition(async () => {
             await deleteSessionAction(id)
-            toast.success(`Sesión "${name}" eliminada`)
+            toast.success(`"${name}" eliminada`)
             setSessions(prev => prev.filter(s => s.id !== id))
             if (activeSession?.id === id) { setActiveSession(null); setResult(null) }
         })
     }
 
+    // ── Append to session ─────────────────────────────────────────────────────
     const doAppend = () => {
         if (!activeSession || !appendData.trim()) return
         startTransition(async () => {
             const res = await appendToSessionAction({ sessionId: activeSession.id, rawData: appendData })
-            if ('error' in res) { toast.error(res.error); return }
-            setResult({ trades: res.trades, stats: res.stats, advStats: res.advStats })
+            if ('error' in res) {
+                toast.error(res.error)
+                return
+            }
+            const prev = activeSession.trades_count
+            const added = res.trades_count - prev
+            setResult({ trades: res.trades, stats: res.stats, advStats: res.advStats, pendingOpeners: res.pendingOpeners })
             setActiveSession(res)
-            setSessions(prev => prev.map(s => s.id === res.id ? { ...s, total_pnl: res.total_pnl, trades_count: res.trades_count, updated_at: res.updated_at } : s))
+            setSessions(prev2 => prev2.map(s => s.id === res.id
+                ? { ...s, total_pnl: res.total_pnl, trades_count: res.trades_count, updated_at: res.updated_at }
+                : s
+            ))
             setAppendData('')
             setShowAppend(false)
-            toast.success(`${res.trades_count} operaciones en total`)
+            toast.success(
+                `+${added} operación${added !== 1 ? 'es' : ''} agregada${added !== 1 ? 's' : ''}` +
+                (res.pendingOpeners.length > 0 ? ` · ${res.pendingOpeners.length} apertura${res.pendingOpeners.length > 1 ? 's' : ''} pendiente${res.pendingOpeners.length > 1 ? 's' : ''}` : '')
+            )
         })
     }
 
-    const reset = () => { setResult(null); setRawData(''); setActiveSession(null); setShowSaveInput(false); setShowAppend(false) }
+    const reset = () => {
+        setResult(null); setRawData(''); setActiveSession(null)
+        setShowSaveInput(false); setShowAppend(false); setAppendData('')
+    }
 
     return (
         <div className="min-h-screen w-full space-y-8">
-            {/* Header — stripped down, editorial */}
+            {/* Header */}
             <div>
                 <p className="text-[9px] tracking-[0.3em] uppercase font-bold text-zinc-600 mb-1">Herramientas · Análisis</p>
                 <h1 className="text-[28px] font-black text-white tracking-tight leading-none">Trading Journal</h1>
@@ -114,12 +151,12 @@ export function TradingJournalView() {
 
             <AnimatePresence mode="wait">
                 {!result ? (
+                    /* ── Input state ── */
                     <motion.div
                         key="input"
                         initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                         className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-6"
                     >
-                        {/* Input area */}
                         <div className="space-y-3">
                             <div className="flex items-center justify-between">
                                 <label className="text-[9px] uppercase tracking-[0.25em] font-bold text-zinc-500">Datos de operaciones</label>
@@ -129,23 +166,22 @@ export function TradingJournalView() {
                             </div>
 
                             <textarea
-                                ref={textareaRef}
                                 value={rawData}
                                 onChange={e => setRawData(e.target.value)}
                                 placeholder={"2026-05-14 11:09:01\nCRCL\nVender\n10X\n1,182.32  USDT\n119.79\n+9.7713  USDT\n+8.33%\n..."}
                                 className="w-full h-64 bg-[#080808] border border-white/[0.07] rounded-xl p-4 font-mono text-sm text-zinc-300 placeholder:text-zinc-800 outline-none resize-none focus:border-white/[0.14] transition-colors leading-relaxed"
                             />
 
-                            <div className="flex items-center justify-between">
-                                <p className="text-[10px] text-zinc-700 leading-relaxed max-w-sm">
-                                    Formato: BingX / Binance Futures en español. Copiá directamente del historial.
+                            <div className="flex items-center justify-between gap-4">
+                                <p className="text-[10px] text-zinc-700 leading-relaxed">
+                                    Formato BingX / Binance Futures en español. Incluir apertura y cierre de cada operación.
                                 </p>
                                 <button
                                     onClick={analyze}
                                     disabled={isPending || !rawData.trim()}
-                                    className="flex items-center gap-2 px-5 py-2.5 bg-white text-black text-xs font-black uppercase tracking-widest rounded-lg hover:bg-zinc-200 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                                    className="flex items-center gap-2 px-5 py-2.5 bg-white text-black text-xs font-black uppercase tracking-widest rounded-lg hover:bg-zinc-200 disabled:opacity-30 transition-all shrink-0"
                                 >
-                                    {isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
+                                    {isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                                     {isPending ? 'Analizando' : 'Analizar'}
                                 </button>
                             </div>
@@ -156,15 +192,15 @@ export function TradingJournalView() {
                             <p className="text-[9px] uppercase tracking-[0.25em] font-bold text-zinc-500">Sesiones guardadas</p>
                             {sessions.length === 0 ? (
                                 <div className="border border-dashed border-white/[0.06] rounded-xl p-6 text-center">
-                                    <p className="text-[11px] text-zinc-700">Sin sesiones aún.<br />Analizá y guardá para acceder después.</p>
+                                    <p className="text-[11px] text-zinc-700">Sin sesiones.<br />Analizá y guardá para acceder después.</p>
                                 </div>
                             ) : (
                                 <div className="space-y-1">
                                     {sessions.map(s => (
                                         <div
                                             key={s.id}
-                                            className="group flex items-center gap-3 px-3 py-2.5 rounded-lg border border-white/[0.04] bg-white/[0.02] hover:bg-white/[0.04] hover:border-white/[0.08] transition-all cursor-pointer"
                                             onClick={() => loadSession(s.id)}
+                                            className="group flex items-center gap-3 px-3 py-2.5 rounded-lg border border-white/[0.04] bg-white/[0.02] hover:bg-white/[0.04] hover:border-white/[0.08] transition-all cursor-pointer"
                                         >
                                             <div className="flex-1 min-w-0">
                                                 <p className="text-xs font-semibold text-white truncate">{s.name}</p>
@@ -188,12 +224,13 @@ export function TradingJournalView() {
                         </div>
                     </motion.div>
                 ) : (
+                    /* ── Results state ── */
                     <motion.div
                         key="results"
                         initial={{ opacity: 0 }} animate={{ opacity: 1 }}
                         className="space-y-6"
                     >
-                        {/* Results toolbar */}
+                        {/* Toolbar */}
                         <div className="flex flex-wrap items-center justify-between gap-3">
                             <div className="flex items-center gap-3 flex-wrap">
                                 {activeSession && (
@@ -207,22 +244,26 @@ export function TradingJournalView() {
                                     {' – '}
                                     {new Date(result.trades[result.trades.length - 1].closeDate).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' })}
                                 </span>
+                                {result.pendingOpeners.length > 0 && (
+                                    <span className="text-[9px] font-bold text-amber-400/80 border border-amber-500/20 bg-amber-500/[0.06] px-2 py-0.5 rounded-full">
+                                        {result.pendingOpeners.length} posición{result.pendingOpeners.length > 1 ? 'es' : ''} abierta{result.pendingOpeners.length > 1 ? 's' : ''}
+                                    </span>
+                                )}
                             </div>
 
                             <div className="flex items-center gap-2">
-                                {activeSession && (
+                                {activeSession ? (
                                     <button
                                         onClick={() => setShowAppend(v => !v)}
-                                        className="flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-bold border border-white/[0.08] text-zinc-400 rounded-lg hover:text-white hover:border-white/[0.15] transition-all"
+                                        className={`flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-bold border rounded-lg transition-all ${showAppend ? 'border-white/[0.15] text-white bg-white/[0.05]' : 'border-white/[0.08] text-zinc-400 hover:text-white hover:border-white/[0.15]'}`}
                                     >
                                         <Plus className="w-3 h-3" />
                                         Agregar operaciones
                                     </button>
-                                )}
-                                {!activeSession && (
+                                ) : (
                                     <button
                                         onClick={() => setShowSaveInput(v => !v)}
-                                        className="flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-bold border border-white/[0.08] text-zinc-400 rounded-lg hover:text-white hover:border-white/[0.15] transition-all"
+                                        className={`flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-bold border rounded-lg transition-all ${showSaveInput ? 'border-white/[0.15] text-white bg-white/[0.05]' : 'border-white/[0.08] text-zinc-400 hover:text-white hover:border-white/[0.15]'}`}
                                     >
                                         <Save className="w-3 h-3" />
                                         Guardar sesión
@@ -274,21 +315,38 @@ export function TradingJournalView() {
                                     className="overflow-hidden"
                                 >
                                     <div className="space-y-2 pb-2 p-4 border border-white/[0.06] rounded-xl bg-white/[0.01]">
-                                        <p className="text-[9px] uppercase tracking-[0.25em] font-bold text-zinc-500">Nuevas operaciones para agregar</p>
+                                        <div className="flex items-start justify-between gap-4">
+                                            <div>
+                                                <p className="text-[9px] uppercase tracking-[0.25em] font-bold text-zinc-500">Nuevas operaciones</p>
+                                                <p className="text-[10px] text-zinc-700 mt-0.5">
+                                                    Pegá el historial del período nuevo. Las posiciones que abriste antes y cerraste ahora se emparejan automáticamente.
+                                                </p>
+                                            </div>
+                                            <span className="text-[10px] font-mono text-zinc-700 shrink-0">
+                                                {appendData.trim() ? `${appendData.split('\n').filter(Boolean).length} líneas` : 'vacío'}
+                                            </span>
+                                        </div>
                                         <textarea
+                                            autoFocus
                                             value={appendData}
                                             onChange={e => setAppendData(e.target.value)}
-                                            placeholder="Pegá las nuevas operaciones..."
-                                            className="w-full h-32 bg-[#080808] border border-white/[0.07] rounded-lg p-3 font-mono text-sm text-zinc-300 placeholder:text-zinc-800 outline-none resize-none focus:border-white/[0.14] transition-colors"
+                                            placeholder={"2026-05-21 09:15:00\nBTCUSDT\nCerrar Long\n20X\n..."}
+                                            className="w-full h-36 bg-[#080808] border border-white/[0.07] rounded-lg p-3 font-mono text-sm text-zinc-300 placeholder:text-zinc-800 outline-none resize-none focus:border-white/[0.14] transition-colors"
                                         />
                                         <div className="flex justify-end gap-2">
-                                            <button onClick={() => setShowAppend(false)} className="px-3 py-1.5 text-[10px] font-bold text-zinc-500 hover:text-white transition-colors">Cancelar</button>
+                                            <button
+                                                onClick={() => { setShowAppend(false); setAppendData('') }}
+                                                className="px-3 py-1.5 text-[10px] font-bold text-zinc-500 hover:text-white transition-colors"
+                                            >
+                                                Cancelar
+                                            </button>
                                             <button
                                                 onClick={doAppend}
                                                 disabled={isPending || !appendData.trim()}
-                                                className="px-4 py-1.5 bg-white text-black text-[10px] font-black uppercase tracking-widest rounded-lg hover:bg-zinc-200 disabled:opacity-40 transition-all"
+                                                className="flex items-center gap-1.5 px-4 py-1.5 bg-white text-black text-[10px] font-black uppercase tracking-widest rounded-lg hover:bg-zinc-200 disabled:opacity-40 transition-all"
                                             >
-                                                {isPending ? '...' : 'Agregar'}
+                                                {isPending && <Loader2 className="w-3 h-3 animate-spin" />}
+                                                {isPending ? 'Procesando...' : 'Agregar'}
                                             </button>
                                         </div>
                                     </div>

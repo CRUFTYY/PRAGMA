@@ -1,5 +1,17 @@
 // ─── Types ────────────────────────────────────────────────────────────────────
 
+/** Serializable raw transaction — stored in DB as open_raw_txs for cross-paste matching */
+export interface SerializableRawTx {
+    date: string   // ISO string
+    asset: string
+    action: string
+    leverage: number
+    capitalUSDT: number
+    assetPrice: number
+    pnl: number
+    pnlPercent: number
+}
+
 interface RawTransaction {
     date: Date
     asset: string
@@ -74,6 +86,8 @@ export interface AnalysisResult {
     trades: CompletedTrade[]
     stats: TradeStats
     advStats: TradeAdvStats
+    /** Openers that had no matching closer in this paste — stored for future cross-paste matching */
+    pendingOpeners: SerializableRawTx[]
 }
 
 // ─── Parsing ──────────────────────────────────────────────────────────────────
@@ -161,9 +175,36 @@ const OPENER_FOR: Record<string, string> = {
     'Cerrar Short': 'Abrir Short',
 }
 
-export function pairTransactions(txs: RawTransaction[]): CompletedTrade[] {
+interface PairResult {
+    trades: CompletedTrade[]
+    pendingOpeners: SerializableRawTx[]   // openers without a closer
+}
+
+/**
+ * Pairs closers with openers. If `storedOpeners` is provided (from a previous paste),
+ * unmatched closers will also try to find their opener there.
+ */
+export function pairTransactions(
+    txs: RawTransaction[],
+    storedOpeners: SerializableRawTx[] = [],
+): PairResult {
     const used = new Set<number>()
     const trades: CompletedTrade[] = []
+
+    // Convert stored openers to RawTransaction for unified matching
+    const stored: (RawTransaction & { fromStore: true })[] = storedOpeners.map(s => ({
+        date: new Date(s.date),
+        asset: s.asset,
+        action: s.action,
+        leverage: s.leverage,
+        capitalUSDT: s.capitalUSDT,
+        assetPrice: s.assetPrice,
+        pnl: s.pnl,
+        pnlPercent: s.pnlPercent,
+        fromStore: true as const,
+    }))
+
+    const usedStored = new Set<number>()
 
     for (let i = 0; i < txs.length; i++) {
         if (used.has(i)) continue
@@ -173,32 +214,105 @@ export function pairTransactions(txs: RawTransaction[]): CompletedTrade[] {
         const expectedOpener = OPENER_FOR[closer.action]
         if (!expectedOpener) continue
 
+        // 1. Try to find opener in the new raw data (same paste)
         let openerIdx = -1
         for (let j = i + 1; j < txs.length; j++) {
             if (!used.has(j) && txs[j].asset === closer.asset && txs[j].action === expectedOpener) {
                 openerIdx = j; break
             }
         }
-        if (openerIdx === -1) { used.add(i); continue }
 
-        const opener = txs[openerIdx]
-        used.add(i); used.add(openerIdx)
+        if (openerIdx !== -1) {
+            const opener = txs[openerIdx]
+            used.add(i); used.add(openerIdx)
+            trades.push(buildTrade(opener, closer))
+            continue
+        }
 
-        trades.push({
-            date: opener.date.toISOString(),
-            closeDate: closer.date.toISOString(),
-            asset: opener.asset,
-            direction: opener.action,
-            leverage: opener.leverage,
-            entryPrice: opener.assetPrice,
-            exitPrice: closer.assetPrice,
-            capital: opener.capitalUSDT,
-            pnl: closer.pnl,
-            pnlPercent: closer.pnlPercent,
-            durationHours: Math.max(0, (closer.date.getTime() - opener.date.getTime()) / 3_600_000),
-        })
+        // 2. Try stored openers from previous pastes
+        let storedOpenerIdx = -1
+        for (let k = 0; k < stored.length; k++) {
+            if (!usedStored.has(k) && stored[k].asset === closer.asset && stored[k].action === expectedOpener) {
+                // Validate: opener must be before closer
+                if (stored[k].date <= closer.date) {
+                    storedOpenerIdx = k; break
+                }
+            }
+        }
+
+        if (storedOpenerIdx !== -1) {
+            const opener = stored[storedOpenerIdx]
+            used.add(i); usedStored.add(storedOpenerIdx)
+            trades.push(buildTrade(opener, closer))
+        } else {
+            // closer without opener — skip
+            used.add(i)
+        }
     }
-    return trades.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+
+    // Collect unmatched openers from new txs
+    const newPendingOpeners: SerializableRawTx[] = txs
+        .filter((tx, i) => !used.has(i) && !isCloserTx(tx))
+        .map(tx => ({
+            date: tx.date.toISOString(),
+            asset: tx.asset,
+            action: tx.action,
+            leverage: tx.leverage,
+            capitalUSDT: tx.capitalUSDT,
+            assetPrice: tx.assetPrice,
+            pnl: tx.pnl,
+            pnlPercent: tx.pnlPercent,
+        }))
+
+    // Carry forward stored openers that were NOT consumed
+    const remainingStored: SerializableRawTx[] = stored
+        .filter((_, k) => !usedStored.has(k))
+        .map(s => ({
+            date: s.date.toISOString(),
+            asset: s.asset,
+            action: s.action,
+            leverage: s.leverage,
+            capitalUSDT: s.capitalUSDT,
+            assetPrice: s.assetPrice,
+            pnl: s.pnl,
+            pnlPercent: s.pnlPercent,
+        }))
+
+    const pendingOpeners = dedupeRawTxs([...remainingStored, ...newPendingOpeners])
+
+    return {
+        trades: trades.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()),
+        pendingOpeners,
+    }
+}
+
+function isCloserTx(tx: RawTransaction): boolean {
+    return tx.pnl !== 0 || tx.action === 'Cerrar Long' || tx.action === 'Cerrar Short'
+}
+
+function buildTrade(opener: RawTransaction, closer: RawTransaction): CompletedTrade {
+    return {
+        date: opener.date.toISOString(),
+        closeDate: closer.date.toISOString(),
+        asset: opener.asset,
+        direction: opener.action,
+        leverage: opener.leverage,
+        entryPrice: opener.assetPrice,
+        exitPrice: closer.assetPrice,
+        capital: opener.capitalUSDT,
+        pnl: closer.pnl,
+        pnlPercent: closer.pnlPercent,
+        durationHours: Math.max(0, (closer.date.getTime() - opener.date.getTime()) / 3_600_000),
+    }
+}
+
+function dedupeRawTxs(txs: SerializableRawTx[]): SerializableRawTx[] {
+    const seen = new Set<string>()
+    return txs.filter(t => {
+        const key = `${t.date}|${t.asset}|${t.action}|${t.assetPrice}`
+        if (seen.has(key)) return false
+        seen.add(key); return true
+    })
 }
 
 // ─── Stats ────────────────────────────────────────────────────────────────────
@@ -340,12 +454,26 @@ export function calculateAdvStats(trades: CompletedTrade[]): TradeAdvStats {
     }
 }
 
-export function analyzeRaw(raw: string): { error: string } | AnalysisResult {
+// ─── High-level helpers ───────────────────────────────────────────────────────
+
+export function analyzeRaw(
+    raw: string,
+    storedOpeners: SerializableRawTx[] = [],
+): { error: string } | AnalysisResult {
     const txs = parseTradesFlexible(raw)
-    if (txs.length === 0) return { error: 'No se encontraron transacciones válidas. Verificá el formato.' }
-    const trades = pairTransactions(txs)
-    if (trades.length === 0) return { error: `Se parsearon ${txs.length} transacciones pero no se encontraron operaciones completas (necesita apertura + cierre).` }
-    return { trades, stats: calculateStats(trades), advStats: calculateAdvStats(trades) }
+    if (txs.length === 0) return { error: 'No se encontraron transacciones válidas. Verificá el formato (fecha YYYY-MM-DD HH:MM:SS en cada bloque).' }
+
+    const { trades, pendingOpeners } = pairTransactions(txs, storedOpeners)
+    if (trades.length === 0) {
+        const openers = txs.filter(t => !isCloserTx(t)).length
+        const closers = txs.filter(t => isCloserTx(t)).length
+        return {
+            error: `Se parsearon ${txs.length} transacciones (${openers} aperturas, ${closers} cierres) pero no se pudieron emparejar. ` +
+                   `Asegurate de pegar el historial completo que incluye tanto la apertura como el cierre de cada operación.`,
+        }
+    }
+
+    return { trades, stats: calculateStats(trades), advStats: calculateAdvStats(trades), pendingOpeners }
 }
 
 export function mergeTrades(existing: CompletedTrade[], incoming: CompletedTrade[]): CompletedTrade[] {
