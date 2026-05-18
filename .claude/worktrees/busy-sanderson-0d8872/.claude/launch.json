@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "PRAGMA · Next.js dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "D:/Github/PRAGMA", "run", "dev"],
+      "port": 3000
+    }
+  ]
+}

@@ -25,18 +25,18 @@ interface SettingsModalProps {
 type Tab = 'general' | 'subscription' | 'data' | 'danger'
 
 const FX_OPTIONS = [
-    { value: 'blue',    label: 'Dólar Blue' },
-    { value: 'mep',     label: 'Dólar MEP' },
-    { value: 'ccl',     label: 'Dólar CCL' },
+    { value: 'blue', label: 'Dólar Blue' },
+    { value: 'mep', label: 'Dólar MEP' },
+    { value: 'ccl', label: 'Dólar CCL' },
     { value: 'oficial', label: 'Dólar Oficial' },
-    { value: 'cripto',  label: 'Dólar Cripto' },
+    { value: 'cripto', label: 'Dólar Cripto' },
 ]
 
 const BROKER_OPTIONS = [
     { value: 'pragma', label: 'Pragma Export (JSON/CSV)' },
-    { value: 'iol',    label: 'IOL Invertir' },
+    { value: 'iol', label: 'IOL Invertir' },
     { value: 'balanz', label: 'Balanz' },
-    { value: 'ppi',    label: 'Portfolio Personal (PPI)' },
+    { value: 'ppi', label: 'Portfolio Personal (PPI)' },
 ]
 
 const RISK_OPTIONS = [
@@ -80,13 +80,13 @@ function saveExportEntry(format: string, count: number, setter: (h: ExportEntry[
         const updated = [entry, ...existing].slice(0, 5)
         localStorage.setItem(EXPORT_HISTORY_KEY, JSON.stringify(updated))
         setter(updated)
-    } catch {}
+    } catch { }
 }
 
 const STATUS_LABELS: Record<string, { label: string; cls: string }> = {
-    PAID:     { label: 'Pagado',    cls: 'text-emerald-400 bg-emerald-500/10' },
-    PENDING:  { label: 'Pendiente', cls: 'text-amber-400 bg-amber-500/10' },
-    FAILED:   { label: 'Fallido',   cls: 'text-red-400 bg-red-500/10' },
+    PAID: { label: 'Pagado', cls: 'text-emerald-400 bg-emerald-500/10' },
+    PENDING: { label: 'Pendiente', cls: 'text-amber-400 bg-amber-500/10' },
+    FAILED: { label: 'Fallido', cls: 'text-red-400 bg-red-500/10' },
     REFUNDED: { label: 'Reintegro', cls: 'text-blue-400 bg-blue-500/10' },
 }
 
@@ -129,7 +129,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
         try {
             const h = JSON.parse(localStorage.getItem(EXPORT_HISTORY_KEY) || '[]')
             setExportHistory(h)
-        } catch {}
+        } catch { }
     }, [])
 
     // Load payment history when subscription tab opens (Pro only)
@@ -138,7 +138,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
             setLoadingPayments(true)
             fetchPaymentHistory()
                 .then(data => setPaymentHistory(data))
-                .catch(() => {})
+                .catch(() => { })
                 .finally(() => setLoadingPayments(false))
         }
     }, [activeTab])
@@ -428,9 +428,9 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                     <h2 className="text-xl font-black text-white mb-6 uppercase tracking-widest hidden md:block">Configuración</h2>
 
                     {[
-                        { id: 'general',      label: 'Ajustes Generales', icon: Shield,   active: 'bg-zinc-800 text-white border-white/5',                                           inactive: 'text-zinc-400 hover:text-white hover:bg-white/5' },
-                        { id: 'subscription', label: 'Suscripción PRO',   icon: Sparkles, active: 'bg-blue-500/10 text-blue-400 shadow-[0_0_15px_rgba(59,130,246,0.1)] border-blue-500/20',  inactive: 'text-zinc-400 hover:text-white hover:bg-white/5' },
-                        { id: 'data',         label: 'Gestión de Datos',  icon: Download, active: 'bg-sky-500/10 text-sky-400 shadow-[0_0_15px_rgba(14,165,233,0.1)] border-sky-500/20',     inactive: 'text-zinc-400 hover:text-white hover:bg-white/5' },
+                        { id: 'general', label: 'Ajustes Generales', icon: Shield, active: 'bg-zinc-800 text-white border-white/5', inactive: 'text-zinc-400 hover:text-white hover:bg-white/5' },
+                        { id: 'subscription', label: 'Suscripción PRO', icon: Sparkles, active: 'bg-blue-500/10 text-blue-400 shadow-[0_0_15px_rgba(59,130,246,0.1)] border-blue-500/20', inactive: 'text-zinc-400 hover:text-white hover:bg-white/5' },
+                        { id: 'data', label: 'Gestión de Datos', icon: Download, active: 'bg-sky-500/10 text-sky-400 shadow-[0_0_15px_rgba(14,165,233,0.1)] border-sky-500/20', inactive: 'text-zinc-400 hover:text-white hover:bg-white/5' },
                     ].map(({ id, label, icon: Icon, active, inactive }) => (
                         <button key={id} onClick={() => setActiveTab(id as Tab)}
                             className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 font-medium text-sm border border-transparent ${activeTab === id ? active : inactive}`}
@@ -722,7 +722,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                                     <p className="text-xs font-bold text-amber-300 mb-1">Cancelación manual requerida</p>
                                                     <p className="text-xs text-amber-200/70 leading-relaxed">
                                                         Tu suscripción no tiene un ID de renovación automática registrado. Para cancelarla, escribinos a{' '}
-                                                        <a href="mailto:hola@pragma.investments" className="underline hover:text-amber-200 transition-colors">hola@pragma.investments</a>{' '}y lo gestionamos en minutos.
+                                                        <a href="mailto:help.pragma@gmail.com" className="underline hover:text-amber-200 transition-colors">help.pragma@gmail.com</a>{' '}y lo gestionamos en minutos.
                                                     </p>
                                                 </div>
                                             </div>
