@@ -36,7 +36,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     return NextResponse.json(updatedCode)
   } catch (error) {
     console.error('Error updating invitation code:', error)
-    return new NextResponse('Internal Server Error', { status: 500 })
+    return NextResponse.json({ error: 'Internal Server Error', detail: String(error) }, { status: 500 })
   }
 }
 
@@ -57,6 +57,6 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
     return new NextResponse('Deleted', { status: 204 })
   } catch (error) {
     console.error('Error deleting invitation code:', error)
-    return new NextResponse('Internal Server Error', { status: 500 })
+    return NextResponse.json({ error: 'Internal Server Error', detail: String(error) }, { status: 500 })
   }
 }

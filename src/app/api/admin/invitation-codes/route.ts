@@ -39,7 +39,7 @@ export async function GET(req: Request) {
     return NextResponse.json(codes)
   } catch (error) {
     console.error('Error fetching invitation codes:', error)
-    return new NextResponse('Internal Server Error', { status: 500 })
+    return NextResponse.json({ error: 'Internal Server Error', detail: String(error) }, { status: 500 })
   }
 }
 
@@ -88,6 +88,6 @@ export async function POST(req: Request) {
     return NextResponse.json(invitationCode, { status: 201 })
   } catch (error) {
     console.error('Error creating invitation code:', error)
-    return new NextResponse('Internal Server Error', { status: 500 })
+    return NextResponse.json({ error: 'Internal Server Error', detail: String(error) }, { status: 500 })
   }
 }
