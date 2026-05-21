@@ -5,7 +5,7 @@ import { AssetLogo } from '@/components/ui/asset-logo'
 import { PrivacyMask } from '@/components/ui/privacy-mask'
 import { formatCurrency, formatPrice } from '@/lib/finance'
 import { cleanSymbol as cleanDisplaySymbol } from '@/lib/utils'
-import { ChevronUp, ChevronDown, Filter } from 'lucide-react'
+import { ChevronUp, ChevronDown, Filter, Eye, EyeOff } from 'lucide-react'
 
 interface AssetsWidgetProps {
     positions: any[]
@@ -23,6 +23,7 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
     const [sortDir, setSortDir] = useState<SortDir>('desc')
     const [typeFilter, setTypeFilter] = useState<TypeFilter>('ALL')
     const [expandedLiquidity, setExpandedLiquidity] = useState(false)
+    const [hidePrecioProm, setHidePrecioProm] = useState(false)
 
     const formatMoney = (amount: number) => {
         return formatCurrency(Number(amount), currency)
@@ -114,7 +115,18 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                                 Activo <SortIcon column="symbol" />
                             </th>
                             <th className="px-2 py-3 md:p-4 text-right">Cantidad</th>
-                            <th className="px-2 py-3 md:p-4 text-right">Precio Prom.</th>
+                            <th className="px-2 py-3 md:p-4 text-right">
+                                <span className="inline-flex items-center gap-1.5">
+                                    Precio Prom.
+                                    <button
+                                        onClick={() => setHidePrecioProm(v => !v)}
+                                        className="text-zinc-600 hover:text-zinc-300 transition-colors"
+                                        title={hidePrecioProm ? 'Mostrar precio promedio' : 'Ocultar precio promedio'}
+                                    >
+                                        {hidePrecioProm ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+                                    </button>
+                                </span>
+                            </th>
                             <th className="px-2 py-3 md:p-4 text-right font-mono">Mercado</th>
                             <th
                                 className="px-2 py-3 md:p-4 text-right cursor-pointer hover:text-zinc-300 transition-colors select-none"
@@ -190,7 +202,11 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                                     </td>
                                     <td className="px-1.5 py-3 md:p-4 text-right font-mono text-zinc-300">{isCash ? '-' : <PrivacyMask value={isShortPos ? String(Math.abs(pos.quantity)) : String(pos.quantity)} />}</td>
                                     <td className="px-1.5 py-3 md:p-4 text-right font-mono text-zinc-500">
-                                        {isCash ? '-' : <PrivacyMask value={formatPrice(displayCost, currency)} blur={false} />}
+                                        {isCash ? '-' : (
+                                            <span className={`transition-all duration-300 ${hidePrecioProm ? 'filter blur-sm select-none' : ''}`}>
+                                                {formatPrice(displayCost, currency)}
+                                            </span>
+                                        )}
                                     </td>
                                     <td className="px-1.5 py-3 md:p-4 text-right font-mono text-zinc-300">
                                         <div className="flex flex-col items-end gap-0.5">
