@@ -182,12 +182,13 @@ export function PriceProvider({ children, initialPrices, initialRates, symbols, 
 
     // Fetch extended market prices
     useEffect(() => {
-        if (!symbols || symbols.length === 0) return
+        if (!symbols || symbols.length === 0) {
+            setIsConnected(true) // No symbols ≠ disconnected; still connected, just no assets
+            return
+        }
 
         const fetchLivePrices = async () => {
             try {
-                if (symbols.length === 0) return
-
                 const params = new URLSearchParams()
                 params.set('symbols', symbols.join(','))
 
