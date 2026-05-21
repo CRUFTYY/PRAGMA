@@ -11,6 +11,7 @@ import { AlertManager } from '@/components/dashboard/alerts/alert-manager'
 import { OrdersWatcher } from '@/components/dashboard/positions/orders-watcher'
 import { OrdersCountProvider } from '@/components/dashboard/positions/orders-count-provider'
 import { OnboardingTour } from '@/components/dashboard/onboarding-tour'
+import { NewUserOnboarding } from '@/components/dashboard/new-user-onboarding'
 import Footer from '@/components/footer'
 import { OfflineBanner } from '@/components/dashboard/offline-banner'
 import { UpgradeBanner } from '@/components/dashboard/upgrade-prompt'
@@ -46,12 +47,16 @@ export default async function DashboardLayout({
     // Solo queries a Supabase — las tasas de cambio las fetchea el cliente en PriceProvider.
     // Esto elimina 2 llamadas HTTP externas (dolarapi + er-api) del critical render path,
     // que eran la causa principal del tiempo de carga elevado en dev.
-    const [transactionsRes, profileRes] = await Promise.allSettled([
+    const [transactionsRes, profileRes, portfoliosRes] = await Promise.allSettled([
         supabase.from('transactions').select('*'),
-        supabase.from('profiles').select('*').eq('id', user.id).single()
+        supabase.from('profiles').select('*').eq('id', user.id).single(),
+        supabase.from('portfolios').select('id').eq('user_id', user.id)
     ])
 
     const transactions = transactionsRes.status === 'fulfilled' && transactionsRes.value?.data ? transactionsRes.value.data : []
+    const portfolios = portfoliosRes.status === 'fulfilled' && portfoliosRes.value?.data ? portfoliosRes.value.data : []
+    const hasPortfolios = portfolios.length > 0
+    const hasTransactions = transactions.length > 0
     // Usar DEFAULT_RATES para el SSR inicial — el PriceProvider actualiza las tasas reales en el cliente.
     const initialRates = { ...DEFAULT_RATES }
     // Self-healing: Create profile if it doesn't exist (e.g. after DB reset)
@@ -130,7 +135,15 @@ export default async function DashboardLayout({
                     <TopHeader initialActiveId={activePortfolioId} initialAssetClass={activeAssetClass} initialHiddenClasses={initialHiddenClasses} profile={profile} />
                     <OfflineBanner />
                     {!profile?.is_pro && <UpgradeBanner />}
-                    <OnboardingTour hasSeenOnboarding={profile?.has_seen_onboarding} />
+                    {!hasPortfolios || !hasTransactions ? (
+                        <NewUserOnboarding
+                            hasPortfolios={hasPortfolios}
+                            hasTransactions={hasTransactions}
+                            hasSeenOnboarding={profile?.has_seen_onboarding}
+                        />
+                    ) : (
+                        <OnboardingTour hasSeenOnboarding={profile?.has_seen_onboarding} />
+                    )}
                     <AlertManager />
                     <OrdersWatcher />
                     <div id="tour-welcome" className="flex-1 p-4 md:p-[var(--space-8)] space-y-[var(--space-8)]">

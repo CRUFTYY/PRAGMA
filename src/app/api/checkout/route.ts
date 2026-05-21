@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase-server'
 import { fetchExchangeRates } from '@/lib/exchange'
 import { checkRateLimit } from '@/lib/rate-limit'
 import { getPublicPricingSettings } from '@/lib/pricing'
+import { validateInvitationCode, applyInvitationCodeToUser } from '@/lib/invitations'
 
 const client = new MercadoPagoConfig({ accessToken: process.env.MERCADOPAGO_ACCESS_TOKEN || '' })
 
@@ -23,13 +24,25 @@ export async function POST(req: Request) {
 
         const body = await req.json().catch(() => ({}))
         const period: 'monthly' | 'quarterly' = body?.period === 'quarterly' ? 'quarterly' : 'monthly'
+        const invitationCode = body?.invitationCode?.toUpperCase() || null
 
         // Obtener precios desde la DB
         const { priceMonthlyUsd, priceQuarterlyUsd } = await getPublicPricingSettings()
 
-        const priceUsd = period === 'quarterly' ? priceQuarterlyUsd : priceMonthlyUsd
+        let priceUsd = period === 'quarterly' ? priceQuarterlyUsd : priceMonthlyUsd
         const frequency = period === 'quarterly' ? 3 : 1
         const reasonPeriod = period === 'quarterly' ? 'Trimestral' : 'Mensual'
+
+        // Validar y aplicar código de invitación
+        let discountAppliedPct = 0
+        if (invitationCode) {
+          const validation = await validateInvitationCode(invitationCode)
+          if (validation.valid) {
+            discountAppliedPct = validation.discountPct
+            priceUsd = priceUsd * (1 - discountAppliedPct / 100)
+            console.log(`Checkout: Invitation code ${invitationCode} applied - ${discountAppliedPct}% discount`)
+          }
+        }
 
         // Convertir a ARS usando dólar cripto
         let transactionAmount = Math.round(priceUsd * 1300) // fallback
@@ -71,7 +84,13 @@ export async function POST(req: Request) {
             throw new Error('No init_point returned from MP')
         }
 
-        return NextResponse.json({ init_point: result.init_point })
+        // Registrar uso del código de invitación si fue válido
+        if (invitationCode && discountAppliedPct > 0) {
+          await applyInvitationCodeToUser(user.id, invitationCode, priceMonthlyUsd)
+            .catch(err => console.error('Failed to apply invitation code to user:', err))
+        }
+
+        return NextResponse.json({ init_point: result.init_point, discountApplied: discountAppliedPct > 0 })
 
     } catch (error: any) {
         console.error('Checkout Error:', { message: error.message, stack: error.stack, mpResponse: error.response })

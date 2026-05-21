@@ -299,3 +299,38 @@ model commercial_products {
   @@index([user_id], map: "idx_commercial_products_user")
   @@map("commercial_products")
 }
+
+model invitation_codes {
+  id                String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code              String               @unique @db.VarChar(50)
+  discount_pct      Decimal              @db.Decimal
+  validity_months   Int
+  is_active         Boolean              @default(true)
+  created_at        DateTime             @default(now()) @db.Timestamptz(6)
+  expires_at        DateTime?            @db.Timestamptz(6)
+  max_uses          Int?
+  used_count        Int                  @default(0)
+  description       String?
+  user_invitations  user_invitations[]
+
+  @@unique([code], map: "idx_invitation_codes_code")
+  @@index([is_active], map: "idx_invitation_codes_active")
+  @@map("invitation_codes")
+}
+
+model user_invitations {
+  id                    String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id               String            @db.Uuid
+  invitation_code_id    String            @db.Uuid
+  applied_at            DateTime          @default(now()) @db.Timestamptz(6)
+  applied_monthly_price Decimal           @db.Decimal
+  discount_applied_pct  Decimal           @db.Decimal
+  validity_months       Int
+  expires_at            DateTime          @db.Timestamptz(6)
+  invitation_code       invitation_codes  @relation(fields: [invitation_code_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id], map: "idx_user_invitations_user")
+  @@index([invitation_code_id], map: "idx_user_invitations_code")
+  @@index([expires_at], map: "idx_user_invitations_expires")
+  @@map("user_invitations")
+}

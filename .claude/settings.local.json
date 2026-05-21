@@ -78,7 +78,9 @@
       "Bash(Test-Path *)",
       "Bash(curl -s \"http://localhost:3000/api/market/extended?symbols=BINANCE:BTCUSDT,MU\")",
       "Bash(pkill *)",
-      "Bash(git restore *)"
+      "Bash(git restore *)",
+      "Bash(npx prisma *)",
+      "Bash(git reset *)"
     ]
   }
 }
