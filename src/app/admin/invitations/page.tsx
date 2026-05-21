@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { Plus, Trash2, Edit, Copy, Check } from 'lucide-react'
+import { Plus, Trash2, Edit, Copy, Check, Shuffle } from 'lucide-react'
 
 interface InvitationCode {
   id: string
@@ -120,6 +120,12 @@ export default function InvitationsPage() {
     setShowForm(true)
   }
 
+  const generateCode = () => {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
+    const code = Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join('')
+    setFormData(prev => ({ ...prev, code }))
+  }
+
   const resetForm = () => {
     setFormData({
       code: '',
@@ -161,12 +167,19 @@ export default function InvitationsPage() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium mb-1">Código</label>
-                  <Input
-                    value={formData.code}
-                    onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
-                    placeholder="EARLY2025"
-                    disabled={!!editingId}
-                  />
+                  <div className="flex gap-2">
+                    <Input
+                      value={formData.code}
+                      onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
+                      placeholder="EARLY2025"
+                      disabled={!!editingId}
+                    />
+                    {!editingId && (
+                      <Button type="button" variant="outline" size="icon" onClick={generateCode} title="Generar código aleatorio">
+                        <Shuffle className="w-4 h-4" />
+                      </Button>
+                    )}
+                  </div>
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1">Descuento (%)</label>
