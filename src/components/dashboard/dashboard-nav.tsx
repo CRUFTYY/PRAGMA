@@ -300,28 +300,25 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
                 )}
 
                 {/* Actions */}
-                {!isCollapsed ? (
-                    <div className="flex items-center gap-2">
-                        <div className="flex-1"><LogoutButton /></div>
-                        <motion.button
-                            id="tour-restart-button"
-                            onClick={() => window.dispatchEvent(new Event('restart-tour'))}
-                            whileHover={{ x: 2 }}
-                            whileTap={{ scale: 0.95 }}
-                            className="text-[10px] text-zinc-500 hover:text-emerald-400 transition-colors duration-[var(--transition-base)] flex items-center gap-1 focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] rounded-md px-1 shrink-0"
-                            aria-label="Reiniciar tutorial"
-                            title="Reiniciar Tutorial"
-                        >
-                            <RefreshCw className="w-3 h-3" />
-                        </motion.button>
-                    </div>
-                ) : (
-                    <div className="flex flex-col items-center gap-1">
-                        <div className="relative group w-full">
-                            <LogoutButton collapsed />
-                        </div>
-                    </div>
-                )}
+                <div className={`flex items-center ${isCollapsed ? 'flex-col' : ''} gap-2`}>
+                    <div className={isCollapsed ? 'w-full' : 'flex-1'}><LogoutButton collapsed={isCollapsed} /></div>
+                    <motion.button
+                        id="tour-restart-button"
+                        onClick={() => window.dispatchEvent(new Event('restart-tour'))}
+                        whileHover={{ x: isCollapsed ? 0 : 2 }}
+                        whileTap={{ scale: 0.95 }}
+                        className={`text-zinc-500 hover:text-emerald-400 transition-colors duration-[var(--transition-base)] flex items-center gap-1 focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] rounded-md shrink-0 ${
+                            isCollapsed
+                                ? 'text-[8px] p-1'
+                                : 'text-[10px] px-1'
+                        }`}
+                        aria-label="Reiniciar tutorial"
+                        title="Reiniciar Tutorial"
+                    >
+                        <RefreshCw className={isCollapsed ? 'w-3 h-3' : 'w-3 h-3'} />
+                        {!isCollapsed && <span>Reiniciar</span>}
+                    </motion.button>
+                </div>
 
             </div>
         </div>
