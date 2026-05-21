@@ -544,17 +544,24 @@ export async function getLiveQuote(symbol: string): Promise<number> {
     const isCryptoExchange = /^[A-Z0-9]+:/.test(symbolUpper)
     const apiKey = process.env.FINNHUB_API_KEY
 
-    // 3. Crypto: lanzar Finnhub + Yahoo + CoinCap en PARALELO y tomar el primero > 0
+    // 3. Crypto: lanzar Yahoo + CoinCap + Finnhub en PARALELO y tomar el primero > 0
     if (isCryptoExchange) {
         const yahooSym = sanitizeCryptoSymbolForYahoo(symbolUpper)
         const yfHeaders = { 'User-Agent': 'Mozilla/5.0', 'Accept': 'application/json' }
+
+        // Extraer exchange e identificar si es Binance (donde Finnhub funciona bien)
+        const exchangeMatch = symbolUpper.match(/^([A-Z0-9]+):/)
+        const exchange = exchangeMatch?.[1]?.toLowerCase() ?? 'binance'
+        const isBinanceSymbol = exchange === 'binance'
 
         const fetchFinnhub = async (): Promise<number> => {
             if (!apiKey) return 0
             try {
                 const ctrl = new AbortController()
                 const t = setTimeout(() => ctrl.abort(), 3000)
-                const res = await fetch(`https://finnhub.io/api/v1/quote?symbol=${symbolUpper}&token=${apiKey}`, {
+                // Para Binance, usa el símbolo con prefijo. Para otros, usa sin prefijo.
+                const finnhubSymbol = isBinanceSymbol ? symbolUpper : extractCryptoBase(symbolUpper).toUpperCase() + 'USDT'
+                const res = await fetch(`https://finnhub.io/api/v1/quote?symbol=${finnhubSymbol}&token=${apiKey}`, {
                     signal: ctrl.signal, next: { revalidate: 30 }
                 })
                 clearTimeout(t)
@@ -574,8 +581,10 @@ export async function getLiveQuote(symbol: string): Promise<number> {
             } catch { return 0 }
         }
 
-        const [prices] = await Promise.all([
-            Promise.allSettled([fetchFinnhub(), fetchYahoo(), getCoinCapPrice(symbolUpper)])
+        const prices = await Promise.allSettled([
+            fetchYahoo(),
+            getCoinCapPrice(symbolUpper),
+            fetchFinnhub()
         ])
         const price = (prices as PromiseSettledResult<number>[])
             .filter((r): r is PromiseFulfilledResult<number> => r.status === 'fulfilled' && r.value > 0)
