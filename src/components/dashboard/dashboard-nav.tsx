@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { LogoutButton } from '@/components/logout-button'
 import { DolarTicker } from '@/components/dashboard/dolar-ticker'
 import { useSidebar } from '@/context/sidebar-context'
+import { usePricing } from '@/hooks/use-pricing'
 
 import { switchPortfolio } from '@/app/actions'
 
@@ -21,6 +22,7 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
     const [isOpen, setIsOpen] = useState(false)
     const pathname = usePathname()
     const { collapsed, toggle } = useSidebar()
+    const { pricing } = usePricing()
 
     const isMock = pathname?.startsWith('/dashmock')
     const basePath = isMock ? '/dashmock' : '/dashboard'
@@ -232,7 +234,7 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
                         <Crown className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                         <div className="min-w-0">
                             <p className="text-[10px] font-semibold text-emerald-300 group-hover:text-emerald-200 transition-colors leading-tight">
-                                Upgrade a PRO · desde USD 12/mes
+                                Upgrade a PRO · desde USD {pricing.priceMonthlyUsd}/mes
                             </p>
                         </div>
                     </motion.a>
