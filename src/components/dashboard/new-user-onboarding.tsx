@@ -38,7 +38,6 @@ export function NewUserOnboarding({ hasPortfolios, hasTransactions, hasSeenOnboa
                         popover: {
                             title: '¡Hola! 👋 Bienvenido a PRAGMA.investments',
                             description: 'Vamos a configurar tu primer portafolio en 2 minutos. Un portafolio agrupa tus inversiones (ej: Broker USA, Cold Wallet, etc).',
-                            side: 'center',
                             align: 'center'
                         }
                     },
