@@ -39,16 +39,21 @@ export default async function HeatmapPage() {
         const tc = pos.totalCost.toNumber()
         const isShort = pos.isShort || qty < 0
         const leverage = pos.leverage || 1
+        const absTC = Math.abs(tc)
         if (isShort && leverage > 1) {
-            const absTC = Math.abs(tc)
             const absNocional = Math.abs(qty) * price
             const margin = absTC / leverage
             const pnl = absTC - absNocional
             return { value: Math.max(margin + pnl, 0), cost: margin, pnl }
         }
-        const value = qty * price
-        const pnl = value - tc
-        return { value, cost: tc, pnl }
+        const notional = qty * price
+        const pnl = notional - tc
+        if (!isShort && leverage > 1) {
+            // Long apalancado: equity = margen ± PnL
+            const margin = absTC / leverage
+            return { value: Math.max(margin + pnl, 0), cost: margin, pnl }
+        }
+        return { value: notional, cost: tc, pnl }
     }
 
     // Map to HeatmapAsset structure
