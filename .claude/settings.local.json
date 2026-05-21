@@ -80,7 +80,14 @@
       "Bash(pkill *)",
       "Bash(git restore *)",
       "Bash(npx prisma *)",
-      "Bash(git reset *)"
+      "Bash(git reset *)",
+      "PowerShell(Get-ChildItem \"D:\\\\github\\\\pragma\\\\src\\\\app\\\\api\\\\admin\" | ForEach-Object { $_.FullName })",
+      "PowerShell(Get-ChildItem \"D:\\\\github\\\\pragma\\\\src\\\\app\\\\api\\\\admin\\\\invitation-codes\" | ForEach-Object { $_.FullName, $_.Name })",
+      "PowerShell(Get-ChildItem \"D:\\\\github\\\\pragma\\\\src\\\\app\\\\api\\\\admin\\\\invitation-codes\\\\[id\" | ForEach-Object { $_.FullName, $_.Name })",
+      "PowerShell(Get-ChildItem -LiteralPath \"D:\\\\github\\\\pragma\\\\src\\\\app\\\\api\\\\admin\\\\invitation-codes\\\\[id\" | ForEach-Object { $_.FullName, $_.Name })",
+      "PowerShell(Get-ChildItem -LiteralPath \"D:\\\\github\\\\pragma\\\\src\\\\app\\\\api\\\\admin\\\\invitation-codes\\\\[id\\\\]\" | ForEach-Object { $_.FullName, $_.Name })",
+      "PowerShell(Get-ChildItem \"D:\\\\github\\\\pragma\\\\src\\\\app\\\\api\\\\admin\\\\invitation-codes\" | ForEach-Object { $_.FullName })",
+      "PowerShell(git *)"
     ]
   }
 }
