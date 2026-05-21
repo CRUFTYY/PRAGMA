@@ -409,6 +409,7 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                 ) : (
                                     <div className="relative">
                                         <input
+                                            id="tour-asset-search"
                                             type="text"
                                             placeholder="Buscar activo (ej: AAPL, BTC...)"
                                             className="w-full bg-[#121212] border border-white/10 rounded-xl p-3 pl-10 text-white text-sm font-mono uppercase tracking-wider focus:border-sky-500/50 outline-none transition-colors placeholder:text-zinc-600 placeholder:normal-case placeholder:tracking-normal placeholder:font-sans"
@@ -478,7 +479,7 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                 </div>
                                 <div>
                                     <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-zinc-500 mb-1.5 block">Tipo</label>
-                                    <div className="flex rounded-xl overflow-hidden border border-white/10">
+                                    <div id="tour-transaction-type" className="flex rounded-xl overflow-hidden border border-white/10">
                                         <button
                                             type="button"
                                             onClick={() => setTxType('BUY')}
@@ -650,7 +651,7 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                             exit={{ opacity: 0, y: 4 }}
                                             transition={{ duration: 0.15 }}
                                         >
-                                            <div className="grid grid-cols-2 gap-3">
+                                            <div id="tour-quantity-price" className="grid grid-cols-2 gap-3">
                                                 <input
                                                     type="number"
                                                     step="any"
@@ -694,6 +695,7 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                 const lotCount = batchMode ? lots.filter(l => parseFloat(l.qty) > 0).length : 0
                                 return (
                                     <button
+                                        id="tour-add-transaction-submit"
                                         onClick={handleQuickSubmit}
                                         disabled={isDisabled}
                                         className={`w-full py-3.5 rounded-xl font-bold text-xs uppercase tracking-[0.25em] transition-all active:scale-[0.98] ${

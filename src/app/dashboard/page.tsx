@@ -4,6 +4,7 @@ import { fetchExchangeRates, DEFAULT_RATES } from '@/lib/exchange'
 import { DashboardLiveView } from '@/components/dashboard/dashboard-live-view'
 import { SimulationProvider } from '@/context/simulation-context'
 import { SimulatorPanel } from '@/components/dashboard/simulator-panel'
+import { EmptyPortfolioState } from '@/components/dashboard/empty-portfolio-state'
 
 import { cookies } from 'next/headers'
 
@@ -15,8 +16,19 @@ export default async function DashboardPage() {
     const hiddenClassesRaw = cookieStore.get('pragma_hidden_classes')?.value
     const hiddenClasses = hiddenClassesRaw ? hiddenClassesRaw.split(',').filter(Boolean) : []
 
+    const { data: { user } } = await supabase.auth.getUser()
+
     const isValidUUID = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
     const validPortfolioId = portfolioId && isValidUUID(portfolioId) ? portfolioId : undefined
+
+    // Check if user has any portfolios
+    const { data: allPortfolios } = await supabase.from('portfolios').select('id').eq('user_id', user?.id || '')
+    const hasPortfolios = allPortfolios && allPortfolios.length > 0
+
+    // If no portfolios, show empty state
+    if (!hasPortfolios) {
+        return <EmptyPortfolioState />
+    }
 
     // Paralelizar transacciones + portfolio name — fetchExchangeRates ya tiene cache
     // globalThis y es instantáneo; si es cache miss usa DEFAULT_RATES para no bloquear.
