@@ -7,69 +7,11 @@ import { VerticalCutReveal } from "@/components/ui/vertical-cut-reveal"
 import { cn } from "@/lib/utils"
 import NumberFlow from "@number-flow/react"
 import { motion, AnimatePresence } from "framer-motion"
-import { useRef, useState } from "react"
+import { useRef, useState, useEffect } from "react"
 import { Check, Zap, Building2, Sparkles as SparklesIcon, Loader2, ChevronDown, ShieldCheck } from "lucide-react"
 import Link from "next/link"
+import { usePricing } from "@/hooks/use-pricing"
 
-const plans = [
-  {
-    name: "Gratis",
-    tagline: "Para empezar a gobernarte.",
-    price: 0,
-    quarterlyPrice: 0,
-    buttonText: "Comenzar gratis",
-    buttonVariant: "outline" as const,
-    href: "/auth",
-    icon: SparklesIcon,
-    includes: [
-      "Incluye:",
-      "3 portafolios de activos",
-      "Cotizaciones con delay 60s",
-      "CEDEARs, acciones, bonos y cripto",
-      "Exportación CSV básica",
-    ],
-  },
-  {
-    name: "PRO",
-    tagline: "Para el inversor serio.",
-    price: 12,
-    quarterlyPrice: 29,
-    buttonText: "Activar PRO",
-    buttonVariant: "default" as const,
-    popular: true,
-    href: "/auth?plan=pro",
-    icon: Zap,
-    includes: [
-      "Todo de Gratis, más:",
-      "Portafolios ilimitados",
-      "Cotizaciones en tiempo real (3s)",
-      "Alertas de precio ilimitadas",
-      "Telemetría institucional",
-      "Simulaciones de escenario sin límite",
-      "Dashboard extendido con métricas",
-      "Soporte prioritario vía email",
-    ],
-  },
-  {
-    name: "Enterprise",
-    tagline: "Para gestoras y family offices.",
-    price: null,
-    quarterlyPrice: null,
-    buttonText: "Contactar",
-    buttonVariant: "outline" as const,
-    href: "/contact",
-    icon: Building2,
-    includes: [
-      "Todo de PRO, más:",
-      "Gestión multi-cliente",
-      "Reportes institucionales en PDF",
-      "API de datos personalizada",
-      "SLA garantizado",
-      "Onboarding dedicado",
-      "Integración con brokers AR",
-    ],
-  },
-]
 
 const PricingSwitch = ({ onSwitch, discountPct }: { onSwitch: (value: string) => void; discountPct: number }) => {
   const [selected, setSelected] = useState("0")
@@ -210,15 +152,81 @@ export interface PricingSectionProps {
 export default function PricingSection({
   isLoggedIn = false,
   isPro = false,
-  priceMonthlyUsd = 12,
-  priceQuarterlyUsd = 28.80,
-  quarterlyDiscountPct = 20,
+  priceMonthlyUsd: propPriceMonthlyUsd,
+  priceQuarterlyUsd: propPriceQuarterlyUsd,
+  quarterlyDiscountPct: propQuarterlyDiscountPct,
   criptoRate = null,
 }: PricingSectionProps) {
+  const { pricing } = usePricing()
   const [isQuarterly, setIsQuarterly] = useState(false)
   const [checkoutLoading, setCheckoutLoading] = useState(false)
   const [checkoutError, setCheckoutError] = useState('')
   const sectionRef = useRef<HTMLDivElement>(null)
+
+  // Usar props si se proporcionan, de lo contrario usar el hook
+  const priceMonthlyUsd = propPriceMonthlyUsd ?? pricing.priceMonthlyUsd
+  const priceQuarterlyUsd = propPriceQuarterlyUsd ?? pricing.priceQuarterlyUsd
+  const quarterlyDiscountPct = propQuarterlyDiscountPct ?? pricing.quarterlyDiscountPct
+
+  const plans = [
+    {
+      name: "Gratis",
+      tagline: "Para empezar a gobernarte.",
+      price: 0,
+      quarterlyPrice: 0,
+      buttonText: "Comenzar gratis",
+      buttonVariant: "outline" as const,
+      href: "/auth",
+      icon: SparklesIcon,
+      includes: [
+        "Incluye:",
+        "3 portafolios de activos",
+        "Cotizaciones con delay 60s",
+        "CEDEARs, acciones, bonos y cripto",
+        "Exportación CSV básica",
+      ],
+    },
+    {
+      name: "PRO",
+      tagline: "Para el inversor serio.",
+      price: priceMonthlyUsd,
+      quarterlyPrice: priceQuarterlyUsd,
+      buttonText: "Activar PRO",
+      buttonVariant: "default" as const,
+      popular: true,
+      href: "/auth?plan=pro",
+      icon: Zap,
+      includes: [
+        "Todo de Gratis, más:",
+        "Portafolios ilimitados",
+        "Cotizaciones en tiempo real (3s)",
+        "Alertas de precio ilimitadas",
+        "Telemetría institucional",
+        "Simulaciones de escenario sin límite",
+        "Dashboard extendido con métricas",
+        "Soporte prioritario vía email",
+      ],
+    },
+    {
+      name: "Enterprise",
+      tagline: "Para gestoras y family offices.",
+      price: null,
+      quarterlyPrice: null,
+      buttonText: "Contactar",
+      buttonVariant: "outline" as const,
+      href: "/contact",
+      icon: Building2,
+      includes: [
+        "Todo de PRO, más:",
+        "Gestión multi-cliente",
+        "Reportes institucionales en PDF",
+        "API de datos personalizada",
+        "SLA garantizado",
+        "Onboarding dedicado",
+        "Integración con brokers AR",
+      ],
+    },
+  ]
 
   const togglePricingPeriod = (value: string) =>
     setIsQuarterly(Number.parseInt(value) === 1)
