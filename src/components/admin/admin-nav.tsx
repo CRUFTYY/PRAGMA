@@ -2,13 +2,14 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Home, Users, CreditCard, Settings as SettingsIcon, LogOut, Palette } from 'lucide-react'
+import { Home, Users, CreditCard, Settings as SettingsIcon, LogOut, Palette, Ticket } from 'lucide-react'
 
 const navItems = [
     { name: 'Métricas', href: '/admin', icon: Home },
     { name: 'Usuarios', href: '/admin/users', icon: Users },
     { name: 'Pagos', href: '/admin/payments', icon: CreditCard },
     { name: 'Suscripción', href: '/admin/pricing', icon: SettingsIcon },
+    { name: 'Invitaciones', href: '/admin/invitations', icon: Ticket },
     { name: 'Design System', href: '/admin/brand', icon: Palette },
 ]
 
