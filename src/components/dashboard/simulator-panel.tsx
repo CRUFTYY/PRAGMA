@@ -77,21 +77,24 @@ export function SimulatorPanel({ initialPositions }: SimulatorPanelProps) {
     return (
         <>
             <AnimatePresence>
-                {(!active && !isOpen) && (
-                    <motion.button
-                        initial={{ scale: 0, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        exit={{ scale: 0, opacity: 0 }}
-                        whileHover={{ scale: 1.1 }}
-                        whileTap={{ scale: 0.9 }}
-                        onClick={() => { toggleSimulation(); setIsOpen(true) }}
-                        className="fixed bottom-6 right-6 p-0 w-14 h-14 bg-gradient-to-tr from-blue-600 to-indigo-600 text-white rounded-full shadow-[0_0_20px_rgba(37,99,235,0.5)] z-40 flex items-center justify-center border border-white/20"
-                        id="tour-simulator-trigger"
-                        title="Simular Escenarios"
-                    >
-                        <Rocket className="w-6 h-6" />
-                    </motion.button>
-                )}
+                <motion.button
+                    initial={{ scale: 0, opacity: 0 }}
+                    animate={(!active && !isOpen) ? { scale: 1, opacity: 1 } : { scale: 0, opacity: 0, pointerEvents: 'none' }}
+                    exit={{ scale: 0, opacity: 0 }}
+                    whileHover={(!active && !isOpen) ? { scale: 1.1 } : {}}
+                    whileTap={(!active && !isOpen) ? { scale: 0.9 } : {}}
+                    onClick={() => { if (!active && !isOpen) { toggleSimulation(); setIsOpen(true) } }}
+                    disabled={active || isOpen}
+                    className={`fixed bottom-6 right-6 p-0 w-14 h-14 rounded-full z-40 flex items-center justify-center border border-white/20 transition-all ${
+                        (!active && !isOpen)
+                            ? 'bg-gradient-to-tr from-blue-600 to-indigo-600 text-white shadow-[0_0_20px_rgba(37,99,235,0.5)] cursor-pointer'
+                            : 'bg-zinc-800 text-zinc-500 cursor-not-allowed opacity-40'
+                    }`}
+                    id="tour-simulator-trigger"
+                    title="Simular Escenarios"
+                >
+                    <Rocket className="w-6 h-6" />
+                </motion.button>
             </AnimatePresence>
 
             <AnimatePresence>

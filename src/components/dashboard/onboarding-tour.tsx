@@ -23,19 +23,10 @@ export function OnboardingTour({ hasSeenOnboarding }: OnboardingTourProps) {
             popoverClass: 'driverjs-theme', // Use custom class
             steps: [
                 {
-                    element: '#tour-welcome',
-                    popover: {
-                        title: 'Bienvenido a PRAGMA.investments',
-                        description: 'Tu centro de comando financiero. Vamos a ver las herramientas clave.',
-                        side: 'bottom',
-                        align: 'center'
-                    }
-                },
-                {
                     element: '#tour-net-worth',
                     popover: {
-                        title: 'Patrimonio Neto',
-                        description: 'Tu capital total en tiempo real. Alterná entre USD y ARS con un clic.',
+                        title: 'Bienvenido a PRAGMA.investments',
+                        description: 'Tu centro de comando financiero. Aquí ves tu Patrimonio Neto — tu capital total en tiempo real. Alterná entre USD y ARS con un clic.',
                         side: 'bottom'
                     }
                 },
@@ -90,8 +81,8 @@ export function OnboardingTour({ hasSeenOnboarding }: OnboardingTourProps) {
                 {
                     element: '#tour-nav-markets',
                     popover: {
-                        title: 'Mercados',
-                        description: 'Investigá tendencias y cotizaciones del mercado global y local.',
+                        title: 'Deep Argentina',
+                        description: 'Análisis profundo de la economía y mercados argentinos. Tendencias, cotizaciones y contexto macroeconómico.',
                         side: 'right'
                     }
                 },
@@ -131,7 +122,7 @@ export function OnboardingTour({ hasSeenOnboarding }: OnboardingTourProps) {
             window.removeEventListener('restart-tour', handleRestart)
             tourDriver.destroy()
         }
-    }, [])
+    }, [hasSeenOnboarding])
 
     return null // This component doesn't render anything visible itself
 }

@@ -565,7 +565,8 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, in
                     <div className="w-[1px] h-6 bg-white/10 mx-1 md:mx-2 hidden md:block" />
 
                     {/* Quick Operation Button */}
-                    <button 
+                    <button
+                        id="tour-add-transaction"
                         onClick={() => setIsModalOpen(true)}
                         className="flex items-center gap-2 bg-white text-black px-3 md:px-4 py-1.5 md:py-2 rounded-lg font-bold text-xs md:text-sm hover:scale-[1.02] active:scale-[0.98] transition-all shadow-[0_0_20px_rgba(255,255,255,0.1)]"
                     >
