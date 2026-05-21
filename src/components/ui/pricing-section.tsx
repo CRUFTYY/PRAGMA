@@ -8,9 +8,10 @@ import { cn } from "@/lib/utils"
 import NumberFlow from "@number-flow/react"
 import { motion, AnimatePresence } from "framer-motion"
 import { useRef, useState, useEffect } from "react"
-import { Check, Zap, Building2, Sparkles as SparklesIcon, Loader2, ChevronDown, ShieldCheck } from "lucide-react"
+import { Check, Zap, Building2, Sparkles as SparklesIcon, Loader2, ChevronDown, ShieldCheck, X } from "lucide-react"
 import Link from "next/link"
 import { usePricing } from "@/hooks/use-pricing"
+import { Input } from "@/components/ui/input"
 
 
 const PricingSwitch = ({ onSwitch, discountPct }: { onSwitch: (value: string) => void; discountPct: number }) => {
@@ -161,7 +162,26 @@ export default function PricingSection({
   const [isQuarterly, setIsQuarterly] = useState(false)
   const [checkoutLoading, setCheckoutLoading] = useState(false)
   const [checkoutError, setCheckoutError] = useState('')
+  const [invitationCode, setInvitationCode] = useState('')
+  const [validatingCode, setValidatingCode] = useState(false)
+  const [codeValidation, setCodeValidation] = useState<{
+    valid: boolean
+    discountPct: number
+    validityMonths: number
+    description?: string
+    error?: string
+  } | null>(null)
   const sectionRef = useRef<HTMLDivElement>(null)
+
+  // Validar código de invitación en URL al cargar
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const code = params.get('code')
+    if (code) {
+      setInvitationCode(code.toUpperCase())
+      validateCode(code.toUpperCase())
+    }
+  }, [])
 
   // Usar props si se proporcionan, de lo contrario usar el hook
   const priceMonthlyUsd = propPriceMonthlyUsd ?? pricing.priceMonthlyUsd
@@ -231,6 +251,28 @@ export default function PricingSection({
   const togglePricingPeriod = (value: string) =>
     setIsQuarterly(Number.parseInt(value) === 1)
 
+  const validateCode = async (code: string) => {
+    if (!code.trim()) {
+      setCodeValidation(null)
+      return
+    }
+    setValidatingCode(true)
+    try {
+      const res = await fetch(`/api/invitations/validate?code=${encodeURIComponent(code)}`)
+      const result = await res.json()
+      setCodeValidation(result)
+    } catch (error) {
+      setCodeValidation({
+        valid: false,
+        discountPct: 0,
+        validityMonths: 0,
+        error: 'Error validando código'
+      })
+    } finally {
+      setValidatingCode(false)
+    }
+  }
+
   const handleProClick = async (e: React.MouseEvent) => {
     e.preventDefault()
     if (!isLoggedIn) {
@@ -244,7 +286,10 @@ export default function PricingSection({
       const res = await fetch('/api/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ period }),
+        body: JSON.stringify({
+          period,
+          invitationCode: codeValidation?.valid ? invitationCode : null
+        }),
       })
       if (!res.ok) {
         const text = await res.text().catch(() => '')
@@ -334,6 +379,64 @@ export default function PricingSection({
           className="pt-2"
         >
           <PricingSwitch onSwitch={togglePricingPeriod} discountPct={quarterlyDiscountPct} />
+        </TimelineContent>
+
+        {/* Invitación Code Section */}
+        <TimelineContent
+          as="div"
+          animationNum={1.5}
+          customVariants={revealVariants}
+          className="pt-6 max-w-md mx-auto w-full"
+        >
+          <div className="space-y-3">
+            <div className="flex gap-2">
+              <Input
+                placeholder="Código de invitación (opcional)"
+                value={invitationCode}
+                onChange={(e) => {
+                  setInvitationCode(e.target.value.toUpperCase())
+                  setCodeValidation(null)
+                }}
+                onBlur={() => invitationCode && validateCode(invitationCode)}
+                disabled={validatingCode}
+                className="bg-white/5 border-white/10 text-white placeholder:text-zinc-500"
+              />
+              <button
+                onClick={() => invitationCode && validateCode(invitationCode)}
+                disabled={!invitationCode.trim() || validatingCode}
+                className="px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-zinc-300 hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                {validatingCode ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Validar'}
+              </button>
+            </div>
+
+            {codeValidation && (
+              <div
+                className={`p-3 rounded-lg flex items-start gap-2 text-sm ${
+                  codeValidation.valid
+                    ? 'bg-emerald-500/10 border border-emerald-500/30'
+                    : 'bg-red-500/10 border border-red-500/30'
+                }`}
+              >
+                {codeValidation.valid ? (
+                  <>
+                    <Check className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
+                    <div>
+                      <p className="font-semibold text-emerald-400">
+                        ¡Código válido! {codeValidation.discountPct}% de descuento
+                      </p>
+                      <p className="text-emerald-300/70 text-xs">Por {codeValidation.validityMonths} meses desde tu suscripción</p>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <X className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" />
+                    <p className="text-red-400">{codeValidation.error}</p>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
         </TimelineContent>
       </article>
 
