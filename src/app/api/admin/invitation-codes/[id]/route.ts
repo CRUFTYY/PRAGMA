@@ -8,8 +8,9 @@ async function isAdmin(userEmail?: string): Promise<boolean> {
   return userEmail === ADMIN_EMAIL
 }
 
-export async function PATCH(req: Request, { params }: { params: { id: string } }) {
+export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id } = await params
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
 
@@ -21,7 +22,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
     const { discountPct, validityMonths, maxUses, expiresAt, description, isActive } = body
 
     const updatedCode = await prisma.invitation_codes.update({
-      where: { id: params.id },
+      where: { id },
       data: {
         ...(discountPct !== undefined && { discount_pct: discountPct }),
         ...(validityMonths !== undefined && { validity_months: validityMonths }),
@@ -39,8 +40,9 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
   }
 }
 
-export async function DELETE(req: Request, { params }: { params: { id: string } }) {
+export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id } = await params
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
 
@@ -49,7 +51,7 @@ export async function DELETE(req: Request, { params }: { params: { id: string } 
     }
 
     await prisma.invitation_codes.delete({
-      where: { id: params.id }
+      where: { id }
     })
 
     return new NextResponse('Deleted', { status: 204 })
