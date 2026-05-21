@@ -185,6 +185,11 @@ GOOGLE_CLIENT_ID
 GOOGLE_CLIENT_SECRET
 ```
 
+## Git Workflow
+
+- **Siempre commitear directamente a `main`**. Nunca crear ramas nuevas.
+- Al terminar cambios: `git add`, `git commit`, `git push origin main`. Sin PRs, sin ramas feature.
+
 ## Important Notes
 
 - **Precisión financiera**: Usar **siempre** `decimal.js` para operaciones monetarias y de portafolio. Los errores de punto flotante en datos financieros son inaceptables.
