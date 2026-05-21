@@ -2,7 +2,7 @@
 
 import React, { useState, useTransition } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Share2, Lock, Unlock, ArrowRight, Target } from 'lucide-react'
+import { Share2, Lock, Unlock, ArrowRight, Target, Eye, EyeOff } from 'lucide-react'
 import { formatCurrency, formatPrice, SerializedAssetPosition } from '@/lib/finance'
 import { cleanSymbol } from '@/lib/utils'
 import { PrivacyMask } from '@/components/ui/privacy-mask'
@@ -23,6 +23,7 @@ export function PositionCard({ position, portfolioId, isHistorical = false, hist
     const { privacyMode, togglePrivacyMode } = useSettings()
     const [isDetailOpen, setIsDetailOpen] = useState(false)
     const [isShareOpen, setIsShareOpen] = useState(false)
+    const [hideCostBase, setHideCostBase] = useState(false)
     const pendingOrdersCount = useOrdersCount(position.symbol)
 
     const pnl = isHistorical ? (position.realizedPL || 0) : (position.unrealizedPL || 0)
@@ -152,9 +153,18 @@ export function PositionCard({ position, portfolioId, isHistorical = false, hist
             {/* METRICS GRID */}
             <div className="relative z-10 grid grid-cols-2 gap-2 mb-6">
                 <div className="bg-white/[0.02] border border-white/[0.04] rounded-xl p-3 flex flex-col justify-between hover:bg-white/[0.04] transition-colors">
-                    <p className="text-[9px] text-zinc-500 uppercase tracking-widest font-bold mb-1.5">Costo Base</p>
-                    <p className="text-sm font-bold text-white font-mono leading-none tracking-tight">
-                        <PrivacyMask value={formatPrice(position.averageCost)} />
+                    <div className="flex items-center justify-between mb-1.5">
+                        <p className="text-[9px] text-zinc-500 uppercase tracking-widest font-bold">Costo Base</p>
+                        <button
+                            onClick={() => setHideCostBase(v => !v)}
+                            className="text-zinc-600 hover:text-zinc-400 transition-colors"
+                            title={hideCostBase ? 'Mostrar costo base' : 'Ocultar costo base'}
+                        >
+                            {hideCostBase ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+                        </button>
+                    </div>
+                    <p className={`text-sm font-bold text-white font-mono leading-none tracking-tight transition-all duration-300 ${hideCostBase ? 'filter blur-sm select-none' : ''}`}>
+                        {formatPrice(position.averageCost)}
                     </p>
                 </div>
                 
