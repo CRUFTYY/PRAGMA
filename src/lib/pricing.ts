@@ -41,3 +41,29 @@ export async function getPublicPricingSettings(): Promise<PricingSettings> {
         return DEFAULTS
     }
 }
+
+/**
+ * Verifica si un usuario tiene una suscripción PRO activa.
+ */
+export async function checkIsPro(userId: string): Promise<boolean> {
+    if (!userId) return false
+    try {
+        const profile = await prisma.profiles.findUnique({
+            where: { id: userId },
+            select: { is_pro: true, pro_expires_at: true }
+        })
+
+        if (!profile) return false
+
+        const isActive = profile.is_pro && (
+            !profile.pro_expires_at || 
+            new Date(profile.pro_expires_at) > new Date()
+        )
+
+        return isActive
+    } catch (error) {
+        console.error('[checkIsPro] Error checking pro status:', error)
+        return false
+    }
+}
+

@@ -4,8 +4,6 @@ generator client {
 
 datasource db {
   provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
 }
 
 model profiles {
@@ -335,3 +333,86 @@ model user_invitations {
   @@index([expires_at], map: "idx_user_invitations_expires")
   @@map("user_invitations")
 }
+
+model goals {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id       String   @db.Uuid
+  name          String   @db.VarChar(255)
+  target_amount Decimal  @db.Decimal(18, 2)
+  target_date   DateTime @db.Date
+  is_active     Boolean  @default(true)
+  created_at    DateTime @default(now()) @db.Timestamptz(6)
+  updated_at    DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([user_id], map: "idx_goals_user")
+  @@map("goals")
+}
+
+model price_scenarios {
+  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id            String   @db.Uuid
+  asset_symbol       String   @db.VarChar(20)
+  scenario_name      String   @db.VarChar(100)
+  hypothetical_price Decimal  @db.Decimal(18, 6)
+  created_at         DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([user_id], map: "idx_scenarios_user")
+  @@map("price_scenarios")
+}
+
+model portfolio_events {
+  id              String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id         String               @db.Uuid
+  asset_symbol    String               @db.VarChar(20)
+  event_type      portfolio_event_type
+  event_date      DateTime             @db.Date
+  expected_amount Decimal?             @db.Decimal(18, 2)
+  source          event_source         @default(MANUAL)
+  created_at      DateTime             @default(now()) @db.Timestamptz(6)
+
+  @@index([user_id], map: "idx_events_user")
+  @@map("portfolio_events")
+}
+
+enum portfolio_event_type {
+  DIVIDEND
+  COUPON
+  MATURITY
+  OTHER
+}
+
+enum event_source {
+  API
+  MANUAL
+  DETERMINISTIC
+}
+
+model portfolio_alerts {
+  id             String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id        String         @db.Uuid
+  alert_type     alert_category
+  operator       alert_op
+  target_value   Decimal        @db.Decimal(18, 2)
+  asset_symbol   String?        @db.VarChar(20)
+  channels       Json
+  is_active      Boolean        @default(true)
+  last_triggered DateTime?      @db.Timestamptz(6)
+  created_at     DateTime       @default(now()) @db.Timestamptz(6)
+
+  @@index([user_id], map: "idx_portfolio_alerts_user")
+  @@map("portfolio_alerts")
+}
+
+enum alert_category {
+  TOTAL_VALUE
+  CONCENTRATION
+  POSITION_DRAWDOWN
+  GOAL_DEVIATION
+}
+
+enum alert_op {
+  LESS_THAN
+  GREATER_THAN
+  PERCENT_CHANGE_GREATER
+}
+

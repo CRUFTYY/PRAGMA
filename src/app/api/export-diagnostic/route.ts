@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase-server'
 import prisma from '@/lib/prisma'
 import ExcelJS from 'exceljs'
 import { format } from 'date-fns'
-import { Decimal } from '@prisma/client/runtime/library'
+import Decimal from 'decimal.js'
 import { checkRateLimit } from '@/lib/rate-limit'
 
 export async function GET(request: Request) {
@@ -13,6 +13,13 @@ export async function GET(request: Request) {
 
         if (!user) {
             return new NextResponse('Unauthorized', { status: 401 })
+        }
+
+        // PRO subscription check
+        const { checkIsPro } = await import('@/lib/pricing')
+        const isPro = await checkIsPro(user.id)
+        if (!isPro) {
+            return new NextResponse('Los exports están disponibles únicamente en el plan PRO', { status: 403 })
         }
 
         // SEC-007: Rate limit Excel exports (5 per minute — CPU/memory intensive)
