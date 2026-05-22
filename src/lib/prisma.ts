@@ -10,15 +10,7 @@ declare global {
     var prismaGlobal: undefined | ReturnType<typeof prismaClientSingleton>
 }
 
-// Lazy instantiate Prisma Client to avoid instantiation during Next.js build-time module evaluation
-const prisma = new Proxy({} as ReturnType<typeof prismaClientSingleton>, {
-    get: (target, prop) => {
-        if (!globalThis.prismaGlobal) {
-            globalThis.prismaGlobal = prismaClientSingleton()
-        }
-        return (globalThis.prismaGlobal as any)[prop]
-    }
-})
+const prisma = globalThis.prismaGlobal ?? prismaClientSingleton()
 
 export default prisma
 
