@@ -1,3 +1,7 @@
+// Force Node.js library engine on Vercel to prevent Edge client crashes
+if (!process.env.PRISMA_CLIENT_ENGINE_TYPE) {
+    process.env.PRISMA_CLIENT_ENGINE_TYPE = 'library'
+}
 import { PrismaClient } from '@prisma/client'
 
 const prismaClientSingleton = () => {
