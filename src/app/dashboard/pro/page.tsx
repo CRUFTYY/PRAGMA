@@ -21,14 +21,14 @@ export default async function ProDashboardPage() {
     if (!isPro) redirect('/dashboard?upgrade=true')
 
     // Fetch PRO-only data in parallel
-    const [goalsRes] = await Promise.allSettled([
-        (prisma as any).goals.findMany({
-            where: { user_id: user.id, is_active: true },
-            orderBy: { created_at: 'desc' },
-        }),
-    ])
+    const { data: goalsData } = await supabase
+        .from('goals')
+        .select('*')
+        .eq('user_id', user.id)
+        .eq('is_active', true)
+        .order('created_at', { ascending: false })
 
-    const goals = goalsRes.status === 'fulfilled' ? goalsRes.value : []
+    const goals = goalsData || []
 
     return <ProDashboardClient goals={goals} userId={user.id} />
 }

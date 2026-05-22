@@ -48,12 +48,17 @@ export async function getPublicPricingSettings(): Promise<PricingSettings> {
 export async function checkIsPro(userId: string): Promise<boolean> {
     if (!userId) return false
     try {
-        const profile = await prisma.profiles.findUnique({
-            where: { id: userId },
-            select: { is_pro: true, pro_expires_at: true }
-        })
+        // Bypass Prisma for this critical auth check to avoid Vercel Serverless Edge crashes
+        const { createClient } = await import('@/lib/supabase-server')
+        const supabase = await createClient()
+        
+        const { data: profile, error } = await supabase
+            .from('profiles')
+            .select('is_pro, pro_expires_at')
+            .eq('id', userId)
+            .single()
 
-        if (!profile) return false
+        if (error || !profile) return false
 
         const isActive = profile.is_pro && (
             !profile.pro_expires_at || 
