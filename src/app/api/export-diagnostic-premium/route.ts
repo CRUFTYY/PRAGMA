@@ -15,6 +15,13 @@ export async function POST(request: Request) {
             return new NextResponse('Unauthorized', { status: 401 })
         }
 
+        // PRO subscription check
+        const { checkIsPro } = await import('@/lib/pricing')
+        const isPro = await checkIsPro(user.id)
+        if (!isPro) {
+            return new NextResponse('Los exports están disponibles únicamente en el plan PRO', { status: 403 })
+        }
+
         const payload = await request.json()
         const templatePath = path.join(process.cwd(), 'public', 'excel', 'diagnostic_template.xlsx')
 

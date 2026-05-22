@@ -3,18 +3,34 @@
 
 import { useState } from 'react'
 import { InvestmentThesis, STRATEGY_LABELS, HORIZON_LABELS, InvestmentStrategy, TimeHorizon } from '@/types/thesis'
-import { BrainCircuit, Target, ShieldAlert, BookOpen } from 'lucide-react'
+import { BrainCircuit, Target, ShieldAlert, BookOpen, Lock } from 'lucide-react'
 
 interface ThesisInputProps {
     value: Partial<InvestmentThesis>
     onChange: (thesis: Partial<InvestmentThesis>) => void
+    isPro?: boolean
+    thesesCount?: number
+    onUpgradeClick?: () => void
 }
 
-export function ThesisInput({ value, onChange }: ThesisInputProps) {
+export function ThesisInput({ value, onChange, isPro = false, thesesCount = 0, onUpgradeClick }: ThesisInputProps) {
     const [isOpen, setIsOpen] = useState(false)
 
     const updateField = (field: keyof InvestmentThesis, val: any) => {
         onChange({ ...value, [field]: val })
+    }
+
+    if (!isPro && thesesCount >= 3) {
+        return (
+            <button
+                type="button"
+                onClick={onUpgradeClick}
+                className="w-full flex items-center justify-center gap-2 p-[var(--card-padding)] border border-amber-500/25 border-dashed rounded-xl bg-amber-500/5 text-amber-400 hover:text-amber-300 hover:border-amber-500/50 hover:bg-amber-500/10 transition-all duration-[var(--transition-base)] group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50"
+            >
+                <Lock className="w-5 h-5 text-amber-500 group-hover:scale-110 transition-transform" />
+                <span className="font-semibold text-sm">Agregar Tesis de Inversión (Límite Free: 3/3 Activos)</span>
+            </button>
+        )
     }
 
     if (!isOpen) {

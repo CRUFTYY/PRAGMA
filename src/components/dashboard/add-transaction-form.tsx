@@ -8,6 +8,7 @@ import { SmartSearch, type MarketAsset } from './smart-search'
 import { AssetLogo } from '@/components/ui/asset-logo'
 import { ThesisInput } from './thesis-input'
 import { InvestmentThesis } from '@/types/thesis'
+import { UpgradeModal } from './pro/upgrade-modal'
 import { transactionSchema } from '@/lib/validations/transaction'
 import { OrderBuilder, draftsToLevels, type DraftOrder } from './positions/order-builder'
 import { createPositionOrdersAction } from '@/app/dashboard/positions/orders-actions'
@@ -108,7 +109,19 @@ function LeverageSection({
     )
 }
 
-export default function AddTransactionForm({ initialSymbol, onSuccess }: { initialSymbol?: string; onSuccess?: () => void }) {
+export default function AddTransactionForm({
+    initialSymbol,
+    onSuccess,
+    isPro = false,
+    thesesCount = 0,
+}: {
+    initialSymbol?: string
+    onSuccess?: () => void
+    /** Whether the current user has an active PRO subscription */
+    isPro?: boolean
+    /** Number of existing investment theses (for Free tier enforcement) */
+    thesesCount?: number
+}) {
     const supabase = createClient()
     const router = useRouter()
     const [loading, setLoading] = useState(false)
@@ -138,6 +151,7 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
     const [orderDrafts, setOrderDrafts] = useState<DraftOrder[]>([])
     const [maxLoading, setMaxLoading] = useState(false)
     const [priceLoading, setPriceLoading] = useState(false)
+    const [upgradeOpen, setUpgradeOpen] = useState(false)
 
     const fetchCurrentPrice = async () => {
         if (!assetSymbol || assetType === 'FIAT') return
@@ -1048,7 +1062,13 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
                 {/* Thesis — solo modo único */}
                 {!batchMode && (
                     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 delay-100">
-                        <ThesisInput value={thesis} onChange={setThesis} />
+                        <ThesisInput
+                            value={thesis}
+                            onChange={setThesis}
+                            isPro={isPro}
+                            thesesCount={thesesCount}
+                            onUpgradeClick={() => setUpgradeOpen(true)}
+                        />
                     </div>
                 )}
 
@@ -1066,6 +1086,9 @@ export default function AddTransactionForm({ initialSymbol, onSuccess }: { initi
                 </button>
 
             </form>
+
+            {/* PRO Upgrade Modal — triggered by locked thesis button */}
+            <UpgradeModal open={upgradeOpen} onOpenChange={setUpgradeOpen} />
         </div>
     )
 }

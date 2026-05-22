@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useState } from 'react'
-import { Home, History, Menu, X, TrendingUp, RefreshCw, Settings, Shield, Crown, PieChart, ScrollText, BarChart2, LayoutGrid, Briefcase, Search, Activity, BookOpen, ChevronsLeft, ChevronsRight, ChartCandlestick } from 'lucide-react'
+import { Home, History, Menu, X, TrendingUp, RefreshCw, Settings, Shield, Crown, PieChart, ScrollText, BarChart2, LayoutGrid, Briefcase, Search, Activity, BookOpen, ChevronsLeft, ChevronsRight, ChartCandlestick, Sparkles } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -62,6 +62,7 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
                 { label: 'Diagnóstico', href: `${basePath}/diagnostic`, icon: Activity, id: 'tour-nav-diagnostic' },
                 { label: 'Bitácora', href: `${basePath}/audit`, icon: BookOpen, id: 'tour-nav-audit' },
                 { label: 'Trading Journal', href: `${basePath}/trading`, icon: ChartCandlestick, id: 'tour-nav-trading' },
+                ...(isPro ? [{ label: 'PRO Hub', href: `${basePath}/pro`, icon: Sparkles, id: 'tour-nav-pro' }] : []),
             ]
         },
         {

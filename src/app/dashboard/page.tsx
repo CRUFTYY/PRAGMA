@@ -5,6 +5,7 @@ import { DashboardLiveView } from '@/components/dashboard/dashboard-live-view'
 import { SimulationProvider } from '@/context/simulation-context'
 import { SimulatorPanel } from '@/components/dashboard/simulator-panel'
 import { EmptyPortfolioState } from '@/components/dashboard/empty-portfolio-state'
+import { checkIsPro } from '@/lib/pricing'
 
 import { cookies } from 'next/headers'
 
@@ -21,8 +22,12 @@ export default async function DashboardPage() {
     const isValidUUID = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
     const validPortfolioId = portfolioId && isValidUUID(portfolioId) ? portfolioId : undefined
 
-    // Check if user has any portfolios
-    const { data: allPortfolios } = await supabase.from('portfolios').select('id').eq('user_id', user?.id || '')
+    // Check if user has any portfolios + PRO status in parallel
+    const [portfolioCheck, isPro] = await Promise.all([
+        supabase.from('portfolios').select('id').eq('user_id', user?.id || ''),
+        checkIsPro(user?.id || ''),
+    ])
+    const { data: allPortfolios } = portfolioCheck
     const hasPortfolios = allPortfolios && allPortfolios.length > 0
 
     // If no portfolios, show empty state
@@ -70,6 +75,7 @@ export default async function DashboardPage() {
                     transactions={transactions || []}
                     hiddenClasses={hiddenClasses}
                     portfolioName={portfolioName}
+                    isPro={isPro}
                 />
                 <SimulatorPanel initialPositions={serializedPositions} />
             </div>

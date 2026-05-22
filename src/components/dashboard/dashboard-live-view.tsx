@@ -18,6 +18,10 @@ const DashboardGrid = dynamic(
     () => import('./widgets/dashboard-grid').then(mod => mod.DashboardGrid),
     { ssr: false }
 )
+const LivePnLCard = dynamic(
+    () => import('./pro/live-pnl-card').then(mod => mod.LivePnLCard),
+    { ssr: false }
+)
 import { NetWorthHero } from '@/components/dashboard/net-worth-hero'
 import { PdfReportTemplate } from '@/components/dashboard/pdf-report-template'
 
@@ -26,9 +30,11 @@ interface DashboardLiveViewProps {
     transactions: any[]
     portfolioName?: string
     hiddenClasses?: string[]
+    /** Whether the authenticated user has an active PRO subscription */
+    isPro?: boolean
 }
 
-export function DashboardLiveView({ initialPositions, transactions, portfolioName, hiddenClasses = [] }: DashboardLiveViewProps) {
+export function DashboardLiveView({ initialPositions, transactions, portfolioName, hiddenClasses = [], isPro = false }: DashboardLiveViewProps) {
     const { prices = {}, extendedPrices = {}, exchangeRates = {}, dolarRates = {}, privacyMode, togglePrivacyMode } = usePrices()
     const { preferredFx } = useSettings()
     const [currency, setCurrency] = useState<'USD' | 'ARS'>('USD')
@@ -140,6 +146,11 @@ export function DashboardLiveView({ initialPositions, transactions, portfolioNam
                 positions={valuedPositions}
                 portfolioName={portfolioName}
             />
+
+            {/* PRO: Live P&L Card — above Hero, isolated from RatesContext renders */}
+            {isPro && (
+                <LivePnLCard positions={valuedPositions} />
+            )}
 
             {/* Hero Section */}
             <NetWorthHero
