@@ -1,57 +1,38 @@
-'use client'
+import { createClient } from '@/lib/supabase-server'
+import { checkIsPro } from '@/lib/pricing'
+import prisma from '@/lib/prisma'
+import { AddTransactionPageClient } from './client'
 
-import { useState } from 'react'
-import AddTransactionForm from '@/components/dashboard/add-transaction-form'
-import TransferForm from '@/components/dashboard/transfer-form'
-import { useSearchParams } from 'next/navigation'
-import { ArrowLeftRight, Plus } from 'lucide-react'
-import { cn } from '@/lib/utils'
+/**
+ * Server wrapper para la página de agregar transacción.
+ * Inyecta isPro y thesesCount al componente client.
+ */
+export default async function AddTransactionPage({
+    searchParams,
+}: {
+    searchParams: Promise<{ symbol?: string }>
+}) {
+    const { symbol } = await searchParams
 
-type Tab = 'transaction' | 'transfer'
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
 
-export default function AddTransactionPage() {
-    const searchParams = useSearchParams()
-    const symbol = searchParams.get('symbol') || undefined
-    const [tab, setTab] = useState<Tab>('transaction')
+    // Fetch PRO status + existing theses count in parallel
+    const [isPro, thesesCount] = await Promise.allSettled([
+        user?.id ? checkIsPro(user.id) : Promise.resolve(false),
+        user?.id
+            ? (prisma as any).investment_theses.count({ where: { user_id: user.id } })
+            : Promise.resolve(0),
+    ]).then(([proRes, countRes]) => [
+        proRes.status === 'fulfilled' ? proRes.value : false,
+        countRes.status === 'fulfilled' ? countRes.value : 0,
+    ])
 
     return (
-        <div className="space-y-8">
-            <div className="flex items-center justify-between">
-                <h1 className="text-3xl font-bold tracking-tight text-white">Gestión de Transacciones</h1>
-            </div>
-
-            {/* Tabs */}
-            <div className="flex gap-1 p-1 bg-zinc-900/60 border border-zinc-800/50 rounded-2xl w-fit">
-                <button
-                    onClick={() => setTab('transaction')}
-                    className={cn(
-                        "flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all",
-                        tab === 'transaction'
-                            ? "bg-white text-black shadow-sm"
-                            : "text-zinc-400 hover:text-zinc-200"
-                    )}
-                >
-                    <Plus className="w-4 h-4" />
-                    Nueva Operación
-                </button>
-                <button
-                    onClick={() => setTab('transfer')}
-                    className={cn(
-                        "flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all",
-                        tab === 'transfer'
-                            ? "bg-white text-black shadow-sm"
-                            : "text-zinc-400 hover:text-zinc-200"
-                    )}
-                >
-                    <ArrowLeftRight className="w-4 h-4" />
-                    Transferir
-                </button>
-            </div>
-
-            {tab === 'transaction'
-                ? <AddTransactionForm initialSymbol={symbol} />
-                : <TransferForm />
-            }
-        </div>
+        <AddTransactionPageClient
+            symbol={symbol}
+            isPro={isPro as boolean}
+            thesesCount={thesesCount as number}
+        />
     )
 }
