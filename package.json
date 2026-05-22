@@ -10,7 +10,7 @@
     "db:push": "prisma db push",
     "db:migrate": "prisma migrate dev",
     "db:generate": "prisma generate",
-    "postinstall": "prisma generate"
+    "postinstall": "cross-env PRISMA_CLIENT_ENGINE_TYPE=library prisma generate"
   },
   "dependencies": {
     "@extractus/article-extractor": "^8.0.20",
