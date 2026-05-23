@@ -1,4 +1,4 @@
-﻿import { Metadata } from 'next'
+import { Metadata } from 'next'
 
 export const metadata: Metadata = {
     title: 'Aviso Legal',
@@ -14,50 +14,57 @@ export default function LegalNoticePage() {
             <div className="max-w-3xl mx-auto relative z-10">
                 <div className="mb-12">
                     <h1 className="text-4xl md:text-5xl font-bold mb-4 tracking-tight">Aviso Legal</h1>
-                    <p className="text-zinc-400 text-lg">Términos y condiciones de uso</p>
+                    <p className="text-zinc-400 text-lg">Versión 1.0.0 — Transparencia e Identidad</p>
                 </div>
 
                 <div className="space-y-8 text-zinc-300 leading-relaxed font-light">
                     <section>
                         <h2 className="text-2xl font-semibold text-white mb-4">1. Identidad del Titular</h2>
                         <p className="mb-4">
-                            En cumplimiento de los estándares de transparencia y seguridad, se facilitan los siguientes datos identificativos del titular del sitio web:
+                            En cumplimiento del deber de transparencia e información, se exponen a continuación los datos identificativos del desarrollador y administrador legal de este sitio web:
                         </p>
                         <ul className="list-disc pl-6 space-y-2 text-zinc-400">
-                            <li><strong>Titular:</strong> PRAGMA.investments Project (Representado por Elías Mateo)</li>
-                            <li><strong>Correo electrónico:</strong> help.pragma@gmail.com</li>
+                            <li><strong>Titularidad y Operación:</strong> CRUFTY (Desarrollador Independiente)</li>
+                            <li><strong>Denominación de la Plataforma:</strong> PRAGMA.investments</li>
+                            <li><strong>Correo electrónico de contacto:</strong> help.pragma@gmail.com</li>
                             <li><strong>Sitio Web:</strong> pragma.investments</li>
+                            <li><strong>Jurisdicción Legal:</strong> República Argentina</li>
                         </ul>
                     </section>
 
                     <section>
-                        <h2 className="text-2xl font-semibold text-white mb-4">2. Propiedad Intelectual e Industrial</h2>
+                        <h2 className="text-2xl font-semibold text-white mb-4">2. Propiedad Intelectual e Industrial Reservada</h2>
                         <p>
-                            PRAGMA.investments es el titular de todos los derechos de propiedad intelectual e industrial de su página web, así como de los elementos contenidos en la misma (a título enunciativo: imágenes, sonido, audio, vídeo, software o textos; marcas o logotipos, combinaciones de colores, estructura y diseño, selección de materiales usados, programas de ordenador necesarios para su funcionamiento, acceso y uso, etc.).
+                            CRUFTY es el legítimo titular o licenciatario de todos los derechos de propiedad intelectual, industrial y de diseño relativos al código fuente, algoritmos matemáticos subyacentes, estructuras de bases de datos, marcas, logotipos, diseño de interfaces de usuario (UI), arquitectura de experiencia de usuario (UX) y todos los elementos que conforman la aplicación PRAGMA.investments.
                         </p>
                         <p className="mt-4">
-                            Queda expresamente prohibida la reproducción, distribución y comunicación pública, incluida su modalidad de puesta a disposición, de la totalidad o parte de los contenidos de esta página web, con fines comerciales, en cualquier soporte y por cualquier medio técnico, sin la autorización de PRAGMA.investments.
+                            Queda terminante y expresamente prohibida la copia, reproducción, distribución, explotación comercial, ingeniería inversa o comunicación pública de la totalidad o parte de los contenidos y la arquitectura técnica de este software, bajo cualquier modalidad o soporte tecnológico, sin la expresa y escrita autorización de su titular. Cualquier infracción será procesada conforme a las leyes de propiedad intelectual vigentes en la República Argentina e internacionalmente.
                         </p>
                     </section>
 
                     <section>
-                        <h2 className="text-2xl font-semibold text-white mb-4">3. Exclusión de Responsabilidad</h2>
+                        <h2 className="text-2xl font-semibold text-white mb-4">3. Limitación de Responsabilidad Tecnológica</h2>
                         <p>
-                            PRAGMA.investments no se hace responsable, en ningún caso, de los daños y perjuicios de cualquier naturaleza que pudieran ocasionar, a título enunciativo: errores u omisiones en los contenidos, falta de disponibilidad del portal o la transmisión de virus o programas maliciosos o lesivos en los contenidos, a pesar de haber adoptado todas las medidas tecnológicas necesarias para evitarlo.
+                            El Desarrollador adopta medidas de vanguardia (arquitecturas serverless y bases de datos seguras) para el mantenimiento y protección de la plataforma. Sin embargo, no se hace responsable jurídicamente por daños y perjuicios derivados de:
+                        </p>
+                        <ul className="list-disc pl-6 mt-4 space-y-2 text-zinc-400">
+                            <li>Caídas de los servidores de alojamiento web (Vercel) o bases de datos (Supabase).</li>
+                            <li>Latencias, fallos en la provisión de datos, o discrepancias ocasionadas por las APIs externas de cotizaciones bursátiles y cambiarias.</li>
+                            <li>Ataques cibernéticos o inyecciones de código malicioso perpetradas por terceros ajenos a la organización.</li>
+                        </ul>
+                    </section>
+
+                    <section>
+                        <h2 className="text-2xl font-semibold text-white mb-4">4. Modificaciones y Actualizaciones Unilaterales</h2>
+                        <p>
+                            El Desarrollador se reserva el derecho absoluto e inapelable de suspender temporal o definitivamente el servicio, o de efectuar sin previo aviso las modificaciones que considere pertinentes en el portal, incluyendo cambios estructurales, eliminación de funcionalidades, actualizaciones de seguridad, o adición de nuevos servicios.
                         </p>
                     </section>
 
                     <section>
-                        <h2 className="text-2xl font-semibold text-white mb-4">4. Modificaciones</h2>
+                        <h2 className="text-2xl font-semibold text-white mb-4">5. Política de Enlaces de Terceros (Outbound Links)</h2>
                         <p>
-                            PRAGMA.investments se reserva el derecho de efectuar sin previo aviso las modificaciones que considere oportunas en su portal, pudiendo cambiar, suprimir o añadir tanto los contenidos y servicios que se presten a través de la misma como la forma en la que éstos aparezcan presentados o localizados en su portal.
-                        </p>
-                    </section>
-
-                    <section>
-                        <h2 className="text-2xl font-semibold text-white mb-4">5. Enlaces</h2>
-                        <p>
-                            En el caso de que en pragma.investments se dispusiesen enlaces o hipervínculos hacía otros sitios de Internet, PRAGMA.investments no ejercerá ningún tipo de control sobre dichos sitios y contenidos. En ningún caso PRAGMA.investments asumirá responsabilidad alguna por los contenidos de algún enlace perteneciente a un sitio web ajeno.
+                            El sitio web puede contener enlaces o hipervínculos a pasarelas de pago, brokers externos u otros recursos en internet. El Desarrollador no ejerce ningún control sobre el contenido o las políticas de privacidad de estos sitios web de terceros y rechaza explícitamente cualquier responsabilidad relacionada con el uso que el usuario haga de dichos portales externos.
                         </p>
                     </section>
                 </div>
@@ -65,4 +72,3 @@ export default function LegalNoticePage() {
         </div>
     )
 }
-
