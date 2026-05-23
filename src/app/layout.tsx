@@ -8,6 +8,7 @@ import { Analytics } from "@vercel/analytics/react"
 import Script from 'next/script'
 import CookieBanner from '@/components/cookie-banner'
 import Providers from '@/components/providers'
+import ReferralTracker from '@/components/referral-tracker'
 
 const inter = Inter({ subsets: ['latin'], display: 'swap' })
 
@@ -164,6 +165,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
                     />
                 </noscript>
                 <Providers>
+                    <ReferralTracker />
                     {children}
                 </Providers>
                 {process.env.NODE_ENV === 'production' && <Analytics />}
