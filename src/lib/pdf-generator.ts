@@ -23,7 +23,8 @@ export async function generateDashboardPDF({
         // 1. Capture the DOM element as a canvas
         // Our new template is fixed at 1000px wide for optimal A4 portrait resolution
         const dataUrl = await htmlToImage.toPng(element, {
-            pixelRatio: 2, // 2x scale for crispness
+            pixelRatio: 4, // 4x scale for extreme crispness
+            quality: 1.0,
             backgroundColor: '#09090b', // Force PRAGMA.investments dark theme for the report
             // Bypass the internal webfont parsing that crashes on complex or unresolvable fonts
             fontEmbedCSS: '',
@@ -65,6 +66,18 @@ export async function generateDashboardPDF({
 
         // 5. Add the image covering the full width (0 margins)
         pdf.addImage(dataUrl, 'PNG', 0, 0, pdfWidth, imgHeight)
+
+        // Make the top header clickable (Logo and Title area)
+        pdf.link(10, 10, 80, 15, { url: 'https://pragma.investments' })
+
+        // Add a native copyable link at the bottom of the document
+        pdf.setTextColor(34, 197, 94) // text-emerald-500 (#22c55e)
+        pdf.setFont('helvetica', 'bold')
+        pdf.setFontSize(10)
+        const linkText = 'https://pragma.investments'
+        const textWidth = pdf.getTextWidth(linkText)
+        pdf.text(linkText, pdfWidth / 2, imgHeight - 12, { align: 'center' })
+        pdf.link((pdfWidth / 2) - (textWidth / 2), imgHeight - 15, textWidth, 5, { url: 'https://pragma.investments' })
 
         // 6. Save the PDF
         const safeDate = format(new Date(), 'yyyy-MM-dd_HHmm')
