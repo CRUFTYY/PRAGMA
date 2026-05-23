@@ -6,7 +6,7 @@ import { ProDashboardClient } from '@/components/dashboard/pro/pro-dashboard-cli
 
 export const metadata = {
     title: 'PRO Hub — PRAGMA.investments',
-    description: 'Herramientas exclusivas de inversión: Live P&L, Seguimiento de Objetivos, Calculadora What-If y Alertas Avanzadas.',
+    description: 'Herramientas exclusivas de inversión: Seguimiento de Objetivos, Calculadora What-If y Alertas Avanzadas.',
     robots: { index: false, follow: false },
 }
 

@@ -9,6 +9,7 @@ import { NumberTicker } from '@/components/ui/number-ticker'
 import { useRef } from 'react'
 import { gsap } from 'gsap'
 import { useGSAP } from '@gsap/react'
+import type { VariationData, VariationPeriod } from '@/hooks/use-portfolio-variations'
 
 interface NetWorthHeroProps {
     netWorth: number
@@ -19,6 +20,8 @@ interface NetWorthHeroProps {
     privacyMode: boolean
     togglePrivacyMode: () => void
     setCurrency: (currency: 'USD' | 'ARS') => void
+    variations?: Record<VariationPeriod, VariationData | null>
+    isVariationsLoading?: boolean
 }
 
 export const NetWorthHero = memo(function NetWorthHero({
@@ -29,7 +32,9 @@ export const NetWorthHero = memo(function NetWorthHero({
     currency,
     privacyMode,
     togglePrivacyMode,
-    setCurrency
+    setCurrency,
+    variations,
+    isVariationsLoading
 }: NetWorthHeroProps) {
 
     const formatCurrency = (value: number, decimals: number = 0) => {
@@ -185,6 +190,41 @@ export const NetWorthHero = memo(function NetWorthHero({
                     </div>
                 </motion.div>
             </div>
+
+            {/* Historical Variations (Dynamic) */}
+            {variations && (
+                <motion.div variants={itemVariants} className="relative z-10 mt-6 pt-5 border-t border-white/[0.06] flex flex-wrap gap-3 items-center">
+                    <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider mr-2">Variación</span>
+                    
+                    {isVariationsLoading ? (
+                        <div className="flex gap-2">
+                            <div className="w-24 h-7 bg-white/5 rounded-full animate-pulse"></div>
+                            <div className="w-24 h-7 bg-white/5 rounded-full animate-pulse"></div>
+                        </div>
+                    ) : (
+                        <>
+                            {(['1D', '7D', '1M'] as VariationPeriod[]).map(period => {
+                                const data = variations[period]
+                                if (!data || !data.isActive) return null
+
+                                const isPos = data.value >= 0
+                                const label = period === '1D' ? 'Diaria' : period === '7D' ? 'Semanal' : 'Mensual'
+
+                                return (
+                                    <div key={period} className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/20 border border-white/5 backdrop-blur-md">
+                                        <span className="text-[10px] font-bold text-zinc-400">{label}</span>
+                                        <div className={`flex items-center gap-1 text-xs font-bold font-mono ${isPos ? 'text-emerald-400' : 'text-red-400'}`}>
+                                            {isPos ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
+                                            <PrivacyMask value={<NumberTicker value={data.value} currency={currency} decimals={0} prefix={isPos ? '+' : ''} />} />
+                                            <span className="opacity-70 ml-0.5">({isPos ? '+' : ''}{data.pct.toFixed(2)}%)</span>
+                                        </div>
+                                    </div>
+                                )
+                            })}
+                        </>
+                    )}
+                </motion.div>
+            )}
         </motion.div>
     )
 })

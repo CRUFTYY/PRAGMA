@@ -172,14 +172,27 @@ export default function PricingSection({
   } | null>(null)
   const sectionRef = useRef<HTMLDivElement>(null)
 
-  // Leer código de invitación almacenado (vía ReferralTracker)
+  // Leer código de invitación desde la base de datos
   useEffect(() => {
-    const storedCode = localStorage.getItem('pragma_referral_code')
-    if (storedCode) {
-      setInvitationCode(storedCode.toUpperCase())
-      validateCode(storedCode.toUpperCase())
+    if (!isLoggedIn) return
+
+    const fetchReferral = async () => {
+      try {
+        const res = await fetch('/api/user/referral')
+        if (res.ok) {
+          const { code } = await res.json()
+          if (code) {
+            setInvitationCode(code.toUpperCase())
+            validateCode(code.toUpperCase())
+          }
+        }
+      } catch (e) {
+        console.error('Error fetching referral:', e)
+      }
     }
-  }, [])
+    
+    fetchReferral()
+  }, [isLoggedIn])
 
   // Usar props si se proporcionan, de lo contrario usar el hook
   const priceMonthlyUsd = propPriceMonthlyUsd ?? pricing.priceMonthlyUsd

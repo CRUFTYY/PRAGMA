@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
-import { Check, Sparkles, Zap, Shield, HelpCircle, ArrowRight } from 'lucide-react'
+import { Check, Sparkles, Shield, HelpCircle, ArrowRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
 import { useRouter } from 'next/navigation'
@@ -13,10 +13,7 @@ interface UpgradeModalProps {
 }
 
 const PRO_BENEFITS = [
-    {
-        title: 'Live P&L en Tiempo Real',
-        desc: 'Actualizaciones de pérdidas y ganancias al segundo en sintonía con las cotizaciones en vivo.',
-    },
+
     {
         title: 'Historial Fiscal para Contadores',
         desc: 'Exportación consolidada de operaciones convertida al oficial del Banco Nación vendedor del día de liquidación.',

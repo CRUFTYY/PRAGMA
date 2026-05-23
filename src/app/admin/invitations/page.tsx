@@ -155,7 +155,8 @@ export default function InvitationsPage() {
   }
 
   const copyToClipboard = (code: string) => {
-    navigator.clipboard.writeText(code)
+    const link = `${window.location.origin}/?ref=${code}`
+    navigator.clipboard.writeText(link)
     setCopiedCode(code)
     setTimeout(() => setCopiedCode(null), 2000)
   }
@@ -290,7 +291,7 @@ export default function InvitationsPage() {
                     <button
                       onClick={() => copyToClipboard(code.code)}
                       className="p-1 hover:bg-slate-700 rounded"
-                      title="Copiar código"
+                      title="Copiar enlace de referido"
                     >
                       {copiedCode === code.code
                         ? <Check className="w-4 h-4 text-emerald-400" />
