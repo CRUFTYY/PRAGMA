@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import type { Transition } from 'framer-motion'
 import { Sparkles, Target, Calculator, Bell } from 'lucide-react'
@@ -26,8 +26,14 @@ const fadeIn = { initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 } }
  * Goals CRUD is handled via /api/goals route.
  */
 export function ProDashboardClient({ goals: initialGoals, userId }: ProDashboardClientProps) {
+    const [isMounted, setIsMounted] = useState(false)
     const [goals, setGoals] = useState<Goal[]>(initialGoals)
     const { prices, exchangeRates, dolarRates } = usePrices()
+
+    // Hydration mismatch prevention (uses dynamic dates inside components)
+    useEffect(() => {
+        setIsMounted(true)
+    }, [])
 
     // Get live portfolio positions for What-If calculator
     // Note: transactions are not available in this route, so we use an empty array.
@@ -58,6 +64,8 @@ export function ProDashboardClient({ goals: initialGoals, userId }: ProDashboard
         if (!res.ok) throw new Error('Error al eliminar objetivo')
         setGoals(prev => prev.filter(g => g.id !== id))
     }, [])
+
+    if (!isMounted) return <div className="min-h-screen" />
 
     return (
         <div className="space-y-8 pb-16">
