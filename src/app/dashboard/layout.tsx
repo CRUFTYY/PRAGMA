@@ -135,14 +135,19 @@ export default async function DashboardLayout({
                     <TopHeader initialActiveId={activePortfolioId} initialAssetClass={activeAssetClass} initialHiddenClasses={initialHiddenClasses} profile={profile} />
                     <OfflineBanner />
                     {!profile?.is_pro && <UpgradeBanner />}
-                    {!hasPortfolios || !hasTransactions ? (
+                    {/* OnboardingTour handles all 3 flows (A=no portfolio, B=no transactions, C=full tour) */}
+                    <OnboardingTour
+                        hasSeenOnboarding={profile?.has_seen_onboarding}
+                        hasPortfolios={hasPortfolios}
+                        hasTransactions={hasTransactions}
+                    />
+                    {/* NewUserOnboarding only renders guidance UI when has portfolio but no transactions */}
+                    {(hasPortfolios && !hasTransactions) && (
                         <NewUserOnboarding
                             hasPortfolios={hasPortfolios}
                             hasTransactions={hasTransactions}
                             hasSeenOnboarding={profile?.has_seen_onboarding}
                         />
-                    ) : (
-                        <OnboardingTour hasSeenOnboarding={profile?.has_seen_onboarding} />
                     )}
                     <AlertManager />
                     <OrdersWatcher />

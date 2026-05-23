@@ -100,6 +100,7 @@ export function SimulatorPanel({ initialPositions }: SimulatorPanelProps) {
             <AnimatePresence>
                 {isOpen && (
                     <motion.div
+                        id="tour-sim-panel"
                         initial={{ y: 40, opacity: 0, scale: 0.95 }}
                         animate={{ y: 0, opacity: 1, scale: 1 }}
                         exit={{ y: 40, opacity: 0, scale: 0.95 }}

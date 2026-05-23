@@ -456,7 +456,7 @@ export default function AddTransactionForm({
                     <div className="space-y-3">
                         <label htmlFor="portfolio-select" className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Portafolio Destino</label>
                         <select
-                            id="portfolio-select"
+                            id="tour-full-form-portfolio"
                             className="w-full bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-xl p-3 text-white focus:border-[var(--input-border-focus)] outline-none transition-colors"
                             value={portfolioId}
                             onChange={e => {
@@ -511,7 +511,7 @@ export default function AddTransactionForm({
                             <option value="FIAT" className="bg-zinc-950 text-white">Divisas / Liquidez</option>
                         </select>
                     </div>
-                    <div className="space-y-3 md:col-span-2">
+                    <div id="tour-full-form-asset" className="space-y-3 md:col-span-2">
                         <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">
                             {assetType === 'FIAT' ? 'Activo (Moneda)' : 'Activo (Buscador Inteligente)'}
                         </label>
@@ -1073,6 +1073,7 @@ export default function AddTransactionForm({
                 )}
 
                 <button
+                    id="tour-full-form-submit"
                     type="submit"
                     disabled={loading}
                     className="w-full py-5 bg-white text-black font-extrabold uppercase tracking-[0.3em] text-xs hover:bg-zinc-200 active:scale-[0.98] transition-all rounded-2xl shadow-[var(--widget-shadow-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"

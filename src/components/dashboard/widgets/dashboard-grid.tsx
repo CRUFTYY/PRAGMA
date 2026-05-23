@@ -137,6 +137,7 @@ export const DashboardGrid = memo(function DashboardGrid({ metricsData, allocati
                                         {analysisTabs.map(tab => (
                                             <motion.button
                                                 key={tab.key}
+                                                id={`tour-tab-${tab.key}`}
                                                 whileTap={{ scale: 0.95 }}
                                                 onClick={() => setAnalysisTab(tab.key)}
                                                 role="tab"
