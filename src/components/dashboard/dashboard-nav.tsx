@@ -34,6 +34,7 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
         action?: () => void
         onClick?: () => void
         id: string
+        isProItem?: boolean
     }
     type NavGroup = { section: string; items: NavItem[] }
 
@@ -62,7 +63,7 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
                 { label: 'Diagnóstico', href: `${basePath}/diagnostic`, icon: Activity, id: 'tour-nav-diagnostic' },
                 { label: 'Bitácora', href: `${basePath}/audit`, icon: BookOpen, id: 'tour-nav-audit' },
                 { label: 'Trading Journal', href: `${basePath}/trading`, icon: ChartCandlestick, id: 'tour-nav-trading' },
-                ...(isPro ? [{ label: 'PRO Hub', href: `${basePath}/pro`, icon: Sparkles, id: 'tour-nav-pro' }] : []),
+                { label: 'PRO Hub', href: isPro ? `${basePath}/pro` : `/pricing`, icon: Sparkles, id: 'tour-nav-pro', isProItem: true },
             ]
         },
         {
@@ -145,10 +146,17 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
                                 const sharedClass = `${baseClass} ${layoutClass}`
 
                                 const content = (
-                                    <>
-                                        <Icon className="w-4 h-4 shrink-0" />
-                                        {!isCollapsed && <span>{item.label}</span>}
-                                    </>
+                                    <div className="flex items-center justify-between w-full">
+                                        <div className="flex items-center gap-2.5">
+                                            <Icon className="w-4 h-4 shrink-0" />
+                                            {!isCollapsed && <span>{item.label}</span>}
+                                        </div>
+                                        {!isCollapsed && item.isProItem && !isPro && (
+                                            <span className="text-[9px] font-bold tracking-widest text-amber-500 bg-amber-500/10 border border-amber-500/20 px-1.5 py-0.5 rounded shadow-sm">
+                                                PREMIUM
+                                            </span>
+                                        )}
+                                    </div>
                                 )
 
                                 const wrapper = (child: React.ReactNode) => (
