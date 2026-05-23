@@ -121,7 +121,8 @@ export function DashboardLiveView({ initialPositions, transactions, portfolioNam
         dolarRates,
         liveNetWorth: netWorth.toNumber(),
         currency,
-        preferredFx
+        preferredFx,
+        isPro
     })
 
     // Format helper now just formatting, conversion logic moved upstream
@@ -168,6 +169,7 @@ export function DashboardLiveView({ initialPositions, transactions, portfolioNam
                 setCurrency={setCurrency}
                 variations={variations}
                 isVariationsLoading={isVariationsLoading}
+                isPro={isPro}
             />
 
             <DashboardGrid
