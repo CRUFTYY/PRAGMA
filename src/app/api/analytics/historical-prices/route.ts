@@ -49,25 +49,13 @@ export async function POST(request: Request) {
             
             daysOffsets.forEach(offset => {
                 const targetTime = now - (offset * DAY_MS)
+                // Allow a 12-hour tolerance so we don't miss the candle if targetTime falls before the market open
+                const targetTimeWithTolerance = targetTime + (12 * 60 * 60 * 1000)
                 
-                // Find the closest point before or exactly at targetTime
-                let closestPoint = h.data[0]
-                for (const point of h.data) {
-                    if (point.t <= targetTime) {
-                        closestPoint = point
-                    } else {
-                        break // Data is usually sorted past to present
-                    }
-                }
-                
-                // If the data is sorted from past to present, the loop above works if we iterate correctly.
-                // Wait, benchmark.ts generates data from past to present:
-                // mockData.push({ t: time, c: currentSimPrice }) where time goes from past to present.
-                // So point.t is increasing.
-                // Let's explicitly search backwards from the end to find the first point <= targetTime.
+                // We explicitly search backwards from the end to find the first point <= targetTimeWithTolerance
                 let foundPoint = h.data[h.data.length - 1]
                 for (let i = h.data.length - 1; i >= 0; i--) {
-                    if (h.data[i].t <= targetTime) {
+                    if (h.data[i].t <= targetTimeWithTolerance) {
                         foundPoint = h.data[i]
                         break
                     }
