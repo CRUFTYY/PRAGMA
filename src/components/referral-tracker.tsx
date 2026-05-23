@@ -9,14 +9,14 @@ function TrackerInner() {
     useEffect(() => {
         // Limpiar el código si se completó una suscripción exitosa
         if (searchParams.get('upgrade') === 'success') {
-            localStorage.removeItem('pragma_referral_code')
+            document.cookie = "pragma_ref=; path=/; max-age=0"
             return
         }
 
         const ref = searchParams.get('ref') || searchParams.get('code')
         if (ref) {
-            // Save it in localStorage
-            localStorage.setItem('pragma_referral_code', ref.toUpperCase())
+            // Guardar en una cookie válida por 24 horas para que el backend la lea al registrarse
+            document.cookie = `pragma_ref=${ref.toUpperCase()}; path=/; max-age=86400`
         }
     }, [searchParams])
 

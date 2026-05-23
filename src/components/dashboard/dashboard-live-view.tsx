@@ -11,6 +11,7 @@ import dynamic from 'next/dynamic'
 import { NotificationBell } from '@/components/layout/notification-bell'
 import { useDebounce } from '@/hooks/use-debounce'
 import { usePortfolioMetrics } from '@/hooks/use-portfolio-metrics'
+import { usePortfolioVariations } from '@/hooks/use-portfolio-variations'
 import { motion } from 'framer-motion'
 import { MagneticWrapper } from '@/components/ui/magnetic-wrapper'
 
@@ -18,10 +19,7 @@ const DashboardGrid = dynamic(
     () => import('./widgets/dashboard-grid').then(mod => mod.DashboardGrid),
     { ssr: false }
 )
-const LivePnLCard = dynamic(
-    () => import('./pro/live-pnl-card').then(mod => mod.LivePnLCard),
-    { ssr: false }
-)
+
 import { NetWorthHero } from '@/components/dashboard/net-worth-hero'
 import { PdfReportTemplate } from '@/components/dashboard/pdf-report-template'
 
@@ -116,6 +114,16 @@ export function DashboardLiveView({ initialPositions, transactions, portfolioNam
         precomputedPositions: sharedPositions,
     })
 
+    // 3. Historical Variations
+    const { variations, isLoading: isVariationsLoading } = usePortfolioVariations({
+        transactions,
+        exchangeRates,
+        dolarRates,
+        liveNetWorth: netWorth.toNumber(),
+        currency,
+        preferredFx
+    })
+
     // Format helper now just formatting, conversion logic moved upstream
 
     if (!mounted) {
@@ -147,10 +155,6 @@ export function DashboardLiveView({ initialPositions, transactions, portfolioNam
                 portfolioName={portfolioName}
             />
 
-            {/* PRO: Live P&L Card — above Hero, isolated from RatesContext renders */}
-            {isPro && (
-                <LivePnLCard positions={valuedPositions} />
-            )}
 
             {/* Hero Section */}
             <NetWorthHero
@@ -162,6 +166,8 @@ export function DashboardLiveView({ initialPositions, transactions, portfolioNam
                 privacyMode={privacyMode}
                 togglePrivacyMode={togglePrivacyMode}
                 setCurrency={setCurrency}
+                variations={variations}
+                isVariationsLoading={isVariationsLoading}
             />
 
             <DashboardGrid

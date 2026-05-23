@@ -3,7 +3,7 @@
 import { useState, useCallback } from 'react'
 import { motion } from 'framer-motion'
 import type { Transition } from 'framer-motion'
-import { Sparkles, Target, Calculator, Zap, Bell } from 'lucide-react'
+import { Sparkles, Target, Calculator, Bell } from 'lucide-react'
 import { GoalTrackingCard, type Goal } from './goal-tracking-card'
 import { WhatIfCalculator } from './what-if-calculator'
 import { usePrices } from '@/context/price-context'
@@ -79,7 +79,6 @@ export function ProDashboardClient({ goals: initialGoals, userId }: ProDashboard
                 className="flex flex-wrap gap-2"
             >
                 {[
-                    { icon: Zap, label: 'Live P&L', color: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20' },
                     { icon: Target, label: 'Objetivos Patrimoniales', color: 'text-indigo-400 bg-indigo-500/10 border-indigo-500/20' },
                     { icon: Calculator, label: 'What-If Scenarios', color: 'text-violet-400 bg-violet-500/10 border-violet-500/20' },
                     { icon: Bell, label: 'Alertas Avanzadas', color: 'text-amber-400 bg-amber-500/10 border-amber-500/20' },

@@ -5,6 +5,7 @@ import { fetchExchangeRates } from '@/lib/exchange'
 import { checkRateLimit } from '@/lib/rate-limit'
 import { getPublicPricingSettings } from '@/lib/pricing'
 import { validateInvitationCode, applyInvitationCodeToUser } from '@/lib/invitations'
+import prisma from '@/lib/prisma'
 
 const client = new MercadoPagoConfig({ accessToken: process.env.MERCADOPAGO_ACCESS_TOKEN || '' })
 
@@ -24,7 +25,14 @@ export async function POST(req: Request) {
 
         const body = await req.json().catch(() => ({}))
         const period: 'monthly' | 'quarterly' = body?.period === 'quarterly' ? 'quarterly' : 'monthly'
-        const invitationCode = body?.invitationCode?.toUpperCase() || null
+
+        // Obtener código de invitación prioritariamente de la base de datos
+        const profile = await prisma.profiles.findUnique({
+            where: { id: user.id },
+            select: { referred_by_code: true }
+        })
+        const dbInvitationCode = profile?.referred_by_code?.toUpperCase() || null
+        const invitationCode = dbInvitationCode || body?.invitationCode?.toUpperCase() || null
 
         // Obtener precios desde la DB
         const { priceMonthlyUsd, priceQuarterlyUsd } = await getPublicPricingSettings()

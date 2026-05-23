@@ -26,6 +26,7 @@ model profiles {
   backup_enabled      Boolean    @default(false)
   preferred_fx        String     @default("mep")
   backup_timezone     String     @default("America/Argentina/Buenos_Aires")
+  referred_by_code    String?    @db.VarChar(50)
   payments            payments[]
   expenses            expenses[]
   commercial_products commercial_products[]

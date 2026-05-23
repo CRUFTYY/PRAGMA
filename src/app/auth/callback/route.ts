@@ -1,6 +1,7 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
+import prisma from '@/lib/prisma'
 
 // Rutas internas permitidas como destino post-login
 const ALLOWED_NEXT_PATHS = new Set([
@@ -44,8 +45,30 @@ export async function GET(request: Request) {
                 },
             }
         )
-        const { error } = await supabase.auth.exchangeCodeForSession(code)
-        if (!error) {
+        const { data, error } = await supabase.auth.exchangeCodeForSession(code)
+        if (!error && data.user) {
+            // Process pending referral code
+            const pragmaRef = cookieStore.get('pragma_ref')?.value
+            if (pragmaRef) {
+                try {
+                    // Wait 500ms to allow Supabase trigger to create the profile row
+                    await new Promise(resolve => setTimeout(resolve, 500))
+                    
+                    await prisma.profiles.updateMany({
+                        where: { 
+                            id: data.user.id,
+                            referred_by_code: null
+                        },
+                        data: {
+                            referred_by_code: pragmaRef.toUpperCase()
+                        }
+                    })
+                } catch (e) {
+                    console.error('Failed to save referral code', e)
+                }
+                cookieStore.set('pragma_ref', '', { maxAge: 0, path: '/' })
+            }
+
             return NextResponse.redirect(`${origin}/${next}`)
         }
     }
