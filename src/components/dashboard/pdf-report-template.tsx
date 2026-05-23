@@ -31,7 +31,8 @@ export function PdfReportTemplate({
         return new Intl.NumberFormat(isARS ? 'es-AR' : 'en-US', {
             style: 'currency',
             currency: currency,
-            maximumFractionDigits: 0
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
         }).format(val)
     }
 
@@ -45,6 +46,12 @@ export function PdfReportTemplate({
     }
 
     const today = format(new Date(), "d 'de' MMMM, yyyy", { locale: es })
+
+    const sortedPositions = [...positions].sort((a, b) => {
+        const valA = a.currentValue || a.totalCost || 0
+        const valB = b.currentValue || b.totalCost || 0
+        return valB - valA
+    })
 
     return (
         <div style={{
@@ -77,7 +84,7 @@ export function PdfReportTemplate({
                             </svg>
                             <div>
                                 <h1 className="text-3xl font-black tracking-tight text-white flex items-baseline" style={{ display: 'flex', alignItems: 'baseline', gap: '2px' }}>
-                                    PRAGMA.investments<span style={{ fontSize: '20px', opacity: 0.7, fontWeight: 500, textTransform: 'lowercase' }}>.investments</span>
+                                    PRAGMA.investments
                                 </h1>
                                 <p className="text-sm font-medium tracking-widest text-zinc-400 uppercase mt-1">
                                     Reporte Ejecutivo {portfolioName ? `- ${portfolioName}` : ''}
@@ -86,7 +93,6 @@ export function PdfReportTemplate({
                         </div>
                         <div className="text-right">
                             <p className="text-sm font-medium text-zinc-300">{today}</p>
-                            <p className="text-xs text-zinc-500 mt-1">Generado automáticamente</p>
                         </div>
                     </div>
 
@@ -132,8 +138,9 @@ export function PdfReportTemplate({
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-zinc-800/50">
-                                {positions.length > 0 ? (
-                                    positions.map((pos) => {
+                                {sortedPositions.length > 0 ? (
+                                    sortedPositions.map((pos) => {
+                                        const isLiquidity = pos.type.toLowerCase() === 'fiat' || pos.symbol.toLowerCase() === 'liquidez' || pos.symbol === 'ARS' || pos.symbol === 'USD'
                                         // Calculate individual metrics safely
                                         const cost = pos.totalCost || 0
                                         const value = pos.currentValue || cost // Fallback to cost if no live value yet
@@ -146,16 +153,16 @@ export function PdfReportTemplate({
                                                     <div className="text-xs text-zinc-500">{pos.type}</div>
                                                 </td>
                                                 <td className="px-4 py-3 text-right font-medium text-zinc-300">
-                                                    {pos.quantity.toLocaleString(undefined, { maximumFractionDigits: 6 })}
+                                                    {pos.quantity.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 6 })}
                                                 </td>
                                                 <td className="px-4 py-3 text-right text-zinc-300">
-                                                    {formatCurrency(cost)}
+                                                    {isLiquidity ? '-' : formatCurrency(cost)}
                                                 </td>
                                                 <td className="px-4 py-3 text-right font-medium text-white">
                                                     {formatCurrency(value)}
                                                 </td>
-                                                <td className={`px-4 py-3 text-right font-bold ${roi >= 0 ? 'text-emerald-500' : 'text-red-500'}`}>
-                                                    {formatPercent(roi)}
+                                                <td className={`px-4 py-3 text-right font-bold ${isLiquidity ? 'text-zinc-500' : (roi >= 0 ? 'text-emerald-500' : 'text-red-500')}`}>
+                                                    {isLiquidity ? '-' : formatPercent(roi)}
                                                 </td>
                                             </tr>
                                         )
@@ -172,7 +179,7 @@ export function PdfReportTemplate({
                     </div>
 
                     {/* Footer Note */}
-                    <div className="mt-12 pt-6 border-t border-zinc-800 text-center">
+                    <div className="mt-12 pt-6 pb-12 border-t border-zinc-800 text-center">
                         <p className="text-xs text-zinc-500 mb-2">
                             © {new Date().getFullYear()} PRAGMA.investments. Todos los derechos reservados.
                         </p>
