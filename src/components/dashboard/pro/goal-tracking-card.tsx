@@ -10,7 +10,7 @@ import Decimal from 'decimal.js'
 export interface Goal {
     id: string
     name: string
-    target_amount: number
+    target_amount: number | string
     target_date: string
     is_active: boolean
     created_at: string
@@ -25,7 +25,8 @@ interface GoalTrackingCardProps {
     className?: string
 }
 
-function calcRequiredRate(currentValue: number, targetAmount: number, targetDate: string): number | null {
+function calcRequiredRate(currentValue: number, targetAmountRaw: number | string, targetDate: string): number | null {
+    const targetAmount = Number(targetAmountRaw)
     try {
         const now = new Date()
         const end = new Date(targetDate)
@@ -42,8 +43,9 @@ function calcRequiredRate(currentValue: number, targetAmount: number, targetDate
     }
 }
 
-function calcProgress(currentValue: number, targetAmount: number): number {
-    if (targetAmount <= 0) return 0
+function calcProgress(currentValue: number, targetAmountRaw: number | string): number {
+    const targetAmount = Number(targetAmountRaw)
+    if (isNaN(targetAmount) || targetAmount <= 0) return 0
     return Math.min(100, Math.max(0, (currentValue / targetAmount) * 100))
 }
 
@@ -53,9 +55,11 @@ function daysRemaining(targetDate: string): number {
     return Math.ceil((end.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
 }
 
-function formatAmt(val: number, priv: boolean): string {
+function formatAmt(val: number | string, priv: boolean): string {
     if (priv) return '••••••'
-    return `$${val.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`
+    const num = Number(val)
+    if (isNaN(num)) return '$0'
+    return `$${num.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`
 }
 
 // ─── Create Goal Form ──────────────────────────────────────────────────────────
@@ -163,10 +167,11 @@ function GoalItem({ goal, currentValueUSD, onDelete, privacyMode }: {
     privacyMode: boolean
 }) {
     const [deleting, setDeleting] = useState(false)
-    const progress = calcProgress(currentValueUSD, goal.target_amount)
+    const targetAmount = Number(goal.target_amount) || 0
+    const progress = calcProgress(currentValueUSD, targetAmount)
     const days = daysRemaining(goal.target_date)
-    const requiredRate = calcRequiredRate(currentValueUSD, goal.target_amount, goal.target_date)
-    const isAchieved = currentValueUSD >= goal.target_amount
+    const requiredRate = calcRequiredRate(currentValueUSD, targetAmount, goal.target_date)
+    const isAchieved = currentValueUSD >= targetAmount
     const isExpired = days < 0
 
     const handleDelete = async () => {
