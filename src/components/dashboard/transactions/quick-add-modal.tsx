@@ -100,6 +100,23 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
         return () => document.removeEventListener('mousedown', handler)
     }, [])
 
+    // ── Force Driver.js Repaint ──────────────────────
+    useEffect(() => {
+        // When the dropdown opens/closes, the DOM height changes.
+        // We dispatch a resize event to force Driver.js to recalculate the hole size
+        // and push the popover to the bottom.
+        let timeout1: NodeJS.Timeout
+        let timeout2: NodeJS.Timeout
+        if (isSearchOpen) {
+            timeout1 = setTimeout(() => window.dispatchEvent(new Event('resize')), 50)
+            timeout2 = setTimeout(() => window.dispatchEvent(new Event('resize')), 150)
+        }
+        return () => {
+            clearTimeout(timeout1)
+            clearTimeout(timeout2)
+        }
+    }, [isSearchOpen])
+
     // ── Batch helpers ────────────────────────────────
     const toggleBatchMode = () => {
         if (!batchMode) {
@@ -161,9 +178,9 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
     // ── Fetch current market price ───────────────────
     const fetchCurrentPrice = async (symbol: string): Promise<number | null> => {
         try {
-            const res = await fetch(`/api/market/quote?symbol=${encodeURIComponent(symbol)}`)
+            const res = await fetch(`/api/market/extended?symbols=${encodeURIComponent(symbol)}`)
             const data = await res.json()
-            return data?.price ?? data?.regularMarketPrice ?? null
+            return data?.[symbol]?.regularMarketPrice ?? null
         } catch {
             return null
         }
@@ -191,9 +208,15 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                 const { data: { user } } = await supabase.auth.getUser()
                 if (!user) throw new Error('No auth')
 
-                // Fetch market price once if any lot has no price
                 const needsMarketPrice = validLots.some(l => !parseFloat(l.price))
                 const marketPrice = needsMarketPrice ? await fetchCurrentPrice(selectedAsset.symbol) : null
+                
+                if (needsMarketPrice && (!marketPrice || marketPrice <= 0)) {
+                    toast.error({ title: 'No se pudo obtener la cotización de mercado. Por favor ingresá los precios manualmente.' })
+                    setLoading(false)
+                    return
+                }
+
                 const now = new Date()
 
                 const rows = validLots.map((l, i) => {
@@ -242,6 +265,12 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
             let finalPrice = price ? parseFloat(price) : null
             if (!finalPrice || finalPrice <= 0) {
                 finalPrice = await fetchCurrentPrice(selectedAsset.symbol)
+            }
+
+            if (!finalPrice || finalPrice <= 0) {
+                toast.error({ title: 'No se pudo obtener la cotización de mercado. Por favor ingresá un precio manualmente.' })
+                setLoading(false)
+                return
             }
 
             const { data: { user } } = await supabase.auth.getUser()
@@ -324,6 +353,7 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                             {/* Options */}
                             <div className="flex flex-col gap-3">
                                 <Link
+                                    id="tour-advanced-add-btn"
                                     href="/dashboard/transactions/add"
                                     onClick={onClose}
                                     className="group relative w-full flex items-center gap-4 bg-[#121212] border border-white/5 p-4 rounded-xl hover:border-emerald-500/30 transition-all duration-300 shadow-sm"
@@ -340,6 +370,7 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                 </Link>
 
                                 <button
+                                    id="tour-quick-add-btn"
                                     onClick={() => setView('quick')}
                                     className="group relative w-full flex items-center gap-4 bg-[#121212] border border-white/5 p-4 rounded-xl hover:border-sky-500/30 transition-all duration-300 shadow-sm"
                                 >
@@ -407,9 +438,8 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                         </button>
                                     </div>
                                 ) : (
-                                    <div className="relative">
+                                    <div id="tour-asset-search" className="relative transition-all duration-300">
                                         <input
-                                            id="tour-asset-search"
                                             type="text"
                                             placeholder="Buscar activo (ej: AAPL, BTC...)"
                                             className="w-full bg-[#121212] border border-white/10 rounded-xl p-3 pl-10 text-white text-sm font-mono uppercase tracking-wider focus:border-sky-500/50 outline-none transition-colors placeholder:text-zinc-600 placeholder:normal-case placeholder:tracking-normal placeholder:font-sans"
@@ -418,7 +448,7 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                             onFocus={() => { if (searchResults.length > 0) setIsSearchOpen(true) }}
                                             autoFocus
                                         />
-                                        <div className="absolute left-3 top-1/2 -translate-y-1/2">
+                                        <div className="absolute left-3 top-6 -translate-y-1/2">
                                             {isSearching ? <Loader2 className="w-4 h-4 text-sky-400 animate-spin" /> : <Search className="w-4 h-4 text-zinc-500" />}
                                         </div>
 
@@ -429,7 +459,7 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                                     initial={{ opacity: 0, y: -4 }}
                                                     animate={{ opacity: 1, y: 0 }}
                                                     exit={{ opacity: 0, y: -4 }}
-                                                    className="absolute top-[calc(100%+6px)] left-0 right-0 bg-[#0F0F10] border border-white/10 rounded-xl shadow-2xl overflow-hidden z-50 max-h-48 overflow-y-auto"
+                                                    className="mt-2 w-full bg-[#0F0F10] border border-white/10 rounded-xl shadow-2xl overflow-hidden z-50 max-h-48 overflow-y-auto"
                                                 >
                                                     {searchResults.length === 0 ? (
                                                         <div className="p-4 text-center text-xs text-zinc-500">

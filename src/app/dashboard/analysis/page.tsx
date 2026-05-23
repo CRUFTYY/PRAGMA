@@ -64,14 +64,14 @@ export default async function AnalysisPage() {
             <div className="grid grid-cols-1 lg:grid-cols-3 xl:grid-cols-5 gap-8">
                 {/* Main Analysis Column */}
                 <div className="lg:col-span-2 xl:col-span-3 space-y-8">
-                    <GapHistoryChart />
-                    <InflationVsDollarChart />
+                    <div id="tour-deep-gap"><GapHistoryChart /></div>
+                    <div id="tour-deep-inflation"><InflationVsDollarChart /></div>
                 </div>
 
                 {/* Sidebar Column */}
                 <div className="xl:col-span-2 space-y-8">
-                    <ArbitrageCalculator />
-                    <DividendCard assets={dividendAssets} />
+                    <div id="tour-deep-arbitrage"><ArbitrageCalculator /></div>
+                    <div id="tour-deep-dividends"><DividendCard assets={dividendAssets} /></div>
                 </div>
             </div>
         </div>
