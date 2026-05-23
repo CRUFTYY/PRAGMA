@@ -71,8 +71,8 @@ const nextConfig: NextConfig = {
               "default-src 'self'",
               // unsafe-inline requerido por SDK de MercadoPago (inyecta scripts inline)
               // unsafe-eval requerido por SDK de MercadoPago (usa Function constructor internamente)
-              // cdnjs.cloudflare.com eliminado — GSAP ahora se importa desde npm, sin CDN externo
-              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com https://sdk.mercadopago.com",
+              // cdnjs.cloudflare.com es requerido para cargar la librería legacy de three.js en shader-lines
+              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com https://sdk.mercadopago.com https://cdnjs.cloudflare.com",
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
               "font-src 'self' https://fonts.gstatic.com",
               "img-src 'self' data: blob: https:",
