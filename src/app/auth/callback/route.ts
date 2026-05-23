@@ -51,18 +51,27 @@ export async function GET(request: Request) {
             const pragmaRef = cookieStore.get('pragma_ref')?.value
             if (pragmaRef) {
                 try {
-                    // Wait 500ms to allow Supabase trigger to create the profile row
-                    await new Promise(resolve => setTimeout(resolve, 500))
-                    
-                    await prisma.profiles.updateMany({
-                        where: { 
-                            id: data.user.id,
-                            referred_by_code: null
-                        },
-                        data: {
-                            referred_by_code: pragmaRef.toUpperCase()
-                        }
-                    })
+                    let attempts = 0
+                    while (attempts < 3) {
+                        const res = await prisma.profiles.updateMany({
+                            where: { 
+                                id: data.user.id,
+                                referred_by_code: null
+                            },
+                            data: {
+                                referred_by_code: pragmaRef.toUpperCase()
+                            }
+                        })
+                        
+                        if (res.count > 0) break
+                        
+                        // Check if row exists but already has a code
+                        const exists = await prisma.profiles.findUnique({ where: { id: data.user.id } })
+                        if (exists) break
+                        
+                        await new Promise(resolve => setTimeout(resolve, 500))
+                        attempts++
+                    }
                 } catch (e) {
                     console.error('Failed to save referral code', e)
                 }
