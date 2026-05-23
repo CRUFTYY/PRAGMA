@@ -11,7 +11,6 @@ import { useRef, useState, useEffect } from "react"
 import { Check, Zap, Building2, Sparkles as SparklesIcon, Loader2, ChevronDown, ShieldCheck, X } from "lucide-react"
 import Link from "next/link"
 import { usePricing } from "@/hooks/use-pricing"
-import { Input } from "@/components/ui/input"
 
 
 const PricingSwitch = ({ onSwitch, discountPct }: { onSwitch: (value: string) => void; discountPct: number }) => {
@@ -173,13 +172,12 @@ export default function PricingSection({
   } | null>(null)
   const sectionRef = useRef<HTMLDivElement>(null)
 
-  // Validar código de invitación en URL al cargar
+  // Leer código de invitación almacenado (vía ReferralTracker)
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search)
-    const code = params.get('code')
-    if (code) {
-      setInvitationCode(code.toUpperCase())
-      validateCode(code.toUpperCase())
+    const storedCode = localStorage.getItem('pragma_referral_code')
+    if (storedCode) {
+      setInvitationCode(storedCode.toUpperCase())
+      validateCode(storedCode.toUpperCase())
     }
   }, [])
 
@@ -381,63 +379,36 @@ export default function PricingSection({
           <PricingSwitch onSwitch={togglePricingPeriod} discountPct={quarterlyDiscountPct} />
         </TimelineContent>
 
-        {/* Invitación Code Section */}
-        <TimelineContent
-          as="div"
-          animationNum={1.5}
-          customVariants={revealVariants}
-          className="pt-6 max-w-md mx-auto w-full"
-        >
-          <div className="space-y-3">
-            <div className="flex gap-2">
-              <Input
-                placeholder="Código de invitación (opcional)"
-                value={invitationCode}
-                onChange={(e) => {
-                  setInvitationCode(e.target.value.toUpperCase())
-                  setCodeValidation(null)
-                }}
-                onBlur={() => invitationCode && validateCode(invitationCode)}
-                disabled={validatingCode}
-                className="bg-white/5 border-white/10 text-white placeholder:text-zinc-500"
-              />
-              <button
-                onClick={() => invitationCode && validateCode(invitationCode)}
-                disabled={!invitationCode.trim() || validatingCode}
-                className="px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-zinc-300 hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-              >
-                {validatingCode ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Validar'}
-              </button>
-            </div>
-
-            {codeValidation && (
-              <div
-                className={`p-3 rounded-lg flex items-start gap-2 text-sm ${
-                  codeValidation.valid
-                    ? 'bg-emerald-500/10 border border-emerald-500/30'
-                    : 'bg-red-500/10 border border-red-500/30'
-                }`}
-              >
-                {codeValidation.valid ? (
-                  <>
-                    <Check className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
-                    <div>
-                      <p className="font-semibold text-emerald-400">
-                        ¡Código válido! {codeValidation.discountPct}% de descuento
-                      </p>
-                      <p className="text-emerald-300/70 text-xs">Por {codeValidation.validityMonths} meses desde tu suscripción</p>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <X className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" />
-                    <p className="text-red-400">{codeValidation.error}</p>
-                  </>
-                )}
+        {/* Invitación Code Section (Automático) */}
+        <AnimatePresence>
+          {validatingCode ? (
+            <TimelineContent
+              as="div"
+              animationNum={1.5}
+              customVariants={revealVariants}
+              className="pt-6 max-w-md mx-auto w-full flex justify-center"
+            >
+              <Loader2 className="w-5 h-5 text-zinc-500 animate-spin" />
+            </TimelineContent>
+          ) : codeValidation?.valid ? (
+            <TimelineContent
+              as="div"
+              animationNum={1.5}
+              customVariants={revealVariants}
+              className="pt-6 max-w-md mx-auto w-full"
+            >
+              <div className="p-3 rounded-lg flex items-start gap-2 text-sm bg-emerald-500/10 border border-emerald-500/30">
+                <Check className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
+                <div className="text-left">
+                  <p className="font-semibold text-emerald-400">
+                    ¡Referido aplicado! {codeValidation.discountPct}% de descuento
+                  </p>
+                  <p className="text-emerald-300/70 text-xs">Se aplicará por {codeValidation.validityMonths} meses en tu suscripción</p>
+                </div>
               </div>
-            )}
-          </div>
-        </TimelineContent>
+            </TimelineContent>
+          ) : null}
+        </AnimatePresence>
       </article>
 
       {/* Cards */}
