@@ -116,7 +116,9 @@ export function usePortfolioVariations({
                     let valueAtCutoffUSD = 0
                     
                     for (const pos of portAtCutoff) {
-                        if (pos.symbol === 'CASH' || pos.type === 'FIAT' || pos.symbol === '_HIST_PROFIT_') {
+                        if (pos.symbol === '_HIST_PROFIT_') {
+                            continue;
+                        } else if (pos.symbol === 'CASH' || pos.type === 'FIAT') {
                             valueAtCutoffUSD += typeof pos.quantity === 'number' ? pos.quantity : pos.quantity.toNumber()
                         } else {
                             const qty = typeof pos.quantity === 'number' ? pos.quantity : pos.quantity.toNumber()
