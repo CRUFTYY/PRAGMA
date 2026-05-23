@@ -8,6 +8,7 @@ interface UsePortfolioVariationsProps {
     liveNetWorth: number // Already in selected currency
     currency: 'USD' | 'ARS'
     preferredFx?: string
+    isPro?: boolean
 }
 
 export type VariationPeriod = '1D' | '7D' | '1M'
@@ -25,7 +26,8 @@ export function usePortfolioVariations({
     dolarRates,
     liveNetWorth,
     currency,
-    preferredFx = 'mep'
+    preferredFx = 'mep',
+    isPro = false
 }: UsePortfolioVariationsProps) {
     const [variations, setVariations] = useState<Record<VariationPeriod, VariationData | null>>({
         '1D': null,
@@ -54,7 +56,7 @@ export function usePortfolioVariations({
         let isMounted = true
 
         async function fetchAndCalculate() {
-            if (!transactions || transactions.length === 0) {
+            if (!isPro || !transactions || transactions.length === 0) {
                 if (isMounted) setIsLoading(false)
                 return
             }
@@ -197,7 +199,7 @@ export function usePortfolioVariations({
         fetchAndCalculate()
 
         return () => { isMounted = false }
-    }, [transactions, exchangeRates, liveNetWorthUSD, rateToCurrency])
+    }, [transactions, exchangeRates, liveNetWorthUSD, rateToCurrency, isPro])
 
     return { variations, isLoading }
 }

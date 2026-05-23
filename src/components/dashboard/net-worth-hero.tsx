@@ -3,6 +3,7 @@
 
 import { TrendingUp, TrendingDown, Eye, EyeOff, Wallet } from 'lucide-react'
 import { memo } from 'react'
+import Link from 'next/link'
 import { PrivacyMask } from '@/components/ui/privacy-mask'
 import { motion, Variants } from 'framer-motion'
 import { NumberTicker } from '@/components/ui/number-ticker'
@@ -22,6 +23,7 @@ interface NetWorthHeroProps {
     setCurrency: (currency: 'USD' | 'ARS') => void
     variations?: Record<VariationPeriod, VariationData | null>
     isVariationsLoading?: boolean
+    isPro?: boolean
 }
 
 export const NetWorthHero = memo(function NetWorthHero({
@@ -34,7 +36,8 @@ export const NetWorthHero = memo(function NetWorthHero({
     togglePrivacyMode,
     setCurrency,
     variations,
-    isVariationsLoading
+    isVariationsLoading,
+    isPro = false
 }: NetWorthHeroProps) {
 
     const formatCurrency = (value: number, decimals: number = 0) => {
@@ -192,39 +195,46 @@ export const NetWorthHero = memo(function NetWorthHero({
             </div>
 
             {/* Historical Variations (Dynamic) */}
-            {variations && (
-                <motion.div variants={itemVariants} className="relative z-10 mt-6 pt-5 border-t border-white/[0.06] flex flex-wrap gap-3 items-center">
-                    <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider mr-2">Variación</span>
-                    
-                    {isVariationsLoading ? (
-                        <div className="flex gap-2">
-                            <div className="w-24 h-7 bg-white/5 rounded-full animate-pulse"></div>
-                            <div className="w-24 h-7 bg-white/5 rounded-full animate-pulse"></div>
-                        </div>
-                    ) : (
-                        <>
-                            {(['1D', '7D', '1M'] as VariationPeriod[]).map(period => {
-                                const data = variations[period]
-                                if (!data || !data.isActive) return null
+            <motion.div variants={itemVariants} className="relative z-10 mt-6 pt-5 border-t border-white/[0.06] flex flex-wrap gap-3 items-center">
+                <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider mr-2">Variación</span>
+                
+                {!isPro ? (
+                    <Link href="/dashboard/pro" className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 backdrop-blur-md transition-colors hover:bg-amber-500/20">
+                        <span className="text-[10px] font-bold text-amber-500 flex items-center gap-1">
+                            <span className="w-3 h-3 flex items-center justify-center rounded-full bg-amber-500 text-black">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                            </span>
+                            DESBLOQUEAR VARIACIÓN
+                        </span>
+                    </Link>
+                ) : isVariationsLoading ? (
+                    <div className="flex gap-2">
+                        <div className="w-24 h-7 bg-white/5 rounded-full animate-pulse"></div>
+                        <div className="w-24 h-7 bg-white/5 rounded-full animate-pulse"></div>
+                    </div>
+                ) : variations ? (
+                    <>
+                        {(['1D', '7D', '1M'] as VariationPeriod[]).map(period => {
+                            const data = variations[period]
+                            if (!data || !data.isActive) return null
 
-                                const isPos = data.value >= 0
-                                const label = period === '1D' ? 'Diaria' : period === '7D' ? 'Semanal' : 'Mensual'
+                            const isPos = data.value >= 0
+                            const label = period === '1D' ? 'Diaria' : period === '7D' ? 'Semanal' : 'Mensual'
 
-                                return (
-                                    <div key={period} className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/20 border border-white/5 backdrop-blur-md">
-                                        <span className="text-[10px] font-bold text-zinc-400">{label}</span>
-                                        <div className={`flex items-center gap-1 text-xs font-bold font-mono ${isPos ? 'text-emerald-400' : 'text-red-400'}`}>
-                                            {isPos ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
-                                            <PrivacyMask value={<NumberTicker value={data.value} currency={currency} decimals={0} prefix={isPos ? '+' : ''} />} />
-                                            <span className="opacity-70 ml-0.5">({isPos ? '+' : ''}{data.pct.toFixed(2)}%)</span>
-                                        </div>
+                            return (
+                                <div key={period} className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/20 border border-white/5 backdrop-blur-md">
+                                    <span className="text-[10px] font-bold text-zinc-400">{label}</span>
+                                    <div className={`flex items-center gap-1 text-xs font-bold font-mono ${isPos ? 'text-emerald-400' : 'text-red-400'}`}>
+                                        {isPos ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
+                                        <PrivacyMask value={<NumberTicker value={data.value} currency={currency} decimals={0} prefix={isPos ? '+' : ''} />} />
+                                        <span className="opacity-70 ml-0.5">({isPos ? '+' : ''}{data.pct.toFixed(2)}%)</span>
                                     </div>
-                                )
-                            })}
-                        </>
-                    )}
-                </motion.div>
-            )}
+                                </div>
+                            )
+                        })}
+                    </>
+                ) : null}
+            </motion.div>
         </motion.div>
     )
 })
