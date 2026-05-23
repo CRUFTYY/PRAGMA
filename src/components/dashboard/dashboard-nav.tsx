@@ -152,7 +152,7 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
                                             {!isCollapsed && <span>{item.label}</span>}
                                         </div>
                                         {!isCollapsed && item.isProItem && !isPro && (
-                                            <span className="text-[9px] font-bold tracking-widest text-amber-500 bg-amber-500/10 border border-amber-500/20 px-1.5 py-0.5 rounded shadow-sm">
+                                            <span className="text-[9px] font-bold tracking-widest text-[#FFD700] bg-[#FFD700]/10 border border-[#FFD700]/30 px-1.5 py-0.5 rounded shadow-[0_0_12px_rgba(255,215,0,0.5)]">
                                                 PREMIUM
                                             </span>
                                         )}
