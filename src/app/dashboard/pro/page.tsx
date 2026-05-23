@@ -18,7 +18,7 @@ export default async function ProDashboardPage() {
 
     // Verify PRO status server-side — prevents direct URL access
     const isPro = await checkIsPro(user.id)
-    if (!isPro) redirect('/dashboard?upgrade=true')
+    if (!isPro) redirect('/pricing')
 
     // Fetch PRO-only data in parallel
     const { data: goalsData } = await supabase

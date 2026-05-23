@@ -199,12 +199,12 @@ export const NetWorthHero = memo(function NetWorthHero({
                 <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider mr-2">Variación</span>
                 
                 {!isPro ? (
-                    <Link href="/dashboard/pro" className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 backdrop-blur-md transition-colors hover:bg-amber-500/20">
-                        <span className="text-[10px] font-bold text-amber-500 flex items-center gap-1">
-                            <span className="w-3 h-3 flex items-center justify-center rounded-full bg-amber-500 text-black">
+                    <Link href="/pricing" className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 backdrop-blur-md transition-colors hover:bg-indigo-500/20">
+                        <span className="text-[10px] font-bold text-indigo-400 flex items-center gap-1">
+                            <span className="w-3 h-3 flex items-center justify-center rounded-full bg-indigo-500 text-white">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
                             </span>
-                            DESBLOQUEAR VARIACIÓN
+                            DESBLOQUEAR CON PRO
                         </span>
                     </Link>
                 ) : isVariationsLoading ? (
