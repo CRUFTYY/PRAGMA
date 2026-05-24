@@ -19,7 +19,7 @@ interface Props {
     userName?: string
 }
 
-export function PositionCard({ position, portfolioId, isHistorical = false, history = [], userName = 'Usuario' }: Props) {
+export const PositionCard = React.memo(function PositionCard({ position, portfolioId, isHistorical = false, history = [], userName = 'Usuario' }: Props) {
     const { privacyMode, togglePrivacyMode } = useSettings()
     const [isDetailOpen, setIsDetailOpen] = useState(false)
     const [isShareOpen, setIsShareOpen] = useState(false)
@@ -212,7 +212,7 @@ export function PositionCard({ position, portfolioId, isHistorical = false, hist
                 <div className="flex gap-2">
                     <button
                         onClick={togglePrivacyMode}
-                        className="flex-1 py-2.5 flex items-center justify-center gap-1.5 text-[9px] md:text-[10px] uppercase tracking-widest font-bold text-zinc-400 bg-white/[0.03] border border-white/[0.05] rounded-xl hover:text-white hover:bg-white/[0.08] hover:border-white/10 transition-all duration-300"
+                        className="flex-1 py-2.5 min-h-[44px] flex items-center justify-center gap-1.5 text-[9px] md:text-[10px] uppercase tracking-widest font-bold text-zinc-400 bg-white/[0.03] border border-white/[0.05] rounded-xl hover:text-white hover:bg-white/[0.08] hover:border-white/10 transition-all duration-300 active:scale-95"
                     >
                         {privacyMode ? <Lock className="w-3 h-3" /> : <Unlock className="w-3 h-3" />}
                         {privacyMode ? 'Mostrar' : 'Ocultar'}
@@ -220,7 +220,7 @@ export function PositionCard({ position, portfolioId, isHistorical = false, hist
                     
                     <button 
                         onClick={() => setIsDetailOpen(true)}
-                        className="flex-1 py-2.5 flex items-center justify-center gap-1.5 text-[9px] md:text-[10px] uppercase tracking-widest font-bold border rounded-xl transition-all duration-300 text-zinc-400 bg-white/[0.03] border-white/[0.05] hover:text-white hover:bg-white/[0.08] hover:border-white/10"
+                        className="flex-1 py-2.5 min-h-[44px] flex items-center justify-center gap-1.5 text-[9px] md:text-[10px] uppercase tracking-widest font-bold border rounded-xl transition-all duration-300 text-zinc-400 bg-white/[0.03] border-white/[0.05] hover:text-white hover:bg-white/[0.08] hover:border-white/10 active:scale-95"
                     >
                         <ArrowRight className="w-3 h-3" />
                         Detalles
@@ -229,7 +229,7 @@ export function PositionCard({ position, portfolioId, isHistorical = false, hist
                     <button 
                         id={`share-btn-${position.symbol}`}
                         onClick={() => setIsShareOpen(true)}
-                        className="flex-1 py-2.5 flex items-center justify-center gap-1.5 text-[9px] md:text-[10px] uppercase tracking-widest font-bold text-zinc-400 bg-white/[0.03] border border-white/[0.05] rounded-xl hover:text-white hover:bg-white/[0.08] hover:border-white/10 transition-all duration-300"
+                        className="flex-1 py-2.5 min-h-[44px] flex items-center justify-center gap-1.5 text-[9px] md:text-[10px] uppercase tracking-widest font-bold text-zinc-400 bg-white/[0.03] border border-white/[0.05] rounded-xl hover:text-white hover:bg-white/[0.08] hover:border-white/10 transition-all duration-300 active:scale-95"
                     >
                         <Share2 className="w-3 h-3" />
                         Share
@@ -255,4 +255,4 @@ export function PositionCard({ position, portfolioId, isHistorical = false, hist
             />
         </motion.div>
     )
-}
+})

@@ -298,7 +298,7 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, in
                 <div className="relative" ref={dropdownRef}>
                     <button 
                         onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                        className="flex items-center gap-2.5 px-3 py-1.5 focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] rounded-lg hover:bg-white/[0.02] transition-colors border border-transparent hover:border-white/5 active:scale-[0.98]"
+                        className="flex items-center gap-2.5 px-3 py-1.5 min-h-[44px] focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] rounded-lg hover:bg-white/[0.02] transition-colors border border-transparent hover:border-white/5 active:scale-[0.98]"
                     >
                         <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0 border border-emerald-500/20">
                             <Wallet className="w-4 h-4" />
@@ -568,9 +568,9 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, in
                     <button
                         id="tour-add-transaction"
                         onClick={() => setIsModalOpen(true)}
-                        className="flex items-center gap-2 bg-white text-black px-3 md:px-4 py-1.5 md:py-2 rounded-lg font-bold text-xs md:text-sm hover:scale-[1.02] active:scale-[0.98] transition-all shadow-[0_0_20px_rgba(255,255,255,0.1)]"
+                        className="flex items-center gap-2 bg-white text-black px-3 md:px-4 py-1.5 md:py-2 min-h-[44px] min-w-[44px] justify-center rounded-lg font-bold text-xs md:text-sm hover:scale-[1.02] active:scale-[0.98] transition-all shadow-[0_0_20px_rgba(255,255,255,0.1)]"
                     >
-                        <Plus className="w-4 h-4" />
+                        <Plus className="w-4 h-4 md:w-5 md:h-5" />
                         <span className="hidden sm:inline">Operación</span>
                     </button>
 

@@ -55,6 +55,8 @@ export const NetWorthHero = memo(function NetWorthHero({
     const heroRef = useRef<HTMLDivElement>(null)
 
     useGSAP(() => {
+        if (typeof window !== 'undefined' && !window.matchMedia('(hover: hover)').matches) return;
+
         const xTo1 = gsap.quickTo('.bg-glow-1', 'x', { duration: 1, ease: 'power3.out' })
         const yTo1 = gsap.quickTo('.bg-glow-1', 'y', { duration: 1, ease: 'power3.out' })
         const xTo2 = gsap.quickTo('.bg-glow-2', 'x', { duration: 1.5, ease: 'power3.out' })
@@ -169,7 +171,7 @@ export const NetWorthHero = memo(function NetWorthHero({
                 </motion.div>
 
                 {/* Right: Key metrics — single presentation, no duplication */}
-                <motion.div variants={itemVariants} className="flex gap-6 md:gap-10 items-end">
+                <motion.div variants={itemVariants} className="flex flex-wrap gap-x-6 gap-y-4 md:gap-10 items-end">
                     <div className="space-y-1">
                         <span className="text-[10px] text-zinc-400 font-medium uppercase tracking-wide">Total Invertido</span>
                         <div className="text-base font-mono text-zinc-300">

@@ -336,12 +336,12 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
     return (
         <>
             {/* Desktop Sidebar */}
-            <aside id="tour-sidebar-nav" className={`hidden md:flex flex-col sticky top-0 h-screen shrink-0 z-30 transition-[width] duration-300 ease-in-out ${collapsed ? 'w-16' : 'w-64'}`}>
+            <aside id="tour-sidebar-nav" className={`hidden md:flex flex-col sticky top-0 h-[100dvh] shrink-0 z-30 transition-[width] duration-300 ease-in-out ${collapsed ? 'w-16' : 'w-64'}`}>
                 <NavContent isCollapsed={collapsed} />
             </aside>
 
             {/* Mobile Header */}
-            <header className="md:hidden flex items-center justify-between p-4 bg-[#050505] border-b border-white/5 sticky top-0 z-40">
+            <header className="md:hidden flex items-center justify-between p-4 bg-[#050505] border-b border-white/5 sticky top-0 z-40 h-[64px]">
                 <Link href="/" className="flex items-center gap-3 hover:opacity-80 transition-opacity">
                     <img src="/logo.svg" alt="PRAGMA.investments" className="w-8 h-8 pointer-events-none select-none" draggable={false} onContextMenu={(e) => e.preventDefault()} />
                     <div className="text-base font-bold text-white/80 leading-tight uppercase tracking-tighter mt-1 flex items-baseline gap-0.5 whitespace-nowrap">
@@ -350,10 +350,10 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
                 </Link>
                 <button
                     onClick={() => setIsOpen(!isOpen)}
-                    className="p-2 text-zinc-400 hover:text-white transition-all duration-[var(--transition-base)] border border-[var(--btn-border-default)] rounded-lg bg-[var(--btn-bg-default)] hover:bg-[var(--btn-bg-hover)] hover:border-[var(--btn-border-hover)] focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] active:scale-95"
+                    className="p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-zinc-400 hover:text-white transition-all duration-[var(--transition-base)] border border-[var(--btn-border-default)] rounded-lg bg-[var(--btn-bg-default)] hover:bg-[var(--btn-bg-hover)] hover:border-[var(--btn-border-hover)] focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] active:scale-95"
                     aria-label={isOpen ? "Cerrar menú" : "Abrir menú"}
                 >
-                    {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+                    {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
                 </button>
             </header>
 
