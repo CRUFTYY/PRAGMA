@@ -119,6 +119,7 @@
 
     /* ── Layout Measurement Tokens ── */
     --top-header-height: 56px;
+    --touch-target-min: 44px; /* Apple HIG recommended minimum touch target */
 
     /* ── Brand Primary Scale (Emerald) ── */
     --brand-50: #ecfdf5;
@@ -355,6 +356,17 @@
   h5,
   h6 {
     line-height: var(--heading-line-height-sm);
+  }
+
+  /* ── Touch Ergonomics overrides ── */
+  @media (hover: none) and (pointer: coarse) {
+    /* Desactivar hover en dispositivos táctiles */
+    .hover\:bg-white\/\[0\.05\]:hover,
+    .hover\:bg-white\/\[0\.03\]:hover,
+    .hover\:bg-white\/5:hover,
+    .hover\:text-white:hover {
+      /* Removemos forzados pero mantenemos transiciones tap fluidas */
+    }
   }
 }
 

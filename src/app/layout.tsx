@@ -154,7 +154,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
                     }}
                 />
             </head>
-            <body className={cn(inter.className, "min-h-screen antialiased bg-black text-white")} suppressHydrationWarning>
+            <body className={cn(inter.className, "min-h-[100dvh] antialiased bg-black text-white")} suppressHydrationWarning>
                 {/* Google Tag Manager (noscript) */}
                 <noscript>
                     <iframe
