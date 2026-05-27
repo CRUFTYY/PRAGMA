@@ -162,10 +162,6 @@ export function usePortfolioVariations({
                         } else if (['WITHDRAWAL', 'TRANSFER_OUT'].includes(type)) {
                             const val = normalizeToUSD(tx.quantity, tx.currency || 'USD', exchangeRates)
                             netFlowsUSD -= typeof val === 'number' ? val : val.toNumber()
-                        } else if (type === 'ADJUSTMENT' && tx.deduct_from_cash) {
-                            // Adjustment adding to balance is a cash flow
-                            const val = normalizeToUSD(tx.quantity, tx.currency || 'USD', exchangeRates)
-                            netFlowsUSD += typeof val === 'number' ? val : val.toNumber()
                         }
                     }
 
