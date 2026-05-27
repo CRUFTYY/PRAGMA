@@ -16,7 +16,7 @@ export function AssetSummaryCard({ symbol, initialData, positionData }: { symbol
     const holdingValue = positionData?.currentValue || (holdingAmount * price)
     const avgPrice = positionData?.averageCost || 0
     const unrealizedPnl = positionData?.unrealizedPL || (holdingValue - (holdingAmount * avgPrice))
-    const unrealizedPnlPct = avgPrice > 0 ? (unrealizedPnl / (holdingAmount * avgPrice)) * 100 : 0
+    const unrealizedPnlPct = avgPrice > 0 ? (unrealizedPnl / Math.abs(holdingAmount * avgPrice)) * 100 : 0
     const isPnlPositive = unrealizedPnl >= 0
 
     // Real Volatility approximation or 52W Range
