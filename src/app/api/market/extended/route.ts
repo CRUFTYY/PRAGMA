@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import DefaultYahooFinance from 'yahoo-finance2'
+import { sanitizeCryptoSymbolForYahoo } from '@/lib/exchanges'
 
 declare global {
     var __pragmaYahooFinance: InstanceType<typeof DefaultYahooFinance> | undefined
@@ -70,18 +71,42 @@ export async function GET(request: Request) {
     }
 
     const requestedSymbols = symbolsParam.split(',').map(s => s.trim().toUpperCase())
+    const results: Record<string, any> = {}
 
-    // Map Finnhub/Binance crypto format (BINANCE:BTCUSDT) to Yahoo Finance crypto format (BTC-USD)
+    // 1. BingX symbols — fetched directly via BingX API (Yahoo no los conoce)
+    const bingxSymbols = requestedSymbols.filter(s => s.startsWith('BINGX:') && !FIAT_CURRENCY_REGEX.test(s))
+    if (bingxSymbols.length > 0) {
+        await Promise.allSettled(bingxSymbols.map(async (sym) => {
+            const pair = sym.replace('BINGX:', '')
+            const isFutures = pair.startsWith('NCCO') || pair.startsWith('NCFX')
+            try {
+                const url = isFutures
+                    ? `https://open-api.bingx.com/openApi/swap/v2/quote/ticker?symbol=${pair}`
+                    : `https://open-api.bingx.com/openApi/spot/v1/ticker/24hr?symbol=${pair}`
+                const res = await fetch(url, { next: { revalidate: 30 } })
+                if (res.ok) {
+                    const json = await res.json()
+                    const d = json?.data
+                    const price = parseFloat(
+                        (Array.isArray(d) ? d[0]?.lastPrice : d?.lastPrice) ?? d?.price ?? '0'
+                    )
+                    if (price > 0) results[sym] = { regularMarketPrice: price }
+                }
+            } catch {}
+        }))
+    }
+
+    // 2. Resto de symbols — Yahoo Finance
     const yahooSymbolMap = new Map<string, string>() // <YahooSymbol, OriginalSymbol>
     const symbolsToFetch: string[] = []
 
     for (const sym of requestedSymbols) {
-        // Saltear monedas fiat — no tienen datos de mercado extendido
         if (FIAT_CURRENCY_REGEX.test(sym)) continue
+        if (sym.startsWith('BINGX:')) continue // ya procesado arriba
 
-        if (sym.startsWith('BINANCE:')) {
-            const cleanSym = sym.replace('BINANCE:', '').replace(/USDT$/, '')
-            const ySym = `${cleanSym}-USD`
+        if (sym.includes(':')) {
+            // Exchange-prefixed crypto (BINANCE:BTCUSDT, KRAKEN:XBTUSD, COINBASE:BTC-USD, etc.)
+            const ySym = sanitizeCryptoSymbolForYahoo(sym)
             yahooSymbolMap.set(ySym, sym)
             symbolsToFetch.push(ySym)
         } else {
@@ -91,14 +116,13 @@ export async function GET(request: Request) {
     }
 
     if (symbolsToFetch.length === 0) {
-        return NextResponse.json({}, {
+        return NextResponse.json(results, {
             headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=30' }
         })
     }
 
     try {
         const quotesArray = await fetchYahooQuotesWithFallback(symbolsToFetch)
-        const results: Record<string, any> = {}
 
         for (const quote of quotesArray) {
             if (!quote || !quote.symbol) continue
@@ -123,10 +147,7 @@ export async function GET(request: Request) {
         })
     } catch (error) {
         console.error('Error fetching extended prices from Yahoo:', error instanceof Error ? error.message : 'Unknown error')
-
-        // Return 200 with empty object instead of 500 — client will show stale cache prices
-        // This prevents the "Mercados inaccesibles" banner from appearing
-        return NextResponse.json({}, {
+        return NextResponse.json(results, {
             headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=30' }
         })
     }

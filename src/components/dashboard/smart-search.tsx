@@ -179,26 +179,48 @@ function ExchangeDropdown({ selected, onSelect }: { selected: ExchangeId; onSele
 export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSelect = false }: SmartSearchProps) {
     const formatSymbolDisplay = (sym: string, type?: string) => {
         if (type === 'CRYPTO') {
-            // Handle any exchange prefix: BINANCE:BTCUSDT, COINBASE:BTC-USD, etc.
-            const withoutPrefix = sym.replace(/^[A-Z]+:/, '')
-            if (withoutPrefix.endsWith('USDT')) return withoutPrefix.replace('USDT', '/USDT')
-            if (withoutPrefix.endsWith('USD') && !withoutPrefix.endsWith('-USD')) return withoutPrefix.replace('USD', '/USD')
+            const withoutPrefix = sym.replace(/^[A-Z0-9]+:/, '')
+
+            // BingX NCCO/NCFX futures — mostrar shorthand legible
+            if (withoutPrefix.startsWith('NCCO') || withoutPrefix.startsWith('NCFX')) {
+                const base = withoutPrefix
+                    .replace(/^NCCO|^NCFX/, '')
+                    .replace(/2USD.*$|2JPY.*$/, '')
+                    .replace(/^7241|^724/, '')
+                    .replace(/^1/, '')
+                const labelMap: Record<string, string> = {
+                    'GOLD': 'XAU', 'XAG': 'XAG', 'OILWTI': 'WTI', 'OILBRENT': 'BRENT',
+                    'NATURALGAS': 'GAS', 'NATGAS': 'GAS', 'COPPER': 'CU', 'PLATINUM': 'XPT',
+                    'PALLADIUM': 'XPD', 'NICKEL': 'NI', 'ZINC': 'ZN', 'WHEAT': 'WHEAT',
+                    'SOYBEANS': 'SOY', 'COCOA': 'COCOA', 'SUGAR': 'SB', 'COFFEE': 'KC',
+                    'COTTON': 'CT', 'LEAD': 'LEAD', 'ALUMINIUM': 'ALU', 'HEATINGOIL': 'HO',
+                }
+                return `${labelMap[base] ?? base}/USDT`
+            }
+
+            // Formato con guion (BTC-USDT, BTC-USD) → slash
+            if (withoutPrefix.includes('-')) {
+                return withoutPrefix.replace('-', '/')
+            }
+
+            // Sufijo concatenado (BTCUSDT → BTC/USDT, XBTUSD → XBT/USD)
+            if (withoutPrefix.endsWith('USDT')) return withoutPrefix.slice(0, -4) + '/USDT'
+            if (withoutPrefix.endsWith('USD') && withoutPrefix.length > 3) return withoutPrefix.slice(0, -3) + '/USD'
             return withoutPrefix
         }
-        return sym;
+        return sym
     }
 
-    const [query, setQuery] = useState(formatSymbolDisplay(defaultValue, filterType))
+    const [query, setQuery] = useState('')
     const [results, setResults] = useState<MarketAsset[]>(MAGNIFICENT_SEVEN)
     const [userFunds, setUserFunds] = useState<MarketAsset[]>([])
     const [isLoading, setIsLoading] = useState(false)
     const [isFocused, setIsFocused] = useState(false)
-    const [hasTyped, setHasTyped] = useState(false)
     const [isFundModalOpen, setIsFundModalOpen] = useState(false)
     const [selectedExchange, setSelectedExchange] = useState<ExchangeId>('binance')
 
     const debouncedQuery = useDebounce(query, 300)
-    const isInitialMount = useRef(true)
+    const fetchIdRef = useRef(0)
 
     // Load User Funds
     useEffect(() => {
@@ -224,11 +246,10 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
         if (!isFocused) return;
 
         const fetchResults = async () => {
-            // Un-filtered or empty search brings contextual default suggestions
+            // Sin query — sugerencias por defecto
             if (!debouncedQuery || debouncedQuery.length < 1) {
                 let defaultOptions: MarketAsset[]
                 if (filterType === 'CRYPTO') {
-                    // Remap default symbols to the selected exchange prefix
                     const { EXCHANGES } = await import('@/lib/exchanges')
                     const prefix = EXCHANGES[selectedExchange]?.symbolPrefix ?? 'BINANCE:'
                     defaultOptions = CRYPTO_DEFAULTS.map(a => ({
@@ -243,52 +264,62 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
                 } else {
                     defaultOptions = MAGNIFICENT_SEVEN
                 }
-                const fundsToAdd = (filterType !== 'FIAT') ? userFunds : [];
-                setResults([...fundsToAdd, ...defaultOptions]);
+                setResults([...(filterType !== 'FIAT' ? userFunds : []), ...defaultOptions]);
                 return
             }
 
-            // Ignore initial default prop load if unaffected by user
-            if (isInitialMount.current && debouncedQuery === formatSymbolDisplay(defaultValue, filterType) && !hasTyped) {
-                isInitialMount.current = false
-                return
+            // Normalizar query para la API de búsqueda:
+            // "XAG/USDT" → "XAG" (extraer base si la segunda parte es un quote asset conocido)
+            // "BTC USDT" → "BTCUSDT" (colapsar espacios)
+            // "bitcoin" → "bitcoin" (sin cambios)
+            const KNOWN_QUOTES = new Set(['USDT', 'USD', 'BTC', 'ETH', 'BNB', 'BUSD', 'USDC', 'EUR', 'GBP'])
+            let apiQuery = debouncedQuery.trim()
+            const slashIdx = apiQuery.indexOf('/')
+            if (slashIdx > 0) {
+                const base = apiQuery.slice(0, slashIdx).toUpperCase()
+                const quote = apiQuery.slice(slashIdx + 1).toUpperCase()
+                apiQuery = KNOWN_QUOTES.has(quote) ? base : apiQuery.replace('/', '')
+            } else {
+                apiQuery = apiQuery.replace(/\s+/g, '')
             }
 
+            const fetchId = ++fetchIdRef.current
             setIsLoading(true)
             try {
-                const typeParam = filterType && filterType !== 'FIAT' ? `&type=${filterType}` : '';
-                const exchangeParam = filterType === 'CRYPTO' ? `&exchange=${selectedExchange}` : '';
-                const res = await fetch(`/api/market/search?q=${encodeURIComponent(debouncedQuery)}${typeParam}${exchangeParam}`)
+                const typeParam = filterType && filterType !== 'FIAT' ? `&type=${filterType}` : ''
+                const exchangeParam = filterType === 'CRYPTO' ? `&exchange=${selectedExchange}` : ''
+                const res = await fetch(`/api/market/search?q=${encodeURIComponent(apiQuery)}${typeParam}${exchangeParam}`)
                 const data = await res.json()
 
-                const validApiResults = Array.isArray(data) ? data : [];
-                const matchedFunds = userFunds.filter(f => f.symbol.toLowerCase().includes(debouncedQuery.toLowerCase()) || f.name.toLowerCase().includes(debouncedQuery.toLowerCase()));
+                if (fetchId !== fetchIdRef.current) return // fetch obsoleto, ignorar
 
+                const validApiResults = Array.isArray(data) ? data : []
+                const lq = debouncedQuery.toLowerCase()
+                const matchedFunds = userFunds.filter(f =>
+                    f.symbol.toLowerCase().includes(lq) || f.name.toLowerCase().includes(lq)
+                )
                 setResults([...matchedFunds, ...validApiResults])
             } catch (error) {
                 console.error("Search fetch error:", error)
-                setResults(userFunds.filter(f => f.symbol.toLowerCase().includes(debouncedQuery.toLowerCase())))
+                if (fetchId === fetchIdRef.current) {
+                    const lq = debouncedQuery.toLowerCase()
+                    setResults(userFunds.filter(f => f.symbol.toLowerCase().includes(lq)))
+                }
             } finally {
-                setIsLoading(false)
-                isInitialMount.current = false
+                if (fetchId === fetchIdRef.current) setIsLoading(false)
             }
         }
 
         fetchResults()
-    }, [debouncedQuery, isFocused, filterType, defaultValue, hasTyped, userFunds, selectedExchange])
+    }, [debouncedQuery, isFocused, filterType, userFunds, selectedExchange])
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setQuery(e.target.value)
-        setHasTyped(true)
     }
 
     const handleFocus = () => {
         setIsFocused(true)
-        if (!hasTyped && query === formatSymbolDisplay(defaultValue, filterType)) {
-            // Empezar sugerencias con input limpio si es el foco por defecto no alterado
-            setQuery("");
-            setHasTyped(true);
-        }
+        setQuery('')
     }
 
     const containerVariants = {
@@ -396,7 +427,7 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
                             {filterType === 'CRYPTO' && (
                                 <ExchangeDropdown
                                     selected={selectedExchange}
-                                    onSelect={id => { setSelectedExchange(id); setHasTyped(true); }}
+                                    onSelect={id => { setSelectedExchange(id); setQuery(''); }}
                                 />
                             )}
 
@@ -533,9 +564,7 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
                 open={isFundModalOpen} 
                 onOpenChange={setIsFundModalOpen}
                 onCreated={() => {
-                    // Refresh funds locally by simply closing the modal
-                    // The effect hooks will pick it up on next render or re-focus
-                    setHasTyped(false);
+                    setQuery('');
                     setIsFocused(true);
                 }}
             />
