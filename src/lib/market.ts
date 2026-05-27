@@ -154,39 +154,143 @@ async function getBingXSymbols(): Promise<MarketAsset[]> {
     }
 }
 
-async function getCryptoSymbols(apiKey: string, exchangeId: ExchangeId = 'binance'): Promise<MarketAsset[]> {
-    const cached = cryptoCacheByExchange.get(exchangeId);
-    if (cached && Date.now() - cached.ts < CACHE_DURATION) return cached.data;
+// Helper para native fetchers: caché + fetch con timeout
+async function fetchNativeExchangeSymbols(
+    exchangeId: ExchangeId,
+    fetcher: () => Promise<MarketAsset[]>
+): Promise<MarketAsset[]> {
+    const cached = cryptoCacheByExchange.get(exchangeId)
+    if (cached && Date.now() - cached.ts < CACHE_DURATION) return cached.data
+    try {
+        const assets = await fetcher()
+        if (assets.length > 0) cryptoCacheByExchange.set(exchangeId, { data: assets, ts: Date.now() })
+        return assets
+    } catch (err) {
+        console.error(`Error fetching ${exchangeId} symbols natively:`, err)
+        return cryptoCacheByExchange.get(exchangeId)?.data ?? []
+    }
+}
 
-    const config = EXCHANGES[exchangeId];
-    if (!config.finnhubId) return []; // DeFi handled separately (BingX has its own getter)
+async function getCoinbaseSymbols(): Promise<MarketAsset[]> {
+    return fetchNativeExchangeSymbols('coinbase', async () => {
+        const res = await fetch('https://api.exchange.coinbase.com/products', { next: { revalidate: 3600 } })
+        if (!res.ok) return []
+        const data: any[] = await res.json()
+        return data
+            .filter(p => p.status === 'online' && !p.trading_disabled)
+            .map(p => ({
+                symbol: `COINBASE:${p.id}`,
+                name: `${p.base_currency} / ${p.quote_currency}`,
+                type: 'CRYPTO' as const,
+                exchange: 'Coinbase',
+            }))
+    })
+}
+
+async function getKrakenSymbols(): Promise<MarketAsset[]> {
+    return fetchNativeExchangeSymbols('kraken', async () => {
+        const res = await fetch('https://api.kraken.com/0/public/AssetPairs', { next: { revalidate: 3600 } })
+        if (!res.ok) return []
+        const data = await res.json()
+        const pairs: any[] = Object.values(data.result || {})
+        return pairs
+            .filter(p => p.altname && !p.altname.includes('.d'))
+            .map(p => ({
+                symbol: `KRAKEN:${p.altname}`,
+                name: p.wsname || p.altname,
+                type: 'CRYPTO' as const,
+                exchange: 'Kraken',
+            }))
+    })
+}
+
+async function getBitstampSymbols(): Promise<MarketAsset[]> {
+    return fetchNativeExchangeSymbols('bitstamp', async () => {
+        const res = await fetch('https://www.bitstamp.net/api/v2/trading-pairs-info/', { next: { revalidate: 3600 } })
+        if (!res.ok) return []
+        const data: any[] = await res.json()
+        return data
+            .filter(p => p.trading === 'Enabled')
+            .map(p => ({
+                symbol: `BITSTAMP:${p.url_symbol.toUpperCase()}`,
+                name: p.description,
+                type: 'CRYPTO' as const,
+                exchange: 'Bitstamp',
+            }))
+    })
+}
+
+async function getBybitSymbols(): Promise<MarketAsset[]> {
+    return fetchNativeExchangeSymbols('bybit', async () => {
+        const res = await fetch('https://api.bybit.com/v5/market/instruments-info?category=spot&limit=1000', { next: { revalidate: 3600 } })
+        if (!res.ok) return []
+        const data = await res.json()
+        const instruments: any[] = data.result?.list ?? []
+        return instruments
+            .filter(i => i.status === 'Trading')
+            .map(i => ({
+                symbol: `BYBIT:${i.symbol}`,
+                name: `${i.baseCoin} / ${i.quoteCoin}`,
+                type: 'CRYPTO' as const,
+                exchange: 'Bybit',
+            }))
+    })
+}
+
+async function getOKXSymbols(): Promise<MarketAsset[]> {
+    return fetchNativeExchangeSymbols('okx', async () => {
+        const res = await fetch('https://www.okx.com/api/v5/public/instruments?instType=SPOT', { next: { revalidate: 3600 } })
+        if (!res.ok) return []
+        const data = await res.json()
+        const instruments: any[] = data.data ?? []
+        return instruments
+            .filter(i => i.state === 'live')
+            .map(i => ({
+                symbol: `OKX:${i.instId}`,
+                name: `${i.baseCcy} / ${i.quoteCcy}`,
+                type: 'CRYPTO' as const,
+                exchange: 'OKX',
+            }))
+    })
+}
+
+// Binance vía Finnhub (necesita API key; tiene mejor cobertura de pares)
+async function getBinanceSymbols(apiKey: string): Promise<MarketAsset[]> {
+    const cached = cryptoCacheByExchange.get('binance')
+    if (cached && Date.now() - cached.ts < CACHE_DURATION) return cached.data
 
     try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 8000);
+        const controller = new AbortController()
+        const timeoutId = setTimeout(() => controller.abort(), 8000)
         const res = await fetch(
-            `https://finnhub.io/api/v1/crypto/symbol?exchange=${config.finnhubId}&token=${apiKey}`,
+            `https://finnhub.io/api/v1/crypto/symbol?exchange=binance&token=${apiKey}`,
             { signal: controller.signal }
-        );
-        clearTimeout(timeoutId);
-
-        if (!res.ok) throw new Error(`Failed to fetch ${exchangeId} symbols`);
-        const data = await res.json();
-        if (!Array.isArray(data)) return [];
-
+        )
+        clearTimeout(timeoutId)
+        if (!res.ok) throw new Error('Finnhub Binance symbols failed')
+        const data = await res.json()
+        if (!Array.isArray(data)) return []
         const assets: MarketAsset[] = data.map((item: any) => ({
             symbol: item.symbol,
             name: item.description,
             type: 'CRYPTO' as const,
-            exchange: config.name,
-        }));
-
-        cryptoCacheByExchange.set(exchangeId, { data: assets, ts: Date.now() });
-        return assets;
-    } catch (error) {
-        console.error(`Error fetching ${exchangeId} symbols:`, error);
-        return cached?.data ?? [];
+            exchange: 'Binance',
+        }))
+        cryptoCacheByExchange.set('binance', { data: assets, ts: Date.now() })
+        return assets
+    } catch (err) {
+        console.error('Error fetching Binance symbols from Finnhub:', err)
+        return cryptoCacheByExchange.get('binance')?.data ?? []
     }
+}
+
+const EXCHANGE_SYMBOL_FETCHERS: Partial<Record<ExchangeId, () => Promise<MarketAsset[]>>> = {
+    bingx: getBingXSymbols,
+    coinbase: getCoinbaseSymbols,
+    kraken: getKrakenSymbols,
+    bitstamp: getBitstampSymbols,
+    bybit: getBybitSymbols,
+    okx: getOKXSymbols,
 }
 
 async function searchDefiTokens(query: string): Promise<MarketAsset[]> {
@@ -214,52 +318,64 @@ export async function searchAssets(query: string, typeFilter?: 'STOCK' | 'CRYPTO
     if (!query || query.length < 1) return [];
 
     const apiKey = process.env.FINNHUB_API_KEY;
-    if (!apiKey) {
-        // No API key — return local commodity fallback for STOCK, empty for others
-        if (typeFilter === 'STOCK') {
-            const lq = query.toLowerCase()
-            const aliasHits = COMMODITY_ALIASES[lq] || []
-            const byAlias = COMMODITY_STOCK_TOKENS.filter(t => aliasHits.includes(t.symbol))
-            const bySymbol = COMMODITY_STOCK_TOKENS.filter(t =>
-                t.symbol.toLowerCase().includes(lq) || t.name.toLowerCase().includes(lq)
-            )
-            const combined = [...byAlias, ...bySymbol.filter(t => !aliasHits.includes(t.symbol))]
-            return combined.slice(0, 15)
-        }
-        return [];
+
+    // STOCK sin API key — fallback local de commodities
+    if (!apiKey && typeFilter === 'STOCK') {
+        const lq = query.toLowerCase()
+        const aliasHits = COMMODITY_ALIASES[lq] || []
+        const byAlias = COMMODITY_STOCK_TOKENS.filter(t => aliasHits.includes(t.symbol))
+        const bySymbol = COMMODITY_STOCK_TOKENS.filter(t =>
+            t.symbol.toLowerCase().includes(lq) || t.name.toLowerCase().includes(lq)
+        )
+        return [...byAlias, ...bySymbol.filter(t => !aliasHits.includes(t.symbol))].slice(0, 15)
     }
 
     // 1. Advanced Crypto Search
     if (typeFilter === 'CRYPTO') {
-        // DeFi: use CoinGecko
-        if (exchangeId === 'defi') {
-            return searchDefiTokens(query);
-        }
+        if (exchangeId === 'defi') return searchDefiTokens(query)
 
-        const lowerQuery = query.toLowerCase();
-        const config = EXCHANGES[exchangeId];
-        const prefix = config.symbolPrefix;
+        const lowerQuery = query.toLowerCase()
+        const config = EXCHANGES[exchangeId]
+        const prefix = config.symbolPrefix
 
-        // Local commodity tokens (exchange-agnostic, always available)
+        // Local commodity tokens (exchange-agnostic, siempre disponibles)
         const localCommodityMatches: MarketAsset[] = COMMODITY_CRYPTO_TOKENS
             .filter(t => t.aliases.some(a => a.includes(lowerQuery) || lowerQuery.includes(a)))
             .map(({ aliases: _aliases, ...asset }) => ({
                 ...asset,
-                // Remap symbol prefix to the selected exchange
                 symbol: asset.symbol.replace('BINANCE:', prefix),
                 exchange: config.name,
             }))
 
-        const allCryptos = exchangeId === 'bingx'
-            ? await getBingXSymbols()
-            : await getCryptoSymbols(apiKey, exchangeId);
+        // Obtener símbolos del exchange — native API (no necesita Finnhub) o Finnhub para Binance
+        const nativeFetcher = EXCHANGE_SYMBOL_FETCHERS[exchangeId]
+        const allCryptos = nativeFetcher
+            ? await nativeFetcher()
+            : apiKey ? await getBinanceSymbols(apiKey) : []
         const quoteAsset = config.quoteAsset;
+
+        // Tokens significativos del query (filtrar quote assets comunes)
+        const SKIP_TOKENS = new Set(['usdt', 'usd', 'btc', 'eth', 'bnb', 'busd', 'usdc', 'eur', 'gbp'])
+        const queryNorm = lowerQuery.replace(/[\s/\-]+/g, '') // "btc usdt" → "btcusdt"
+        const queryTokens = lowerQuery.split(/[\s/\-]+/).filter(t => t.length >= 2 && !SKIP_TOKENS.has(t))
 
         const apiMatches = allCryptos
             .filter(c => {
-                const cleanSymbol = c.symbol.replace(prefix, '').replace(new RegExp(`${quoteAsset}|BUSD|BTC|ETH|BNB$`), '').toLowerCase();
-                const cleanName = c.name.toLowerCase();
-                return cleanSymbol.includes(lowerQuery) || cleanName.includes(lowerQuery);
+                const rawWithoutPrefix = c.symbol.replace(prefix, '').toLowerCase()
+                const cleanSymbol = rawWithoutPrefix.replace(new RegExp(`${quoteAsset.toLowerCase()}|busd|btc|eth|bnb$`), '')
+                const cleanName = c.name.toLowerCase()
+                return (
+                    cleanSymbol.includes(lowerQuery) ||
+                    cleanName.includes(lowerQuery) ||
+                    rawWithoutPrefix.includes(lowerQuery) ||
+                    rawWithoutPrefix.includes(queryNorm) || // "btcusdt".includes("btcusdt") ✓
+                    // Match por tokens: "XAG" matchea "nccoxag2usd-usdt" ✓
+                    (queryTokens.length > 0 && queryTokens.some(t =>
+                        rawWithoutPrefix.includes(t) ||
+                        cleanSymbol.includes(t) ||
+                        cleanName.includes(t)
+                    ))
+                )
             })
             .sort((a, b) => {
                 const aSym = a.symbol.replace(prefix, '').replace(new RegExp(`${quoteAsset}$`), '');
@@ -549,19 +665,13 @@ export async function getLiveQuote(symbol: string): Promise<number> {
         const yahooSym = sanitizeCryptoSymbolForYahoo(symbolUpper)
         const yfHeaders = { 'User-Agent': 'Mozilla/5.0', 'Accept': 'application/json' }
 
-        // Extraer exchange e identificar si es Binance (donde Finnhub funciona bien)
-        const exchangeMatch = symbolUpper.match(/^([A-Z0-9]+):/)
-        const exchange = exchangeMatch?.[1]?.toLowerCase() ?? 'binance'
-        const isBinanceSymbol = exchange === 'binance'
-
         const fetchFinnhub = async (): Promise<number> => {
             if (!apiKey) return 0
             try {
                 const ctrl = new AbortController()
                 const t = setTimeout(() => ctrl.abort(), 3000)
-                // Para Binance, usa el símbolo con prefijo. Para otros, usa sin prefijo.
-                const finnhubSymbol = isBinanceSymbol ? symbolUpper : extractCryptoBase(symbolUpper).toUpperCase() + 'USDT'
-                const res = await fetch(`https://finnhub.io/api/v1/quote?symbol=${finnhubSymbol}&token=${apiKey}`, {
+                // Finnhub entiende el formato EXCHANGE:SYMBOL para todos los exchanges soportados
+                const res = await fetch(`https://finnhub.io/api/v1/quote?symbol=${symbolUpper}&token=${apiKey}`, {
                     signal: ctrl.signal, next: { revalidate: 30 }
                 })
                 clearTimeout(t)
@@ -597,20 +707,41 @@ export async function getLiveQuote(symbol: string): Promise<number> {
         return 0
     }
 
-    // 4. TradFi / Stocks — Finnhub
-    if (!apiKey) return 0
-    try {
-        const ctrl = new AbortController()
-        const t = setTimeout(() => ctrl.abort(), 3000)
-        const res = await fetch(`https://finnhub.io/api/v1/quote?symbol=${symbolUpper}&token=${apiKey}`, {
-            signal: ctrl.signal, next: { revalidate: 60 }
-        })
-        clearTimeout(t)
-        const data = await res.json()
-        const price = data.c || 0
-        if (price > 0) quoteCache.set(symbolUpper, { price, timestamp: Date.now() })
-        return price
-    } catch { return 0 }
+    // 4. TradFi / Stocks — Finnhub primary, Yahoo Finance fallback
+    const yfHeaders = { 'User-Agent': 'Mozilla/5.0', 'Accept': 'application/json' }
+    const fetchYahooStock = async (): Promise<number> => {
+        try {
+            const res = await fetch(
+                `https://query1.finance.yahoo.com/v7/finance/quote?symbols=${symbolUpper}`,
+                { headers: yfHeaders, next: { revalidate: 60 } }
+            )
+            if (!res.ok) return 0
+            const data = await res.json()
+            return data.quoteResponse?.result?.[0]?.regularMarketPrice || 0
+        } catch { return 0 }
+    }
+
+    if (apiKey) {
+        try {
+            const ctrl = new AbortController()
+            const t = setTimeout(() => ctrl.abort(), 3000)
+            const res = await fetch(`https://finnhub.io/api/v1/quote?symbol=${symbolUpper}&token=${apiKey}`, {
+                signal: ctrl.signal, next: { revalidate: 60 }
+            })
+            clearTimeout(t)
+            const data = await res.json()
+            const price = data.c || 0
+            if (price > 0) {
+                quoteCache.set(symbolUpper, { price, timestamp: Date.now() })
+                return price
+            }
+        } catch { /* fall through to Yahoo */ }
+    }
+
+    // Yahoo Finance fallback (funciona sin API key)
+    const price = await fetchYahooStock()
+    if (price > 0) quoteCache.set(symbolUpper, { price, timestamp: Date.now() })
+    return price
 }
 
 /**

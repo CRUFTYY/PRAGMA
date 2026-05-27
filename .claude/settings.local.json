@@ -87,7 +87,9 @@
       "PowerShell(Get-ChildItem -LiteralPath \"D:\\\\github\\\\pragma\\\\src\\\\app\\\\api\\\\admin\\\\invitation-codes\\\\[id\" | ForEach-Object { $_.FullName, $_.Name })",
       "PowerShell(Get-ChildItem -LiteralPath \"D:\\\\github\\\\pragma\\\\src\\\\app\\\\api\\\\admin\\\\invitation-codes\\\\[id\\\\]\" | ForEach-Object { $_.FullName, $_.Name })",
       "PowerShell(Get-ChildItem \"D:\\\\github\\\\pragma\\\\src\\\\app\\\\api\\\\admin\\\\invitation-codes\" | ForEach-Object { $_.FullName })",
-      "PowerShell(git *)"
+      "PowerShell(git *)",
+      "Bash(Get-ChildItem -Path \"D:\\\\github\\\\pragma\" -Force)",
+      "Bash(Select-Object Name, FullName)"
     ]
   }
 }
