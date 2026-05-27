@@ -33,7 +33,7 @@ export function useLivePortfolioPnL(
     // Convert SerializedAssetPosition[] → LiveHolding[]
     const holdings = useMemo<LiveHolding[]>(() => {
         return positions
-            .filter(p => p.quantity > 0 && p.symbol !== 'CASH' && p.symbol !== '_HIST_PROFIT_')
+            .filter(p => p.quantity !== 0 && p.symbol !== 'CASH')
             .map(p => ({
                 symbol: p.symbol,
                 quantity: p.quantity,

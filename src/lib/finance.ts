@@ -286,7 +286,7 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
                 } else {
                     // Classic (non-leveraged) short close: pay full buy-back price
                     cashPosition.qty = cashPosition.qty.minus(txValueUSD);
-                    cashPosition.totalCost = cashPosition.totalCost.minus(txValueUSD);
+                    cashPosition.totalCost = cashPosition.totalCost.minus(costOfSharesCovered);
                     if (!cashBreakdown.has('USD')) cashBreakdown.set('USD', { qty: new D(0), label: 'USD' });
                     cashBreakdown.get('USD')!.qty = cashBreakdown.get('USD')!.qty.minus(txValueUSD);
                 }
@@ -365,7 +365,7 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
             const val = (tx.price_per_unit && tx.price_per_unit > 0) ? txValueUSD : normalizeToUSD(tx.quantity, tx.currency || 'USD', rates);
             cashPosition.qty = cashPosition.qty.plus(val);
         } else if (type === 'ADJUSTMENT') {
-            const val = normalizeToUSD(txQty, tx.currency || 'USD', rates);
+            const val = (tx.price_per_unit && tx.price_per_unit > 0) ? txValueUSD : normalizeToUSD(txQty, tx.currency || 'USD', rates);
             // If deduct_from_cash is TRUE for an ADJUSTMENT, it means the user WANTS to sum it to balance.
             // If FALSE (default), it's just ROI memory.
             if (tx.deduct_from_cash) {
@@ -509,10 +509,15 @@ export function processAllPositions(transactions: EnrichedTransaction[], rates: 
         const txValueUSD = txQty.times(txPriceInUSD);
 
         if (type === 'BUY') {
-            if ((tx as any).is_short) position.isShort = true;
+            if ((tx as any).is_short) {
+                position.isShort = true;
+                position.qty = position.qty.minus(txQty);
+                position.totalCost = position.totalCost.minus(txValueUSD);
+            } else {
+                position.qty = position.qty.plus(txQty);
+                position.totalCost = position.totalCost.plus(txValueUSD);
+            }
             if ((tx as any).leverage) position.leverage = Number((tx as any).leverage);
-            position.qty = position.qty.plus(txQty);
-            position.totalCost = position.totalCost.plus(txValueUSD);
         } else if (type === 'SELL') {
             const isClosingShort = !!(tx as any).is_short || position.isShort;
             let avgCost = new D(0);
@@ -520,8 +525,15 @@ export function processAllPositions(transactions: EnrichedTransaction[], rates: 
                 avgCost = position.totalCost.div(position.qty);
             }
             const costRemoved = avgCost.times(txQty);
-            position.totalCost = position.totalCost.minus(costRemoved);
-            position.qty = position.qty.minus(txQty);
+            
+            if (isClosingShort || (position.isShort && position.qty.isNegative())) {
+                position.totalCost = position.totalCost.plus(costRemoved);
+                position.qty = position.qty.plus(txQty);
+            } else {
+                position.totalCost = position.totalCost.minus(costRemoved);
+                position.qty = position.qty.minus(txQty);
+            }
+            
             if (position.qty.isZero()) position.isShort = false;
 
             // Track cumulative cost basis of realized portions for % calculation
@@ -538,14 +550,15 @@ export function processAllPositions(transactions: EnrichedTransaction[], rates: 
                  : normalizeToUSD(tx.quantity, tx.currency || 'USD', rates);
             position.realizedPL = position.realizedPL.plus(dividendValueUSD);
         } else if (type === 'ADJUSTMENT') {
+            const adjustmentValueUSD = (tx.price_per_unit && tx.price_per_unit > 0) ? txValueUSD : normalizeToUSD(txQty, tx.currency || 'USD', rates);
             // Include adjustments in analytics so they contribute to ROI and cost basis
             if (tx.deduct_from_cash) {
                 // If it adds to balance, treat it like a buy of value
                 position.qty = position.qty.plus(txQty);
-                position.totalCost = position.totalCost.plus(txValueUSD);
+                position.totalCost = position.totalCost.plus(adjustmentValueUSD);
             } else {
                 // Just adds profit memory
-                position.realizedPL = position.realizedPL.plus(txValueUSD);
+                position.realizedPL = position.realizedPL.plus(adjustmentValueUSD);
             }
         }
     }

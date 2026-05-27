@@ -75,14 +75,14 @@ export class LivePnLCalculator {
         const positions: LivePositionPnL[] = []
 
         for (const holding of holdings) {
-            if (!holding.symbol || holding.quantity <= 0) continue
+            if (!holding.symbol || holding.quantity === 0) continue
 
             // Stablecoins / cash: price is always $1
             const STABLECOINS = ['USD', 'USDT', 'USDC', 'DAI', 'BUSD', 'UST', 'CASH']
             const isStable = STABLECOINS.includes(holding.symbol.toUpperCase()) || holding.type === 'FIAT'
             const currentPriceUSD = isStable ? 1 : (livePrices[holding.symbol] ?? holding.averageCostUSD)
 
-            if (currentPriceUSD <= 0) continue
+            if (currentPriceUSD < 0) continue
 
             const qty = new Decimal(holding.quantity)
             const avgCost = new Decimal(holding.averageCostUSD)
@@ -91,7 +91,7 @@ export class LivePnLCalculator {
             const currentValue = qty.times(price)
             const costBasis = qty.times(avgCost)
             const pnl = currentValue.minus(costBasis)
-            const pnlPct = costBasis.isZero() ? new Decimal(0) : pnl.div(costBasis).times(100)
+            const pnlPct = costBasis.isZero() ? new Decimal(0) : pnl.div(costBasis.abs()).times(100)
 
             totalValueUSD = totalValueUSD.plus(currentValue)
             totalCostUSD = totalCostUSD.plus(costBasis)
@@ -111,7 +111,7 @@ export class LivePnLCalculator {
         const globalPnL = totalValueUSD.minus(totalCostUSD)
         const globalPnLPct = totalCostUSD.isZero()
             ? new Decimal(0)
-            : globalPnL.div(totalCostUSD).times(100)
+            : globalPnL.div(totalCostUSD.abs()).times(100)
 
         const result: LivePortfolioPnL = {
             totalValueUSD: totalValueUSD.toNumber(),
