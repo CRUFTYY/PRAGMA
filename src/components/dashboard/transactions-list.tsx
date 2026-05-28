@@ -121,11 +121,15 @@ export function TransactionsList({ transactions, portfolios }: TransactionsListP
                                         <td className="p-4 md:p-5 text-right font-mono text-white tabular-nums font-bold snap-start align-middle">
                                             {tx.price_per_unit ? (
                                                 <PrivacyMask 
-                                                    value={tx.currency === 'USD'
-                                                        ? formatCurrency(tx.leverage && Number(tx.leverage) > 1
-                                                            ? (tx.quantity * tx.price_per_unit) / Number(tx.leverage)
-                                                            : tx.quantity * tx.price_per_unit)
-                                                        : `${(tx.quantity * tx.price_per_unit).toLocaleString()} ${tx.currency}`}
+                                                    value={(() => {
+                                                        const nominalValue = tx.quantity * tx.price_per_unit;
+                                                        const marginValue = tx.leverage && Number(tx.leverage) > 1
+                                                            ? nominalValue / Number(tx.leverage)
+                                                            : nominalValue;
+                                                        return tx.currency === 'USD'
+                                                            ? formatCurrency(marginValue)
+                                                            : `${marginValue.toLocaleString('en-US', { minimumFractionDigits: Math.abs(marginValue) < 1 ? 4 : 2, maximumFractionDigits: Math.abs(marginValue) < 1 ? 4 : 2 })} ${tx.currency}`;
+                                                    })()}
                                                 />
                                             ) : '-'}
                                         </td>

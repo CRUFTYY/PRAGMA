@@ -97,23 +97,26 @@ export async function GET(request: Request) {
     }
 
     // 2. Resto de symbols — Yahoo Finance
-    const yahooSymbolMap = new Map<string, string>() // <YahooSymbol, OriginalSymbol>
-    const symbolsToFetch: string[] = []
+    const yahooSymbolMap = new Map<string, string[]>() // <YahooSymbol, OriginalSymbol[]>
+    const symbolsToFetchSet = new Set<string>()
 
     for (const sym of requestedSymbols) {
         if (FIAT_CURRENCY_REGEX.test(sym)) continue
         if (sym.startsWith('BINGX:')) continue // ya procesado arriba
 
+        let ySym = sym
         if (sym.includes(':')) {
             // Exchange-prefixed crypto (BINANCE:BTCUSDT, KRAKEN:XBTUSD, COINBASE:BTC-USD, etc.)
-            const ySym = sanitizeCryptoSymbolForYahoo(sym)
-            yahooSymbolMap.set(ySym, sym)
-            symbolsToFetch.push(ySym)
-        } else {
-            yahooSymbolMap.set(sym, sym)
-            symbolsToFetch.push(sym)
+            ySym = sanitizeCryptoSymbolForYahoo(sym)
         }
+        
+        if (!yahooSymbolMap.has(ySym)) {
+            yahooSymbolMap.set(ySym, [])
+        }
+        yahooSymbolMap.get(ySym)!.push(sym)
+        symbolsToFetchSet.add(ySym)
     }
+    const symbolsToFetch = Array.from(symbolsToFetchSet)
 
     if (symbolsToFetch.length === 0) {
         return NextResponse.json(results, {
@@ -127,18 +130,20 @@ export async function GET(request: Request) {
         for (const quote of quotesArray) {
             if (!quote || !quote.symbol) continue
 
-            const originalSymbol = yahooSymbolMap.get(quote.symbol) || quote.symbol
-            results[originalSymbol] = {
-                regularMarketPrice: quote.regularMarketPrice,
-                regularMarketChange: quote.regularMarketChange,
-                regularMarketChangePercent: quote.regularMarketChangePercent,
-                preMarketPrice: quote.preMarketPrice,
-                preMarketChange: quote.preMarketChange,
-                preMarketChangePercent: quote.preMarketChangePercent,
-                postMarketPrice: quote.postMarketPrice,
-                postMarketChange: quote.postMarketChange,
-                postMarketChangePercent: quote.postMarketChangePercent,
-                marketState: quote.marketState,
+            const originalSymbols = yahooSymbolMap.get(quote.symbol) || [quote.symbol]
+            for (const originalSymbol of originalSymbols) {
+                results[originalSymbol] = {
+                    regularMarketPrice: quote.regularMarketPrice,
+                    regularMarketChange: quote.regularMarketChange,
+                    regularMarketChangePercent: quote.regularMarketChangePercent,
+                    preMarketPrice: quote.preMarketPrice,
+                    preMarketChange: quote.preMarketChange,
+                    preMarketChangePercent: quote.preMarketChangePercent,
+                    postMarketPrice: quote.postMarketPrice,
+                    postMarketChange: quote.postMarketChange,
+                    postMarketChangePercent: quote.postMarketChangePercent,
+                    marketState: quote.marketState,
+                }
             }
         }
 
