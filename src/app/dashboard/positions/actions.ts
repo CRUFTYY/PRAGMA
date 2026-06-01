@@ -115,6 +115,15 @@ export async function closePositionAction(
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) throw new Error('Not authenticated')
 
+    // Verificar que el portafolio pertenezca al usuario autenticado (anti-IDOR).
+    const { data: owned, error: ownErr } = await supabase
+        .from('portfolios')
+        .select('id')
+        .eq('id', portfolioId)
+        .eq('user_id', user.id)
+        .single()
+    if (ownErr || !owned) throw new Error('Portafolio no autorizado')
+
     const { error } = await supabase.from('transactions').insert({
         portfolio_id: portfolioId,
         user_id: user.id,
