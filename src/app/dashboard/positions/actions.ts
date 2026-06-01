@@ -18,9 +18,10 @@ export async function getMarketPriceAction(symbol: string): Promise<number> {
  * Ajusta directamente el saldo de liquidez de una moneda concreta.
  *
  * Respeta la inmutabilidad de datos: NUNCA modifica ni elimina transacciones
- * existentes. En su lugar inserta una transacción `ADJUSTMENT` aditiva con el
- * delta (objetivo − actual) y `deduct_from_cash: true`, que `processPortfolio`
- * interpreta como una corrección de saldo sumable a la liquidez.
+ * existentes. Inserta una transacción `ADJUSTMENT` aditiva con el delta firmado
+ * (objetivo − actual) y `deduct_from_cash: true`, que `processPortfolio` aplica
+ * tanto a la liquidez total como al desglose por moneda. Queda registrada en el
+ * historial como una corrección de saldo (distinta de un depósito/retiro real).
  *
  * @param currency  Símbolo de la moneda a corregir (USD, ARS, USDT, ...)
  * @param delta     Variación en unidades nativas de la moneda (puede ser negativa)
