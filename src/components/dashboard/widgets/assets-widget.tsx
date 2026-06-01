@@ -38,6 +38,16 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
     const [editValue, setEditValue] = useState('')
     const [savingSymbol, setSavingSymbol] = useState<string | null>(null)
 
+    const toggleLiquidityEditMode = (e: React.MouseEvent) => {
+        e.stopPropagation()
+        setLiquidityEditMode(prev => {
+            const next = !prev
+            if (next) setExpandedLiquidity(true)  // al editar, aseguramos ver el desglose
+            else cancelEditingLiquidity()          // al salir, cerramos cualquier edición en curso
+            return next
+        })
+    }
+
     const startEditingLiquidity = (e: React.MouseEvent, symbol: string, currentQty: number) => {
         e.stopPropagation()
         setEditingSymbol(symbol)
