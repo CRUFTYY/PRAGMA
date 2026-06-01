@@ -33,6 +33,7 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
     const [hidePrecioProm, setHidePrecioProm] = useState(false)
 
     // Edición directa de liquidez por moneda
+    const [liquidityEditMode, setLiquidityEditMode] = useState(false)
     const [editingSymbol, setEditingSymbol] = useState<string | null>(null)
     const [editValue, setEditValue] = useState('')
     const [savingSymbol, setSavingSymbol] = useState<string | null>(null)
@@ -252,6 +253,20 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                                         <div className="flex items-center gap-1.5 flex-wrap">
                                             <span className="truncate max-w-[40px] md:max-w-none">{cleanDisplaySymbol(pos.symbol)}</span>
                                             {isCash && (expandedLiquidity ? <ChevronUp className="w-3 h-3 text-zinc-500" /> : <ChevronDown className="w-3 h-3 text-zinc-500" />)}
+                                            {isCash && (
+                                                <button
+                                                    type="button"
+                                                    onClick={toggleLiquidityEditMode}
+                                                    title={liquidityEditMode ? 'Salir de edición' : 'Editar liquidez por moneda'}
+                                                    className={`normal-case inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9px] md:text-[10px] font-bold tracking-wide border transition-all duration-[var(--transition-base)] ${liquidityEditMode
+                                                        ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400'
+                                                        : 'bg-zinc-900/60 border-zinc-700/60 text-zinc-400 hover:text-emerald-400 hover:border-emerald-500/30'
+                                                        }`}
+                                                >
+                                                    {liquidityEditMode ? <Check className="w-3 h-3" /> : <Pencil className="w-3 h-3" />}
+                                                    {liquidityEditMode ? 'Listo' : 'Editar'}
+                                                </button>
+                                            )}
                                             {isShortPos && (
                                                 <span className="text-[8px] font-black px-1.5 py-0.5 rounded bg-red-500/20 text-red-400 tracking-wider">SHORT</span>
                                             )}
@@ -396,7 +411,10 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                                                         type="button"
                                                         onClick={(e) => startEditingLiquidity(e, bk.symbol, displayQty)}
                                                         title="Editar saldo"
-                                                        className="w-6 h-6 flex items-center justify-center rounded-md text-zinc-600 opacity-0 group-hover/edit:opacity-100 hover:bg-emerald-500/15 hover:text-emerald-400 transition-all md:opacity-0 max-md:opacity-60"
+                                                        className={`w-6 h-6 flex items-center justify-center rounded-md hover:bg-emerald-500/15 hover:text-emerald-400 transition-all ${liquidityEditMode
+                                                            ? 'opacity-100 text-emerald-400/70'
+                                                            : 'text-zinc-600 opacity-0 group-hover/edit:opacity-100 max-md:opacity-60'
+                                                            }`}
                                                     >
                                                         <Pencil className="w-3 h-3" />
                                                     </button>
