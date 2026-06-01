@@ -27,12 +27,14 @@ interface DashboardLiveViewProps {
     initialPositions: SerializedAssetPosition[]
     transactions: any[]
     portfolioName?: string
+    /** Active portfolio id (undefined en vista Global agregada) */
+    portfolioId?: string
     hiddenClasses?: string[]
     /** Whether the authenticated user has an active PRO subscription */
     isPro?: boolean
 }
 
-export function DashboardLiveView({ initialPositions, transactions, portfolioName, hiddenClasses = [], isPro = false }: DashboardLiveViewProps) {
+export function DashboardLiveView({ initialPositions, transactions, portfolioName, portfolioId, hiddenClasses = [], isPro = false }: DashboardLiveViewProps) {
     const { prices = {}, extendedPrices = {}, exchangeRates = {}, dolarRates = {}, privacyMode, togglePrivacyMode } = usePrices()
     const { preferredFx } = useSettings()
     const [currency, setCurrency] = useState<'USD' | 'ARS'>('USD')
@@ -187,6 +189,7 @@ export function DashboardLiveView({ initialPositions, transactions, portfolioNam
                 isDraggable={isDraggable}
                 positions={valuedPositions}
                 extendedPrices={extendedPrices}
+                portfolioId={portfolioId}
             />
         </div>
     )
