@@ -18,10 +18,12 @@ export async function getMarketPriceAction(symbol: string): Promise<number> {
  * Ajusta directamente el saldo de liquidez de una moneda concreta.
  *
  * Respeta la inmutabilidad de datos: NUNCA modifica ni elimina transacciones
- * existentes. Inserta una transacción `ADJUSTMENT` aditiva con el delta firmado
- * (objetivo − actual) y `deduct_from_cash: true`, que `processPortfolio` aplica
- * tanto a la liquidez total como al desglose por moneda. Queda registrada en el
- * historial como una corrección de saldo (distinta de un depósito/retiro real).
+ * existentes. Inserta una transacción aditiva con el delta (objetivo − actual)
+ * usando tipos del enum garantizados en cualquier estado de la base:
+ *   - delta > 0  → DEPOSIT   (suma la diferencia a la liquidez de esa moneda)
+ *   - delta < 0  → WITHDRAWAL (resta la diferencia)
+ * `processPortfolio` ajusta tanto la liquidez total como el desglose por moneda,
+ * y la operación queda registrada en el historial de transacciones.
  *
  * @param currency  Símbolo de la moneda a corregir (USD, ARS, USDT, ...)
  * @param delta     Variación en unidades nativas de la moneda (puede ser negativa)
@@ -77,16 +79,21 @@ export async function adjustLiquidityAction(params: {
         targetPortfolioId = portfolios[0].id
     }
 
+    // DEPOSIT para incrementar el saldo, WITHDRAWAL para reducirlo. Ambos valores
+    // existen en el enum desde el inicio (no dependen de migraciones ni del cache
+    // del pooler), por lo que el insert nunca falla por enum en producción.
+    const txType = delta > 0 ? 'DEPOSIT' : 'WITHDRAWAL'
+    const qty = Math.abs(delta)
+
     const { error } = await supabase.from('transactions').insert({
         portfolio_id: targetPortfolioId,
         user_id: user.id,
         asset_symbol: cur,
         asset_type: 'FIAT',
-        transaction_type: 'ADJUSTMENT',
-        quantity: delta,
+        transaction_type: txType,
+        quantity: qty,
         price_per_unit: null,
         currency: cur,
-        deduct_from_cash: true,
         executed_at: new Date().toISOString(),
         notes: targetQuantity !== undefined
             ? `Ajuste manual de liquidez · ${cur} → ${targetQuantity.toLocaleString('en-US', { maximumFractionDigits: 2 })}`
