@@ -96,7 +96,8 @@
       "Bash(curl -s -o /dev/null -w \"HTTP %{http_code}\\\\n\" http://localhost:3000/dashboard)",
       "Bash(curl -s -o /dev/null -w \"HTTP root %{http_code}\\\\n\" http://localhost:3000)",
       "Bash(taskkill //PID 16512 //F)",
-      "Bash(taskkill //IM node.exe //F)"
+      "Bash(taskkill //IM node.exe //F)",
+      "Bash(git fetch *)"
     ]
   }
 }
