@@ -49,32 +49,34 @@ export async function adjustLiquidityAction(params: {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) throw new Error('Not authenticated')
 
-    // Resolver el portafolio destino del ajuste.
+    // Resolver el portafolio destino del ajuste de forma resiliente (sin 500).
     const isValidUUID = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
-    let targetPortfolioId = portfolioId && isValidUUID(portfolioId) ? portfolioId : undefined
+    let targetPortfolioId: string | undefined
 
-    if (targetPortfolioId) {
-        // Verificar que el portafolio indicado pertenezca al usuario autenticado (anti-IDOR).
-        const { data: owned, error: ownErr } = await supabase
+    // 1) Si llega un portfolioId válido, usarlo SOLO si pertenece al usuario (anti-IDOR).
+    //    maybeSingle evita lanzar cuando no hay coincidencia: si no es suyo, caemos al fallback.
+    if (portfolioId && isValidUUID(portfolioId)) {
+        const { data: owned } = await supabase
             .from('portfolios')
             .select('id')
-            .eq('id', targetPortfolioId)
+            .eq('id', portfolioId)
             .eq('user_id', user.id)
-            .single()
-        if (ownErr || !owned) {
-            throw new Error('Portafolio no autorizado')
-        }
-    } else {
+            .maybeSingle()
+        if (owned) targetPortfolioId = owned.id
+    }
+
+    // 2) Fallback (vista Global, cookie obsoleta, o portafolio ajeno): el portafolio
+    //    propio más reciente. Garantiza que el ajuste siempre aterrice en un portafolio
+    //    del usuario y que la action no falle por ambigüedad.
+    if (!targetPortfolioId) {
         const { data: portfolios } = await supabase
             .from('portfolios')
             .select('id')
             .eq('user_id', user.id)
+            .order('created_at', { ascending: false })
 
         if (!portfolios || portfolios.length === 0) {
             throw new Error('No se encontró un portafolio')
-        }
-        if (portfolios.length > 1) {
-            throw new Error('Seleccioná un portafolio específico para editar la liquidez')
         }
         targetPortfolioId = portfolios[0].id
     }
