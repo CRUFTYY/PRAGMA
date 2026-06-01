@@ -1,29 +1,89 @@
 'use client'
 
 import React, { memo, useState, useMemo } from 'react'
+import { useRouter } from 'next/navigation'
 import { AssetLogo } from '@/components/ui/asset-logo'
 import { PrivacyMask } from '@/components/ui/privacy-mask'
 import { formatCurrency, formatPrice } from '@/lib/finance'
 import { cleanSymbol as cleanDisplaySymbol } from '@/lib/utils'
-import { ChevronUp, ChevronDown, Filter, Eye, EyeOff } from 'lucide-react'
+import { ChevronUp, ChevronDown, Filter, Eye, EyeOff, Pencil, Check, X, Loader2 } from 'lucide-react'
+import { adjustLiquidityAction } from '@/app/dashboard/positions/actions'
+import { toast } from 'sonner'
+import Decimal from 'decimal.js'
 
 interface AssetsWidgetProps {
     positions: any[]
     currency: 'USD' | 'ARS'
     getRate: (type: string) => number
     extendedPrices?: Record<string, any>
+    /** Portafolio activo; necesario para editar la liquidez (undefined en vista Global) */
+    portfolioId?: string
 }
 
 type SortKey = 'symbol' | 'value' | 'pnl'
 type SortDir = 'asc' | 'desc'
 type TypeFilter = 'ALL' | 'CRYPTO' | 'STOCK' | 'FIAT' | 'BOND'
 
-export const AssetsWidget = memo(function AssetsWidget({ positions, currency, getRate, extendedPrices = {} }: AssetsWidgetProps) {
+export const AssetsWidget = memo(function AssetsWidget({ positions, currency, getRate, extendedPrices = {}, portfolioId }: AssetsWidgetProps) {
+    const router = useRouter()
     const [sortKey, setSortKey] = useState<SortKey>('value')
     const [sortDir, setSortDir] = useState<SortDir>('desc')
     const [typeFilter, setTypeFilter] = useState<TypeFilter>('ALL')
     const [expandedLiquidity, setExpandedLiquidity] = useState(false)
     const [hidePrecioProm, setHidePrecioProm] = useState(false)
+
+    // Edición directa de liquidez por moneda
+    const [editingSymbol, setEditingSymbol] = useState<string | null>(null)
+    const [editValue, setEditValue] = useState('')
+    const [savingSymbol, setSavingSymbol] = useState<string | null>(null)
+
+    const startEditingLiquidity = (e: React.MouseEvent, symbol: string, currentQty: number) => {
+        e.stopPropagation()
+        setEditingSymbol(symbol)
+        setEditValue(String(Number(currentQty.toFixed(2))))
+    }
+
+    const cancelEditingLiquidity = (e?: React.MouseEvent) => {
+        e?.stopPropagation()
+        setEditingSymbol(null)
+        setEditValue('')
+    }
+
+    const saveLiquidity = async (e: React.MouseEvent | React.FormEvent, symbol: string, currentQty: number) => {
+        e.preventDefault()
+        if ('stopPropagation' in e) e.stopPropagation()
+
+        const target = parseFloat(editValue)
+        if (isNaN(target)) {
+            toast.error('Ingresá un monto válido')
+            return
+        }
+
+        // Delta en unidades nativas de la moneda (precisión decimal segura)
+        const delta = new Decimal(target).minus(new Decimal(currentQty)).toDecimalPlaces(2).toNumber()
+        if (delta === 0) {
+            cancelEditingLiquidity()
+            return
+        }
+
+        setSavingSymbol(symbol)
+        try {
+            await adjustLiquidityAction({
+                portfolioId,
+                currency: symbol,
+                delta,
+                targetQuantity: target,
+            })
+            toast.success(`Liquidez en ${symbol} actualizada`)
+            setEditingSymbol(null)
+            setEditValue('')
+            router.refresh()
+        } catch (err) {
+            toast.error(err instanceof Error ? err.message : 'No se pudo actualizar la liquidez')
+        } finally {
+            setSavingSymbol(null)
+        }
+    }
 
     const formatMoney = (amount: number) => {
         return formatCurrency(Number(amount), currency)
@@ -259,29 +319,89 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                                     // bk = { symbol: 'USD' | 'ARS' | 'USDT' | etc, quantity: number (in original units, NET after buys/sells) }
                                     const isARS = bk.symbol === 'ARS';
                                     const displayQty = bk.quantity;
-                                    
+
                                     // Calculate USD value of this breakdown item
                                     // USD/stablecoins: 1:1, ARS: divide by blue rate
                                     const blueRate = getRate('FIAT'); // blue rate for fiat
                                     const valueInUSD = isARS ? displayQty / blueRate : displayQty;
                                     const valueInARS = isARS ? displayQty : displayQty * blueRate;
                                     const displayValue = currency === 'USD' ? valueInUSD : valueInARS;
-                                    
+
+                                    const bkLabel = bk.symbol === 'CASH' || bk.symbol === 'USD' ? 'Dólares (USD)' : bk.symbol === 'ARS' ? 'Pesos Argentinos (ARS)' : bk.symbol
+                                    const isEditing = editingSymbol === bk.symbol
+                                    const isSaving = savingSymbol === bk.symbol
+
                                     return (
-                                        <tr key={bk.symbol} className="bg-zinc-900/40 border-l-2 border-emerald-500/30">
+                                        <tr key={bk.symbol} className="bg-zinc-900/40 border-l-2 border-emerald-500/30 group/edit">
                                             <td className="px-1.5 py-2 md:px-4 md:py-2 pl-6 md:pl-12 font-medium text-zinc-400 capitalize flex items-center gap-2 text-xs">
                                                 <div className={`w-1.5 h-1.5 rounded-full ${isARS ? 'bg-blue-500' : 'bg-emerald-500'}`}></div>
-                                                {bk.symbol === 'CASH' || bk.symbol === 'USD' ? 'Dólares (USD)' : bk.symbol === 'ARS' ? 'Pesos Argentinos (ARS)' : bk.symbol}
+                                                {bkLabel}
                                             </td>
                                             <td className="px-1.5 py-2 md:px-4 md:py-2 text-right font-mono text-zinc-500 text-[10px] md:text-sm">
-                                                <PrivacyMask value={`${Math.abs(displayQty).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${bk.symbol}`} />
+                                                {isEditing ? (
+                                                    <form
+                                                        onSubmit={(e) => saveLiquidity(e, bk.symbol, displayQty)}
+                                                        onClick={(e) => e.stopPropagation()}
+                                                        className="flex items-center justify-end gap-1"
+                                                    >
+                                                        <input
+                                                            autoFocus
+                                                            type="number"
+                                                            step="any"
+                                                            value={editValue}
+                                                            onChange={(e) => setEditValue(e.target.value)}
+                                                            onKeyDown={(e) => { if (e.key === 'Escape') cancelEditingLiquidity() }}
+                                                            disabled={isSaving}
+                                                            className="w-24 md:w-32 bg-zinc-950/80 border border-emerald-500/40 rounded-md px-2 py-1 text-right font-mono text-white text-[11px] md:text-sm outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/30 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                                        />
+                                                        <span className="text-zinc-600 text-[10px] font-bold">{bk.symbol}</span>
+                                                    </form>
+                                                ) : (
+                                                    <PrivacyMask value={`${Math.abs(displayQty).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${bk.symbol}`} />
+                                                )}
                                             </td>
                                             <td className="px-1.5 py-2 md:px-4 md:py-2 text-right text-xs"></td>
                                             <td className="px-1.5 py-2 md:px-4 md:py-2 text-right text-xs"></td>
                                             <td className="px-1.5 py-2 md:px-4 md:py-2 text-right font-mono font-bold text-zinc-300 text-[10px] md:text-sm">
                                                 <PrivacyMask value={formatMoney(displayValue)} />
                                             </td>
-                                            <td className="px-1.5 py-2 md:px-4 md:py-2 text-right"></td>
+                                            <td className="px-1.5 py-2 md:px-4 md:py-2 text-right">
+                                                {isEditing ? (
+                                                    <div className="flex items-center justify-end gap-1">
+                                                        {isSaving ? (
+                                                            <Loader2 className="w-3.5 h-3.5 text-emerald-400 animate-spin" />
+                                                        ) : (
+                                                            <>
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={(e) => saveLiquidity(e, bk.symbol, displayQty)}
+                                                                    title="Guardar ajuste"
+                                                                    className="w-6 h-6 flex items-center justify-center rounded-md text-emerald-400 hover:bg-emerald-500/15 transition-colors"
+                                                                >
+                                                                    <Check className="w-3.5 h-3.5" />
+                                                                </button>
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={cancelEditingLiquidity}
+                                                                    title="Cancelar"
+                                                                    className="w-6 h-6 flex items-center justify-center rounded-md text-zinc-500 hover:bg-red-500/15 hover:text-red-400 transition-colors"
+                                                                >
+                                                                    <X className="w-3.5 h-3.5" />
+                                                                </button>
+                                                            </>
+                                                        )}
+                                                    </div>
+                                                ) : (
+                                                    <button
+                                                        type="button"
+                                                        onClick={(e) => startEditingLiquidity(e, bk.symbol, displayQty)}
+                                                        title="Editar saldo"
+                                                        className="w-6 h-6 flex items-center justify-center rounded-md text-zinc-600 opacity-0 group-hover/edit:opacity-100 hover:bg-emerald-500/15 hover:text-emerald-400 transition-all md:opacity-0 max-md:opacity-60"
+                                                    >
+                                                        <Pencil className="w-3 h-3" />
+                                                    </button>
+                                                )}
+                                            </td>
                                         </tr>
                                     )
                                 })}

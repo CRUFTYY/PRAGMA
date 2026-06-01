@@ -89,7 +89,9 @@
       "PowerShell(Get-ChildItem \"D:\\\\github\\\\pragma\\\\src\\\\app\\\\api\\\\admin\\\\invitation-codes\" | ForEach-Object { $_.FullName })",
       "PowerShell(git *)",
       "Bash(Get-ChildItem -Path \"D:\\\\github\\\\pragma\" -Force)",
-      "Bash(Select-Object Name, FullName)"
+      "Bash(Select-Object Name, FullName)",
+      "Bash(Select-String -Pattern \"error TS\")",
+      "Bash(Select-Object -First 20)"
     ]
   }
 }

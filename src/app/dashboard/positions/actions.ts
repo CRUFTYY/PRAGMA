@@ -14,6 +14,94 @@ export async function getMarketPriceAction(symbol: string): Promise<number> {
     }
 }
 
+/**
+ * Ajusta directamente el saldo de liquidez de una moneda concreta.
+ *
+ * Respeta la inmutabilidad de datos: NUNCA modifica ni elimina transacciones
+ * existentes. En su lugar inserta una transacción `ADJUSTMENT` aditiva con el
+ * delta (objetivo − actual) y `deduct_from_cash: true`, que `processPortfolio`
+ * interpreta como una corrección de saldo sumable a la liquidez.
+ *
+ * @param currency  Símbolo de la moneda a corregir (USD, ARS, USDT, ...)
+ * @param delta     Variación en unidades nativas de la moneda (puede ser negativa)
+ * @param targetQuantity  Saldo final deseado, sólo para la nota descriptiva
+ */
+export async function adjustLiquidityAction(params: {
+    portfolioId?: string
+    currency: string
+    delta: number
+    targetQuantity?: number
+}) {
+    const { portfolioId, currency, delta, targetQuantity } = params
+
+    if (!Number.isFinite(delta) || delta === 0) {
+        throw new Error('El nuevo saldo debe ser distinto al actual')
+    }
+
+    const cur = (currency || 'USD').toUpperCase().trim()
+    if (!cur) throw new Error('Moneda inválida')
+
+    const supabase = await createClient()
+
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) throw new Error('Not authenticated')
+
+    // Resolver el portafolio destino del ajuste.
+    const isValidUUID = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
+    let targetPortfolioId = portfolioId && isValidUUID(portfolioId) ? portfolioId : undefined
+
+    if (targetPortfolioId) {
+        // Verificar que el portafolio indicado pertenezca al usuario autenticado (anti-IDOR).
+        const { data: owned, error: ownErr } = await supabase
+            .from('portfolios')
+            .select('id')
+            .eq('id', targetPortfolioId)
+            .eq('user_id', user.id)
+            .single()
+        if (ownErr || !owned) {
+            throw new Error('Portafolio no autorizado')
+        }
+    } else {
+        const { data: portfolios } = await supabase
+            .from('portfolios')
+            .select('id')
+            .eq('user_id', user.id)
+
+        if (!portfolios || portfolios.length === 0) {
+            throw new Error('No se encontró un portafolio')
+        }
+        if (portfolios.length > 1) {
+            throw new Error('Seleccioná un portafolio específico para editar la liquidez')
+        }
+        targetPortfolioId = portfolios[0].id
+    }
+
+    const { error } = await supabase.from('transactions').insert({
+        portfolio_id: targetPortfolioId,
+        user_id: user.id,
+        asset_symbol: cur,
+        asset_type: 'FIAT',
+        transaction_type: 'ADJUSTMENT',
+        quantity: delta,
+        price_per_unit: null,
+        currency: cur,
+        deduct_from_cash: true,
+        executed_at: new Date().toISOString(),
+        notes: targetQuantity !== undefined
+            ? `Ajuste manual de liquidez · ${cur} → ${targetQuantity.toLocaleString('en-US', { maximumFractionDigits: 2 })}`
+            : `Ajuste manual de liquidez · ${cur}`,
+    })
+
+    if (error) {
+        console.error('Error adjusting liquidity:', error)
+        throw new Error(error.message)
+    }
+
+    revalidatePath('/dashboard')
+    revalidatePath('/dashboard/positions')
+    revalidatePath('/dashboard/transactions')
+}
+
 export async function closePositionAction(
     portfolioId: string,
     symbol: string,

@@ -75,6 +75,7 @@ export default async function DashboardPage() {
                     transactions={transactions || []}
                     hiddenClasses={hiddenClasses}
                     portfolioName={portfolioName}
+                    portfolioId={validPortfolioId}
                     isPro={isPro}
                 />
                 <SimulatorPanel initialPositions={serializedPositions} />
