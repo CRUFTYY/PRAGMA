@@ -23,6 +23,7 @@ type Lot = {
     useLeverage: boolean
     leverage: number
     liquidationPrice: string
+    addedMargin: string
 }
 
 type Portfolio = Database['public']['Tables']['portfolios']['Row']
@@ -36,14 +37,18 @@ const LEVERAGE_PRESETS = [1, 2, 3, 5, 10, 20, 25, 50, 75, 100, 125]
 function LeverageSection({
     leverage,
     liquidationPrice,
+    addedMargin,
     onLeverageChange,
     onLiquidationChange,
+    onAddedMarginChange,
     compact = false,
 }: {
     leverage: number
     liquidationPrice: string
+    addedMargin: string
     onLeverageChange: (v: number) => void
     onLiquidationChange: (v: string) => void
+    onAddedMarginChange: (v: string) => void
     compact?: boolean
 }) {
     return (
@@ -103,6 +108,20 @@ function LeverageSection({
                         value={liquidationPrice}
                         onChange={e => onLiquidationChange(e.target.value)}
                     />
+                    <label className="text-[10px] uppercase tracking-widest font-bold text-emerald-400/70 pt-1 block">
+                        Margen extra <span className="text-zinc-600 normal-case tracking-normal">(opcional)</span>
+                    </label>
+                    <input
+                        type="number"
+                        step="any"
+                        placeholder="0.00"
+                        className="w-full bg-zinc-950 border border-[var(--input-border-default)] rounded-xl p-2.5 text-white text-sm font-mono tabular-nums outline-none focus:border-[var(--input-border-focus)] transition-colors placeholder:text-zinc-700"
+                        value={addedMargin}
+                        onChange={e => onAddedMarginChange(e.target.value)}
+                    />
+                    <p className="text-[9px] text-zinc-600 leading-relaxed">
+                        Colateral adicional al margen del nocional. Aumenta el equity y descuenta de tu liquidez sin cambiar el tamaño.
+                    </p>
                 </div>
             )}
         </div>
@@ -146,6 +165,7 @@ export default function AddTransactionForm({
     const [useLeverage, setUseLeverage] = useState(false)
     const [leverage, setLeverage] = useState(1)
     const [liquidationPrice, setLiquidationPrice] = useState('')
+    const [addedMargin, setAddedMargin] = useState('')
 
     const [thesis, setThesis] = useState<Partial<InvestmentThesis>>({})
     const [orderDrafts, setOrderDrafts] = useState<DraftOrder[]>([])
@@ -196,7 +216,7 @@ export default function AddTransactionForm({
     // Batch mode
     const [batchMode, setBatchMode] = useState(false)
     const [lots, setLots] = useState<Lot[]>([
-        { id: crypto.randomUUID(), qty: '', price: '', useLeverage: false, leverage: 1, liquidationPrice: '' }
+        { id: crypto.randomUUID(), qty: '', price: '', useLeverage: false, leverage: 1, liquidationPrice: '', addedMargin: '' }
     ])
     const [expandedLot, setExpandedLot] = useState<string | null>(null)
 
@@ -223,8 +243,8 @@ export default function AddTransactionForm({
     const toggleBatchMode = () => {
         if (!batchMode) {
             setLots([
-                { id: crypto.randomUUID(), qty: qty || '', price: price || '', useLeverage, leverage, liquidationPrice },
-                { id: crypto.randomUUID(), qty: '', price: '', useLeverage: false, leverage: 1, liquidationPrice: '' },
+                { id: crypto.randomUUID(), qty: qty || '', price: price || '', useLeverage, leverage, liquidationPrice, addedMargin },
+                { id: crypto.randomUUID(), qty: '', price: '', useLeverage: false, leverage: 1, liquidationPrice: '', addedMargin: '' },
             ])
             setExpandedLot(null)
         } else {
@@ -235,6 +255,7 @@ export default function AddTransactionForm({
                 setUseLeverage(first.useLeverage)
                 setLeverage(first.leverage)
                 setLiquidationPrice(first.liquidationPrice)
+                setAddedMargin(first.addedMargin)
             }
         }
         setBatchMode(b => !b)
@@ -245,7 +266,7 @@ export default function AddTransactionForm({
     }
 
     const addLot = () => {
-        setLots(prev => [...prev, { id: crypto.randomUUID(), qty: '', price: '', useLeverage: false, leverage: 1, liquidationPrice: '' }])
+        setLots(prev => [...prev, { id: crypto.randomUUID(), qty: '', price: '', useLeverage: false, leverage: 1, liquidationPrice: '', addedMargin: '' }])
     }
 
     const removeLot = (id: string) => {
@@ -306,6 +327,34 @@ export default function AddTransactionForm({
                 return
             }
 
+            // Filas de margen extra por lote apalancado (top-up de colateral).
+            if (assetType !== 'FIAT') {
+                const marginRows = validLots
+                    .map((l, i) => ({ l, i }))
+                    .filter(({ l }) => l.useLeverage && l.leverage > 1 && parseFloat(l.addedMargin) > 0)
+                    .map(({ l, i }) => ({
+                        user_id: user.id,
+                        portfolio_id: portfolioId,
+                        asset_symbol: assetSymbol,
+                        asset_type: assetType,
+                        transaction_type: 'DEPOSIT',
+                        quantity: 0,
+                        price_per_unit: null,
+                        currency: currency,
+                        margin_added: parseFloat(l.addedMargin),
+                        executed_at: new Date(baseDate.getTime() + i * 1000 + 1).toISOString(),
+                        notes: `Margen agregado · ${assetSymbol}`,
+                        deduct_from_cash: true,
+                        is_short: isShort,
+                    }))
+                if (marginRows.length > 0) {
+                    const { error: marginErr } = await supabase.from('transactions').insert(marginRows)
+                    if (marginErr) {
+                        toast.warning("Lotes registrados, pero no se pudo agregar el margen extra: " + marginErr.message)
+                    }
+                }
+            }
+
             toast.success(`${validLots.length} lote${validLots.length > 1 ? 's' : ''} registrado${validLots.length > 1 ? 's' : ''} exitosamente`)
             onSuccess?.()
             router.push('/dashboard/transactions')
@@ -360,6 +409,31 @@ export default function AddTransactionForm({
             toast.error("Error al registrar: " + error.message)
             setLoading(false)
             return
+        }
+
+        // Margen extra al abrir (top-up de colateral): fila aditiva separada con
+        // margin_added. No altera el tamaño de la posición; engrosa equity y
+        // descuenta de la liquidez (procesado por finance.ts vía margin_added).
+        const openMargin = parseFloat(addedMargin)
+        if (txType === 'BUY' && assetType !== 'FIAT' && useLeverage && leverage > 1 && Number.isFinite(openMargin) && openMargin > 0) {
+            const { error: marginErr } = await supabase.from('transactions').insert({
+                user_id: user.id,
+                portfolio_id: validData.portfolio_id,
+                asset_symbol: validData.asset_symbol,
+                asset_type: validData.asset_type,
+                transaction_type: 'DEPOSIT',
+                quantity: 0,
+                price_per_unit: null,
+                currency: validData.currency,
+                margin_added: openMargin,
+                executed_at: new Date(baseDate.getTime() + 1000).toISOString(),
+                notes: `Margen agregado · ${validData.asset_symbol}`,
+                deduct_from_cash: true,
+                is_short: validData.is_short ?? false,
+            })
+            if (marginErr) {
+                toast.warning("Operación registrada, pero no se pudo agregar el margen extra: " + marginErr.message)
+            }
         }
 
         if (data && thesis.strategy) {
@@ -764,8 +838,10 @@ export default function AddTransactionForm({
                             <LeverageSection
                                 leverage={leverage}
                                 liquidationPrice={liquidationPrice}
+                                addedMargin={addedMargin}
                                 onLeverageChange={setLeverage}
                                 onLiquidationChange={setLiquidationPrice}
+                                onAddedMarginChange={setAddedMargin}
                             />
                         </div>
                     )}
@@ -922,8 +998,10 @@ export default function AddTransactionForm({
                                                     compact
                                                     leverage={lot.leverage}
                                                     liquidationPrice={lot.liquidationPrice}
+                                                    addedMargin={lot.addedMargin}
                                                     onLeverageChange={v => updateLot(lot.id, 'leverage', v)}
                                                     onLiquidationChange={v => updateLot(lot.id, 'liquidationPrice', v)}
+                                                    onAddedMarginChange={v => updateLot(lot.id, 'addedMargin', v)}
                                                 />
                                             </div>
                                         )}
