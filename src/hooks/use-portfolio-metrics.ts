@@ -129,6 +129,8 @@ export function usePortfolioMetrics({
 
             const leverage = (pos as any).leverage || 1;
             const isShortPos = !!(pos as any).isShort;
+            // Margen extra aportado (top-up de colateral). Engrosa equity y base de ROI.
+            const addedMargin = new Decimal((pos as any).addedMargin || 0);
 
             // Valor nocional crudo (negativo para shorts)
             const rawValueUSD = new Decimal(pos.quantity).times(price);
@@ -146,8 +148,9 @@ export function usePortfolioMetrics({
                 const absNocional = rawValueUSD.abs();
                 const marginInicial = absTC.div(leverage);
                 const pnl = absTC.minus(absNocional); // positivo = ganancia short
-                valueUSD = Decimal.max(marginInicial.plus(pnl), new Decimal(0));
-                posTotalCostUSD = marginInicial;
+                // El margen agregado suma al equity y a la base del ROI (no afecta el PnL).
+                valueUSD = Decimal.max(marginInicial.plus(addedMargin).plus(pnl), new Decimal(0));
+                posTotalCostUSD = marginInicial.plus(addedMargin);
             } else if (isShortPos) {
                 // Short sin leverage (acciones clásicas): nocional negativo
                 valueUSD = rawValueUSD;
@@ -159,8 +162,8 @@ export function usePortfolioMetrics({
                 const absTc = rawTotalCostUSD.abs();
                 const pnl = rawValueUSD.minus(rawTotalCostUSD);
                 const marginInicial = absTc.div(leverage);
-                valueUSD = Decimal.max(marginInicial.plus(pnl), new Decimal(0));
-                posTotalCostUSD = marginInicial;
+                valueUSD = Decimal.max(marginInicial.plus(addedMargin).plus(pnl), new Decimal(0));
+                posTotalCostUSD = marginInicial.plus(addedMargin);
             } else {
                 valueUSD = rawValueUSD;
                 posTotalCostUSD = rawTotalCostUSD;
@@ -201,12 +204,15 @@ export function usePortfolioMetrics({
                 // P&L = movimiento real del nocional (rawValue - rawTotalCost)
                 const pl = currency === 'USD' ? rawVUSD - rawTcUSD : rawVARS - rawTcARS;
 
-                // Margin = |rawTotalCost| / leverage → base para el % de retorno
+                // Margin = |rawTotalCost| / leverage (+ margen agregado) → base para el % de retorno
                 const absTcUSD = Math.abs(rawTcUSD);
                 const absTcARS = Math.abs(rawTcARS);
-                const margin = leverage > 1
+                const addedMarginUSD = addedMargin.toNumber();
+                const addedMarginARS = addedMargin.times(rate).toNumber();
+                const baseMargin = leverage > 1
                     ? (currency === 'USD' ? absTcUSD : absTcARS) / leverage
                     : (currency === 'USD' ? absTcUSD : absTcARS);
+                const margin = baseMargin + (currency === 'USD' ? addedMarginUSD : addedMarginARS);
 
                 // % retorno sobre el margen invertido
                 const pct = margin === 0 ? 0 : (pl / margin) * 100;

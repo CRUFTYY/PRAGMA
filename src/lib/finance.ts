@@ -21,6 +21,7 @@ export type Transaction = {
     is_short?: boolean;
     leverage?: number | null;
     liquidation_price?: number | null;
+    margin_added?: number | null;
 }
 
 // Serialized types for Client Component transport
@@ -39,6 +40,8 @@ export type SerializedAssetPosition = {
     isShort?: boolean;
     leverage?: number;
     liquidationPrice?: number;
+    /** Margen extra aportado (top-up de colateral) en USD, acumulado para la posición */
+    addedMargin?: number;
 }
 
 export type AssetPosition = {
@@ -56,6 +59,7 @@ export type AssetPosition = {
     isShort?: boolean;
     leverage?: number;
     liquidationPrice?: number;
+    addedMargin?: any;
 }
 
 export function serializePositions(positions: AssetPosition[]): SerializedAssetPosition[] {
@@ -75,6 +79,7 @@ export function serializePositions(positions: AssetPosition[]): SerializedAssetP
             isShort: p.isShort || false,
             leverage: p.leverage || undefined,
             liquidationPrice: p.liquidationPrice || undefined,
+            addedMargin: (p as any).addedMargin?.toNumber?.() ?? ((p as any).addedMargin || 0),
         };
         if ((p as any).cashBreakdown) {
             result.cashBreakdown = (p as any).cashBreakdown;
@@ -134,7 +139,7 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
         new Date(a.executed_at).getTime() - new Date(b.executed_at).getTime()
     );
 
-    const map = new Map<string, { qty: any, totalCost: any, type: string, isShort?: boolean, leverage?: number, liquidationPrice?: number }>();
+    const map = new Map<string, { qty: any, totalCost: any, type: string, isShort?: boolean, leverage?: number, liquidationPrice?: number, addedMargin?: any }>();
 
     // Initialize CASH position
     map.set('CASH', { qty: new D(0), totalCost: new D(0), type: 'FIAT' });
@@ -174,6 +179,32 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
         const isShortTx = !!(tx as any).is_short
         const txLeverage = (tx as any).leverage ? Number((tx as any).leverage) : undefined
         const txLiqPrice = (tx as any).liquidation_price ? Number((tx as any).liquidation_price) : undefined
+
+        // === APORTE DE MARGEN (top-up de colateral) ===
+        // Engrosa el margen/equity de una posición apalancada y descuenta el monto de
+        // la liquidez. No altera el tamaño (qty/notional) ni el apalancamiento nominal.
+        // Se procesa antes del switch de tipo y corta el flujo con `continue`.
+        const marginAdded = (tx as any).margin_added != null ? new D((tx as any).margin_added) : null;
+        if (marginAdded && !marginAdded.isZero() && !isLiquid) {
+            const mUSD = normalizeToUSD(marginAdded, tx.currency || 'USD', rates);
+            position.addedMargin = (position.addedMargin || new D(0)).plus(mUSD);
+            if (txLiqPrice) position.liquidationPrice = txLiqPrice;
+
+            // Descontar el margen aportado de la liquidez (misma moneda nativa)
+            cashPosition.qty = cashPosition.qty.minus(mUSD);
+            cashPosition.totalCost = cashPosition.totalCost.minus(mUSD);
+            const bkKey = (tx.currency || 'USD').toUpperCase() === 'CASH' ? 'USD' : (tx.currency || 'USD').toUpperCase();
+            if (!cashBreakdown.has(bkKey)) cashBreakdown.set(bkKey, { qty: new D(0), label: bkKey });
+            cashBreakdown.get(bkKey)!.qty = cashBreakdown.get(bkKey)!.qty.minus(marginAdded);
+
+            // Auto-balance si la liquidez quedó negativa (consistente con el resto del loop)
+            if (cashPosition.qty.isNegative()) {
+                const deficit = cashPosition.qty.abs();
+                cashPosition.qty = new D(0);
+                cashPosition.totalCost = cashPosition.totalCost.plus(deficit);
+            }
+            continue;
+        }
 
         if (type === 'BUY') {
             if (isLiquid) {
@@ -437,6 +468,7 @@ export function processPortfolio(transactions: EnrichedTransaction[], rates: Rec
                 isShort: pos.isShort || false,
                 leverage: pos.leverage || undefined,
                 liquidationPrice: pos.liquidationPrice || undefined,
+                addedMargin: pos.addedMargin || undefined,
             };
 
             // Attach breakdown to CASH position
@@ -484,7 +516,7 @@ export function processAllPositions(transactions: EnrichedTransaction[], rates: 
         new Date(a.executed_at).getTime() - new Date(b.executed_at).getTime()
     );
 
-    const map = new Map<string, { qty: any, totalCost: any, type: string, realizedPL: any, realizedCost: any, isShort: boolean, leverage?: number }>();
+    const map = new Map<string, { qty: any, totalCost: any, type: string, realizedPL: any, realizedCost: any, isShort: boolean, leverage?: number, liquidationPrice?: number, addedMargin?: any }>();
 
     for (const tx of sortedTx) {
         const type = tx.transaction_type || tx.type;
@@ -507,6 +539,16 @@ export function processAllPositions(transactions: EnrichedTransaction[], rates: 
         position.type = targetType;
         const txPriceInUSD = normalizeToUSD(tx.price_per_unit || 0, tx.currency || 'USD', rates);
         const txValueUSD = txQty.times(txPriceInUSD);
+
+        // Aporte de margen: acumula colateral extra para la posición (base del ROI).
+        const marginAdded = (tx as any).margin_added != null ? new D((tx as any).margin_added) : null;
+        if (marginAdded && !marginAdded.isZero() && !isLiquid) {
+            const mUSD = normalizeToUSD(marginAdded, tx.currency || 'USD', rates);
+            position.addedMargin = (position.addedMargin || new D(0)).plus(mUSD);
+            const liq = (tx as any).liquidation_price ? Number((tx as any).liquidation_price) : undefined;
+            if (liq) position.liquidationPrice = liq;
+            continue;
+        }
 
         if (type === 'BUY') {
             if ((tx as any).is_short) {
@@ -587,6 +629,8 @@ export function processAllPositions(transactions: EnrichedTransaction[], rates: 
             realizedCost: pos.realizedCost,
             isShort: pos.isShort,
             leverage: pos.leverage,
+            liquidationPrice: pos.liquidationPrice,
+            addedMargin: pos.addedMargin || undefined,
         });
     });
 
