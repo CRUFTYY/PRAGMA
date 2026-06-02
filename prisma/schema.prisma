@@ -66,6 +66,7 @@ model transactions {
   is_short          Boolean            @default(false)
   leverage          Decimal?           @db.Decimal
   liquidation_price Decimal?           @db.Decimal
+  margin_added      Decimal?           @db.Decimal
   investment_theses investment_theses?
   portfolio         portfolios         @relation(fields: [portfolio_id], references: [id], onDelete: Cascade)
 

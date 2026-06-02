@@ -112,6 +112,78 @@ export async function adjustLiquidityAction(params: {
     revalidatePath('/dashboard/transactions')
 }
 
+/**
+ * Agrega margen extra (top-up de colateral) a una posición apalancada existente.
+ *
+ * Respeta la inmutabilidad: inserta una transacción aditiva que NO altera el
+ * tamaño de la posición (no cambia cantidad ni nocional). El monto viaja en la
+ * columna `margin_added`; `processPortfolio`/`processAllPositions` lo interceptan
+ * antes del switch de tipo, lo suman al equity y a la base del ROI, y descuentan
+ * el monto de la liquidez. El `transaction_type` (DEPOSIT) es sólo un placeholder
+ * garantizado en el enum: la lógica de margen se dispara por `margin_added`.
+ *
+ * @param marginAmount  Monto de margen a agregar, en unidades de `currency` (> 0)
+ * @param liquidationPrice  Nuevo precio de liquidación opcional (el buffer se aleja)
+ */
+export async function addMarginAction(params: {
+    portfolioId: string
+    symbol: string
+    assetType: string
+    marginAmount: number
+    currency?: string
+    liquidationPrice?: number | null
+}) {
+    const { portfolioId, symbol, assetType, marginAmount, currency, liquidationPrice } = params
+
+    if (!Number.isFinite(marginAmount) || marginAmount <= 0) {
+        throw new Error('El margen a agregar debe ser mayor a cero')
+    }
+    if (!symbol) throw new Error('Activo inválido')
+
+    const cur = (currency || 'USD').toUpperCase().trim()
+    const supabase = await createClient()
+
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) throw new Error('Not authenticated')
+
+    // Verificar que el portafolio pertenezca al usuario autenticado (anti-IDOR).
+    const { data: owned, error: ownErr } = await supabase
+        .from('portfolios')
+        .select('id')
+        .eq('id', portfolioId)
+        .eq('user_id', user.id)
+        .single()
+    if (ownErr || !owned) throw new Error('Portafolio no autorizado')
+
+    const insertData: Record<string, unknown> = {
+        portfolio_id: portfolioId,
+        user_id: user.id,
+        asset_symbol: symbol,
+        asset_type: assetType,
+        transaction_type: 'DEPOSIT',
+        quantity: 0,
+        price_per_unit: null,
+        currency: cur,
+        margin_added: marginAmount,
+        executed_at: new Date().toISOString(),
+        notes: `Margen agregado · ${symbol} · ${marginAmount.toLocaleString('en-US', { maximumFractionDigits: 2 })} ${cur}`,
+    }
+    if (liquidationPrice != null && Number.isFinite(liquidationPrice) && liquidationPrice > 0) {
+        insertData.liquidation_price = liquidationPrice
+    }
+
+    const { error } = await supabase.from('transactions').insert(insertData)
+
+    if (error) {
+        console.error('Error adding margin:', error)
+        throw new Error(error.message)
+    }
+
+    revalidatePath('/dashboard/positions')
+    revalidatePath('/dashboard')
+    revalidatePath('/dashboard/transactions')
+}
+
 export async function closePositionAction(
     portfolioId: string,
     symbol: string,
