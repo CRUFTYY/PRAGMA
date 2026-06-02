@@ -31,13 +31,17 @@ interface EditTransactionFormProps {
 function LeverageSection({
     leverage,
     liquidationPrice,
+    addedMargin,
     onLeverageChange,
     onLiquidationChange,
+    onAddedMarginChange,
 }: {
     leverage: number
     liquidationPrice: string
+    addedMargin: string
     onLeverageChange: (v: number) => void
     onLiquidationChange: (v: string) => void
+    onAddedMarginChange: (v: string) => void
 }) {
     return (
         <div className="p-4 bg-zinc-900/40 border border-zinc-800/50 rounded-2xl space-y-4">
@@ -96,6 +100,20 @@ function LeverageSection({
                         value={liquidationPrice}
                         onChange={e => onLiquidationChange(e.target.value)}
                     />
+                    <label className="text-[10px] uppercase tracking-widest font-bold text-emerald-400/70 pt-1 block">
+                        Agregar margen extra <span className="text-zinc-600 normal-case tracking-normal">(opcional)</span>
+                    </label>
+                    <input
+                        type="number"
+                        step="any"
+                        placeholder="0.00"
+                        className="w-full bg-zinc-950 border border-[var(--input-border-default)] rounded-xl p-2.5 text-white text-sm font-mono tabular-nums outline-none focus:border-[var(--input-border-focus)] transition-colors placeholder:text-zinc-700"
+                        value={addedMargin}
+                        onChange={e => onAddedMarginChange(e.target.value)}
+                    />
+                    <p className="text-[9px] text-zinc-600 leading-relaxed">
+                        Colateral adicional al margen del nocional. Se registra como un aporte aparte que aumenta el equity y descuenta de tu liquidez.
+                    </p>
                 </div>
             )}
         </div>
@@ -124,6 +142,9 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
     const [useLeverage, setUseLeverage] = useState(initLeverage > 1)
     const [leverage, setLeverage] = useState(initLeverage > 1 ? initLeverage : 1)
     const [liquidationPrice, setLiquidationPrice] = useState((transaction as any).liquidation_price?.toString() ?? '')
+    // Aporte de margen extra (top-up). Arranca vacío: al guardar, si hay valor,
+    // se registra como una transacción de margen aparte (no altera esta operación).
+    const [addedMargin, setAddedMargin] = useState('')
 
     // TP/SL
     const [showOrderBuilder, setShowOrderBuilder] = useState(false)
@@ -204,11 +225,40 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
         if (error) {
             toast.error("Error al actualizar: " + error.message)
             setLoading(false)
-        } else {
-            toast.success("Operación actualizada")
-            router.refresh()
-            onClose()
+            return
         }
+
+        // Margen extra: fila aditiva separada (no modifica esta operación). Sólo en
+        // aperturas apalancadas. Engrosa equity y descuenta de la liquidez.
+        const openMargin = parseFloat(addedMargin)
+        if (txType === 'BUY' && assetType !== 'FIAT' && useLeverage && leverage > 1 && Number.isFinite(openMargin) && openMargin > 0) {
+            const { data: { user } } = await supabase.auth.getUser()
+            const { error: marginErr } = await supabase.from('transactions').insert({
+                user_id: user?.id ?? transaction.user_id,
+                portfolio_id: portfolioId,
+                asset_symbol: assetSymbol.toUpperCase(),
+                asset_type: assetType,
+                transaction_type: 'DEPOSIT',
+                quantity: 0,
+                price_per_unit: null,
+                currency,
+                margin_added: openMargin,
+                executed_at: new Date(new Date(date).getTime() + 1000).toISOString(),
+                notes: `Margen agregado · ${assetSymbol.toUpperCase()}`,
+                deduct_from_cash: true,
+                is_short: isShort,
+            })
+            if (marginErr) {
+                toast.warning("Operación actualizada, pero no se pudo agregar el margen extra: " + marginErr.message)
+                router.refresh()
+                onClose()
+                return
+            }
+        }
+
+        toast.success("Operación actualizada")
+        router.refresh()
+        onClose()
     }
 
     return (
@@ -467,8 +517,10 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
                                 <LeverageSection
                                     leverage={leverage}
                                     liquidationPrice={liquidationPrice}
+                                    addedMargin={addedMargin}
                                     onLeverageChange={setLeverage}
                                     onLiquidationChange={setLiquidationPrice}
+                                    onAddedMarginChange={setAddedMargin}
                                 />
                             </div>
                         )}
