@@ -520,7 +520,11 @@ export function processAllPositions(transactions: EnrichedTransaction[], rates: 
 
     for (const tx of sortedTx) {
         const type = tx.transaction_type || tx.type;
-        if (type === 'DEPOSIT' || type === 'WITHDRAWAL' || type === 'TRANSFER_OUT' || type === 'TRANSFER_IN') continue;
+        // Las filas de aporte de margen viajan con transaction_type 'DEPOSIT' como placeholder
+        // de enum; no deben ser descartadas por el skip de movimientos de liquidez, ya que su
+        // colateral debe acumularse en la posición (intercepción de margin_added más abajo).
+        const isMarginTopUp = (tx as any).margin_added != null && Number((tx as any).margin_added) !== 0;
+        if (!isMarginTopUp && (type === 'DEPOSIT' || type === 'WITHDRAWAL' || type === 'TRANSFER_OUT' || type === 'TRANSFER_IN')) continue;
 
         const symbol = (tx.asset_symbol || (tx as any).symbol || '').toUpperCase().trim();
         if (!symbol) continue;
