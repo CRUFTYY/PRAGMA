@@ -4,9 +4,8 @@ import './globals.css'
 import { cn } from '@/lib/utils'
 import { Toaster } from 'sileo'
 import 'sileo/styles.css'
-import { Analytics } from "@vercel/analytics/react"
-import Script from 'next/script'
 import CookieBanner from '@/components/cookie-banner'
+import AnalyticsLoader from '@/components/analytics-loader'
 import Providers from '@/components/providers'
 import ReferralTracker from '@/components/referral-tracker'
 
@@ -87,9 +86,6 @@ export default function RootLayout({
                 <meta name="color-scheme" content="dark" />
                 {/* Resource hints — reduce connection latency for critical third-party origins */}
                 <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-                <link rel="dns-prefetch" href="https://va.vercel-scripts.com" />
-                <link rel="dns-prefetch" href="https://ws.finnhub.io" />
-                <link rel="dns-prefetch" href="https://query1.finance.yahoo.com" />
                 {/* Global Schema.org — WebSite + Organization */}
                 <script
                     id="schema-global"
@@ -141,39 +137,14 @@ export default function RootLayout({
                         }),
                     }}
                 />
-                {/* Google Tag Manager */}
-                <Script
-                    id="gtm-script"
-                    strategy="afterInteractive"
-                    dangerouslySetInnerHTML={{
-                        __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','GTM-T5HJCDT5');`,
-                    }}
-                />
             </head>
             <body className={cn(inter.className, "min-h-[100dvh] antialiased bg-black text-white")} suppressHydrationWarning>
-                {/* Google Tag Manager (noscript) */}
-                <noscript>
-                    <iframe
-                        src="https://www.googletagmanager.com/ns.html?id=GTM-T5HJCDT5"
-                        height="0"
-                        width="0"
-                        style={{ display: 'none', visibility: 'hidden' }}
-                    />
-                </noscript>
                 <Providers>
                     <ReferralTracker />
                     {children}
                 </Providers>
-                {process.env.NODE_ENV === 'production' && <Analytics />}
+                <AnalyticsLoader />
                 <Toaster theme="dark" options={{ fill: "#0A0A0B" }} />
-                <Script
-                    src="https://sdk.mercadopago.com/js/v2"
-                    strategy="lazyOnload"
-                />
                 <CookieBanner />
             </body>
         </html>

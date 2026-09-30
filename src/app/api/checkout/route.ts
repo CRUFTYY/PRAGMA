@@ -24,6 +24,9 @@ export async function POST(req: Request) {
         }
 
         const body = await req.json().catch(() => ({}))
+        if (body?.termsAccepted !== true) {
+            return new NextResponse('Debés aceptar los Términos y la Política de Reembolsos para continuar.', { status: 400 })
+        }
         const period: 'monthly' | 'quarterly' = body?.period === 'quarterly' ? 'quarterly' : 'monthly'
 
         // Obtener código de invitación prioritariamente de la base de datos

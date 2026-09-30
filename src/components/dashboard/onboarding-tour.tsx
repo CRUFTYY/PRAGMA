@@ -23,7 +23,7 @@ const OMNI_REGISTRY = [
     { id: 'tour-create-portfolio-btn', title: 'Crea tu Portafolio', description: 'El primer paso es crear un contenedor para tus inversiones. Haz clic aqui.', side: 'top', align: 'center' },
     
     // 2. Core Dashboard
-    { id: 'tour-net-worth', title: 'Patrimonio en Tiempo Real', description: 'Tu valor total actualizado al segundo. Clickea el badge de moneda para alternar USD/ARS.', side: 'bottom', align: 'start' },
+    { id: 'tour-net-worth', title: 'Patrimonio Actualizado', description: 'Tu valor total, actualizado con los precios de mercado. Clickea el badge de moneda para alternar USD/ARS.', side: 'bottom', align: 'start' },
     { id: 'tour-add-transaction', title: 'Nueva Operacion', description: 'Haz clic aqui para cargar compras, ventas o dividendos.', side: 'bottom' },
     
     // 3. Modal Flow (Dynamic)

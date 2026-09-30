@@ -32,7 +32,7 @@ export const comparativas: Record<string, ComparativaConfig> = {
         competitorName: 'Delta App',
         accentColor: 'blue',
         title: 'PRAGMA.investments vs Delta App — La Alternativa Definitiva',
-        metaTitle: 'La Mejor Alternativa a Delta App para Inversores — PRAGMA.investments',
+        metaTitle: 'Alternativa a Delta App para Inversores: comparativa — PRAGMA.investments',
         description: 'Si buscás una alternativa a Delta App, PRAGMA.investments ofrece gobernanza sistémica, Stress Testing macroeconómico y Bitácoras de Tesis que ningún otro tracker financiero incluye.',
         ogTitle: 'PRAGMA.investments vs Delta App — Comparativa Completa',
         keywords: [

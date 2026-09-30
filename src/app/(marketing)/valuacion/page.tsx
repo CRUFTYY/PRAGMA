@@ -87,7 +87,7 @@ export default function ValuacionPage() {
                     </div>
                     <h1 className="text-4xl md:text-6xl font-black tracking-[-0.03em] mb-6">
                         Tu patrimonio,<br />
-                        <span className="text-zinc-400">al segundo.</span>
+                        <span className="text-zinc-400">con precios actualizados.</span>
                     </h1>
                     <p className="text-zinc-400 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed">
                         Ya no hace falta entrar a 5 apps distintas para saber cuánto tenés.
@@ -173,7 +173,7 @@ export default function ValuacionPage() {
                         Dejá de adivinar cuánto tenés.
                     </h2>
                     <p className="text-zinc-400 max-w-lg mx-auto">
-                        Conectá todos tus activos en un solo panel y mirá tu patrimonio valorizado al segundo.
+                        Conectá todos tus activos en un solo panel y mirá tu patrimonio valorizado con precios actualizados.
                     </p>
                     <div className="flex justify-center">
                         <AuthButton text="Comenzar Gratis" />

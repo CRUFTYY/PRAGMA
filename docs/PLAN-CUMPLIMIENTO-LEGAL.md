@@ -176,3 +176,11 @@ Esfuerzo: S/M.
 - No borra ni modifica datos de usuarios ni de producción.
 - No reemplaza a un abogado ni a un contador.
 - No promete que la web quede libre de reclamos.
+
+## 6. Estado de ejecución (2026-09-30)
+
+Decisiones del titular: no informa identidad legal (D1); mercado global (D2); sin reembolsos (D3); mantener Google Tag Manager con cumplimiento (D4); cambios de base de datos solo aditivos (D5); sin abogado (D7).
+
+Hecho: Fase 1 completa salvo `telemetry_enabled` (requiere migración; pendiente). Fase 2 completa (consentimiento real, banner accesible, preferencias en el footer, cookie `pragma_ref` con `SameSite`/`Secure`). Fase 3: cookies, reembolsos, términos, privacidad y aviso legal reescritos; pendiente la tabla `legal_acceptances`. Fase 4: consentimiento validado en servidor en contacto, casilla de aceptación en ambos checkouts validada en `/api/checkout`, texto del registro. Parte de Fase 6 (afirmaciones) y de Fase 7 (etiquetas del formulario de contacto, contrastes puntuales).
+
+Pendiente: Fases 5, 7 (auditoría completa con axe) y 8; completar Fase 6; datos de identidad del titular (H9), que sin D1 siguen incompletos. Sin abogado, todo texto legal queda sin revisión profesional.

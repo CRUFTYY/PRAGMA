@@ -66,13 +66,6 @@ const productSchema = {
             description: 'Todas las funcionalidades PRO: Simulador de Escenarios, Stress Testing, Bitácora de Tesis, reportes PDF ilimitados.',
         },
     ],
-    aggregateRating: {
-        '@type': 'AggregateRating',
-        ratingValue: '5',
-        reviewCount: '1',
-        bestRating: '5',
-        worstRating: '1',
-    },
 }
 
 export default async function PricingPage() {

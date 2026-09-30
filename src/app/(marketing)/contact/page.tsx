@@ -162,67 +162,74 @@ export default function ContactPage() {
                                         <fieldset disabled={pending} className="space-y-4">
                                             <div className="grid grid-cols-2 gap-4">
                                                 <div className="space-y-2">
-                                                    <label className="text-sm text-zinc-400">Nombre</label>
+                                                    <label htmlFor="contact-name" className="text-sm text-zinc-400">Nombre</label>
                                                     <input
                                                         type="text"
                                                         name="name"
+                                                        id="contact-name"
                                                         required
                                                         maxLength={60}
-                                                        className="w-full h-[var(--input-height)] bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-md px-3 py-2 text-sm text-white placeholder:text-zinc-600 transition-[border-color,box-shadow,background-color] duration-[var(--transition-base)] hover:bg-[var(--input-bg-hover)] hover:border-[var(--input-border-hover)] focus-visible:outline-none focus-visible:border-[var(--input-border-focus)] focus-visible:shadow-[var(--input-focus-ring)]"
+                                                        className="w-full h-[var(--input-height)] bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-md px-3 py-2 text-sm text-white placeholder:text-zinc-400 transition-[border-color,box-shadow,background-color] duration-[var(--transition-base)] hover:bg-[var(--input-bg-hover)] hover:border-[var(--input-border-hover)] focus-visible:outline-none focus-visible:border-[var(--input-border-focus)] focus-visible:shadow-[var(--input-focus-ring)]"
                                                         placeholder="Tu nombre"
                                                     />
-                                                    {state.errors?.name && <p className="text-red-400 text-xs mt-1">{state.errors.name[0]}</p>}
+                                                    {state.errors?.name && <p role="alert" className="text-red-400 text-xs mt-1">{state.errors.name[0]}</p>}
                                                 </div>
                                                 <div className="space-y-2">
-                                                    <label className="text-sm text-zinc-400">Email</label>
+                                                    <label htmlFor="contact-email" className="text-sm text-zinc-400">Email</label>
                                                     <input
                                                         type="email"
                                                         name="email"
+                                                        id="contact-email"
                                                         required
                                                         maxLength={100}
-                                                        className="w-full h-[var(--input-height)] bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-md px-3 py-2 text-sm text-white placeholder:text-zinc-600 transition-[border-color,box-shadow,background-color] duration-[var(--transition-base)] hover:bg-[var(--input-bg-hover)] hover:border-[var(--input-border-hover)] focus-visible:outline-none focus-visible:border-[var(--input-border-focus)] focus-visible:shadow-[var(--input-focus-ring)]"
+                                                        className="w-full h-[var(--input-height)] bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-md px-3 py-2 text-sm text-white placeholder:text-zinc-400 transition-[border-color,box-shadow,background-color] duration-[var(--transition-base)] hover:bg-[var(--input-bg-hover)] hover:border-[var(--input-border-hover)] focus-visible:outline-none focus-visible:border-[var(--input-border-focus)] focus-visible:shadow-[var(--input-focus-ring)]"
                                                         placeholder="tu@email.com"
                                                     />
-                                                    {state.errors?.email && <p className="text-red-400 text-xs mt-1">{state.errors.email[0]}</p>}
+                                                    {state.errors?.email && <p role="alert" className="text-red-400 text-xs mt-1">{state.errors.email[0]}</p>}
                                                 </div>
                                             </div>
 
                                             <div className="space-y-2">
-                                                <label className="text-sm text-zinc-400">Asunto</label>
+                                                <label htmlFor="contact-subject" className="text-sm text-zinc-400">Asunto</label>
                                                 <input
                                                     type="text"
                                                     name="subject"
+                                                        id="contact-subject"
                                                     required
                                                     maxLength={120}
-                                                    className="w-full h-[var(--input-height)] bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-md px-3 py-2 text-sm text-white placeholder:text-zinc-600 transition-[border-color,box-shadow,background-color] duration-[var(--transition-base)] hover:bg-[var(--input-bg-hover)] hover:border-[var(--input-border-hover)] focus-visible:outline-none focus-visible:border-[var(--input-border-focus)] focus-visible:shadow-[var(--input-focus-ring)]"
+                                                    className="w-full h-[var(--input-height)] bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-md px-3 py-2 text-sm text-white placeholder:text-zinc-400 transition-[border-color,box-shadow,background-color] duration-[var(--transition-base)] hover:bg-[var(--input-bg-hover)] hover:border-[var(--input-border-hover)] focus-visible:outline-none focus-visible:border-[var(--input-border-focus)] focus-visible:shadow-[var(--input-focus-ring)]"
                                                     placeholder="Soporte Técnico"
                                                 />
-                                                {state.errors?.subject && <p className="text-red-400 text-xs mt-1">{state.errors.subject[0]}</p>}
+                                                {state.errors?.subject && <p role="alert" className="text-red-400 text-xs mt-1">{state.errors.subject[0]}</p>}
                                             </div>
 
                                             <div className="space-y-2">
-                                                <label className="text-sm text-zinc-400">Mensaje</label>
+                                                <label htmlFor="contact-message" className="text-sm text-zinc-400">Mensaje</label>
                                                 <textarea
                                                     name="message"
+                                                        id="contact-message"
                                                     required
                                                     rows={4}
                                                     maxLength={2000}
-                                                    className="w-full min-h-[120px] bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-md px-3 py-2 text-sm text-white placeholder:text-zinc-600 transition-[border-color,box-shadow,background-color] duration-[var(--transition-base)] hover:bg-[var(--input-bg-hover)] hover:border-[var(--input-border-hover)] focus-visible:outline-none focus-visible:border-[var(--input-border-focus)] focus-visible:shadow-[var(--input-focus-ring)] resize-none"
+                                                    className="w-full min-h-[120px] bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-md px-3 py-2 text-sm text-white placeholder:text-zinc-400 transition-[border-color,box-shadow,background-color] duration-[var(--transition-base)] hover:bg-[var(--input-bg-hover)] hover:border-[var(--input-border-hover)] focus-visible:outline-none focus-visible:border-[var(--input-border-focus)] focus-visible:shadow-[var(--input-focus-ring)] resize-none"
                                                     placeholder="¿En qué te podemos ayudar?"
                                                 ></textarea>
-                                                {state.errors?.message && <p className="text-red-400 text-xs mt-1">{state.errors.message[0]}</p>}
+                                                {state.errors?.message && <p role="alert" className="text-red-400 text-xs mt-1">{state.errors.message[0]}</p>}
                                             </div>
 
                                             <div className="flex items-start gap-3 py-2">
                                                 <input
                                                     type="checkbox"
                                                     id="rgpd-consent"
+                                                    name="consent"
+                                                    value="yes"
                                                     required
                                                     className="mt-1 w-4 h-4 bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded accent-emerald-500 focus:ring-emerald-500/50 transition-all cursor-pointer"
                                                 />
                                                 <label htmlFor="rgpd-consent" className="text-xs text-zinc-400 cursor-pointer leading-relaxed">
-                                                    He leído y acepto la <Link href="/privacy" className="text-blue-400 hover:text-blue-300 underline underline-offset-4 decoration-blue-500/30">Política de Privacidad</Link> y el consentimiento para el tratamiento de mis datos personales.
+                                                    He leído y acepto la <Link href="/privacy" className="text-blue-400 hover:text-blue-300 underline underline-offset-4 decoration-blue-500/30">Política de Privacidad</Link> y consiento que se traten mi nombre, email y mensaje para responder esta consulta.
                                                 </label>
+                                                {state.errors?.consent && <p role="alert" className="text-red-400 text-xs">{state.errors.consent[0]}</p>}
                                             </div>
 
                                             <SubmitButton />

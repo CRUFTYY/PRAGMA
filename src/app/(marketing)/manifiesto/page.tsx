@@ -32,7 +32,7 @@ const principles = [
     {
         icon: Target,
         title: 'Tus datos son tuyos. Punto.',
-        description: 'No conectamos tus cuentas bancarias. No vendemos tu información. No rastreamos tus movimientos. Vos controlás lo que ingresás. Nosotros solo ponemos el precio de mercado.',
+        description: 'No conectamos tus cuentas bancarias. No vendemos tu información. No usamos publicidad de terceros ni rastreadores de retargeting, y la analítica solo se activa si la aceptás. Vos controlás lo que ingresás. Nosotros solo ponemos el precio de mercado.',
         color: 'text-purple-400',
         bg: 'bg-purple-500/10',
         border: 'border-purple-500/20',
@@ -59,7 +59,7 @@ const foundationalReads = [
     {
         href: '/blog/por-que-inversores-pierden-sin-gobernanza',
         category: 'Estrategia',
-        title: 'Por qué el 90% de los inversores pierde sin Gobernanza de Capital',
+        title: 'Por qué la disciplina importa más que la información al invertir',
         accent: 'text-emerald-400',
         hoverBorder: 'hover:border-emerald-500/30',
     },

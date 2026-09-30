@@ -50,7 +50,7 @@ export default function LandingPage({ pricing }: { pricing?: Pick<PricingSection
                         El mercado es irracional. <span className="text-white">Tu estrategia no debería serlo.</span>
                     </h2>
                     <p className="text-lg text-zinc-400 leading-relaxed max-w-2xl mx-auto">
-                        La mayoría de los inversores pierden dinero no por falta de información, sino por falta de disciplina.
+                        Muchos errores de inversión vienen de la falta de disciplina más que de la falta de información.
                         Sin un sistema de gobernanza, cada decisión es una reacción emocional.
                     </p>
                 </div>
@@ -67,7 +67,7 @@ export default function LandingPage({ pricing }: { pricing?: Pick<PricingSection
             >
                 <div className="text-center mb-16">
                     <h2 className="text-3xl md:text-4xl font-black tracking-tight mb-4">Motor de Valuación Patrimonial en Tiempo Real.</h2>
-                    <p className="text-zinc-400">Tus activos, valorizados al segundo. Sin conectar tus cuentas bancarias.</p>
+                    <p className="text-zinc-400">Tus activos, valorizados con precios actualizados. Sin conectar tus cuentas bancarias.</p>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
@@ -130,7 +130,7 @@ export default function LandingPage({ pricing }: { pricing?: Pick<PricingSection
                         </div>
                         <h3 className="text-3xl font-bold text-white tracking-tight">
                             Tu patrimonio,<br />
-                            <span className="text-zinc-400">al segundo.</span>
+                            <span className="text-zinc-400">con precios actualizados.</span>
                         </h3>
                         <p className="text-zinc-400 leading-relaxed">
                             Pragma inyecta precios de mercado en vivo a tus tenencias estáticas. <br /><br />
@@ -290,7 +290,7 @@ export default function LandingPage({ pricing }: { pricing?: Pick<PricingSection
                             {
                                 href: '/blog/por-que-inversores-pierden-sin-gobernanza',
                                 category: 'Estrategia',
-                                title: 'Por qué el 90% de los inversores pierde sin Gobernanza de Capital',
+                                title: 'Por qué la disciplina importa más que la información al invertir',
                                 color: 'text-emerald-400',
                             },
                             {

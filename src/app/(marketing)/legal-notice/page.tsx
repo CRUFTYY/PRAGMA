@@ -14,7 +14,7 @@ export default function LegalNoticePage() {
             <div className="max-w-3xl mx-auto relative z-10">
                 <div className="mb-12">
                     <h1 className="text-4xl md:text-5xl font-bold mb-4 tracking-tight">Aviso Legal</h1>
-                    <p className="text-zinc-400 text-lg">Versión 1.0.0 — Transparencia e Identidad</p>
+                    <p className="text-zinc-400 text-lg">Versión 2.0.0 — Transparencia e Identidad</p>
                 </div>
 
                 <div className="space-y-8 text-zinc-300 leading-relaxed font-light">
@@ -38,14 +38,14 @@ export default function LegalNoticePage() {
                             CRUFTY es el legítimo titular o licenciatario de todos los derechos de propiedad intelectual, industrial y de diseño relativos al código fuente, algoritmos matemáticos subyacentes, estructuras de bases de datos, marcas, logotipos, diseño de interfaces de usuario (UI), arquitectura de experiencia de usuario (UX) y todos los elementos que conforman la aplicación PRAGMA.investments.
                         </p>
                         <p className="mt-4">
-                            Queda terminante y expresamente prohibida la copia, reproducción, distribución, explotación comercial, ingeniería inversa o comunicación pública de la totalidad o parte de los contenidos y la arquitectura técnica de este software, bajo cualquier modalidad o soporte tecnológico, sin la expresa y escrita autorización de su titular. Cualquier infracción será procesada conforme a las leyes de propiedad intelectual vigentes en la República Argentina e internacionalmente.
+                            Queda prohibida la copia, reproducción, distribución, explotación comercial, ingeniería inversa o comunicación pública de la totalidad o parte de los contenidos y la arquitectura técnica de este software, bajo cualquier modalidad o soporte tecnológico, sin la expresa y escrita autorización de su titular. Cualquier infracción será procesada conforme a las leyes de propiedad intelectual vigentes en la República Argentina e internacionalmente.
                         </p>
                     </section>
 
                     <section>
                         <h2 className="text-2xl font-semibold text-white mb-4">3. Limitación de Responsabilidad Tecnológica</h2>
                         <p>
-                            El Desarrollador adopta medidas de vanguardia (arquitecturas serverless y bases de datos seguras) para el mantenimiento y protección de la plataforma. Sin embargo, no se hace responsable jurídicamente por daños y perjuicios derivados de:
+                            El Desarrollador adopta medidas de vanguardia (arquitecturas serverless y bases de datos seguras) para el mantenimiento y protección de la plataforma. Sin embargo, no responde, en la medida permitida por la ley, por daños y perjuicios derivados de:
                         </p>
                         <ul className="list-disc pl-6 mt-4 space-y-2 text-zinc-400">
                             <li>Caídas de los servidores de alojamiento web (Vercel) o bases de datos (Supabase).</li>
@@ -57,7 +57,7 @@ export default function LegalNoticePage() {
                     <section>
                         <h2 className="text-2xl font-semibold text-white mb-4">4. Modificaciones y Actualizaciones Unilaterales</h2>
                         <p>
-                            El Desarrollador se reserva el derecho absoluto e inapelable de suspender temporal o definitivamente el servicio, o de efectuar sin previo aviso las modificaciones que considere pertinentes en el portal, incluyendo cambios estructurales, eliminación de funcionalidades, actualizaciones de seguridad, o adición de nuevos servicios.
+                            El Desarrollador puede modificar el portal y sus funcionalidades. Cuando un cambio afecte de forma sustancial el servicio contratado por un usuario, lo informará con anticipación razonable, sin perjuicio de los derechos que la ley reconoce al consumidor.
                         </p>
                     </section>
 

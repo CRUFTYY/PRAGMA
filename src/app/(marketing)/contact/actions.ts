@@ -8,6 +8,7 @@ const contactSchema = z.object({
     name: z.string().min(2, { message: 'El nombre debe tener al menos 2 caracteres.' }).max(60, { message: 'El nombre no puede exceder los 60 caracteres.' }),
     email: z.string().email({ message: 'Por favor, ingresá un email válido.' }).max(100, { message: 'El email no puede exceder los 100 caracteres.' }),
     subject: z.string().min(3, { message: 'El asunto debe tener al menos 3 caracteres.' }).max(120, { message: 'El asunto no puede exceder los 120 caracteres.' }),
+    consent: z.literal('yes', { message: 'Debés aceptar la Política de Privacidad para enviar el mensaje.' }),
     message: z.string().min(10, { message: 'El mensaje debe tener al menos 10 caracteres.' }).max(2000, { message: 'El mensaje no puede exceder los 2000 caracteres.' }),
 })
 
@@ -27,6 +28,7 @@ export async function submitContactForm(
         email: formData.get('email'),
         subject: formData.get('subject'),
         message: formData.get('message'),
+        consent: formData.get('consent'),
     })
 
     // 2. If validation fails, return errors
@@ -56,9 +58,6 @@ export async function submitContactForm(
         subject: escapeHtml(data.subject),
         message: escapeHtml(data.message),
     }
-
-    // 3. Simulate a network/API delay (Simulating an email being sent)
-    await new Promise((resolve) => setTimeout(resolve, 1500))
 
     try {
         const transporter = nodemailer.createTransport({

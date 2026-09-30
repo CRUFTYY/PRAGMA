@@ -100,6 +100,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
 
     // UI states
     const [loading, setLoading] = useState(false)
+    const [upgradeTermsAccepted, setUpgradeTermsAccepted] = useState(false)
     const [cancelling, setCancelling] = useState(false)
     const [deleting, setDeleting] = useState(false)
     const [termsAccepted, setTermsAccepted] = useState(false)
@@ -201,8 +202,8 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
     }
 
     const handleUpgradePro = async () => {
-        if (!(window as any).MercadoPago) {
-            toast.error({ title: 'MercadoPago no cargó correctamente.' })
+        if (!upgradeTermsAccepted) {
+            toast.error({ title: 'Aceptá los Términos y la Política de Reembolsos para continuar.' })
             return
         }
         setLoading(true)
@@ -211,7 +212,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                 const res = await fetch('/api/checkout', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ plan: 'monthly' })
+                    body: JSON.stringify({ plan: 'monthly', termsAccepted: true })
                 })
                 if (!res.ok) throw new Error('Error en el servidor de checkout')
                 const { init_point } = await res.json()
@@ -602,12 +603,18 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                         <Sparkles className="w-8 h-8 text-blue-400 mb-6" />
                                         <h4 className="text-xl font-bold text-white mb-2">Pásate a PRAGMA.investments PRO</h4>
                                         <ul className="space-y-3 text-sm text-blue-100/70 mb-8 list-none">
-                                            <li className="flex gap-2 items-center"><CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" /> Alertas de precio en tiempo real</li>
-                                            <li className="flex gap-2 items-center"><CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" /> Cotizaciones directas sin lag</li>
+                                            <li className="flex gap-2 items-center"><CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" /> Alertas de precio</li>
+                                            <li className="flex gap-2 items-center"><CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" /> Cotizaciones con actualización frecuente</li>
                                             <li className="flex gap-2 items-center"><CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" /> Simulaciones ilimitadas</li>
                                             <li className="flex gap-2 items-center"><CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" /> Frecuencia de actualización ajustable</li>
                                             <li className="flex gap-2 items-center"><CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" /> Backup automático mensual</li>
                                         </ul>
+                                        <div className="flex items-start gap-2 mb-4">
+                                            <input id="upgrade-terms" type="checkbox" checked={upgradeTermsAccepted} onChange={(e) => setUpgradeTermsAccepted(e.target.checked)} className="mt-0.5 w-4 h-4 accent-emerald-500 shrink-0" />
+                                            <label htmlFor="upgrade-terms" className="text-xs text-blue-100/80 leading-relaxed cursor-pointer">
+                                                Acepto los <a href="/terms" target="_blank" rel="noopener noreferrer" className="underline">Términos</a> y la <a href="/refunds" target="_blank" rel="noopener noreferrer" className="underline">Política de Reembolsos</a>. Solicito el acceso inmediato y entiendo que, cuando la ley lo permita, pierdo el derecho de desistimiento. La suscripción se renueva automáticamente hasta que la canceles.
+                                            </label>
+                                        </div>
                                         <button onClick={handleUpgradePro} disabled={loading}
                                             className="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-6 rounded-xl transition-colors shadow-[0_0_20px_rgba(37,99,235,0.3)] text-sm tracking-widest uppercase">
                                             {loading ? 'Preparando...' : 'Hacer Upgrade — PRO Mensual'}

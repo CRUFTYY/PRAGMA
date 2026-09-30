@@ -161,6 +161,7 @@ export default function PricingSection({
   const [isQuarterly, setIsQuarterly] = useState(false)
   const [checkoutLoading, setCheckoutLoading] = useState(false)
   const [checkoutError, setCheckoutError] = useState('')
+  const [termsAccepted, setTermsAccepted] = useState(false)
   const [invitationCode, setInvitationCode] = useState('')
   const [validatingCode, setValidatingCode] = useState(false)
   const [codeValidation, setCodeValidation] = useState<{
@@ -230,7 +231,7 @@ export default function PricingSection({
       includes: [
         "Todo de Gratis, más:",
         "Portafolios ilimitados",
-        "Cotizaciones en tiempo real (3s)",
+        "Cotizaciones con actualización frecuente (según la fuente de datos)",
         "Alertas de precio ilimitadas",
         "Telemetría institucional",
         "Simulaciones de escenario sin límite",
@@ -252,7 +253,6 @@ export default function PricingSection({
         "Gestión multi-cliente",
         "Reportes institucionales en PDF",
         "API de datos personalizada",
-        "SLA garantizado",
         "Onboarding dedicado",
         "Integración con brokers AR",
       ],
@@ -290,6 +290,10 @@ export default function PricingSection({
       window.location.href = '/auth'
       return
     }
+    if (!termsAccepted) {
+      setCheckoutError('Para continuar, confirmá que aceptás los Términos, la Política de Reembolsos y el acceso inmediato.')
+      return
+    }
     setCheckoutLoading(true)
     setCheckoutError('')
     try {
@@ -299,7 +303,8 @@ export default function PricingSection({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           period,
-          invitationCode: codeValidation?.valid ? invitationCode : null
+          invitationCode: codeValidation?.valid ? invitationCode : null,
+          termsAccepted: true,
         }),
       })
       if (!res.ok) {
@@ -520,7 +525,7 @@ export default function PricingSection({
                           disabled={checkoutLoading}
                           className="w-full mb-6 px-4 py-3 text-sm font-semibold rounded-xl text-center transition-all duration-200 flex items-center justify-center gap-2 bg-gradient-to-b from-emerald-500 to-emerald-700 shadow-[0_4px_20px_rgba(16,185,129,0.35)] border border-emerald-500/50 text-white hover:shadow-[0_4px_28px_rgba(16,185,129,0.5)] hover:from-emerald-400 hover:to-emerald-600 active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
                         >
-                          {checkoutLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : isLoggedIn ? 'Activar PRO' : 'Comenzar con PRO'}
+                          {checkoutLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : isLoggedIn ? 'Pagar con Mercado Pago' : 'Crear cuenta para activar PRO'}
                         </button>
                       )
                     ) : plan.name === 'Gratis' ? (
@@ -539,17 +544,32 @@ export default function PricingSection({
                       </Link>
                     )}
 
+                    {plan.popular && !isPro && isLoggedIn && (
+                      <div className="flex items-start gap-2 mb-4 -mt-3">
+                        <input
+                          id="checkout-terms"
+                          type="checkbox"
+                          checked={termsAccepted}
+                          onChange={(e) => { setTermsAccepted(e.target.checked); if (e.target.checked) setCheckoutError('') }}
+                          className="mt-0.5 w-4 h-4 accent-emerald-500 shrink-0"
+                        />
+                        <label htmlFor="checkout-terms" className="text-xs text-zinc-300 leading-relaxed cursor-pointer">
+                          Acepto los <Link href="/terms" className="underline underline-offset-2">Términos</Link> y la <Link href="/refunds" className="underline underline-offset-2">Política de Reembolsos</Link>. Solicito el acceso inmediato al Plan PRO y entiendo que, cuando la ley lo permita, pierdo el derecho de desistimiento. La suscripción se renueva automáticamente hasta que la canceles.
+                        </label>
+                      </div>
+                    )}
+
                     {/* Trust badge MP */}
                     {plan.popular && !isPro && (
                       <div className="flex items-center justify-center gap-1.5 mb-4 -mt-3">
                         <ShieldCheck className="w-3 h-3 text-zinc-600" />
-                        <span className="text-[10px] text-zinc-600 font-medium">Pagos seguros con Mercado Pago</span>
+                        <span className="text-[10px] text-zinc-400 font-medium">Pagos procesados por Mercado Pago</span>
                       </div>
                     )}
 
                     {/* Error de checkout */}
                     {plan.popular && checkoutError && (
-                      <p className="text-xs text-red-400 mb-4 -mt-3 leading-relaxed">{checkoutError}</p>
+                      <p role="alert" className="text-xs text-red-400 mb-4 -mt-3 leading-relaxed">{checkoutError}</p>
                     )}
 
                     <div className="space-y-2.5 pt-4 border-t border-white/[0.08] flex-1">

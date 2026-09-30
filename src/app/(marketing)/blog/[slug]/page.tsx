@@ -31,7 +31,7 @@ type Post = {
 export const posts: Record<string, Post> = {
 
     'por-que-inversores-pierden-sin-gobernanza': {
-        title: 'Por qué el 90% de los inversores pierde dinero sin Gobernanza de Capital',
+        title: 'Por qué la disciplina importa más que la información al invertir',
         description: 'La diferencia entre apostar e invertir radica en la trazabilidad de tus decisiones. Aprende a aplicar gobernanza de capital sistémica y auditoría de portafolio para evitar pérdidas patrimoniales.',
         keywords: ['gobernanza de capital', 'auditoría de portafolio', 'tracker de portafolio', 'tesis de inversión', 'riesgo sistémico', 'máximo drawdown', 'inversiones argentina', 'gestión patrimonial', 'inteligencia narrativa'],
         date: '27 Feb 2026',
@@ -284,7 +284,7 @@ export const posts: Record<string, Post> = {
         accentColor: 'emerald',
         subtitle: 'No existe el portafolio perfecto, pero sí existen principios matemáticos y conductuales que separan a los inversores que sobreviven las crisis de los que se destruyen en ellas. Esta es la guía que nadie te da completa.',
         blocks: [
-            { t: 'h2', text: 'El Error que Comete el 90% de los Inversores al Empezar' },
+            { t: 'h2', text: 'Un Error Frecuente al Empezar a Invertir' },
             { t: 'p', html: 'La mayoría de los inversores novatos empiezan comprando activos antes de tener una estrategia. Ven que Bitcoin subió 40%, compran. Ven que Apple cayó 10%, compran. Reaccionan al precio, no a un plan. El resultado es un conjunto desorganizado de activos sin coherencia entre sí, sin criterio de salida y con más riesgo del que el inversor realmente tolera.' },
             { t: 'p', html: 'Armar un portafolio no es elegir activos: es construir un sistema. Un sistema que define <em>por qué</em> entrás, <em>cuándo</em> salís y <em>cuánto</em> estás dispuesto a perder en el proceso. Sin esa estructura, no estás invirtiendo: estás especulando.' },
             { t: 'h2', text: 'Paso 1: Definir tu Objetivo y Horizonte Temporal' },

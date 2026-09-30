@@ -14,7 +14,7 @@ export default function PrivacyPolicyPage() {
             <div className="max-w-3xl mx-auto relative z-10">
                 <div className="mb-12">
                     <h1 className="text-4xl md:text-5xl font-bold mb-4 tracking-tight">Política de Privacidad</h1>
-                    <p className="text-zinc-400 text-lg">Versión 1.0.0 — Última actualización: Febrero 2026</p>
+                    <p className="text-zinc-400 text-lg">Versión 2.0.0 — Última actualización: septiembre 2026</p>
                 </div>
 
                 <div className="space-y-8 text-zinc-300 leading-relaxed font-light">
@@ -52,19 +52,22 @@ export default function PrivacyPolicyPage() {
                     <section>
                         <h2 className="text-2xl font-semibold text-white mb-4">4. Destinatarios y Transferencia Internacional de Datos</h2>
                         <p>
-                            PRAGMA.investments no comercializa, cede ni transfiere datos personales a terceros con fines publicitarios. Los datos pueden ser procesados mediante infraestructuras de terceros esenciales para el funcionamiento de la aplicación, lo que puede implicar una transferencia internacional de datos a jurisdicciones con niveles de protección adecuados:
+                            PRAGMA.investments no vende datos personales ni los cede a terceros con fines publicitarios. Los datos pueden ser procesados mediante infraestructuras de terceros esenciales para el funcionamiento de la aplicación, lo que puede implicar una transferencia internacional de datos a jurisdicciones con niveles de protección adecuados:
                         </p>
                         <ul className="list-disc pl-6 space-y-2 mt-4 text-zinc-400">
                             <li><strong>Supabase:</strong> Plataforma de base de datos y autenticación (Back-end as a Service).</li>
                             <li><strong>Vercel:</strong> Infraestructura de alojamiento web.</li>
-                            <li><strong>APIs Analíticas (Yahoo Finance, Dolarapi, Finnhub):</strong> Las consultas a estas herramientas se realizan exclusivamente desde nuestros servidores, sin enviar Información de Identificación Personal (PII) del usuario.</li>
+                            <li><strong>Mercado Pago:</strong> procesamiento de pagos del Plan PRO. Recibe los datos necesarios para el cobro; nosotros no vemos ni almacenamos datos de tarjeta.</li>
+                            <li><strong>Google (Gmail / Google Sign-In):</strong> inicio de sesión con Google y recepción de los mensajes que enviás por el formulario de contacto.</li>
+                            <li><strong>Google Tag Manager y Vercel Analytics:</strong> analítica de uso, solo si das tu consentimiento (ver <a href="/cookies" className="underline underline-offset-4 text-white">Política de Cookies</a>).</li>
+                            <li><strong>Proveedores de datos de mercado (por ejemplo Finnhub, Yahoo Finance, CoinGecko, DolarApi, ArgentinaDatos):</strong> parte de las consultas se hace desde nuestros servidores y parte directamente desde tu navegador (por ejemplo, algunos gráficos de tipo de cambio e inflación consultan ArgentinaDatos). En las consultas directas, el proveedor recibe tu dirección IP y datos técnicos del navegador, pero no tu identidad de cuenta ni tus posiciones.</li>
                         </ul>
                     </section>
 
                     <section>
                         <h2 className="text-2xl font-semibold text-white mb-4">5. Plazo de Conservación y Medidas de Seguridad</h2>
                         <p>
-                            Los datos personales se conservarán mientras la cuenta del usuario permanezca activa. Una vez solicitada la eliminación de la cuenta, los datos serán suprimidos permanentemente o anonimizados de forma irreversible, salvo aquellos que deban conservarse por obligaciones legales exigibles en la República Argentina. PRAGMA.investments aplica medidas técnicas (ej. Row-Level Security en bases de datos) para garantizar la integridad y confidencialidad de la información.
+                            Los datos personales se conservarán mientras la cuenta del usuario permanezca activa. Podés eliminar tu cuenta desde Configuración; una vez eliminada, los datos serán suprimidos o anonimizados, salvo aquellos que deban conservarse por obligaciones legales (por ejemplo, registros de pagos). PRAGMA.investments aplica medidas técnicas (ej. Row-Level Security en bases de datos) para garantizar la integridad y confidencialidad de la información.
                         </p>
                     </section>
 
@@ -77,9 +80,38 @@ export default function PrivacyPolicyPage() {
                             <li>Solicitar el acceso a sus datos personales (en intervalos no inferiores a seis meses, salvo interés legítimo acreditado).</li>
                             <li>Solicitar la rectificación o actualización de datos inexactos o incompletos.</li>
                             <li>Solicitar la supresión de sus datos personales.</li>
+                            <li>Si estás en la Unión Europea, Reino Unido u otra jurisdicción que lo reconozca: además, solicitar la portabilidad, oponerte al tratamiento, pedir su limitación, retirar tu consentimiento en cualquier momento (sin afectar lo ya tratado) y reclamar ante tu autoridad de control local.</li>
                         </ul>
                         <p className="mt-4">
                             Para el ejercicio de estos derechos, el titular deberá enviar una solicitud explícita mediante correo electrónico a <span className="text-white font-medium">help.pragma@gmail.com</span>. Se informa a los usuarios que la <strong>Agencia de Acceso a la Información Pública (AAIP)</strong>, en su carácter de órgano de control de la Ley N° 25.326, tiene la atribución de atender las denuncias y reclamos relativos al incumplimiento de las normas sobre protección de datos personales.
+                        </p>
+                    </section>
+
+                    <section>
+                        <h2 className="text-2xl font-semibold text-white mb-4">7. Usuarios de otros países</h2>
+                        <p>
+                            PRAGMA.investments es un servicio en línea accesible desde distintos países. Tus datos se almacenan y procesan con proveedores que pueden estar fuera de tu país de residencia (por ejemplo, Estados Unidos). Al usar el servicio aceptás esa transferencia. Cuando la ley aplicable exija garantías específicas para transferencias internacionales, las aplicaremos en la medida requerida.
+                        </p>
+                    </section>
+
+                    <section>
+                        <h2 className="text-2xl font-semibold text-white mb-4">8. Analítica y consentimiento</h2>
+                        <p>
+                            La analítica de uso solo se activa si la aceptás en el aviso de cookies, y podés retirar el consentimiento en cualquier momento desde <em>Preferencias de cookies</em> al pie de cada página. En la cuenta existe además un ajuste de telemetría que podés desactivar.
+                        </p>
+                    </section>
+
+                    <section>
+                        <h2 className="text-2xl font-semibold text-white mb-4">9. Formulario de contacto</h2>
+                        <p>
+                            Los datos del formulario (nombre, email y mensaje) se usan solo para responder tu consulta y se envían por correo electrónico. Se conservan mientras dure la atención de tu consulta y el plazo que corresponda para atender eventuales reclamos posteriores.
+                        </p>
+                    </section>
+
+                    <section>
+                        <h2 className="text-2xl font-semibold text-white mb-4">10. Cambios en esta política</h2>
+                        <p>
+                            Cuando actualicemos esta política, cambiaremos la versión y la fecha, y te avisaremos si el cambio es sustancial.
                         </p>
                     </section>
                 </div>
