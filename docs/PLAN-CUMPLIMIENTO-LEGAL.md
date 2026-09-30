@@ -194,3 +194,5 @@ Pendiente:
 - Auditar `/`, `/pricing` y el dashboard (requieren base de datos y sesión), lector de pantalla real, y `prefers-reduced-motion` en gsap y shaders.
 - Fase 8 (leyes locales e internacionales): requiere consulta profesional. Incluye el correo de administrador escrito en 6 archivos (`middleware.ts`, `admin/layout.tsx`, `admin/queries.ts`, dos rutas de invitaciones y `dashboard-nav.tsx`).
 - Verificar términos comerciales de los proveedores de datos de mercado.
+
+Actualización posterior: se agregó la migración aditiva `supabase/migrations/07_legal_acceptances_and_telemetry_default.sql` (tabla `legal_acceptances` con RLS solo de lectura e inserción propias, y `telemetry_enabled` con default FALSE solo para perfiles nuevos). No se ejecutó contra ninguna base: debe aplicarla el titular. El código registra las aceptaciones (registro y checkout) y falla en silencio si la tabla aún no existe. La lista de consultas para profesionales está en `docs/CONSULTAS-PROFESIONALES.md`.

@@ -15,7 +15,7 @@ model profiles {
   website             String?
   privacy_mode        Boolean    @default(false)
   is_pro              Boolean    @default(false)
-  telemetry_enabled   Boolean    @default(true)
+  telemetry_enabled   Boolean    @default(false)
   last_seen           DateTime?  @db.Timestamptz(6)
   email               String?    @unique
   mp_subscription_id  String?
@@ -191,6 +191,19 @@ model payments {
   @@index([user_id], map: "idx_payments_user")
   @@index([status], map: "idx_payments_status")
   @@map("payments")
+}
+
+model legal_acceptances {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id     String   @db.Uuid
+  document    String
+  version     String
+  source      String
+  accepted_at DateTime @default(now()) @db.Timestamptz(6)
+
+  @@unique([user_id, document, version], map: "uq_legal_acceptances_user_doc_ver")
+  @@index([user_id], map: "idx_legal_acceptances_user")
+  @@map("legal_acceptances")
 }
 
 model system_settings {

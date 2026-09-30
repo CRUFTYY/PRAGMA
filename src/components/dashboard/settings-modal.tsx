@@ -94,7 +94,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
     const [activeTab, setActiveTab] = useState<Tab>('general')
 
     const { refreshInterval, setRefreshInterval, privacyMode, togglePrivacyMode, preferredFx, setPreferredFx } = useSettings()
-    const [telemetry, setTelemetry] = useState(profile?.telemetry_enabled ?? true)
+    const [telemetry, setTelemetry] = useState(profile?.telemetry_enabled ?? false)
     const [riskProfile, setRiskProfileState] = useState<string>(profile?.risk_profile ?? 'moderado')
     const [backupEnabled, setBackupEnabledState] = useState<boolean>(profile?.backup_enabled ?? false)
 

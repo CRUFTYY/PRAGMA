@@ -2,6 +2,7 @@ import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
+import { recordLegalAcceptance } from '@/lib/legal-acceptance'
 
 // Rutas internas permitidas como destino post-login
 const ALLOWED_NEXT_PATHS = new Set([
@@ -77,6 +78,8 @@ export async function GET(request: Request) {
                 }
                 cookieStore.set('pragma_ref', '', { maxAge: 0, path: '/' })
             }
+
+            await recordLegalAcceptance(data.user.id, ['terms', 'privacy'], 'signup')
 
             return NextResponse.redirect(`${origin}/${next}`)
         }

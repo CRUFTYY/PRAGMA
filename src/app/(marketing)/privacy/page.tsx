@@ -97,7 +97,7 @@ export default function PrivacyPolicyPage() {
                     <section>
                         <h2 className="text-2xl font-semibold text-white mb-4">8. Analítica y consentimiento</h2>
                         <p>
-                            La analítica de uso solo se activa si la aceptás en el aviso de cookies, y podés retirar el consentimiento en cualquier momento desde <em>Preferencias de cookies</em> al pie de cada página. En la cuenta existe además un ajuste de telemetría que podés desactivar.
+                            La analítica de uso solo se activa si la aceptás en el aviso de cookies, y podés retirar el consentimiento en cualquier momento desde <em>Preferencias de cookies</em> al pie de cada página. En la cuenta existe además un ajuste de telemetría, desactivado por defecto en las cuentas nuevas, que podés activar o desactivar cuando quieras. Para poder demostrar tu aceptación, registramos qué versión de los Términos, la Política de Privacidad y la Política de Reembolsos aceptaste y cuándo.
                         </p>
                     </section>
 

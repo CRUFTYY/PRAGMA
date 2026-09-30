@@ -6,6 +6,7 @@ import { checkRateLimit } from '@/lib/rate-limit'
 import { getPublicPricingSettings } from '@/lib/pricing'
 import { validateInvitationCode, applyInvitationCodeToUser } from '@/lib/invitations'
 import prisma from '@/lib/prisma'
+import { recordLegalAcceptance } from '@/lib/legal-acceptance'
 
 const client = new MercadoPagoConfig({ accessToken: process.env.MERCADOPAGO_ACCESS_TOKEN || '' })
 
@@ -27,6 +28,7 @@ export async function POST(req: Request) {
         if (body?.termsAccepted !== true) {
             return new NextResponse('Debés aceptar los Términos y la Política de Reembolsos para continuar.', { status: 400 })
         }
+        await recordLegalAcceptance(user.id, ['terms', 'refunds'], 'checkout')
         const period: 'monthly' | 'quarterly' = body?.period === 'quarterly' ? 'quarterly' : 'monthly'
 
         // Obtener código de invitación prioritariamente de la base de datos
