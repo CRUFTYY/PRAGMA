@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react"
 import { motion } from "framer-motion"
 import AuthButton from '@/components/auth-button'
 import dynamic from 'next/dynamic'
+import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion'
 
 // Optimización: Deshabilitar SSR para los shaders WebGL para evitar Timeouts (RPC::DEADLINE_EXCEEDED) en Lighthouse/Vercel
 const MeshGradient = dynamic(() => import("@paper-design/shaders-react").then(m => m.MeshGradient), { 
@@ -20,6 +21,7 @@ const HeroDashboardMock = dynamic(() => import('@/components/landing/hero-dashbo
 
 export default function ShaderShowcase() {
   const containerRef = useRef<HTMLDivElement>(null)
+  const reducedMotion = usePrefersReducedMotion()
   const [isActive, setIsActive] = useState(false)
 
   useEffect(() => {
@@ -86,12 +88,12 @@ export default function ShaderShowcase() {
       <MeshGradient
         className="absolute inset-0 w-full h-full"
         colors={["#000000", "#050505", "#0a0a0a", "#022c22", "#000000"]}
-        speed={0.15}
+        speed={reducedMotion ? 0 : 0.15}
       />
       <MeshGradient
         className="absolute inset-0 w-full h-full opacity-40"
         colors={["#000000", "#111111", "#059669", "#000000"]}
-        speed={0.1}
+        speed={reducedMotion ? 0 : 0.1}
       />
 
       <div className="relative z-20 w-full max-w-5xl mx-auto px-6 pt-32 pb-20 flex flex-col items-center text-center">
@@ -184,7 +186,7 @@ export default function ShaderShowcase() {
           <PulsingBorder
             colors={["#059669", "#10b981", "#34d399", "#a7f3d0", "#ffffff", "#022c22"]}
             colorBack="#00000000"
-            speed={1.5}
+            speed={reducedMotion ? 0 : 1.5}
             roundness={1}
             thickness={0.1}
             softness={0.2}

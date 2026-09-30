@@ -455,7 +455,7 @@ export default function PricingSection({
                 >
                   {plan.popular && (
                     <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-30">
-                      <span className="inline-flex items-center gap-1.5 bg-emerald-600 text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full shadow-[0_0_16px_rgba(16,185,129,0.5)]">
+                      <span className="inline-flex items-center gap-1.5 bg-emerald-700 text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full shadow-[0_0_16px_rgba(16,185,129,0.5)]">
                         <Zap className="w-2.5 h-2.5 fill-white" />
                         Más popular
                       </span>

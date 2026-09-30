@@ -31,7 +31,7 @@ const toolSchema = {
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     featureList: [
         'Cálculo de rebalanceo por clase de activo',
-        'Montos exactos de compra y venta',
+        'Montos estimados de compra y venta',
         'Análisis de desviación vs objetivo',
         'Sin registro requerido',
     ],
@@ -83,19 +83,19 @@ export default function RebalancingPage() {
                     <p>
                         Según estudios de finanzas conductuales, los inversores que <strong>no rebalancean</strong> terminan con portafolios que asumen mucho más riesgo del que toleran,
                         porque los activos más volátiles (cripto, acciones de crecimiento) crecen desproporcionadamente en mercados alcistas y colapsan drásticamente en los bajistas.
-                        Aprendé más sobre la construcción de portafolios en nuestra <Link href="/blog/como-armar-portafolio-desde-cero-argentina" className="text-violet-400 hover:text-violet-300 no-underline">guía completa de armado de portafolio</Link>.
+                        Aprendé más sobre la construcción de portafolios en nuestra <Link href="/blog/como-armar-portafolio-desde-cero-argentina" className="text-violet-400 hover:text-violet-300 underline underline-offset-2">guía completa de armado de portafolio</Link>.
                     </p>
                     <h2>¿Con qué frecuencia rebalancear?</h2>
                     <p>
                         Para la mayoría de los inversores individuales, una revisión <strong>trimestral</strong> es suficiente. Rebalancear con demasiada frecuencia genera costos de transacción y puede interferir con tesis de largo plazo.
                         Una regla práctica: rebalanceá cuando algún activo se desvíe más de un <strong>5% de su allocación objetivo</strong>.
-                        Medir el <Link href="/blog/como-calcular-maximum-drawdown" className="text-violet-400 hover:text-violet-300 no-underline">Maximum Drawdown</Link> antes y después del rebalanceo te dice si realmente estás reduciendo el riesgo sistémico de tu cartera.
+                        Medir el <Link href="/blog/como-calcular-maximum-drawdown" className="text-violet-400 hover:text-violet-300 underline underline-offset-2">Maximum Drawdown</Link> antes y después del rebalanceo te dice si realmente estás reduciendo el riesgo sistémico de tu cartera.
                     </p>
 
                     <div className="bg-zinc-900/50 p-6 rounded-xl border border-white/5 mt-8 text-center not-prose">
                         <h3 className="text-lg font-bold text-white mb-2">¿Querés rebalancear con datos reales y en tiempo real?</h3>
                         <p className="text-zinc-400 text-sm mb-4 max-w-md mx-auto">PRAGMA.investments muestra automáticamente la desviación de cada posición vs tu allocación objetivo y calcula el rebalanceo necesario con precios de mercado actualizados.</p>
-                        <a href="/pricing" className="inline-flex items-center gap-2 text-sm font-semibold text-violet-400 hover:text-violet-300 transition-colors no-underline">
+                        <a href="/pricing" className="inline-flex items-center gap-2 text-sm font-semibold text-violet-400 hover:text-violet-300 transition-colors underline underline-offset-2">
                             Ver planes disponibles →
                         </a>
                     </div>

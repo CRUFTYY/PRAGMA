@@ -90,7 +90,7 @@ export default function AutorEliasMateoPage() {
 
                         <p className="text-zinc-400 text-lg mb-6">
                             Fundador de{' '}
-                            <Link href="/" className="text-white hover:text-violet-400 transition-colors" title="PRAGMA.investments — plataforma de gobernanza de capital">
+                            <Link href="/" className="text-white hover:text-violet-400 transition-colors underline underline-offset-2" title="PRAGMA.investments — plataforma de gobernanza de capital">
                                 PRAGMA.investments
                             </Link>
                             {' '}· Inversor Individual
@@ -104,28 +104,28 @@ export default function AutorEliasMateoPage() {
                         <div className="space-y-4 text-zinc-400 leading-relaxed">
                             <p>
                                 Soy inversor individual con foco en el mercado de capitales argentino y activos internacionales.
-                                Construí <Link href="/" className="text-zinc-300 hover:text-white transition-colors" title="PRAGMA.investments — gobernanza de capital">PRAGMA.investments</Link> porque ninguna herramienta existente me
+                                Construí <Link href="/" className="text-zinc-300 hover:text-white transition-colors underline underline-offset-2" title="PRAGMA.investments — gobernanza de capital">PRAGMA.investments</Link> porque ninguna herramienta existente me
                                 forzaba a documentar el <em>por qué</em> detrás de cada decisión —solo el resultado.
                             </p>
                             <p>
                                 La premisa es simple: la diferencia entre apostar e invertir es la trazabilidad de tus decisiones.
                                 Un portafolio sin{' '}
-                                <Link href="/blog/por-que-inversores-pierden-sin-gobernanza" className="text-zinc-300 hover:text-white transition-colors" title="Qué es la gobernanza de capital">
+                                <Link href="/blog/por-que-inversores-pierden-sin-gobernanza" className="text-zinc-300 hover:text-white transition-colors underline underline-offset-2" title="Qué es la gobernanza de capital">
                                     gobernanza de capital
                                 </Link>{' '}
                                 es un registro de resultados, no un sistema de decisiones.
                             </p>
                             <p>
                                 Escribo sobre métricas de riesgo cuantitativas —{' '}
-                                <Link href="/blog/como-calcular-maximum-drawdown" className="text-zinc-300 hover:text-white transition-colors" title="Qué es el Maximum Drawdown">
+                                <Link href="/blog/como-calcular-maximum-drawdown" className="text-zinc-300 hover:text-white transition-colors underline underline-offset-2" title="Qué es el Maximum Drawdown">
                                     Maximum Drawdown
                                 </Link>
                                 ,{' '}
-                                <Link href="/blog/sharpe-ratio-que-es-como-calcularlo" className="text-zinc-300 hover:text-white transition-colors" title="Ratio de Sharpe: qué es y cómo calcularlo">
+                                <Link href="/blog/sharpe-ratio-que-es-como-calcularlo" className="text-zinc-300 hover:text-white transition-colors underline underline-offset-2" title="Ratio de Sharpe: qué es y cómo calcularlo">
                                     Ratio de Sharpe
                                 </Link>{' '}
                                 —, sobre{' '}
-                                <Link href="/blog/bonos-soberanos-argentinos-al30-gd30" className="text-zinc-300 hover:text-white transition-colors" title="Bonos soberanos argentinos AL30 y GD30">
+                                <Link href="/blog/bonos-soberanos-argentinos-al30-gd30" className="text-zinc-300 hover:text-white transition-colors underline underline-offset-2" title="Bonos soberanos argentinos AL30 y GD30">
                                     instrumentos del mercado argentino
                                 </Link>{' '}
                                 y sobre los errores conductuales que destruyen patrimonio silenciosamente.

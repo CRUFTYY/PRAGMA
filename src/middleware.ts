@@ -1,3 +1,4 @@
+import { isAdminEmail } from '@/lib/admin'
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
@@ -79,7 +80,7 @@ export default async function proxy(request: NextRequest) {
 
     // Protect admin routes
     if (request.nextUrl.pathname.startsWith('/admin')) {
-        if (!user || user.email !== 'crufty01@gmail.com') {
+        if (!user || !isAdminEmail(user.email)) {
             return NextResponse.redirect(new URL('/dashboard', request.url))
         }
     }

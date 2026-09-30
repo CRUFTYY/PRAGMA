@@ -1,5 +1,6 @@
 "use client"
 
+import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion'
 import { useEffect, useId, useState } from "react"
 import Particles, { initParticlesEngine } from "@tsparticles/react"
 import { loadSlim } from "@tsparticles/slim"
@@ -37,6 +38,7 @@ export function Sparkles({
   options = {},
 }: SparklesProps) {
   const [isReady, setIsReady] = useState(false)
+  const reducedMotion = usePrefersReducedMotion()
 
   useEffect(() => {
     initParticlesEngine(async (engine) => {
@@ -97,7 +99,7 @@ export function Sparkles({
     detectRetina: true,
   }
 
-  if (!isReady) return null
+  if (!isReady || reducedMotion) return null
 
   return (
     <Particles

@@ -160,6 +160,11 @@ export default function ContactPage() {
                                     <h3 className="text-xl font-medium mb-6">Envíanos un mensaje</h3>
                                     <form action={formAction} className="space-y-4">
                                         <fieldset disabled={pending} className="space-y-4">
+                                            {/* Campo trampa anti-spam: oculto para personas y lectores de pantalla */}
+                                            <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+                                                <label htmlFor="contact-website">No completar este campo</label>
+                                                <input id="contact-website" type="text" name="website" tabIndex={-1} autoComplete="off" />
+                                            </div>
                                             <div className="grid grid-cols-2 gap-4">
                                                 <div className="space-y-2">
                                                     <label htmlFor="contact-name" className="text-sm text-zinc-400">Nombre</label>

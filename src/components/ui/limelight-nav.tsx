@@ -1,5 +1,6 @@
 'use client'
 
+import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion'
 import React, { useRef, useLayoutEffect, cloneElement, useEffect, useState } from 'react';
 
 import { ShaderAnimation } from './shader-lines';
@@ -30,6 +31,7 @@ export const LimelightNav = ({
   limelightClassName = "",
 }: LimelightNavProps) => {
   const [internalActive, setInternalActive] = useState(activeIndex)
+  const reducedMotion = usePrefersReducedMotion()
   const navItemRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const limelightRef = useRef<HTMLDivElement | null>(null);
 
@@ -63,7 +65,7 @@ export const LimelightNav = ({
       
       {/* Three.js Background injected per user request */}
       <div className="absolute inset-0 pointer-events-none opacity-50 z-0">
-         <ShaderAnimation />
+         {!reducedMotion && <ShaderAnimation />}
       </div>
 
       {items.map(({ id, icon, onClick }, index) => (

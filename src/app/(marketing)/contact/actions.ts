@@ -2,6 +2,8 @@
 
 import { z } from 'zod'
 import nodemailer from 'nodemailer'
+import { headers } from 'next/headers'
+import { checkRateLimit } from '@/lib/rate-limit'
 
 // Define the schema for the contact form data
 const contactSchema = z.object({
@@ -22,6 +24,18 @@ export async function submitContactForm(
     prevState: ContactFormState | undefined,
     formData: FormData
 ): Promise<ContactFormState> {
+    // Anti-spam: campo trampa que las personas no ven. Si viene completo, se responde éxito sin enviar nada.
+    if (formData.get('website')) {
+        return { success: true, message: '¡Tu mensaje ha sido enviado con éxito! Te contactaremos pronto.' }
+    }
+
+    // Anti-spam: máximo 5 mensajes por hora por IP (en memoria; ver lib/rate-limit).
+    const h = await headers()
+    const ip = (h.get('x-forwarded-for') || 'unknown').split(',')[0].trim()
+    if (!checkRateLimit('contact-form', ip, 5, 60 * 60)) {
+        return { success: false, message: 'Enviaste demasiados mensajes. Probá de nuevo en un rato.' }
+    }
+
     // 1. Validate form fields
     const validatedFields = contactSchema.safeParse({
         name: formData.get('name'),

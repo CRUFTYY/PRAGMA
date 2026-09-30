@@ -1,5 +1,6 @@
 'use client'
 
+import { isAdminEmail } from '@/lib/admin'
 import React, { useState } from 'react'
 import { Home, History, Menu, X, TrendingUp, RefreshCw, Settings, Shield, Crown, PieChart, ScrollText, BarChart2, LayoutGrid, Briefcase, Search, Activity, BookOpen, ChevronsLeft, ChevronsRight, ChartCandlestick, Sparkles } from 'lucide-react'
 import Link from 'next/link'
@@ -74,7 +75,7 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
         },
     ]
 
-    const isAdmin = userEmail === 'crufty01@gmail.com'
+    const isAdmin = isAdminEmail(userEmail)
 
     const NavContent = ({ isCollapsed = false, onClose }: { isCollapsed?: boolean; onClose?: () => void }) => (
         <div className={`flex flex-col h-full bg-[#050505] border-r border-white/[0.08] overflow-hidden shadow-[1px_0_20px_-4px_rgba(0,0,0,0.5)] transition-[width,min-width] duration-300 ease-in-out ${isCollapsed ? 'w-16 min-w-[64px]' : 'w-64 min-w-[256px]'}`}>

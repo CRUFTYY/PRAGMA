@@ -10,7 +10,8 @@
     "db:push": "prisma db push",
     "db:migrate": "prisma migrate dev",
     "db:generate": "prisma generate",
-    "postinstall": "cross-env PRISMA_CLIENT_ENGINE_TYPE=library prisma generate"
+    "postinstall": "cross-env PRISMA_CLIENT_ENGINE_TYPE=library prisma generate",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@extractus/article-extractor": "^8.0.20",
@@ -68,6 +69,8 @@
     "zod": "^4.3.6"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
+    "@playwright/test": "^1.63.0",
     "@prisma/client": "^7.8.0",
     "@tailwindcss/postcss": "^4",
     "@types/decimal.js": "^0.0.32",

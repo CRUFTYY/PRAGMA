@@ -42,7 +42,7 @@ const herramientas = [
     {
         title: 'Calculadora de Rebalanceo de Portafolio',
         slug: 'calculadora-rebalanceo-portafolio',
-        description: 'Ingresá los valores actuales y tu allocación objetivo. Obtené los montos exactos de compra y venta para volver al equilibrio de tu estrategia.',
+        description: 'Ingresá los valores actuales y tu allocación objetivo. Obtené los montos estimados de compra y venta para volver al equilibrio de tu estrategia.',
         icon: <RefreshCw className="w-6 h-6" />,
     },
 ]

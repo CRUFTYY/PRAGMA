@@ -81,12 +81,12 @@ export default function RiskCalculatorPage() {
                 <RiskCalculatorClient />
 
                 <div className="prose prose-invert prose-orange max-w-none text-zinc-300 leading-relaxed mt-20">
-                    <h2>Por qué necesitás medir el <a href="/blog/como-calcular-maximum-drawdown" className="text-orange-400 hover:text-orange-300 no-underline">Maximum Drawdown</a></h2>
+                    <h2>Por qué necesitás medir el <a href="/blog/como-calcular-maximum-drawdown" className="text-orange-400 hover:text-orange-300 underline underline-offset-2">Maximum Drawdown</a></h2>
                     <p>
-                        El <a href="/blog/como-calcular-maximum-drawdown" className="text-orange-400 hover:text-orange-300 no-underline">Drawdown Máximo</a> no es otra cosa que la caída desde el punto más alto de tus inversiones hasta el más bajo. Si tu portafolio pasó de valer USD 10.000 a valer USD 5.000, <strong>tu drawdown fue del 50%.</strong>
+                        El <a href="/blog/como-calcular-maximum-drawdown" className="text-orange-400 hover:text-orange-300 underline underline-offset-2">Drawdown Máximo</a> no es otra cosa que la caída desde el punto más alto de tus inversiones hasta el más bajo. Si tu portafolio pasó de valer USD 10.000 a valer USD 5.000, <strong>tu drawdown fue del 50%.</strong>
                     </p>
                     <p>
-                        La mayoría de inversores novatos arma su cartera optimizando ganancias ("Upside Potential"), pero nunca midiendo el riesgo. Una caída del 50% requiere ganar luego un 100% de rentabilidad <em>solo para volver a empatar</em> (Breakeven).
+                        La mayoría de inversores novatos arma su cartera optimizando ganancias ("Upside Potential"), sin medir el riesgo. Una caída del 50% requiere ganar luego un 100% de rentabilidad <em>solo para volver a empatar</em> (Breakeven).
                     </p>
                     <p>
                         Utilizando nuestra <strong>Calculadora de Riesgo de Portafolio</strong> de manera gratuita, puedes obtener una visión general rápida de la volatilidad potencial de tu "Asset Allocation".
@@ -97,7 +97,7 @@ export default function RiskCalculatorPage() {
                         <p className="mb-4 text-zinc-400">Creá una cuenta gratuita en PRAGMA.investments y usá nuestro Simulador de Escenarios (Stress Testing) profesional con tu portafolio real.</p>
                         <a
                             href="/pricing"
-                            className="inline-flex items-center gap-2 text-sm font-semibold text-orange-400 hover:text-orange-300 transition-colors no-underline"
+                            className="inline-flex items-center gap-2 text-sm font-semibold text-orange-400 hover:text-orange-300 transition-colors underline underline-offset-2"
                         >
                             Ver planes disponibles <span>→</span>
                         </a>

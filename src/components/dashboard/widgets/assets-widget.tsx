@@ -254,7 +254,7 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
 
                             return (
                                 <React.Fragment key={pos.symbol}>
-                                <tr onClick={() => isCash && setExpandedLiquidity(!expandedLiquidity)} {...(isCash ? { tabIndex: 0, 'aria-expanded': expandedLiquidity, onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setExpandedLiquidity(!expandedLiquidity) } } } : {})} className={`hover:bg-[var(--btn-bg-hover)] transition-colors duration-[var(--transition-base)] group ${isCash ? 'cursor-pointer' : ''}`}>
+                                <tr onClick={() => isCash && setExpandedLiquidity(!expandedLiquidity)} {...(isCash ? { tabIndex: 0, onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setExpandedLiquidity(!expandedLiquidity) } } } : {})} className={`hover:bg-[var(--btn-bg-hover)] transition-colors duration-[var(--transition-base)] group ${isCash ? 'cursor-pointer' : ''}`}>
                                     <td className="px-1.5 py-3 md:p-4 font-bold text-white uppercase flex items-center gap-1.5 md:gap-3">
                                         {isCash ?
                                             <div className="w-6 h-6 md:w-8 md:h-8 rounded md:rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">$</div>

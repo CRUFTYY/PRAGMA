@@ -1,6 +1,7 @@
 
 'use client'
 
+import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion'
 import { TrendingUp, TrendingDown, Eye, EyeOff, Wallet } from 'lucide-react'
 import { memo } from 'react'
 import Link from 'next/link'
@@ -53,8 +54,10 @@ export const NetWorthHero = memo(function NetWorthHero({
     const isPositive = globalUnrealizedPL >= 0
 
     const heroRef = useRef<HTMLDivElement>(null)
+    const reducedMotion = usePrefersReducedMotion()
 
     useGSAP(() => {
+        if (reducedMotion) return;
         if (typeof window !== 'undefined' && !window.matchMedia('(hover: hover)').matches) return;
 
         const xTo1 = gsap.quickTo('.bg-glow-1', 'x', { duration: 1, ease: 'power3.out' })

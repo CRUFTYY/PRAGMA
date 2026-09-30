@@ -76,18 +76,18 @@ export default function CedearArbitragePage() {
                 <div className="prose prose-invert prose-blue max-w-none text-zinc-300 leading-relaxed mt-20">
                     <h2>¿Qué es el precio teórico de un CEDEAR y por qué importa?</h2>
                     <p>
-                        El <strong>precio teórico de un CEDEAR</strong> es el valor en pesos que debería tener según el precio del activo subyacente en USD y el tipo de cambio de referencia (generalmente el <Link href="/blog/dolar-mep-vs-ccl-diferencias" className="text-blue-400 hover:text-blue-300 no-underline">Dólar CCL</Link>).
+                        El <strong>precio teórico de un CEDEAR</strong> es el valor en pesos que debería tener según el precio del activo subyacente en USD y el tipo de cambio de referencia (generalmente el <Link href="/blog/dolar-mep-vs-ccl-diferencias" className="text-blue-400 hover:text-blue-300 underline underline-offset-2">Dólar CCL</Link>).
                         La fórmula básica es: <em>Precio ARS ≈ (Precio subyacente USD / Ratio de conversión) × CCL</em>.
                     </p>
                     <p>
                         Si el CEDEAR cotiza <strong>por encima de su precio teórico</strong>, estás pagando una prima: implica que el CCL implícito del CEDEAR es más caro que el mercado.
-                        Si cotiza <strong>por debajo</strong>, hay un descuento que puede reflejar menor liquidez o una oportunidad de entrada. Entendé mejor la mecánica en nuestra guía sobre <Link href="/blog/cedears-guia-completa-2026" className="text-blue-400 hover:text-blue-300 no-underline">CEDEARs: qué son y cómo funcionan</Link>.
+                        Si cotiza <strong>por debajo</strong>, hay un descuento que puede reflejar menor liquidez o una oportunidad de entrada. Entendé mejor la mecánica en nuestra guía sobre <Link href="/blog/cedears-guia-completa-2026" className="text-blue-400 hover:text-blue-300 underline underline-offset-2">CEDEARs: qué son y cómo funcionan</Link>.
                     </p>
 
                     <div className="bg-zinc-900/50 p-6 rounded-xl border border-white/5 mt-8 text-center not-prose">
                         <h3 className="text-lg font-bold text-white mb-2">¿Querés seguir tus CEDEARs en tiempo real?</h3>
                         <p className="text-zinc-400 text-sm mb-4 max-w-md mx-auto">PRAGMA.investments valúa tus CEDEARs junto con el resto de tu portafolio en MEP, CCL y Blue simultáneamente.</p>
-                        <a href="/pricing" className="inline-flex items-center gap-2 text-sm font-semibold text-blue-400 hover:text-blue-300 transition-colors no-underline">
+                        <a href="/pricing" className="inline-flex items-center gap-2 text-sm font-semibold text-blue-400 hover:text-blue-300 transition-colors underline underline-offset-2">
                             Ver planes disponibles →
                         </a>
                     </div>

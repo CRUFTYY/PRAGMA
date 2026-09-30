@@ -15,5 +15,7 @@ Fecha: 2026-09-30. Regla: toda afirmación pública sobre el producto o sobre co
 | Afirmaciones sobre Excel / Google Sheets | comparativa | Se conservan como descripción genérica de categoría; "Errores: Eliminado" pasó a "Menor riesgo" |
 | `aggregateRating` 5/5 con 1 reseña | datos estructurados de precios | Eliminada |
 | "30 a 90 minutos" para la configuración inicial | blog | Marcada como estimación orientativa; medir con usuarios reales si se quiere mantener como dato |
+| "Montos exactos de compra y venta" | herramientas | Reformulada a "estimados" (no incluyen comisiones ni liquidez) |
+| "nunca midiendo el riesgo" | herramienta de riesgo | Reformulada |
 
-Pendiente: revisar el resto del blog y las páginas de herramientas en busca de cifras sin fuente; los ejemplos numéricos del blog (Sharpe, drawdown) son ilustrativos y deben seguir rotulados así.
+Revisadas también las páginas de herramientas, FAQ, manifiesto, simulador, valuación y bitácora. Pendiente: leer artículo por artículo el resto del blog; los ejemplos numéricos del blog (Sharpe, drawdown) son ilustrativos y deben seguir rotulados así.

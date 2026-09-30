@@ -1,3 +1,4 @@
+import { isAdminEmail } from '@/lib/admin'
 import { createClient } from '@/lib/supabase-server'
 import { redirect } from 'next/navigation'
 import Footer from '@/components/footer'
@@ -9,7 +10,6 @@ export const metadata = {
     robots: { index: false, follow: false },
 }
 
-const ADMIN_EMAIL = 'crufty01@gmail.com'
 
 export default async function AdminLayout({
     children,
@@ -20,7 +20,7 @@ export default async function AdminLayout({
     const { data, error: authError } = await supabase.auth.getUser()
     const user = data?.user
 
-    if (authError || !user || user.email !== ADMIN_EMAIL) {
+    if (authError || !user || !isAdminEmail(user.email)) {
         console.warn('Admin access denied: unauthorized user attempt')
         redirect('/dashboard')
     }

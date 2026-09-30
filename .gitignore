@@ -50,3 +50,7 @@ p_audit.txt
 ts_errors.txt
 tsc_out.txt
 desktop.ini
+
+# Playwright
+/test-results/
+/playwright-report/

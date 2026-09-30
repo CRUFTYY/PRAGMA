@@ -67,7 +67,7 @@ export default function PrivacyPolicyPage() {
                     <section>
                         <h2 className="text-2xl font-semibold text-white mb-4">5. Plazo de Conservación y Medidas de Seguridad</h2>
                         <p>
-                            Los datos personales se conservarán mientras la cuenta del usuario permanezca activa. Podés eliminar tu cuenta desde Configuración; una vez eliminada, los datos serán suprimidos o anonimizados, salvo aquellos que deban conservarse por obligaciones legales (por ejemplo, registros de pagos). PRAGMA.investments aplica medidas técnicas (ej. Row-Level Security en bases de datos) para garantizar la integridad y confidencialidad de la información.
+                            Los datos personales se conservarán mientras la cuenta del usuario permanezca activa. Podés eliminar tu cuenta desde Configuración; una vez eliminada, los datos serán suprimidos o anonimizados, salvo aquellos que deban conservarse por obligaciones legales (por ejemplo, registros de pagos y de aceptación de nuestros documentos legales). Los mensajes del formulario de contacto se conservan mientras dure la atención de la consulta y, como máximo, 12 meses después de cerrada. PRAGMA.investments aplica medidas técnicas (ej. Row-Level Security en bases de datos) para garantizar la integridad y confidencialidad de la información.
                         </p>
                     </section>
 
@@ -83,7 +83,7 @@ export default function PrivacyPolicyPage() {
                             <li>Si estás en la Unión Europea, Reino Unido u otra jurisdicción que lo reconozca: además, solicitar la portabilidad, oponerte al tratamiento, pedir su limitación, retirar tu consentimiento en cualquier momento (sin afectar lo ya tratado) y reclamar ante tu autoridad de control local.</li>
                         </ul>
                         <p className="mt-4">
-                            Para el ejercicio de estos derechos, el titular deberá enviar una solicitud explícita mediante correo electrónico a <span className="text-white font-medium">help.pragma@gmail.com</span>. Se informa a los usuarios que la <strong>Agencia de Acceso a la Información Pública (AAIP)</strong>, en su carácter de órgano de control de la Ley N° 25.326, tiene la atribución de atender las denuncias y reclamos relativos al incumplimiento de las normas sobre protección de datos personales.
+                            Respondemos las solicitudes dentro de los plazos que fije la ley aplicable y, en todo caso, dentro de los 30 días. Podés pedir la eliminación de tu cuenta y de sus datos desde Configuración. Para el ejercicio de estos derechos, el titular deberá enviar una solicitud explícita mediante correo electrónico a <span className="text-white font-medium">help.pragma@gmail.com</span>. Se informa a los usuarios que la <strong>Agencia de Acceso a la Información Pública (AAIP)</strong>, en su carácter de órgano de control de la Ley N° 25.326, tiene la atribución de atender las denuncias y reclamos relativos al incumplimiento de las normas sobre protección de datos personales.
                         </p>
                     </section>
 
@@ -104,7 +104,7 @@ export default function PrivacyPolicyPage() {
                     <section>
                         <h2 className="text-2xl font-semibold text-white mb-4">9. Formulario de contacto</h2>
                         <p>
-                            Los datos del formulario (nombre, email y mensaje) se usan solo para responder tu consulta y se envían por correo electrónico. Se conservan mientras dure la atención de tu consulta y el plazo que corresponda para atender eventuales reclamos posteriores.
+                            Los datos del formulario (nombre, email y mensaje) se usan solo para responder tu consulta y se envían por correo electrónico. Se conservan mientras dure la atención de tu consulta y, como máximo, 12 meses después de cerrada.
                         </p>
                     </section>
 

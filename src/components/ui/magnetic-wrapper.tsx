@@ -1,5 +1,6 @@
 'use client'
 
+import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion'
 import React, { useRef, useEffect } from 'react'
 import { gsap } from 'gsap'
 import { useGSAP } from '@gsap/react'
@@ -11,9 +12,10 @@ interface MagneticWrapperProps {
 
 export function MagneticWrapper({ children, strength = 0.35 }: MagneticWrapperProps) {
     const magneticRef = useRef<HTMLDivElement>(null)
+    const reducedMotion = usePrefersReducedMotion()
 
     useGSAP(() => {
-        if (!magneticRef.current) return
+        if (!magneticRef.current || reducedMotion) return
 
         const xTo = gsap.quickTo(magneticRef.current, 'x', { duration: 1, ease: 'elastic.out(1, 0.3)' })
         const yTo = gsap.quickTo(magneticRef.current, 'y', { duration: 1, ease: 'elastic.out(1, 0.3)' })

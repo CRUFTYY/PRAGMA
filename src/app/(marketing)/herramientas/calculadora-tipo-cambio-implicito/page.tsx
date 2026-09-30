@@ -81,14 +81,14 @@ export default function ImplicitExchangePage() {
                         el tipo de cambio implícito es $300.000 / $220 = <strong>$1.363 ARS por dólar</strong>.
                     </p>
                     <p>
-                        Esta calculadora sirve para: <strong>CEDEARs</strong> (comparar precio BYMA vs NYSE), <strong>bonos soberanos</strong> (tramo ARS vs tramo USD del <Link href="/blog/bonos-soberanos-argentinos-al30-gd30" className="text-emerald-400 hover:text-emerald-300 no-underline">AL30 o GD30</Link>),
-                        o cualquier activo con cotización dual. Si el implícito es mayor al <Link href="/blog/dolar-mep-vs-ccl-diferencias" className="text-emerald-400 hover:text-emerald-300 no-underline">CCL de referencia</Link>, el activo cotiza caro en pesos.
+                        Esta calculadora sirve para: <strong>CEDEARs</strong> (comparar precio BYMA vs NYSE), <strong>bonos soberanos</strong> (tramo ARS vs tramo USD del <Link href="/blog/bonos-soberanos-argentinos-al30-gd30" className="text-emerald-400 hover:text-emerald-300 underline underline-offset-2">AL30 o GD30</Link>),
+                        o cualquier activo con cotización dual. Si el implícito es mayor al <Link href="/blog/dolar-mep-vs-ccl-diferencias" className="text-emerald-400 hover:text-emerald-300 underline underline-offset-2">CCL de referencia</Link>, el activo cotiza caro en pesos.
                     </p>
 
                     <div className="bg-zinc-900/50 p-6 rounded-xl border border-white/5 mt-8 text-center not-prose">
                         <h3 className="text-lg font-bold text-white mb-2">¿Querés ver todos tus CCLs implícitos en un dashboard?</h3>
                         <p className="text-zinc-400 text-sm mb-4 max-w-md mx-auto">PRAGMA.investments calcula automáticamente el CCL implícito de cada posición de tu portafolio y lo muestra junto al MEP y Blue en tiempo real.</p>
-                        <a href="/pricing" className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-400 hover:text-emerald-300 transition-colors no-underline">
+                        <a href="/pricing" className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-400 hover:text-emerald-300 transition-colors underline underline-offset-2">
                             Ver planes disponibles →
                         </a>
                     </div>

@@ -37,10 +37,11 @@ export function RiskCalculatorClient() {
                 <div className="space-y-[var(--space-6)]">
                     <div>
                         <div className="flex justify-between mb-[var(--space-2)]">
-                            <label className="text-sm font-medium text-[var(--text-secondary)]">Criptoactivos (Alta Volatilidad)</label>
+                            <label htmlFor="risk-slider-1" className="text-sm font-medium text-[var(--text-secondary)]">Criptoactivos (Alta Volatilidad)</label>
                             <span className="text-sm text-[var(--text-tertiary)]">{cryptoAllocation}%</span>
                         </div>
                         <input
+                            id="risk-slider-1"
                             type="range"
                             min="0" max="100"
                             value={cryptoAllocation}
@@ -50,10 +51,11 @@ export function RiskCalculatorClient() {
                     </div>
                     <div>
                         <div className="flex justify-between mb-[var(--space-2)]">
-                            <label className="text-sm font-medium text-[var(--text-secondary)]">Acciones / CEDEARs (Media Volatilidad)</label>
+                            <label htmlFor="risk-slider-2" className="text-sm font-medium text-[var(--text-secondary)]">Acciones / CEDEARs (Media Volatilidad)</label>
                             <span className="text-sm text-[var(--text-tertiary)]">{stocksAllocation}%</span>
                         </div>
                         <input
+                            id="risk-slider-2"
                             type="range"
                             min="0" max="100"
                             value={stocksAllocation}
@@ -63,10 +65,11 @@ export function RiskCalculatorClient() {
                     </div>
                     <div>
                         <div className="flex justify-between mb-[var(--space-2)]">
-                            <label className="text-sm font-medium text-[var(--text-secondary)]">Efectivo / Renta Fija Corta (Refugio)</label>
+                            <label htmlFor="risk-slider-3" className="text-sm font-medium text-[var(--text-secondary)]">Efectivo / Renta Fija Corta (Refugio)</label>
                             <span className="text-sm text-[var(--text-tertiary)]">{cashAllocation}%</span>
                         </div>
                         <input
+                            id="risk-slider-3"
                             type="range"
                             min="0" max="100"
                             value={cashAllocation}

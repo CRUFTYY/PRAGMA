@@ -1,14 +1,14 @@
+import { isAdminEmail } from '@/lib/admin'
 import prisma from '@/lib/prisma'
 import { createClient } from '@/lib/supabase-server'
 
-const ADMIN_EMAIL = 'crufty01@gmail.com'
 
 export async function ensureAdmin() {
     console.log(`[EnsureAdmin] Checking session...`)
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
 
-    if (!user || user.email !== ADMIN_EMAIL) {
+    if (!user || !isAdminEmail(user.email)) {
         console.warn(`[EnsureAdmin] Denied: ${user?.email || 'No user'}`)
         throw new Error('Unauthorized: Admin access required')
     }
