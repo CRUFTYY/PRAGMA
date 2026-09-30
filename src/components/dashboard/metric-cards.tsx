@@ -37,7 +37,7 @@ export const MetricCards = memo(function MetricCards({ netWorth, totalCost, glob
                 <span className="text-[10px] md:text-xs uppercase tracking-widest text-zinc-400 font-semibold group-hover:text-zinc-300 transition-colors">Retorno Global (ROI)</span>
                 <div className={`text-2xl md:text-3xl font-mono mt-2 tabular-nums flex flex-wrap items-baseline gap-2 ${globalROI >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
                         <span>{globalROI > 0 ? '+' : ''}{globalROI.toFixed(2)}%</span>
-                        <span className="text-xs md:text-sm lg:text-base opacity-60 font-medium">
+                        <span className="text-xs md:text-sm lg:text-base opacity-80 font-medium">
                             (
                             {globalUnrealizedPL > 0 ? '+' : ''}
                             <PrivacyMask value={formatCurrency(globalUnrealizedPL, currency)} blur={false} className="inline" />

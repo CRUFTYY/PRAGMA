@@ -18,4 +18,4 @@ Fecha: 2026-09-30. Regla: toda afirmación pública sobre el producto o sobre co
 | "Montos exactos de compra y venta" | herramientas | Reformulada a "estimados" (no incluyen comisiones ni liquidez) |
 | "nunca midiendo el riesgo" | herramienta de riesgo | Reformulada |
 
-Revisadas también las páginas de herramientas, FAQ, manifiesto, simulador, valuación y bitácora. Pendiente: leer artículo por artículo el resto del blog; los ejemplos numéricos del blog (Sharpe, drawdown) son ilustrativos y deben seguir rotulados así.
+Revisadas también las páginas de herramientas, FAQ, manifiesto, simulador, valuación y bitácora. Blog: se hedgearon o retiraron las cifras históricas de Sharpe, drawdown, alpha y el título "90%". Los ejemplos numéricos del blog (Sharpe, drawdown) son ilustrativos y deben seguir rotulados así.
