@@ -19,7 +19,7 @@ function BondRow({ bond, price }: BondRowProps) {
             <td className="py-4 px-6">
                 <div className="flex flex-col">
                     <span className="text-sm font-bold text-white group-hover:text-emerald-400 transition-colors">{bond.symbol}</span>
-                    <span className="text-[10px] text-zinc-500 uppercase tracking-tighter">{bond.name}</span>
+                    <span className="text-[10px] text-zinc-400 uppercase tracking-tighter">{bond.name}</span>
                 </div>
             </td>
             <td className="py-4 px-6 text-right">
@@ -89,7 +89,7 @@ export default async function BondsPage() {
                     </div>
                     <div>
                         <h1 className="text-3xl font-bold tracking-tight text-white italic">Monitor de Bonos</h1>
-                        <p className="text-zinc-500 text-sm">Rendimientos, paridades y flujos de fondos en tiempo real.</p>
+                        <p className="text-zinc-400 text-sm">Rendimientos, paridades y flujos de fondos en tiempo real.</p>
                     </div>
                 </div>
             </div>
@@ -99,7 +99,7 @@ export default async function BondsPage() {
                     <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
                         <TrendingUp className="w-12 h-12" />
                     </div>
-                    <p className="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-1">Oportunidad TIR</p>
+                    <p className="text-xs font-bold text-zinc-400 uppercase tracking-widest mb-1">Oportunidad TIR</p>
                     <h3 className="text-2xl font-black text-white">{bestBond?.bond.symbol || 'AL30D'}</h3>
                     <p className="text-sm text-emerald-400 mt-2 font-medium">+{bestBond?.tir.toFixed(1) || '42.5'}% Yield Est.</p>
                 </div>
@@ -107,17 +107,17 @@ export default async function BondsPage() {
                     <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
                         <DollarSign className="w-12 h-12" />
                     </div>
-                    <p className="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-1">Paridad Promedio</p>
+                    <p className="text-xs font-bold text-zinc-400 uppercase tracking-widest mb-1">Paridad Promedio</p>
                     <h3 className="text-2xl font-black text-white">{avgParity.toFixed(2)}%</h3>
-                    <p className="text-sm text-zinc-500 mt-2 font-medium">Riesgo Soberano</p>
+                    <p className="text-sm text-zinc-400 mt-2 font-medium">Riesgo Soberano</p>
                 </div>
                 <div className="p-6 rounded-2xl bg-[#0A0A0A] border border-white/5 shadow-2xl relative overflow-hidden group">
                     <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
                         <Wallet className="w-12 h-12" />
                     </div>
-                    <p className="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-1">Próximo Cupón</p>
+                    <p className="text-xs font-bold text-zinc-400 uppercase tracking-widest mb-1">Próximo Cupón</p>
                     <h3 className="text-2xl font-black text-white">09 Jul 2026</h3>
-                    <p className="text-sm text-zinc-500 mt-2 font-medium">Bonos Globales/Hard</p>
+                    <p className="text-sm text-zinc-400 mt-2 font-medium">Bonos Globales/Hard</p>
                 </div>
             </div>
 
@@ -126,12 +126,12 @@ export default async function BondsPage() {
                     <table className="w-full text-left border-collapse">
                         <thead>
                             <tr className="border-b border-white/5 bg-white/[0.01]">
-                                <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-zinc-500">Activo</th>
-                                <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-zinc-500 text-right">Precio</th>
-                                <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-zinc-500 text-right">TIR (%)</th>
-                                <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-zinc-500 text-right">Paridad</th>
-                                <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-zinc-500 text-center">Próximo Pago</th>
-                                <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-zinc-500 text-right">Vencimiento</th>
+                                <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-zinc-400">Activo</th>
+                                <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-zinc-400 text-right">Precio</th>
+                                <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-zinc-400 text-right">TIR (%)</th>
+                                <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-zinc-400 text-right">Paridad</th>
+                                <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-zinc-400 text-center">Próximo Pago</th>
+                                <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-zinc-400 text-right">Vencimiento</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -149,7 +149,7 @@ export default async function BondsPage() {
                 </div>
                 <div className="space-y-1">
                     <h4 className="text-sm font-bold text-white">Metodología de Cálculo</h4>
-                    <p className="text-xs text-zinc-500 leading-relaxed">
+                    <p className="text-xs text-zinc-400 leading-relaxed">
                         Los rendimientos (TIR) mostrados son estimaciones basadas en el cronograma de cupones y amortización vigente para cada instrumento. 
                         La paridad se calcula sobre el valor residual actual de bono. Datos provistos por Yahoo Finance con 15 min de retraso.
                     </p>

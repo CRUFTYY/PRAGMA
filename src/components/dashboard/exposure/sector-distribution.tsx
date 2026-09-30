@@ -17,7 +17,7 @@ const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'
 export function SectorDistributionChart({ data }: SectorDistributionChartProps) {
     if (data.length === 0 || data.every(d => d.value === 0)) {
         return (
-            <div className="h-[300px] flex items-center justify-center text-zinc-500 text-sm italic">
+            <div className="h-[300px] flex items-center justify-center text-zinc-400 text-sm italic">
                 No hay datos suficientes para mostrar la distribución por sector.
             </div>
         )

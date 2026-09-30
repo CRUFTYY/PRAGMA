@@ -160,7 +160,7 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
         <div className="w-full">
             {/* Filter bar */}
             <div className="flex items-center gap-0.5 md:gap-1 px-3 md:px-4 py-2 border-b border-white/5">
-                <Filter className="w-3 h-3 text-zinc-600 mr-0.5 md:mr-1 shrink-0" />
+                <Filter className="w-3 h-3 text-zinc-400 mr-0.5 md:mr-1 shrink-0" />
                 {filters.map(f => (
                     <button
                         key={f.key}
@@ -191,7 +191,7 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                                     Precio Prom.
                                     <button
                                         onClick={() => setHidePrecioProm(v => !v)}
-                                        className="text-zinc-600 hover:text-zinc-300 transition-colors"
+                                        className="text-zinc-400 hover:text-zinc-300 transition-colors"
                                         title={hidePrecioProm ? 'Mostrar precio promedio' : 'Ocultar precio promedio'}
                                     >
                                         {hidePrecioProm ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
@@ -254,7 +254,7 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
 
                             return (
                                 <React.Fragment key={pos.symbol}>
-                                <tr onClick={() => isCash && setExpandedLiquidity(!expandedLiquidity)} className={`hover:bg-[var(--btn-bg-hover)] transition-colors duration-[var(--transition-base)] group ${isCash ? 'cursor-pointer' : ''}`}>
+                                <tr onClick={() => isCash && setExpandedLiquidity(!expandedLiquidity)} {...(isCash ? { tabIndex: 0, 'aria-expanded': expandedLiquidity, onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setExpandedLiquidity(!expandedLiquidity) } } } : {})} className={`hover:bg-[var(--btn-bg-hover)] transition-colors duration-[var(--transition-base)] group ${isCash ? 'cursor-pointer' : ''}`}>
                                     <td className="px-1.5 py-3 md:p-4 font-bold text-white uppercase flex items-center gap-1.5 md:gap-3">
                                         {isCash ?
                                             <div className="w-6 h-6 md:w-8 md:h-8 rounded md:rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">$</div>
@@ -262,7 +262,7 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                                         }
                                         <div className="flex items-center gap-1.5 flex-wrap">
                                             <span className="truncate max-w-[40px] md:max-w-none">{cleanDisplaySymbol(pos.symbol)}</span>
-                                            {isCash && (expandedLiquidity ? <ChevronUp className="w-3 h-3 text-zinc-500" /> : <ChevronDown className="w-3 h-3 text-zinc-500" />)}
+                                            {isCash && (expandedLiquidity ? <ChevronUp className="w-3 h-3 text-zinc-400" /> : <ChevronDown className="w-3 h-3 text-zinc-400" />)}
                                             {isCash && (
                                                 <button
                                                     type="button"
@@ -286,7 +286,7 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                                         </div>
                                     </td>
                                     <td className="px-1.5 py-3 md:p-4 text-right font-mono text-zinc-300">{isCash ? '-' : <PrivacyMask value={isShortPos ? String(Math.abs(pos.quantity)) : String(pos.quantity)} />}</td>
-                                    <td className="px-1.5 py-3 md:p-4 text-right font-mono text-zinc-500">
+                                    <td className="px-1.5 py-3 md:p-4 text-right font-mono text-zinc-400">
                                         {isCash ? '-' : (
                                             <span className={`transition-all duration-300 ${hidePrecioProm ? 'filter blur-sm select-none' : ''}`}>
                                                 {formatPrice(displayCost, currency)}
@@ -297,7 +297,7 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                                         <div className="flex flex-col items-end gap-0.5">
                                             {isCash ? '1.00' : formatPrice(displayPriceFromMarket, currency)}
                                             {!isCash && posLiqPrice && (
-                                                <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${liqWarning ? 'bg-red-500/30 text-red-400 animate-pulse' : 'bg-zinc-800 text-zinc-500'}`}>
+                                                <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${liqWarning ? 'bg-red-500/30 text-red-400 animate-pulse' : 'bg-zinc-800 text-zinc-400'}`}>
                                                     Liq: {formatPrice(posLiqPrice, currency)}
                                                 </span>
                                             )}
@@ -311,7 +311,7 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                                                         {marketStateBadge}
                                                     </span>
                                                     {refPrice && (
-                                                        <span className="text-[10px] text-zinc-600">
+                                                        <span className="text-[10px] text-zinc-400">
                                                             {formatPrice(refPrice, currency)}
                                                         </span>
                                                     )}
@@ -362,7 +362,7 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                                                 <div className={`w-1.5 h-1.5 rounded-full ${isARS ? 'bg-blue-500' : 'bg-emerald-500'}`}></div>
                                                 {bkLabel}
                                             </td>
-                                            <td className="px-1.5 py-2 md:px-4 md:py-2 text-right font-mono text-zinc-500 text-[10px] md:text-sm">
+                                            <td className="px-1.5 py-2 md:px-4 md:py-2 text-right font-mono text-zinc-400 text-[10px] md:text-sm">
                                                 {isEditing ? (
                                                     <form
                                                         onSubmit={(e) => saveLiquidity(e, bk.symbol, displayQty)}
@@ -379,7 +379,7 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                                                             disabled={isSaving}
                                                             className="w-24 md:w-32 bg-zinc-950/80 border border-emerald-500/40 rounded-md px-2 py-1 text-right font-mono text-white text-[11px] md:text-sm outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/30 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                                                         />
-                                                        <span className="text-zinc-600 text-[10px] font-bold">{bk.symbol}</span>
+                                                        <span className="text-zinc-400 text-[10px] font-bold">{bk.symbol}</span>
                                                     </form>
                                                 ) : (
                                                     <PrivacyMask value={`${Math.abs(displayQty).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${bk.symbol}`} />
@@ -409,7 +409,7 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                                                                     type="button"
                                                                     onClick={cancelEditingLiquidity}
                                                                     title="Cancelar"
-                                                                    className="w-6 h-6 flex items-center justify-center rounded-md text-zinc-500 hover:bg-red-500/15 hover:text-red-400 transition-colors"
+                                                                    className="w-6 h-6 flex items-center justify-center rounded-md text-zinc-400 hover:bg-red-500/15 hover:text-red-400 transition-colors"
                                                                 >
                                                                     <X className="w-3.5 h-3.5" />
                                                                 </button>
@@ -423,7 +423,7 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                                                         title="Editar saldo"
                                                         className={`w-6 h-6 flex items-center justify-center rounded-md hover:bg-emerald-500/15 hover:text-emerald-400 transition-all ${liquidityEditMode
                                                             ? 'opacity-100 text-emerald-400/70'
-                                                            : 'text-zinc-600 opacity-0 group-hover/edit:opacity-100 max-md:opacity-60'
+                                                            : 'text-zinc-400 opacity-0 group-hover/edit:opacity-100 max-md:opacity-60'
                                                             }`}
                                                     >
                                                         <Pencil className="w-3 h-3" />
@@ -438,7 +438,7 @@ export const AssetsWidget = memo(function AssetsWidget({ positions, currency, ge
                         })}
                         {filteredAndSorted.length === 0 && (
                             <tr>
-                                <td colSpan={6} className="text-center text-zinc-600 py-8 text-sm">
+                                <td colSpan={6} className="text-center text-zinc-400 py-8 text-sm">
                                     No hay activos en esta categoría
                                 </td>
                             </tr>

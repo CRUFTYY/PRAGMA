@@ -77,7 +77,7 @@ export default function ContactPage() {
                                     <MapPin className="w-5 h-5 text-emerald-400" />
                                 </div>
                                 <div>
-                                    <p className="text-sm text-zinc-500">Ubicación</p>
+                                    <p className="text-sm text-zinc-400">Ubicación</p>
                                     <p className="font-medium">Global (Remote)</p>
                                 </div>
                             </div>

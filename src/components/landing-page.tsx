@@ -18,12 +18,12 @@ const StaticSimulatorMock = dynamic(() => import('@/components/landing/static-si
 })
 const HeroDashboardMock = dynamic(() => import('@/components/landing/hero-dashboard-mock').then(mod => mod.HeroDashboardMock), {
     ssr: false,
-    loading: () => <div className="w-full h-[600px] bg-neutral-900/50 rounded-xl animate-pulse flex items-center justify-center text-zinc-500 text-sm font-mono tracking-widest uppercase">Initializing System...</div>
+    loading: () => <div className="w-full h-[600px] bg-neutral-900/50 rounded-xl animate-pulse flex items-center justify-center text-zinc-400 text-sm font-mono tracking-widest uppercase">Initializing System...</div>
 })
 
 export default function LandingPage({ pricing }: { pricing?: Pick<PricingSectionProps, 'priceMonthlyUsd' | 'priceQuarterlyUsd' | 'quarterlyDiscountPct'> }) {
     return (
-        <main className="min-h-screen bg-[#050505] text-white overflow-clip">
+        <div className="min-h-screen bg-[#050505] text-white overflow-clip">
 
             {/* Ambient Background */}
             <div className="fixed inset-0 z-0 pointer-events-none">
@@ -313,16 +313,16 @@ export default function LandingPage({ pricing }: { pricing?: Pick<PricingSection
                         ))}
                     </div>
                     <div className="flex flex-wrap gap-3">
-                        <Link href="/comparativas/alternativa-a-delta-app" className="text-xs text-zinc-500 hover:text-zinc-300 transition-colors border border-zinc-800 hover:border-zinc-600 rounded-full px-4 py-1.5">
+                        <Link href="/comparativas/alternativa-a-delta-app" className="text-xs text-zinc-400 hover:text-zinc-300 transition-colors border border-zinc-800 hover:border-zinc-600 rounded-full px-4 py-1.5">
                             PRAGMA vs Delta App →
                         </Link>
-                        <Link href="/comparativas/por-que-excel-no-alcanza" className="text-xs text-zinc-500 hover:text-zinc-300 transition-colors border border-zinc-800 hover:border-zinc-600 rounded-full px-4 py-1.5">
+                        <Link href="/comparativas/por-que-excel-no-alcanza" className="text-xs text-zinc-400 hover:text-zinc-300 transition-colors border border-zinc-800 hover:border-zinc-600 rounded-full px-4 py-1.5">
                             Por qué Excel no alcanza →
                         </Link>
-                        <Link href="/herramientas/calculadora-riesgo-portafolio" className="text-xs text-zinc-500 hover:text-zinc-300 transition-colors border border-zinc-800 hover:border-zinc-600 rounded-full px-4 py-1.5">
+                        <Link href="/herramientas/calculadora-riesgo-portafolio" className="text-xs text-zinc-400 hover:text-zinc-300 transition-colors border border-zinc-800 hover:border-zinc-600 rounded-full px-4 py-1.5">
                             Calculadora de riesgo gratis →
                         </Link>
-                        <Link href="/blog/dolar-mep-vs-ccl-diferencias" className="text-xs text-zinc-500 hover:text-zinc-300 transition-colors border border-zinc-800 hover:border-zinc-600 rounded-full px-4 py-1.5">
+                        <Link href="/blog/dolar-mep-vs-ccl-diferencias" className="text-xs text-zinc-400 hover:text-zinc-300 transition-colors border border-zinc-800 hover:border-zinc-600 rounded-full px-4 py-1.5">
                             Dólar MEP vs CCL →
                         </Link>
                     </div>
@@ -344,7 +344,7 @@ export default function LandingPage({ pricing }: { pricing?: Pick<PricingSection
                     <div className="flex flex-col items-center gap-6">
                         <AuthButton />
 
-                        <p className="text-[10px] text-zinc-500 max-w-[280px] leading-relaxed">
+                        <p className="text-[10px] text-zinc-400 max-w-[280px] leading-relaxed">
                             Al registrarte, aceptás nuestros <Link href="/terms" className="text-zinc-400 hover:text-white underline underline-offset-4 decoration-zinc-800">Términos</Link> y la <Link href="/privacy" className="text-zinc-400 hover:text-white underline underline-offset-4 decoration-zinc-800">Política de Privacidad</Link>.
                         </p>
 
@@ -354,6 +354,6 @@ export default function LandingPage({ pricing }: { pricing?: Pick<PricingSection
                     </div>
                 </div>
             </motion.section>
-        </main>
+        </div>
     )
 }

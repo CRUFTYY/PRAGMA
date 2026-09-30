@@ -117,10 +117,10 @@ export default function ValuacionPage() {
                                     className="flex items-center justify-between p-4 rounded-xl hover:bg-white/5 transition-colors cursor-default"
                                 >
                                     <div className="flex items-center gap-4">
-                                        <Icon className="w-5 h-5 text-zinc-500" />
+                                        <Icon className="w-5 h-5 text-zinc-400" />
                                         <div>
                                             <span className="text-white font-medium text-sm">{feed.name}</span>
-                                            <p className="text-zinc-500 text-xs mt-0.5">{feed.detail}</p>
+                                            <p className="text-zinc-400 text-xs mt-0.5">{feed.detail}</p>
                                         </div>
                                     </div>
                                     <div className={`flex items-center gap-2 text-[10px] ${feed.statusColor} font-bold tracking-wider`}>

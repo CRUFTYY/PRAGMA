@@ -28,7 +28,7 @@ export default async function ArticlePage({ params, searchParams }: Props) {
 
     if (!articleUrl) {
         return (
-            <div className="flex items-center justify-center min-h-screen text-zinc-500 text-sm">
+            <div className="flex items-center justify-center min-h-screen text-zinc-400 text-sm">
                 URL de artículo no especificada.
             </div>
         )

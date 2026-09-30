@@ -77,7 +77,7 @@ export default function AutorEliasMateoPage() {
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }} />
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
 
-            <main className="min-h-screen text-white">
+            <div className="min-h-screen text-white">
                 <div className="max-w-3xl mx-auto px-6 py-24">
 
                     {/* Header */}
@@ -170,7 +170,7 @@ export default function AutorEliasMateoPage() {
                                         </div>
                                         <time
                                             dateTime={post.dateISO}
-                                            className="text-xs text-zinc-600 shrink-0 pt-0.5"
+                                            className="text-xs text-zinc-400 shrink-0 pt-0.5"
                                         >
                                             {post.date}
                                         </time>
@@ -182,7 +182,7 @@ export default function AutorEliasMateoPage() {
 
                     {/* CTA */}
                     <div className="mt-16 pt-12 border-t border-zinc-900">
-                        <p className="text-zinc-500 text-sm mb-4">
+                        <p className="text-zinc-400 text-sm mb-4">
                             ¿Querés aplicar estos principios a tu propio portafolio?
                         </p>
                         <Link
@@ -197,7 +197,7 @@ export default function AutorEliasMateoPage() {
                         </Link>
                     </div>
                 </div>
-            </main>
+            </div>
         </>
     )
 }

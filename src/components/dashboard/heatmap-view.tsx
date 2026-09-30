@@ -59,7 +59,7 @@ export function HeatmapView({ assets }: HeatmapViewProps) {
                     <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
                         Mapa de Calor <span className="text-xs bg-emerald-500/10 text-emerald-500 px-2 py-0.5 rounded-full border border-emerald-500/20">Alpha</span>
                     </h1>
-                    <p className="text-sm text-zinc-500">Distribución visual por valor de mercado y rendimiento</p>
+                    <p className="text-sm text-zinc-400">Distribución visual por valor de mercado y rendimiento</p>
                 </div>
 
                 <div className="flex bg-black/40 p-1 rounded-2xl border border-white/5 self-end md:self-auto">
@@ -142,15 +142,15 @@ export function HeatmapView({ assets }: HeatmapViewProps) {
                                             className="absolute bottom-3 left-3 right-3 bg-black/85 backdrop-blur-xl p-3 rounded-xl border border-white/10 text-left pointer-events-none space-y-1.5"
                                         >
                                             <div className="flex justify-between items-end">
-                                                <span className="text-[11px] text-zinc-500 uppercase font-bold tracking-widest">Valor Mercado</span>
+                                                <span className="text-[11px] text-zinc-400 uppercase font-bold tracking-widest">Valor Mercado</span>
                                                 <span className="text-xs font-mono text-white font-bold"><PrivacyMask value={formatCurrency(asset.value)} /></span>
                                             </div>
                                             <div className="flex justify-between items-end">
-                                                <span className="text-[11px] text-zinc-500 uppercase font-bold tracking-widest">Peso Portafolio</span>
+                                                <span className="text-[11px] text-zinc-400 uppercase font-bold tracking-widest">Peso Portafolio</span>
                                                 <span className="text-xs font-mono text-white font-bold">{asset.weight.toFixed(1)}%</span>
                                             </div>
                                             <div className="flex justify-between items-end border-t border-white/10 pt-1.5">
-                                                <span className="text-[11px] text-zinc-500 uppercase font-bold tracking-widest">Rendimiento</span>
+                                                <span className="text-[11px] text-zinc-400 uppercase font-bold tracking-widest">Rendimiento</span>
                                                 <span className={`text-xs font-mono font-bold ${asset.plPercent >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
                                                     {getPlSign(asset.plPercent)}{asset.plPercent.toFixed(2)}% (<PrivacyMask value={`${getPlSign(asset.pl)}${formatCurrency(Math.abs(asset.pl))}`} />)
                                                 </span>
@@ -169,15 +169,15 @@ export function HeatmapView({ assets }: HeatmapViewProps) {
             <div className="flex flex-wrap items-center gap-6 px-4">
                 <div className="flex items-center gap-2">
                     <div className="w-4 h-4 rounded bg-red-500/80" />
-                    <span className="text-xs text-zinc-500 font-bold uppercase tracking-widest">Pérdida</span>
+                    <span className="text-xs text-zinc-400 font-bold uppercase tracking-widest">Pérdida</span>
                 </div>
                 <div className="flex items-center gap-2">
                     <div className="w-4 h-4 rounded bg-emerald-500/80" />
-                    <span className="text-xs text-zinc-500 font-bold uppercase tracking-widest">Ganancia</span>
+                    <span className="text-xs text-zinc-400 font-bold uppercase tracking-widest">Ganancia</span>
                 </div>
                 <div className="flex items-center gap-2 border-l border-white/10 pl-6 ml-auto">
-                    <Info className="w-3 h-3 text-zinc-500" />
-                    <span className="text-xs text-zinc-500 font-bold uppercase tracking-widest italic">El tamaño refleja el % del portafolio · El color refleja el rendimiento</span>
+                    <Info className="w-3 h-3 text-zinc-400" />
+                    <span className="text-xs text-zinc-400 font-bold uppercase tracking-widest italic">El tamaño refleja el % del portafolio · El color refleja el rendimiento</span>
                 </div>
             </div>
         </div>

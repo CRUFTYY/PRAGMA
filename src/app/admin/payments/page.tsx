@@ -28,11 +28,11 @@ export default async function AdminPaymentsPage({
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div>
                     <h1 className="text-3xl font-black text-white tracking-tight mb-2">Registro de Pagos</h1>
-                    <p className="text-zinc-500 text-sm">Historial completo de suscripciones y transacciones.</p>
+                    <p className="text-zinc-400 text-sm">Historial completo de suscripciones y transacciones.</p>
                 </div>
 
                 <form className="relative group w-full md:w-80">
-                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600 group-focus-within:text-indigo-400 transition-colors" />
+                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 group-focus-within:text-indigo-400 transition-colors" />
                     <input
                         name="q"
                         defaultValue={query}
@@ -50,7 +50,7 @@ export default async function AdminPaymentsPage({
                         href={tab.value ? `/admin/payments?s=${tab.value}` : '/admin/payments'}
                         className={`pb-4 text-[10px] font-black uppercase tracking-[0.2em] transition-all relative ${(status === tab.value)
                             ? 'text-white'
-                            : 'text-zinc-600 hover:text-zinc-400'
+                            : 'text-zinc-400 hover:text-zinc-400'
                             }`}
                     >
                         {tab.name}
@@ -71,13 +71,13 @@ export default async function AdminPaymentsPage({
                                 <SortHeader field="status" label="Estado" searchParams={sp} sortBy={sortBy} order={order} />
                                 <SortHeader field="amount" label="Monto" searchParams={sp} sortBy={sortBy} order={order} />
                                 <SortHeader field="method" label="Billetera / Método" searchParams={sp} sortBy={sortBy} order={order} />
-                                <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-zinc-500 text-right">Referencia</th>
+                                <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-zinc-400 text-right">Referencia</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-white/5">
                             {payments.length === 0 ? (
                                 <tr>
-                                    <td colSpan={6} className="px-6 py-20 text-center text-zinc-600 text-sm italic">
+                                    <td colSpan={6} className="px-6 py-20 text-center text-zinc-400 text-sm italic">
                                         No se encontraron registros de pagos.
                                     </td>
                                 </tr>
@@ -94,7 +94,7 @@ export default async function AdminPaymentsPage({
                                                 <span className="text-sm font-bold text-white leading-none mb-1 group-hover:text-indigo-300 transition-colors uppercase tracking-tight">
                                                     {payment.profile?.full_name || `Usuario ${payment.user_id.slice(0, 8)}`}
                                                 </span>
-                                                <span className="text-[10px] text-zinc-500 font-medium tracking-tight">
+                                                <span className="text-[10px] text-zinc-400 font-medium tracking-tight">
                                                     {payment.profile?.email || payment.user_id}
                                                 </span>
                                             </div>
@@ -116,12 +116,12 @@ export default async function AdminPaymentsPage({
                                             </span>
                                         </td>
                                         <td className="px-6 py-5">
-                                            <span className="text-xs text-zinc-500 font-medium">
+                                            <span className="text-xs text-zinc-400 font-medium">
                                                 {payment.method}
                                             </span>
                                         </td>
                                         <td className="px-6 py-5 text-right">
-                                            <span className="text-[10px] font-mono text-zinc-600 bg-white/5 py-1 px-2 rounded-md">
+                                            <span className="text-[10px] font-mono text-zinc-400 bg-white/5 py-1 px-2 rounded-md">
                                                 {payment.external_id || '---'}
                                             </span>
                                         </td>
@@ -142,7 +142,7 @@ function SortHeader({ field, label, searchParams, sortBy, order }: any) {
     const toggleOrder = (f: string) => (sortBy === f && order === 'asc' ? 'desc' : 'asc')
 
     return (
-        <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-zinc-500 group">
+        <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-zinc-400 group">
             <Link
                 href={`/admin/payments?${new URLSearchParams({ ...searchParams, sort: field, order: toggleOrder(field) }).toString()}`}
                 className="flex items-center gap-2 hover:text-white transition-colors"

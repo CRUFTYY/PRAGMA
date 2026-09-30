@@ -13,7 +13,7 @@ export default async function AdminPricingPage() {
         <div className="space-y-10 max-w-4xl">
             <div>
                 <h1 className="text-3xl font-black text-white tracking-tight mb-2">Configuración de Suscripción</h1>
-                <p className="text-zinc-500 text-sm">Administra el modelo de negocio y comunica cambios de precio.</p>
+                <p className="text-zinc-400 text-sm">Administra el modelo de negocio y comunica cambios de precio.</p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -24,10 +24,10 @@ export default async function AdminPricingPage() {
 
                     <div className="p-8 rounded-3xl bg-zinc-900/10 border border-dashed border-white/10">
                         <div className="flex gap-4 items-start">
-                            <Info className="w-5 h-5 text-zinc-500 flex-shrink-0 mt-0.5" />
+                            <Info className="w-5 h-5 text-zinc-400 flex-shrink-0 mt-0.5" />
                             <div className="space-y-3">
                                 <h4 className="text-sm font-bold text-zinc-300">¿Cómo funciona la conversión?</h4>
-                                <p className="text-xs text-zinc-500 leading-relaxed">
+                                <p className="text-xs text-zinc-400 leading-relaxed">
                                     PRAGMA.investments utiliza una lógica de 2 capas:
                                 </p>
                                 <ul className="space-y-2">
@@ -55,7 +55,7 @@ export default async function AdminPricingPage() {
                             <Mail className="w-5 h-5 text-indigo-400" />
                         </div>
                         <h3 className="text-sm font-bold text-white mb-2">Previsualización de Email</h3>
-                        <p className="text-[10px] text-zinc-500 leading-relaxed mb-4 italic">
+                        <p className="text-[10px] text-zinc-400 leading-relaxed mb-4 italic">
                             "Hola! Te escribimos para contarte que hemos actualizado el precio de PRAGMA.investments PRO a ${priceMonthly} USD/mes..."
                         </p>
                         <TemplateEditor initialTemplate={emailTemplate} />
@@ -68,11 +68,11 @@ export default async function AdminPricingPage() {
                         <h3 className="text-sm font-bold text-white mb-2">Estado de Nodo</h3>
                         <div className="space-y-3">
                             <div className="flex justify-between items-center">
-                                <span className="text-[10px] text-zinc-500 font-medium uppercase tracking-widest">Servidor</span>
+                                <span className="text-[10px] text-zinc-400 font-medium uppercase tracking-widest">Servidor</span>
                                 <span className="text-[10px] text-emerald-400 font-bold uppercase tracking-widest">Operativo</span>
                             </div>
                             <div className="flex justify-between items-center">
-                                <span className="text-[10px] text-zinc-500 font-medium uppercase tracking-widest">Mail Node</span>
+                                <span className="text-[10px] text-zinc-400 font-medium uppercase tracking-widest">Mail Node</span>
                                 <span className="text-[10px] text-emerald-400 font-bold uppercase tracking-widest">Activo</span>
                             </div>
                         </div>

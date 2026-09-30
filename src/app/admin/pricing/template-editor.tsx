@@ -47,14 +47,14 @@ export function TemplateEditor({ initialTemplate }: { initialTemplate: string })
                     <div className="flex bg-zinc-900/50 p-1 rounded-xl border border-white/5">
                         <button
                             onClick={() => setView('EDIT')}
-                            className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-2 ${view === 'EDIT' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/20' : 'text-zinc-500 hover:text-white'}`}
+                            className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-2 ${view === 'EDIT' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/20' : 'text-zinc-400 hover:text-white'}`}
                         >
                             <Code className="w-3.5 h-3.5" />
                             Código HTML
                         </button>
                         <button
                             onClick={() => setView('PREVIEW')}
-                            className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-2 ${view === 'PREVIEW' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/20' : 'text-zinc-500 hover:text-white'}`}
+                            className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-2 ${view === 'PREVIEW' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/20' : 'text-zinc-400 hover:text-white'}`}
                         >
                             <Eye className="w-3.5 h-3.5" />
                             Previsualizar

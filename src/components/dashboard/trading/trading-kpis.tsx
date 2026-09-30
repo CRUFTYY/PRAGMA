@@ -23,12 +23,12 @@ function Stat({ label, value, sub, sign = 'neutral' }: Metric) {
     const valueColor = sign === 'pos' ? 'text-emerald-400' : sign === 'neg' ? 'text-red-400' : 'text-white'
     return (
         <div className="flex flex-col justify-between p-4 border-b border-r border-white/[0.05] last:border-r-0">
-            <p className="text-[8.5px] uppercase tracking-[0.22em] font-bold text-zinc-600 mb-2">{label}</p>
+            <p className="text-[8.5px] uppercase tracking-[0.22em] font-bold text-zinc-400 mb-2">{label}</p>
             <div>
                 <p className={cn('text-xl font-black font-mono tabular-nums tracking-tight leading-none', valueColor)}>
                     {value}
                 </p>
-                {sub && <p className="text-[10px] text-zinc-600 font-mono mt-1 leading-snug">{sub}</p>}
+                {sub && <p className="text-[10px] text-zinc-400 font-mono mt-1 leading-snug">{sub}</p>}
             </div>
         </div>
     )

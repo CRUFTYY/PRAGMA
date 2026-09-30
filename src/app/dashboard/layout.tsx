@@ -131,7 +131,7 @@ export default async function DashboardLayout({
                 <DashboardNav userEmail={user?.email} activePortfolioId={activePortfolioId} isPro={profile?.is_pro} />
 
                 {/* Main Content */}
-                <main className="flex flex-col flex-1 min-w-0 w-full overflow-x-hidden relative">
+                <main id="main-content" tabIndex={-1} className="flex flex-col flex-1 min-w-0 w-full overflow-x-hidden relative">
                     <TopHeader initialActiveId={activePortfolioId} initialAssetClass={activeAssetClass} initialHiddenClasses={initialHiddenClasses} profile={profile} />
                     <OfflineBanner />
                     {!profile?.is_pro && <UpgradeBanner />}

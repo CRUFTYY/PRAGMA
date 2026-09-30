@@ -47,7 +47,7 @@ function LeverageSection({
         <div className="p-4 bg-zinc-900/40 border border-zinc-800/50 rounded-2xl space-y-4">
             <div className="flex items-center justify-between">
                 <span className="text-[10px] uppercase tracking-widest font-bold text-amber-400/80">Apalancamiento</span>
-                <span className={cn("text-lg font-mono font-black tabular-nums leading-none", leverage > 1 ? 'text-amber-400' : 'text-zinc-600')}>
+                <span className={cn("text-lg font-mono font-black tabular-nums leading-none", leverage > 1 ? 'text-amber-400' : 'text-zinc-400')}>
                     {leverage}x
                 </span>
             </div>
@@ -64,7 +64,7 @@ function LeverageSection({
                                 ? v === 1
                                     ? 'bg-zinc-700 text-white'
                                     : 'bg-amber-500/25 text-amber-400 ring-1 ring-amber-500/40'
-                                : 'bg-zinc-800/60 text-zinc-500 hover:text-zinc-300 hover:bg-zinc-700/60'
+                                : 'bg-zinc-800/60 text-zinc-400 hover:text-zinc-300 hover:bg-zinc-700/60'
                         )}
                     >
                         {v}x
@@ -90,7 +90,7 @@ function LeverageSection({
             {leverage > 1 && (
                 <div className="pt-2 border-t border-zinc-800/50 space-y-2">
                     <label className="text-[10px] uppercase tracking-widest font-bold text-red-400/70">
-                        Precio de Liquidación <span className="text-zinc-600 normal-case tracking-normal">(opcional)</span>
+                        Precio de Liquidación <span className="text-zinc-400 normal-case tracking-normal">(opcional)</span>
                     </label>
                     <input
                         type="number"
@@ -101,7 +101,7 @@ function LeverageSection({
                         onChange={e => onLiquidationChange(e.target.value)}
                     />
                     <label className="text-[10px] uppercase tracking-widest font-bold text-emerald-400/70 pt-1 block">
-                        Agregar margen extra <span className="text-zinc-600 normal-case tracking-normal">(opcional)</span>
+                        Agregar margen extra <span className="text-zinc-400 normal-case tracking-normal">(opcional)</span>
                     </label>
                     <input
                         type="number"
@@ -111,7 +111,7 @@ function LeverageSection({
                         value={addedMargin}
                         onChange={e => onAddedMarginChange(e.target.value)}
                     />
-                    <p className="text-[9px] text-zinc-600 leading-relaxed">
+                    <p className="text-[9px] text-zinc-400 leading-relaxed">
                         Colateral adicional al margen del nocional. Se registra como un aporte aparte que aumenta el equity y descuenta de tu liquidez.
                     </p>
                 </div>
@@ -274,7 +274,7 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
                     <button
                         type="button"
                         onClick={onClose}
-                        className="p-2 rounded-xl text-zinc-600 hover:text-white hover:bg-zinc-800/60 transition-all"
+                        className="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800/60 transition-all"
                     >
                         <X className="w-4 h-4" />
                     </button>
@@ -452,7 +452,7 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
                                                 "flex items-center gap-1.5 px-4 py-2 text-xs font-bold transition-all",
                                                 !isShort
                                                     ? 'bg-emerald-500/15 text-emerald-400 border-r border-emerald-500/20'
-                                                    : 'bg-zinc-900 text-zinc-500 hover:text-zinc-300 border-r border-zinc-700/50'
+                                                    : 'bg-zinc-900 text-zinc-400 hover:text-zinc-300 border-r border-zinc-700/50'
                                             )}
                                         >
                                             <TrendingUp className="w-3.5 h-3.5" />
@@ -465,7 +465,7 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
                                                 "flex items-center gap-1.5 px-4 py-2 text-xs font-bold transition-all",
                                                 isShort
                                                     ? 'bg-red-500/15 text-red-400'
-                                                    : 'bg-zinc-900 text-zinc-500 hover:text-zinc-300'
+                                                    : 'bg-zinc-900 text-zinc-400 hover:text-zinc-300'
                                             )}
                                         >
                                             <TrendingDown className="w-3.5 h-3.5" />
@@ -486,7 +486,7 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
                                             "ml-auto flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition-all",
                                             useLeverage
                                                 ? "bg-amber-500/15 border-amber-500/30 text-amber-300 hover:bg-amber-500/20"
-                                                : "bg-zinc-800/60 border-zinc-700/50 text-zinc-500 hover:text-zinc-300 hover:border-zinc-600"
+                                                : "bg-zinc-800/60 border-zinc-700/50 text-zinc-400 hover:text-zinc-300 hover:border-zinc-600"
                                         )}
                                     >
                                         <Zap className="w-3.5 h-3.5" />
@@ -565,9 +565,9 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
                                                 ? 'Descontar costo de la liquidez'
                                                 : 'Descontar de la liquidez'}
                                         </span>
-                                        <Info className="w-3.5 h-3.5 text-zinc-500" />
+                                        <Info className="w-3.5 h-3.5 text-zinc-400" />
                                     </div>
-                                    <p className="text-xs text-zinc-500 leading-relaxed">
+                                    <p className="text-xs text-zinc-400 leading-relaxed">
                                         {txType === 'ADJUSTMENT'
                                             ? 'Si se activa, el ajuste se sumará como efectivo disponible en tu billetera. Si no, solo afectará el ROI histórico.'
                                             : txType === 'DEPOSIT'
@@ -583,21 +583,21 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
                                     {useLeverage && leverage > 1 ? (
                                         <>
                                             <div className="flex justify-between items-center">
-                                                <span className="text-[10px] uppercase tracking-widest text-zinc-500 font-bold">Margen Requerido</span>
+                                                <span className="text-[10px] uppercase tracking-widest text-zinc-400 font-bold">Margen Requerido</span>
                                                 <span className="text-sm font-mono font-bold text-amber-300">
                                                     ${estimatedMargin!.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {currency}
                                                 </span>
                                             </div>
                                             <div className="flex justify-between items-center mt-1">
-                                                <span className="text-[10px] uppercase tracking-widest text-zinc-600 font-bold">Nocional ({leverage}x)</span>
-                                                <span className="text-xs font-mono text-zinc-500">
+                                                <span className="text-[10px] uppercase tracking-widest text-zinc-400 font-bold">Nocional ({leverage}x)</span>
+                                                <span className="text-xs font-mono text-zinc-400">
                                                     ${estimatedNocional.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {currency}
                                                 </span>
                                             </div>
                                         </>
                                     ) : (
                                         <div className="flex justify-between items-center">
-                                            <span className="text-[10px] uppercase tracking-widest text-zinc-500 font-bold">Costo Estimado</span>
+                                            <span className="text-[10px] uppercase tracking-widest text-zinc-400 font-bold">Costo Estimado</span>
                                             <span className="text-sm font-mono font-bold text-white">
                                                 ${estimatedNocional.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {currency}
                                             </span>

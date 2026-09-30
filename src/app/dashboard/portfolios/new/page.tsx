@@ -56,7 +56,7 @@ export default function NewPortfolioPage() {
         <div className="max-w-md mx-auto mt-10">
             <div className="mb-8">
                 <h1 className="text-2xl font-bold text-white">Nuevo Portafolio</h1>
-                <p className="text-sm text-zinc-500 mt-1">Agrupá tus inversiones por broker, wallet o estrategia.</p>
+                <p className="text-sm text-zinc-400 mt-1">Agrupá tus inversiones por broker, wallet o estrategia.</p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-5">
@@ -102,7 +102,7 @@ export default function NewPortfolioPage() {
                         <option value="EUR">EUR — Euro</option>
                         <option value="ARS">ARS — Peso Argentino</option>
                     </select>
-                    <p className="text-xs text-zinc-600">
+                    <p className="text-xs text-zinc-400">
                         Define el denominador para calcular rendimientos y PnL en este portafolio.
                     </p>
                 </div>

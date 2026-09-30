@@ -67,7 +67,7 @@ export function UpgradeBanner() {
               </Link>
               <button
                 onClick={dismiss}
-                className="text-zinc-500 hover:text-zinc-300 transition-colors p-0.5 rounded"
+                className="text-zinc-400 hover:text-zinc-300 transition-colors p-0.5 rounded"
                 aria-label="Cerrar"
               >
                 <X className="w-3.5 h-3.5" />

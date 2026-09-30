@@ -77,7 +77,7 @@ export function NotificationBell() {
                 </div>
                 <div className="max-h-[350px] overflow-y-auto p-2 custom-scrollbar">
                     {notifications.length === 0 ? (
-                        <div className="py-12 text-center text-zinc-600 text-xs italic">
+                        <div className="py-12 text-center text-zinc-400 text-xs italic">
                             No tienes notificaciones pendientes.
                         </div>
                     ) : (
@@ -87,8 +87,8 @@ export function NotificationBell() {
                                 className={`p-4 rounded-2xl mb-1 transition-all border ${!n.is_read ? 'bg-white/5 border-white/10' : 'hover:bg-white/5 border-transparent opacity-60 hover:opacity-100'}`}
                             >
                                 <h4 className="font-bold text-xs text-zinc-200">{n.title}</h4>
-                                <p className="text-[11px] text-zinc-500 mt-1 leading-relaxed">{n.message}</p>
-                                <div className="mt-2 text-[10px] text-zinc-600 font-medium uppercase tracking-wide">
+                                <p className="text-[11px] text-zinc-400 mt-1 leading-relaxed">{n.message}</p>
+                                <div className="mt-2 text-[10px] text-zinc-400 font-medium uppercase tracking-wide">
                                     {new Date(n.created_at).toLocaleDateString()}
                                 </div>
                             </div>

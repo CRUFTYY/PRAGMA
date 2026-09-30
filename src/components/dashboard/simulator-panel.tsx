@@ -88,7 +88,7 @@ export function SimulatorPanel({ initialPositions }: SimulatorPanelProps) {
                     className={`fixed bottom-6 right-6 p-0 w-14 h-14 rounded-full z-40 flex items-center justify-center border border-white/20 transition-all ${
                         (!active && !isOpen)
                             ? 'bg-gradient-to-tr from-blue-600 to-indigo-600 text-white shadow-[0_0_20px_rgba(37,99,235,0.5)] cursor-pointer'
-                            : 'bg-zinc-800 text-zinc-500 cursor-not-allowed opacity-40'
+                            : 'bg-zinc-800 text-zinc-400 cursor-not-allowed opacity-40'
                     }`}
                     id="tour-simulator-trigger"
                     title="Simular Escenarios"
@@ -141,7 +141,7 @@ export function SimulatorPanel({ initialPositions }: SimulatorPanelProps) {
 
                             {/* Macro Scenarios */}
                             <div className="space-y-4">
-                                <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-2">Variables Macro</p>
+                                <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-2">Variables Macro</p>
 
                                 <div className="space-y-1">
                                     <div className="flex justify-between items-center mb-1">
@@ -153,7 +153,7 @@ export function SimulatorPanel({ initialPositions }: SimulatorPanelProps) {
                                             {adjustments['USD_RATE'] > 0 && <span className="text-[10px] text-emerald-500/70 ml-8 mt-0.5">Valor forzado manualmente</span>}
                                         </div>
                                         <div className="relative group">
-                                            <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] text-zinc-500">$</span>
+                                            <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] text-zinc-400">$</span>
                                             <input
                                                 type="number"
                                                 step="any"
@@ -178,7 +178,7 @@ export function SimulatorPanel({ initialPositions }: SimulatorPanelProps) {
 
                             {/* Micro Scenarios */}
                             <div className="pt-2">
-                                <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-3">Impacto en Top Activos</p>
+                                <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-3">Impacto en Top Activos</p>
                                 <div className="space-y-3">
                                     {topAssets.map(asset => {
                                         const currentPrice = prices[asset.symbol] || asset.averageCost || 0
@@ -192,9 +192,9 @@ export function SimulatorPanel({ initialPositions }: SimulatorPanelProps) {
                                                         <span className="text-xs font-bold text-zinc-200">{asset.symbol}</span>
                                                     </div>
                                                     <div className="flex items-center gap-2">
-                                                        <span className="text-[9px] text-zinc-500 font-mono uppercase">Precio Obj.</span>
+                                                        <span className="text-[9px] text-zinc-400 font-mono uppercase">Precio Obj.</span>
                                                         <div className="relative">
-                                                            <span className="absolute left-1.5 top-1/2 -translate-y-1/2 text-[8px] text-zinc-600">$</span>
+                                                            <span className="absolute left-1.5 top-1/2 -translate-y-1/2 text-[8px] text-zinc-400">$</span>
                                                             <input
                                                                 type="number"
                                                                 step="any"
@@ -290,7 +290,7 @@ function SimulationSlider({ icon, label, value, onChange, colorClass, compact = 
                         <div 
                             title="Haz clic para escribir un número manual"
                             onClick={() => { setIsEditing(true); setEditValue(value.toString()) }}
-                            className={cn("font-mono text-xs font-bold bg-white/5 px-1.5 py-0.5 rounded cursor-pointer hover:bg-white/10 transition-colors", value !== 0 ? textColor : "text-zinc-600")}
+                            className={cn("font-mono text-xs font-bold bg-white/5 px-1.5 py-0.5 rounded cursor-pointer hover:bg-white/10 transition-colors", value !== 0 ? textColor : "text-zinc-400")}
                         >
                             {value > 0 ? '+' : ''}{value.toFixed(1)}%
                         </div>
@@ -348,7 +348,7 @@ function SimulationSlider({ icon, label, value, onChange, colorClass, compact = 
                             <div 
                                 title="Editar"
                                 onClick={() => { setIsEditing(true); setEditValue(value.toString()) }}
-                                className={cn("font-mono text-[10px] font-bold cursor-pointer hover:underline bg-[#050505] px-1 rounded", value !== 0 ? textColor : "text-zinc-600")}
+                                className={cn("font-mono text-[10px] font-bold cursor-pointer hover:underline bg-[#050505] px-1 rounded", value !== 0 ? textColor : "text-zinc-400")}
                             >
                                 {value > 0 ? '+' : ''}{value.toFixed(1)}%
                             </div>
@@ -357,7 +357,7 @@ function SimulationSlider({ icon, label, value, onChange, colorClass, compact = 
                 )}
             </div>
             {!compact && (
-                <div className="flex justify-between text-[8px] text-zinc-600 font-mono uppercase px-1">
+                <div className="flex justify-between text-[8px] text-zinc-400 font-mono uppercase px-1">
                     <span>-100%</span>
                     <span>0%</span>
                     <span>+100%</span>

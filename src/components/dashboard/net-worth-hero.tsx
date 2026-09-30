@@ -154,7 +154,7 @@ export const NetWorthHero = memo(function NetWorthHero({
                             <motion.button
                                 onClick={() => setCurrency('USD')}
                                 whileTap={{ scale: 0.95 }}
-                                className={`px-3 h-full text-xs font-bold transition-colors duration-[var(--transition-fast)] flex items-center justify-center focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] ${currency === 'USD' ? 'text-white bg-white/10' : 'text-zinc-500 hover:text-white hover:bg-[var(--btn-bg-hover)]'}`}
+                                className={`px-3 h-full text-xs font-bold transition-colors duration-[var(--transition-fast)] flex items-center justify-center focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] ${currency === 'USD' ? 'text-white bg-white/10' : 'text-zinc-400 hover:text-white hover:bg-[var(--btn-bg-hover)]'}`}
                             >
                                 USD
                             </motion.button>
@@ -162,7 +162,7 @@ export const NetWorthHero = memo(function NetWorthHero({
                             <motion.button
                                 onClick={() => setCurrency('ARS')}
                                 whileTap={{ scale: 0.95 }}
-                                className={`px-3 h-full text-xs font-bold transition-colors duration-[var(--transition-fast)] flex items-center justify-center focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] ${currency === 'ARS' ? 'text-blue-400 bg-white/10' : 'text-zinc-500 hover:text-white hover:bg-[var(--btn-bg-hover)]'}`}
+                                className={`px-3 h-full text-xs font-bold transition-colors duration-[var(--transition-fast)] flex items-center justify-center focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] ${currency === 'ARS' ? 'text-blue-400 bg-white/10' : 'text-zinc-400 hover:text-white hover:bg-[var(--btn-bg-hover)]'}`}
                             >
                                 ARS
                             </motion.button>
@@ -198,7 +198,7 @@ export const NetWorthHero = memo(function NetWorthHero({
 
             {/* Historical Variations (Dynamic) */}
             <motion.div variants={itemVariants} className="relative z-10 mt-6 pt-5 border-t border-white/[0.06] flex flex-wrap gap-3 items-center">
-                <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider mr-2">Variación</span>
+                <span className="text-[10px] text-zinc-400 font-bold uppercase tracking-wider mr-2">Variación</span>
                 
                 {!isPro ? (
                     <Link href="/pricing" className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 backdrop-blur-md transition-colors hover:bg-indigo-500/20">

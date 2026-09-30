@@ -313,7 +313,7 @@ export default function InvitationsPage() {
                     <p className="text-sm text-slate-400 mt-2">{code.description}</p>
                   )}
                   {code.expires_at && (
-                    <p className="text-xs text-slate-500 mt-1">
+                    <p className="text-xs text-slate-400 mt-1">
                       Expira: {new Date(code.expires_at).toLocaleDateString('es-AR')}
                     </p>
                   )}

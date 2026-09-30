@@ -74,7 +74,7 @@ export default function LeakFinderPage() {
             <span>Optimizador de Capital</span>
           </div>
           <h1 className="text-4xl lg:text-6xl font-black tracking-tight">Leak Finder.</h1>
-          <p className="text-zinc-500 max-w-2xl text-lg leading-relaxed">
+          <p className="text-zinc-400 max-w-2xl text-lg leading-relaxed">
             Identifica tus "fugas" de dinero y visualiza cuánto tendrías si las invirtieras en el mercado hoy mismo.
             El costo de oportunidad es la diferencia entre la riqueza y la supervivencia.
           </p>
@@ -90,7 +90,7 @@ export default function LeakFinderPage() {
               </h2>
               <form onSubmit={addLeak} className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div className="md:col-span-2">
-                  <label className="block text-[10px] uppercase tracking-widest text-zinc-600 font-bold mb-2">Nombre del Gasto</label>
+                  <label className="block text-[10px] uppercase tracking-widest text-zinc-400 font-bold mb-2">Nombre del Gasto</label>
                   <input
                     type="text"
                     value={newName}
@@ -100,7 +100,7 @@ export default function LeakFinderPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] uppercase tracking-widest text-zinc-600 font-bold mb-2">Monto (USD)</label>
+                  <label className="block text-[10px] uppercase tracking-widest text-zinc-400 font-bold mb-2">Monto (USD)</label>
                   <input
                     type="number"
                     value={newAmount || ''}
@@ -110,7 +110,7 @@ export default function LeakFinderPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] uppercase tracking-widest text-zinc-600 font-bold mb-2">Frecuencia</label>
+                  <label className="block text-[10px] uppercase tracking-widest text-zinc-400 font-bold mb-2">Frecuencia</label>
                   <select
                     value={newFreq}
                     onChange={e => setNewFreq(e.target.value as Frequency)}
@@ -128,7 +128,7 @@ export default function LeakFinderPage() {
             </section>
 
             <section className="space-y-4">
-              <h3 className="text-sm font-bold text-zinc-600 uppercase tracking-widest">Tus Fugas Detectadas ({leaks.length})</h3>
+              <h3 className="text-sm font-bold text-zinc-400 uppercase tracking-widest">Tus Fugas Detectadas ({leaks.length})</h3>
               <div className="space-y-3">
                 <AnimatePresence mode="popLayout">
                   {leaks.map((l) => (
@@ -146,14 +146,14 @@ export default function LeakFinderPage() {
                         </div>
                         <div>
                           <h4 className="font-bold text-white">{l.name}</h4>
-                          <span className="text-[10px] text-zinc-500 uppercase font-black">{l.frequency}</span>
+                          <span className="text-[10px] text-zinc-400 uppercase font-black">{l.frequency}</span>
                         </div>
                       </div>
                       <div className="flex items-center gap-6">
                         <span className="text-xl font-black text-red-400">-{formatCurrency(l.amount)}</span>
                         <button
                           onClick={() => removeLeak(l.id)}
-                          className="p-2 rounded-xl bg-white/5 text-zinc-600 hover:text-red-500 hover:bg-red-500/10 transition-all opacity-0 group-hover:opacity-100"
+                          className="p-2 rounded-xl bg-white/5 text-zinc-400 hover:text-red-500 hover:bg-red-500/10 transition-all opacity-0 group-hover:opacity-100"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -163,7 +163,7 @@ export default function LeakFinderPage() {
                 </AnimatePresence>
                 {leaks.length === 0 && (
                   <div className="p-12 text-center border border-dashed border-white/10 rounded-[32px]">
-                    <p className="text-zinc-600 italic">No hay fugas registradas. ¡Tu flujo de caja parece sano!</p>
+                    <p className="text-zinc-400 italic">No hay fugas registradas. ¡Tu flujo de caja parece sano!</p>
                   </div>
                 )}
               </div>
@@ -197,7 +197,7 @@ export default function LeakFinderPage() {
                       <item.icon className="w-5 h-5" />
                     </div>
                     <div>
-                      <span className="text-xs text-zinc-500 font-bold block uppercase tracking-widest">En {item.years} años</span>
+                      <span className="text-xs text-zinc-400 font-bold block uppercase tracking-widest">En {item.years} años</span>
                       <span className={`text-2xl font-black ${item.color}`}>{formatCurrency(item.value)}</span>
                     </div>
                   </div>

@@ -126,10 +126,10 @@ export function WealthProjection({ initialWealth, currency = 'USD' }: WealthProj
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {/* Controls */}
                 <div className="space-y-4 bg-zinc-900/50 p-4 rounded-xl border border-zinc-800">
-                    <p className="text-[10px] text-zinc-500 italic mb-2">Haz clic en los números para editarlos directamente.</p>
+                    <p className="text-[10px] text-zinc-400 italic mb-2">Haz clic en los números para editarlos directamente.</p>
                     
                     <div>
-                        <label className="text-xs text-zinc-500 font-bold uppercase flex items-center gap-2 mb-2">
+                        <label className="text-xs text-zinc-400 font-bold uppercase flex items-center gap-2 mb-2">
                             <TrendingUp className="w-3 h-3 text-emerald-400" /> Aporte Inicial
                         </label>
                         <div className="flex items-center gap-2">
@@ -152,7 +152,7 @@ export function WealthProjection({ initialWealth, currency = 'USD' }: WealthProj
                     </div>
 
                     <div>
-                        <label className="text-xs text-zinc-500 font-bold uppercase flex items-center gap-2 mb-2">
+                        <label className="text-xs text-zinc-400 font-bold uppercase flex items-center gap-2 mb-2">
                             <DollarSign className="w-3 h-3" /> Aporte Mensual
                         </label>
                         <div className="flex items-center gap-2">
@@ -174,7 +174,7 @@ export function WealthProjection({ initialWealth, currency = 'USD' }: WealthProj
                     </div>
 
                     <div>
-                        <label className="text-xs text-zinc-500 font-bold uppercase flex items-center gap-2 mb-2">
+                        <label className="text-xs text-zinc-400 font-bold uppercase flex items-center gap-2 mb-2">
                             <Calendar className="w-3 h-3" /> Plazo (Años)
                         </label>
                         <div className="flex items-center gap-2">
@@ -195,7 +195,7 @@ export function WealthProjection({ initialWealth, currency = 'USD' }: WealthProj
                     </div>
 
                     <div>
-                        <label className="text-xs text-zinc-500 font-bold uppercase flex items-center gap-2 mb-2">
+                        <label className="text-xs text-zinc-400 font-bold uppercase flex items-center gap-2 mb-2">
                             <Percent className="w-3 h-3" /> Retorno Anual
                         </label>
                         <div className="flex items-center gap-2">
@@ -220,7 +220,7 @@ export function WealthProjection({ initialWealth, currency = 'USD' }: WealthProj
                 {/* Summary Cards */}
                 <div className="md:col-span-2 grid grid-cols-2 gap-4">
                     <div className="bg-zinc-900 p-4 rounded-xl border border-zinc-800 flex flex-col justify-between">
-                        <span className="text-zinc-500 text-xs uppercase font-bold">Total Proyectado</span>
+                        <span className="text-zinc-400 text-xs uppercase font-bold">Total Proyectado</span>
                         <span className="text-3xl font-bold text-white tracking-tighter">
                             {formatValue(finalValue, currency)}
                         </span>
@@ -229,23 +229,23 @@ export function WealthProjection({ initialWealth, currency = 'USD' }: WealthProj
                                 <TrendingUp className="w-3 h-3" /> Futuro
                             </span>
                             {isARS && (
-                                <span className="text-[10px] text-zinc-500 font-mono">
+                                <span className="text-[10px] text-zinc-400 font-mono">
                                     ≈ USD ${new Intl.NumberFormat('en-US').format(Math.round(finalValue / mepRate))}
                                 </span>
                             )}
                         </div>
                     </div>
                     <div className="bg-zinc-900 p-4 rounded-xl border border-zinc-800 flex flex-col justify-between">
-                        <span className="text-zinc-500 text-xs uppercase font-bold">Interés Compuesto</span>
+                        <span className="text-zinc-400 text-xs uppercase font-bold">Interés Compuesto</span>
                         <span className="text-3xl font-bold text-blue-400 tracking-tighter">
                             +{formatValue(finalInterest, currency)}
                         </span>
                         <div className="flex flex-col gap-0.5">
-                            <span className="text-xs text-zinc-500">
+                            <span className="text-xs text-zinc-400">
                                 Dinero generado por tu dinero
                             </span>
                             {isARS && (
-                                <span className="text-[10px] text-zinc-500 font-mono">
+                                <span className="text-[10px] text-zinc-400 font-mono">
                                     ≈ USD ${new Intl.NumberFormat('en-US').format(Math.round(finalInterest / mepRate))}
                                 </span>
                             )}
@@ -311,11 +311,11 @@ export function WealthProjection({ initialWealth, currency = 'USD' }: WealthProj
             <div className="flex items-center justify-center gap-6 pt-2">
                 <div className="flex items-center gap-1.5">
                     <div className="w-2.5 h-2.5 rounded-full bg-blue-400"></div>
-                    <span className="text-[10px] text-zinc-500 font-medium uppercase tracking-wider">Total Proyectado</span>
+                    <span className="text-[10px] text-zinc-400 font-medium uppercase tracking-wider">Total Proyectado</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                     <div className="w-2.5 h-2.5 rounded-full bg-green-400"></div>
-                    <span className="text-[10px] text-zinc-500 font-medium uppercase tracking-wider">Capital Aportado</span>
+                    <span className="text-[10px] text-zinc-400 font-medium uppercase tracking-wider">Capital Aportado</span>
                 </div>
             </div>
         </div>

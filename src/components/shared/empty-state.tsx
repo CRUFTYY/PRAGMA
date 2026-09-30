@@ -38,7 +38,7 @@ export function EmptyState({
           <Icon className="w-6 h-6 text-zinc-400" />
         </EmptyMedia>
         <EmptyTitle className="mt-2 text-zinc-100">{title}</EmptyTitle>
-        <EmptyDescription className="text-zinc-500 max-w-sm mx-auto">
+        <EmptyDescription className="text-zinc-400 max-w-sm mx-auto">
           {description}
         </EmptyDescription>
       </EmptyHeader>

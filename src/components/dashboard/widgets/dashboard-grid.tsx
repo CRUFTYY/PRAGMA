@@ -170,7 +170,7 @@ export const DashboardGrid = memo(function DashboardGrid({ metricsData, allocati
                                         <div className="space-y-6">
                                             <div className="flex items-center justify-between">
                                                 <h4 className="text-xs font-bold uppercase tracking-widest text-emerald-400">Análisis de Fugas</h4>
-                                                <Link href="/dashboard/leak-finder" className="text-[10px] font-bold uppercase tracking-widest text-zinc-500 hover:text-white transition-colors">
+                                                <Link href="/dashboard/leak-finder" className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 hover:text-white transition-colors">
                                                     Abrir Herramienta Full →
                                                 </Link>
                                             </div>

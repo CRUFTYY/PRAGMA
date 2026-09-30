@@ -131,7 +131,7 @@ export default function BitacoraPage() {
                             >
                                 <div className="text-5xl font-black text-white/5">{item.step}</div>
                                 <h3 className="text-sm font-bold text-white">{item.title}</h3>
-                                <p className="text-xs text-zinc-500 leading-relaxed">{item.description}</p>
+                                <p className="text-xs text-zinc-400 leading-relaxed">{item.description}</p>
                                 {index < process.length - 1 && (
                                     <div className="hidden md:block absolute top-8 -right-3 w-6 h-px bg-white/10" />
                                 )}

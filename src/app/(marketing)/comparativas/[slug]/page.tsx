@@ -25,22 +25,24 @@ type ComparativaConfig = {
     paragraphs: string[]
     closing: string
     datePublished: string
+    /** false para productos de terceros con nombre propio: no afirmamos nada sobre sus funciones. */
+    showCompetitorColumn?: boolean
 }
 
 export const comparativas: Record<string, ComparativaConfig> = {
     'alternativa-a-delta-app': {
         competitorName: 'Delta App',
         accentColor: 'blue',
-        title: 'PRAGMA.investments vs Delta App — La Alternativa Definitiva',
+        title: 'PRAGMA.investments y Delta App — Comparativa de enfoque',
         metaTitle: 'Alternativa a Delta App para Inversores: comparativa — PRAGMA.investments',
-        description: 'Si buscás una alternativa a Delta App, PRAGMA.investments ofrece gobernanza sistémica, Stress Testing macroeconómico y Bitácoras de Tesis que ningún otro tracker financiero incluye.',
-        ogTitle: 'PRAGMA.investments vs Delta App — Comparativa Completa',
+        description: 'Si buscás una alternativa a Delta App, PRAGMA.investments ofrece gobernanza sistémica, Stress Testing macroeconómico y Bitácoras de Tesis.',
+        ogTitle: 'PRAGMA.investments y Delta App — Comparativa',
         keywords: [
-            'alternativa a delta app', 'alternativa a blockfolio', 'mejor tracker financiero',
-            'tracker de portafolio argentina', 'mejor que delta app', 'pragma vs delta',
+            'alternativa a delta app', 'alternativa a blockfolio',
+            'tracker de portafolio argentina', 'pragma vs delta',
             'software gestión patrimonial', 'tracker crypto acciones argentina',
         ],
-        subtitle: 'Delta es excelente para conocer el precio de una moneda. PRAGMA.investments es esencial para gobernar tu estrategia financiera a largo plazo.',
+        subtitle: 'Delta está pensada para seguir precios. PRAGMA.investments se enfoca en registrar y auditar tu estrategia financiera a largo plazo.',
         tableTitle: 'Funcionalidad',
         rows: [
             { feature: 'Rastreo de precios cripto y acciones en tiempo real', competitor: true, pragma: true },
@@ -53,12 +55,13 @@ export const comparativas: Record<string, ComparativaConfig> = {
         ],
         h2: 'Más que un tracker de precios, un sistema de gobernanza',
         paragraphs: [
-            'Apps como Delta o Blockfolio democratizaron el seguimiento de criptomonedas y acciones. Sin embargo, su enfoque radica primariamente en notificar sobre precios de mercado. Esto alimenta la <strong>dopamina transaccional</strong> y promueve mirar la pantalla decenas de veces al día sin ejecutar un plan real. El antídoto es la <a href="/blog/por-que-inversores-pierden-sin-gobernanza">gobernanza de capital sistémica</a>.',
-            'PRAGMA.investments, al integrar el mercado cambiario paralelo argentino (Dólar CCL / MEP / Blue) con un motor de simulación profundo y una Bitácora de Tesis obligatoria, permite pasar de un rol pasivo a un rol <strong>completamente auditable</strong>. Cada decisión queda registrada con su justificación, horizonte temporal y nivel de convicción.',
-            'El inversor serio no necesita ver el precio de Bitcoin 50 veces al día. Necesita saber si su portafolio sobreviviría una caída del 40% en cripto combinada con una devaluación del 30% del peso argentino. Eso solo lo resuelve un simulador de escenarios, no una app de notificaciones de precios.',
+            'Las apps de seguimiento de precios, como Delta, facilitaron el seguimiento de criptomonedas y acciones. Nuestro enfoque es distinto: en lugar de centrarnos en la cotización del momento, ayudamos a registrar y revisar las decisiones. Esa es la idea detrás de la <a href="/blog/por-que-inversores-pierden-sin-gobernanza">gobernanza de capital sistémica</a>.',
+            'PRAGMA.investments, al integrar el mercado cambiario paralelo argentino (Dólar CCL / MEP / Blue) con un motor de simulación profundo y una Bitácora de Tesis obligatoria, busca facilitar un seguimiento más <strong>auditable</strong> de tus decisiones. Cada decisión puede quedar registrada con su justificación, horizonte temporal y nivel de convicción.',
+            'Además del precio actual, puede resultar útil evaluar cómo se comportaría un portafolio ante escenarios adversos, por ejemplo una caída del 40% en cripto combinada con una devaluación del peso. Para eso PRAGMA.investments ofrece un simulador de escenarios. Es una simulación ilustrativa y no una predicción.',
         ],
-        closing: 'Si tu objetivo es pasar de observador de mercado a gobernante de tu propio capital, PRAGMA.investments es la única alternativa real a Delta App.',
+        closing: 'Si tu objetivo es pasar de observador de mercado a gobernante de tu propio capital, PRAGMA.investments puede ser una alternativa a considerar.',
         datePublished: '2026-01-01T00:00:00Z',
+        showCompetitorColumn: false,
     },
 
     'pragma-vs-portfolio-performance': {
@@ -71,7 +74,7 @@ export const comparativas: Record<string, ComparativaConfig> = {
         keywords: [
             'pragma vs portfolio performance', 'alternativa a portfolio performance',
             'tracker portafolio nube', 'portfolio performance argentina',
-            'mejor que portfolio performance', 'portfolio manager online argentina',
+            'portfolio manager online argentina',
             'software gestión inversiones online',
         ],
         subtitle: 'Portfolio Performance te da control total desde tu escritorio. PRAGMA.investments te da el mismo poder analítico desde cualquier dispositivo, con datos automáticos y Stress Testing integrado.',
@@ -86,14 +89,15 @@ export const comparativas: Record<string, ComparativaConfig> = {
             { feature: 'Métricas de riesgo avanzadas (Sharpe, Alpha, Beta)', competitor: 'Limitado', pragma: true },
             { feature: 'Interfaz moderna y sin configuración compleja', competitor: false, pragma: true },
         ],
-        h2: 'El poder de Portfolio Performance sin la complejidad de instalación',
+        h2: 'Portfolio Performance y PRAGMA.investments: dos enfoques',
         paragraphs: [
-            'Portfolio Performance es una aplicación de escritorio Java de código abierto, ampliamente respetada por su profundidad analítica. Sin embargo, requiere instalación local, configuración técnica considerable, y depende de importaciones manuales de precios o feeds de datos que frecuentemente fallan o requieren actualizaciones.',
-            'Para el inversor argentino esto representa un obstáculo adicional: configurar tipos de cambio Blue/<a href="/blog/dolar-mep-vs-ccl-diferencias">MEP/CCL</a>, <a href="/blog/cedears-guia-completa-2026">CEDEARs</a> y bonos soberanos en Portfolio Performance es una tarea técnica no documentada que consume horas. PRAGMA.investments resuelve todo eso de fábrica, con datos de tipos de cambio argentinos en tiempo real integrados en la plataforma.',
-            'Más importante aún: Portfolio Performance no tiene un <strong>Simulador de Escenarios Macroeconómicos</strong> ni una <strong>Bitácora de Tesis</strong>. Puede decirte cómo le fue a tu portafolio históricamente, pero no puede simular qué pasaría si el peso se devalúa un 50% o si Bitcoin cae a los 20.000 USD mañana.',
+            'Portfolio Performance es una aplicación de escritorio Java de código abierto, ampliamente respetada por su profundidad analítica. Es una aplicación que se instala localmente; PRAGMA.investments, en cambio, funciona desde el navegador.',
+            'Para el inversor argentino esto representa un obstáculo adicional: configurar tipos de cambio Blue/<a href="/blog/dolar-mep-vs-ccl-diferencias">MEP/CCL</a>, <a href="/blog/cedears-guia-completa-2026">CEDEARs</a> y bonos soberanos en Portfolio Performance puede requerir configuración adicional. PRAGMA.investments incluye de fábrica los tipos de cambio argentinos (Blue, MEP, CCL) con actualización periódica, sujeta a la disponibilidad de sus fuentes de datos.',
+            'PRAGMA.investments incluye un <strong>Simulador de Escenarios Macroeconómicos</strong> y una <strong>Bitácora de Tesis</strong>. Son simulaciones ilustrativas basadas en supuestos, no predicciones. Te recomendamos revisar las funciones actuales de cada producto en sus sitios oficiales.',
         ],
-        closing: 'Si valorás Portfolio Performance pero querés analítica en la nube, datos automáticos y Stress Testing real para el mercado argentino, PRAGMA.investments es la evolución natural.',
+        closing: 'Si valorás Portfolio Performance pero preferís analítica desde el navegador y Stress Testing para el mercado argentino, PRAGMA.investments puede ser una opción.',
         datePublished: '2026-01-15T00:00:00Z',
+        showCompetitorColumn: false,
     },
 
     'por-que-excel-no-alcanza': {
@@ -116,10 +120,10 @@ export const comparativas: Record<string, ComparativaConfig> = {
             { feature: 'Actualización de precios en tiempo real', competitor: false, pragma: true },
             { feature: 'Simulador de escenarios macroeconómicos', competitor: false, pragma: true },
             { feature: 'Bitácora de tesis con auditoría', competitor: false, pragma: true },
-            { feature: 'Métricas de riesgo (Sharpe, Alpha, Beta, Volatilidad)', competitor: 'Solo expertos en fórmulas', pragma: true },
+            { feature: 'Métricas de riesgo (Sharpe, Alpha, Beta, Volatilidad)', competitor: 'Requiere fórmulas propias', pragma: true },
             { feature: 'Escalabilidad con 50+ activos', competitor: 'Muy difícil', pragma: true },
             { feature: 'Exportación de reportes profesionales PDF', competitor: 'Manual y tedioso', pragma: true },
-            { feature: 'Errores humanos en cálculos', competitor: 'Alto riesgo', pragma: 'Eliminado' },
+            { feature: 'Errores humanos en cálculos', competitor: 'Depende del usuario', pragma: 'Menor riesgo' },
             { feature: 'Tipos de cambio argentinos (MEP/CCL/Blue)', competitor: false, pragma: true },
         ],
         h2: 'El problema no es Excel. El problema es seguir usándolo cuando el patrimonio escala.',
@@ -199,6 +203,7 @@ export default async function ComparativaPage({ params }: Props) {
     if (!data) notFound()
 
     const colors = colorMap[data.accentColor] ?? colorMap.blue
+    const showCompetitor = data.showCompetitorColumn !== false
     const url = `https://pragma.investments/comparativas/${slug}`
 
     const articleSchema = {
@@ -252,24 +257,29 @@ export default async function ComparativaPage({ params }: Props) {
                 </header>
 
                 {/* Comparison table */}
-                <div className="bg-zinc-950/50 border border-white/5 rounded-2xl overflow-hidden mb-16">
-                    <div className="grid grid-cols-3 border-b border-white/5 bg-zinc-900/30">
+                <div className="bg-zinc-950/50 border border-white/5 rounded-2xl overflow-hidden mb-4">
+                    <div className={`grid ${showCompetitor ? 'grid-cols-3' : 'grid-cols-2'} border-b border-white/5 bg-zinc-900/30`}>
                         <div className="p-4 md:p-6 font-semibold text-zinc-400">{data.tableTitle}</div>
-                        <div className="p-4 md:p-6 font-bold text-center border-l border-white/5">{data.competitorName}</div>
+                        {showCompetitor && <div className="p-4 md:p-6 font-bold text-center border-l border-white/5">{data.competitorName}</div>}
                         <div className={`p-4 md:p-6 font-bold text-center border-l border-white/5 ${colors.check}`}>PRAGMA.investments</div>
                     </div>
                     {data.rows.map((row, i) => (
-                        <div key={i} className={`grid grid-cols-3 hover:bg-zinc-900/20 transition-colors ${i < data.rows.length - 1 ? 'border-b border-white/5' : ''}`}>
+                        <div key={i} className={`grid ${showCompetitor ? 'grid-cols-3' : 'grid-cols-2'} hover:bg-zinc-900/20 transition-colors ${i < data.rows.length - 1 ? 'border-b border-white/5' : ''}`}>
                             <div className="p-4 md:p-6 text-sm text-zinc-300">{row.feature}</div>
-                            <div className="p-4 md:p-6 flex justify-center items-center border-l border-white/5">
-                                <CellValue value={row.competitor} checkClass="text-emerald-500" />
-                            </div>
+                            {showCompetitor && (
+                                <div className="p-4 md:p-6 flex justify-center items-center border-l border-white/5">
+                                    <CellValue value={row.competitor} checkClass="text-emerald-500" />
+                                </div>
+                            )}
                             <div className="p-4 md:p-6 flex justify-center items-center border-l border-white/5">
                                 <CellValue value={row.pragma} checkClass={colors.check} />
                             </div>
                         </div>
                     ))}
                 </div>
+                <p className="text-xs text-zinc-400 mb-16">
+                    Comparación basada en información pública y en criterios propios a la fecha de publicación; los productos cambian. Los nombres y marcas pertenecen a sus titulares y PRAGMA.investments no tiene relación con ellos. Verificá las funciones actuales en los sitios oficiales.
+                </p>
 
                 {/* Prose content */}
                 <div className={`prose prose-invert ${colors.prose} max-w-none text-zinc-300 leading-relaxed`}>

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { extractCryptoBase } from '@/lib/exchanges'
+import { ASSET_LOGOS_ENABLED } from '@/lib/asset-logos'
 
 /**
  * Proxy route to fetch asset logos server-side (no CORS restrictions).
@@ -9,6 +10,8 @@ import { extractCryptoBase } from '@/lib/exchanges'
  *        GET /api/asset-logo?symbol=BINANCE:BTCUSDT&type=CRYPTO
  */
 export async function GET(req: NextRequest) {
+    if (!ASSET_LOGOS_ENABLED) return new NextResponse(null, { status: 404 })
+
     const { searchParams } = new URL(req.url)
     const symbol = (searchParams.get('symbol') || '').toUpperCase().trim()
     const type   = (searchParams.get('type')   || 'STOCK').toUpperCase().trim()

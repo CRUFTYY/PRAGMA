@@ -31,8 +31,8 @@ function ChartCard({ title, subtitle, children, className }: {
     return (
         <div className={cn('bg-[#0A0A0B] border border-white/[0.06] rounded-2xl p-5 flex flex-col gap-4', className)}>
             <div>
-                <p className="text-[10px] uppercase tracking-[0.2em] font-black text-zinc-500">{title}</p>
-                {subtitle && <p className="text-[11px] text-zinc-600 mt-0.5">{subtitle}</p>}
+                <p className="text-[10px] uppercase tracking-[0.2em] font-black text-zinc-400">{title}</p>
+                {subtitle && <p className="text-[11px] text-zinc-400 mt-0.5">{subtitle}</p>}
             </div>
             {children}
         </div>
@@ -137,7 +137,7 @@ function WinLossDonut({ stats }: { stats: TradeStats }) {
                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                     <div className="text-center">
                         <p className="text-2xl font-black text-white tabular-nums">{stats.winRate.toFixed(0)}%</p>
-                        <p className="text-[10px] text-zinc-500 uppercase tracking-widest">Win</p>
+                        <p className="text-[10px] text-zinc-400 uppercase tracking-widest">Win</p>
                     </div>
                 </div>
             </div>
@@ -271,7 +271,7 @@ function TopCombosTable({ advStats }: { advStats: TradeAdvStats }) {
                     <thead>
                         <tr className="border-b border-white/[0.06]">
                             {cols.map(c => (
-                                <th key={c} className="text-left pb-2 text-[9px] uppercase tracking-[0.15em] text-zinc-600 font-black px-2">
+                                <th key={c} className="text-left pb-2 text-[9px] uppercase tracking-[0.15em] text-zinc-400 font-black px-2">
                                     {c}
                                 </th>
                             ))}

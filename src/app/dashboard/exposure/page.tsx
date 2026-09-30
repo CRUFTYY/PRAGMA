@@ -117,7 +117,7 @@ export default async function ExposurePage() {
                         </span>
                     )}
                 </h1>
-                <p className="text-zinc-500 text-sm">
+                <p className="text-zinc-400 text-sm">
                     Visualiza cómo se distribuye tu capital por divisas y sectores industriales.
                 </p>
             </div>

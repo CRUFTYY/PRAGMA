@@ -36,14 +36,14 @@ export function PositionNavigator({ positions, currentSymbol }: Props) {
             {/* Navigator Header */}
             <div className="p-5 border-b border-white/5 bg-[#0D0D0E]">
                 <div className="flex items-center justify-between mb-3">
-                    <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-500">Portafolio</h3>
-                    <span className="text-[10px] font-mono text-zinc-600">{positions.length} activos</span>
+                    <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400">Portafolio</h3>
+                    <span className="text-[10px] font-mono text-zinc-400">{positions.length} activos</span>
                 </div>
                 <div className="flex flex-col">
                     <span className="text-lg font-mono font-black text-white tracking-tighter">
                         <PrivacyMask value={formatCurrency(totalPortfolioValue)} />
                     </span>
-                    <span className="text-[10px] text-zinc-600 font-mono mt-0.5">Valor de mercado</span>
+                    <span className="text-[10px] text-zinc-400 font-mono mt-0.5">Valor de mercado</span>
                 </div>
             </div>
             
@@ -103,17 +103,17 @@ export function PositionNavigator({ positions, currentSymbol }: Props) {
                                             {pos.shortName || cleanSymbol(pos.symbol)}
                                         </span>
                                         <span className={`text-[10px] font-mono font-bold ml-2 flex-shrink-0 ${
-                                            !showPnl ? 'text-zinc-600' : isPositive ? 'text-emerald-400' : 'text-red-400'
+                                            !showPnl ? 'text-zinc-400' : isPositive ? 'text-emerald-400' : 'text-red-400'
                                         }`}>
                                             {showPnl ? `${isPositive ? '+' : ''}${(pos.unrealizedPLPercent || 0).toFixed(1)}%` : '—'}
                                         </span>
                                     </div>
                                     
                                     <div className="flex justify-between items-baseline">
-                                        <span className="text-[10px] text-zinc-600 font-mono">
+                                        <span className="text-[10px] text-zinc-400 font-mono">
                                             {cleanSymbol(pos.symbol)}
                                         </span>
-                                        <span className="text-[11px] font-mono text-zinc-500 group-hover:text-zinc-400 transition-colors">
+                                        <span className="text-[11px] font-mono text-zinc-400 group-hover:text-zinc-400 transition-colors">
                                             <PrivacyMask value={formatCurrency(pos.currentValue || 0)} />
                                         </span>
                                     </div>
@@ -125,8 +125,8 @@ export function PositionNavigator({ positions, currentSymbol }: Props) {
 
                 {positions.length === 0 && (
                     <div className="p-8 text-center flex flex-col items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-zinc-600 text-lg">📊</div>
-                        <p className="text-zinc-600 text-[11px] uppercase tracking-widest font-bold">Sin posiciones activas</p>
+                        <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-zinc-400 text-lg">📊</div>
+                        <p className="text-zinc-400 text-[11px] uppercase tracking-widest font-bold">Sin posiciones activas</p>
                         <p className="text-zinc-700 text-[10px]">Registra tu primera operación</p>
                     </div>
                 )}

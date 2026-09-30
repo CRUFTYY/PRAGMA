@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { LRUCache } from 'lru-cache'
-import { extract } from '@extractus/article-extractor'
 
 export interface ArticleData {
     title: string
@@ -112,55 +111,16 @@ export async function GET(req: NextRequest) {
     let source = ''
     try { source = new URL(url).hostname.replace(/^www\./, '') } catch {}
 
-    // ── Intento 1: extracción completa con @extractus/article-extractor ──
-    try {
-        const extracted = await extract(url, {}, {
-            headers: {
-                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-                'Accept-Language': 'es-AR,es;q=0.9,en-US;q=0.8',
-            },
-        })
-
-        if (extracted) {
-            const wordCount = (extracted.content || '')
-                .replace(/<[^>]+>/g, ' ')
-                .replace(/\s+/g, ' ')
-                .trim()
-                .split(' ')
-                .filter(Boolean).length
-
-            const hasFullContent = wordCount > 80
-
-            const data: ArticleData = {
-                title:          extracted.title       || '',
-                author:         extracted.author      || '',
-                date:           extracted.published   || '',
-                image:          extracted.image       || '',
-                description:    extracted.description || '',
-                content:        hasFullContent ? (extracted.content || '') : '',
-                url,
-                source,
-                hasFullContent,
-            }
-
-            articleCache.set(url, data)
-            return NextResponse.json(data, {
-                headers: { 'Cache-Control': 'private, max-age=3600' },
-            })
-        }
-    } catch {
-        // Silencioso — caemos al fallback
-    }
-
-    // ── Fallback: solo meta tags OG ──
+    // Solo metadatos públicos (título, fuente, fecha y un extracto breve). No se extrae ni se muestra
+    // el cuerpo del artículo: pertenece a su editor. El usuario lee el original en la fuente.
     const meta = await fetchMetaOnly(url)
 
     const data: ArticleData = {
         title:          meta.title       || '',
         author:         meta.author      || '',
         date:           meta.date        || '',
-        image:          meta.image       || '',
-        description:    meta.description || '',
+        image:          '',
+        description:    (meta.description || '').slice(0, 300),
         content:        '',
         url,
         source,

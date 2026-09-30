@@ -15,7 +15,7 @@ export default function VisualIdentity() {
             <div className="w-32 h-32 mb-8 transition-transform duration-500 group-hover:scale-110">
               <img src="/logo.svg" alt="PRAGMA.investments Logo" className="w-full h-full" />
             </div>
-            <span className="text-xs font-bold text-zinc-600 uppercase tracking-widest">Versión Isotipo (Dark)</span>
+            <span className="text-xs font-bold text-zinc-400 uppercase tracking-widest">Versión Isotipo (Dark)</span>
           </div>
           <div className="p-12 rounded-[32px] bg-white border border-black/5 flex flex-col items-center justify-center group">
             <div className="w-32 h-32 mb-8 transition-transform duration-500 group-hover:scale-110">
@@ -42,7 +42,7 @@ export default function VisualIdentity() {
               <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-[#22c55e] font-bold">X</span>
             </div>
           </div>
-          <p className="mt-4 text-xs text-zinc-500 italic">El área de reserva se define por el ancho del cuadrado blanco (X) en el isotipo.</p>
+          <p className="mt-4 text-xs text-zinc-400 italic">El área de reserva se define por el ancho del cuadrado blanco (X) en el isotipo.</p>
         </section>
 
         <section className="p-8 rounded-3xl bg-[#0a0a0a] border border-white/5">
@@ -84,7 +84,7 @@ export default function VisualIdentity() {
               <div className={`w-12 h-12 mb-4 ${item.imgStyle}`}>
                 <img src="/logo.svg" alt="Logo" className="w-full h-full" />
               </div>
-              <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">{item.label}</span>
+              <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">{item.label}</span>
               <XCircle className="absolute top-2 right-2 w-4 h-4 text-red-500/50" />
             </div>
           ))}

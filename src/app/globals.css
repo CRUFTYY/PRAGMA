@@ -468,6 +468,33 @@
 }
 
 /* ═══════════════════════════════════════════════════════════
+   ACCESSIBILITY — FOCO VISIBLE PARA NAVEGACIÓN POR TECLADO
+   Se usa !important para que ningún `outline-none` local deje un control sin indicador de foco.
+   ═══════════════════════════════════════════════════════════ */
+
+:focus-visible {
+  outline: 2px solid #34d399 !important;
+  outline-offset: 2px !important;
+}
+
+.skip-link {
+  position: absolute;
+  left: 0.75rem;
+  top: -4rem;
+  z-index: 200;
+  padding: 0.6rem 1rem;
+  border-radius: 0.5rem;
+  background: #ffffff;
+  color: #000000;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.skip-link:focus {
+  top: 0.75rem;
+}
+
+/* ═══════════════════════════════════════════════════════════
    ACCESSIBILITY — REDUCED MOTION
    ═══════════════════════════════════════════════════════════ */
 

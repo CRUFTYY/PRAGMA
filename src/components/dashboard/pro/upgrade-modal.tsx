@@ -100,7 +100,7 @@ export function UpgradeModal({ open, onOpenChange }: UpgradeModalProps) {
                             </div>
                         </div>
 
-                        <div className="pt-4 mt-4 border-t border-zinc-800/40 flex items-center justify-between text-[10px] text-zinc-500">
+                        <div className="pt-4 mt-4 border-t border-zinc-800/40 flex items-center justify-between text-[10px] text-zinc-400">
                             <span className="flex items-center gap-1">
                                 <Shield className="w-3 h-3 text-indigo-400" /> Transacción Segura
                             </span>
@@ -121,7 +121,7 @@ export function UpgradeModal({ open, onOpenChange }: UpgradeModalProps) {
                                         "flex-1 py-1.5 rounded-lg text-xs font-bold transition-all",
                                         billingCycle === 'monthly'
                                             ? 'bg-zinc-800 text-white shadow-sm'
-                                            : 'text-zinc-500 hover:text-zinc-300'
+                                            : 'text-zinc-400 hover:text-zinc-300'
                                     )}
                                 >
                                     Mensual
@@ -133,7 +133,7 @@ export function UpgradeModal({ open, onOpenChange }: UpgradeModalProps) {
                                         "flex-1 py-1.5 rounded-lg text-xs font-bold transition-all relative",
                                         billingCycle === 'quarterly'
                                             ? 'bg-indigo-600 text-white shadow-sm'
-                                            : 'text-zinc-500 hover:text-zinc-300'
+                                            : 'text-zinc-400 hover:text-zinc-300'
                                     )}
                                 >
                                     Trimestral
@@ -152,10 +152,10 @@ export function UpgradeModal({ open, onOpenChange }: UpgradeModalProps) {
                                     <span className="text-5xl font-black tracking-tight text-white tabular-nums">
                                         {billingCycle === 'monthly' ? '28' : '24'}
                                     </span>
-                                    <span className="text-xs text-zinc-500 ml-1">/mes</span>
+                                    <span className="text-xs text-zinc-400 ml-1">/mes</span>
                                 </div>
 
-                                <p className="text-[10px] text-zinc-500 mt-2 font-medium">
+                                <p className="text-[10px] text-zinc-400 mt-2 font-medium">
                                     {billingCycle === 'monthly' 
                                         ? 'Cobrado mensualmente. Cancela cuando quieras.' 
                                         : 'Facturado trimestralmente ($72). Ahorra $12 anuales.'}
@@ -174,7 +174,7 @@ export function UpgradeModal({ open, onOpenChange }: UpgradeModalProps) {
                                 <ArrowRight className="w-4 h-4" />
                             </button>
 
-                            <p className="text-[9px] text-zinc-500 text-center leading-normal">
+                            <p className="text-[9px] text-zinc-400 text-center leading-normal">
                                 Al suscribirte aceptas nuestros Términos de Servicio. No hay contratos forzosos. Cancela online en 1 clic.
                             </p>
                         </div>

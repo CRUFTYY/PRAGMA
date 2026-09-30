@@ -31,7 +31,7 @@ export function PricingForm({ priceMonthly, quarterlyDiscount }: PricingFormProp
         <form action={formAction} className="space-y-8">
             {/* Precio mensual */}
             <div className="space-y-3">
-                <label className="text-[10px] font-black uppercase tracking-widest text-zinc-500 ml-1">
+                <label className="text-[10px] font-black uppercase tracking-widest text-zinc-400 ml-1">
                     Precio Mensual (USD)
                 </label>
                 <div className="relative">
@@ -46,12 +46,12 @@ export function PricingForm({ priceMonthly, quarterlyDiscount }: PricingFormProp
                         className="w-full bg-black/40 border border-white/10 rounded-2xl py-6 pl-12 pr-6 text-3xl font-black text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500/40 transition-all font-mono"
                     />
                 </div>
-                <p className="text-[10px] text-zinc-600 ml-1">Cobro recurrente cada mes por Mercado Pago.</p>
+                <p className="text-[10px] text-zinc-400 ml-1">Cobro recurrente cada mes por Mercado Pago.</p>
             </div>
 
             {/* Descuento trimestral */}
             <div className="space-y-3">
-                <label className="text-[10px] font-black uppercase tracking-widest text-zinc-500 ml-1">
+                <label className="text-[10px] font-black uppercase tracking-widest text-zinc-400 ml-1">
                     Descuento Trimestral (%)
                 </label>
                 <div className="relative">
@@ -76,7 +76,7 @@ export function PricingForm({ priceMonthly, quarterlyDiscount }: PricingFormProp
                         {' '}cada 3 meses
                         {' '}<span className="text-emerald-400 text-xs">(ahorrás USD {savedPerQuarter} vs mensual)</span>
                     </p>
-                    <p className="text-[10px] text-zinc-600">Equivale a USD {(parseFloat(quarterlyPreview) / 3).toFixed(2)}/mes</p>
+                    <p className="text-[10px] text-zinc-400">Equivale a USD {(parseFloat(quarterlyPreview) / 3).toFixed(2)}/mes</p>
                 </div>
             </div>
 

@@ -64,7 +64,7 @@ export function WidgetCard({
                     <div className="w-1.5 h-1.5 rounded-full bg-emerald-500/50 shrink-0"></div>
                     <div className="flex flex-col min-w-0">
                         <h3 className="text-sm font-bold text-white uppercase tracking-wider truncate">{title}</h3>
-                        {subtitle && <span className="text-[10px] text-zinc-500 font-mono mt-0.5">{subtitle}</span>}
+                        {subtitle && <span className="text-[10px] text-zinc-400 font-mono mt-0.5">{subtitle}</span>}
                     </div>
                 </div>
 
@@ -72,7 +72,7 @@ export function WidgetCard({
                     {action && <div>{action}</div>}
                     {isDraggable && (
                         <div
-                            className="p-1.5 text-zinc-600 hover:text-white cursor-grab active:cursor-grabbing rounded-md hover:bg-[var(--btn-bg-hover)] transition-all duration-[var(--transition-fast)] touch-none select-none"
+                            className="p-1.5 text-zinc-400 hover:text-white cursor-grab active:cursor-grabbing rounded-md hover:bg-[var(--btn-bg-hover)] transition-all duration-[var(--transition-fast)] touch-none select-none"
                             onPointerDown={(e) => {
                                 e.preventDefault()
                                 controls.start(e)

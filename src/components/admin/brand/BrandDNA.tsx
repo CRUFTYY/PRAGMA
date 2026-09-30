@@ -74,11 +74,11 @@ export default function BrandDNA() {
           <div className="space-y-4">
             <div className="p-4 rounded-xl bg-white/5 border border-white/5">
               <h4 className="text-sm font-bold mb-1 text-white">Inversores Digitales Natos</h4>
-              <p className="text-xs text-zinc-500">Millennials y Gen Z que buscan alternativas a la banca tradicional y valoran la autonomía tecnológica.</p>
+              <p className="text-xs text-zinc-400">Millennials y Gen Z que buscan alternativas a la banca tradicional y valoran la autonomía tecnológica.</p>
             </div>
             <div className="p-4 rounded-xl bg-white/5 border border-white/5">
               <h4 className="text-sm font-bold mb-1 text-white">Instituciones Innovadoras</h4>
-              <p className="text-xs text-zinc-500">Family offices y pequeños fondos que requieren dashboards de control modernos y transparentes.</p>
+              <p className="text-xs text-zinc-400">Family offices y pequeños fondos que requieren dashboards de control modernos y transparentes.</p>
             </div>
           </div>
         </div>

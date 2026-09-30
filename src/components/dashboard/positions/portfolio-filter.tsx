@@ -35,7 +35,7 @@ export function PortfolioFilter({
                 <span className="text-sm font-semibold text-white">
                     {validPortfolioId ? selectedName : 'Portafolio Principal'}
                 </span>
-                <ChevronDown className={`w-4 h-4 text-zinc-500 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+                <ChevronDown className={`w-4 h-4 text-zinc-400 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
             </button>
 
             <AnimatePresence>

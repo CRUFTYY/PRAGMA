@@ -71,7 +71,7 @@ export function TransactionsList({ transactions, portfolios }: TransactionsListP
                                     >
                                         <td className="p-4 md:p-5 text-zinc-400 font-mono text-[10px] md:text-xs snap-start align-middle">
                                             {format(new Date(tx.executed_at), 'dd MMM yyyy', { locale: es })}
-                                            <div className="text-[9px] text-zinc-600 mt-0.5">{format(new Date(tx.executed_at), 'HH:mm', { locale: es })}</div>
+                                            <div className="text-[9px] text-zinc-400 mt-0.5">{format(new Date(tx.executed_at), 'HH:mm', { locale: es })}</div>
                                         </td>
                                         <td className="p-4 md:p-5 snap-start sticky left-0 z-10 bg-[var(--widget-bg)] group-hover:bg-[#151515] transition-colors shadow-[2px_0_8px_-4px_rgba(0,0,0,0.8)] md:static md:shadow-none md:bg-transparent md:group-hover:bg-transparent align-middle">
                                             <div className="flex items-center gap-3">
@@ -81,7 +81,7 @@ export function TransactionsList({ transactions, portfolios }: TransactionsListP
                                                         {cleanSymbol(tx.asset_symbol)}
                                                         {tx.notes && <BookOpen className="w-3 h-3 text-emerald-400 shrink-0" />}
                                                     </span>
-                                                    <span className="text-[10px] text-zinc-500 font-bold uppercase truncate">{tx.asset_type}</span>
+                                                    <span className="text-[10px] text-zinc-400 font-bold uppercase truncate">{tx.asset_type}</span>
                                                 </div>
                                             </div>
                                         </td>
@@ -108,7 +108,7 @@ export function TransactionsList({ transactions, portfolios }: TransactionsListP
                                         <td className="p-4 md:p-5 text-right font-mono text-zinc-300 tabular-nums snap-start align-middle">
                                             <PrivacyMask value={String(tx.quantity)} />
                                         </td>
-                                        <td className="p-4 md:p-5 text-right font-mono text-zinc-500 tabular-nums snap-start align-middle">
+                                        <td className="p-4 md:p-5 text-right font-mono text-zinc-400 tabular-nums snap-start align-middle">
                                             {tx.price_per_unit ? (
                                                 <PrivacyMask
                                                     value={tx.currency === 'USD'
@@ -133,14 +133,14 @@ export function TransactionsList({ transactions, portfolios }: TransactionsListP
                                                 />
                                             ) : '-'}
                                         </td>
-                                        <td className="p-4 md:p-5 text-zinc-500 text-xs snap-start align-middle">
+                                        <td className="p-4 md:p-5 text-zinc-400 text-xs snap-start align-middle">
                                             <div className="truncate max-w-[100px]" title={tx.portfolios?.name}>{tx.portfolios?.name}</div>
                                         </td>
                                         <td className="p-4 md:p-5 text-right snap-start align-middle">
                                             <div className="flex justify-end gap-2" onClick={(e) => e.stopPropagation()}>
                                                 <button
                                                     onClick={() => setEditingTx(tx)}
-                                                    className="p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-zinc-500 hover:text-white transition-colors rounded-lg hover:bg-white/5 active:scale-95"
+                                                    className="p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-zinc-400 hover:text-white transition-colors rounded-lg hover:bg-white/5 active:scale-95"
                                                     aria-label="Editar"
                                                 >
                                                     <Pencil className="w-4 h-4" />

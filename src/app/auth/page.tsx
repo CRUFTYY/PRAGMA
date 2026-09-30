@@ -18,9 +18,9 @@ export default async function AuthPage() {
                     <Image src="/logo.svg" alt="PRAGMA.investments" width={48} height={48} />
                     <div>
                         <h1 className="text-xl font-bold text-white tracking-tight">
-                            PRAGMA<span className="text-zinc-500 font-medium text-base">.investments</span>
+                            PRAGMA<span className="text-zinc-400 font-medium text-base">.investments</span>
                         </h1>
-                        <p className="text-xs text-zinc-500 uppercase tracking-widest mt-0.5">Capital Governance</p>
+                        <p className="text-xs text-zinc-400 uppercase tracking-widest mt-0.5">Capital Governance</p>
                     </div>
                 </div>
 

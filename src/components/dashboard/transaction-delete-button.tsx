@@ -25,7 +25,7 @@ export function TransactionDeleteButton({ id }: { id: string }) {
             description="Esta acción eliminará este registro permanentemente. Tu saldo y métricas se recalcularán automáticamente."
             onConfirm={handleDelete}
             trigger={
-                <button className="p-2 text-zinc-600 hover:text-red-500 transition-colors rounded-lg hover:bg-red-500/10">
+                <button className="p-2 text-zinc-400 hover:text-red-500 transition-colors rounded-lg hover:bg-red-500/10">
                     <Trash2 className="w-4 h-4" />
                 </button>
             }

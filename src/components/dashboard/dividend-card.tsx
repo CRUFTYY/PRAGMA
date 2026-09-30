@@ -28,7 +28,7 @@ export function DividendCard({ assets }: DividendCardProps) {
             <div className="flex items-center justify-between">
                 <div>
                     <h3 className="text-sm font-medium text-zinc-400 uppercase tracking-wider">Ingreso Pasivo Estimado</h3>
-                    <p className="text-xs text-zinc-600 mt-1">Base Anual (TTM)</p>
+                    <p className="text-xs text-zinc-400 mt-1">Base Anual (TTM)</p>
                 </div>
                 <div className="p-3 bg-emerald-500/10 rounded-xl">
                     <DollarSign className="w-5 h-5 text-emerald-400" />
@@ -39,20 +39,20 @@ export function DividendCard({ assets }: DividendCardProps) {
                 <div className="text-3xl font-bold text-emerald-400 font-mono tracking-tight">
                     ${totalIncome.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </div>
-                <p className="text-xs text-zinc-500 mt-2">
+                <p className="text-xs text-zinc-400 mt-2">
                     Proyección anual basada en dividendos declarados recientemente.
                 </p>
             </div>
 
             {topPayers.length > 0 && (
                 <div className="space-y-3 pt-4 border-t border-white/5">
-                    <p className="text-xs font-bold text-zinc-500 uppercase tracking-widest">Top Payers</p>
+                    <p className="text-xs font-bold text-zinc-400 uppercase tracking-widest">Top Payers</p>
                     {topPayers.map(asset => (
                         <div key={asset.symbol} className="flex items-center justify-between text-sm">
                             <div className="flex flex-col">
                                 <span className="font-bold text-white">{cleanSymbol(asset.symbol)}</span>
                                 {asset.nextPaymentDate && (
-                                    <span className="text-[10px] text-zinc-500">Prox: {asset.nextPaymentDate}</span>
+                                    <span className="text-[10px] text-zinc-400">Prox: {asset.nextPaymentDate}</span>
                                 )}
                             </div>
                             <div className="flex flex-col items-end">
@@ -70,7 +70,7 @@ export function DividendCard({ assets }: DividendCardProps) {
 
             {topPayers.length === 0 && (
                 <div className="pt-4 border-t border-white/5 text-center py-4">
-                    <p className="text-xs text-zinc-600 italic">No se detectaron activos con dividendos.</p>
+                    <p className="text-xs text-zinc-400 italic">No se detectaron activos con dividendos.</p>
                 </div>
             )}
         </div>

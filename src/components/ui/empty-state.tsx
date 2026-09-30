@@ -30,7 +30,7 @@ interface EmptyStateProps {
 const variantStyles: Record<IconVariant, { wrapper: string; icon: string; border: string }> = {
     neutral: {
         wrapper: 'bg-white/5',
-        icon:    'text-zinc-500',
+        icon:    'text-zinc-400',
         border:  'border-white/[0.06]',
     },
     warning: {

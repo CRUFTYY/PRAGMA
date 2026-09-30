@@ -85,7 +85,6 @@ export default function RootLayout({
                 <meta name="darkreader-lock" />
                 <meta name="color-scheme" content="dark" />
                 {/* Resource hints — reduce connection latency for critical third-party origins */}
-                <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
                 {/* Global Schema.org — WebSite + Organization */}
                 <script
                     id="schema-global"
@@ -139,6 +138,7 @@ export default function RootLayout({
                 />
             </head>
             <body className={cn(inter.className, "min-h-[100dvh] antialiased bg-black text-white")} suppressHydrationWarning>
+                <a href="#main-content" className="skip-link">Saltar al contenido</a>
                 <Providers>
                     <ReferralTracker />
                     {children}

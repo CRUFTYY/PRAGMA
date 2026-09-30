@@ -10,7 +10,7 @@ export default function MarketingLayout({
     return (
         <div className="flex flex-col min-h-screen bg-[#050505]">
             <LandingNav />
-            <main className="flex-grow">
+            <main id="main-content" tabIndex={-1} className="flex-grow focus:outline-none">
                 {children}
             </main>
             <Footer />

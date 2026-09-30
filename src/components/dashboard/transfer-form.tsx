@@ -55,7 +55,7 @@ function AssetPicker({
                 )}
             >
                 {loading ? (
-                    <Loader2 className="w-4 h-4 text-zinc-500 animate-spin" />
+                    <Loader2 className="w-4 h-4 text-zinc-400 animate-spin" />
                 ) : selected ? (
                     <AssetLogo
                         symbol={selected.symbol}
@@ -72,18 +72,18 @@ function AssetPicker({
                             <span className="text-sm font-bold text-white font-mono truncate">
                                 {selected.symbol.replace(/^[A-Z]+:/, '')}
                             </span>
-                            <span className="text-[10px] font-bold text-zinc-500 bg-zinc-800/60 px-1.5 py-0.5 rounded">
+                            <span className="text-[10px] font-bold text-zinc-400 bg-zinc-800/60 px-1.5 py-0.5 rounded">
                                 {TYPE_LABELS[selected.asset_type] ?? selected.asset_type}
                             </span>
                         </div>
                     ) : (
-                        <span className="text-sm text-zinc-500">
+                        <span className="text-sm text-zinc-400">
                             {loading ? 'Cargando posiciones…' : assets.length === 0 ? 'Sin posiciones en este portafolio' : 'Seleccioná un activo'}
                         </span>
                     )}
                 </div>
 
-                <ChevronDown className={cn("w-4 h-4 text-zinc-500 transition-transform flex-shrink-0", open && "rotate-180")} />
+                <ChevronDown className={cn("w-4 h-4 text-zinc-400 transition-transform flex-shrink-0", open && "rotate-180")} />
             </button>
 
             {/* Dropdown */}
@@ -93,12 +93,12 @@ function AssetPicker({
                     <div className="absolute left-0 right-0 top-full mt-1 z-50 bg-zinc-950 border border-[var(--widget-border)] rounded-xl shadow-2xl overflow-hidden">
                         {/* Filter input */}
                         <div className="flex items-center gap-2 px-3 py-2 border-b border-zinc-800/60">
-                            <Search className="w-3.5 h-3.5 text-zinc-500 flex-shrink-0" />
+                            <Search className="w-3.5 h-3.5 text-zinc-400 flex-shrink-0" />
                             <input
                                 autoFocus
                                 type="text"
                                 placeholder="Filtrar…"
-                                className="flex-1 bg-transparent text-sm text-white outline-none placeholder:text-zinc-600"
+                                className="flex-1 bg-transparent text-sm text-white outline-none placeholder:text-zinc-400"
                                 value={filter}
                                 onChange={e => setFilter(e.target.value)}
                                 onClick={e => e.stopPropagation()}
@@ -106,7 +106,7 @@ function AssetPicker({
                         </div>
 
                         {filtered.length === 0 ? (
-                            <div className="px-4 py-6 text-center text-sm text-zinc-500">
+                            <div className="px-4 py-6 text-center text-sm text-zinc-400">
                                 {assets.length === 0 ? 'No tenés posiciones en este portafolio' : 'Sin resultados'}
                             </div>
                         ) : (
@@ -131,7 +131,7 @@ function AssetPicker({
                                                     <span className="text-sm font-bold text-white font-mono">
                                                         {a.symbol.replace(/^[A-Z]+:/, '')}
                                                     </span>
-                                                    <span className="text-[10px] font-bold text-zinc-500 bg-zinc-800/60 px-1.5 py-0.5 rounded">
+                                                    <span className="text-[10px] font-bold text-zinc-400 bg-zinc-800/60 px-1.5 py-0.5 rounded">
                                                         {TYPE_LABELS[a.asset_type] ?? a.asset_type}
                                                     </span>
                                                 </div>
@@ -145,7 +145,7 @@ function AssetPicker({
                             </ul>
                         )}
 
-                        <div className="px-3 py-1.5 border-t border-zinc-800/60 text-[10px] text-zinc-600 font-bold uppercase tracking-widest">
+                        <div className="px-3 py-1.5 border-t border-zinc-800/60 text-[10px] text-zinc-400 font-bold uppercase tracking-widest">
                             {assets.length} activo{assets.length !== 1 ? 's' : ''} con saldo positivo
                         </div>
                     </div>
@@ -244,9 +244,9 @@ export default function TransferForm({ onSuccess }: { onSuccess?: () => void }) 
     if (portfolios.length < 2) {
         return (
             <div className="text-center py-20 border border-dashed border-[var(--border-subtle)] rounded-2xl">
-                <ArrowLeftRight className="w-8 h-8 text-zinc-600 mx-auto mb-4" />
+                <ArrowLeftRight className="w-8 h-8 text-zinc-400 mx-auto mb-4" />
                 <p className="text-[var(--text-secondary)] mb-2 font-bold">Necesitás al menos dos portafolios para transferir.</p>
-                <p className="text-sm text-zinc-500 mb-6">Creá un segundo portafolio y volvé aquí.</p>
+                <p className="text-sm text-zinc-400 mb-6">Creá un segundo portafolio y volvé aquí.</p>
                 <button
                     onClick={() => router.push('/dashboard/portfolios/new')}
                     className="px-6 py-2 bg-[var(--text-primary)] text-[var(--bg-primary)] font-bold rounded-full text-sm hover:opacity-90 transition-opacity"
@@ -294,7 +294,7 @@ export default function TransferForm({ onSuccess }: { onSuccess?: () => void }) 
                             value={toId}
                             onChange={e => setToId(e.target.value)}
                         >
-                            <option value="" disabled className="bg-zinc-950 text-zinc-500">— Seleccionar —</option>
+                            <option value="" disabled className="bg-zinc-950 text-zinc-400">— Seleccionar —</option>
                             {portfolios.filter(p => p.id !== fromId).map(p => (
                                 <option key={p.id} value={p.id} className="bg-zinc-950">{p.name}</option>
                             ))}
@@ -307,7 +307,7 @@ export default function TransferForm({ onSuccess }: { onSuccess?: () => void }) 
                     <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">
                         Activo a Transferir
                         {!holdingsLoading && holdings.length > 0 && (
-                            <span className="ml-2 normal-case tracking-normal text-zinc-600">
+                            <span className="ml-2 normal-case tracking-normal text-zinc-400">
                                 ({holdings.length} disponible{holdings.length !== 1 ? 's' : ''})
                             </span>
                         )}
@@ -327,7 +327,7 @@ export default function TransferForm({ onSuccess }: { onSuccess?: () => void }) 
                             <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Cantidad</label>
                             {selectedAsset && (
                                 <div className="flex items-center gap-2">
-                                    <span className="text-[10px] font-mono text-zinc-500">
+                                    <span className="text-[10px] font-mono text-zinc-400">
                                         máx {available?.toLocaleString('en-US', { maximumFractionDigits: 8 })}
                                     </span>
                                     <button
@@ -377,7 +377,7 @@ export default function TransferForm({ onSuccess }: { onSuccess?: () => void }) 
                 {/* Notas */}
                 <div className="space-y-3">
                     <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">
-                        Notas <span className="normal-case tracking-normal text-zinc-600">(opcional)</span>
+                        Notas <span className="normal-case tracking-normal text-zinc-400">(opcional)</span>
                     </label>
                     <input
                         type="text"
@@ -392,21 +392,21 @@ export default function TransferForm({ onSuccess }: { onSuccess?: () => void }) 
                 {selectedAsset && qtyNum > 0 && fromPortfolio && toPortfolio && !overMax && (
                     <div className="p-4 rounded-xl bg-black/40 border border-white/5 grid grid-cols-[1fr_auto_1fr] items-center gap-3 animate-in fade-in slide-in-from-top-2 duration-300">
                         <div className="text-center">
-                            <p className="text-[10px] uppercase tracking-widest text-zinc-500 font-bold mb-1">{fromPortfolio.name}</p>
+                            <p className="text-[10px] uppercase tracking-widest text-zinc-400 font-bold mb-1">{fromPortfolio.name}</p>
                             <p className="text-sm font-black text-red-400 font-mono tabular-nums">
                                 −{qtyNum.toLocaleString('en-US', { maximumFractionDigits: 8 })}
                             </p>
-                            <p className="text-[10px] text-zinc-600 font-mono mt-0.5">
+                            <p className="text-[10px] text-zinc-400 font-mono mt-0.5">
                                 {selectedAsset.symbol.replace(/^[A-Z]+:/, '')}
                             </p>
                         </div>
-                        <ArrowRight className="w-4 h-4 text-zinc-600 flex-shrink-0" />
+                        <ArrowRight className="w-4 h-4 text-zinc-400 flex-shrink-0" />
                         <div className="text-center">
-                            <p className="text-[10px] uppercase tracking-widest text-zinc-500 font-bold mb-1">{toPortfolio.name}</p>
+                            <p className="text-[10px] uppercase tracking-widest text-zinc-400 font-bold mb-1">{toPortfolio.name}</p>
                             <p className="text-sm font-black text-emerald-400 font-mono tabular-nums">
                                 +{qtyNum.toLocaleString('en-US', { maximumFractionDigits: 8 })}
                             </p>
-                            <p className="text-[10px] text-zinc-600 font-mono mt-0.5">
+                            <p className="text-[10px] text-zinc-400 font-mono mt-0.5">
                                 {selectedAsset.symbol.replace(/^[A-Z]+:/, '')}
                             </p>
                         </div>

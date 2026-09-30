@@ -33,7 +33,7 @@ export function AdminNav({ userEmail }: { userEmail: string }) {
                             }`}
                         >
                             <item.icon className={`w-4 h-4 transition-colors ${
-                                isActive ? 'text-indigo-400' : 'text-zinc-500 group-hover:text-indigo-400'
+                                isActive ? 'text-indigo-400' : 'text-zinc-400 group-hover:text-indigo-400'
                             }`} />
                             {item.name}
                         </Link>
@@ -43,12 +43,12 @@ export function AdminNav({ userEmail }: { userEmail: string }) {
 
             <div className="mt-auto pt-6 border-t border-white/5 space-y-4">
                 <div className="px-4 py-3 rounded-xl bg-zinc-900/50 border border-white/5">
-                    <p className="text-[10px] text-zinc-500 uppercase tracking-widest font-bold mb-1">Sesión</p>
+                    <p className="text-[10px] text-zinc-400 uppercase tracking-widest font-bold mb-1">Sesión</p>
                     <p className="text-xs text-zinc-300 truncate font-medium">{userEmail}</p>
                 </div>
                 <Link
                     href="/dashboard"
-                    className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-zinc-500 hover:text-white hover:bg-white/5 transition-all"
+                    className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-zinc-400 hover:text-white hover:bg-white/5 transition-all"
                 >
                     <LogOut className="w-4 h-4" />
                     Volver al sitio

@@ -186,7 +186,7 @@ export function CreateFundModal({ children, onCreated, open: controlledOpen, onO
                     <div className="space-y-2">
                         <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Buscar Activos</label>
                         <div className="relative">
-                            <Search className="absolute left-3 top-3 h-4 w-4 text-zinc-500" />
+                            <Search className="absolute left-3 top-3 h-4 w-4 text-zinc-400" />
                             <input
                                 type="text"
                                 placeholder="Buscar símbolo (ej: AAPL, BTC...)"
@@ -217,14 +217,14 @@ export function CreateFundModal({ children, onCreated, open: controlledOpen, onO
                                                         <AssetLogo symbol={asset.symbol} type={asset.type as any} className="w-6 h-6 rounded-md" />
                                                         <div>
                                                             <div className="font-bold text-sm text-white group-hover:text-emerald-400 transition-colors">{cleanSymbol(asset.symbol)}</div>
-                                                            <div className="text-[10px] text-zinc-500 truncate max-w-[150px]">{asset.name}</div>
+                                                            <div className="text-[10px] text-zinc-400 truncate max-w-[150px]">{asset.name}</div>
                                                         </div>
                                                     </div>
-                                                    <Plus className="w-4 h-4 text-zinc-600 group-hover:text-white transition-colors" />
+                                                    <Plus className="w-4 h-4 text-zinc-400 group-hover:text-white transition-colors" />
                                                 </button>
                                             ))
                                         ) : (
-                                            <div className="text-center text-zinc-500 text-xs py-4">Sin resultados</div>
+                                            <div className="text-center text-zinc-400 text-xs py-4">Sin resultados</div>
                                         )}
                                     </motion.div>
                                 )}
@@ -278,11 +278,11 @@ export function CreateFundModal({ children, onCreated, open: controlledOpen, onO
                                                         max={100}
                                                         step={0.1}
                                                     />
-                                                    <span className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-500 text-xs">%</span>
+                                                    <span className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 text-xs">%</span>
                                                 </div>
                                                 <button
                                                     onClick={() => removeAsset(asset.symbol)}
-                                                    className="p-1.5 hover:bg-red-500/20 text-zinc-500 hover:text-red-400 rounded-lg transition-colors"
+                                                    className="p-1.5 hover:bg-red-500/20 text-zinc-400 hover:text-red-400 rounded-lg transition-colors"
                                                 >
                                                     <X className="w-4 h-4" />
                                                 </button>
@@ -314,7 +314,7 @@ export function CreateFundModal({ children, onCreated, open: controlledOpen, onO
                     <button
                         onClick={handleCreateFund}
                         disabled={loading || totalWeight !== 100 || !fundName.trim() || assets.length === 0}
-                        className="w-full bg-emerald-500 hover:bg-emerald-400 disabled:bg-zinc-800 disabled:text-zinc-500 text-black py-3 rounded-xl font-bold transition-all disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                        className="w-full bg-emerald-500 hover:bg-emerald-400 disabled:bg-zinc-800 disabled:text-zinc-400 text-black py-3 rounded-xl font-bold transition-all disabled:cursor-not-allowed flex items-center justify-center gap-2"
                     >
                         {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Confirmar y Guardar Fondo'}
                     </button>

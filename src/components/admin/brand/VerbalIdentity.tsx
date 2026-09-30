@@ -23,7 +23,7 @@ export default function VerbalIdentity() {
                   <div className="w-1.5 h-1.5 rounded-full bg-[#22c55e] mt-2 flex-shrink-0" />
                   <div>
                     <span className="block font-bold text-white text-sm">{item.title}</span>
-                    <span className="text-xs text-zinc-500">{item.desc}</span>
+                    <span className="text-xs text-zinc-400">{item.desc}</span>
                   </div>
                 </li>
               ))}
@@ -33,7 +33,7 @@ export default function VerbalIdentity() {
             <h4 className="text-lg font-bold mb-4 text-zinc-400">Nuestro Tono es...</h4>
             <div className="space-y-6">
               <div>
-                <div className="flex justify-between text-xs font-bold uppercase tracking-widest text-zinc-600 mb-2">
+                <div className="flex justify-between text-xs font-bold uppercase tracking-widest text-zinc-400 mb-2">
                   <span>Profesional</span>
                   <span>Cercano</span>
                 </div>
@@ -42,7 +42,7 @@ export default function VerbalIdentity() {
                 </div>
               </div>
               <div>
-                <div className="flex justify-between text-xs font-bold uppercase tracking-widest text-zinc-600 mb-2">
+                <div className="flex justify-between text-xs font-bold uppercase tracking-widest text-zinc-400 mb-2">
                   <span>Serio</span>
                   <span>Entusiasta</span>
                 </div>
@@ -70,7 +70,7 @@ export default function VerbalIdentity() {
             <div key={i} className="p-6 rounded-2xl bg-white/5 border border-white/5 hover:bg-white/[0.07] transition-colors">
               <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#22c55e] mb-2 block">{line.tag}</span>
               <h4 className="font-bold mb-2">{line.title}</h4>
-              <p className="text-sm text-zinc-500 leading-relaxed">{line.desc}</p>
+              <p className="text-sm text-zinc-400 leading-relaxed">{line.desc}</p>
             </div>
           ))}
         </div>
@@ -79,11 +79,11 @@ export default function VerbalIdentity() {
       {/* Slogan Section */}
       <section className="p-12 rounded-[40px] bg-gradient-to-br from-[#0a0a0a] to-[#111] border border-white/5 text-center relative overflow-hidden">
         <blockquote className="absolute top-0 left-0 text-[120px] text-white/5 font-serif pointer-events-none select-none ml-8 mt-4">"</blockquote>
-        <span className="text-zinc-500 text-xs font-bold uppercase tracking-widest mb-6 block">Nuestro Eslogan</span>
+        <span className="text-zinc-400 text-xs font-bold uppercase tracking-widest mb-6 block">Nuestro Eslogan</span>
         <h2 className="text-3xl lg:text-5xl font-bold italic tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-white via-zinc-400 to-zinc-600">
           "Gobernanza de Capital Sistémica."
         </h2>
-        <p className="mt-8 text-zinc-500 text-sm max-w-xl mx-auto italic">
+        <p className="mt-8 text-zinc-400 text-sm max-w-xl mx-auto italic">
           Resume nuestra promesa de orden, inteligencia y escalabilidad en un mundo financiero complejo.
         </p>
       </section>

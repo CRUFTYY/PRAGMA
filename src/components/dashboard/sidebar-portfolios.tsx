@@ -56,7 +56,7 @@ export function SidebarPortfolios({ initialActiveId = null }: SidebarPortfoliosP
         fetchPortfolios()
     }, [supabase, pathname])
 
-    if (loading) return <div className="px-4 py-2 text-xs text-zinc-600 animate-pulse">Cargando...</div>
+    if (loading) return <div className="px-4 py-2 text-xs text-zinc-400 animate-pulse">Cargando...</div>
 
     return (
         <div className="px-3 mt-6">

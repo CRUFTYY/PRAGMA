@@ -176,9 +176,9 @@ export function TradingJournalView() {
     return (
         <div className="min-h-screen w-full space-y-8">
             <div>
-                <p className="text-[9px] tracking-[0.3em] uppercase font-bold text-zinc-600 mb-1">Herramientas · Análisis</p>
+                <p className="text-[9px] tracking-[0.3em] uppercase font-bold text-zinc-400 mb-1">Herramientas · Análisis</p>
                 <h1 className="text-[28px] font-black text-white tracking-tight leading-none">Trading Journal</h1>
-                <p className="text-xs text-zinc-500 mt-1">Pegá tu historial, analizá operaciones, guardá sesiones.</p>
+                <p className="text-xs text-zinc-400 mt-1">Pegá tu historial, analizá operaciones, guardá sesiones.</p>
                 <div className="h-px bg-white/[0.05] mt-5" />
             </div>
 
@@ -191,7 +191,7 @@ export function TradingJournalView() {
                     >
                         <div className="space-y-3">
                             <div className="flex items-center justify-between">
-                                <label className="text-[9px] uppercase tracking-[0.25em] font-bold text-zinc-500">Datos de operaciones</label>
+                                <label className="text-[9px] uppercase tracking-[0.25em] font-bold text-zinc-400">Datos de operaciones</label>
                                 <span className="text-[10px] font-mono text-zinc-700">
                                     {rawData.trim() ? `${rawData.split('\n').filter(Boolean).length} líneas` : 'vacío'}
                                 </span>
@@ -219,7 +219,7 @@ export function TradingJournalView() {
 
                         {/* Sessions sidebar */}
                         <div className="space-y-3">
-                            <p className="text-[9px] uppercase tracking-[0.25em] font-bold text-zinc-500">Sesiones guardadas</p>
+                            <p className="text-[9px] uppercase tracking-[0.25em] font-bold text-zinc-400">Sesiones guardadas</p>
                             {sessions.length === 0 ? (
                                 <div className="border border-dashed border-white/[0.06] rounded-xl p-6 text-center">
                                     <p className="text-[11px] text-zinc-700">Sin sesiones.<br />Analizá y guardá para acceder después.</p>
@@ -234,7 +234,7 @@ export function TradingJournalView() {
                                         >
                                             <div className="flex-1 min-w-0">
                                                 <p className="text-xs font-semibold text-white truncate">{s.name}</p>
-                                                <p className="text-[10px] text-zinc-600 font-mono mt-0.5">
+                                                <p className="text-[10px] text-zinc-400 font-mono mt-0.5">
                                                     {s.trades_count} ops · {new Date(s.updated_at).toLocaleDateString('es-ES', { day: '2-digit', month: 'short' })}
                                                 </p>
                                             </div>
@@ -243,7 +243,7 @@ export function TradingJournalView() {
                                             </span>
                                             <button
                                                 onClick={e => { e.stopPropagation(); deleteSession(s.id, s.name) }}
-                                                className="opacity-0 group-hover:opacity-100 p-1 rounded text-zinc-600 hover:text-red-400 transition-all"
+                                                className="opacity-0 group-hover:opacity-100 p-1 rounded text-zinc-400 hover:text-red-400 transition-all"
                                             >
                                                 <Trash2 className="w-3 h-3" />
                                             </button>
@@ -264,7 +264,7 @@ export function TradingJournalView() {
                                         {activeSession.name}
                                     </span>
                                 )}
-                                <span className="text-[10px] text-zinc-600 font-mono">
+                                <span className="text-[10px] text-zinc-400 font-mono">
                                     {result.trades.length} ops ·{' '}
                                     {new Date(result.trades[0].date).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' })}
                                     {' – '}
@@ -333,7 +333,7 @@ export function TradingJournalView() {
                                     <div className="p-4 border border-white/[0.06] rounded-xl bg-white/[0.01] space-y-3">
                                         <div className="flex items-start justify-between gap-4">
                                             <div>
-                                                <p className="text-[9px] uppercase tracking-[0.25em] font-bold text-zinc-500">Agregar operaciones a «{activeSession?.name}»</p>
+                                                <p className="text-[9px] uppercase tracking-[0.25em] font-bold text-zinc-400">Agregar operaciones a «{activeSession?.name}»</p>
                                                 <p className="text-[10px] text-zinc-700 mt-0.5">Pegá el historial del nuevo período. La previsualización aparece automáticamente.</p>
                                             </div>
                                             <span className="text-[10px] font-mono text-zinc-700 shrink-0">
@@ -353,7 +353,7 @@ export function TradingJournalView() {
                                         {appendData.trim() && (
                                             <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2.5">
                                                 {previewLoading ? (
-                                                    <div className="flex items-center gap-2 text-[10px] text-zinc-500">
+                                                    <div className="flex items-center gap-2 text-[10px] text-zinc-400">
                                                         <Loader2 className="w-3 h-3 animate-spin" />
                                                         Analizando datos...
                                                     </div>
@@ -365,15 +365,15 @@ export function TradingJournalView() {
                                                 ) : appendPreview ? (
                                                     <div className="flex items-center gap-4 flex-wrap">
                                                         <div className="flex items-center gap-1.5">
-                                                            <Eye className="w-3 h-3 text-zinc-500" />
-                                                            <span className="text-[10px] text-zinc-500">{appendPreview.rawTxCount} transacciones parseadas</span>
+                                                            <Eye className="w-3 h-3 text-zinc-400" />
+                                                            <span className="text-[10px] text-zinc-400">{appendPreview.rawTxCount} transacciones parseadas</span>
                                                         </div>
                                                         <div className="flex items-center gap-1.5">
                                                             <CheckCircle2 className="w-3 h-3 text-emerald-400" />
                                                             <span className="text-[10px] text-emerald-300 font-bold">{appendPreview.newTradeCount} operaciones nuevas</span>
                                                         </div>
                                                         {appendPreview.duplicateCount > 0 && (
-                                                            <span className="text-[10px] text-zinc-600">{appendPreview.duplicateCount} duplicadas (se ignorarán)</span>
+                                                            <span className="text-[10px] text-zinc-400">{appendPreview.duplicateCount} duplicadas (se ignorarán)</span>
                                                         )}
                                                         {appendPreview.pendingOpenerCount > 0 && (
                                                             <span className="text-[10px] text-amber-500/70">{appendPreview.pendingOpenerCount} posiciones abiertas</span>
@@ -386,7 +386,7 @@ export function TradingJournalView() {
                                         <div className="flex justify-end gap-2">
                                             <button
                                                 onClick={() => { setShowAppend(false); setAppendData(''); setAppendPreview(null); setAppendError(null) }}
-                                                className="px-3 py-1.5 text-[10px] font-bold text-zinc-500 hover:text-white transition-colors"
+                                                className="px-3 py-1.5 text-[10px] font-bold text-zinc-400 hover:text-white transition-colors"
                                             >
                                                 Cancelar
                                             </button>

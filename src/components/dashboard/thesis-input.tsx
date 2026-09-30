@@ -56,7 +56,7 @@ export function ThesisInput({ value, onChange, isPro = false, thesesCount = 0, o
                 <button
                     type="button"
                     onClick={() => setIsOpen(false)}
-                    className="text-xs text-zinc-500 hover:text-white"
+                    className="text-xs text-zinc-400 hover:text-white"
                 >
                     Cancelar
                 </button>
@@ -97,7 +97,7 @@ export function ThesisInput({ value, onChange, isPro = false, thesesCount = 0, o
             {/* CONVICTION SLIDER */}
             <div className="space-y-2">
                 <div className="flex justify-between items-center">
-                    <label className="text-[10px] uppercase tracking-widest text-zinc-500 font-bold">Convicción (1-10)</label>
+                    <label className="text-[10px] uppercase tracking-widest text-zinc-400 font-bold">Convicción (1-10)</label>
                     <span className="text-xs font-bold text-emerald-400">{value.conviction || 5}/10</span>
                 </div>
                 <input

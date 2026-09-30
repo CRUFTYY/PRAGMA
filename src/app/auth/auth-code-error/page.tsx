@@ -29,7 +29,7 @@ export default function AuthCodeError() {
             </div>
             <Link
                 href="/contact"
-                className="text-xs text-zinc-600 hover:text-zinc-400 transition-colors underline underline-offset-4 mt-4"
+                className="text-xs text-zinc-400 hover:text-zinc-400 transition-colors underline underline-offset-4 mt-4"
             >
                 ¿Problemas persistentes? Contactar soporte
             </Link>

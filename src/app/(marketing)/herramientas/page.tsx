@@ -109,7 +109,7 @@ export default function HerramientasIndex() {
                     </p>
                 </div>
 
-                <p className="text-center text-zinc-500 text-sm mb-10 -mt-8">
+                <p className="text-center text-zinc-400 text-sm mb-10 -mt-8">
                     ¿Querés entender la teoría antes de usar la calculadora? Leé{' '}
                     <a href="/blog/como-calcular-maximum-drawdown" className="text-orange-400 hover:text-orange-300 underline underline-offset-2">
                         qué es el Maximum Drawdown y cómo calcularlo

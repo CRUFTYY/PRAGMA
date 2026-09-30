@@ -11,7 +11,7 @@ export default async function AnalysisPage() {
     const { data: { user } } = await supabase.auth.getUser()
 
     if (!user) {
-        return <div className="text-zinc-500">Inicia sesión para ver análisis.</div>
+        return <div className="text-zinc-400">Inicia sesión para ver análisis.</div>
     }
 
     // 1. Fetch Transactions (STOCK only for dividends)
@@ -58,7 +58,7 @@ export default async function AnalysisPage() {
                     Deep Argentina
                     <span className="px-2 py-0.5 rounded text-[10px] bg-sky-500/20 text-sky-400 border border-sky-500/30 font-mono uppercase tracking-widest">PRO</span>
                 </h1>
-                <p className="text-zinc-500 mt-1 text-sm">Herramientas avanzadas de arbitraje y localización de mercado.</p>
+                <p className="text-zinc-400 mt-1 text-sm">Herramientas avanzadas de arbitraje y localización de mercado.</p>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 xl:grid-cols-5 gap-8">

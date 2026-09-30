@@ -444,7 +444,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                     <div className="md:mt-auto pt-4 md:border-none border-t border-white/5 hidden md:block" />
 
                     <button onClick={() => setActiveTab('danger')}
-                        className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 font-medium text-sm border border-transparent ${activeTab === 'danger' ? 'bg-red-500/10 text-red-500 border-red-500/20' : 'text-zinc-500 hover:text-red-400 hover:bg-red-500/5'}`}
+                        className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 font-medium text-sm border border-transparent ${activeTab === 'danger' ? 'bg-red-500/10 text-red-500 border-red-500/20' : 'text-zinc-400 hover:text-red-400 hover:bg-red-500/5'}`}
                     >
                         <Trash2 className="w-4 h-4" />
                         Zona de Peligro
@@ -685,12 +685,12 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                                 <h4 className="text-sm font-bold text-zinc-300">Historial de Pagos</h4>
                                             </div>
                                             {loadingPayments ? (
-                                                <div className="flex items-center gap-2 text-zinc-500 text-xs py-2">
+                                                <div className="flex items-center gap-2 text-zinc-400 text-xs py-2">
                                                     <Loader2 className="w-3 h-3 animate-spin" />
                                                     Cargando...
                                                 </div>
                                             ) : paymentHistory.length === 0 ? (
-                                                <p className="text-xs text-zinc-500 py-2">Sin pagos registrados.</p>
+                                                <p className="text-xs text-zinc-400 py-2">Sin pagos registrados.</p>
                                             ) : (
                                                 <div className="space-y-2">
                                                     {paymentHistory.map(p => (
@@ -782,7 +782,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                                             {new Date(e.date).toLocaleDateString('es-AR', { day: '2-digit', month: 'short', year: 'numeric' })}
                                                         </span>
                                                     </div>
-                                                    <span className="text-zinc-500">{e.count} operaciones</span>
+                                                    <span className="text-zinc-400">{e.count} operaciones</span>
                                                 </div>
                                             ))}
                                         </div>
@@ -824,8 +824,8 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                         className={`flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-xl cursor-pointer transition-colors group relative overflow-hidden ${isDragging ? 'border-sky-400 bg-sky-500/10' : 'border-white/10 hover:bg-white/5'}`}
                                     >
                                         <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                                            <RefreshCw className={`w-8 h-8 mb-3 transition-colors ${isDragging ? 'text-sky-400 scale-110' : 'text-zinc-500 group-hover:text-sky-400'}`} />
-                                            <p className={`text-sm transition-colors ${isDragging ? 'text-white' : 'text-zinc-500 group-hover:text-zinc-300'}`}>
+                                            <RefreshCw className={`w-8 h-8 mb-3 transition-colors ${isDragging ? 'text-sky-400 scale-110' : 'text-zinc-400 group-hover:text-sky-400'}`} />
+                                            <p className={`text-sm transition-colors ${isDragging ? 'text-white' : 'text-zinc-400 group-hover:text-zinc-300'}`}>
                                                 <span className="font-semibold text-white">Click para subir</span> o arrastra aquí
                                             </p>
                                         </div>
@@ -899,7 +899,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                                 value={deleteConfirmText}
                                                 onChange={(e) => setDeleteConfirmText(e.target.value)}
                                                 placeholder="ELIMINAR"
-                                                className="w-full bg-zinc-900 border border-red-500/20 text-white text-sm rounded-xl px-4 py-3 outline-none focus:border-red-500/50 placeholder:text-zinc-600 font-mono tracking-wider"
+                                                className="w-full bg-zinc-900 border border-red-500/20 text-white text-sm rounded-xl px-4 py-3 outline-none focus:border-red-500/50 placeholder:text-zinc-400 font-mono tracking-wider"
                                             />
                                         </motion.div>
                                     )}
@@ -943,7 +943,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                     Forzar y Duplicar
                                 </button>
                             </div>
-                            <button onClick={() => setIsConflictOpen(false)} className="text-xs text-zinc-500 hover:text-white underline mt-2">Cancelar Subida</button>
+                            <button onClick={() => setIsConflictOpen(false)} className="text-xs text-zinc-400 hover:text-white underline mt-2">Cancelar Subida</button>
                         </motion.div>
                     </div>
                 )}

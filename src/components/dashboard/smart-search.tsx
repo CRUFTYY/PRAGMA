@@ -129,10 +129,10 @@ function ExchangeDropdown({ selected, onSelect }: { selected: ExchangeId; onSele
                 <span className="text-[11px] font-bold text-zinc-300 group-hover:text-white transition-colors">
                     {selectedConfig.name}
                 </span>
-                <span className="text-[10px] text-zinc-600 font-medium">
+                <span className="text-[10px] text-zinc-400 font-medium">
                     {EXCHANGE_TYPE_LABEL[selected]}
                 </span>
-                <ChevronDown className={`w-3 h-3 text-zinc-500 ml-auto transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+                <ChevronDown className={`w-3 h-3 text-zinc-400 ml-auto transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
             </button>
 
             {/* Dropdown panel */}
@@ -159,7 +159,7 @@ function ExchangeDropdown({ selected, onSelect }: { selected: ExchangeId; onSele
                                     <ExchangeLogo domain={ex.domain} color={ex.color} size={20} />
                                     <div className="flex-1 min-w-0">
                                         <p className="text-[11px] font-bold text-zinc-200 leading-tight">{ex.name}</p>
-                                        <p className="text-[9px] text-zinc-600 font-medium truncate leading-tight mt-0.5">
+                                        <p className="text-[9px] text-zinc-400 font-medium truncate leading-tight mt-0.5">
                                             {EXCHANGE_TYPE_LABEL[ex.id]}
                                         </p>
                                     </div>
@@ -396,7 +396,7 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
                                 exit={{ y: 20, opacity: 0 }}
                                 transition={{ duration: 0.2 }}
                             >
-                                <ServerCog className="w-4 h-4 text-zinc-500" />
+                                <ServerCog className="w-4 h-4 text-zinc-400" />
                             </motion.div>
                         ) : (
                             <motion.div
@@ -406,7 +406,7 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
                                 exit={{ y: 20, opacity: 0 }}
                                 transition={{ duration: 0.2 }}
                             >
-                                <Search className="w-4 h-4 text-zinc-500" />
+                                <Search className="w-4 h-4 text-zinc-400" />
                             </motion.div>
                         )}
                     </AnimatePresence>
@@ -436,11 +436,11 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
                                     
                                     {(!debouncedQuery && filterType !== 'FIAT') && (
                                         <>
-                                            <div className="px-4 py-2 bg-zinc-900/80 sticky top-0 z-10 text-[10px] font-bold text-zinc-500 tracking-widest uppercase border-b border-[var(--widget-border)] backdrop-blur-md">
+                                            <div className="px-4 py-2 bg-zinc-900/80 sticky top-0 z-10 text-[10px] font-bold text-zinc-400 tracking-widest uppercase border-b border-[var(--widget-border)] backdrop-blur-md">
                                                 Tus Fondos
                                             </div>
                                             {userFunds.length === 0 && (
-                                                <div className="px-4 py-3 text-xs text-zinc-600 italic text-center">
+                                                <div className="px-4 py-3 text-xs text-zinc-400 italic text-center">
                                                     No tienes fondos creados aún.
                                                 </div>
                                             )}
@@ -493,7 +493,7 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
                                             </div>
 
                                             {(!filterType || filterType !== 'FUND') && (
-                                                <div className="px-4 py-2 bg-zinc-900/80 sticky top-0 z-10 text-[10px] font-bold text-zinc-500 tracking-widest uppercase border-b border-[var(--widget-border)] backdrop-blur-md">
+                                                <div className="px-4 py-2 bg-zinc-900/80 sticky top-0 z-10 text-[10px] font-bold text-zinc-400 tracking-widest uppercase border-b border-[var(--widget-border)] backdrop-blur-md">
                                                     {filterType === 'CRYPTO'
                                                         ? 'Populares + Commodities Tokenizadas'
                                                         : filterType === 'STOCK'
@@ -550,7 +550,7 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
                             )}
 
                             <div className="px-4 py-2 border-t border-[var(--widget-border)] bg-black/20">
-                                <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-zinc-500">
+                                <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-zinc-400">
                                     <span>{debouncedQuery.length > 0 ? 'Resultados del Mercado' : 'Populares'}</span>
                                     <span>ESC para cerrar</span>
                                 </div>

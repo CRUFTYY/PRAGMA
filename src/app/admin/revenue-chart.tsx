@@ -27,7 +27,7 @@ export function RevenueChart({ data }: Props) {
     if (isEmpty) {
         return (
             <div className="flex-1 flex items-center justify-center border border-dashed border-white/10 rounded-2xl bg-white/5">
-                <span className="text-zinc-600 font-medium text-sm italic">Sin ingresos registrados aún</span>
+                <span className="text-zinc-400 font-medium text-sm italic">Sin ingresos registrados aún</span>
             </div>
         )
     }

@@ -114,7 +114,7 @@ export function CreateAlertDialog({ children, onCreated }: { children: React.Rea
                         <div className="h-[200px] overflow-y-auto space-y-1">
                             {searching ? (
                                 <div className="flex justify-center py-4">
-                                    <Loader2 className="w-5 h-5 animate-spin text-zinc-500" />
+                                    <Loader2 className="w-5 h-5 animate-spin text-zinc-400" />
                                 </div>
                             ) : results.length > 0 ? (
                                 results.map((asset) => (
@@ -125,7 +125,7 @@ export function CreateAlertDialog({ children, onCreated }: { children: React.Rea
                                     >
                                         <div>
                                             <div className="font-bold text-sm">{cleanSymbol(asset.symbol)}</div>
-                                            <div className="text-xs text-zinc-500 truncate max-w-[200px]">{asset.name}</div>
+                                            <div className="text-xs text-zinc-400 truncate max-w-[200px]">{asset.name}</div>
                                         </div>
                                         <div className="text-[10px] bg-zinc-800 px-1.5 py-0.5 rounded text-zinc-400">
                                             {asset.type}
@@ -133,9 +133,9 @@ export function CreateAlertDialog({ children, onCreated }: { children: React.Rea
                                     </button>
                                 ))
                             ) : query ? (
-                                <div className="text-center text-zinc-500 text-sm py-4">No se encontraron resultados</div>
+                                <div className="text-center text-zinc-400 text-sm py-4">No se encontraron resultados</div>
                             ) : (
-                                <div className="text-center text-zinc-600 text-xs py-4">Escribe para buscar...</div>
+                                <div className="text-center text-zinc-400 text-xs py-4">Escribe para buscar...</div>
                             )}
                         </div>
                     </div>

@@ -50,7 +50,7 @@ export default function CookiesPage() {
                                 </tbody>
                             </table>
                         </div>
-                        <p className="mt-4 text-sm text-zinc-500">
+                        <p className="mt-4 text-sm text-zinc-400">
                             Este inventario se revisa cada vez que se agrega una integración. Si detectás algún elemento que no figure aquí, escribinos desde la página de contacto.
                         </p>
                     </section>

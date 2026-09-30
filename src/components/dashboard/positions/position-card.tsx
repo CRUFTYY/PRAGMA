@@ -1,5 +1,6 @@
 'use client'
 
+import { AssetLogo } from '@/components/ui/asset-logo'
 import React, { useState, useTransition } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Share2, Lock, Unlock, ArrowRight, Target, Eye, EyeOff } from 'lucide-react'
@@ -65,19 +66,7 @@ export const PositionCard = React.memo(function PositionCard({ position, portfol
                     {/* Asset Icon */}
                     {position.type === 'STOCK' ? (
                         <div className="relative p-1.5 rounded-2xl bg-white/[0.02] border border-white/[0.05] shadow-inner flex-shrink-0">
-                            <img 
-                                src={`https://storage.googleapis.com/iex/api/logos/${position.symbol}.png`}
-                                onError={(e) => {
-                                    const target = e.target as HTMLImageElement;
-                                    if (target.src.includes('iex')) {
-                                        target.src = `https://assets.parqet.com/logos/symbol/${position.symbol}?format=png`;
-                                    } else if (target.src.includes('parqet')) {
-                                        target.src = `https://ui-avatars.com/api/?name=${position.symbol}&background=121212&color=fff&size=96&font-size=0.3&bold=true&length=${Math.min(position.symbol.length, 4)}`;
-                                    }
-                                }}
-                                alt={position.symbol}
-                                className="w-10 h-10 object-contain rounded-xl"
-                            />
+                            <AssetLogo symbol={position.symbol} type="STOCK" className="w-10 h-10 rounded-xl" />
                         </div>
                     ) : (
                         <div className="relative w-14 h-14 rounded-2xl bg-white/[0.03] border border-white/[0.05] flex items-center justify-center flex-shrink-0">
@@ -128,7 +117,7 @@ export const PositionCard = React.memo(function PositionCard({ position, portfol
 
             {/* PNL SECTION - Chips style */}
             <div className="relative z-10 flex flex-col gap-2 mb-7">
-                <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest pl-1">
+                <p className="text-[10px] text-zinc-400 font-bold uppercase tracking-widest pl-1">
                     {isHistorical ? 'Retorno Realizado' : 'Retorno Flotante'}
                 </p>
                 <div className="flex items-end gap-3 flex-wrap">
@@ -154,10 +143,10 @@ export const PositionCard = React.memo(function PositionCard({ position, portfol
             <div className="relative z-10 grid grid-cols-2 gap-2 mb-6">
                 <div className="bg-white/[0.02] border border-white/[0.04] rounded-xl p-3 flex flex-col justify-between hover:bg-white/[0.04] transition-colors">
                     <div className="flex items-center justify-between mb-1.5">
-                        <p className="text-[9px] text-zinc-500 uppercase tracking-widest font-bold">Costo Base</p>
+                        <p className="text-[9px] text-zinc-400 uppercase tracking-widest font-bold">Costo Base</p>
                         <button
                             onClick={() => setHideCostBase(v => !v)}
-                            className="text-zinc-600 hover:text-zinc-400 transition-colors"
+                            className="text-zinc-400 hover:text-zinc-400 transition-colors"
                             title={hideCostBase ? 'Mostrar costo base' : 'Ocultar costo base'}
                         >
                             {hideCostBase ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
@@ -169,7 +158,7 @@ export const PositionCard = React.memo(function PositionCard({ position, portfol
                 </div>
                 
                 <div className="bg-white/[0.02] border border-white/[0.04] rounded-xl p-3 flex flex-col justify-between hover:bg-white/[0.04] transition-colors">
-                    <p className="text-[9px] text-zinc-500 uppercase tracking-widest font-bold mb-1.5">
+                    <p className="text-[9px] text-zinc-400 uppercase tracking-widest font-bold mb-1.5">
                         {isHistorical ? 'Salida' : 'Actual'}
                     </p>
                     <p className="text-sm font-bold text-white font-mono leading-none tracking-tight">
@@ -178,9 +167,9 @@ export const PositionCard = React.memo(function PositionCard({ position, portfol
                 </div>
 
                 <div className="bg-white/[0.02] border border-white/[0.04] rounded-xl p-3 flex flex-col justify-between hover:bg-white/[0.04] transition-colors">
-                    <p className="text-[9px] text-zinc-500 uppercase tracking-widest font-bold mb-1.5">Inversión</p>
+                    <p className="text-[9px] text-zinc-400 uppercase tracking-widest font-bold mb-1.5">Inversión</p>
                     <div>
-                        <p className="text-[10px] text-zinc-600 mb-1 leading-none">
+                        <p className="text-[10px] text-zinc-400 mb-1 leading-none">
                             <PrivacyMask value={`(${Math.abs(position.quantity).toFixed(4)} nom.)`} />
                         </p>
                         <p className="text-sm font-bold text-white font-mono leading-none tracking-tight">
@@ -198,7 +187,7 @@ export const PositionCard = React.memo(function PositionCard({ position, portfol
                 </div>
 
                 <div className="bg-white/[0.02] border border-white/[0.04] rounded-xl p-3 flex flex-col justify-between hover:bg-white/[0.04] transition-colors">
-                    <p className="text-[9px] text-zinc-500 uppercase tracking-widest font-bold mb-1.5">
+                    <p className="text-[9px] text-zinc-400 uppercase tracking-widest font-bold mb-1.5">
                         {isHistorical ? 'Cap. Final' : 'Valor'}
                     </p>
                     <p className="text-sm font-bold text-white font-mono leading-none tracking-tight">

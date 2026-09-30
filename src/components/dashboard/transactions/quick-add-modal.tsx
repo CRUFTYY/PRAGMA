@@ -342,7 +342,7 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                     </div>
                                     <div>
                                         <h2 className="text-xl font-black text-white tracking-tight leading-none">Nva. Operación</h2>
-                                        <p className="text-xs text-zinc-500 font-medium">Carga un activo al instante</p>
+                                        <p className="text-xs text-zinc-400 font-medium">Carga un activo al instante</p>
                                     </div>
                                 </div>
                                 <button onClick={onClose} className="p-2 bg-white/5 hover:bg-white/10 rounded-full text-zinc-400 hover:text-white transition-colors">
@@ -363,9 +363,9 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                     </div>
                                     <div className="flex flex-col items-start flex-1 text-left">
                                         <span className="text-sm font-bold text-white group-hover:text-emerald-400 transition-colors">Vista Completa Avanzada</span>
-                                        <span className="text-xs text-zinc-500 line-clamp-1">Formulario completo con tesis</span>
+                                        <span className="text-xs text-zinc-400 line-clamp-1">Formulario completo con tesis</span>
                                     </div>
-                                    <ArrowRight className="w-4 h-4 text-zinc-500 group-hover:text-emerald-400 transition-colors shrink-0" />
+                                    <ArrowRight className="w-4 h-4 text-zinc-400 group-hover:text-emerald-400 transition-colors shrink-0" />
                                     <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/0 via-emerald-500/0 to-emerald-500/5 opacity-0 group-hover:opacity-100 rounded-xl transition-opacity pointer-events-none" />
                                 </Link>
 
@@ -379,9 +379,9 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                     </div>
                                     <div className="flex flex-col items-start flex-1 text-left">
                                         <span className="text-sm font-bold text-white group-hover:text-sky-400 transition-colors">Carga Rápida</span>
-                                        <span className="text-xs text-zinc-500 line-clamp-1">Solo ticker y monto</span>
+                                        <span className="text-xs text-zinc-400 line-clamp-1">Solo ticker y monto</span>
                                     </div>
-                                    <ArrowRight className="w-4 h-4 text-zinc-500 group-hover:text-sky-400 transition-colors shrink-0" />
+                                    <ArrowRight className="w-4 h-4 text-zinc-400 group-hover:text-sky-400 transition-colors shrink-0" />
                                     <div className="absolute inset-0 bg-gradient-to-r from-sky-500/0 via-sky-500/0 to-sky-500/5 opacity-0 group-hover:opacity-100 rounded-xl transition-opacity pointer-events-none" />
                                 </button>
                             </div>
@@ -409,7 +409,7 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                     </div>
                                     <div>
                                         <h2 className="text-lg font-black text-white tracking-tight leading-none">Carga Rápida</h2>
-                                        <p className="text-[11px] text-zinc-500 font-medium">Registrá una operación en segundos</p>
+                                        <p className="text-[11px] text-zinc-400 font-medium">Registrá una operación en segundos</p>
                                     </div>
                                 </div>
                                 <button onClick={onClose} className="p-2 bg-white/5 hover:bg-white/10 rounded-full text-zinc-400 hover:text-white transition-colors">
@@ -419,7 +419,7 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
 
                             {/* ── ASSET SEARCH ── */}
                             <div className="mb-4" ref={searchRef}>
-                                <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-zinc-500 mb-2 block">
+                                <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-zinc-400 mb-2 block">
                                     {selectedAsset ? selectedAsset.symbol : 'Buscar activo (ej: AAPL, BTC...)'}
                                 </label>
 
@@ -428,7 +428,7 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                         <AssetLogo symbol={selectedAsset.symbol} type={selectedAsset.type} className="w-9 h-9 rounded-lg" />
                                         <div className="flex-1 min-w-0">
                                             <div className="text-sm font-bold text-white truncate">{selectedAsset.symbol}</div>
-                                            <div className="text-[11px] text-zinc-500 truncate">{selectedAsset.name}</div>
+                                            <div className="text-[11px] text-zinc-400 truncate">{selectedAsset.name}</div>
                                         </div>
                                         <button
                                             onClick={() => { setSelectedAsset(null); setSearchQuery('') }}
@@ -442,14 +442,14 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                         <input
                                             type="text"
                                             placeholder="Buscar activo (ej: AAPL, BTC...)"
-                                            className="w-full bg-[#121212] border border-white/10 rounded-xl p-3 pl-10 text-white text-sm font-mono uppercase tracking-wider focus:border-sky-500/50 outline-none transition-colors placeholder:text-zinc-600 placeholder:normal-case placeholder:tracking-normal placeholder:font-sans"
+                                            className="w-full bg-[#121212] border border-white/10 rounded-xl p-3 pl-10 text-white text-sm font-mono uppercase tracking-wider focus:border-sky-500/50 outline-none transition-colors placeholder:text-zinc-400 placeholder:normal-case placeholder:tracking-normal placeholder:font-sans"
                                             value={searchQuery}
                                             onChange={(e) => setSearchQuery(e.target.value)}
                                             onFocus={() => { if (searchResults.length > 0) setIsSearchOpen(true) }}
                                             autoFocus
                                         />
                                         <div className="absolute left-3 top-6 -translate-y-1/2">
-                                            {isSearching ? <Loader2 className="w-4 h-4 text-sky-400 animate-spin" /> : <Search className="w-4 h-4 text-zinc-500" />}
+                                            {isSearching ? <Loader2 className="w-4 h-4 text-sky-400 animate-spin" /> : <Search className="w-4 h-4 text-zinc-400" />}
                                         </div>
 
                                         {/* Search Results Dropdown */}
@@ -462,7 +462,7 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                                     className="mt-2 w-full bg-[#0F0F10] border border-white/10 rounded-xl shadow-2xl overflow-hidden z-50 max-h-48 overflow-y-auto"
                                                 >
                                                     {searchResults.length === 0 ? (
-                                                        <div className="p-4 text-center text-xs text-zinc-500">
+                                                        <div className="p-4 text-center text-xs text-zinc-400">
                                                             {searchQuery.length > 0 ? 'Sin resultados' : 'Escribí para buscar...'}
                                                         </div>
                                                     ) : (
@@ -480,9 +480,9 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                                                 <AssetLogo symbol={asset.symbol} type={asset.type} className="w-7 h-7 rounded-md" />
                                                                 <div className="flex-1 min-w-0">
                                                                     <div className="text-xs font-bold text-white group-hover:text-sky-400 transition-colors">{asset.symbol}</div>
-                                                                    <div className="text-[10px] text-zinc-500 truncate">{asset.name}</div>
+                                                                    <div className="text-[10px] text-zinc-400 truncate">{asset.name}</div>
                                                                 </div>
-                                                                <span className="text-[9px] font-bold text-zinc-600 border border-zinc-800 px-1.5 py-0.5 rounded group-hover:border-sky-500/30 group-hover:text-sky-400 transition-all">{asset.type}</span>
+                                                                <span className="text-[9px] font-bold text-zinc-400 border border-zinc-800 px-1.5 py-0.5 rounded group-hover:border-sky-500/30 group-hover:text-sky-400 transition-all">{asset.type}</span>
                                                             </button>
                                                         ))
                                                     )}
@@ -496,7 +496,7 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                             {/* ── PORTFOLIO + TYPE ROW ── */}
                             <div className="grid grid-cols-2 gap-3 mb-4">
                                 <div>
-                                    <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-zinc-500 mb-1.5 block">Portafolio</label>
+                                    <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-zinc-400 mb-1.5 block">Portafolio</label>
                                     <select
                                         className="w-full bg-[#121212] border border-white/10 rounded-xl p-2.5 text-xs text-white focus:border-sky-500/50 outline-none transition-colors"
                                         value={portfolioId}
@@ -508,7 +508,7 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                     </select>
                                 </div>
                                 <div>
-                                    <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-zinc-500 mb-1.5 block">Tipo</label>
+                                    <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-zinc-400 mb-1.5 block">Tipo</label>
                                     <div id="tour-transaction-type" className="flex rounded-xl overflow-hidden border border-white/10">
                                         <button
                                             type="button"
@@ -516,7 +516,7 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                             className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-bold transition-all ${
                                                 txType === 'BUY'
                                                     ? 'bg-emerald-500/15 text-emerald-400 border-r border-emerald-500/20'
-                                                    : 'bg-[#121212] text-zinc-500 hover:text-zinc-300 border-r border-white/10'
+                                                    : 'bg-[#121212] text-zinc-400 hover:text-zinc-300 border-r border-white/10'
                                             }`}
                                         >
                                             <ArrowDown className="w-3 h-3" />
@@ -528,7 +528,7 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                             className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-bold transition-all ${
                                                 txType === 'SELL'
                                                     ? 'bg-red-500/15 text-red-400'
-                                                    : 'bg-[#121212] text-zinc-500 hover:text-zinc-300'
+                                                    : 'bg-[#121212] text-zinc-400 hover:text-zinc-300'
                                             }`}
                                         >
                                             <ArrowUp className="w-3 h-3" />
@@ -547,7 +547,7 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                         className={`flex-1 flex items-center justify-center gap-1.5 py-2 text-[11px] font-bold transition-all ${
                                             !isShort
                                                 ? 'bg-emerald-500/15 text-emerald-400 border-r border-emerald-500/20'
-                                                : 'bg-[#121212] text-zinc-500 hover:text-zinc-300 border-r border-white/10'
+                                                : 'bg-[#121212] text-zinc-400 hover:text-zinc-300 border-r border-white/10'
                                         }`}
                                     >
                                         <TrendingUp className="w-3 h-3" />
@@ -559,7 +559,7 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                         className={`flex-1 flex items-center justify-center gap-1.5 py-2 text-[11px] font-bold transition-all ${
                                             isShort
                                                 ? 'bg-red-500/15 text-red-400'
-                                                : 'bg-[#121212] text-zinc-500 hover:text-zinc-300'
+                                                : 'bg-[#121212] text-zinc-400 hover:text-zinc-300'
                                         }`}
                                     >
                                         <TrendingDown className="w-3 h-3" />
@@ -572,7 +572,7 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                             <div className="mb-1">
                                 <div className="flex items-center justify-between mb-2">
                                     <div className="flex gap-1.5">
-                                        <span className="text-[10px] uppercase tracking-[0.2em] font-bold text-zinc-500">
+                                        <span className="text-[10px] uppercase tracking-[0.2em] font-bold text-zinc-400">
                                             {batchMode ? 'Lotes' : 'Cantidad / Precio'}
                                         </span>
                                     </div>
@@ -583,7 +583,7 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                         className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all ${
                                             batchMode
                                                 ? 'bg-sky-500/20 text-sky-400 border border-sky-500/30'
-                                                : 'bg-white/5 text-zinc-500 border border-white/10 hover:text-zinc-300 hover:bg-white/10'
+                                                : 'bg-white/5 text-zinc-400 border border-white/10 hover:text-zinc-300 hover:bg-white/10'
                                         }`}
                                     >
                                         <Layers className="w-3 h-3" />
@@ -603,8 +603,8 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                         >
                                             {/* Header labels */}
                                             <div className="grid grid-cols-[1fr_1fr_28px] gap-2 px-0.5">
-                                                <span className="text-[9px] uppercase tracking-widest text-zinc-600 font-bold">Cantidad</span>
-                                                <span className="text-[9px] uppercase tracking-widest text-zinc-600 font-bold">Precio unit.</span>
+                                                <span className="text-[9px] uppercase tracking-widest text-zinc-400 font-bold">Cantidad</span>
+                                                <span className="text-[9px] uppercase tracking-widest text-zinc-400 font-bold">Precio unit.</span>
                                                 <span />
                                             </div>
 
@@ -641,7 +641,7 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                                                 type="button"
                                                                 onClick={() => removeLot(lot.id)}
                                                                 disabled={lots.length === 1}
-                                                                className="w-7 h-7 flex items-center justify-center rounded-lg text-zinc-600 hover:text-red-400 hover:bg-red-500/10 transition-all disabled:opacity-20 disabled:cursor-not-allowed"
+                                                                className="w-7 h-7 flex items-center justify-center rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-500/10 transition-all disabled:opacity-20 disabled:cursor-not-allowed"
                                                             >
                                                                 <Trash2 className="w-3 h-3" />
                                                             </button>
@@ -665,7 +665,7 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                                         <div className={`text-xs font-mono font-black tabular-nums ${txType === 'BUY' ? 'text-emerald-400' : 'text-red-400'}`}>
                                                             ${batchTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                                         </div>
-                                                        <div className="text-[9px] text-zinc-600 font-mono">
+                                                        <div className="text-[9px] text-zinc-400 font-mono">
                                                             {batchQtyTotal > 0 && `${batchQtyTotal.toLocaleString('en-US', { maximumFractionDigits: 6 })} unid. · `}
                                                             {lots.filter(l => parseFloat(l.qty) > 0).length} lotes
                                                         </div>
@@ -686,7 +686,7 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                                     type="number"
                                                     step="any"
                                                     placeholder="Cantidad"
-                                                    className="w-full bg-[#121212] border border-white/10 rounded-xl p-2.5 text-white text-sm font-mono tabular-nums outline-none focus:border-sky-500/50 transition-colors placeholder:font-sans placeholder:text-zinc-600"
+                                                    className="w-full bg-[#121212] border border-white/10 rounded-xl p-2.5 text-white text-sm font-mono tabular-nums outline-none focus:border-sky-500/50 transition-colors placeholder:font-sans placeholder:text-zinc-400"
                                                     value={qty}
                                                     onChange={e => setQty(e.target.value)}
                                                 />
@@ -694,14 +694,14 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                                     type="number"
                                                     step="any"
                                                     placeholder="Precio (vacío=mercado)"
-                                                    className="w-full bg-[#121212] border border-white/10 rounded-xl p-2.5 text-white text-sm font-mono tabular-nums outline-none focus:border-sky-500/50 transition-colors placeholder:text-[10px] placeholder:font-sans placeholder:text-zinc-600"
+                                                    className="w-full bg-[#121212] border border-white/10 rounded-xl p-2.5 text-white text-sm font-mono tabular-nums outline-none focus:border-sky-500/50 transition-colors placeholder:text-[10px] placeholder:font-sans placeholder:text-zinc-400"
                                                     value={price}
                                                     onChange={e => setPrice(e.target.value)}
                                                 />
                                             </div>
                                             {estimatedTotal && (
                                                 <div className="mt-3 p-2.5 rounded-xl bg-white/[0.02] border border-white/5 flex items-center justify-between">
-                                                    <span className="text-[10px] uppercase tracking-widest text-zinc-500 font-bold">Total estimado</span>
+                                                    <span className="text-[10px] uppercase tracking-widest text-zinc-400 font-bold">Total estimado</span>
                                                     <span className={`text-sm font-mono font-bold ${txType === 'BUY' ? 'text-emerald-400' : 'text-red-400'}`}>
                                                         ${parseFloat(estimatedTotal).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                                                     </span>
@@ -712,7 +712,7 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                 </AnimatePresence>
                             </div>
 
-                            <div className="text-[10px] text-zinc-600 my-3 flex items-center gap-1.5">
+                            <div className="text-[10px] text-zinc-400 my-3 flex items-center gap-1.5">
                                 <div className="w-1 h-1 rounded-full bg-sky-500/50" />
                                 Precio vacío = cotización de mercado actual
                             </div>
@@ -730,7 +730,7 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                         disabled={isDisabled}
                                         className={`w-full py-3.5 rounded-xl font-bold text-xs uppercase tracking-[0.25em] transition-all active:scale-[0.98] ${
                                             isDisabled
-                                                ? 'bg-zinc-800 text-zinc-500 cursor-not-allowed'
+                                                ? 'bg-zinc-800 text-zinc-400 cursor-not-allowed'
                                                 : txType === 'BUY'
                                                     ? 'bg-emerald-500 text-black hover:bg-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.2)]'
                                                     : 'bg-red-500 text-white hover:bg-red-400 shadow-[0_0_20px_rgba(248,113,113,0.2)]'

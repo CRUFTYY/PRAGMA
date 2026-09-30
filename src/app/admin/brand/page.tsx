@@ -130,7 +130,7 @@ function SectionHeader({ icon: Icon, title, description }: {
             </div>
             <div>
                 <h2 className="text-2xl font-bold text-white">{title}</h2>
-                {description && <p className="text-sm text-zinc-500 mt-1">{description}</p>}
+                {description && <p className="text-sm text-zinc-400 mt-1">{description}</p>}
             </div>
         </div>
     );
@@ -150,7 +150,7 @@ function ColorCard({ name, hex, rgb, usage }: {
             <div className="p-4 space-y-3">
                 <div>
                     <p className="text-sm font-bold text-white">{name}</p>
-                    <p className="text-xs text-zinc-500 mt-0.5">{usage}</p>
+                    <p className="text-xs text-zinc-400 mt-0.5">{usage}</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                     <CopyButton value={hex} />
@@ -253,7 +253,7 @@ export default function BrandPage() {
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
                 <div>
                     <h1 className="text-4xl font-black tracking-tight text-white">Design System</h1>
-                    <p className="text-zinc-500 mt-2 text-sm">Valores de diseño reales de PRAGMA.investments. Todo es copiable.</p>
+                    <p className="text-zinc-400 mt-2 text-sm">Valores de diseño reales de PRAGMA.investments. Todo es copiable.</p>
                     <div className="h-0.5 w-16 bg-emerald-500 rounded-full mt-4" />
                 </div>
                 <CopyAllButton />
@@ -265,7 +265,7 @@ export default function BrandPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <div className="rounded-2xl border border-white/5 bg-[#050505] p-10 flex flex-col items-center justify-center gap-6">
                         <img src="/logo.svg" alt="PRAGMA.investments" className="w-20 h-20" />
-                        <span className="text-[10px] font-mono text-zinc-600 uppercase tracking-widest">Dark Background</span>
+                        <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-widest">Dark Background</span>
                     </div>
                     <div className="rounded-2xl border border-white/10 bg-white p-10 flex flex-col items-center justify-center gap-6">
                         <img src="/logo.svg" alt="PRAGMA.investments" className="w-20 h-20 invert" />
@@ -273,7 +273,7 @@ export default function BrandPage() {
                     </div>
                 </div>
                 <div className="mt-6 p-5 rounded-2xl border border-white/5 bg-zinc-900/40 space-y-3">
-                    <p className="text-xs text-zinc-500 uppercase tracking-widest font-bold">Wordmark</p>
+                    <p className="text-xs text-zinc-400 uppercase tracking-widest font-bold">Wordmark</p>
                     <div className="flex flex-wrap gap-2">
                         <CopyButton value="PRAGMA.investments" label="PRAGMA.investments" />
                         <CopyButton value="PRAGMA" label="Solo PRAGMA" />
@@ -288,40 +288,40 @@ export default function BrandPage() {
 
                 <div className="space-y-10">
                     <div>
-                        <p className="text-xs font-bold text-zinc-600 uppercase tracking-widest mb-4">Primarios</p>
+                        <p className="text-xs font-bold text-zinc-400 uppercase tracking-widest mb-4">Primarios</p>
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                             {COLORS_PRIMARY.map(c => <ColorCard key={c.hex} {...c} />)}
                         </div>
                     </div>
 
                     <div>
-                        <p className="text-xs font-bold text-zinc-600 uppercase tracking-widest mb-4">UI / Escala de Zinc</p>
+                        <p className="text-xs font-bold text-zinc-400 uppercase tracking-widest mb-4">UI / Escala de Zinc</p>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                             {COLORS_UI.map(c => <ColorCard key={c.hex} {...c} />)}
                         </div>
                     </div>
 
                     <div>
-                        <p className="text-xs font-bold text-zinc-600 uppercase tracking-widest mb-4">Semánticos / Estado</p>
+                        <p className="text-xs font-bold text-zinc-400 uppercase tracking-widest mb-4">Semánticos / Estado</p>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                             {COLORS_SEMANTIC.map((c, i) => <ColorCard key={i} {...c} />)}
                         </div>
                     </div>
 
                     <div>
-                        <p className="text-xs font-bold text-zinc-600 uppercase tracking-widest mb-4">Degradados</p>
+                        <p className="text-xs font-bold text-zinc-400 uppercase tracking-widest mb-4">Degradados</p>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div className="rounded-2xl border border-white/5 overflow-hidden">
                                 <div className="h-20 bg-gradient-to-r from-[#050505] to-[#22c55e]/20" />
                                 <div className="p-4 flex items-center justify-between">
-                                    <span className="text-xs text-zinc-500">Black → Pragma /20</span>
+                                    <span className="text-xs text-zinc-400">Black → Pragma /20</span>
                                     <CopyButton value="linear-gradient(to right, #050505, rgba(34,197,94,0.2))" label="CSS" />
                                 </div>
                             </div>
                             <div className="rounded-2xl border border-white/5 overflow-hidden">
                                 <div className="h-20 bg-gradient-to-r from-[#22c55e] to-[#3b82f6]" />
                                 <div className="p-4 flex items-center justify-between">
-                                    <span className="text-xs text-zinc-500">Pragma Green → Blue</span>
+                                    <span className="text-xs text-zinc-400">Pragma Green → Blue</span>
                                     <CopyButton value="linear-gradient(to right, #22C55E, #3B82F6)" label="CSS" />
                                 </div>
                             </div>
@@ -336,7 +336,7 @@ export default function BrandPage() {
 
                 <div className="rounded-2xl border border-white/5 bg-zinc-900/40 p-6 mb-6">
                     <div className="flex items-center justify-between mb-2">
-                        <p className="text-xs font-bold text-zinc-600 uppercase tracking-widest">Familia</p>
+                        <p className="text-xs font-bold text-zinc-400 uppercase tracking-widest">Familia</p>
                     </div>
                     <div className="flex flex-wrap gap-2">
                         <CopyButton value="Inter" label="Inter" />

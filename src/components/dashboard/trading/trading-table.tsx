@@ -50,8 +50,8 @@ export function TradingTable({ trades }: { trades: CompletedTrade[] }) {
         <div className="bg-[#0A0A0B] border border-white/[0.06] rounded-2xl overflow-hidden">
             <div className="px-5 py-4 border-b border-white/[0.05] flex items-center justify-between">
                 <div>
-                    <p className="text-[10px] uppercase tracking-[0.2em] font-black text-zinc-500">Historial de Operaciones</p>
-                    <p className="text-[11px] text-zinc-600 mt-0.5">{trades.length} operaciones completas</p>
+                    <p className="text-[10px] uppercase tracking-[0.2em] font-black text-zinc-400">Historial de Operaciones</p>
+                    <p className="text-[11px] text-zinc-400 mt-0.5">{trades.length} operaciones completas</p>
                 </div>
                 {totalPages > 1 && (
                     <div className="flex items-center gap-2">
@@ -62,7 +62,7 @@ export function TradingTable({ trades }: { trades: CompletedTrade[] }) {
                         >
                             ←
                         </button>
-                        <span className="text-[10px] text-zinc-500 font-mono">{page + 1} / {totalPages}</span>
+                        <span className="text-[10px] text-zinc-400 font-mono">{page + 1} / {totalPages}</span>
                         <button
                             disabled={page >= totalPages - 1}
                             onClick={() => setPage(p => p + 1)}
@@ -92,7 +92,7 @@ export function TradingTable({ trades }: { trades: CompletedTrade[] }) {
                                     key={key}
                                     onClick={() => key !== 'direction' && toggleSort(key as SortKey)}
                                     className={cn(
-                                        'text-left px-4 py-3 text-[9px] uppercase tracking-[0.15em] text-zinc-600 font-black select-none',
+                                        'text-left px-4 py-3 text-[9px] uppercase tracking-[0.15em] text-zinc-400 font-black select-none',
                                         key !== 'direction' && 'cursor-pointer hover:text-zinc-400 transition-colors'
                                     )}
                                 >
@@ -119,7 +119,7 @@ export function TradingTable({ trades }: { trades: CompletedTrade[] }) {
                                 >
                                     <td className="px-4 py-3 font-mono text-zinc-400 whitespace-nowrap">
                                         {new Date(t.date).toLocaleDateString('es-ES', { day: '2-digit', month: 'short' })}
-                                        <span className="text-zinc-600 ml-1 text-[10px]">
+                                        <span className="text-zinc-400 ml-1 text-[10px]">
                                             {new Date(t.date).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}
                                         </span>
                                     </td>
@@ -133,7 +133,7 @@ export function TradingTable({ trades }: { trades: CompletedTrade[] }) {
                                     <td className="px-4 py-3 font-mono text-zinc-400 tabular-nums">
                                         ${t.capital.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                     </td>
-                                    <td className="px-4 py-3 font-mono text-zinc-500 tabular-nums">{dur}</td>
+                                    <td className="px-4 py-3 font-mono text-zinc-400 tabular-nums">{dur}</td>
                                     <td className={cn('px-4 py-3 font-black font-mono tabular-nums', t.pnl >= 0 ? 'text-emerald-400' : 'text-red-400')}>
                                         {t.pnl >= 0 ? '+' : ''}${Math.abs(t.pnl).toFixed(4)}
                                     </td>

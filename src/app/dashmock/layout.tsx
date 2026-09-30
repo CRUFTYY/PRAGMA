@@ -50,7 +50,7 @@ export default async function DashmockLayout({
                 <DashboardNav userEmail="investor@pragma.dev" activePortfolioId={null} />
 
                 {/* Main Content */}
-                <main className="flex-1 flex flex-col min-w-0">
+                <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col min-w-0">
                     <AlertManager />
                     <div className="flex-1 p-4 md:p-8 space-y-8">
                         <div className="max-w-7xl mx-auto">

@@ -101,7 +101,7 @@ export function GapHistoryChart() {
     if (error) {
         return (
             <Card className="bg-zinc-900 border-zinc-800">
-                <CardContent className="flex flex-col items-center justify-center p-12 text-zinc-500">
+                <CardContent className="flex flex-col items-center justify-center p-12 text-zinc-400">
                     <AlertCircle className="w-8 h-8 mb-2 opacity-50" />
                     <p>{error}</p>
                 </CardContent>
@@ -128,7 +128,7 @@ export function GapHistoryChart() {
                             onClick={() => setPeriod(days)}
                             className={`px-3 py-1 text-xs rounded-full border transition-colors ${period === days
                                 ? 'bg-blue-500/10 text-blue-400 border-blue-500/20'
-                                : 'bg-zinc-900 text-zinc-500 border-zinc-800 hover:text-zinc-300'
+                                : 'bg-zinc-900 text-zinc-400 border-zinc-800 hover:text-zinc-300'
                                 }`}
                         >
                             {days === 365 ? '1A' : days === 180 ? '6M' : days === 90 ? '3M' : '1M'}
@@ -145,15 +145,15 @@ export function GapHistoryChart() {
                     <div className="space-y-6">
                         <div className="grid grid-cols-3 gap-4 mb-4">
                             <div className="p-3 rounded-lg bg-zinc-950/50 border border-zinc-800">
-                                <p className="text-xs text-zinc-500">Brecha Actual</p>
+                                <p className="text-xs text-zinc-400">Brecha Actual</p>
                                 <p className="text-2xl font-mono font-bold text-blue-400">{currentGap.toFixed(1)}%</p>
                             </div>
                             <div className="p-3 rounded-lg bg-zinc-950/50 border border-zinc-800">
-                                <p className="text-xs text-zinc-500">Máxima (Periodo)</p>
+                                <p className="text-xs text-zinc-400">Máxima (Periodo)</p>
                                 <p className="text-2xl font-mono font-bold text-zinc-300">{maxGap.toFixed(1)}%</p>
                             </div>
                             <div className="p-3 rounded-lg bg-zinc-950/50 border border-zinc-800">
-                                <p className="text-xs text-zinc-500">Mínima (Periodo)</p>
+                                <p className="text-xs text-zinc-400">Mínima (Periodo)</p>
                                 <p className="text-2xl font-mono font-bold text-zinc-300">{minGap.toFixed(1)}%</p>
                             </div>
                         </div>

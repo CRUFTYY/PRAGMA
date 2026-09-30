@@ -57,7 +57,7 @@ export const posts: Record<string, Post> = {
             { t: 'faq', items: [
                 { q: '¿PRAGMA.investments reemplaza a un asesor financiero?', a: 'No. PRAGMA.investments es una herramienta de análisis, visualización y auditoría de decisiones. No emite recomendaciones de compra/venta ni actúa como asesor regulado. Las decisiones de inversión son exclusivamente tuyas. Para asesoramiento personalizado, consultá a un agente de Liquidación y Compensación (ALyC) o un asesor financiero matriculado.' },
                 { q: '¿Qué diferencia hay entre un tracker de portafolio y una plataforma de gobernanza?', a: 'Un tracker te dice cuánto tenés y cómo cambió el valor. Una plataforma de gobernanza te exige documentar por qué compraste cada activo, simular escenarios adversos, medir el riesgo real y auditar si tus decisiones son coherentes con tu estrategia. Es la diferencia entre mirar el tablero y pilotar el avión.' },
-                { q: '¿Cuánto tiempo lleva implementar un sistema de gobernanza de capital?', a: 'Con PRAGMA.investments, el proceso inicial lleva entre 30 y 90 minutos: cargás tus posiciones actuales y escribís la tesis de cada una. La gobernanza no es un setup único sino un hábito: dedicar 15-20 minutos semanales a revisar tu Bitácora de Tesis es suficiente para la mayoría de los inversores.' },
+                { q: '¿Cuánto tiempo lleva implementar un sistema de gobernanza de capital?', a: 'Con PRAGMA.investments, el proceso inicial puede llevar entre 30 y 90 minutos según cuántas posiciones tengas (es una estimación orientativa): cargás tus posiciones actuales y escribís la tesis de cada una. La gobernanza no es un setup único sino un hábito: dedicar 15-20 minutos semanales a revisar tu Bitácora de Tesis puede ser suficiente para muchos inversores.' },
             ] },
         ],
     },
@@ -826,7 +826,7 @@ export default async function BlogPost({ params }: Props) {
 
             <article className="max-w-3xl mx-auto relative z-10">
                 <header className="mb-12">
-                    <div className="flex items-center gap-4 text-sm text-zinc-500 mb-6">
+                    <div className="flex items-center gap-4 text-sm text-zinc-400 mb-6">
                         <span className={`text-${accent}-400 font-medium`}>{post.category}</span>
                         <span>•</span>
                         <time dateTime={post.dateISO}>{post.date}</time>

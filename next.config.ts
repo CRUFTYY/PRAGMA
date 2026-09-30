@@ -78,8 +78,8 @@ const nextConfig: NextConfig = {
               // cdnjs.cloudflare.com es requerido para cargar la librería legacy de three.js en shader-lines
               // googletagmanager.com / google-analytics.com requeridos por Google Tag Manager (layout.tsx)
               "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com https://sdk.mercadopago.com https://cdnjs.cloudflare.com https://www.googletagmanager.com https://www.google-analytics.com",
-              "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-              "font-src 'self' https://fonts.gstatic.com",
+              "style-src 'self' 'unsafe-inline'",
+              "font-src 'self'",
               "img-src 'self' data: blob: https:",
               "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://ws.finnhub.io wss://ws.finnhub.io https://api.coingecko.com https://dolarapi.com https://api.exchangerate-api.com https://api.argentinadatos.com https://query1.finance.yahoo.com https://query2.finance.yahoo.com https://finnhub.io https://va.vercel-scripts.com https://api.mercadopago.com https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com",
               "frame-src 'self' https://*.mercadopago.com https://www.googletagmanager.com",

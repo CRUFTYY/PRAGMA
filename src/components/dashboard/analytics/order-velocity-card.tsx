@@ -16,14 +16,14 @@ export function OrderVelocityCard({ volume, avgVolume }: { volume?: number, avgV
                     <Activity className="w-4 h-4 text-emerald-400" />
                     <h3 className="text-sm font-bold text-white tracking-tight">Market Activity</h3>
                 </div>
-                <Info className="w-4 h-4 text-zinc-600 cursor-pointer hover:text-white transition-colors" />
+                <Info className="w-4 h-4 text-zinc-400 cursor-pointer hover:text-white transition-colors" />
             </div>
 
             <div className="flex flex-col gap-5">
                 <div className="flex flex-col gap-2">
                     <div className="flex justify-between items-center text-xs font-semibold">
                         <span className="text-zinc-400">Volume Velocity</span>
-                        <span className={isHigh ? 'text-emerald-400' : (hasData ? 'text-zinc-500' : 'text-zinc-600')}>
+                        <span className={isHigh ? 'text-emerald-400' : (hasData ? 'text-zinc-400' : 'text-zinc-400')}>
                             {hasData ? `${ratio.toFixed(1)}% of Avg` : 'No Data'}
                         </span>
                     </div>
@@ -36,7 +36,7 @@ export function OrderVelocityCard({ volume, avgVolume }: { volume?: number, avgV
                     </div>
                 </div>
 
-                <div className="flex justify-between items-center text-[10px] font-bold uppercase tracking-wider text-zinc-600">
+                <div className="flex justify-between items-center text-[10px] font-bold uppercase tracking-wider text-zinc-400">
                     <span>3M AVG BENCHMARK</span>
                     <span className="text-zinc-400">{hasData ? (isHigh ? 'ABOVE AVERAGE' : 'NORMAL') : 'PENDING'}</span>
                 </div>

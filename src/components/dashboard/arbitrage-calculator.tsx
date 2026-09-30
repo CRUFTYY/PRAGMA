@@ -117,7 +117,7 @@ export function ArbitrageCalculator() {
                                                                 selectedTicker === cedear.ticker ? "opacity-100" : "opacity-0"
                                                             )}
                                                         />
-                                                        {cedear.ticker} <span className="ml-2 text-xs text-zinc-500 truncate">{cedear.name}</span>
+                                                        {cedear.ticker} <span className="ml-2 text-xs text-zinc-400 truncate">{cedear.name}</span>
                                                     </CommandItem>
                                                 ))}
                                             </CommandGroup>
@@ -135,7 +135,7 @@ export function ArbitrageCalculator() {
                                     <TooltipProvider>
                                         <Tooltip delayDuration={300}>
                                             <TooltipTrigger>
-                                                <Info className="w-3 h-3 text-zinc-500 cursor-help" />
+                                                <Info className="w-3 h-3 text-zinc-400 cursor-help" />
                                             </TooltipTrigger>
                                             <TooltipContent className="bg-zinc-800 border-zinc-700 text-zinc-300 max-w-[200px]">
                                                 <p>Cuántos CEDEARs equivalen a 1 acción real en EE.UU.</p>
@@ -172,7 +172,7 @@ export function ArbitrageCalculator() {
                                 />
                             )}
                             {!selectedTicker && !isManualRatio && (
-                                <p className="text-[10px] text-zinc-500">Se completará automáticamente al elegir un activo.</p>
+                                <p className="text-[10px] text-zinc-400">Se completará automáticamente al elegir un activo.</p>
                             )}
                         </div>
 
@@ -203,7 +203,7 @@ export function ArbitrageCalculator() {
                     {/* Right Column: Visualization */}
                     <div className="flex flex-col justify-center">
                         {!result ? (
-                            <div className="h-full flex flex-col items-center justify-center p-6 border border-dashed border-zinc-800 rounded-xl text-center text-zinc-600 bg-white/[0.02] min-h-[200px]">
+                            <div className="h-full flex flex-col items-center justify-center p-6 border border-dashed border-zinc-800 rounded-xl text-center text-zinc-400 bg-white/[0.02] min-h-[200px]">
                                 <ArrowRightLeft className="w-8 h-8 opacity-20 mb-3" />
                                 <p className="text-sm">Ingresá los precios para analizar.</p>
                             </div>
@@ -228,11 +228,11 @@ export function ArbitrageCalculator() {
 
                                 <div className="space-y-3 pt-4 border-t border-white/5">
                                     <div className="flex justify-between items-center text-sm">
-                                        <span className="text-zinc-500">Dólar CCL (Referencia)</span>
+                                        <span className="text-zinc-400">Dólar CCL (Referencia)</span>
                                         <span className="text-zinc-300 font-mono">${result.ccl.toFixed(2)}</span>
                                     </div>
                                     <div className="flex justify-between items-center text-sm">
-                                        <span className="text-zinc-500">Dólar MEP</span>
+                                        <span className="text-zinc-400">Dólar MEP</span>
                                         <span className="text-zinc-300 font-mono">${result.mep.toFixed(2)}</span>
                                     </div>
                                 </div>

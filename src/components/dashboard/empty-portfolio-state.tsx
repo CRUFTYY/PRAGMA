@@ -32,7 +32,7 @@ export function EmptyPortfolioState() {
                     Crear Portafolio
                 </Link>
 
-                <p className="text-xs text-zinc-600">
+                <p className="text-xs text-zinc-400">
                     Tarda 2 minutos. Después cargarás tu primer activo.
                 </p>
             </div>

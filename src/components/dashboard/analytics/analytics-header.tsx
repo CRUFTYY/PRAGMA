@@ -43,7 +43,7 @@ export function AnalyticsHeader({ symbol, meta, assetType }: Props) {
         <div className="flex flex-col gap-6 mb-8">
             {/* Breadcrumb + Search Row */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                <p className="text-[10px] text-zinc-600 font-mono uppercase tracking-widest">
+                <p className="text-[10px] text-zinc-400 font-mono uppercase tracking-widest">
                     ANALYTICS / ASSETS / <span className="text-zinc-400">{symbol}</span>
                 </p>
                 <div className="w-full md:w-72 relative z-50">
@@ -73,7 +73,7 @@ export function AnalyticsHeader({ symbol, meta, assetType }: Props) {
                             <h1 className="text-3xl font-black text-white tracking-tighter leading-none mb-0">
                                 {meta?.shortName || meta?.longName || symbol.split('-')[0]}
                             </h1>
-                            <span className="text-[10px] text-zinc-500 font-mono font-bold bg-white/5 px-2 py-0.5 rounded-md">
+                            <span className="text-[10px] text-zinc-400 font-mono font-bold bg-white/5 px-2 py-0.5 rounded-md">
                                 {symbol}
                             </span>
                         </div>
@@ -91,7 +91,7 @@ export function AnalyticsHeader({ symbol, meta, assetType }: Props) {
                 {/* 52W Range Bar */}
                 {low52 > 0 && (
                     <div className="flex flex-col gap-1.5 min-w-[200px]">
-                        <div className="flex justify-between text-[9px] font-mono text-zinc-500 uppercase tracking-widest">
+                        <div className="flex justify-between text-[9px] font-mono text-zinc-400 uppercase tracking-widest">
                             <span>52W Rango</span>
                             <span className="text-zinc-400 font-bold">{position52Pct.toFixed(0)}%</span>
                         </div>
@@ -101,7 +101,7 @@ export function AnalyticsHeader({ symbol, meta, assetType }: Props) {
                                 style={{ width: `${Math.min(100, Math.max(0, position52Pct))}%` }}
                             />
                         </div>
-                        <div className="flex justify-between text-[9px] font-mono text-zinc-600">
+                        <div className="flex justify-between text-[9px] font-mono text-zinc-400">
                             <span>{formatCurrency(low52)}</span>
                             <span>{formatCurrency(high52)}</span>
                         </div>

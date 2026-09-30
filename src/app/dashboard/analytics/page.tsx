@@ -122,7 +122,7 @@ export default async function AnalyticsPage(props: { searchParams: Promise<{ sym
             </aside>
 
             {/* MAIN CONTENT — flex column so toolbar can be sticky at bottom */}
-            <main className="flex-1 h-full flex flex-col overflow-hidden relative">
+            <div className="flex-1 h-full flex flex-col overflow-hidden relative">
                 {/* Scrollable content area */}
                 <div className="flex-1 overflow-y-auto">
                     <div className="max-w-6xl mx-auto px-5 lg:px-8 py-6 lg:py-8">
@@ -179,7 +179,7 @@ export default async function AnalyticsPage(props: { searchParams: Promise<{ sym
                         />
                     </div>
                 </div>
-            </main>
+            </div>
         </div>
     );
 }

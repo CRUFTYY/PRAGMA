@@ -15,7 +15,7 @@ const PulsingBorder = dynamic(() => import("@paper-design/shaders-react").then(m
 
 const HeroDashboardMock = dynamic(() => import('@/components/landing/hero-dashboard-mock').then(mod => mod.HeroDashboardMock), {
     ssr: false,
-    loading: () => <div className="w-full h-[600px] bg-neutral-900/50 rounded-xl animate-pulse flex items-center justify-center text-zinc-500 text-sm font-mono tracking-widest uppercase">Initializing System...</div>
+    loading: () => <div className="w-full h-[600px] bg-neutral-900/50 rounded-xl animate-pulse flex items-center justify-center text-zinc-400 text-sm font-mono tracking-widest uppercase">Initializing System...</div>
 })
 
 export default function ShaderShowcase() {
@@ -94,7 +94,7 @@ export default function ShaderShowcase() {
         speed={0.1}
       />
 
-      <main className="relative z-20 w-full max-w-5xl mx-auto px-6 pt-32 pb-20 flex flex-col items-center text-center">
+      <div className="relative z-20 w-full max-w-5xl mx-auto px-6 pt-32 pb-20 flex flex-col items-center text-center">
         <div className="flex flex-col items-center max-w-3xl">
           <motion.div
             className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/5 text-xs font-medium text-emerald-400 mb-8 relative"
@@ -176,7 +176,7 @@ export default function ShaderShowcase() {
              <div className="absolute -inset-4 bg-gradient-to-r from-emerald-600 via-emerald-400 to-emerald-600 rounded-xl blur-[100px] opacity-15"></div>
              <HeroDashboardMock />
         </motion.div>
-      </main>
+      </div>
 
       <div className="absolute bottom-8 right-8 z-30 opacity-70">
         <div className="relative w-20 h-20 flex items-center justify-center">

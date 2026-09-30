@@ -150,7 +150,7 @@ export function PdfReportTemplate({
                                             <tr key={pos.symbol} className="hover:bg-zinc-800/50">
                                                 <td className="px-4 py-3">
                                                     <div className="font-bold text-white">{pos.symbol}</div>
-                                                    <div className="text-xs text-zinc-500">{pos.type}</div>
+                                                    <div className="text-xs text-zinc-400">{pos.type}</div>
                                                 </td>
                                                 <td className="px-4 py-3 text-right font-medium text-zinc-300">
                                                     {pos.quantity.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 6 })}
@@ -161,7 +161,7 @@ export function PdfReportTemplate({
                                                 <td className="px-4 py-3 text-right font-medium text-white">
                                                     {formatCurrency(value)}
                                                 </td>
-                                                <td className={`px-4 py-3 text-right font-bold ${isLiquidity ? 'text-zinc-500' : (roi >= 0 ? 'text-emerald-500' : 'text-red-500')}`}>
+                                                <td className={`px-4 py-3 text-right font-bold ${isLiquidity ? 'text-zinc-400' : (roi >= 0 ? 'text-emerald-500' : 'text-red-500')}`}>
                                                     {isLiquidity ? '-' : formatPercent(roi)}
                                                 </td>
                                             </tr>
@@ -169,7 +169,7 @@ export function PdfReportTemplate({
                                     })
                                 ) : (
                                     <tr>
-                                        <td colSpan={5} className="px-4 py-8 text-center text-zinc-500 italic">
+                                        <td colSpan={5} className="px-4 py-8 text-center text-zinc-400 italic">
                                             No hay activos en el portafolio.
                                         </td>
                                     </tr>
@@ -180,10 +180,10 @@ export function PdfReportTemplate({
 
                     {/* Footer Note */}
                     <div className="mt-12 pt-6 pb-12 border-t border-zinc-800 text-center">
-                        <p className="text-xs text-zinc-500 mb-2">
+                        <p className="text-xs text-zinc-400 mb-2">
                             © {new Date().getFullYear()} PRAGMA.investments. Todos los derechos reservados.
                         </p>
-                        <p className="text-[10px] text-zinc-600 max-w-3xl mx-auto">
+                        <p className="text-[10px] text-zinc-400 max-w-3xl mx-auto">
                             Este reporte es generado confidencialmente por PRAGMA.investments. Los valores de mercado pueden haber variado desde la fecha y hora de generación.
                             Los precios de criptomonedas y CEDEARs se convierten a moneda local según los tipos de cambio interbancarios o MEP/CCL aplicables en el momento del reporte.
                         </p>

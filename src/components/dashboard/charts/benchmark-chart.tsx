@@ -16,7 +16,7 @@ interface BenchmarkChartProps {
 }
 
 export function BenchmarkChart({ data }: BenchmarkChartProps) {
-    if (!data || data.length === 0) return <div className="h-64 flex items-center justify-center text-zinc-500">Sin datos</div>
+    if (!data || data.length === 0) return <div className="h-64 flex items-center justify-center text-zinc-400">Sin datos</div>
 
     return (
         <div className="w-full h-64 min-h-[16rem]">

@@ -154,7 +154,7 @@ export function WhatIfCalculator({ positions, currentNetWorth, className }: What
                 </div>
                 <div>
                     <h3 className="text-sm font-black text-white">Calculadora What-If</h3>
-                    <p className="text-[10px] text-zinc-500">Simulación rápida de escenarios de precio</p>
+                    <p className="text-[10px] text-zinc-400">Simulación rápida de escenarios de precio</p>
                 </div>
             </div>
 
@@ -175,7 +175,7 @@ export function WhatIfCalculator({ positions, currentNetWorth, className }: What
                                 </option>
                             ))}
                         </select>
-                        <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500 pointer-events-none" />
+                        <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 pointer-events-none" />
                     </div>
 
                     {/* Mode + Value row */}
@@ -187,7 +187,7 @@ export function WhatIfCalculator({ positions, currentNetWorth, className }: What
                                 onClick={() => setInputMode('percent')}
                                 className={cn(
                                     'px-2.5 py-1.5 rounded-md text-xs font-bold transition-all',
-                                    inputMode === 'percent' ? 'bg-violet-600 text-white' : 'text-zinc-500 hover:text-zinc-300'
+                                    inputMode === 'percent' ? 'bg-violet-600 text-white' : 'text-zinc-400 hover:text-zinc-300'
                                 )}
                             >
                                 %
@@ -197,7 +197,7 @@ export function WhatIfCalculator({ positions, currentNetWorth, className }: What
                                 onClick={() => setInputMode('price')}
                                 className={cn(
                                     'px-2.5 py-1.5 rounded-md text-xs font-bold transition-all',
-                                    inputMode === 'price' ? 'bg-violet-600 text-white' : 'text-zinc-500 hover:text-zinc-300'
+                                    inputMode === 'price' ? 'bg-violet-600 text-white' : 'text-zinc-400 hover:text-zinc-300'
                                 )}
                             >
                                 $
@@ -246,12 +246,12 @@ export function WhatIfCalculator({ positions, currentNetWorth, className }: What
                                         {isPositive ? <TrendingUp className="w-2.5 h-2.5" /> : <TrendingDown className="w-2.5 h-2.5" />}
                                         {isPositive ? '+' : ''}{s.changePercent.toFixed(2)}%
                                     </div>
-                                    <span className="text-[10px] text-zinc-500 font-mono">${s.hypotheticalPrice.toFixed(2)}</span>
+                                    <span className="text-[10px] text-zinc-400 font-mono">${s.hypotheticalPrice.toFixed(2)}</span>
                                 </div>
                                 <button
                                     type="button"
                                     onClick={() => removeScenario(s.id)}
-                                    className="p-1 rounded-lg text-zinc-600 hover:text-red-400 hover:bg-red-500/10 transition-colors"
+                                    className="p-1 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-500/10 transition-colors"
                                 >
                                     <X className="w-3.5 h-3.5" />
                                 </button>
@@ -274,10 +274,10 @@ export function WhatIfCalculator({ positions, currentNetWorth, className }: What
                                     : 'bg-red-950/20 border-red-500/25'
                             )}
                         >
-                            <p className="text-[10px] uppercase tracking-widest font-bold text-zinc-500 mb-3">Impacto Proyectado</p>
+                            <p className="text-[10px] uppercase tracking-widest font-bold text-zinc-400 mb-3">Impacto Proyectado</p>
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
-                                    <p className="text-[10px] text-zinc-600 mb-0.5">Delta USD</p>
+                                    <p className="text-[10px] text-zinc-400 mb-0.5">Delta USD</p>
                                     <p className={cn(
                                         'text-base font-black font-mono tabular-nums',
                                         impact.deltaUSD >= 0 ? 'text-emerald-400' : 'text-red-400'
@@ -289,7 +289,7 @@ export function WhatIfCalculator({ positions, currentNetWorth, className }: What
                                     </p>
                                 </div>
                                 <div>
-                                    <p className="text-[10px] text-zinc-600 mb-0.5">Delta ARS ({FX_LABELS[preferredFx] ?? 'MEP'})</p>
+                                    <p className="text-[10px] text-zinc-400 mb-0.5">Delta ARS ({FX_LABELS[preferredFx] ?? 'MEP'})</p>
                                     <p className={cn(
                                         'text-base font-black font-mono tabular-nums',
                                         impact.deltaARS >= 0 ? 'text-emerald-400' : 'text-red-400'
@@ -300,7 +300,7 @@ export function WhatIfCalculator({ positions, currentNetWorth, className }: What
                                             maximumFractionDigits: 0
                                         })} ARS
                                     </p>
-                                    <p className="text-xs text-zinc-600 font-mono">
+                                    <p className="text-xs text-zinc-400 font-mono">
                                         NW total: ${impact.projectedNW.toLocaleString('en-US', { maximumFractionDigits: 0 })}
                                     </p>
                                 </div>
@@ -310,7 +310,7 @@ export function WhatIfCalculator({ positions, currentNetWorth, className }: What
                 </AnimatePresence>
 
                 {eligiblePositions.length === 0 && (
-                    <p className="text-center text-xs text-zinc-600 py-4">
+                    <p className="text-center text-xs text-zinc-400 py-4">
                         Registrá posiciones en tu portafolio para usar la calculadora.
                     </p>
                 )}

@@ -39,7 +39,7 @@ export function StressTest({ positions }: StressTestProps) {
                                 : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-700'
                             }`}
                     >
-                        <TrendingDown className={`w-5 h-5 ${selectedScenario === scenario ? 'text-red-500' : 'text-zinc-600'}`} />
+                        <TrendingDown className={`w-5 h-5 ${selectedScenario === scenario ? 'text-red-500' : 'text-zinc-400'}`} />
                         {SCENARIO_LABELS[scenario]}
                     </button>
                 ))}
@@ -59,19 +59,19 @@ export function StressTest({ positions }: StressTestProps) {
 
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-4">
                                 <div>
-                                    <span className="block text-xs uppercase text-zinc-500 font-bold">Valor Actual</span>
+                                    <span className="block text-xs uppercase text-zinc-400 font-bold">Valor Actual</span>
                                     <span className="text-2xl font-mono text-zinc-300">
                                         ${new Intl.NumberFormat('en-US').format(result.netWorthDetails.before)}
                                     </span>
                                 </div>
                                 <div>
-                                    <span className="block text-xs uppercase text-zinc-500 font-bold">Valor Post-Crisis</span>
+                                    <span className="block text-xs uppercase text-zinc-400 font-bold">Valor Post-Crisis</span>
                                     <span className="text-2xl font-mono text-white">
                                         ${new Intl.NumberFormat('en-US').format(result.netWorthDetails.after)}
                                     </span>
                                 </div>
                                 <div>
-                                    <span className="block text-xs uppercase text-zinc-500 font-bold">Pérdida Estimada</span>
+                                    <span className="block text-xs uppercase text-zinc-400 font-bold">Pérdida Estimada</span>
                                     <span className={`text-3xl font-bold font-mono ${result.netWorthDetails.change >= 0 ? 'text-emerald-400' : 'text-red-500'}`}>
                                         {result.netWorthDetails.changePercent.toFixed(2)}%
                                     </span>
@@ -86,9 +86,9 @@ export function StressTest({ positions }: StressTestProps) {
             )}
 
             {!selectedScenario && (
-                <div className="h-40 flex flex-col items-center justify-center text-zinc-500 border border-dashed border-zinc-800 rounded-xl gap-2">
+                <div className="h-40 flex flex-col items-center justify-center text-zinc-400 border border-dashed border-zinc-800 rounded-xl gap-2">
                     <span className="text-base font-semibold text-zinc-400">¿Qué pasaría si mañana fuera 2008?</span>
-                    <p className="text-xs text-zinc-600">Elegí un escenario arriba y ve el impacto en tu patrimonio.</p>
+                    <p className="text-xs text-zinc-400">Elegí un escenario arriba y ve el impacto en tu patrimonio.</p>
                 </div>
             )}
         </div>

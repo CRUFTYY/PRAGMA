@@ -1,5 +1,6 @@
 'use client'
 
+import { AssetLogo } from '@/components/ui/asset-logo'
 import React, { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -231,15 +232,7 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
                                 <div className="flex items-center gap-4">
                                     {position.type === 'STOCK' ? (
                                         <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center overflow-hidden flex-shrink-0">
-                                            <img 
-                                                src={`https://storage.googleapis.com/iex/api/logos/${position.symbol}.png`}
-                                                onError={(e) => {
-                                                    const target = e.target as HTMLImageElement;
-                                                    target.src = `https://ui-avatars.com/api/?name=${position.symbol}&background=121212&color=fff&size=64`;
-                                                }}
-                                                alt={position.symbol}
-                                                className="w-full h-full object-contain p-2"
-                                            />
+                                            <AssetLogo symbol={position.symbol} type="STOCK" className="w-full h-full" />
                                         </div>
                                     ) : (
                                         <div className="w-12 h-12 rounded-full bg-zinc-800 border border-white/10 flex items-center justify-center flex-shrink-0">
@@ -248,7 +241,7 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
                                     )}
                                     <div className="flex flex-col">
                                         <h2 className="text-xl font-bold text-white leading-tight">{position.symbol}</h2>
-                                        <span className="text-xs text-zinc-500 font-medium">Pragma Asset</span>
+                                        <span className="text-xs text-zinc-400 font-medium">Pragma Asset</span>
                                     </div>
                                 </div>
                                 <button onClick={onClose} className="p-2 rounded-full bg-white/[0.03] hover:bg-white/[0.08] transition-colors border border-white/5 group">
@@ -258,7 +251,7 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
 
                             {/* Valor Total / Equity */}
                             <div className="mb-6">
-                                <p className="text-[10px] text-zinc-500 uppercase tracking-widest font-bold mb-2">
+                                <p className="text-[10px] text-zinc-400 uppercase tracking-widest font-bold mb-2">
                                     {isShortPosition ? 'Equity' : 'Valor Total'}
                                 </p>
                                 <h3 className="text-3xl font-mono font-black text-white tracking-tighter mb-1">
@@ -280,20 +273,20 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
                             {/* Grid Metrics */}
                             <div className="grid grid-cols-2 gap-3 mb-8">
                                 <div className="bg-white/[0.03] border border-white/[0.06] rounded-xl p-4 flex flex-col justify-between">
-                                    <p className="text-[9px] uppercase tracking-widest text-zinc-500 font-bold mb-2">Costo Promedio</p>
+                                    <p className="text-[9px] uppercase tracking-widest text-zinc-400 font-bold mb-2">Costo Promedio</p>
                                     <p className="text-sm font-mono font-bold text-white tracking-tight"><PrivacyMask value={formatCurrency(position.averageCost)} /></p>
                                 </div>
                                 <div className="bg-white/[0.03] border border-white/[0.06] rounded-xl p-4 flex flex-col justify-between">
-                                    <p className="text-[9px] uppercase tracking-widest text-zinc-500 font-bold mb-2">Precio Actual</p>
+                                    <p className="text-[9px] uppercase tracking-widest text-zinc-400 font-bold mb-2">Precio Actual</p>
                                     <p className="text-sm font-mono font-bold text-white tracking-tight"><PrivacyMask value={formatCurrency(currentPrice)} /></p>
                                 </div>
                                 <div className="bg-white/[0.03] border border-white/[0.06] rounded-xl p-4 flex flex-col justify-between">
-                                    <p className="text-[9px] uppercase tracking-widest text-zinc-500 font-bold mb-2">Inversión / Margen</p>
+                                    <p className="text-[9px] uppercase tracking-widest text-zinc-400 font-bold mb-2">Inversión / Margen</p>
                                     <p className="text-sm font-mono font-bold text-white tracking-tight">
                                         <PrivacyMask value={formatCurrency(margin)} />
                                     </p>
                                     {leverage > 1 && (
-                                        <p className="text-[9px] text-zinc-600 mt-1">{leverage}× sobre {formatCurrency(absCost)}</p>
+                                        <p className="text-[9px] text-zinc-400 mt-1">{leverage}× sobre {formatCurrency(absCost)}</p>
                                     )}
                                     {addedMargin > 0 && (
                                         <p className="text-[9px] text-emerald-500/80 mt-0.5">
@@ -302,7 +295,7 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
                                     )}
                                 </div>
                                 <div className="bg-white/[0.03] border border-white/[0.06] rounded-xl p-4 flex flex-col justify-between">
-                                    <p className="text-[9px] uppercase tracking-widest text-zinc-500 font-bold mb-2">
+                                    <p className="text-[9px] uppercase tracking-widest text-zinc-400 font-bold mb-2">
                                         {isShortPosition ? 'Nominales' : 'Acciones'}
                                         {isShortPosition && (
                                             <span className="ml-1.5 text-[8px] text-red-400 bg-red-500/10 border border-red-500/20 px-1 py-0.5 rounded-full">SHORT</span>
@@ -349,7 +342,7 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
                                             </div>
                                         </div>
                                     ))}
-                                    <p className="text-[10px] text-zinc-600 leading-relaxed px-1">
+                                    <p className="text-[10px] text-zinc-400 leading-relaxed px-1">
                                         El watcher solo ejecuta órdenes en tiempo real mientras la app está abierta. Estos niveles fueron cruzados antes de que se configurara el TP/SL.
                                     </p>
                                 </div>
@@ -370,7 +363,7 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
                                                     <span className="text-xs font-semibold text-zinc-200 mb-0.5">
                                                         {marginTopUp ? 'Margen agregado' : isBuy ? 'Compra' : 'Venta'}
                                                     </span>
-                                                    <span className="text-[10px] font-mono text-zinc-500">
+                                                    <span className="text-[10px] font-mono text-zinc-400">
                                                         {new Date(tx.executed_at).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric'})}
                                                     </span>
                                                 </div>
@@ -384,7 +377,7 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
                                                             <span className="text-xs font-semibold font-mono text-white mb-0.5">
                                                                 {tx.quantity} a {formatCurrency(tx.price_per_unit || 0)}
                                                             </span>
-                                                            <span className="text-[10px] font-mono text-zinc-500">
+                                                            <span className="text-[10px] font-mono text-zinc-400">
                                                                 {formatCurrency((tx.quantity || 0) * (tx.price_per_unit || 0))}
                                                             </span>
                                                         </>
@@ -394,7 +387,7 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
                                         )
                                     })}
                                     {history.length === 0 && (
-                                        <p className="text-[11px] text-zinc-500 py-2">No tienes transacciones para este activo.</p>
+                                        <p className="text-[11px] text-zinc-400 py-2">No tienes transacciones para este activo.</p>
                                     )}
                                 </div>
                             </div>
@@ -415,7 +408,7 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
                                                 <AlertTriangle className="w-4 h-4 text-red-400" />
                                                 Cerrar Operación
                                             </h4>
-                                            <button onClick={() => setIsClosing(false)} className="text-zinc-500 hover:text-white"><X className="w-4 h-4"/></button>
+                                            <button onClick={() => setIsClosing(false)} className="text-zinc-400 hover:text-white"><X className="w-4 h-4"/></button>
                                         </div>
                                         
                                         <p className="text-[11px] text-zinc-400 leading-relaxed">
@@ -440,7 +433,7 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
 
                                         <div className="grid grid-cols-2 gap-2">
                                             <div className="flex flex-col gap-1.5">
-                                                <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest ml-1 flex justify-between">
+                                                <label className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest ml-1 flex justify-between">
                                                     <span>{isShortPosition ? 'Nominales a cubrir' : 'Cantidad'}</span>
                                                     <span className="opacity-50 lowercase tracking-normal">Disp: {absQty.toFixed(2)}</span>
                                                 </label>
@@ -454,7 +447,7 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
                                                 />
                                             </div>
                                             <div className="flex flex-col gap-1.5">
-                                                <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest ml-1">Precio ($)</label>
+                                                <label className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest ml-1">Precio ($)</label>
                                                 <div className="relative flex">
                                                     <input 
                                                         type="number"
@@ -544,14 +537,14 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
                                                 <Plus className="w-4 h-4 text-emerald-400" />
                                                 Agregar Margen
                                             </h4>
-                                            <button onClick={() => setIsAddingMargin(false)} className="text-zinc-500 hover:text-white"><X className="w-4 h-4" /></button>
+                                            <button onClick={() => setIsAddingMargin(false)} className="text-zinc-400 hover:text-white"><X className="w-4 h-4" /></button>
                                         </div>
                                         <p className="text-[11px] text-zinc-400 leading-relaxed">
                                             Suma colateral extra a la posición sin cambiar su tamaño. Aumenta el equity y aleja el precio de liquidación.
                                         </p>
                                         <div className="grid grid-cols-2 gap-2">
                                             <div className="flex flex-col gap-1.5">
-                                                <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest ml-1">Margen ($)</label>
+                                                <label className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest ml-1">Margen ($)</label>
                                                 <input
                                                     type="number"
                                                     step="any"
@@ -562,7 +555,7 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
                                                 />
                                             </div>
                                             <div className="flex flex-col gap-1.5">
-                                                <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest ml-1 flex justify-between">
+                                                <label className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest ml-1 flex justify-between">
                                                     <span>Nueva liq.</span>
                                                     <span className="opacity-50 lowercase tracking-normal">opcional</span>
                                                 </label>

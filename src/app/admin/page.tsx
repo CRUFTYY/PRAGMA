@@ -78,7 +78,7 @@ export default async function AdminDashboardPage({
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                     <h1 className="text-3xl font-black text-white tracking-tight mb-2">Panel Ejecutivo</h1>
-                    <p className="text-zinc-500 text-sm">Resumen en tiempo real del estado de PRAGMA.investments.</p>
+                    <p className="text-zinc-400 text-sm">Resumen en tiempo real del estado de PRAGMA.investments.</p>
                 </div>
                 <Link
                     href="/admin/brand"
@@ -100,12 +100,12 @@ export default async function AdminDashboardPage({
                             <div className={`p-2 rounded-xl ${card.bg}`}>
                                 <card.icon className={`w-5 h-5 ${card.color}`} />
                             </div>
-                            <span className="text-[10px] text-zinc-600 font-bold uppercase tracking-widest">Live</span>
+                            <span className="text-[10px] text-zinc-400 font-bold uppercase tracking-widest">Live</span>
                         </div>
                         <h3 className="text-zinc-400 text-xs font-medium mb-1">{card.name}</h3>
                         <div className="flex items-baseline gap-2">
                             <p className="text-2xl font-black text-white">{card.value}</p>
-                            {card.subValue && <span className="text-[10px] text-zinc-500 font-bold">{card.subValue}</span>}
+                            {card.subValue && <span className="text-[10px] text-zinc-400 font-bold">{card.subValue}</span>}
                         </div>
                     </div>
                 ))}
@@ -117,7 +117,7 @@ export default async function AdminDashboardPage({
                     <div className="flex justify-between items-center mb-10">
                         <div>
                             <h3 className="text-lg font-bold text-white">Crecimiento de Registros</h3>
-                            <p className="text-xs text-zinc-500 mt-1">Nuevos usuarios por semana</p>
+                            <p className="text-xs text-zinc-400 mt-1">Nuevos usuarios por semana</p>
                         </div>
                         <div className={`px-3 py-1 rounded-full text-[10px] font-bold tracking-widest uppercase flex items-center gap-1 ${
                             userGrowth.growthPct >= 0
@@ -135,7 +135,7 @@ export default async function AdminDashboardPage({
                     <div className="flex justify-between items-center mb-10">
                         <div>
                             <h3 className="text-lg font-bold text-white">Ganancias Netas</h3>
-                            <p className="text-xs text-zinc-500 mt-1">Evolución de ingresos recurrentes</p>
+                            <p className="text-xs text-zinc-400 mt-1">Evolución de ingresos recurrentes</p>
                         </div>
                         <div className={`px-3 py-1 rounded-full text-[10px] font-bold tracking-widest uppercase flex items-center gap-1 ${
                             revenueHistory.isRecord
@@ -155,12 +155,12 @@ export default async function AdminDashboardPage({
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
                         <h2 className="text-xl font-black text-white tracking-tight">Actividad de Usuarios</h2>
-                        <p className="text-zinc-500 text-xs mt-1">
+                        <p className="text-zinc-400 text-xs mt-1">
                             {activityData.totalEntries.toLocaleString()} entradas registradas en las últimas 12 semanas
                         </p>
                     </div>
                     <form action="/admin" className="relative group w-full md:w-80">
-                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600 group-focus-within:text-violet-400 transition-colors" />
+                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 group-focus-within:text-violet-400 transition-colors" />
                         <input
                             name="uq"
                             defaultValue={userQuery}
@@ -184,18 +184,18 @@ export default async function AdminDashboardPage({
                                     </Avatar>
                                     <div className="flex-1 min-w-0">
                                         <p className="text-white font-bold truncate">{userActivity.user.name}</p>
-                                        <p className="text-zinc-500 text-xs truncate">{userActivity.user.email}</p>
+                                        <p className="text-zinc-400 text-xs truncate">{userActivity.user.email}</p>
                                     </div>
                                     <div className="text-right shrink-0">
                                         <p className="text-2xl font-black text-cyan-300 tabular-nums">{userActivity.user.totalEntries}</p>
-                                        <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest">entradas totales</p>
+                                        <p className="text-[10px] text-zinc-400 font-bold uppercase tracking-widest">entradas totales</p>
                                     </div>
                                     {userActivity.user.lastSeen && (
                                         <div className="text-right shrink-0 hidden md:block">
                                             <p className="text-sm font-bold text-white">
                                                 {new Date(userActivity.user.lastSeen).toLocaleDateString('es-AR')}
                                             </p>
-                                            <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest">última vez</p>
+                                            <p className="text-[10px] text-zinc-400 font-bold uppercase tracking-widest">última vez</p>
                                         </div>
                                     )}
                                 </div>
@@ -204,7 +204,7 @@ export default async function AdminDashboardPage({
                                 </div>
                             </>
                         ) : (
-                            <div className="flex items-center justify-center gap-3 p-12 text-zinc-600">
+                            <div className="flex items-center justify-center gap-3 p-12 text-zinc-400">
                                 <Search className="w-5 h-5" />
                                 <span className="text-sm font-medium">No se encontró ningún usuario para &ldquo;{userQuery}&rdquo;</span>
                             </div>
@@ -217,7 +217,7 @@ export default async function AdminDashboardPage({
                     <div className="flex justify-between items-center mb-10">
                         <div>
                             <h3 className="text-lg font-bold text-white">Promedio de Entradas por Usuario</h3>
-                            <p className="text-xs text-zinc-500 mt-1">Entradas por usuario activo — últimas 12 semanas</p>
+                            <p className="text-xs text-zinc-400 mt-1">Entradas por usuario activo — últimas 12 semanas</p>
                         </div>
                         <div className="px-3 py-1 rounded-full text-[10px] font-bold tracking-widest uppercase flex items-center gap-1 bg-violet-500/10 border border-violet-500/20 text-violet-400">
                             <BarChart2 className="w-3 h-3" />

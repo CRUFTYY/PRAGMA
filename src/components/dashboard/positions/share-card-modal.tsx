@@ -271,7 +271,7 @@ export function ShareCardModal({ isOpen, onClose, position, isHistorical, userNa
                                         showLogo ? 'translate-x-[18px] bg-emerald-400' : 'translate-x-[2px] bg-zinc-500'
                                     }`} />
                                 </button>
-                                <span className="text-[10px] font-semibold text-zinc-500 uppercase tracking-widest">
+                                <span className="text-[10px] font-semibold text-zinc-400 uppercase tracking-widest">
                                     Logo del activo / empresa
                                 </span>
                             </div>
@@ -314,7 +314,7 @@ export function ShareCardModal({ isOpen, onClose, position, isHistorical, userNa
 
                             {/* ── Footer ───────────────────────────────────── */}
                             <div className="pb-7 text-center">
-                                <p className="text-[10px] text-zinc-600 font-medium tracking-wide">
+                                <p className="text-[10px] text-zinc-400 font-medium tracking-wide">
                                     Guardá la imagen y compartila en tus redes sociales
                                 </p>
                             </div>
@@ -351,7 +351,7 @@ function ActionBtn({
                     : icon
                 }
             </button>
-            <span className="text-[9px] text-zinc-500 font-semibold uppercase tracking-widest">{label}</span>
+            <span className="text-[9px] text-zinc-400 font-semibold uppercase tracking-widest">{label}</span>
         </div>
     )
 }

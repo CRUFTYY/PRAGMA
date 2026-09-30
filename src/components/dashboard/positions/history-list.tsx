@@ -1,5 +1,6 @@
 'use client'
 
+import { AssetLogo } from '@/components/ui/asset-logo'
 import { formatCurrency, EnrichedTransaction } from '@/lib/finance'
 
 export function HistoryList({ transactions }: { transactions: EnrichedTransaction[] }) {
@@ -43,15 +44,7 @@ export function HistoryList({ transactions }: { transactions: EnrichedTransactio
                             <div className="flex items-center gap-3">
                                 {tx.asset_type !== 'FIAT' ? (
                                     <div className="w-6 h-6 rounded bg-white flex items-center justify-center overflow-hidden flex-shrink-0">
-                                        <img 
-                                            src={`https://storage.googleapis.com/iex/api/logos/${symbol}.png`}
-                                            alt={symbol}
-                                            className="w-full h-full object-contain p-0.5"
-                                            onError={(e) => {
-                                                const target = e.target as HTMLImageElement;
-                                                target.src = `https://ui-avatars.com/api/?name=${symbol}&background=121212&color=fff&size=64`;
-                                            }}
-                                        />
+                                        <AssetLogo symbol={symbol ?? ""} type="STOCK" className="w-full h-full" />
                                     </div>
                                 ) : (
                                     <div className="w-6 h-6 rounded bg-zinc-800 flex items-center justify-center flex-shrink-0 text-[10px] font-bold text-white">
@@ -75,7 +68,7 @@ export function HistoryList({ transactions }: { transactions: EnrichedTransactio
                             {/* Values */}
                             <div className="flex justify-end items-center gap-8 font-mono text-sm">
                                 <div className="text-zinc-300 text-right min-w-[80px]">
-                                    {tx.quantity} <span className="text-zinc-500">un.</span>
+                                    {tx.quantity} <span className="text-zinc-400">un.</span>
                                 </div>
                                 <div className="text-white font-bold text-right min-w-[100px]">
                                     {formatCurrency(totalValue)}

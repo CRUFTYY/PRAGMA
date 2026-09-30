@@ -118,7 +118,7 @@ function FaqItem({ q, a }: { q: string; a: string }) {
         <span className="text-sm font-medium text-zinc-300 group-hover:text-white transition-colors">{q}</span>
         <ChevronDown
           className={cn(
-            "w-4 h-4 text-zinc-500 flex-shrink-0 transition-transform duration-200",
+            "w-4 h-4 text-zinc-400 flex-shrink-0 transition-transform duration-200",
             open && "rotate-180"
           )}
         />
@@ -132,7 +132,7 @@ function FaqItem({ q, a }: { q: string; a: string }) {
             transition={{ duration: 0.22, ease: "easeInOut" }}
             className="overflow-hidden"
           >
-            <p className="text-sm text-zinc-500 leading-relaxed pb-4">{a}</p>
+            <p className="text-sm text-zinc-400 leading-relaxed pb-4">{a}</p>
           </motion.div>
         )}
       </AnimatePresence>
@@ -406,7 +406,7 @@ export default function PricingSection({
               customVariants={revealVariants}
               className="pt-6 max-w-md mx-auto w-full flex justify-center"
             >
-              <Loader2 className="w-5 h-5 text-zinc-500 animate-spin" />
+              <Loader2 className="w-5 h-5 text-zinc-400 animate-spin" />
             </TimelineContent>
           ) : codeValidation?.valid ? (
             <TimelineContent
@@ -474,7 +474,7 @@ export default function PricingSection({
                       </div>
                       <div>
                         <h3 className="text-lg font-bold leading-none">{plan.name}</h3>
-                        <p className="text-xs text-zinc-500 mt-0.5">{plan.tagline}</p>
+                        <p className="text-xs text-zinc-400 mt-0.5">{plan.tagline}</p>
                       </div>
                     </div>
 
@@ -486,7 +486,7 @@ export default function PricingSection({
                             value={isQuarterly ? priceQuarterlyUsd : priceMonthlyUsd}
                             className="text-3xl font-bold text-white"
                           />
-                          <span className="text-zinc-500 text-sm ml-0.5">
+                          <span className="text-zinc-400 text-sm ml-0.5">
                             /{isQuarterly ? "trimestre" : "mes"}
                           </span>
                         </>
@@ -498,7 +498,7 @@ export default function PricingSection({
                     </div>
 
                     {plan.popular && criptoRate && (
-                      <p className="text-[11px] text-zinc-500 font-medium -mt-1">
+                      <p className="text-[11px] text-zinc-400 font-medium -mt-1">
                         ≈ ARS {Math.round((isQuarterly ? priceQuarterlyUsd : priceMonthlyUsd) * criptoRate).toLocaleString('es-AR')}
                         {isQuarterly ? "/trimestre" : "/mes"} al dólar cripto
                       </p>
@@ -562,7 +562,7 @@ export default function PricingSection({
                     {/* Trust badge MP */}
                     {plan.popular && !isPro && (
                       <div className="flex items-center justify-center gap-1.5 mb-4 -mt-3">
-                        <ShieldCheck className="w-3 h-3 text-zinc-600" />
+                        <ShieldCheck className="w-3 h-3 text-zinc-400" />
                         <span className="text-[10px] text-zinc-400 font-medium">Pagos procesados por Mercado Pago</span>
                       </div>
                     )}
@@ -589,7 +589,7 @@ export default function PricingSection({
                               "w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0",
                               plan.popular
                                 ? "bg-emerald-500/15 text-emerald-400"
-                                : "bg-white/5 text-zinc-500"
+                                : "bg-white/5 text-zinc-400"
                             )}>
                               <Check className="w-2.5 h-2.5" strokeWidth={3} />
                             </span>
@@ -607,7 +607,7 @@ export default function PricingSection({
       </div>
 
       {/* Fine print */}
-      <p className="text-center text-xs text-zinc-600 mt-8 relative z-10">
+      <p className="text-center text-xs text-zinc-400 mt-8 relative z-10">
         Precios en USD. El cobro se procesa en ARS al tipo de cambio del día vía Mercado Pago.
         <br />
         Podés cancelar la renovación automática en cualquier momento desde Configuración. Sin penalidades.
@@ -616,7 +616,7 @@ export default function PricingSection({
       {/* FAQ */}
       <div className="relative z-10 max-w-2xl mx-auto mt-20">
         <h3 className="text-center text-xl font-bold text-white mb-2">Preguntas frecuentes</h3>
-        <p className="text-center text-sm text-zinc-500 mb-8">Todo lo que necesitás saber antes de suscribirte.</p>
+        <p className="text-center text-sm text-zinc-400 mb-8">Todo lo que necesitás saber antes de suscribirte.</p>
         <div className="rounded-2xl bg-zinc-900/40 border border-white/5 px-6 py-2">
           {FAQ_ITEMS.map((item) => (
             <FaqItem key={item.q} q={item.q} a={item.a} />

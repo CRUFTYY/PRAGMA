@@ -1,5 +1,6 @@
 'use client'
 
+import { AssetLogo } from '@/components/ui/asset-logo'
 import { useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
@@ -29,7 +30,7 @@ function SharedPositionContent() {
     if (error) {
         return (
             <div className="flex items-center justify-center min-h-screen bg-[#050505]">
-                <p className="text-zinc-500">Error cargando posición.</p>
+                <p className="text-zinc-400">Error cargando posición.</p>
             </div>
         )
     }
@@ -63,7 +64,7 @@ function SharedPositionContent() {
                           <span className="text-xl font-black tracking-widest uppercase bg-gradient-to-r from-white to-zinc-400 bg-clip-text text-transparent">PRAGMA<span className="lowercase inline tracking-normal text-sm font-bold opacity-80">.investments</span></span>
                      </div>
                      {isHistorical ? (
-                         <span className="text-[11px] font-bold text-zinc-600 uppercase tracking-widest">Histórico</span>
+                         <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-widest">Histórico</span>
                      ) : (
                          <span className="flex items-center gap-2 text-[11px] font-bold text-indigo-400/70 uppercase tracking-widest">
                              <span className="w-2 h-2 rounded-full bg-indigo-500 shadow-[0_0_8px_rgba(99,102,241,0.8)] absolute animate-ping opacity-50"></span>
@@ -75,19 +76,7 @@ function SharedPositionContent() {
 
                 <div className="flex items-center gap-5 z-10 w-full border-b border-white/5 pb-5 mb-3">
                     {data.t === 'STOCK' ? (
-                         <img 
-                             src={`https://storage.googleapis.com/iex/api/logos/${data.s}.png`}
-                             onError={(e) => {
-                                 const target = e.target as HTMLImageElement;
-                                 if (target.src.includes('iex')) {
-                                     target.src = `https://assets.parqet.com/logos/symbol/${data.s}?format=png`;
-                                 } else if (target.src.includes('parqet')) {
-                                     target.src = `https://ui-avatars.com/api/?name=${data.s}&background=202020&color=fff&size=128&font-size=0.3&bold=true&length=${Math.min(data.s.length, 4)}`;
-                                 }
-                             }}
-                             alt={data.s}
-                             className="w-20 h-20 rounded-[20px] shadow-[0_0_30px_rgba(255,255,255,0.05)] border border-white/10 object-contain bg-white/5 p-1.5"
-                         />
+                         <AssetLogo symbol={data.s} type="STOCK" className="w-20 h-20 rounded-[20px]" />
                     ) : (
                          <div className="w-20 h-20 rounded-[20px] bg-zinc-900 border border-white/10 flex items-center justify-center shadow-[0_0_30px_rgba(255,255,255,0.05)]">
                               <span className="text-3xl font-black text-white">{data.s.substring(0, 4)}</span>

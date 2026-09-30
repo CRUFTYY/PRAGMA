@@ -118,7 +118,7 @@ export function OperationToolbar({ symbol, position, portfolioId }: Props) {
                                     <AlertTriangle className="w-4 h-4 text-red-400" />
                                     {isShortPosition ? `Cubrir Short — ${symbol}` : `Cerrar Operación — ${symbol}`}
                                 </h4>
-                                <button onClick={() => setIsSellOpen(false)} className="text-zinc-500 hover:text-white transition-colors p-1">
+                                <button onClick={() => setIsSellOpen(false)} className="text-zinc-400 hover:text-white transition-colors p-1">
                                     <X className="w-4 h-4"/>
                                 </button>
                             </div>
@@ -143,7 +143,7 @@ export function OperationToolbar({ symbol, position, portfolioId }: Props) {
                             {/* Inputs Row */}
                             <div className="grid grid-cols-2 gap-3 mb-4">
                                 <div className="flex flex-col gap-1.5">
-                                    <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest flex justify-between">
+                                    <label className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest flex justify-between">
                                         <span>{isShortPosition ? 'Nominales a cubrir' : 'Cantidad'}</span>
                                         <span className="opacity-50 lowercase tracking-normal">Disp: {maxQty.toFixed(4)}</span>
                                     </label>
@@ -157,7 +157,7 @@ export function OperationToolbar({ symbol, position, portfolioId }: Props) {
                                     />
                                 </div>
                                 <div className="flex flex-col gap-1.5">
-                                    <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest">Precio ($)</label>
+                                    <label className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">Precio ($)</label>
                                     <div className="relative flex">
                                         <input 
                                             type="number"
@@ -187,7 +187,7 @@ export function OperationToolbar({ symbol, position, portfolioId }: Props) {
                                         </span>
                                     </p>
                                 ) : (
-                                    <p className="text-[11px] text-zinc-600 flex-1">Ingresá cantidad y precio</p>
+                                    <p className="text-[11px] text-zinc-400 flex-1">Ingresá cantidad y precio</p>
                                 )}
                                 <button 
                                     onClick={handleConfirmSell}

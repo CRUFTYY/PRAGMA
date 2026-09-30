@@ -17,11 +17,11 @@ const CustomTooltip = ({ active, payload, label, mode }: any) => {
     if (!active || !payload?.length) return null
     return (
         <div className="bg-zinc-900 border border-white/10 rounded-xl px-4 py-3 shadow-xl">
-            <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest mb-2">{label}</p>
+            <p className="text-[10px] text-zinc-400 font-bold uppercase tracking-widest mb-2">{label}</p>
             {mode === 'average' ? (
                 <>
                     <p className="text-sm font-bold text-violet-300">{payload[0]?.value} entr/usuario</p>
-                    <p className="text-[10px] text-zinc-500 mt-1">{payload[0]?.payload?.total} total</p>
+                    <p className="text-[10px] text-zinc-400 mt-1">{payload[0]?.payload?.total} total</p>
                 </>
             ) : (
                 <p className="text-sm font-bold text-cyan-300">{payload[0]?.value} entradas</p>
@@ -36,7 +36,7 @@ export function ActivityAverageChart({ data }: { data: ActivityDataPoint[] }) {
     if (!data || data.length === 0) {
         return (
             <div className="flex items-center justify-center w-full h-full border border-dashed border-white/10 rounded-2xl bg-white/5">
-                <span className="text-zinc-600 font-medium text-sm italic">Sin datos de actividad aún</span>
+                <span className="text-zinc-400 font-medium text-sm italic">Sin datos de actividad aún</span>
             </div>
         )
     }
@@ -76,7 +76,7 @@ export function UserActivityChart({ data }: { data: UserDataPoint[] }) {
     if (!data || data.length === 0) {
         return (
             <div className="flex items-center justify-center w-full h-full border border-dashed border-white/10 rounded-2xl bg-white/5">
-                <span className="text-zinc-600 font-medium text-sm italic">Sin actividad en las últimas 12 semanas</span>
+                <span className="text-zinc-400 font-medium text-sm italic">Sin actividad en las últimas 12 semanas</span>
             </div>
         )
     }

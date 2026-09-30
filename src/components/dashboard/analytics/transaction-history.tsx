@@ -19,7 +19,7 @@ interface Props {
 export function TransactionHistory({ transactions }: Props) {
     return (
         <div className="bg-[#0A0A0B] border border-white/[0.04] rounded-2xl p-5 flex flex-col h-full min-h-[380px]">
-            <h3 className="text-[10px] font-black uppercase tracking-[0.15em] text-zinc-600 mb-5 pb-3 border-b border-white/[0.04]">
+            <h3 className="text-[10px] font-black uppercase tracking-[0.15em] text-zinc-400 mb-5 pb-3 border-b border-white/[0.04]">
                 Actividad Reciente
             </h3>
             <div className="flex flex-col gap-5 overflow-y-auto custom-scrollbar pr-1 flex-1">
@@ -37,7 +37,7 @@ export function TransactionHistory({ transactions }: Props) {
                                     }`}>
                                         {type === 'ADJUSTMENT' ? 'AJUSTE' : isBuy ? 'COMPRA' : 'VENTA'}
                                     </span>
-                                    <span className="text-[9px] font-mono text-zinc-700 group-hover:text-zinc-500 transition-colors">
+                                    <span className="text-[9px] font-mono text-zinc-700 group-hover:text-zinc-400 transition-colors">
                                         {new Date(tx.executed_at).toLocaleDateString('es-ES', { 
                                             day: '2-digit', month: 'short', year: 'numeric'
                                         })}
@@ -47,7 +47,7 @@ export function TransactionHistory({ transactions }: Props) {
                                     <span className="text-[11px] font-bold font-mono text-zinc-300 mb-0.5">
                                         {tx.quantity} @ <PrivacyMask value={formatCurrency(tx.price_per_unit || 0)} />
                                     </span>
-                                    <span className="text-[10px] font-mono text-zinc-600">
+                                    <span className="text-[10px] font-mono text-zinc-400">
                                         <PrivacyMask value={formatCurrency(total)} />
                                     </span>
                                 </div>

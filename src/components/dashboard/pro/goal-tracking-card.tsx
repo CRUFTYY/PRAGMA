@@ -148,7 +148,7 @@ function CreateGoalForm({ onSubmit, onCancel }: {
                     <button
                         type="button"
                         onClick={onCancel}
-                        className="px-4 py-2 text-xs text-zinc-500 hover:text-white border border-zinc-700 hover:border-zinc-500 rounded-lg transition-colors"
+                        className="px-4 py-2 text-xs text-zinc-400 hover:text-white border border-zinc-700 hover:border-zinc-500 rounded-lg transition-colors"
                     >
                         Cancelar
                     </button>
@@ -214,7 +214,7 @@ function GoalItem({ goal, currentValueUSD, onDelete, privacyMode }: {
                     type="button"
                     onClick={handleDelete}
                     disabled={deleting}
-                    className="p-1.5 rounded-lg text-zinc-600 hover:text-red-400 hover:bg-red-500/10 transition-colors"
+                    className="p-1.5 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-500/10 transition-colors"
                 >
                     {deleting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
                 </button>
@@ -222,7 +222,7 @@ function GoalItem({ goal, currentValueUSD, onDelete, privacyMode }: {
 
             {/* Progress bar */}
             <div className="mb-3">
-                <div className="flex justify-between text-[10px] text-zinc-500 font-mono mb-1.5">
+                <div className="flex justify-between text-[10px] text-zinc-400 font-mono mb-1.5">
                     <span>{formatAmt(currentValueUSD, privacyMode)}</span>
                     <span className="font-bold text-zinc-300">{formatAmt(goal.target_amount, privacyMode)}</span>
                 </div>
@@ -237,15 +237,15 @@ function GoalItem({ goal, currentValueUSD, onDelete, privacyMode }: {
                         transition={{ duration: 0.8, ease: 'easeOut' }}
                     />
                 </div>
-                <p className="text-right text-[10px] text-zinc-500 mt-1 font-mono">{progress.toFixed(1)}%</p>
+                <p className="text-right text-[10px] text-zinc-400 mt-1 font-mono">{progress.toFixed(1)}%</p>
             </div>
 
             {/* Stats */}
             <div className="grid grid-cols-2 gap-2">
                 <div className="bg-zinc-900/50 rounded-lg p-2">
                     <div className="flex items-center gap-1 mb-0.5">
-                        <Calendar className="w-2.5 h-2.5 text-zinc-600" />
-                        <p className="text-[9px] uppercase tracking-wider text-zinc-600 font-bold">Plazo</p>
+                        <Calendar className="w-2.5 h-2.5 text-zinc-400" />
+                        <p className="text-[9px] uppercase tracking-wider text-zinc-400 font-bold">Plazo</p>
                     </div>
                     <p className={cn('text-xs font-bold font-mono', isExpired ? 'text-red-400' : days <= 30 ? 'text-amber-400' : 'text-zinc-300')}>
                         {isExpired ? 'Vencido' : `${days}d`}
@@ -253,8 +253,8 @@ function GoalItem({ goal, currentValueUSD, onDelete, privacyMode }: {
                 </div>
                 <div className="bg-zinc-900/50 rounded-lg p-2">
                     <div className="flex items-center gap-1 mb-0.5">
-                        <TrendingUp className="w-2.5 h-2.5 text-zinc-600" />
-                        <p className="text-[9px] uppercase tracking-wider text-zinc-600 font-bold">Retorno req.</p>
+                        <TrendingUp className="w-2.5 h-2.5 text-zinc-400" />
+                        <p className="text-[9px] uppercase tracking-wider text-zinc-400 font-bold">Retorno req.</p>
                     </div>
                     <p className={cn('text-xs font-bold font-mono', requiredRate !== null && requiredRate > 30 ? 'text-amber-400' : 'text-zinc-300')}>
                         {isAchieved ? '—' : requiredRate !== null ? `+${requiredRate.toFixed(1)}%/yr` : 'N/A'}
@@ -286,7 +286,7 @@ export function GoalTrackingCard({ goals, currentValueUSD, onGoalCreate, onGoalD
                     </div>
                     <div>
                         <h3 className="text-sm font-black text-white">Seguimiento de Objetivos</h3>
-                        <p className="text-[10px] text-zinc-500">Planificación patrimonial a largo plazo</p>
+                        <p className="text-[10px] text-zinc-400">Planificación patrimonial a largo plazo</p>
                     </div>
                 </div>
                 <button
@@ -317,8 +317,8 @@ export function GoalTrackingCard({ goals, currentValueUSD, onGoalCreate, onGoalD
                             className="text-center py-8"
                         >
                             <Target className="w-8 h-8 text-zinc-700 mx-auto mb-3" />
-                            <p className="text-sm text-zinc-500 font-medium">Sin objetivos aún</p>
-                            <p className="text-xs text-zinc-600 mt-1">Definí tu primer meta patrimonial</p>
+                            <p className="text-sm text-zinc-400 font-medium">Sin objetivos aún</p>
+                            <p className="text-xs text-zinc-400 mt-1">Definí tu primer meta patrimonial</p>
                         </motion.div>
                     ) : (
                         goals.map(goal => (

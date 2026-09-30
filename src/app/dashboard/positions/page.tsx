@@ -128,7 +128,7 @@ export default async function PositionsPage() {
                 
                 {activePositions.length === 0 ? (
                     <div className="p-8 border border-white/5 border-dashed rounded-2xl text-center">
-                        <p className="text-zinc-500 text-sm">No tienes posiciones activas.</p>
+                        <p className="text-zinc-400 text-sm">No tienes posiciones activas.</p>
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">

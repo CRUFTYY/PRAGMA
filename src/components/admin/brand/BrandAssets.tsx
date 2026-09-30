@@ -30,7 +30,7 @@ export default function BrandAssets({ activeSection }: BrandAssetsProps) {
                   'Composiciones minimalistas y espacios en blanco.',
                   'Enfoque en el detalle y la textura tecnológica.'
                 ].map((item, i) => (
-                  <li key={i} className="flex items-center gap-3 text-sm text-zinc-500">
+                  <li key={i} className="flex items-center gap-3 text-sm text-zinc-400">
                     <div className="w-1.5 h-1.5 rounded-full bg-[#22c55e]" />
                     {item}
                   </li>
@@ -52,11 +52,11 @@ export default function BrandAssets({ activeSection }: BrandAssetsProps) {
                   <div className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center">
                     <div className="w-6 h-6 border-2 border-[#22c55e]/50 rounded-md" />
                   </div>
-                  <span className="text-[10px] font-mono text-zinc-600">Icon.v{i + 1}</span>
+                  <span className="text-[10px] font-mono text-zinc-400">Icon.v{i + 1}</span>
                 </div>
               ))}
             </div>
-            <p className="mt-10 text-xs text-zinc-500 text-center">Utilizamos líneas finas (2px), terminaciones redondeadas y un estilo lineal minimalista.</p>
+            <p className="mt-10 text-xs text-zinc-400 text-center">Utilizamos líneas finas (2px), terminaciones redondeadas y un estilo lineal minimalista.</p>
           </div>
         </section>
       </div>
@@ -86,7 +86,7 @@ export default function BrandAssets({ activeSection }: BrandAssetsProps) {
                 <Laptop className="w-8 h-8 text-blue-500" />
                 <div>
                   <h4 className="text-lg font-bold">Dashboard Web</h4>
-                  <p className="text-sm text-zinc-500">Optimizado para monitores de alta resolución con glassmorphism.</p>
+                  <p className="text-sm text-zinc-400">Optimizado para monitores de alta resolución con glassmorphism.</p>
                 </div>
               </div>
               <div className="p-8 rounded-3xl bg-[#0a0a0a] border border-white/5 flex-1 flex flex-col justify-between">
@@ -96,7 +96,7 @@ export default function BrandAssets({ activeSection }: BrandAssetsProps) {
                 </div>
                 <div className="mt-8">
                   <h4 className="text-lg font-bold">Marketing & Social</h4>
-                  <p className="text-sm text-zinc-500">Templates para Instagram, Twitter y LinkedIn.</p>
+                  <p className="text-sm text-zinc-400">Templates para Instagram, Twitter y LinkedIn.</p>
                 </div>
               </div>
             </div>
@@ -128,11 +128,11 @@ export default function BrandAssets({ activeSection }: BrandAssetsProps) {
               </div>
               <div className="mt-12 space-y-4">
                 <div className="flex items-center gap-4">
-                  <span className="text-xs font-mono text-zinc-600 w-24">Column Width</span>
+                  <span className="text-xs font-mono text-zinc-400 w-24">Column Width</span>
                   <div className="h-1 flex-1 bg-white/5 rounded-full"><div className="h-full bg-blue-500 w-[80%]" /></div>
                 </div>
                 <div className="flex items-center gap-4">
-                  <span className="text-xs font-mono text-zinc-600 w-24">Gutter</span>
+                  <span className="text-xs font-mono text-zinc-400 w-24">Gutter</span>
                   <div className="h-1 flex-1 bg-white/5 rounded-full"><div className="h-full bg-[#22c55e] w-[20%]" /></div>
                 </div>
               </div>

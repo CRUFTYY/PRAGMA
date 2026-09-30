@@ -79,7 +79,7 @@ export function UnifiedStatsGrid({ position, livePrice, meta, isLoading }: Props
             {/* Total Holding / Equity */}
             <div className="p-4 lg:p-5 rounded-2xl bg-[#0E0E10] border border-white/[0.04] flex flex-col justify-between hover:border-white/[0.08] transition-all group min-h-[100px]">
                 <div className="flex items-center justify-between mb-2">
-                    <span className="text-[11px] text-zinc-500 uppercase tracking-[0.12em] font-bold">
+                    <span className="text-[11px] text-zinc-400 uppercase tracking-[0.12em] font-bold">
                         {isShort ? 'Equity Short' : 'Tenencia Total'}
                     </span>
                     {isShort && (
@@ -98,7 +98,7 @@ export function UnifiedStatsGrid({ position, livePrice, meta, isLoading }: Props
                         <PrivacyMask value={absQty > 0 ? absQty.toFixed(absQty < 1 ? 6 : 2) : '—'} />
                     </span>
                     {holdingValue > 0 && (
-                        <span className="text-xs text-zinc-500 font-mono mt-1.5 group-hover:text-zinc-400 transition-colors">
+                        <span className="text-xs text-zinc-400 font-mono mt-1.5 group-hover:text-zinc-400 transition-colors">
                             <PrivacyMask value={formatCurrency(holdingValue)} />
                         </span>
                     )}
@@ -107,7 +107,7 @@ export function UnifiedStatsGrid({ position, livePrice, meta, isLoading }: Props
 
             {/* Average Cost / Entry Price */}
             <div className="p-4 lg:p-5 rounded-2xl bg-[#0E0E10] border border-white/[0.04] flex flex-col justify-between hover:border-white/[0.08] transition-all group min-h-[100px]">
-                <span className="text-[11px] text-zinc-500 uppercase tracking-[0.12em] font-bold mb-2">
+                <span className="text-[11px] text-zinc-400 uppercase tracking-[0.12em] font-bold mb-2">
                     {isShort ? 'Precio Entrada' : 'Costo Promedio'}
                 </span>
                 <div className="flex flex-col">
@@ -133,10 +133,10 @@ export function UnifiedStatsGrid({ position, livePrice, meta, isLoading }: Props
                         ? 'bg-emerald-500/[0.04] border-emerald-500/10 hover:border-emerald-500/20'
                         : 'bg-red-500/[0.04] border-red-500/10 hover:border-red-500/20'
             }`}>
-                <span className="text-[11px] text-zinc-500 uppercase tracking-[0.12em] font-bold mb-2">Resultado Flotante</span>
+                <span className="text-[11px] text-zinc-400 uppercase tracking-[0.12em] font-bold mb-2">Resultado Flotante</span>
                 <div className="flex flex-col">
                     <span className={`text-lg lg:text-xl font-mono font-black tracking-tighter leading-none ${
-                        absQty <= 0 || effectivePrice <= 0 ? 'text-zinc-600' : isPnlPositive ? 'text-emerald-400' : 'text-red-400'
+                        absQty <= 0 || effectivePrice <= 0 ? 'text-zinc-400' : isPnlPositive ? 'text-emerald-400' : 'text-red-400'
                     }`}>
                         {absQty > 0 && effectivePrice > 0
                             ? <PrivacyMask value={`${isPnlPositive ? '+' : ''}${formatCurrency(unrealizedPnl)}`} />
@@ -146,7 +146,7 @@ export function UnifiedStatsGrid({ position, livePrice, meta, isLoading }: Props
                     {absQty > 0 && effectivePrice > 0 && (
                         <span className={`text-xs font-mono font-bold mt-1.5 ${isPnlPositive ? 'text-emerald-400/70' : 'text-red-400/70'}`}>
                             {isPnlPositive ? '+' : ''}{unrealizedPnlPct.toFixed(2)}%
-                            {leverage > 1 && <span className="text-zinc-600 font-normal ml-1">s/margen</span>}
+                            {leverage > 1 && <span className="text-zinc-400 font-normal ml-1">s/margen</span>}
                         </span>
                     )}
                 </div>
@@ -154,7 +154,7 @@ export function UnifiedStatsGrid({ position, livePrice, meta, isLoading }: Props
 
             {/* 52W Position */}
             <div className="p-4 lg:p-5 rounded-2xl bg-[#0E0E10] border border-white/[0.04] flex flex-col justify-between hover:border-white/[0.08] transition-all group min-h-[100px]">
-                <span className="text-[11px] text-zinc-500 uppercase tracking-[0.12em] font-bold mb-2">Posición 52W</span>
+                <span className="text-[11px] text-zinc-400 uppercase tracking-[0.12em] font-bold mb-2">Posición 52W</span>
                 <div className="flex flex-col">
                     <span className="text-lg lg:text-xl font-mono font-black text-white tracking-tighter leading-none">
                         {low52 > 0 ? `${position52Pct.toFixed(1)}%` : '—'}

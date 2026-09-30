@@ -143,7 +143,7 @@ export function InflationVsDollarChart() {
                             onClick={() => setPeriod(days)}
                             className={`px-3 py-1 text-xs rounded-full border transition-colors ${period === days
                                 ? 'bg-orange-500/10 text-orange-400 border-orange-500/20'
-                                : 'bg-zinc-900 text-zinc-500 border-zinc-800 hover:text-zinc-300'
+                                : 'bg-zinc-900 text-zinc-400 border-zinc-800 hover:text-zinc-300'
                                 }`}
                         >
                             {days === 365 ? '1A' : days === 180 ? '6M' : '3M'}
@@ -157,22 +157,22 @@ export function InflationVsDollarChart() {
                         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500" />
                     </div>
                 ) : error ? (
-                    <div className="h-[300px] flex items-center justify-center text-zinc-500">
+                    <div className="h-[300px] flex items-center justify-center text-zinc-400">
                         <AlertCircle className="w-5 h-5 mr-2" /> {error}
                     </div>
                 ) : (
                     <div className="space-y-6">
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
                             <div className="p-3 rounded-lg bg-zinc-950/50 border border-zinc-800">
-                                <p className="text-xs text-zinc-500">Inflación (UVA)</p>
+                                <p className="text-xs text-zinc-400">Inflación (UVA)</p>
                                 <p className="text-2xl font-mono font-bold text-orange-400">+{uvaPerf.toFixed(1)}%</p>
                             </div>
                             <div className="p-3 rounded-lg bg-zinc-950/50 border border-zinc-800">
-                                <p className="text-xs text-zinc-500">Dólar Blue</p>
+                                <p className="text-xs text-zinc-400">Dólar Blue</p>
                                 <p className="text-2xl font-mono font-bold text-blue-400">+{bluePerf.toFixed(1)}%</p>
                             </div>
                             <div className={`p-3 rounded-lg bg-zinc-950/50 border ${realDifference > 0 ? 'border-emerald-500/20' : 'border-red-500/20'}`}>
-                                <p className="text-xs text-zinc-500">Dólar Real (vs Inflación)</p>
+                                <p className="text-xs text-zinc-400">Dólar Real (vs Inflación)</p>
                                 <p className={`text-2xl font-mono font-bold ${realDifference > 0 ? 'text-emerald-400' : 'text-red-400'}`}>
                                     {realDifference > 0 ? '+' : ''}{realDifference.toFixed(1)}%
                                 </p>

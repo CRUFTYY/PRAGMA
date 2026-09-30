@@ -34,7 +34,7 @@ function Calendar({
         table: "w-full border-collapse space-y-1",
         head_row: "flex",
         head_cell:
-          "text-zinc-500 rounded-md w-8 font-normal text-[0.8rem]",
+          "text-zinc-400 rounded-md w-8 font-normal text-[0.8rem]",
         row: "flex w-full mt-2",
         cell: cn(
           "relative p-0 text-center text-sm focus-within:relative focus-within:z-20 [&:has([aria-selected])]:bg-zinc-800 [&:has([aria-selected].day-outside)]:bg-zinc-800/50 [&:has([aria-selected].day-range-end)]:rounded-r-md",
@@ -52,8 +52,8 @@ function Calendar({
           "bg-white text-black hover:bg-white hover:text-black focus:bg-white focus:text-black",
         day_today: "bg-zinc-800 text-white",
         day_outside:
-          "day-outside text-zinc-500 opacity-50  aria-selected:bg-zinc-800/50 aria-selected:text-zinc-500 aria-selected:opacity-30",
-        day_disabled: "text-zinc-600 opacity-50",
+          "day-outside text-zinc-400 opacity-50  aria-selected:bg-zinc-800/50 aria-selected:text-zinc-400 aria-selected:opacity-30",
+        day_disabled: "text-zinc-400 opacity-50",
         day_range_middle:
           "aria-selected:bg-zinc-800 aria-selected:text-white",
         day_hidden: "invisible",

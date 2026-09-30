@@ -35,7 +35,7 @@ function InputField({
                 }}
                 className="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             />
-            <p className="text-xs text-zinc-500">{hint}</p>
+            <p className="text-xs text-zinc-400">{hint}</p>
         </div>
     )
 }
@@ -43,9 +43,9 @@ function InputField({
 function StatCard({ label, value, color = 'text-white', sub }: { label: string; value: string; color?: string; sub?: string }) {
     return (
         <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5 text-center">
-            <p className="text-xs text-zinc-500 uppercase tracking-widest mb-2 font-medium">{label}</p>
+            <p className="text-xs text-zinc-400 uppercase tracking-widest mb-2 font-medium">{label}</p>
             <p className={`text-3xl font-black font-mono ${color}`}>{value}</p>
-            {sub && <p className="text-xs text-zinc-500 mt-2 leading-relaxed">{sub}</p>}
+            {sub && <p className="text-xs text-zinc-400 mt-2 leading-relaxed">{sub}</p>}
         </div>
     )
 }
@@ -114,7 +114,7 @@ export function ImplicitExchangeClient() {
             {/* Main inputs */}
             <div className="bg-zinc-950 border border-zinc-800 rounded-2xl p-6 md:p-8">
                 <h2 className="text-xl font-bold text-white mb-2">Datos del Activo</h2>
-                <p className="text-zinc-500 text-sm mb-6">Ingresá el precio del mismo activo en pesos y en dólares para calcular el tipo de cambio implícito.</p>
+                <p className="text-zinc-400 text-sm mb-6">Ingresá el precio del mismo activo en pesos y en dólares para calcular el tipo de cambio implícito.</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <InputField
                         id={`${uid}-ars`}
@@ -140,7 +140,7 @@ export function ImplicitExchangeClient() {
             {/* Reference rates */}
             <div className="bg-zinc-950 border border-zinc-800 rounded-2xl p-6 md:p-8">
                 <h2 className="text-xl font-bold text-white mb-2">Tipos de Cambio de Referencia</h2>
-                <p className="text-zinc-500 text-sm mb-6">Ingresá los tipos de cambio actuales para comparar el implícito contra el mercado. Consultá en Rava, Ámbito o Invertir Online.</p>
+                <p className="text-zinc-400 text-sm mb-6">Ingresá los tipos de cambio actuales para comparar el implícito contra el mercado. Consultá en Rava, Ámbito o Invertir Online.</p>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                     {currencyOptions.map(opt => (
                         <InputField
@@ -210,8 +210,8 @@ export function ImplicitExchangeClient() {
             )}
 
             <div className="flex items-start gap-3 bg-zinc-900/40 border border-zinc-800 rounded-xl p-4">
-                <Info className="w-4 h-4 text-zinc-500 shrink-0 mt-0.5" />
-                <p className="text-xs text-zinc-500 leading-relaxed">
+                <Info className="w-4 h-4 text-zinc-400 shrink-0 mt-0.5" />
+                <p className="text-xs text-zinc-400 leading-relaxed">
                     <strong className="text-zinc-400">Casos de uso:</strong> CEDEAR vs acción subyacente en NYSE · Bono en ARS vs tramo USD · Cripto en exchange local vs internacional · Cualquier activo con dual listing. Los tipos de cambio de referencia deben ingresarse manualmente; no se actualizan automáticamente. No constituye asesoramiento financiero.
                 </p>
             </div>

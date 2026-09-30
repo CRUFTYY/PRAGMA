@@ -181,6 +181,16 @@ Esfuerzo: S/M.
 
 Decisiones del titular: no informa identidad legal (D1); mercado global (D2); sin reembolsos (D3); mantener Google Tag Manager con cumplimiento (D4); cambios de base de datos solo aditivos (D5); sin abogado (D7).
 
-Hecho: Fase 1 completa salvo `telemetry_enabled` (requiere migración; pendiente). Fase 2 completa (consentimiento real, banner accesible, preferencias en el footer, cookie `pragma_ref` con `SameSite`/`Secure`). Fase 3: cookies, reembolsos, términos, privacidad y aviso legal reescritos; pendiente la tabla `legal_acceptances`. Fase 4: consentimiento validado en servidor en contacto, casilla de aceptación en ambos checkouts validada en `/api/checkout`, texto del registro. Parte de Fase 6 (afirmaciones) y de Fase 7 (etiquetas del formulario de contacto, contrastes puntuales).
+Hecho:
+- Fase 1 completa salvo `telemetry_enabled` (requiere tocar la base de datos; pendiente).
+- Fase 2 completa (consentimiento real, banner accesible, preferencias en el footer, cookie `pragma_ref` con `SameSite`/`Secure`).
+- Fase 3: cookies, reembolsos, términos, privacidad y aviso legal reescritos; pendiente la tabla `legal_acceptances` y los datos de identidad del titular.
+- Fase 4: consentimiento validado en servidor en contacto; casilla de aceptación en ambos checkouts validada en `/api/checkout`; texto del registro.
+- Fase 5: noticias sin cuerpo completo ni imágenes de editores; traducción desactivada; logos de terceros desactivados por defecto (`NEXT_PUBLIC_ASSET_LOGOS_ENABLED`); se retiraron Clearbit, IEX y ui-avatars; CSP sin Google Fonts; archivos no públicos movidos a `docs/archivo-no-publico/`; inventario en `docs/licencias-assets.md`.
+- Fase 6: comparativas sin columna de competidores con nombre propio y con aviso; afirmaciones retiradas o reformuladas; registro en `docs/claims-evidence.md`.
+- Fase 7: contraste (texto gris 500/600 subido a 400), foco visible global, enlace "Saltar al contenido", `<main>` únicos, `MotionConfig` con `reducedMotion="user"`, fila expandible operable por teclado, etiquetas de contacto asociadas. axe-core (WCAG 2.0/2.1 A y AA): 0 violaciones en 16 páginas públicas; `/` y `/pricing` no se pudieron auditar en el entorno local por depender de la base de datos.
 
-Pendiente: Fases 5, 7 (auditoría completa con axe) y 8; completar Fase 6; datos de identidad del titular (H9), que sin D1 siguen incompletos. Sin abogado, todo texto legal queda sin revisión profesional.
+Pendiente:
+- Auditar `/`, `/pricing` y el dashboard (requieren base de datos y sesión), lector de pantalla real, y `prefers-reduced-motion` en gsap y shaders.
+- Fase 8 (leyes locales e internacionales): requiere consulta profesional. Incluye el correo de administrador escrito en 6 archivos (`middleware.ts`, `admin/layout.tsx`, `admin/queries.ts`, dos rutas de invitaciones y `dashboard-nav.tsx`).
+- Verificar términos comerciales de los proveedores de datos de mercado.

@@ -124,8 +124,8 @@ export function ProDashboardClient({ goals: initialGoals, userId }: ProDashboard
                 className="p-5 rounded-2xl border border-dashed border-zinc-800 text-center"
             >
                 <Bell className="w-8 h-8 text-zinc-700 mx-auto mb-3" />
-                <p className="text-sm font-bold text-zinc-500">Alertas Avanzadas de Portfolio</p>
-                <p className="text-xs text-zinc-600 mt-1">
+                <p className="text-sm font-bold text-zinc-400">Alertas Avanzadas de Portfolio</p>
+                <p className="text-xs text-zinc-400 mt-1">
                     Configura alertas por valor total, concentración y drawdown — próximamente disponible en esta sección.
                 </p>
             </motion.div>

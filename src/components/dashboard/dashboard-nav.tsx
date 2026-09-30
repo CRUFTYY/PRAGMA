@@ -93,7 +93,7 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
                     {onClose ? (
                         <button
                             onClick={onClose}
-                            className="md:hidden flex items-center justify-center w-10 h-10 -mr-2 rounded-lg text-zinc-500 hover:text-white hover:bg-white/10 transition-all duration-200"
+                            className="md:hidden flex items-center justify-center w-10 h-10 -mr-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition-all duration-200"
                             aria-label="Cerrar menú"
                         >
                             <X className="w-5 h-5" />
@@ -101,7 +101,7 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
                     ) : (
                         <button
                             onClick={toggle}
-                            className={`hidden md:flex items-center justify-center rounded-md text-zinc-500 hover:text-white hover:bg-white/10 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 group shrink-0 ${isCollapsed ? 'w-7 h-7 mt-2 mx-auto' : 'w-6 h-6'}`}
+                            className={`hidden md:flex items-center justify-center rounded-md text-zinc-400 hover:text-white hover:bg-white/10 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 group shrink-0 ${isCollapsed ? 'w-7 h-7 mt-2 mx-auto' : 'w-6 h-6'}`}
                             aria-label={isCollapsed ? 'Expandir panel' : 'Contraer panel'}
                             title={isCollapsed ? 'Expandir panel' : 'Contraer panel'}
                         >
@@ -113,7 +113,7 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
                     )}
                 </div>
                 {!isCollapsed && (
-                    <p className="text-[9px] text-zinc-500 uppercase tracking-widest pl-10 mt-1">Capital Governance</p>
+                    <p className="text-[9px] text-zinc-400 uppercase tracking-widest pl-10 mt-1">Capital Governance</p>
                 )}
             </div>
 
@@ -122,7 +122,7 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
                 {navGroups.map((group, groupIdx) => (
                     <div key={group.section}>
                         {groupIdx > 0 && !isCollapsed && (
-                            <p className="text-[9px] uppercase tracking-widest text-zinc-500 font-medium px-3 pb-0.5 pt-2">
+                            <p className="text-[9px] uppercase tracking-widest text-zinc-400 font-medium px-3 pb-0.5 pt-2">
                                 {group.section}
                             </p>
                         )}
@@ -316,7 +316,7 @@ export function DashboardNav({ userEmail, activePortfolioId, isPro }: DashboardN
                         onClick={() => window.dispatchEvent(new Event('restart-tour'))}
                         whileHover={{ x: isCollapsed ? 0 : 2 }}
                         whileTap={{ scale: 0.95 }}
-                        className={`text-zinc-500 hover:text-emerald-400 transition-colors duration-[var(--transition-base)] flex items-center gap-1 focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] rounded-md shrink-0 ${
+                        className={`text-zinc-400 hover:text-emerald-400 transition-colors duration-[var(--transition-base)] flex items-center gap-1 focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] rounded-md shrink-0 ${
                             isCollapsed
                                 ? 'text-[8px] p-1'
                                 : 'text-[10px] px-1'
