@@ -34,10 +34,16 @@ export const BenchmarkSection = memo(function BenchmarkSection({ positions, isWi
                 body: JSON.stringify({ positions: currentPositions }),
                 headers: { 'Content-Type': 'application/json' }
             })
-            const json = await res.json()
+            const json = await res.json().catch(() => null)
+            // Un error de la API (401/429/503) o un gráfico vacío no son datos: mostrar el estado de error
+            if (!res.ok || !Array.isArray(json?.chart) || json.chart.length === 0) {
+                setData(null)
+                return
+            }
             setData(json)
         } catch (e) {
             console.error("Benchmark fetch failed", e)
+            setData(null)
         } finally {
             setLoading(false)
         }
@@ -93,11 +99,19 @@ export const BenchmarkSection = memo(function BenchmarkSection({ positions, isWi
                         <BenchmarkChart data={data.chart} />
                     </div>
 
-                    <RiskMetrics data={data.metrics} />
+                    {data.metrics && <RiskMetrics data={data.metrics} />}
                 </>
             ) : (
-                <div className="h-32 border border-[var(--widget-border)] rounded-xl bg-[var(--widget-bg)] flex items-center justify-center">
-                    <span className="text-[var(--text-tertiary)] text-sm">No se pudieron cargar los datos de referencia.</span>
+                <div className="h-64 border border-[var(--widget-border)] rounded-xl bg-[var(--widget-bg)] flex flex-col items-center justify-center gap-3 px-6 text-center">
+                    <span className="text-[var(--text-secondary)] text-sm font-medium">No pudimos cargar el historial de precios.</span>
+                    <span className="text-[var(--text-tertiary)] text-xs max-w-sm">El proveedor de datos de mercado no respondió. Suele resolverse en unos minutos.</span>
+                    <button
+                        type="button"
+                        onClick={() => fetchBenchmark(true)}
+                        className="mt-1 px-4 min-h-10 rounded-lg border border-white/10 text-sm font-semibold text-white hover:bg-white/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50"
+                    >
+                        Reintentar
+                    </button>
                 </div>
             )}
         </div>

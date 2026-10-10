@@ -26,12 +26,14 @@ const benchmarkRequestSchema = z.object({
 
 export async function POST(request: Request) {
     try {
-        // Auth check
+        // Solo devuelve datos públicos de mercado, así que también responde sin sesión (dashboard demo).
+        // Límite: 30/min por usuario logueado, 10/min por IP para visitantes.
         const supabase = await createClient()
-        const { data: { user } } = await supabase.auth.getUser()
-        if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-
-        const isAllowed = checkRateLimit('benchmark_api', user.id, 30, 60)
+        const { data: { user } } = await supabase.auth.getUser().catch(() => ({ data: { user: null } }))
+        const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'anon'
+        const isAllowed = user
+            ? checkRateLimit('benchmark_api', user.id, 30, 60)
+            : checkRateLimit('benchmark_api_anon', ip, 10, 60)
         if (!isAllowed) {
             return NextResponse.json({ error: 'Too Many Requests' }, { status: 429 })
         }
@@ -68,7 +70,15 @@ export async function POST(request: Request) {
         const btcPerf = calculateNormalizedPerformance(btc)
 
         // 2. Synthesize Portfolio History — top 3 holdings ponderados por costo
-        const histories = await Promise.all(topAssets.map(p => fetchBenchmarkHistory(p.symbol)))
+        const allHistories = await Promise.all(topAssets.map(p => fetchBenchmarkHistory(p.symbol, 365, p.type)))
+
+        // Solo activos con historial real; si falta la referencia o todo el portafolio, no hay backtest posible
+        const withHistory = topAssets
+            .map((asset, i) => ({ asset, history: allHistories[i] }))
+            .filter(x => x.history.data.length > 0)
+        if (spyPerf.length === 0 || withHistory.length === 0) {
+            return NextResponse.json({ error: 'Historical data unavailable' }, { status: 503 })
+        }
 
         // Create map of date -> value
         const timeline: Record<string, { portfolio: number, spy: number, btc: number }> = {}
@@ -83,12 +93,12 @@ export async function POST(request: Request) {
             if (timeline[p.date]) timeline[p.date].btc = p.value
         })
 
-        // Map Portfolio (Weighted average of top assets)
-        const totalWeight = topAssets.reduce((sum, p) => sum + p.totalCost, 0) || 1
+        // Map Portfolio (Weighted average of top assets con historial)
+        const totalWeight = withHistory.reduce((sum, x) => sum + x.asset.totalCost, 0) || 1
 
-        histories.forEach((h, i) => {
-            const perf = calculateNormalizedPerformance(h)
-            const weight = topAssets[i].totalCost / totalWeight
+        withHistory.forEach(({ asset, history }) => {
+            const perf = calculateNormalizedPerformance(history)
+            const weight = asset.totalCost / totalWeight
 
             perf.forEach(p => {
                 if (timeline[p.date]) {
