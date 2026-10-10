@@ -12,7 +12,7 @@ export default async function AuthPage() {
     }
 
     return (
-        <div className="min-h-screen bg-[#050505] flex items-center justify-center px-6">
+        <div className="min-h-screen bg-app flex items-center justify-center px-6">
             <div className="w-full max-w-sm text-center space-y-8">
                 <div className="flex flex-col items-center gap-3">
                     <Image src="/logo.svg" alt="PRAGMA.investments" width={48} height={48} />
@@ -33,7 +33,7 @@ export default async function AuthPage() {
 
                 <div className="flex flex-col items-center gap-4">
                     <AuthButton />
-                    <p className="text-xs text-zinc-600 max-w-[260px] leading-relaxed">
+                    <p className="text-xs text-zinc-500 max-w-[260px] leading-relaxed">
                         Al ingresar aceptás los{' '}
                         <a href="/terms" className="text-zinc-500 hover:text-white underline underline-offset-2">Términos</a>
                         {' '}y la{' '}

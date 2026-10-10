@@ -8,9 +8,9 @@ export default function MarketingLayout({
     children: React.ReactNode
 }) {
     return (
-        <div className="flex flex-col min-h-screen bg-[#050505]">
+        <div className="flex flex-col min-h-screen bg-app">
             <LandingNav />
-            <main className="flex-grow">
+            <main className="flex-grow overflow-x-clip">
                 {children}
             </main>
             <Footer />

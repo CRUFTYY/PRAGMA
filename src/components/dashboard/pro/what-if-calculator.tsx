@@ -149,12 +149,12 @@ export function WhatIfCalculator({ positions, currentNetWorth, className }: What
         <div className={cn('rounded-2xl border border-zinc-800/80 bg-zinc-900/20 overflow-hidden', className)}>
             {/* Header */}
             <div className="flex items-center gap-3 p-5 border-b border-zinc-800/60">
-                <div className="w-9 h-9 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center text-violet-400">
+                <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
                     <Calculator className="w-4 h-4" />
                 </div>
                 <div>
                     <h3 className="text-sm font-black text-white">Calculadora What-If</h3>
-                    <p className="text-[10px] text-zinc-500">Simulación rápida de escenarios de precio</p>
+                    <p className="text-micro text-zinc-500">Simulación rápida de escenarios de precio</p>
                 </div>
             </div>
 
@@ -166,9 +166,9 @@ export function WhatIfCalculator({ positions, currentNetWorth, className }: What
                         <select
                             value={selectedSymbol}
                             onChange={e => setSelectedSymbol(e.target.value)}
-                            className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white appearance-none outline-none focus:border-violet-500/60 transition-colors pr-8"
+                            className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white appearance-none outline-none focus:border-emerald-500/60 transition-colors pr-8"
                         >
-                            <option value="">Seleccionar activo...</option>
+                            <option value="">Seleccionar activo…</option>
                             {eligiblePositions.map(p => (
                                 <option key={p.symbol} value={p.symbol}>
                                     {p.symbol} — Costo prom. ${p.averageCost.toFixed(2)}
@@ -186,8 +186,8 @@ export function WhatIfCalculator({ positions, currentNetWorth, className }: What
                                 type="button"
                                 onClick={() => setInputMode('percent')}
                                 className={cn(
-                                    'px-2.5 py-1.5 rounded-md text-xs font-bold transition-all',
-                                    inputMode === 'percent' ? 'bg-violet-600 text-white' : 'text-zinc-500 hover:text-zinc-300'
+                                    'px-2.5 py-1.5 rounded-md text-xs font-bold transition',
+                                    inputMode === 'percent' ? 'bg-emerald-500 text-zinc-950' : 'text-zinc-500 hover:text-zinc-300'
                                 )}
                             >
                                 %
@@ -196,8 +196,8 @@ export function WhatIfCalculator({ positions, currentNetWorth, className }: What
                                 type="button"
                                 onClick={() => setInputMode('price')}
                                 className={cn(
-                                    'px-2.5 py-1.5 rounded-md text-xs font-bold transition-all',
-                                    inputMode === 'price' ? 'bg-violet-600 text-white' : 'text-zinc-500 hover:text-zinc-300'
+                                    'px-2.5 py-1.5 rounded-md text-xs font-bold transition',
+                                    inputMode === 'price' ? 'bg-emerald-500 text-zinc-950' : 'text-zinc-500 hover:text-zinc-300'
                                 )}
                             >
                                 $
@@ -209,15 +209,15 @@ export function WhatIfCalculator({ positions, currentNetWorth, className }: What
                             placeholder={inputMode === 'percent' ? '+/- % cambio' : 'Precio hipotético'}
                             value={inputValue}
                             onChange={e => setInputValue(e.target.value)}
-                            className="flex-1 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white placeholder-zinc-600 outline-none focus:border-violet-500/60 transition-colors font-mono"
+                            className="flex-1 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white placeholder-zinc-500 outline-none focus:border-emerald-500/60 transition-colors font-mono"
                             step="any"
                         />
 
-                        <button
+                        <button aria-label="Agregar escenario"
                             type="button"
                             onClick={addScenario}
                             disabled={!selectedSymbol || !inputValue}
-                            className="px-3 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 disabled:opacity-40 text-white transition-colors"
+                            className="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-zinc-950 transition-colors"
                         >
                             <Plus className="w-4 h-4" />
                         </button>
@@ -240,18 +240,18 @@ export function WhatIfCalculator({ positions, currentNetWorth, className }: What
                                 <div className="flex items-center gap-3">
                                     <span className="text-xs font-black text-white font-mono">{s.symbol}</span>
                                     <div className={cn(
-                                        'flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold',
+                                        'flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-bold',
                                         isPositive ? 'bg-emerald-500/15 text-emerald-400' : 'bg-red-500/15 text-red-400'
                                     )}>
                                         {isPositive ? <TrendingUp className="w-2.5 h-2.5" /> : <TrendingDown className="w-2.5 h-2.5" />}
                                         {isPositive ? '+' : ''}{s.changePercent.toFixed(2)}%
                                     </div>
-                                    <span className="text-[10px] text-zinc-500 font-mono">${s.hypotheticalPrice.toFixed(2)}</span>
+                                    <span className="text-micro text-zinc-500 font-mono">${s.hypotheticalPrice.toFixed(2)}</span>
                                 </div>
-                                <button
+                                <button aria-label="Quitar escenario"
                                     type="button"
                                     onClick={() => removeScenario(s.id)}
-                                    className="p-1 rounded-lg text-zinc-600 hover:text-red-400 hover:bg-red-500/10 transition-colors"
+                                    className="touch-target p-1 rounded-lg text-zinc-500 hover:text-red-400 hover:bg-red-500/10 transition-colors"
                                 >
                                     <X className="w-3.5 h-3.5" />
                                 </button>
@@ -274,22 +274,22 @@ export function WhatIfCalculator({ positions, currentNetWorth, className }: What
                                     : 'bg-red-950/20 border-red-500/25'
                             )}
                         >
-                            <p className="text-[10px] uppercase tracking-widest font-bold text-zinc-500 mb-3">Impacto Proyectado</p>
+                            <p className="text-micro uppercase tracking-widest font-bold text-zinc-500 mb-3">Impacto Proyectado</p>
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
-                                    <p className="text-[10px] text-zinc-600 mb-0.5">Delta USD</p>
+                                    <p className="text-micro text-zinc-500 mb-0.5">Delta USD</p>
                                     <p className={cn(
                                         'text-base font-black font-mono tabular-nums',
                                         impact.deltaUSD >= 0 ? 'text-emerald-400' : 'text-red-400'
                                     )}>
                                         {formatUSD(impact.deltaUSD)}
                                     </p>
-                                    <p className={cn('text-xs font-mono', impact.pct >= 0 ? 'text-emerald-500/70' : 'text-red-500/70')}>
+                                    <p className={cn('text-xs font-mono', impact.pct >= 0 ? 'text-emerald-400' : 'text-red-400')}>
                                         {impact.pct >= 0 ? '+' : ''}{impact.pct.toFixed(2)}% del portafolio
                                     </p>
                                 </div>
                                 <div>
-                                    <p className="text-[10px] text-zinc-600 mb-0.5">Delta ARS ({FX_LABELS[preferredFx] ?? 'MEP'})</p>
+                                    <p className="text-micro text-zinc-500 mb-0.5">Delta ARS ({FX_LABELS[preferredFx] ?? 'MEP'})</p>
                                     <p className={cn(
                                         'text-base font-black font-mono tabular-nums',
                                         impact.deltaARS >= 0 ? 'text-emerald-400' : 'text-red-400'
@@ -300,7 +300,7 @@ export function WhatIfCalculator({ positions, currentNetWorth, className }: What
                                             maximumFractionDigits: 0
                                         })} ARS
                                     </p>
-                                    <p className="text-xs text-zinc-600 font-mono">
+                                    <p className="text-xs text-zinc-500 font-mono">
                                         NW total: ${impact.projectedNW.toLocaleString('en-US', { maximumFractionDigits: 0 })}
                                     </p>
                                 </div>
@@ -310,7 +310,7 @@ export function WhatIfCalculator({ positions, currentNetWorth, className }: What
                 </AnimatePresence>
 
                 {eligiblePositions.length === 0 && (
-                    <p className="text-center text-xs text-zinc-600 py-4">
+                    <p className="text-center text-xs text-zinc-500 py-4">
                         Registrá posiciones en tu portafolio para usar la calculadora.
                     </p>
                 )}

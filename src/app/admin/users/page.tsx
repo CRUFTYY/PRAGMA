@@ -27,15 +27,15 @@ export default async function AdminUsersPage({
     }
 
     const SortHeader = ({ field, label }: { field: string, label: string }) => (
-        <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-zinc-500">
+        <th className="px-6 py-5 text-micro font-black uppercase tracking-widest text-zinc-500">
             <Link
                 href={`/admin/users?${new URLSearchParams({ ...sp as any, s: field, o: toggleOrder(field) }).toString()}`}
                 className="flex items-center gap-2 hover:text-white transition-colors group"
             >
                 {label}
                 <div className="flex flex-col">
-                    <ChevronUp className={`w-2.5 h-2.5 -mb-1 ${sortBy === field && order === 'asc' ? 'text-indigo-400' : 'text-zinc-700'}`} />
-                    <ChevronDown className={`w-2.5 h-2.5 ${sortBy === field && order === 'desc' ? 'text-indigo-400' : 'text-zinc-700'}`} />
+                    <ChevronUp className={`w-2.5 h-2.5 -mb-1 ${sortBy === field && order === 'asc' ? 'text-indigo-400' : 'text-zinc-500'}`} />
+                    <ChevronDown className={`w-2.5 h-2.5 ${sortBy === field && order === 'desc' ? 'text-indigo-400' : 'text-zinc-500'}`} />
                 </div>
             </Link>
         </th>
@@ -50,18 +50,18 @@ export default async function AdminUsersPage({
                 </div>
 
                 <form action="/admin/users" className="relative group w-full md:w-80">
-                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600 group-focus-within:text-indigo-400 transition-colors" />
+                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500 group-focus-within:text-indigo-400 transition-colors" />
                     <input
                         name="q"
                         defaultValue={query}
-                        placeholder="Buscar por nombre o email..."
-                        className="w-full bg-zinc-900/50 border border-white/5 rounded-2xl py-3 pl-12 pr-4 text-sm text-white placeholder:text-zinc-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500/40 transition-all"
+                        placeholder="Buscar por nombre o email…"
+                        className="w-full bg-zinc-900/50 border border-white/5 rounded-2xl py-3 pl-12 pr-4 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500/40 transition"
                     />
                 </form>
             </div>
 
             <div className="bg-zinc-950/40 border border-white/5 rounded-3xl overflow-hidden backdrop-blur-md">
-                <div className="overflow-x-auto">
+                <div className="scroll-fade-x">
                     <table className="w-full text-left">
                         <thead>
                             <tr className="border-b border-white/5 bg-white/[0.02]">
@@ -71,7 +71,7 @@ export default async function AdminUsersPage({
                                 <SortHeader field="activity" label="Actividad" />
                                 <SortHeader field="last_seen" label="Última Vez" />
                                 <SortHeader field="joined" label="Unido" />
-                                <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-zinc-500 text-right">Acciones</th>
+                                <th className="px-6 py-5 text-micro font-black uppercase tracking-widest text-zinc-500 text-right">Acciones</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-white/5">
@@ -87,7 +87,7 @@ export default async function AdminUsersPage({
                                                 <span className="text-sm font-bold text-white group-hover:text-indigo-300 transition-colors">
                                                     {user.full_name || (user.email ? user.email.split('@')[0] : (user.username || 'Usuario sin nombre'))}
                                                 </span>
-                                                <span className="text-[10px] text-zinc-500 font-medium">
+                                                <span className="text-micro text-zinc-500 font-medium">
                                                     {user.email || user.username || 'S/E'}
                                                 </span>
                                             </div>
@@ -95,11 +95,11 @@ export default async function AdminUsersPage({
                                     </td>
                                     <td className="px-6 py-5">
                                         {user.is_pro ? (
-                                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-[10px] font-black uppercase tracking-widest text-amber-500">
+                                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-micro font-black uppercase tracking-widest text-amber-500">
                                                 PRO
                                             </span>
                                         ) : (
-                                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-500/10 border border-white/5 text-[10px] font-black uppercase tracking-widest text-zinc-600">
+                                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-500/10 border border-white/5 text-micro font-black uppercase tracking-widest text-zinc-500">
                                                 FREE
                                             </span>
                                         )}
@@ -108,7 +108,7 @@ export default async function AdminUsersPage({
                                         <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold tabular-nums ${
                                             user.entry_count > 0
                                                 ? 'bg-indigo-500/10 border border-indigo-500/20 text-indigo-300'
-                                                : 'bg-zinc-800/50 border border-white/5 text-zinc-600'
+                                                : 'bg-zinc-800/50 border border-white/5 text-zinc-500'
                                         }`}>
                                             {user.entry_count}
                                         </span>
@@ -140,7 +140,7 @@ export default async function AdminUsersPage({
                                     <td className="px-6 py-5 text-right">
                                         <form action={toggleUserProAction.bind(null, user.id, !!user.is_pro)}>
                                             <button
-                                                className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${user.is_pro
+                                                className={`px-4 py-2 rounded-xl text-micro font-black uppercase tracking-widest transition ${user.is_pro
                                                     ? 'bg-red-500/10 text-red-500 border border-red-500/20 hover:bg-red-500/20'
                                                     : 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 hover:bg-indigo-500/20'}`}
                                             >

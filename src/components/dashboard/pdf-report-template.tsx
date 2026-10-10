@@ -54,7 +54,7 @@ export function PdfReportTemplate({
     })
 
     return (
-        <div style={{
+        <div aria-hidden="true" style={{
             position: 'absolute',
             width: 0,
             height: 0,
@@ -68,7 +68,7 @@ export function PdfReportTemplate({
                     // PRAGMA.investments Dark Theme styling
                     backgroundColor: '#09090b',
                     color: '#fafafa', // zinc-50
-                    fontFamily: 'Inter, system-ui, sans-serif'
+                    fontFamily: 'var(--font-hanken), system-ui, sans-serif'
                 }}
             >
                 <div className="p-10 space-y-8">
@@ -183,7 +183,7 @@ export function PdfReportTemplate({
                         <p className="text-xs text-zinc-500 mb-2">
                             © {new Date().getFullYear()} PRAGMA.investments. Todos los derechos reservados.
                         </p>
-                        <p className="text-[10px] text-zinc-600 max-w-3xl mx-auto">
+                        <p className="text-micro text-zinc-500 max-w-3xl mx-auto">
                             Este reporte es generado confidencialmente por PRAGMA.investments. Los valores de mercado pueden haber variado desde la fecha y hora de generación.
                             Los precios de criptomonedas y CEDEARs se convierten a moneda local según los tipos de cambio interbancarios o MEP/CCL aplicables en el momento del reporte.
                         </p>

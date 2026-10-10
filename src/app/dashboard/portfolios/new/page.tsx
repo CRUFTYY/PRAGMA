@@ -68,7 +68,7 @@ export default function NewPortfolioPage() {
                         id="portfolio-name"
                         type="text"
                         required
-                        placeholder="Ej: Broker USA, Cold Wallet, Largo Plazo..."
+                        placeholder="Ej: Broker USA, Cold Wallet, Largo Plazo…"
                         className={`w-full bg-zinc-900 border rounded-lg px-3 py-2.5 text-white placeholder-zinc-600 focus:outline-none focus:ring-2 transition-colors ${
                             nameError
                                 ? 'border-red-500/60 focus:ring-red-500/30'
@@ -102,7 +102,7 @@ export default function NewPortfolioPage() {
                         <option value="EUR">EUR — Euro</option>
                         <option value="ARS">ARS — Peso Argentino</option>
                     </select>
-                    <p className="text-xs text-zinc-600">
+                    <p className="text-xs text-zinc-500">
                         Define el denominador para calcular rendimientos y PnL en este portafolio.
                     </p>
                 </div>

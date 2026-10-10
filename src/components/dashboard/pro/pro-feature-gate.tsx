@@ -77,7 +77,7 @@ export function ProFeatureGate({
                 >
                     {/* Gold lock icon with glow */}
                     <motion.div
-                        className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-yellow-600 flex items-center justify-center shadow-[0_0_30px_rgba(251,191,36,0.5)] group-hover:shadow-[0_0_45px_rgba(251,191,36,0.7)] transition-shadow duration-300"
+                        className="w-12 h-12 rounded-2xl bg-premium/15 border border-premium/40 flex items-center justify-center transition-shadow duration-300"
                         whileHover={{ scale: 1.1, rotate: -5 }}
                         transition={{ type: 'spring', stiffness: 300, damping: 20 }}
                     >
@@ -87,16 +87,16 @@ export function ProFeatureGate({
                     {/* Label */}
                     <div className="text-center px-4">
                         <p className="text-sm font-black text-white tracking-wide">{featureLabel}</p>
-                        <div className="inline-flex items-center gap-1.5 mt-1.5 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-500/30 backdrop-blur-sm">
-                            <Sparkles className="w-3 h-3 text-indigo-400" />
-                            <span className="text-[10px] font-bold text-indigo-300 uppercase tracking-widest">Solo PRO</span>
+                        <div className="inline-flex items-center gap-1.5 mt-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/30 backdrop-blur-sm">
+                            <Sparkles className="w-3 h-3 text-emerald-400" />
+                            <span className="text-micro font-bold text-emerald-300 uppercase tracking-widest">Solo PRO</span>
                         </div>
                     </div>
 
                     {/* Hover CTA */}
                     <AnimatePresence>
                         <motion.p
-                            className="text-[11px] text-zinc-400 group-hover:text-white transition-colors"
+                            className="text-micro text-zinc-400 group-hover:text-white transition-colors"
                             initial={{ opacity: 0, y: 4 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: 0.1 }}

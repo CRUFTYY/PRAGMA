@@ -37,7 +37,7 @@ export const SimulationPanel = memo(function SimulationPanel({ positions, netWor
                             onClick={() => setActiveTab('WEALTH')}
                             role="tab"
                             aria-selected={activeTab === 'WEALTH'}
-                            className={`px-3 py-1.5 rounded-md text-xs font-bold flex items-center gap-2 transition-all duration-[var(--transition-base)] focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] ${activeTab === 'WEALTH' ? 'bg-[var(--tab-bg-active)] text-[var(--tab-text-active)] shadow-[var(--tab-shadow-active)]' : 'text-[var(--tab-text-default)] hover:text-[var(--tab-text-hover)]'
+                            className={`px-3 py-1.5 rounded-md text-xs font-bold flex items-center gap-2 transition duration-[var(--transition-base)] focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] ${activeTab === 'WEALTH' ? 'bg-[var(--tab-bg-active)] text-[var(--tab-text-active)] shadow-[var(--tab-shadow-active)]' : 'text-[var(--tab-text-default)] hover:text-[var(--tab-text-hover)]'
                                 }`}
                         >
                             <Clock className="w-3 h-3" /> Proyección
@@ -46,7 +46,7 @@ export const SimulationPanel = memo(function SimulationPanel({ positions, netWor
                             onClick={() => setActiveTab('STRESS')}
                             role="tab"
                             aria-selected={activeTab === 'STRESS'}
-                            className={`px-3 py-1.5 rounded-md text-xs font-bold flex items-center gap-2 transition-all duration-[var(--transition-base)] focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] ${activeTab === 'STRESS' ? 'bg-[var(--tab-bg-active)] text-[var(--tab-text-active)] shadow-[var(--tab-shadow-active)]' : 'text-[var(--tab-text-default)] hover:text-[var(--tab-text-hover)]'
+                            className={`px-3 py-1.5 rounded-md text-xs font-bold flex items-center gap-2 transition duration-[var(--transition-base)] focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] ${activeTab === 'STRESS' ? 'bg-[var(--tab-bg-active)] text-[var(--tab-text-active)] shadow-[var(--tab-shadow-active)]' : 'text-[var(--tab-text-default)] hover:text-[var(--tab-text-hover)]'
                                 }`}
                         >
                             <Activity className="w-3 h-3" /> Stress Test
@@ -60,7 +60,7 @@ export const SimulationPanel = memo(function SimulationPanel({ positions, netWor
                             onClick={() => setActiveTab('WEALTH')}
                             role="tab"
                             aria-selected={activeTab === 'WEALTH'}
-                            className={`px-3 py-1.5 rounded-md text-xs font-bold flex items-center gap-2 transition-all duration-[var(--transition-base)] focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] ${activeTab === 'WEALTH' ? 'bg-[var(--tab-bg-active)] text-[var(--tab-text-active)] shadow-[var(--tab-shadow-active)]' : 'text-[var(--tab-text-default)] hover:text-[var(--tab-text-hover)]'
+                            className={`px-3 py-1.5 rounded-md text-xs font-bold flex items-center gap-2 transition duration-[var(--transition-base)] focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] ${activeTab === 'WEALTH' ? 'bg-[var(--tab-bg-active)] text-[var(--tab-text-active)] shadow-[var(--tab-shadow-active)]' : 'text-[var(--tab-text-default)] hover:text-[var(--tab-text-hover)]'
                                 }`}
                         >
                             <Clock className="w-3 h-3" /> Proyección
@@ -69,7 +69,7 @@ export const SimulationPanel = memo(function SimulationPanel({ positions, netWor
                             onClick={() => setActiveTab('STRESS')}
                             role="tab"
                             aria-selected={activeTab === 'STRESS'}
-                            className={`px-3 py-1.5 rounded-md text-xs font-bold flex items-center gap-2 transition-all duration-[var(--transition-base)] focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] ${activeTab === 'STRESS' ? 'bg-[var(--tab-bg-active)] text-[var(--tab-text-active)] shadow-[var(--tab-shadow-active)]' : 'text-[var(--tab-text-default)] hover:text-[var(--tab-text-hover)]'
+                            className={`px-3 py-1.5 rounded-md text-xs font-bold flex items-center gap-2 transition duration-[var(--transition-base)] focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] ${activeTab === 'STRESS' ? 'bg-[var(--tab-bg-active)] text-[var(--tab-text-active)] shadow-[var(--tab-shadow-active)]' : 'text-[var(--tab-text-default)] hover:text-[var(--tab-text-hover)]'
                                 }`}
                         >
                             <Activity className="w-3 h-3" /> Stress Test

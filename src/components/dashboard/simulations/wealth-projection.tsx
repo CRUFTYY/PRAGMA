@@ -60,7 +60,7 @@ function EditableValue({ value, onChange, prefix = '', suffix = '', allowDecimal
                         }
                     }
                 }}
-                className="bg-zinc-800 text-white font-mono text-xs w-28 px-1 py-0.5 rounded border border-green-500/50 outline-none"
+                className="bg-zinc-800 text-white font-mono text-xs w-28 px-1 py-0.5 rounded border border-green-500/50 outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50"
             />
         )
     }
@@ -126,7 +126,7 @@ export function WealthProjection({ initialWealth, currency = 'USD' }: WealthProj
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {/* Controls */}
                 <div className="space-y-4 bg-zinc-900/50 p-4 rounded-xl border border-zinc-800">
-                    <p className="text-[10px] text-zinc-500 italic mb-2">Haz clic en los números para editarlos directamente.</p>
+                    <p className="text-micro text-zinc-500 italic mb-2">Haz clic en los números para editarlos directamente.</p>
                     
                     <div>
                         <label className="text-xs text-zinc-500 font-bold uppercase flex items-center gap-2 mb-2">
@@ -229,7 +229,7 @@ export function WealthProjection({ initialWealth, currency = 'USD' }: WealthProj
                                 <TrendingUp className="w-3 h-3" /> Futuro
                             </span>
                             {isARS && (
-                                <span className="text-[10px] text-zinc-500 font-mono">
+                                <span className="text-micro text-zinc-500 font-mono">
                                     ≈ USD ${new Intl.NumberFormat('en-US').format(Math.round(finalValue / mepRate))}
                                 </span>
                             )}
@@ -245,7 +245,7 @@ export function WealthProjection({ initialWealth, currency = 'USD' }: WealthProj
                                 Dinero generado por tu dinero
                             </span>
                             {isARS && (
-                                <span className="text-[10px] text-zinc-500 font-mono">
+                                <span className="text-micro text-zinc-500 font-mono">
                                     ≈ USD ${new Intl.NumberFormat('en-US').format(Math.round(finalInterest / mepRate))}
                                 </span>
                             )}
@@ -274,7 +274,7 @@ export function WealthProjection({ initialWealth, currency = 'USD' }: WealthProj
                                 orientation="right"
                                 tickFormatter={(val) => formatAxisValue(val, currency)}
                                 stroke="#52525b"
-                                fontSize={10}
+                                fontSize={11}
                                 tickLine={false}
                                 axisLine={false}
                             />
@@ -311,11 +311,11 @@ export function WealthProjection({ initialWealth, currency = 'USD' }: WealthProj
             <div className="flex items-center justify-center gap-6 pt-2">
                 <div className="flex items-center gap-1.5">
                     <div className="w-2.5 h-2.5 rounded-full bg-blue-400"></div>
-                    <span className="text-[10px] text-zinc-500 font-medium uppercase tracking-wider">Total Proyectado</span>
+                    <span className="text-micro text-zinc-500 font-medium uppercase tracking-wider">Total Proyectado</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                     <div className="w-2.5 h-2.5 rounded-full bg-green-400"></div>
-                    <span className="text-[10px] text-zinc-500 font-medium uppercase tracking-wider">Capital Aportado</span>
+                    <span className="text-micro text-zinc-500 font-medium uppercase tracking-wider">Capital Aportado</span>
                 </div>
             </div>
         </div>

@@ -187,13 +187,13 @@ export function InflationVsDollarChart() {
                                         <XAxis
                                             dataKey="date"
                                             stroke="#71717a"
-                                            fontSize={10}
+                                            fontSize={11}
                                             tickFormatter={(val) => format(parseISO(val), 'dd/MM', { locale: es })}
                                             minTickGap={30}
                                         />
                                         <YAxis
                                             stroke="#71717a"
-                                            fontSize={10}
+                                            fontSize={11}
                                             domain={['auto', 'auto']}
                                         />
                                         <Tooltip

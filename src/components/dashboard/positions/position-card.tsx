@@ -53,7 +53,7 @@ export const PositionCard = React.memo(function PositionCard({ position, portfol
             initial={{ opacity: 0, scale: 0.95 }} 
             animate={{ opacity: 1, scale: 1 }}
             transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-            className="group relative flex flex-col overflow-hidden rounded-[24px] bg-[#0A0A0B] border border-white/[0.04] p-5 shadow-2xl transition-all duration-500 hover:border-white/[0.08] hover:shadow-[0_8px_30px_rgb(0,0,0,0.8)]"
+            className="group relative flex flex-col overflow-hidden rounded-[24px] bg-surface border border-white/[0.04] p-5 shadow-2xl transition duration-500 hover:border-white/[0.08] hover:shadow-[0_8px_30px_rgb(0,0,0,0.8)]"
         >
             {/* Ambient Background Glows */}
             <div className={`absolute -top-32 -right-32 w-64 h-64 rounded-full blur-[100px] opacity-20 mix-blend-screen transition-opacity duration-700 group-hover:opacity-30 ${isPositive ? 'bg-emerald-500' : 'bg-red-500'}`} />
@@ -92,14 +92,14 @@ export const PositionCard = React.memo(function PositionCard({ position, portfol
                         </h3>
                         <div className="flex items-center gap-1.5 opacity-40 mt-0.5 pointer-events-none group-hover:opacity-60 transition-opacity">
                             <img src="/logo.svg" alt="PRAGMA" className="w-3 h-3 grayscale" />
-                            <span className="text-[9px] font-black tracking-[0.2em] uppercase">PRAGMA</span>
+                            <span className="text-micro font-black tracking-[0.2em] uppercase">PRAGMA</span>
                         </div>
                     </div>
                 </div>
 
                 <div className="flex flex-col items-end gap-1.5">
                     {/* Status Badge */}
-                    <div className={`px-2.5 py-1 rounded-full text-[9px] font-bold uppercase tracking-widest flex items-center gap-1.5 border backdrop-blur-md transition-colors ${
+                    <div className={`px-2.5 py-1 rounded-full text-micro font-bold uppercase tracking-widest flex items-center gap-1.5 border backdrop-blur-md transition-colors ${
                         isHistorical
                             ? 'bg-zinc-500/10 text-zinc-400 border-white/5'
                             : 'bg-white/[0.05] text-white border-white/10'
@@ -117,7 +117,7 @@ export const PositionCard = React.memo(function PositionCard({ position, portfol
                             type="button"
                             onClick={() => setIsDetailOpen(true)}
                             title={`${pendingOrdersCount} orden${pendingOrdersCount > 1 ? 'es' : ''} TP/SL activa${pendingOrdersCount > 1 ? 's' : ''}`}
-                            className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-widest flex items-center gap-1 border bg-violet-500/10 border-violet-500/25 text-violet-300 hover:bg-violet-500/20 hover:border-violet-500/40 transition-colors"
+                            className="px-2 py-0.5 rounded-full text-micro font-black uppercase tracking-widest flex items-center gap-1 border bg-violet-500/10 border-violet-500/25 text-violet-300 hover:bg-violet-500/20 hover:border-violet-500/40 transition-colors"
                         >
                             <Target className="w-2.5 h-2.5" />
                             {pendingOrdersCount} TP/SL
@@ -128,7 +128,7 @@ export const PositionCard = React.memo(function PositionCard({ position, portfol
 
             {/* PNL SECTION - Chips style */}
             <div className="relative z-10 flex flex-col gap-2 mb-7">
-                <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest pl-1">
+                <p className="text-micro text-zinc-500 font-bold uppercase tracking-widest pl-1">
                     {isHistorical ? 'Retorno Realizado' : 'Retorno Flotante'}
                 </p>
                 <div className="flex items-end gap-3 flex-wrap">
@@ -154,22 +154,22 @@ export const PositionCard = React.memo(function PositionCard({ position, portfol
             <div className="relative z-10 grid grid-cols-2 gap-2 mb-6">
                 <div className="bg-white/[0.02] border border-white/[0.04] rounded-xl p-3 flex flex-col justify-between hover:bg-white/[0.04] transition-colors">
                     <div className="flex items-center justify-between mb-1.5">
-                        <p className="text-[9px] text-zinc-500 uppercase tracking-widest font-bold">Costo Base</p>
+                        <p className="text-micro text-zinc-500 uppercase tracking-widest font-bold">Costo Base</p>
                         <button
                             onClick={() => setHideCostBase(v => !v)}
-                            className="text-zinc-600 hover:text-zinc-400 transition-colors"
+                            className="text-zinc-500 hover:text-zinc-400 transition-colors"
                             title={hideCostBase ? 'Mostrar costo base' : 'Ocultar costo base'}
                         >
                             {hideCostBase ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
                         </button>
                     </div>
-                    <p className={`text-sm font-bold text-white font-mono leading-none tracking-tight transition-all duration-300 ${hideCostBase ? 'filter blur-sm select-none' : ''}`}>
+                    <p className={`text-sm font-bold text-white font-mono leading-none tracking-tight transition duration-300 ${hideCostBase ? 'filter blur-sm select-none' : ''}`}>
                         {formatPrice(position.averageCost)}
                     </p>
                 </div>
                 
                 <div className="bg-white/[0.02] border border-white/[0.04] rounded-xl p-3 flex flex-col justify-between hover:bg-white/[0.04] transition-colors">
-                    <p className="text-[9px] text-zinc-500 uppercase tracking-widest font-bold mb-1.5">
+                    <p className="text-micro text-zinc-500 uppercase tracking-widest font-bold mb-1.5">
                         {isHistorical ? 'Salida' : 'Actual'}
                     </p>
                     <p className="text-sm font-bold text-white font-mono leading-none tracking-tight">
@@ -178,9 +178,9 @@ export const PositionCard = React.memo(function PositionCard({ position, portfol
                 </div>
 
                 <div className="bg-white/[0.02] border border-white/[0.04] rounded-xl p-3 flex flex-col justify-between hover:bg-white/[0.04] transition-colors">
-                    <p className="text-[9px] text-zinc-500 uppercase tracking-widest font-bold mb-1.5">Inversión</p>
+                    <p className="text-micro text-zinc-500 uppercase tracking-widest font-bold mb-1.5">Inversión</p>
                     <div>
-                        <p className="text-[10px] text-zinc-600 mb-1 leading-none">
+                        <p className="text-micro text-zinc-500 mb-1 leading-none">
                             <PrivacyMask value={`(${Math.abs(position.quantity).toFixed(4)} nom.)`} />
                         </p>
                         <p className="text-sm font-bold text-white font-mono leading-none tracking-tight">
@@ -198,7 +198,7 @@ export const PositionCard = React.memo(function PositionCard({ position, portfol
                 </div>
 
                 <div className="bg-white/[0.02] border border-white/[0.04] rounded-xl p-3 flex flex-col justify-between hover:bg-white/[0.04] transition-colors">
-                    <p className="text-[9px] text-zinc-500 uppercase tracking-widest font-bold mb-1.5">
+                    <p className="text-micro text-zinc-500 uppercase tracking-widest font-bold mb-1.5">
                         {isHistorical ? 'Cap. Final' : 'Valor'}
                     </p>
                     <p className="text-sm font-bold text-white font-mono leading-none tracking-tight">
@@ -212,7 +212,7 @@ export const PositionCard = React.memo(function PositionCard({ position, portfol
                 <div className="flex gap-2">
                     <button
                         onClick={togglePrivacyMode}
-                        className="flex-1 py-2.5 min-h-[44px] flex items-center justify-center gap-1.5 text-[9px] md:text-[10px] uppercase tracking-widest font-bold text-zinc-400 bg-white/[0.03] border border-white/[0.05] rounded-xl hover:text-white hover:bg-white/[0.08] hover:border-white/10 transition-all duration-300 active:scale-95"
+                        className="flex-1 py-2.5 min-h-[44px] flex items-center justify-center gap-1.5 text-micro md:text-micro uppercase tracking-widest font-bold text-zinc-400 bg-white/[0.03] border border-white/[0.05] rounded-xl hover:text-white hover:bg-white/[0.08] hover:border-white/10 transition duration-300 active:scale-95"
                     >
                         {privacyMode ? <Lock className="w-3 h-3" /> : <Unlock className="w-3 h-3" />}
                         {privacyMode ? 'Mostrar' : 'Ocultar'}
@@ -220,7 +220,7 @@ export const PositionCard = React.memo(function PositionCard({ position, portfol
                     
                     <button 
                         onClick={() => setIsDetailOpen(true)}
-                        className="flex-1 py-2.5 min-h-[44px] flex items-center justify-center gap-1.5 text-[9px] md:text-[10px] uppercase tracking-widest font-bold border rounded-xl transition-all duration-300 text-zinc-400 bg-white/[0.03] border-white/[0.05] hover:text-white hover:bg-white/[0.08] hover:border-white/10 active:scale-95"
+                        className="flex-1 py-2.5 min-h-[44px] flex items-center justify-center gap-1.5 text-micro md:text-micro uppercase tracking-widest font-bold border rounded-xl transition duration-300 text-zinc-400 bg-white/[0.03] border-white/[0.05] hover:text-white hover:bg-white/[0.08] hover:border-white/10 active:scale-95"
                     >
                         <ArrowRight className="w-3 h-3" />
                         Detalles
@@ -229,7 +229,7 @@ export const PositionCard = React.memo(function PositionCard({ position, portfol
                     <button 
                         id={`share-btn-${position.symbol}`}
                         onClick={() => setIsShareOpen(true)}
-                        className="flex-1 py-2.5 min-h-[44px] flex items-center justify-center gap-1.5 text-[9px] md:text-[10px] uppercase tracking-widest font-bold text-zinc-400 bg-white/[0.03] border border-white/[0.05] rounded-xl hover:text-white hover:bg-white/[0.08] hover:border-white/10 transition-all duration-300 active:scale-95"
+                        className="flex-1 py-2.5 min-h-[44px] flex items-center justify-center gap-1.5 text-micro md:text-micro uppercase tracking-widest font-bold text-zinc-400 bg-white/[0.03] border border-white/[0.05] rounded-xl hover:text-white hover:bg-white/[0.08] hover:border-white/10 transition duration-300 active:scale-95"
                     >
                         <Share2 className="w-3 h-3" />
                         Share

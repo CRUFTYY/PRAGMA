@@ -66,12 +66,12 @@ function CacheAge({ timestamp }: { timestamp: number }) {
 
     const diff = Math.floor((Date.now() - timestamp) / 1000 / 60)
     if (diff < 1) return (
-        <span className="flex items-center gap-1 text-[10px] text-emerald-500/70 font-mono">
+        <span className="flex items-center gap-1 text-micro text-emerald-400 font-mono">
             <Clock className="w-2.5 h-2.5" /> Ahora
         </span>
     )
     return (
-        <span className="flex items-center gap-1 text-[10px] text-zinc-600 font-mono">
+        <span className="flex items-center gap-1 text-micro text-zinc-500 font-mono">
             <Clock className="w-2.5 h-2.5" /> hace {diff}m
         </span>
     )
@@ -83,7 +83,7 @@ function NewsImage({ src, alt }: { src: string; alt: string }) {
 
     if (error) return (
         <div className="w-full h-full flex items-center justify-center">
-            <Newspaper className="w-6 h-6 text-zinc-600" />
+            <Newspaper className="w-6 h-6 text-zinc-500" />
         </div>
     )
 
@@ -230,7 +230,7 @@ export const NewsWidget = memo(function NewsWidget({ symbols }: NewsWidgetProps)
                     <button
                         onClick={() => fetchNews(activeTab, true)}
                         disabled={isFetching || isBackgroundRefresh}
-                        className="p-1.5 text-zinc-500 hover:text-white rounded-md transition-colors disabled:opacity-50"
+                        className="touch-target p-1.5 text-zinc-500 hover:text-white rounded-md transition-colors disabled:opacity-50"
                         aria-label="Actualizar noticias"
                     >
                         <RefreshCw className={cn(
@@ -242,11 +242,9 @@ export const NewsWidget = memo(function NewsWidget({ symbols }: NewsWidgetProps)
 
                 <div className="px-4 pb-4">
                     {/* Tabs */}
-                    <div
-                        role="tablist"
-                        aria-label="Filtrar noticias por símbolo"
-                        className="flex gap-2 mb-4 overflow-x-auto pb-2 scrollbar-none snap-x relative mask-fade-right items-center"
-                    >
+                    <div className="flex gap-2 mb-4 overflow-x-auto pb-2 scrollbar-none snap-x relative mask-fade-right items-center">
+                        {/* El tablist contiene solo las pestañas; filtro y búsqueda quedan fuera (ARIA) */}
+                        <div role="tablist" aria-label="Filtrar noticias por símbolo" className="flex gap-2 items-center">
                         {tabs.map(tab => (
                             <button
                                 key={tab}
@@ -254,7 +252,7 @@ export const NewsWidget = memo(function NewsWidget({ symbols }: NewsWidgetProps)
                                 aria-selected={activeTab === tab}
                                 onClick={() => setActiveTab(tab)}
                                 className={cn(
-                                    "px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-300 snap-start border shrink-0",
+                                    "px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition duration-300 snap-start border shrink-0",
                                     activeTab === tab
                                         ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30 shadow-[0_0_15px_rgba(16,185,129,0.15)]"
                                         : "bg-zinc-900/50 text-zinc-400 border-white/5 hover:bg-zinc-800 hover:text-zinc-200"
@@ -263,6 +261,7 @@ export const NewsWidget = memo(function NewsWidget({ symbols }: NewsWidgetProps)
                                 {tab}
                             </button>
                         ))}
+                        </div>
 
                         {/* Divisor visual */}
                         <div className="w-px h-4 bg-white/10 shrink-0 mx-1" />
@@ -271,9 +270,9 @@ export const NewsWidget = memo(function NewsWidget({ symbols }: NewsWidgetProps)
                         <button
                             onClick={() => setTrustedOnly(v => !v)}
                             aria-pressed={trustedOnly}
-                            aria-label={trustedOnly ? 'Mostrando solo fuentes confiables' : 'Filtrar por fuentes confiables'}
+                            title="Mostrar solo fuentes confiables"
                             className={cn(
-                                "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-200 snap-start border shrink-0",
+                                "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition duration-200 snap-start border shrink-0",
                                 trustedOnly
                                     ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30 shadow-[0_0_12px_rgba(16,185,129,0.15)]"
                                     : "bg-zinc-900/50 text-zinc-400 border-white/5 hover:bg-zinc-800 hover:text-zinc-200"
@@ -301,7 +300,7 @@ export const NewsWidget = memo(function NewsWidget({ symbols }: NewsWidgetProps)
                             <button
                                 onClick={() => setSearchMode(true)}
                                 aria-label="Buscar noticias por símbolo"
-                                className="px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-300 snap-start border shrink-0 bg-zinc-900/30 text-zinc-500 border-white/5 hover:bg-zinc-800 hover:text-white flex items-center gap-1.5 ml-1"
+                                className="px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition duration-300 snap-start border shrink-0 bg-zinc-900/30 text-zinc-500 border-white/5 hover:bg-zinc-800 hover:text-white flex items-center gap-1.5 ml-1"
                             >
                                 <Search className="w-3.5 h-3.5" />
                                 Buscar...
@@ -311,7 +310,7 @@ export const NewsWidget = memo(function NewsWidget({ symbols }: NewsWidgetProps)
 
                     {/* Background refresh indicator */}
                     {isBackgroundRefresh && (
-                        <div className="flex items-center gap-1.5 mb-2 text-[10px] text-zinc-600 font-mono animate-pulse">
+                        <div className="flex items-center gap-1.5 mb-2 text-micro text-zinc-500 font-mono animate-pulse">
                             <RefreshCw className="w-2.5 h-2.5 animate-spin" />
                             Actualizando...
                         </div>
@@ -339,7 +338,7 @@ export const NewsWidget = memo(function NewsWidget({ symbols }: NewsWidgetProps)
                             <div className="text-sm text-zinc-500 text-center py-8">{error}</div>
                         ) : filteredNews.length === 0 ? (
                             <div className="flex flex-col items-center gap-2 py-10">
-                                <Newspaper className="w-8 h-8 text-zinc-700" />
+                                <Newspaper className="w-8 h-8 text-zinc-500" />
                                 {trustedOnly && currentNews.length > 0 ? (
                                     <div className="text-center">
                                         <p className="text-sm text-zinc-500 mb-2">
@@ -375,7 +374,7 @@ export const NewsWidget = memo(function NewsWidget({ symbols }: NewsWidgetProps)
                                             key={item.uuid}
                                             role="article"
                                             onClick={() => openArticle(item)}
-                                            className="group flex gap-4 p-3 rounded-xl bg-white/[0.01] border border-white/5 hover:border-zinc-700 hover:bg-white/[0.03] transition-all duration-300 hover:shadow-lg hover:shadow-black/50 cursor-pointer"
+                                            className="group flex gap-4 p-3 rounded-xl bg-white/[0.01] border border-white/5 hover:border-zinc-700 hover:bg-white/[0.03] transition duration-300 hover:shadow-lg hover:shadow-black/50 cursor-pointer"
                                         >
                                             {item.thumbnail ? (
                                                 <div className="w-20 h-20 shrink-0 overflow-hidden rounded-lg bg-zinc-900 border border-white/5">
@@ -383,7 +382,7 @@ export const NewsWidget = memo(function NewsWidget({ symbols }: NewsWidgetProps)
                                                 </div>
                                             ) : (
                                                 <div className="w-20 h-20 shrink-0 rounded-lg bg-zinc-900/50 flex items-center justify-center border border-white/5 group-hover:bg-zinc-800 transition-colors">
-                                                    <Newspaper className="w-6 h-6 text-zinc-600 group-hover:text-emerald-500/50 transition-colors" />
+                                                    <Newspaper className="w-6 h-6 text-zinc-500 group-hover:text-emerald-500/50 transition-colors" />
                                                 </div>
                                             )}
 
@@ -398,7 +397,7 @@ export const NewsWidget = memo(function NewsWidget({ symbols }: NewsWidgetProps)
                                                         </h4>
                                                     </div>
                                                     <ExternalLink
-                                                        className="w-3 h-3 shrink-0 mt-0.5 text-zinc-700 opacity-0 group-hover:opacity-100 group-hover:text-zinc-400 transition-all duration-200"
+                                                        className="w-3 h-3 shrink-0 mt-0.5 text-zinc-500 opacity-0 group-hover:opacity-100 group-hover:text-zinc-400 transition duration-200"
                                                         aria-hidden
                                                     />
                                                 </div>
@@ -425,7 +424,7 @@ export const NewsWidget = memo(function NewsWidget({ symbols }: NewsWidgetProps)
                                                                     key={ticker}
                                                                     onClick={e => { e.stopPropagation(); setActiveTab(ticker) }}
                                                                     aria-label={`Ver noticias de ${ticker}`}
-                                                                    className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-zinc-800/80 text-zinc-400 hover:bg-zinc-700 hover:text-white transition-colors"
+                                                                    className="text-micro font-bold px-1.5 py-0.5 rounded bg-zinc-800/80 text-zinc-400 hover:bg-zinc-700 hover:text-white transition-colors"
                                                                 >
                                                                     {ticker}
                                                                 </button>
@@ -447,7 +446,7 @@ export const NewsWidget = memo(function NewsWidget({ symbols }: NewsWidgetProps)
                             <button
                                 onClick={() => setPage(p => Math.max(1, p - 1))}
                                 disabled={safePage <= 1}
-                                className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-500 hover:text-white hover:bg-white/5 transition-all disabled:opacity-25 disabled:cursor-not-allowed"
+                                className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-500 hover:text-white hover:bg-white/5 transition disabled:opacity-25 disabled:cursor-not-allowed"
                                 aria-label="Página anterior"
                             >
                                 <ChevronLeft className="w-3.5 h-3.5" />
@@ -462,10 +461,10 @@ export const NewsWidget = memo(function NewsWidget({ symbols }: NewsWidgetProps)
                                         aria-label={`Página ${p}`}
                                         aria-current={p === safePage ? 'page' : undefined}
                                         className={cn(
-                                            "w-6 h-6 rounded-md text-[11px] font-bold transition-all",
+                                            "w-6 h-6 rounded-md text-micro font-bold transition",
                                             p === safePage
                                                 ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
-                                                : "text-zinc-600 hover:text-zinc-300 hover:bg-white/5"
+                                                : "text-zinc-500 hover:text-zinc-300 hover:bg-white/5"
                                         )}
                                     >
                                         {p}
@@ -476,7 +475,7 @@ export const NewsWidget = memo(function NewsWidget({ symbols }: NewsWidgetProps)
                             <button
                                 onClick={() => setPage(p => Math.min(totalPages, p + 1))}
                                 disabled={safePage >= totalPages}
-                                className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-500 hover:text-white hover:bg-white/5 transition-all disabled:opacity-25 disabled:cursor-not-allowed"
+                                className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-500 hover:text-white hover:bg-white/5 transition disabled:opacity-25 disabled:cursor-not-allowed"
                                 aria-label="Página siguiente"
                             >
                                 Siguiente

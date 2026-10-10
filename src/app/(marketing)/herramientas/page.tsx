@@ -119,7 +119,7 @@ export default function HerramientasIndex() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {herramientas.map((tool) => (
                         <Link href={`/herramientas/${tool.slug}`} key={tool.slug} className="block group">
-                            <article className="h-full border border-zinc-800 rounded-2xl bg-zinc-950/50 p-6 hover:bg-zinc-900/50 hover:border-orange-500/30 transition-all duration-300 flex flex-col">
+                            <article className="h-full border border-zinc-800 rounded-2xl bg-zinc-950/50 p-6 hover:bg-zinc-900/50 hover:border-orange-500/30 transition duration-300 flex flex-col">
                                 <div className="w-12 h-12 rounded-xl bg-orange-500/10 border border-orange-500/20 flex items-center justify-center text-orange-500 mb-6 group-hover:scale-110 transition-transform">
                                     {tool.icon}
                                 </div>

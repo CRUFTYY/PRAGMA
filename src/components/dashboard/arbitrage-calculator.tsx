@@ -94,13 +94,13 @@ export function ArbitrageCalculator() {
                                     >
                                         {selectedTicker
                                             ? CEDEARS.find((c) => c.ticker === selectedTicker)?.ticker + " - " + CEDEARS.find((c) => c.ticker === selectedTicker)?.name
-                                            : "Selecciona un activo o busca..."}
+                                            : "Selecciona un activo o busca…"}
                                         <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                                     </Button>
                                 </PopoverTrigger>
                                 <PopoverContent className="w-[300px] p-0 bg-zinc-950 border-zinc-800">
                                     <Command className="bg-transparent">
-                                        <CommandInput placeholder="Buscar CEDEAR..." className="text-white" />
+                                        <CommandInput placeholder="Buscar CEDEAR…" className="text-white" />
                                         <CommandList>
                                             <CommandEmpty>No encontrado.</CommandEmpty>
                                             <CommandGroup>
@@ -147,7 +147,7 @@ export function ArbitrageCalculator() {
                                 {!isManualRatio && selectedTicker && (
                                     <button
                                         onClick={() => setIsManualRatio(true)}
-                                        className="text-[10px] text-emerald-400 hover:text-emerald-300 flex items-center gap-1 transition-colors"
+                                        className="text-micro text-emerald-400 hover:text-emerald-300 flex items-center gap-1 transition-colors"
                                     >
                                         <Edit2 className="w-3 h-3" /> Editar
                                     </button>
@@ -172,7 +172,7 @@ export function ArbitrageCalculator() {
                                 />
                             )}
                             {!selectedTicker && !isManualRatio && (
-                                <p className="text-[10px] text-zinc-500">Se completará automáticamente al elegir un activo.</p>
+                                <p className="text-micro text-zinc-500">Se completará automáticamente al elegir un activo.</p>
                             )}
                         </div>
 
@@ -203,7 +203,7 @@ export function ArbitrageCalculator() {
                     {/* Right Column: Visualization */}
                     <div className="flex flex-col justify-center">
                         {!result ? (
-                            <div className="h-full flex flex-col items-center justify-center p-6 border border-dashed border-zinc-800 rounded-xl text-center text-zinc-600 bg-white/[0.02] min-h-[200px]">
+                            <div className="h-full flex flex-col items-center justify-center p-6 border border-dashed border-zinc-800 rounded-xl text-center text-zinc-500 bg-white/[0.02] min-h-[200px]">
                                 <ArrowRightLeft className="w-8 h-8 opacity-20 mb-3" />
                                 <p className="text-sm">Ingresá los precios para analizar.</p>
                             </div>

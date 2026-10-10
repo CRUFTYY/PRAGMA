@@ -96,7 +96,7 @@ export default async function PricingPage() {
     const criptoRate = rates?.cripto ?? null
 
     return (
-        <div className="min-h-screen bg-[#050505]">
+        <div className="min-h-screen bg-app">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(pricingSchema) }} />
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }} />
             <PricingSection
@@ -106,6 +106,7 @@ export default async function PricingPage() {
                 priceQuarterlyUsd={pricing.priceQuarterlyUsd}
                 quarterlyDiscountPct={pricing.quarterlyDiscountPct}
                 criptoRate={criptoRate}
+                headingLevel="h1"
             />
         </div>
     )

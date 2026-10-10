@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
+import { Hanken_Grotesk, IBM_Plex_Mono } from 'next/font/google'
 import './globals.css'
 import { cn } from '@/lib/utils'
 import { Toaster } from 'sileo'
@@ -10,12 +10,24 @@ import CookieBanner from '@/components/cookie-banner'
 import Providers from '@/components/providers'
 import ReferralTracker from '@/components/referral-tracker'
 
-const inter = Inter({ subsets: ['latin'], display: 'swap' })
+// UI/text face: Hanken Grotesk (100–900, tabular figures) — replaces Inter.
+// Data face: IBM Plex Mono for figures, tickers and measurements.
+const sans = Hanken_Grotesk({ subsets: ['latin'], display: 'swap', variable: '--font-hanken' })
+const mono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500', '600', '700'], display: 'swap', variable: '--font-plex-mono' })
+
+// Runs before first paint. Detects rendering without a real GPU (hardware
+// acceleration disabled, software WebGL, Save-Data, very low core count) and
+// marks <html> with .perf-lite so CSS/JS swap heavy effects for cheap ones.
+// Result is cached per session; localStorage 'pragma-perf' = 'lite'|'full' forces a mode.
+const perfProbe = `(function(){var d=document.documentElement;try{var f=localStorage.getItem('pragma-perf');var c=sessionStorage.getItem('pragma-perf-probe');var lite;if(f==='lite'||f==='full'){lite=f==='lite'}else if(c){lite=c==='lite'}else{lite=false;var cv=document.createElement('canvas');var g=cv.getContext('webgl',{failIfMajorPerformanceCaveat:true})||cv.getContext('experimental-webgl',{failIfMajorPerformanceCaveat:true});if(!g){lite=true}else{var e=g.getExtension('WEBGL_debug_renderer_info');var r=e?String(g.getParameter(e.UNMASKED_RENDERER_WEBGL)):'';if(/swiftshader|llvmpipe|softpipe|software|basic render|microsoft basic/i.test(r))lite=true;var l=g.getExtension('WEBGL_lose_context');if(l)l.loseContext()}var n=navigator;if(n.hardwareConcurrency&&n.hardwareConcurrency<=2)lite=true;if(n.connection&&n.connection.saveData)lite=true;sessionStorage.setItem('pragma-perf-probe',lite?'lite':'full')}if(lite)d.classList.add('perf-lite')}catch(x){}})();`
 
 export const viewport = {
-    themeColor: '#000000',
+    themeColor: '#050505',
     width: 'device-width',
     initialScale: 1,
+    // Lets content extend under the notch/home indicator; layout pads with env(safe-area-inset-*)
+    viewportFit: 'cover',
+    colorScheme: 'dark',
 }
 
 export const metadata: Metadata = {
@@ -81,8 +93,9 @@ export default function RootLayout({
     children: React.ReactNode
 }) {
     return (
-        <html lang="es" className="dark" data-theme="dark" suppressHydrationWarning>
+        <html lang="es" className={cn('dark', sans.variable, mono.variable)} data-theme="dark" suppressHydrationWarning>
             <head>
+                <script id="perf-probe" dangerouslySetInnerHTML={{ __html: perfProbe }} />
                 <meta name="darkreader-lock" />
                 <meta name="color-scheme" content="dark" />
                 {/* Resource hints — reduce connection latency for critical third-party origins */}
@@ -154,7 +167,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
                     }}
                 />
             </head>
-            <body className={cn(inter.className, "min-h-[100dvh] antialiased bg-black text-white")} suppressHydrationWarning>
+            <body className="min-h-[100dvh] font-sans antialiased bg-app text-white" suppressHydrationWarning>
                 {/* Google Tag Manager (noscript) */}
                 <noscript>
                     <iframe

@@ -80,7 +80,7 @@ function ExchangeLogo({ domain, color, size = 18 }: { domain: string; color: str
         return (
             <span
                 style={{ width: size, height: size, backgroundColor: color + '33', border: `1.5px solid ${color}66` }}
-                className="rounded-md flex-shrink-0 inline-flex items-center justify-center text-[8px] font-black"
+                className="rounded-md flex-shrink-0 inline-flex items-center justify-center text-micro font-black"
             >
                 <span style={{ color }}>{domain[0].toUpperCase()}</span>
             </span>
@@ -126,10 +126,10 @@ function ExchangeDropdown({ selected, onSelect }: { selected: ExchangeId; onSele
                 className="w-full flex items-center gap-2.5 px-4 py-2.5 text-left hover:bg-zinc-800/40 transition-colors group"
             >
                 <ExchangeLogo domain={selectedConfig.domain} color={selectedConfig.color} size={16} />
-                <span className="text-[11px] font-bold text-zinc-300 group-hover:text-white transition-colors">
+                <span className="text-micro font-bold text-zinc-300 group-hover:text-white transition-colors">
                     {selectedConfig.name}
                 </span>
-                <span className="text-[10px] text-zinc-600 font-medium">
+                <span className="text-micro text-zinc-500 font-medium">
                     {EXCHANGE_TYPE_LABEL[selected]}
                 </span>
                 <ChevronDown className={`w-3 h-3 text-zinc-500 ml-auto transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
@@ -152,14 +152,14 @@ function ExchangeDropdown({ selected, onSelect }: { selected: ExchangeId; onSele
                                     key={ex.id}
                                     type="button"
                                     onMouseDown={e => { e.preventDefault(); onSelect(ex.id); setOpen(false) }}
-                                    className={`flex items-center gap-2.5 px-3 py-2.5 text-left transition-all bg-zinc-950 hover:bg-zinc-900 ${
+                                    className={`flex items-center gap-2.5 px-3 py-2.5 text-left transition bg-zinc-950 hover:bg-zinc-900 ${
                                         selected === ex.id ? 'bg-zinc-900/80' : ''
                                     }`}
                                 >
                                     <ExchangeLogo domain={ex.domain} color={ex.color} size={20} />
                                     <div className="flex-1 min-w-0">
-                                        <p className="text-[11px] font-bold text-zinc-200 leading-tight">{ex.name}</p>
-                                        <p className="text-[9px] text-zinc-600 font-medium truncate leading-tight mt-0.5">
+                                        <p className="text-micro font-bold text-zinc-200 leading-tight">{ex.name}</p>
+                                        <p className="text-micro text-zinc-500 font-medium truncate leading-tight mt-0.5">
                                             {EXCHANGE_TYPE_LABEL[ex.id]}
                                         </p>
                                     </div>
@@ -436,11 +436,11 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
                                     
                                     {(!debouncedQuery && filterType !== 'FIAT') && (
                                         <>
-                                            <div className="px-4 py-2 bg-zinc-900/80 sticky top-0 z-10 text-[10px] font-bold text-zinc-500 tracking-widest uppercase border-b border-[var(--widget-border)] backdrop-blur-md">
+                                            <div className="px-4 py-2 bg-zinc-900/80 sticky top-0 z-10 text-micro font-bold text-zinc-500 tracking-widest uppercase border-b border-[var(--widget-border)] backdrop-blur-md">
                                                 Tus Fondos
                                             </div>
                                             {userFunds.length === 0 && (
-                                                <div className="px-4 py-3 text-xs text-zinc-600 italic text-center">
+                                                <div className="px-4 py-3 text-xs text-zinc-500 italic text-center">
                                                     No tienes fondos creados aún.
                                                 </div>
                                             )}
@@ -473,7 +473,7 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
                                                         </div>
                                                     </div>
                                                     <div className="flex items-center gap-2 pl-2">
-                                                        <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-400 border border-emerald-500/20 bg-emerald-500/10 px-1.5 py-0.5 rounded transition-colors">
+                                                        <span className="text-micro font-bold uppercase tracking-widest text-emerald-400 border border-emerald-500/20 bg-emerald-500/10 px-1.5 py-0.5 rounded transition-colors">
                                                             FONDO
                                                         </span>
                                                     </div>
@@ -493,7 +493,7 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
                                             </div>
 
                                             {(!filterType || filterType !== 'FUND') && (
-                                                <div className="px-4 py-2 bg-zinc-900/80 sticky top-0 z-10 text-[10px] font-bold text-zinc-500 tracking-widest uppercase border-b border-[var(--widget-border)] backdrop-blur-md">
+                                                <div className="px-4 py-2 bg-zinc-900/80 sticky top-0 z-10 text-micro font-bold text-zinc-500 tracking-widest uppercase border-b border-[var(--widget-border)] backdrop-blur-md">
                                                     {filterType === 'CRYPTO'
                                                         ? 'Populares + Commodities Tokenizadas'
                                                         : filterType === 'STOCK'
@@ -536,7 +536,7 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
                                                 </div>
                                             </div>
                                             <div className="flex items-center gap-2 pl-2">
-                                                <span className={`text-[10px] font-bold uppercase tracking-widest px-1.5 py-0.5 rounded border transition-colors ${asset.type === 'FUND' ? 'text-emerald-400 border-emerald-500/20 bg-emerald-500/10' : 'text-[var(--text-tertiary)] border-[var(--widget-border)] group-hover:border-emerald-400/30 group-hover:text-emerald-400'}`}>
+                                                <span className={`text-micro font-bold uppercase tracking-widest px-1.5 py-0.5 rounded border transition-colors ${asset.type === 'FUND' ? 'text-emerald-400 border-emerald-500/20 bg-emerald-500/10' : 'text-[var(--text-tertiary)] border-[var(--widget-border)] group-hover:border-emerald-400/30 group-hover:text-emerald-400'}`}>
                                                     {asset.type}
                                                 </span>
                                             </div>
@@ -550,7 +550,7 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
                             )}
 
                             <div className="px-4 py-2 border-t border-[var(--widget-border)] bg-black/20">
-                                <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-zinc-500">
+                                <div className="flex items-center justify-between text-micro font-bold uppercase tracking-widest text-zinc-500">
                                     <span>{debouncedQuery.length > 0 ? 'Resultados del Mercado' : 'Populares'}</span>
                                     <span>ESC para cerrar</span>
                                 </div>

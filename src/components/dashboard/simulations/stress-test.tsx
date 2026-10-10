@@ -33,13 +33,13 @@ export function StressTest({ positions }: StressTestProps) {
                     <button
                         key={scenario}
                         onClick={() => setSelectedScenario(selectedScenario === scenario ? null : scenario)}
-                        className={`p-3 rounded-xl border text-sm font-bold transition-all flex flex-col items-center gap-2 text-center
+                        className={`p-3 rounded-xl border text-sm font-bold transition flex flex-col items-center gap-2 text-center
                             ${selectedScenario === scenario
                                 ? 'bg-red-500/20 border-red-500 text-red-200 shadow-[0_0_15px_rgba(239,68,68,0.2)]'
                                 : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-700'
                             }`}
                     >
-                        <TrendingDown className={`w-5 h-5 ${selectedScenario === scenario ? 'text-red-500' : 'text-zinc-600'}`} />
+                        <TrendingDown className={`w-5 h-5 ${selectedScenario === scenario ? 'text-red-500' : 'text-zinc-500'}`} />
                         {SCENARIO_LABELS[scenario]}
                     </button>
                 ))}
@@ -88,7 +88,7 @@ export function StressTest({ positions }: StressTestProps) {
             {!selectedScenario && (
                 <div className="h-40 flex flex-col items-center justify-center text-zinc-500 border border-dashed border-zinc-800 rounded-xl gap-2">
                     <span className="text-base font-semibold text-zinc-400">¿Qué pasaría si mañana fuera 2008?</span>
-                    <p className="text-xs text-zinc-600">Elegí un escenario arriba y ve el impacto en tu patrimonio.</p>
+                    <p className="text-xs text-zinc-500">Elegí un escenario arriba y ve el impacto en tu patrimonio.</p>
                 </div>
             )}
         </div>

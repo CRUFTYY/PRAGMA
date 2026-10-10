@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils"
 const buttonVariants = cva(
     [
         "inline-flex items-center justify-center whitespace-nowrap rounded-md font-medium",
-        "transition-all duration-[var(--transition-base)]",
+        "transition duration-[var(--transition-base)]",
         "active:scale-[0.98] active:transition-transform",
         "focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)]",
         "disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-[var(--btn-bg-disabled)] disabled:text-[var(--btn-text-disabled)] disabled:border-[var(--btn-border-disabled)]",

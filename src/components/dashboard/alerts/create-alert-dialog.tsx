@@ -104,7 +104,7 @@ export function CreateAlertDialog({ children, onCreated }: { children: React.Rea
                             <Search className="absolute left-3 top-2.5 h-4 w-4 text-[var(--text-tertiary)]" />
                             <input
                                 placeholder="Buscar activo (ej: BTC, AAPL)..."
-                                className="w-full bg-[var(--btn-bg-disabled)] border border-[var(--btn-border-default)] rounded-lg pl-9 pr-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--btn-focus-ring)] placeholder-[var(--text-muted)] text-white"
+                                className="w-full bg-[var(--btn-bg-disabled)] border border-[var(--btn-border-default)] rounded-lg pl-9 pr-4 py-2 text-sm focus:outline-none focus-visible:shadow-[var(--btn-focus-ring)] placeholder-[var(--text-muted)] text-white"
                                 value={query}
                                 onChange={(e) => setQuery(e.target.value)}
                                 autoFocus
@@ -127,7 +127,7 @@ export function CreateAlertDialog({ children, onCreated }: { children: React.Rea
                                             <div className="font-bold text-sm">{cleanSymbol(asset.symbol)}</div>
                                             <div className="text-xs text-zinc-500 truncate max-w-[200px]">{asset.name}</div>
                                         </div>
-                                        <div className="text-[10px] bg-zinc-800 px-1.5 py-0.5 rounded text-zinc-400">
+                                        <div className="text-micro bg-zinc-800 px-1.5 py-0.5 rounded text-zinc-400">
                                             {asset.type}
                                         </div>
                                     </button>
@@ -135,7 +135,7 @@ export function CreateAlertDialog({ children, onCreated }: { children: React.Rea
                             ) : query ? (
                                 <div className="text-center text-zinc-500 text-sm py-4">No se encontraron resultados</div>
                             ) : (
-                                <div className="text-center text-zinc-600 text-xs py-4">Escribe para buscar...</div>
+                                <div className="text-center text-zinc-500 text-xs py-4">Escribe para buscar…</div>
                             )}
                         </div>
                     </div>
@@ -159,14 +159,14 @@ export function CreateAlertDialog({ children, onCreated }: { children: React.Rea
                                     <button
                                         type="button"
                                         onClick={() => setCondition('ABOVE')}
-                                        className={`flex-1 py-[var(--space-1\.5)] text-xs font-bold rounded-md transition-all duration-[var(--transition-base)] ${condition === 'ABOVE' ? 'bg-[var(--tab-bg-active)] text-emerald-400 shadow-[var(--tab-shadow-active)]' : 'text-[var(--text-tertiary)] hover:text-[var(--text-secondary)] hover:bg-[var(--tab-bg-hover)]'}`}
+                                        className={`flex-1 py-[var(--space-1\.5)] text-xs font-bold rounded-md transition duration-[var(--transition-base)] ${condition === 'ABOVE' ? 'bg-[var(--tab-bg-active)] text-emerald-400 shadow-[var(--tab-shadow-active)]' : 'text-[var(--text-tertiary)] hover:text-[var(--text-secondary)] hover:bg-[var(--tab-bg-hover)]'}`}
                                     >
                                         Mayor que
                                     </button>
                                     <button
                                         type="button"
                                         onClick={() => setCondition('BELOW')}
-                                        className={`flex-1 py-[var(--space-1\.5)] text-xs font-bold rounded-md transition-all duration-[var(--transition-base)] ${condition === 'BELOW' ? 'bg-[var(--tab-bg-active)] text-red-400 shadow-[var(--tab-shadow-active)]' : 'text-[var(--text-tertiary)] hover:text-[var(--text-secondary)] hover:bg-[var(--tab-bg-hover)]'}`}
+                                        className={`flex-1 py-[var(--space-1\.5)] text-xs font-bold rounded-md transition duration-[var(--transition-base)] ${condition === 'BELOW' ? 'bg-[var(--tab-bg-active)] text-red-400 shadow-[var(--tab-shadow-active)]' : 'text-[var(--text-tertiary)] hover:text-[var(--text-secondary)] hover:bg-[var(--tab-bg-hover)]'}`}
                                     >
                                         Menor que
                                     </button>
@@ -181,7 +181,7 @@ export function CreateAlertDialog({ children, onCreated }: { children: React.Rea
                                         type="number"
                                         step="any"
                                         placeholder="0.00"
-                                        className="w-full bg-[var(--btn-bg-disabled)] border border-[var(--btn-border-default)] rounded-lg pl-[var(--space-6)] pr-[var(--space-4)] py-[var(--space-1\.5)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--btn-focus-ring)] text-white placeholder-[var(--text-muted)]"
+                                        className="w-full bg-[var(--btn-bg-disabled)] border border-[var(--btn-border-default)] rounded-lg pl-[var(--space-6)] pr-[var(--space-4)] py-[var(--space-1\.5)] text-sm focus:outline-none focus-visible:shadow-[var(--btn-focus-ring)] text-white placeholder-[var(--text-muted)]"
                                         value={targetPrice}
                                         onChange={(e) => setTargetPrice(e.target.value)}
                                         required
@@ -193,7 +193,7 @@ export function CreateAlertDialog({ children, onCreated }: { children: React.Rea
                         <button
                             type="submit"
                             disabled={loading || !targetPrice}
-                            className="w-full bg-white text-black py-2 rounded-lg font-bold hover:bg-zinc-200 transition-all duration-[var(--transition-base)] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--btn-focus-ring)]"
+                            className="w-full bg-white text-black py-2 rounded-lg font-bold hover:bg-zinc-200 transition duration-[var(--transition-base)] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 active:scale-[0.98] focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)]"
                         >
                             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Plus className="w-4 h-4" /> Crear Alerta</>}
                         </button>

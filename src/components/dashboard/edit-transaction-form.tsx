@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils'
 import { OrderBuilder, draftsToLevels, type DraftOrder } from './positions/order-builder'
 import { ActiveOrdersList } from './positions/active-orders-list'
 import { createPositionOrdersAction } from '@/app/dashboard/positions/orders-actions'
+import { useDialogA11y } from '@/hooks/use-dialog-a11y'
 
 type Portfolio = Database['public']['Tables']['portfolios']['Row']
 type Transaction = Database['public']['Tables']['transactions']['Row']
@@ -46,8 +47,8 @@ function LeverageSection({
     return (
         <div className="p-4 bg-zinc-900/40 border border-zinc-800/50 rounded-2xl space-y-4">
             <div className="flex items-center justify-between">
-                <span className="text-[10px] uppercase tracking-widest font-bold text-amber-400/80">Apalancamiento</span>
-                <span className={cn("text-lg font-mono font-black tabular-nums leading-none", leverage > 1 ? 'text-amber-400' : 'text-zinc-600')}>
+                <span className="text-micro uppercase tracking-widest font-bold text-amber-400/80">Apalancamiento</span>
+                <span className={cn("text-lg font-mono font-black tabular-nums leading-none", leverage > 1 ? 'text-amber-400' : 'text-zinc-500')}>
                     {leverage}x
                 </span>
             </div>
@@ -59,7 +60,7 @@ function LeverageSection({
                         type="button"
                         onClick={() => onLeverageChange(v)}
                         className={cn(
-                            "px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all",
+                            "px-2.5 py-1 rounded-lg text-micro font-bold transition",
                             leverage === v
                                 ? v === 1
                                     ? 'bg-zinc-700 text-white'
@@ -89,29 +90,29 @@ function LeverageSection({
 
             {leverage > 1 && (
                 <div className="pt-2 border-t border-zinc-800/50 space-y-2">
-                    <label className="text-[10px] uppercase tracking-widest font-bold text-red-400/70">
-                        Precio de Liquidación <span className="text-zinc-600 normal-case tracking-normal">(opcional)</span>
+                    <label className="text-micro uppercase tracking-widest font-bold text-red-400/70">
+                        Precio de Liquidación <span className="text-zinc-500 normal-case tracking-normal">(opcional)</span>
                     </label>
                     <input
                         type="number"
                         step="any"
                         placeholder="0.00"
-                        className="w-full bg-zinc-950 border border-[var(--input-border-default)] rounded-xl p-2.5 text-white text-sm font-mono tabular-nums outline-none focus:border-[var(--input-border-focus)] transition-colors placeholder:text-zinc-700"
+                        className="w-full bg-zinc-950 border border-[var(--input-border-default)] rounded-xl p-2.5 text-white text-sm font-mono tabular-nums outline-none focus:border-[var(--input-border-focus)] transition-colors placeholder:text-zinc-500"
                         value={liquidationPrice}
                         onChange={e => onLiquidationChange(e.target.value)}
                     />
-                    <label className="text-[10px] uppercase tracking-widest font-bold text-emerald-400/70 pt-1 block">
-                        Agregar margen extra <span className="text-zinc-600 normal-case tracking-normal">(opcional)</span>
+                    <label className="text-micro uppercase tracking-widest font-bold text-emerald-400/70 pt-1 block">
+                        Agregar margen extra <span className="text-zinc-500 normal-case tracking-normal">(opcional)</span>
                     </label>
                     <input
                         type="number"
                         step="any"
                         placeholder="0.00"
-                        className="w-full bg-zinc-950 border border-[var(--input-border-default)] rounded-xl p-2.5 text-white text-sm font-mono tabular-nums outline-none focus:border-[var(--input-border-focus)] transition-colors placeholder:text-zinc-700"
+                        className="w-full bg-zinc-950 border border-[var(--input-border-default)] rounded-xl p-2.5 text-white text-sm font-mono tabular-nums outline-none focus:border-[var(--input-border-focus)] transition-colors placeholder:text-zinc-500"
                         value={addedMargin}
                         onChange={e => onAddedMarginChange(e.target.value)}
                     />
-                    <p className="text-[9px] text-zinc-600 leading-relaxed">
+                    <p className="text-micro text-zinc-500 leading-relaxed">
                         Colateral adicional al margen del nocional. Se registra como un aporte aparte que aumenta el equity y descuenta de tu liquidez.
                     </p>
                 </div>
@@ -157,6 +158,8 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
             if (data && data.length > 0) setPortfolios(data)
         })
     }, [supabase])
+
+    const dialogRef = useDialogA11y<HTMLDivElement>(isOpen, onClose)
 
     if (!isOpen) return null
 
@@ -263,18 +266,19 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
 
     return (
         <div className="fixed inset-0 z-50 flex items-start justify-center p-4 bg-black/70 overflow-y-auto py-12 backdrop-blur-sm">
-            <div className="w-full max-w-2xl p-[var(--card-padding-lg)] bg-[var(--widget-bg)] border border-[var(--widget-border)] rounded-[var(--widget-radius)] shadow-[var(--shadow-2xl)] animate-in fade-in zoom-in-95 duration-200 my-auto">
+            <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="edit-tx-title" className="w-full max-w-2xl p-[var(--card-padding-lg)] bg-zinc-950 border border-[var(--widget-border)] rounded-[var(--widget-radius)] shadow-[var(--shadow-xl)] animate-in fade-in zoom-in-95 duration-200 my-auto">
 
                 {/* Header */}
                 <div className="mb-8 flex items-start justify-between gap-4">
                     <div>
-                        <h2 className="text-xl font-bold text-white">Editar Operación</h2>
+                        <h2 id="edit-tx-title" className="text-xl font-bold text-white">Editar operación</h2>
                         <p className="text-sm text-[var(--text-secondary)]">Modificá los detalles del registro de capital.</p>
                     </div>
                     <button
                         type="button"
                         onClick={onClose}
-                        className="p-2 rounded-xl text-zinc-600 hover:text-white hover:bg-zinc-800/60 transition-all"
+                        aria-label="Cerrar"
+                        className="touch-target p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800/60 transition"
                     >
                         <X className="w-4 h-4" />
                     </button>
@@ -285,7 +289,7 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
                     {/* Portafolio + Fecha */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div className="space-y-3">
-                            <label htmlFor="edit-portfolio-select" className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Portafolio Destino</label>
+                            <label htmlFor="edit-portfolio-select" className="text-micro uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Portafolio Destino</label>
                             <select
                                 id="edit-portfolio-select"
                                 className="w-full bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-xl p-3 text-white focus:border-[var(--input-border-focus)] outline-none transition-colors"
@@ -296,7 +300,7 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
                             </select>
                         </div>
                         <div className="space-y-3">
-                            <label htmlFor="edit-date-input" className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Fecha de Ejecución</label>
+                            <label htmlFor="edit-date-input" className="text-micro uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Fecha de Ejecución</label>
                             <input
                                 id="edit-date-input"
                                 type="datetime-local"
@@ -310,7 +314,7 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
                     {/* Categoría + Activo */}
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                         <div className="space-y-3">
-                            <label htmlFor="edit-category-select" className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Categoría</label>
+                            <label htmlFor="edit-category-select" className="text-micro uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Categoría</label>
                             <select
                                 id="edit-category-select"
                                 className="w-full bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-xl p-3 text-white focus:border-[var(--input-border-focus)] outline-none transition-colors"
@@ -331,7 +335,7 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
                             </select>
                         </div>
                         <div className="space-y-3 md:col-span-2">
-                            <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">
+                            <label className="text-micro uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">
                                 {assetType === 'FIAT' ? 'Activo (Moneda)' : 'Activo (Buscador Inteligente)'}
                             </label>
                             {assetType === 'FIAT' ? (
@@ -371,7 +375,7 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-6 border border-zinc-800/50 rounded-2xl bg-[var(--widget-header-bg)] border-[var(--widget-border)]">
                         {/* Tipo */}
                         <div className="space-y-3">
-                            <label htmlFor="edit-tx-type" className="text-[10px] uppercase tracking-[0.2em] font-bold text-blue-400">Tipo Operación</label>
+                            <label htmlFor="edit-tx-type" className="text-micro uppercase tracking-[0.2em] font-bold text-blue-400">Tipo Operación</label>
                             <select
                                 id="edit-tx-type"
                                 className="w-full bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-xl p-3 text-white focus:border-blue-400/50 outline-none transition-colors"
@@ -389,11 +393,11 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
 
                         {/* Cantidad */}
                         <div className="space-y-3">
-                            <label htmlFor="edit-qty-input" className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Cantidad</label>
+                            <label htmlFor="edit-qty-input" className="text-micro uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Cantidad</label>
                             <input
                                 id="edit-qty-input"
                                 type="number" step="any" placeholder="0.00"
-                                className="w-full bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-xl p-3 text-white font-mono tabular-nums outline-none focus:border-white/20 transition-all"
+                                className="w-full bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-xl p-3 text-white font-mono tabular-nums outline-none focus:border-white/20 transition"
                                 value={qty}
                                 onChange={e => setQty(e.target.value)}
                                 required
@@ -402,13 +406,13 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
 
                         {/* Precio */}
                         <div className="space-y-3">
-                            <label htmlFor="edit-price-input" className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Precio de Ejecución</label>
+                            <label htmlFor="edit-price-input" className="text-micro uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Precio de Ejecución</label>
                             <div className="relative">
                                 <input
                                     id="edit-price-input"
                                     type="number" step="any" placeholder="0.00"
                                     className={cn(
-                                        "w-full bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-xl p-3 pr-16 text-white font-mono tabular-nums outline-none focus:border-white/20 transition-all",
+                                        "w-full bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-xl p-3 pr-16 text-white font-mono tabular-nums outline-none focus:border-white/20 transition",
                                         assetType === 'FIAT' && 'opacity-50 cursor-not-allowed'
                                     )}
                                     value={price}
@@ -418,7 +422,7 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
                                 <select
                                     aria-label="Moneda de ejecución"
                                     className={cn(
-                                        "absolute right-2 top-2 bottom-2 bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-lg px-2 text-[10px] font-bold text-zinc-400",
+                                        "absolute right-2 top-2 bottom-2 bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-lg px-2 text-micro font-bold text-zinc-400",
                                         assetType === 'FIAT' && 'opacity-50 cursor-not-allowed'
                                     )}
                                     value={currency}
@@ -449,7 +453,7 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
                                             type="button"
                                             onClick={() => setIsShort(false)}
                                             className={cn(
-                                                "flex items-center gap-1.5 px-4 py-2 text-xs font-bold transition-all",
+                                                "flex items-center gap-1.5 px-4 py-2 text-xs font-bold transition",
                                                 !isShort
                                                     ? 'bg-emerald-500/15 text-emerald-400 border-r border-emerald-500/20'
                                                     : 'bg-zinc-900 text-zinc-500 hover:text-zinc-300 border-r border-zinc-700/50'
@@ -462,7 +466,7 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
                                             type="button"
                                             onClick={() => setIsShort(true)}
                                             className={cn(
-                                                "flex items-center gap-1.5 px-4 py-2 text-xs font-bold transition-all",
+                                                "flex items-center gap-1.5 px-4 py-2 text-xs font-bold transition",
                                                 isShort
                                                     ? 'bg-red-500/15 text-red-400'
                                                     : 'bg-zinc-900 text-zinc-500 hover:text-zinc-300'
@@ -483,7 +487,7 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
                                             else setLeverage(1)
                                         }}
                                         className={cn(
-                                            "ml-auto flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition-all",
+                                            "ml-auto flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition",
                                             useLeverage
                                                 ? "bg-amber-500/15 border-amber-500/30 text-amber-300 hover:bg-amber-500/20"
                                                 : "bg-zinc-800/60 border-zinc-700/50 text-zinc-500 hover:text-zinc-300 hover:border-zinc-600"
@@ -499,8 +503,8 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
                                     <div className="flex gap-3 p-4 rounded-2xl bg-red-500/[0.08] border border-red-500/25 animate-in fade-in slide-in-from-top-1 duration-200">
                                         <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
                                         <div className="space-y-1">
-                                            <p className="text-[11px] font-black text-rose-300 uppercase tracking-widest">Posición Corta Activa</p>
-                                            <p className="text-[11px] text-zinc-400 leading-relaxed">
+                                            <p className="text-micro font-black text-rose-300 uppercase tracking-widest">Posición Corta Activa</p>
+                                            <p className="text-micro text-zinc-400 leading-relaxed">
                                                 La cantidad se registrará como <strong className="text-rose-300">negativa</strong> en el portafolio.
                                                 Usá <strong>BUY</strong> para <em>abrir</em> un short, <strong>SELL</strong> para <em>cerrarlo</em> (cubrir).
                                                 Si solo querés comprar con apalancamiento, seleccioná <strong className="text-emerald-400">Long</strong>.
@@ -532,8 +536,8 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
                                     <Info className="w-5 h-5 text-indigo-400" />
                                 </div>
                                 <div className="space-y-1">
-                                    <h4 className="text-[10px] font-black text-indigo-300 uppercase tracking-widest">Sincronización de ROI Histórico</h4>
-                                    <p className="text-[11px] text-zinc-400 leading-relaxed">
+                                    <h4 className="text-micro font-black text-indigo-300 uppercase tracking-widest">Sincronización de ROI Histórico</h4>
+                                    <p className="text-micro text-zinc-400 leading-relaxed">
                                         Utilizá este ajuste para <strong>migrar tus ganancias previas</strong>.
                                         Ingresá el monto de beneficio acumulado que ya hayas cobrado.
                                         Esto calibrará tu ROI para que sea exacto sin distorsionar tu capital invertido inicial.
@@ -547,11 +551,11 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
                     {((txType === 'BUY' && assetType !== 'FIAT') || txType === 'ADJUSTMENT' || (txType === 'DEPOSIT' && assetType === 'FIAT')) && (
                         <div className="space-y-3">
                             <div
-                                className="group flex items-start gap-4 p-5 rounded-2xl bg-zinc-900/30 border border-zinc-800/50 hover:border-zinc-700/50 transition-all cursor-pointer"
+                                className="group flex items-start gap-4 p-5 rounded-2xl bg-zinc-900/30 border border-zinc-800/50 hover:border-zinc-700/50 transition cursor-pointer"
                                 onClick={() => setDeductFromCash(!deductFromCash)}
                             >
                                 <div className={cn(
-                                    "w-6 h-6 rounded-lg border-2 flex items-center justify-center transition-all mt-0.5",
+                                    "w-6 h-6 rounded-lg border-2 flex items-center justify-center transition mt-0.5",
                                     deductFromCash ? "bg-white border-white text-black" : "border-zinc-700 group-hover:border-zinc-600"
                                 )}>
                                     {deductFromCash && <Check className="w-4 h-4" />}
@@ -583,13 +587,13 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
                                     {useLeverage && leverage > 1 ? (
                                         <>
                                             <div className="flex justify-between items-center">
-                                                <span className="text-[10px] uppercase tracking-widest text-zinc-500 font-bold">Margen Requerido</span>
+                                                <span className="text-micro uppercase tracking-widest text-zinc-500 font-bold">Margen Requerido</span>
                                                 <span className="text-sm font-mono font-bold text-amber-300">
                                                     ${estimatedMargin!.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {currency}
                                                 </span>
                                             </div>
                                             <div className="flex justify-between items-center mt-1">
-                                                <span className="text-[10px] uppercase tracking-widest text-zinc-600 font-bold">Nocional ({leverage}x)</span>
+                                                <span className="text-micro uppercase tracking-widest text-zinc-500 font-bold">Nocional ({leverage}x)</span>
                                                 <span className="text-xs font-mono text-zinc-500">
                                                     ${estimatedNocional.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {currency}
                                                 </span>
@@ -597,7 +601,7 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
                                         </>
                                     ) : (
                                         <div className="flex justify-between items-center">
-                                            <span className="text-[10px] uppercase tracking-widest text-zinc-500 font-bold">Costo Estimado</span>
+                                            <span className="text-micro uppercase tracking-widest text-zinc-500 font-bold">Costo Estimado</span>
                                             <span className="text-sm font-mono font-bold text-white">
                                                 ${estimatedNocional.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {currency}
                                             </span>
@@ -614,13 +618,13 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-2">
                                     <Target className="w-3.5 h-3.5 text-violet-400" />
-                                    <span className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Take Profit / Stop Loss</span>
+                                    <span className="text-micro uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Take Profit / Stop Loss</span>
                                 </div>
                                 <button
                                     type="button"
                                     onClick={() => setShowOrderBuilder(v => !v)}
                                     className={cn(
-                                        'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[10px] font-bold border transition-all',
+                                        'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-micro font-bold border transition',
                                         showOrderBuilder
                                             ? 'bg-violet-500/15 border-violet-500/30 text-violet-200'
                                             : 'bg-zinc-800/60 border-zinc-700/50 text-zinc-400 hover:text-white hover:border-zinc-600'
@@ -654,7 +658,7 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
                                         <button
                                             type="button"
                                             onClick={() => { setShowOrderBuilder(false); setOrderDrafts([]) }}
-                                            className="flex-1 py-2 text-[11px] font-bold rounded-xl bg-white/5 border border-white/10 text-zinc-400 hover:text-white transition-colors"
+                                            className="flex-1 py-2 text-micro font-bold rounded-xl bg-white/5 border border-white/10 text-zinc-400 hover:text-white transition-colors"
                                         >
                                             Cancelar
                                         </button>
@@ -662,9 +666,9 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
                                             type="button"
                                             onClick={handleSaveOrders}
                                             disabled={savingOrders || orderDrafts.length === 0}
-                                            className="flex-1 py-2 text-[11px] font-extrabold rounded-xl bg-violet-500 text-white hover:bg-violet-400 disabled:opacity-50 transition-colors"
+                                            className="flex-1 py-2 text-micro font-extrabold rounded-xl bg-violet-500 text-white hover:bg-violet-400 disabled:opacity-50 transition-colors"
                                         >
-                                            {savingOrders ? 'Guardando...' : 'Guardar órdenes'}
+                                            {savingOrders ? 'Guardando…' : 'Guardar órdenes'}
                                         </button>
                                     </div>
                                 </div>
@@ -674,13 +678,13 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
 
                     {/* Notas */}
                     <div className="space-y-3">
-                        <label htmlFor="edit-notes-area" className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">
+                        <label htmlFor="edit-notes-area" className="text-micro uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">
                             Notas
                         </label>
                         <textarea
                             id="edit-notes-area"
                             className="w-full bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-xl p-4 text-white text-sm font-mono focus:border-white/20 outline-none transition-colors h-20 resize-none placeholder-[var(--text-muted)]"
-                            placeholder="Comentario opcional..."
+                            placeholder="Comentario opcional…"
                             value={notes}
                             onChange={e => setNotes(e.target.value)}
                         />
@@ -691,16 +695,16 @@ export function EditTransactionForm({ transaction, isOpen, onClose }: EditTransa
                         <button
                             type="button"
                             onClick={onClose}
-                            className="flex-1 py-4 bg-[var(--btn-bg-default)] border border-[var(--btn-border-default)] text-[var(--text-secondary)] font-bold uppercase tracking-[0.3em] text-xs hover:bg-[var(--btn-bg-hover)] transition-all rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--btn-focus-ring)]"
+                            className="flex-1 py-4 bg-[var(--btn-bg-default)] border border-[var(--btn-border-default)] text-[var(--text-secondary)] font-bold uppercase tracking-[0.3em] text-xs hover:bg-[var(--btn-bg-hover)] transition rounded-2xl focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)]"
                         >
                             Cancelar
                         </button>
                         <button
                             type="submit"
                             disabled={loading}
-                            className="flex-[2] py-4 bg-white text-black font-extrabold uppercase tracking-[0.3em] text-xs hover:bg-zinc-200 active:scale-[0.98] transition-all rounded-2xl shadow-[var(--widget-shadow-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+                            className="flex-[2] py-4 bg-white text-black font-extrabold uppercase tracking-[0.3em] text-xs hover:bg-zinc-200 active:scale-[0.98] transition rounded-2xl shadow-[var(--widget-shadow-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
                         >
-                            {loading ? 'Guardando...' : 'Guardar Cambios'}
+                            {loading ? 'Guardando…' : 'Guardar Cambios'}
                         </button>
                     </div>
 

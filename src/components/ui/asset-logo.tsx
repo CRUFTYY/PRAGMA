@@ -32,7 +32,7 @@ export function AssetLogo({ symbol, type, className = "w-8 h-8" }: AssetLogoProp
     if (type === 'FIAT') {
         const sign = FIAT_SYMBOLS[symbol.toUpperCase()] ?? symbol.slice(0, 1)
         return (
-            <div className={`${className} bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center rounded-lg text-emerald-400 font-black text-[10px]`}>
+            <div className={`${className} bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center rounded-lg text-emerald-400 font-black text-micro`}>
                 {sign}
             </div>
         )

@@ -83,8 +83,8 @@ export default function ComparativasIndex() {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {comparativas.map((comp) => (
                         <Link href={`/comparativas/${comp.slug}`} key={comp.slug} className="block group">
-                            <article className="h-full border border-zinc-800 rounded-2xl bg-zinc-950/50 p-6 hover:bg-zinc-900/50 hover:border-blue-500/30 transition-all duration-300 flex flex-col">
-                                <div className="w-12 h-12 rounded-full bg-zinc-900 border border-zinc-800 flex items-center justify-center font-black text-xl text-zinc-500 mb-6 group-hover:text-blue-400 group-hover:border-blue-500/30 transition-all">
+                            <article className="h-full border border-zinc-800 rounded-2xl bg-zinc-950/50 p-6 hover:bg-zinc-900/50 hover:border-blue-500/30 transition duration-300 flex flex-col">
+                                <div className="w-12 h-12 rounded-full bg-zinc-900 border border-zinc-800 flex items-center justify-center font-black text-xl text-zinc-500 mb-6 group-hover:text-blue-400 group-hover:border-blue-500/30 transition">
                                     {comp.icon}
                                 </div>
                                 <h2 className="text-xl font-bold text-zinc-100 group-hover:text-white mb-3">{comp.competitor}</h2>

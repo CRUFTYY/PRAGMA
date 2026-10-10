@@ -54,7 +54,7 @@ export function HistoryList({ transactions }: { transactions: EnrichedTransactio
                                         />
                                     </div>
                                 ) : (
-                                    <div className="w-6 h-6 rounded bg-zinc-800 flex items-center justify-center flex-shrink-0 text-[10px] font-bold text-white">
+                                    <div className="w-6 h-6 rounded bg-zinc-800 flex items-center justify-center flex-shrink-0 text-micro font-bold text-white">
                                         FIAT
                                     </div>
                                 )}
@@ -63,9 +63,9 @@ export function HistoryList({ transactions }: { transactions: EnrichedTransactio
 
                             {/* Type Badge */}
                             <div className="flex justify-start">
-                                <span className={`px-3 py-1 text-[10px] font-bold uppercase tracking-widest rounded border ${
+                                <span className={`px-3 py-1 text-micro font-bold uppercase tracking-widest rounded border ${
                                     isBuy ? 'bg-[#064E3B] text-[#10B981] border-[#047857]' 
-                                    : isSell ? 'bg-[#7F1D1D] text-[#EF4444] border-[#B91C1C]'
+                                    : isSell ? 'bg-[#7F1D1D] text-red-400 border-[#B91C1C]'
                                     : 'bg-zinc-800 text-zinc-300 border-zinc-600'
                                 }`}>
                                     {typeString}

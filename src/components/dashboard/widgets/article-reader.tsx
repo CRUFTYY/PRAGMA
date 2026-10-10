@@ -101,13 +101,13 @@ function RichPreview({ data, item }: { data: ArticleData; item: NewsItemPreview 
         <div className="max-w-[680px] mx-auto px-5 sm:px-8 py-10 pb-20">
             {/* Meta */}
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-7">
-                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 uppercase tracking-widest">
+                <span className="text-micro font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 uppercase tracking-widest">
                     {item.publisher}
                 </span>
                 <span className="text-xs text-zinc-500 capitalize">{publishedDate}</span>
                 {data.author && (
                     <>
-                        <span className="text-zinc-700">·</span>
+                        <span className="text-zinc-500">·</span>
                         <span className="text-xs text-zinc-500">{data.author}</span>
                     </>
                 )}
@@ -141,7 +141,7 @@ function RichPreview({ data, item }: { data: ArticleData; item: NewsItemPreview 
                 </div>
                 <div>
                     <p className="text-sm font-medium text-zinc-400 mb-1">Contenido en {data.source || item.publisher}</p>
-                    <p className="text-xs text-zinc-600 max-w-xs">
+                    <p className="text-xs text-zinc-500 max-w-xs">
                         Este sitio no permite lectura externa. El resumen de arriba es lo que publicaron.
                     </p>
                 </div>
@@ -179,18 +179,18 @@ function FullArticle({
         <article className="max-w-[680px] mx-auto px-5 sm:px-8 py-10 pb-20">
             {/* Meta */}
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-7">
-                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 uppercase tracking-widest">
+                <span className="text-micro font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 uppercase tracking-widest">
                     {item.publisher}
                 </span>
                 <span className="text-xs text-zinc-500 capitalize">{publishedDate}</span>
                 {data.author && (
                     <>
-                        <span className="text-zinc-700">·</span>
+                        <span className="text-zinc-500">·</span>
                         <span className="text-xs text-zinc-500">{data.author}</span>
                     </>
                 )}
-                <span className="text-zinc-700">·</span>
-                <span className="flex items-center gap-1 text-xs text-zinc-600">
+                <span className="text-zinc-500">·</span>
+                <span className="flex items-center gap-1 text-xs text-zinc-500">
                     <BookOpen className="w-3 h-3" />
                     {readingTime} min
                 </span>
@@ -235,7 +235,7 @@ function FullArticle({
                     "[&_a]:text-emerald-400 [&_a]:underline [&_a]:underline-offset-3 [&_a]:decoration-emerald-500/30 [&_a:hover]:text-emerald-300 [&_a]:transition-colors",
                     "[&_img]:rounded-xl [&_img]:my-7 [&_img]:w-full [&_img]:border [&_img]:border-white/5",
                     "[&_figure]:my-7",
-                    "[&_figcaption]:text-xs [&_figcaption]:text-zinc-600 [&_figcaption]:text-center [&_figcaption]:mt-2.5 [&_figcaption]:italic",
+                    "[&_figcaption]:text-xs [&_figcaption]:text-zinc-500 [&_figcaption]:text-center [&_figcaption]:mt-2.5 [&_figcaption]:italic",
                     "[&_ul]:list-disc [&_ul]:ml-6 [&_ul]:mb-5 [&_ul]:space-y-1.5",
                     "[&_ol]:list-decimal [&_ol]:ml-6 [&_ol]:mb-5 [&_ol]:space-y-1.5",
                     "[&_li]:text-zinc-300 [&_li]:leading-relaxed",
@@ -253,12 +253,12 @@ function FullArticle({
 
             {/* Footer */}
             <div className="mt-14 pt-6 border-t border-white/[0.06] flex items-center justify-between gap-4">
-                <span className="text-xs text-zinc-700">Fuente: <span className="text-zinc-500">{item.publisher}</span></span>
+                <span className="text-xs text-zinc-500">Fuente: <span className="text-zinc-500">{item.publisher}</span></span>
                 <a
                     href={item.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 text-xs text-zinc-600 hover:text-emerald-400 transition-colors"
+                    className="flex items-center gap-1.5 text-xs text-zinc-500 hover:text-emerald-400 transition-colors"
                 >
                     <ExternalLink className="w-3 h-3" />
                     Artículo original
@@ -354,7 +354,7 @@ export function ArticleReader({ item, onClose }: ArticleReaderProps) {
                 <Dialog.Overlay className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md animate-in fade-in duration-200" />
 
                 <Dialog.Content
-                    className="fixed inset-0 z-50 flex flex-col bg-[#0a0a0a] outline-none animate-in fade-in slide-in-from-bottom-6 duration-300 ease-out"
+                    className="fixed inset-0 z-50 flex flex-col bg-surface outline-none animate-in fade-in slide-in-from-bottom-6 duration-300 ease-out"
                     aria-describedby={undefined}
                 >
                     {/* Barra de progreso */}
@@ -366,7 +366,7 @@ export function ArticleReader({ item, onClose }: ArticleReaderProps) {
                     </div>
 
                     {/* Header */}
-                    <header className="shrink-0 flex items-center gap-3 px-4 md:px-6 h-12 border-b border-white/[0.06] bg-[#0a0a0a]/95 backdrop-blur-sm mt-[2px]">
+                    <header className="shrink-0 flex items-center gap-3 px-4 md:px-6 h-12 border-b border-white/[0.06] bg-surface/95 backdrop-blur-sm mt-[2px]">
                         <Dialog.Close asChild>
                             <button
                                 className="flex items-center gap-1.5 text-zinc-500 hover:text-white transition-colors text-xs font-medium shrink-0 group"
@@ -380,10 +380,10 @@ export function ArticleReader({ item, onClose }: ArticleReaderProps) {
                         <div className="w-px h-4 bg-white/10 shrink-0" />
 
                         <div className="flex-1 min-w-0 flex items-center gap-2">
-                            <span className="text-[11px] font-bold text-emerald-500/80 uppercase tracking-widest shrink-0">
+                            <span className="text-micro font-bold text-emerald-500/80 uppercase tracking-widest shrink-0">
                                 {item?.publisher}
                             </span>
-                            <span className="hidden sm:block text-zinc-700">·</span>
+                            <span className="hidden sm:block text-zinc-500">·</span>
                             <Dialog.Title className="hidden sm:block text-xs text-zinc-500 truncate">
                                 {data?.title || item?.title}
                             </Dialog.Title>
@@ -393,18 +393,18 @@ export function ArticleReader({ item, onClose }: ArticleReaderProps) {
                             <button
                                 onClick={decreaseFont}
                                 disabled={fontSize === 'sm'}
-                                className="p-1.5 rounded-md text-zinc-600 hover:text-white transition-colors disabled:opacity-25 disabled:cursor-not-allowed"
+                                className="touch-target p-1.5 rounded-md text-zinc-500 hover:text-white transition-colors disabled:opacity-25 disabled:cursor-not-allowed"
                                 aria-label="Reducir fuente"
                             >
-                                <span className="text-xs font-bold select-none">A<sup className="text-[8px]">-</sup></span>
+                                <span className="text-xs font-bold select-none">A<sup className="text-micro">-</sup></span>
                             </button>
                             <button
                                 onClick={increaseFont}
                                 disabled={fontSize === 'lg'}
-                                className="p-1.5 rounded-md text-zinc-600 hover:text-white transition-colors disabled:opacity-25 disabled:cursor-not-allowed"
+                                className="touch-target p-1.5 rounded-md text-zinc-500 hover:text-white transition-colors disabled:opacity-25 disabled:cursor-not-allowed"
                                 aria-label="Aumentar fuente"
                             >
-                                <span className="text-sm font-bold select-none">A<sup className="text-[8px]">+</sup></span>
+                                <span className="text-sm font-bold select-none">A<sup className="text-micro">+</sup></span>
                             </button>
 
                             <div className="w-px h-4 bg-white/10 mx-1" />
@@ -414,10 +414,10 @@ export function ArticleReader({ item, onClose }: ArticleReaderProps) {
                                 onClick={handleTranslate}
                                 disabled={translating || !data}
                                 className={cn(
-                                    "flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all duration-200",
+                                    "flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium transition duration-200",
                                     isTranslated
                                         ? "text-blue-400 bg-blue-500/10 hover:bg-blue-500/20"
-                                        : "text-zinc-600 hover:text-white hover:bg-white/5",
+                                        : "text-zinc-500 hover:text-white hover:bg-white/5",
                                     (translating || !data) && "opacity-40 cursor-not-allowed"
                                 )}
                                 aria-label={isTranslated ? "Ver en inglés" : "Traducir al español"}
@@ -438,7 +438,7 @@ export function ArticleReader({ item, onClose }: ArticleReaderProps) {
                                 href={item?.link}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="p-1.5 rounded-md text-zinc-600 hover:text-emerald-400 transition-colors"
+                                className="p-1.5 rounded-md text-zinc-500 hover:text-emerald-400 transition-colors"
                                 aria-label="Abrir en origen"
                                 title="Abrir artículo original"
                             >
@@ -447,7 +447,7 @@ export function ArticleReader({ item, onClose }: ArticleReaderProps) {
 
                             <button
                                 onClick={onClose}
-                                className="p-1.5 rounded-md text-zinc-600 hover:text-white transition-colors ml-1"
+                                className="touch-target p-1.5 rounded-md text-zinc-500 hover:text-white transition-colors ml-1"
                                 aria-label="Cerrar lector"
                             >
                                 <X className="w-3.5 h-3.5" />
@@ -462,9 +462,9 @@ export function ArticleReader({ item, onClose }: ArticleReaderProps) {
                         className="flex-1 overflow-y-auto overscroll-contain"
                     >
                         {loading && (
-                            <div className="flex flex-col items-center justify-center gap-3 min-h-[60vh] text-zinc-600">
+                            <div className="flex flex-col items-center justify-center gap-3 min-h-[60vh] text-zinc-500">
                                 <Loader2 className="w-5 h-5 animate-spin text-emerald-500/50" />
-                                <p className="text-sm">Cargando artículo...</p>
+                                <p className="text-sm">Cargando artículo…</p>
                             </div>
                         )}
 

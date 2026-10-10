@@ -53,7 +53,7 @@ function Calendar({
         day_today: "bg-zinc-800 text-white",
         day_outside:
           "day-outside text-zinc-500 opacity-50  aria-selected:bg-zinc-800/50 aria-selected:text-zinc-500 aria-selected:opacity-30",
-        day_disabled: "text-zinc-600 opacity-50",
+        day_disabled: "text-zinc-500 opacity-50",
         day_range_middle:
           "aria-selected:bg-zinc-800 aria-selected:text-white",
         day_hidden: "invisible",

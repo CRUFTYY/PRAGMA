@@ -39,15 +39,15 @@ export function SectorDistributionChart({ data }: SectorDistributionChartProps) 
                         width={100} 
                         axisLine={false}
                         tickLine={false}
-                        tick={{ fill: '#a1a1aa', fontSize: 10, fontWeight: 'bold' }}
+                        tick={{ fill: '#a1a1aa', fontSize: 11, fontWeight: 'bold' }}
                     />
                     <Tooltip
                         cursor={{ fill: '#ffffff05' }}
                         contentStyle={{ backgroundColor: '#09090b', borderColor: '#27272a', borderRadius: '8px', color: '#fff' }}
                         itemStyle={{ color: '#fff' }}
-                        formatter={(value: any) => {
+                        formatter={(value: unknown) => {
                             const num = typeof value === 'number' ? value : 0;
-                            return [<PrivacyMask value={formatCurrency(num)} />, 'Valor'];
+                            return [<PrivacyMask key="v" value={formatCurrency(num)} />, 'Valor'];
                         }}
                     />
                     <Bar dataKey="value" radius={[0, 4, 4, 0]}>

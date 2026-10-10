@@ -2,12 +2,16 @@
 
 import React, { useRef, useLayoutEffect, cloneElement, useEffect, useState } from 'react';
 
-import { ShaderAnimation } from './shader-lines';
 
 export type NavItem = {
   id: string;
   icon: React.ReactElement<any>;
+  /** Accessible name + tooltip — icon-only buttons need one */
+  label: string;
   onClick?: () => void;
+  /** For items that open a popover/menu */
+  expanded?: boolean;
+  pressed?: boolean;
 };
 
 type LimelightNavProps = {
@@ -51,7 +55,7 @@ export const LimelightNav = ({
     const activeItem = navItemRefs.current[internalActive];
     if (activeItem) {
       const newLeft = activeItem.offsetLeft + activeItem.offsetWidth / 2 - limelight.offsetWidth / 2;
-      limelight.style.left = `${newLeft}px`;
+      limelight.style.transform = `translateX(${newLeft}px)`;
       limelight.style.opacity = '1';
     }
   }, [internalActive, items]);
@@ -59,19 +63,18 @@ export const LimelightNav = ({
   if (items.length === 0) return null;
 
   return (
-    <nav className={`relative inline-flex items-center h-10 overflow-hidden rounded-xl bg-black/40 border border-white/5 backdrop-blur-sm ${className}`}>
+    <div role="toolbar" aria-label="Acciones rápidas" className={`relative inline-flex items-center h-10 pointer-coarse:h-11 overflow-hidden rounded-xl bg-white/[0.03] border border-white/5 ${className}`}>
       
-      {/* Three.js Background injected per user request */}
-      <div className="absolute inset-0 pointer-events-none opacity-50 z-0">
-         <ShaderAnimation />
-      </div>
-
-      {items.map(({ id, icon, onClick }, index) => (
+      {items.map(({ id, icon, onClick, label, expanded, pressed }, index) => (
           <button
             key={id}
             type="button"
             ref={el => { navItemRefs.current[index] = el; }}
-            className={`relative z-20 flex h-full cursor-pointer items-center justify-center p-2 text-zinc-400 hover:text-white transition-colors duration-200 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/20 rounded-lg`}
+            aria-label={label}
+            title={label}
+            aria-expanded={expanded}
+            aria-pressed={pressed}
+            className={`relative z-20 flex h-full min-w-10 pointer-coarse:min-w-11 cursor-pointer items-center justify-center p-2 text-zinc-400 hover:text-white transition-colors duration-200 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/20 rounded-lg`}
             onClick={() => {
                 setInternalActive(index);
                 onTabChange?.(index);
@@ -82,7 +85,8 @@ export const LimelightNav = ({
             <div className="absolute inset-1 rounded-lg bg-white/0 group-hover:bg-white/5 transition-colors -z-10" />
             
             {cloneElement(icon, {
-              className: `w-4 h-4 transition-all duration-200 ease-in-out ${
+              'aria-hidden': true,
+              className: `w-4 h-4 transition duration-200 ease-in-out ${
                 internalActive === index ? 'text-white' : ''
               } ${icon.props.className || ''}`,
             })}
@@ -91,10 +95,10 @@ export const LimelightNav = ({
 
       <div 
         ref={limelightRef}
-        className={`absolute -top-1 z-10 w-6 h-[2px] rounded-full bg-white shadow-[0_2px_10px_rgba(255,255,255,0.4)] transition-all duration-300 ease-[cubic-bezier(0.25,1,0.5,1)] opacity-0 ${limelightClassName}`}
+        className={`absolute left-0 -top-1 z-10 w-6 h-[2px] rounded-full bg-white shadow-[0_2px_10px_rgba(255,255,255,0.4)] transition duration-300 ease-[cubic-bezier(0.25,1,0.5,1)] opacity-0 ${limelightClassName}`}
       >
         <div className="absolute left-[-50%] top-[2px] w-[200%] h-6 [clip-path:polygon(10%_100%,30%_0,70%_0,90%_100%)] bg-gradient-to-b from-white/15 to-transparent pointer-events-none" />
       </div>
-    </nav>
+    </div>
   );
 };

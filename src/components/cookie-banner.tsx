@@ -33,86 +33,93 @@ export default function CookieBanner() {
     return (
         <AnimatePresence>
             {isVisible && (
-                <motion.div
-                    initial={{ y: 20, opacity: 0, scale: 0.95 }}
-                    animate={{ y: 0, opacity: 1, scale: 1 }}
-                    exit={{ y: 20, opacity: 0, scale: 0.95 }}
-                    transition={{ type: "spring", stiffness: 300, damping: 30, mass: 1 }}
-                    className="fixed bottom-6 left-6 right-6 md:left-auto md:right-6 md:max-w-[420px] z-[100]"
+                <motion.section
+                    role="region"
+                    aria-labelledby="cookie-banner-title"
+                    initial={{ y: 16, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    exit={{ y: 16, opacity: 0 }}
+                    transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                    className="fixed bottom-safe left-4 right-4 md:left-auto md:right-6 md:max-w-[420px] z-[100] pl-safe pr-safe"
                 >
-                    <div className="bg-black/95 backdrop-blur-2xl border border-white/10 p-6 rounded-[24px] shadow-[0_20px_50px_rgba(0,0,0,0.5)] relative overflow-hidden group">
-                        <div className="absolute -top-12 -right-12 w-32 h-32 bg-emerald-500/5 blur-3xl rounded-full group-hover:bg-emerald-500/10 transition-colors duration-700 pointer-events-none" />
-
-                        <div className="relative flex flex-col gap-5">
+                    <div className="bg-zinc-950 border border-white/10 p-6 rounded-[24px] shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
+                        <div className="flex flex-col gap-5">
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-3">
-                                    <div className="w-8 h-8 flex items-center justify-center rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+                                    <div className="w-8 h-8 flex items-center justify-center rounded-xl bg-emerald-500/10 border border-emerald-500/20" aria-hidden="true">
                                         <Cookie className="w-4 h-4 text-emerald-400" />
                                     </div>
-                                    <h3 className="text-sm font-bold text-white tracking-tight uppercase">Privacidad (GDPR)</h3>
+                                    <h2 id="cookie-banner-title" className="text-sm font-bold text-white tracking-tight mb-0">Privacidad y cookies</h2>
                                 </div>
                                 <button
                                     onClick={rejectAll}
-                                    className="p-1.5 text-zinc-500 hover:text-white hover:bg-white/10 rounded-full transition-colors"
+                                    aria-label="Cerrar y rechazar cookies opcionales"
+                                    className="touch-target w-8 h-8 flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/10 rounded-full transition-colors"
                                 >
-                                    <X className="w-4 h-4" />
+                                    <X className="w-4 h-4" aria-hidden="true" />
                                 </button>
                             </div>
 
                             {!showOptions ? (
                                 <>
-                                    <p className="text-[13px] text-zinc-400 leading-relaxed font-medium">
-                                        Usamos cookies funcionales esenciales (siempre activas) y de analítica (opcionales) para entender cómo interactúas con <span className="text-white font-bold">PRAGMA.investments</span>.
+                                    <p className="text-sm text-zinc-400 leading-relaxed">
+                                        Usamos cookies funcionales esenciales (siempre activas) y de analítica (opcionales) para entender cómo interactuás con <span className="text-white font-semibold">PRAGMA.investments</span>.
                                     </p>
                                     <div className="flex gap-2.5 pt-2">
                                         <button
                                             onClick={acceptAll}
-                                            className="flex-1 bg-white text-black text-[11px] font-black uppercase tracking-wider py-3 rounded-2xl hover:bg-zinc-200 transition-all active:scale-[0.98] shadow-lg shadow-white/10"
+                                            className="flex-1 min-h-11 bg-white text-black text-sm font-bold rounded-2xl hover:bg-zinc-200 transition active:scale-[0.98]"
                                         >
-                                            Aceptar Todas
+                                            Aceptar todas
                                         </button>
                                         <button
                                             onClick={() => setShowOptions(true)}
-                                            className="flex-1 bg-white/5 text-white text-[11px] font-black uppercase tracking-wider py-3 rounded-2xl border border-white/10 hover:bg-white/10 transition-all active:scale-[0.98]"
+                                            className="flex-1 min-h-11 bg-white/5 text-white text-sm font-bold rounded-2xl border border-white/10 hover:bg-white/10 transition active:scale-[0.98]"
                                         >
-                                            Gestionar
+                                            Elegir
                                         </button>
                                     </div>
                                 </>
                             ) : (
                                 <div className="space-y-4 pt-1">
-                                    <div className="space-y-3">
-                                        <div className="flex items-center justify-between opacity-70">
-                                            <div>
+                                    <fieldset className="space-y-1">
+                                        <legend className="sr-only">Tipos de cookies</legend>
+                                        <label className="flex items-center justify-between gap-4 min-h-11 opacity-70">
+                                            <span>
                                                 <span className="text-sm font-bold text-white block">Funcionales</span>
-                                                <span className="text-xs text-zinc-500">Esenciales para la sesión</span>
-                                            </div>
-                                            <input type="checkbox" checked disabled className="w-4 h-4 accent-emerald-500" />
-                                        </div>
-                                        <div className="flex items-center justify-between cursor-pointer" onClick={() => setAnalyticsEnabled(!analyticsEnabled)}>
-                                            <div>
+                                                <span className="text-xs text-zinc-400">Esenciales para la sesión (siempre activas)</span>
+                                            </span>
+                                            <input type="checkbox" checked disabled className="w-5 h-5 accent-emerald-500" />
+                                        </label>
+                                        <label className="flex items-center justify-between gap-4 min-h-11 cursor-pointer">
+                                            <span>
                                                 <span className="text-sm font-bold text-white block">Analíticas</span>
-                                                <span className="text-xs text-zinc-500">Para medir el tráfico anónimamente</span>
-                                            </div>
-                                            <input type="checkbox" checked={analyticsEnabled} onChange={() => {}} className="w-4 h-4 accent-emerald-500 pointer-events-none" />
-                                        </div>
-                                    </div>
+                                                <span className="text-xs text-zinc-400">Para medir el tráfico de forma anónima</span>
+                                            </span>
+                                            <input
+                                                type="checkbox"
+                                                checked={analyticsEnabled}
+                                                onChange={(e) => setAnalyticsEnabled(e.target.checked)}
+                                                className="w-5 h-5 accent-emerald-500 cursor-pointer"
+                                            />
+                                        </label>
+                                    </fieldset>
                                     <div className="flex gap-2.5 pt-3">
                                         <button
                                             onClick={() => saveSettings(analyticsEnabled)}
-                                            className="flex-1 bg-white text-black text-[11px] font-black uppercase tracking-wider py-3 rounded-2xl hover:bg-zinc-200 transition-all active:scale-[0.98] shadow-lg shadow-white/10"
+                                            className="flex-1 min-h-11 bg-white text-black text-sm font-bold rounded-2xl hover:bg-zinc-200 transition active:scale-[0.98]"
                                         >
                                             Guardar
                                         </button>
-                                        <Link href="/cookies" className="flex-1 flex items-center justify-center bg-transparent text-zinc-400 text-[11px] font-bold uppercase tracking-wider hover:text-white transition-colors">
-                                            Leer Política
+                                        <Link href="/cookies" className="flex-1 min-h-11 flex items-center justify-center bg-transparent text-zinc-300 text-sm font-semibold hover:text-white underline-offset-4 hover:underline transition-colors">
+                                            Leer política
                                         </Link>
                                     </div>
                                 </div>
                             )}
                         </div>
                     </div>
-                </motion.div>
+                </motion.section>
             )}
         </AnimatePresence>
     )

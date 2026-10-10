@@ -184,7 +184,7 @@ export default function ManifestoPage() {
                                 whileInView="visible"
                                 viewport={{ once: true, margin: "-30px" }}
                                 variants={fadeUp}
-                                className={`group block border border-zinc-800 rounded-xl bg-zinc-950/50 p-5 transition-all duration-300 ${post.hoverBorder} hover:bg-zinc-900/40`}
+                                className={`group block border border-zinc-800 rounded-xl bg-zinc-950/50 p-5 transition duration-300 ${post.hoverBorder} hover:bg-zinc-900/40`}
                             >
                                 <span className={`text-xs font-semibold uppercase tracking-wider ${post.accent} mb-3 block`}>
                                     {post.category}

@@ -15,6 +15,7 @@ import { sileo as toast } from 'sileo'
 import { useSettings } from '@/context/price-context'
 import { fetchExportData, downloadJSON, downloadCSV } from '@/lib/data-management'
 import { checkImportDuplicates, syncImportedTransactions } from '@/app/import-actions'
+import { useDialogA11y } from '@/hooks/use-dialog-a11y'
 
 interface SettingsModalProps {
     isOpen: boolean
@@ -190,7 +191,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
         setCancelling(true)
         try {
             await toast.promise(cancelSubscription(), {
-                loading: { title: 'Cancelando suscripción...' },
+                loading: { title: 'Cancelando suscripción…' },
                 success: { title: 'Suscripción cancelada.' },
                 error: (e: any) => ({ title: e.message || 'Error al cancelar' })
             })
@@ -220,8 +221,8 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
             })()
 
             const init_point = await toast.promise(checkoutPromise, {
-                loading: { title: 'Generando link seguro...' },
-                success: { title: 'Redirigiendo a MercadoPago...' },
+                loading: { title: 'Generando link seguro…' },
+                success: { title: 'Redirigiendo a MercadoPago…' },
                 error: (e: any) => ({ title: e.message || 'Error conectando' })
             })
             if (init_point) window.location.href = init_point
@@ -235,8 +236,8 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
         setDeleting(true)
         try {
             await toast.promise(deleteAccount(), {
-                loading: { title: 'Eliminando registros...' },
-                success: { title: 'Cuenta eliminada. Redirigiendo...' },
+                loading: { title: 'Eliminando registros…' },
+                success: { title: 'Cuenta eliminada. Redirigiendo…' },
                 error: { title: 'Ocurrió un error. Intenta de nuevo.' }
             })
             window.location.href = '/'
@@ -250,7 +251,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                 downloadJSON(data, `pragma_export_${new Date().toISOString().split('T')[0]}.json`)
                 saveExportEntry('JSON', data.length, setExportHistory)
             })(), {
-                loading: { title: 'Generando JSON...' },
+                loading: { title: 'Generando JSON…' },
                 success: { title: 'Exportación completada' },
                 error: { title: 'Error exportando JSON' }
             })
@@ -264,12 +265,14 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                 downloadCSV(data, `pragma_export_${new Date().toISOString().split('T')[0]}.csv`)
                 saveExportEntry('CSV', data.length, setExportHistory)
             })(), {
-                loading: { title: 'Generando CSV...' },
+                loading: { title: 'Generando CSV…' },
                 success: { title: 'Exportación completada' },
                 error: { title: 'Error exportando CSV' }
             })
         } catch { }
     }
+
+    const dialogRef = useDialogA11y<HTMLDivElement>(isOpen, onClose)
 
     if (!isOpen) return null
 
@@ -391,7 +394,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
         setIsConflictOpen(false)
         try {
             const res = await toast.promise(syncImportedTransactions(parsedData, resolution), {
-                loading: { title: 'Sincronizando operaciones en la nube...' },
+                loading: { title: 'Sincronizando operaciones en la nube…' },
                 success: { title: 'Importación Completada.' },
                 error: { title: 'Fallo crítico al inyectar operaciones.' }
             })
@@ -413,13 +416,17 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
             />
 
             <motion.div
+                ref={dialogRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Configuración"
                 initial={{ opacity: 0, scale: 0.95, y: 10 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95, y: 10 }}
-                className="relative w-full max-w-4xl bg-[#0A0A0B] border border-white/10 rounded-3xl shadow-2xl overflow-hidden flex flex-col md:flex-row min-h-[500px] max-h-[90vh]"
+                className="relative w-full max-w-4xl bg-surface border border-white/10 rounded-3xl shadow-2xl overflow-hidden flex flex-col md:flex-row min-h-[500px] max-h-[90vh]"
             >
                 {/* Close Button Mobile */}
-                <button onClick={onClose} className="absolute top-4 right-4 p-2 bg-white/5 hover:bg-white/10 rounded-full text-zinc-400 hover:text-white transition-colors z-50 md:hidden">
+                <button onClick={onClose} aria-label="Cerrar configuración" className="absolute top-4 right-4 p-2.5 bg-white/5 hover:bg-white/10 rounded-full text-zinc-400 hover:text-white transition-colors z-50 md:hidden">
                     <X className="w-5 h-5" />
                 </button>
 
@@ -433,7 +440,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                         { id: 'data', label: 'Gestión de Datos', icon: Download, active: 'bg-sky-500/10 text-sky-400 shadow-[0_0_15px_rgba(14,165,233,0.1)] border-sky-500/20', inactive: 'text-zinc-400 hover:text-white hover:bg-white/5' },
                     ].map(({ id, label, icon: Icon, active, inactive }) => (
                         <button key={id} onClick={() => setActiveTab(id as Tab)}
-                            className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 font-medium text-sm border border-transparent ${activeTab === id ? active : inactive}`}
+                            className={`flex items-center gap-3 px-4 py-3 rounded-xl transition duration-300 font-medium text-sm border border-transparent ${activeTab === id ? active : inactive}`}
                         >
                             <Icon className="w-4 h-4" />
                             {label}
@@ -443,7 +450,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                     <div className="md:mt-auto pt-4 md:border-none border-t border-white/5 hidden md:block" />
 
                     <button onClick={() => setActiveTab('danger')}
-                        className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 font-medium text-sm border border-transparent ${activeTab === 'danger' ? 'bg-red-500/10 text-red-500 border-red-500/20' : 'text-zinc-500 hover:text-red-400 hover:bg-red-500/5'}`}
+                        className={`flex items-center gap-3 px-4 py-3 rounded-xl transition duration-300 font-medium text-sm border border-transparent ${activeTab === 'danger' ? 'bg-red-500/10 text-red-500 border-red-500/20' : 'text-zinc-500 hover:text-red-400 hover:bg-red-500/5'}`}
                     >
                         <Trash2 className="w-4 h-4" />
                         Zona de Peligro
@@ -452,7 +459,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
 
                 {/* Content */}
                 <div className="flex-1 p-6 md:p-10 bg-gradient-to-br from-zinc-950 to-[#0A0A0B] overflow-y-auto relative">
-                    <button onClick={onClose} className="absolute top-6 right-6 p-2 bg-white/5 hover:bg-white/10 rounded-full text-zinc-400 hover:text-white transition-colors hidden md:block z-50">
+                    <button onClick={onClose} aria-label="Cerrar configuración" className="absolute top-6 right-6 p-2 bg-white/5 hover:bg-white/10 rounded-full text-zinc-400 hover:text-white transition-colors hidden md:block z-50">
                         <X className="w-5 h-5" />
                     </button>
 
@@ -475,11 +482,11 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                             <div className="flex-1 min-w-0">
                                                 <div className="flex items-center gap-2 flex-wrap">
                                                     <h4 className="font-bold text-white">Modo Privacidad</h4>
-                                                    <kbd className="text-[9px] bg-zinc-800 border border-white/10 text-zinc-400 px-1.5 py-0.5 rounded font-mono">Alt+P</kbd>
+                                                    <kbd className="text-micro bg-zinc-800 border border-white/10 text-zinc-400 px-1.5 py-0.5 rounded font-mono">Alt+P</kbd>
                                                 </div>
                                                 <p className="text-xs text-zinc-400 mt-0.5">Oculta montos y saldos en pantalla.</p>
                                             </div>
-                                            <button onClick={togglePrivacyMode} className={`relative inline-flex h-6 w-11 items-center rounded-full transition-all duration-300 flex-shrink-0 ${privacyMode ? 'bg-emerald-500' : 'bg-zinc-700'}`}>
+                                            <button onClick={togglePrivacyMode} className={`touch-target relative inline-flex h-6 w-11 items-center rounded-full transition duration-300 flex-shrink-0 ${privacyMode ? 'bg-emerald-500' : 'bg-zinc-700'}`}>
                                                 <span className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform duration-300 ${privacyMode ? 'translate-x-6' : 'translate-x-1'}`} />
                                             </button>
                                         </div>
@@ -496,7 +503,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                                 <p className="text-xs text-zinc-400 mt-0.5">Referencia por defecto para conversiones ARS/USD.</p>
                                             </div>
                                             <select value={preferredFx} onChange={(e) => handleSetPreferredFx(e.target.value)}
-                                                className="bg-zinc-900 border border-white/10 text-white text-sm rounded-lg p-2 outline-none hover:border-white/20 flex-shrink-0">
+                                                className="bg-zinc-900 border border-white/10 text-white text-sm rounded-lg p-2 outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 hover:border-white/20 flex-shrink-0">
                                                 {FX_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
                                             </select>
                                         </div>
@@ -519,11 +526,11 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                                 const isActive = riskProfile === o.value
                                                 return (
                                                     <button key={o.value} onClick={() => handleSetRiskProfile(o.value)}
-                                                        className={`flex flex-col items-center gap-2 p-3 rounded-xl border transition-all duration-200 text-center ${isActive ? o.activeClass : 'border-white/5 text-zinc-400 hover:border-white/10 hover:text-zinc-200 hover:bg-white/[0.03]'}`}
+                                                        className={`flex flex-col items-center gap-2 p-3 rounded-xl border transition duration-200 text-center ${isActive ? o.activeClass : 'border-white/5 text-zinc-400 hover:border-white/10 hover:text-zinc-200 hover:bg-white/[0.03]'}`}
                                                     >
                                                         <Icon className="w-4 h-4" />
                                                         <span className="text-xs font-bold">{o.label}</span>
-                                                        <span className="text-[10px] opacity-70 leading-tight">{o.desc}</span>
+                                                        <span className="text-micro opacity-70 leading-tight">{o.desc}</span>
                                                     </button>
                                                 )
                                             })}
@@ -540,7 +547,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                                 <h4 className="font-bold text-white">Telemetría Anónima</h4>
                                                 <p className="text-xs text-zinc-400 mt-0.5">Ayúdanos a identificar errores anónimamente.</p>
                                             </div>
-                                            <button onClick={handleToggleTelemetry} disabled={loading} className={`relative inline-flex h-6 w-11 items-center rounded-full transition-all duration-300 flex-shrink-0 ${telemetry ? 'bg-emerald-500' : 'bg-zinc-700'}`}>
+                                            <button onClick={handleToggleTelemetry} disabled={loading} className={`touch-target relative inline-flex h-6 w-11 items-center rounded-full transition duration-300 flex-shrink-0 ${telemetry ? 'bg-emerald-500' : 'bg-zinc-700'}`}>
                                                 <span className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform duration-300 ${telemetry ? 'translate-x-6' : 'translate-x-1'}`} />
                                             </button>
                                         </div>
@@ -558,13 +565,13 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                             </div>
                                             <div className="flex-shrink-0 text-right">
                                                 <select value={refreshInterval} onChange={(e) => setRefreshInterval(Number(e.target.value))} disabled={!profile?.is_pro}
-                                                    className={`bg-zinc-900 border border-white/10 text-white text-sm rounded-lg block p-2 outline-none ${!profile?.is_pro ? 'opacity-50' : 'hover:border-white/20'}`}>
+                                                    className={`bg-zinc-900 border border-white/10 text-white text-sm rounded-lg block p-2 outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 ${!profile?.is_pro ? 'opacity-50' : 'hover:border-white/20'}`}>
                                                     <option value="3">3 seg</option>
                                                     <option value="5">5 seg</option>
                                                     <option value="15">15 seg</option>
                                                     <option value="60">60 seg</option>
                                                 </select>
-                                                {!profile?.is_pro && <span className="block text-[9px] text-blue-400 text-right mt-1 font-bold">SOLO PRO</span>}
+                                                {!profile?.is_pro && <span className="block text-micro text-blue-400 text-right mt-1 font-bold">SOLO PRO</span>}
                                             </div>
                                         </div>
                                     </div>
@@ -579,7 +586,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                                 <h4 className="font-bold text-white">Backup Automático</h4>
                                                 <p className="text-xs text-zinc-400 mt-0.5">Recibí un CSV con tus operaciones por email cada mes.</p>
                                             </div>
-                                            <button onClick={handleToggleBackup} className={`relative inline-flex h-6 w-11 items-center rounded-full transition-all duration-300 flex-shrink-0 ${backupEnabled ? 'bg-emerald-500' : 'bg-zinc-700'}`}>
+                                            <button onClick={handleToggleBackup} className={`touch-target relative inline-flex h-6 w-11 items-center rounded-full transition duration-300 flex-shrink-0 ${backupEnabled ? 'bg-emerald-500' : 'bg-zinc-700'}`}>
                                                 <span className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform duration-300 ${backupEnabled ? 'translate-x-6' : 'translate-x-1'}`} />
                                             </button>
                                         </div>
@@ -592,7 +599,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                         {activeTab === 'subscription' && (
                             <motion.div key="subscription" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} className="space-y-6 max-w-xl">
                                 <div>
-                                    <h3 className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-400 mb-2">Suscripción PRO</h3>
+                                    <h3 className="text-2xl font-black text-white mb-2">Suscripción PRO</h3>
                                     <p className="text-sm text-blue-200/60">Eleva tus inversiones al nivel institucional.</p>
                                 </div>
 
@@ -610,7 +617,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                         </ul>
                                         <button onClick={handleUpgradePro} disabled={loading}
                                             className="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-6 rounded-xl transition-colors shadow-[0_0_20px_rgba(37,99,235,0.3)] text-sm tracking-widest uppercase">
-                                            {loading ? 'Preparando...' : 'Hacer Upgrade — PRO Mensual'}
+                                            {loading ? 'Preparando…' : 'Hacer Upgrade — PRO Mensual'}
                                         </button>
                                     </div>
                                 ) : (
@@ -635,7 +642,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                                     <div className="bg-white/[0.03] rounded-xl p-3">
                                                         <div className="flex items-center gap-1.5 mb-1">
                                                             <Clock className="w-3 h-3 text-zinc-400" />
-                                                            <span className="text-[10px] text-zinc-400 uppercase tracking-wider">Próximo cobro</span>
+                                                            <span className="text-micro text-zinc-400 uppercase tracking-wider">Próximo cobro</span>
                                                         </div>
                                                         <p className="text-sm font-semibold text-white">
                                                             {new Date(profile.pro_expires_at).toLocaleDateString('es-AR', { day: '2-digit', month: 'short', year: 'numeric' })}
@@ -644,7 +651,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                                     <div className="bg-white/[0.03] rounded-xl p-3">
                                                         <div className="flex items-center gap-1.5 mb-1">
                                                             <CreditCard className="w-3 h-3 text-zinc-400" />
-                                                            <span className="text-[10px] text-zinc-400 uppercase tracking-wider">Método</span>
+                                                            <span className="text-micro text-zinc-400 uppercase tracking-wider">Método</span>
                                                         </div>
                                                         <p className="text-sm font-semibold text-white">Mercado Pago</p>
                                                     </div>
@@ -689,7 +696,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                                     {paymentHistory.map(p => (
                                                         <div key={p.id} className="flex items-center justify-between py-2 border-b border-white/5 last:border-0">
                                                             <div className="flex items-center gap-3">
-                                                                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${(STATUS_LABELS[p.status] ?? STATUS_LABELS.PENDING).cls}`}>
+                                                                <span className={`text-micro font-bold px-2 py-0.5 rounded-full ${(STATUS_LABELS[p.status] ?? STATUS_LABELS.PENDING).cls}`}>
                                                                     {(STATUS_LABELS[p.status] ?? STATUS_LABELS.PENDING).label}
                                                                 </span>
                                                                 <span className="text-xs text-zinc-400">
@@ -735,7 +742,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                                 <div className="flex gap-2">
                                                     <button onClick={handleCancelSubscription} disabled={cancelling}
                                                         className="flex-1 bg-red-600 hover:bg-red-500 text-white text-xs font-bold py-2 rounded-lg transition-colors">
-                                                        {cancelling ? 'Cancelando...' : 'Sí, cancelar renovación'}
+                                                        {cancelling ? 'Cancelando…' : 'Sí, cancelar renovación'}
                                                     </button>
                                                     <button onClick={() => setShowCancelConfirm(false)}
                                                         className="flex-1 bg-white/5 hover:bg-white/10 text-zinc-300 text-xs font-bold py-2 rounded-lg transition-colors">
@@ -753,7 +760,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                         {activeTab === 'data' && (
                             <motion.div key="data" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} className="space-y-6 max-w-xl">
                                 <div>
-                                    <h3 className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-cyan-400 mb-2">Gestión de Datos</h3>
+                                    <h3 className="text-2xl font-black text-white mb-2">Gestión de Datos</h3>
                                     <p className="text-sm text-sky-200/60">Exporta e importa tu historial transaccional como CSV o JSON.</p>
                                 </div>
 
@@ -768,7 +775,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                             {exportHistory.map((e, i) => (
                                                 <div key={i} className="flex items-center justify-between text-xs py-1.5 border-b border-white/5 last:border-0">
                                                     <div className="flex items-center gap-2">
-                                                        <span className={`font-mono font-bold px-1.5 py-0.5 rounded text-[10px] ${e.format === 'CSV' ? 'bg-sky-500/15 text-sky-400' : 'bg-emerald-500/15 text-emerald-400'}`}>
+                                                        <span className={`font-mono font-bold px-1.5 py-0.5 rounded text-micro ${e.format === 'CSV' ? 'bg-sky-500/15 text-sky-400' : 'bg-emerald-500/15 text-emerald-400'}`}>
                                                             .{e.format}
                                                         </span>
                                                         <span className="text-zinc-400">
@@ -786,11 +793,11 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                 <div className="bg-sky-950/20 border border-sky-900/40 rounded-3xl p-6">
                                     <h4 className="text-lg font-bold text-white mb-4">Exportar Resumen</h4>
                                     <div className="flex flex-col sm:flex-row gap-3">
-                                        <button onClick={handleExportCSV} className="flex-1 bg-white/5 hover:bg-sky-500/10 border border-white/10 hover:border-sky-500/30 text-white font-bold py-3 px-4 rounded-xl transition-all flex items-center justify-center gap-2">
+                                        <button onClick={handleExportCSV} className="flex-1 bg-white/5 hover:bg-sky-500/10 border border-white/10 hover:border-sky-500/30 text-white font-bold py-3 px-4 rounded-xl transition flex items-center justify-center gap-2">
                                             <Download className="w-4 h-4 text-sky-400" />
                                             .CSV Excel
                                         </button>
-                                        <button onClick={handleExportJSON} className="flex-1 bg-white/5 hover:bg-sky-500/10 border border-white/10 hover:border-sky-500/30 text-white font-bold py-3 px-4 rounded-xl transition-all flex items-center justify-center gap-2">
+                                        <button onClick={handleExportJSON} className="flex-1 bg-white/5 hover:bg-sky-500/10 border border-white/10 hover:border-sky-500/30 text-white font-bold py-3 px-4 rounded-xl transition flex items-center justify-center gap-2">
                                             <Download className="w-4 h-4 text-emerald-400" />
                                             .JSON (Estructuras)
                                         </button>
@@ -807,7 +814,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                     <div className="flex items-center gap-3">
                                         <Building2 className="w-4 h-4 text-zinc-400 flex-shrink-0" />
                                         <select value={importBroker} onChange={(e) => setImportBroker(e.target.value)}
-                                            className="flex-1 bg-zinc-900 border border-white/10 text-sm text-white rounded-lg p-2 outline-none hover:border-white/20">
+                                            className="flex-1 bg-zinc-900 border border-white/10 text-sm text-white rounded-lg p-2 outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 hover:border-white/20">
                                             {BROKER_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
                                         </select>
                                     </div>
@@ -837,9 +844,9 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                     {importFile && (
                                         <div className="flex gap-2">
                                             <button onClick={handleAnalyzeImport} disabled={analyzing || importing}
-                                                className="flex-1 bg-sky-600 hover:bg-sky-500 text-white font-bold py-3 rounded-xl text-sm transition-all disabled:opacity-50 flex items-center justify-center gap-2">
+                                                className="flex-1 bg-sky-600 hover:bg-sky-500 text-white font-bold py-3 rounded-xl text-sm transition disabled:opacity-50 flex items-center justify-center gap-2">
                                                 {(analyzing || importing) ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
-                                                {analyzing ? 'Analizando...' : importing ? 'Sincronizando...' : 'Analizar y Sincronizar'}
+                                                {analyzing ? 'Analizando…' : importing ? 'Sincronizando…' : 'Analizar y Sincronizar'}
                                             </button>
                                             <button onClick={handleClearFile} disabled={analyzing || importing}
                                                 className="p-3 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl text-zinc-400 hover:text-white transition-colors disabled:opacity-50"
@@ -892,15 +899,15 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                                 value={deleteConfirmText}
                                                 onChange={(e) => setDeleteConfirmText(e.target.value)}
                                                 placeholder="ELIMINAR"
-                                                className="w-full bg-zinc-900 border border-red-500/20 text-white text-sm rounded-xl px-4 py-3 outline-none focus:border-red-500/50 placeholder:text-zinc-600 font-mono tracking-wider"
+                                                className="w-full bg-zinc-900 border border-red-500/20 text-white text-sm rounded-xl px-4 py-3 outline-none focus:border-red-500/50 placeholder:text-zinc-500 font-mono tracking-wider"
                                             />
                                         </motion.div>
                                     )}
 
                                     <button onClick={handleDeleteAccount}
                                         disabled={!termsAccepted || deleteConfirmText !== 'ELIMINAR' || deleting}
-                                        className={`w-full font-black text-xs uppercase tracking-widest py-4 rounded-xl transition-all ${termsAccepted && deleteConfirmText === 'ELIMINAR' ? 'bg-red-600 hover:bg-red-500 text-white shadow-[0_0_20px_rgba(220,38,38,0.4)]' : 'bg-red-900/20 text-red-900/50 cursor-not-allowed'}`}>
-                                        {deleting ? 'Eliminando...' : 'Eliminar Cuenta'}
+                                        className={`w-full font-black text-xs uppercase tracking-widest py-4 rounded-xl transition ${termsAccepted && deleteConfirmText === 'ELIMINAR' ? 'bg-red-600 hover:bg-red-500 text-white shadow-[0_0_20px_rgba(220,38,38,0.4)]' : 'bg-red-900/20 text-red-900/50 cursor-not-allowed'}`}>
+                                        {deleting ? 'Eliminando…' : 'Eliminar Cuenta'}
                                     </button>
                                 </div>
                             </motion.div>

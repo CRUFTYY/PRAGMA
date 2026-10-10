@@ -100,7 +100,7 @@ export default function SimuladorPage() {
                                 whileInView="visible"
                                 viewport={{ once: true, margin: "-50px" }}
                                 variants={fadeUp}
-                                className="bg-white/[0.02] border border-white/5 rounded-2xl p-6 md:p-8 hover:border-white/10 transition-all duration-300 group"
+                                className="bg-white/[0.02] border border-white/5 rounded-2xl p-6 md:p-8 hover:border-white/10 transition duration-300 group"
                             >
                                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                                     <div className="flex items-start gap-4 flex-1">
@@ -139,7 +139,7 @@ export default function SimuladorPage() {
                                 whileInView="visible"
                                 viewport={{ once: true, margin: "-50px" }}
                                 variants={fadeUp}
-                                className="bg-white/[0.02] border border-white/5 rounded-2xl p-8 hover:border-red-500/20 hover:bg-red-500/[0.02] transition-all duration-300"
+                                className="bg-white/[0.02] border border-white/5 rounded-2xl p-8 hover:border-red-500/20 hover:bg-red-500/[0.02] transition duration-300"
                             >
                                 <Icon className="w-8 h-8 text-red-400 mb-4" />
                                 <h3 className="text-lg font-bold text-white mb-3">{feature.title}</h3>

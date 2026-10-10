@@ -43,7 +43,7 @@ export function PortfolioList({ hideHeader = false }: { hideHeader?: boolean }) 
         fetchPortfolios()
     }, [supabase])
 
-    if (loading) return <div className="text-[var(--text-secondary)]">Cargando portafolios...</div>
+    if (loading) return <div className="text-[var(--text-secondary)]">Cargando portafolios…</div>
 
     return (
         <div className="space-y-4">
@@ -58,7 +58,7 @@ export function PortfolioList({ hideHeader = false }: { hideHeader?: boolean }) 
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-[var(--space-4)] md:gap-[var(--space-6)]">
                 {portfolios.map(portfolio => (
-                    <div key={portfolio.id} className="p-[var(--card-padding-lg)] border border-[var(--widget-border)] bg-[var(--widget-bg)] hover:bg-[var(--btn-bg-hover)] transition-all duration-[var(--transition-base)] rounded-[var(--widget-radius)] flex flex-col justify-between min-h-[160px] group relative overflow-hidden">
+                    <div key={portfolio.id} className="p-[var(--card-padding-lg)] border border-[var(--widget-border)] bg-[var(--widget-bg)] hover:bg-[var(--btn-bg-hover)] transition duration-[var(--transition-base)] rounded-[var(--widget-radius)] flex flex-col justify-between min-h-[160px] group relative overflow-hidden">
                         <div className="absolute top-0 right-0 p-[var(--space-2)] opacity-5 group-hover:opacity-10 transition-opacity duration-[var(--transition-base)] pointer-events-none">
                             <div className="text-4xl font-bold font-mono uppercase text-white">{portfolio.currency}</div>
                         </div>
@@ -71,7 +71,7 @@ export function PortfolioList({ hideHeader = false }: { hideHeader?: boolean }) 
                         <div className="relative z-10 flex justify-between items-end mt-[var(--space-4)]">
                             <button
                                 onClick={() => setEditingPortfolio(portfolio)}
-                                className="text-xs text-[var(--text-tertiary)] hover:text-[var(--text-secondary)] transition-colors duration-[var(--transition-base)] flex items-center gap-[var(--space-1)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--btn-focus-ring)] rounded"
+                                className="text-xs text-[var(--text-tertiary)] hover:text-[var(--text-secondary)] transition-colors duration-[var(--transition-base)] flex items-center gap-[var(--space-1)] cursor-pointer focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] rounded"
                             >
                                 <Settings className="w-3 h-3" /> Configurar
                             </button>
@@ -80,7 +80,7 @@ export function PortfolioList({ hideHeader = false }: { hideHeader?: boolean }) 
                                 description="Esta acción eliminará el portafolio y TODAS sus transacciones asociadas permanentemente. No se puede deshacer."
                                 onConfirm={() => handleDelete(portfolio.id)}
                                 trigger={
-                                    <button className="text-xs text-[var(--text-tertiary)] hover:text-red-400 transition-colors duration-[var(--transition-base)] flex items-center gap-[var(--space-1)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--btn-focus-ring)] rounded">
+                                    <button className="text-xs text-[var(--text-tertiary)] hover:text-red-400 transition-colors duration-[var(--transition-base)] flex items-center gap-[var(--space-1)] cursor-pointer focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] rounded">
                                         <Trash2 className="w-3 h-3" /> Eliminar
                                     </button>
                                 }

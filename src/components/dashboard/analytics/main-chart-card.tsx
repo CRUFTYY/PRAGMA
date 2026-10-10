@@ -164,7 +164,7 @@ export function MainChartCard({ symbol, initialData, averageCost }: { symbol: st
                         {formatCurrency(p)}
                     </div>
                     <div className="h-4 w-[1px] bg-white/10 mx-2 md:mx-3" />
-                    <div className="text-[10px] md:text-xs font-bold text-zinc-400 uppercase tracking-tight">
+                    <div className="text-micro md:text-xs font-bold text-zinc-400 uppercase tracking-tight">
                         {formatDate(d)}
                     </div>
                 </>
@@ -187,7 +187,7 @@ export function MainChartCard({ symbol, initialData, averageCost }: { symbol: st
                     <span className="text-xs">{isUp ? '↑' : '↓'}</span>
                 </div>
                 <div className="h-4 w-[1px] bg-white/10 mx-2 md:mx-3" />
-                <div className="text-[9px] md:text-[10px] font-bold text-zinc-400 uppercase tracking-tight">
+                <div className="text-micro md:text-micro font-bold text-zinc-400 uppercase tracking-tight">
                     {formatDate(d1)} — {formatDate(d2)}
                 </div>
             </>
@@ -195,7 +195,7 @@ export function MainChartCard({ symbol, initialData, averageCost }: { symbol: st
     }
 
     return (
-        <div ref={cardRef} className="min-h-[450px] md:min-h-[420px] lg:h-[420px] w-full bg-[#121212] overflow-visible border border-white/5 rounded-xl shadow-lg hover:border-white/10 transition-all p-4 md:p-6 flex flex-col relative group">
+        <div ref={cardRef} className="min-h-[450px] md:min-h-[420px] lg:h-[420px] w-full bg-surface-2 overflow-visible border border-white/5 rounded-xl shadow-lg hover:border-white/10 transition p-4 md:p-6 flex flex-col relative group">
             
             {/* Loading Overlay */}
             {isPending && (
@@ -207,7 +207,7 @@ export function MainChartCard({ symbol, initialData, averageCost }: { symbol: st
             {/* HEADER AREA */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 z-30 mb-6 w-full">
                 <div className="flex flex-col w-full md:w-auto">
-                    <span className="text-[10px] text-zinc-500 uppercase tracking-widest font-bold mb-2">Global Liquidity Index</span>
+                    <span className="text-micro text-zinc-500 uppercase tracking-widest font-bold mb-2">Global Liquidity Index</span>
                     <div className="flex items-baseline gap-2 md:gap-4 flex-wrap w-full">
                         <h2 className="text-3xl md:text-4xl font-black text-white font-mono tracking-tighter">{formatCurrency(price)}</h2>
                         <span className={`text-sm md:text-base font-bold font-mono ${isPositive ? 'text-emerald-400' : 'text-red-400'}`}>
@@ -225,10 +225,10 @@ export function MainChartCard({ symbol, initialData, averageCost }: { symbol: st
                                 e.stopPropagation();
                                 handleRangeChange(t);
                             }}
-                            className={`px-3 py-1.5 text-[10px] md:text-xs font-black rounded-md uppercase tracking-wider transition-all duration-300 relative ${
+                            className={`px-3 py-1.5 text-micro md:text-xs font-black rounded-md uppercase tracking-wider transition duration-300 relative ${
                                 range === t 
                                 ? 'text-emerald-400 bg-emerald-400/10 border border-emerald-400/30 shadow-[0_0_12px_rgba(52,211,153,0.15)] z-40' 
-                                : 'text-zinc-600 hover:text-white border border-transparent z-40'
+                                : 'text-zinc-500 hover:text-white border border-transparent z-40'
                             } pointer-events-auto flex-1 md:flex-none text-center`}
                         >
                             {t}
@@ -241,7 +241,7 @@ export function MainChartCard({ symbol, initialData, averageCost }: { symbol: st
             <div className="flex-1 min-h-[250px] w-full relative flex z-20 touch-none">
                 
                 {/* Fixed Y-Axis Container */}
-                <div className={`w-[56px] md:w-[76px] h-[calc(100%-24px)] flex flex-col justify-between text-[11px] md:text-[14px] font-mono text-zinc-600 font-bold z-10 pointer-events-none transition-opacity duration-300 ${selection ? 'opacity-10' : 'opacity-100'} pb-2 shrink-0 pr-2`}>
+                <div className={`w-[56px] md:w-[76px] h-[calc(100%-24px)] flex flex-col justify-between text-micro md:text-[14px] font-mono text-zinc-500 font-bold z-10 pointer-events-none transition-opacity duration-300 ${selection ? 'opacity-10' : 'opacity-100'} pb-2 shrink-0 pr-2`}>
                     <span>{formatCurrency(maxPrice)}</span>
                     <span>{formatCurrency(minPrice + (rangePrice * 0.66))}</span>
                     <span>{formatCurrency(minPrice + (rangePrice * 0.33))}</span>
@@ -328,7 +328,7 @@ export function MainChartCard({ symbol, initialData, averageCost }: { symbol: st
                                     strokeLinecap="round"
                                 />
                                 {averageCost !== undefined && averageCost > 0 && (
-                                    <g className="pointer-events-none transition-all duration-300">
+                                    <g className="pointer-events-none transition duration-300">
                                         <line 
                                             x1="0" 
                                             y1={(height * 0.85) - (((averageCost - minPrice) / rangePrice) * (height * 0.75))} 

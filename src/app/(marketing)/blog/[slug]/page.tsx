@@ -682,7 +682,7 @@ function renderBlock(block: Block, index: number, accentColor: string) {
             )
         case 'table':
             return (
-                <div key={index} className="overflow-x-auto my-10 border border-zinc-800 rounded-xl">
+                <div key={index} className="scroll-fade-x my-10 border border-zinc-800 rounded-xl">
                     <table className="w-full text-sm border-collapse min-w-[600px]">
                         <thead>
                             <tr className="bg-zinc-900/80 border-b border-zinc-800">
@@ -842,8 +842,8 @@ export default async function BlogPost({ params }: Props) {
                 <div className={`
                     prose prose-invert max-w-none text-zinc-300
                     [&_strong]:text-white
-                    [&_:is(p,li)_a]:relative [&_:is(p,li)_a]:inline [&_:is(p,li)_a]:font-medium [&_:is(p,li)_a]:text-${accent}-300 [&_:is(p,li)_a]:no-underline [&_:is(p,li)_a]:bg-${accent}-500/10 [&_:is(p,li)_a]:border [&_:is(p,li)_a]:border-${accent}-500/30 [&_:is(p,li)_a]:px-2 [&_:is(p,li)_a]:py-[2px] [&_:is(p,li)_a]:rounded-md hover:[&_:is(p,li)_a]:bg-${accent}-500/20 hover:[&_:is(p,li)_a]:border-${accent}-500/50 [&_:is(p,li)_a]:transition-all
-                    [&_:is(p,li)_a]:after:content-['↗'] [&_:is(p,li)_a]:after:ml-1 [&_:is(p,li)_a]:after:font-sans [&_:is(p,li)_a]:after:text-[10px] [&_:is(p,li)_a]:after:opacity-70
+                    [&_:is(p,li)_a]:relative [&_:is(p,li)_a]:inline [&_:is(p,li)_a]:font-medium [&_:is(p,li)_a]:text-${accent}-300 [&_:is(p,li)_a]:no-underline [&_:is(p,li)_a]:bg-${accent}-500/10 [&_:is(p,li)_a]:border [&_:is(p,li)_a]:border-${accent}-500/30 [&_:is(p,li)_a]:px-2 [&_:is(p,li)_a]:py-[2px] [&_:is(p,li)_a]:rounded-md hover:[&_:is(p,li)_a]:bg-${accent}-500/20 hover:[&_:is(p,li)_a]:border-${accent}-500/50 [&_:is(p,li)_a]:transition
+                    [&_:is(p,li)_a]:after:content-['↗'] [&_:is(p,li)_a]:after:ml-1 [&_:is(p,li)_a]:after:font-sans [&_:is(p,li)_a]:after:text-micro [&_:is(p,li)_a]:after:opacity-70
                 `}>
                     {post.blocks.map((block, i) => renderBlock(block, i, accent))}
                 </div>

@@ -155,14 +155,14 @@ export function HeroDashboardMock() {
                 </div>
 
                 {/* Omnibar mock */}
-                <div className="hidden md:flex items-center gap-[var(--space-2)] px-[var(--space-3)] py-[var(--space-1)] rounded-md bg-[var(--btn-bg-disabled)] text-[10px] text-[var(--text-tertiary)] font-mono border border-[var(--btn-border-default)]">
+                <div className="hidden md:flex items-center gap-[var(--space-2)] px-[var(--space-3)] py-[var(--space-1)] rounded-md bg-[var(--btn-bg-disabled)] text-micro text-[var(--text-tertiary)] font-mono border border-[var(--btn-border-default)]">
                     <Lock className="w-3 h-3" />
                     <span>pragma.investments/dashboard</span>
                 </div>
 
                 <div className="flex items-center gap-[var(--space-2)]">
                     <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
-                    <span className="text-[10px] uppercase font-bold text-[var(--text-secondary)]">Live</span>
+                    <span className="text-micro uppercase font-bold text-[var(--text-secondary)]">En vivo</span>
                 </div>
             </div>
 

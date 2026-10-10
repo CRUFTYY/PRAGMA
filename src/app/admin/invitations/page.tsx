@@ -25,7 +25,7 @@ function ErrorBanner({ message, onClose }: { message: string; onClose: () => voi
     <div className="flex items-start gap-3 p-4 rounded-xl bg-red-950/60 border border-red-500/30 text-red-300">
       <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0 text-red-400" />
       <span className="text-sm flex-1">{message}</span>
-      <button onClick={onClose} className="text-red-400 hover:text-red-200">
+      <button aria-label="Cerrar" onClick={onClose} className="text-red-400 hover:text-red-200">
         <X className="w-4 h-4" />
       </button>
     </div>
@@ -163,7 +163,7 @@ export default function InvitationsPage() {
 
   if (loading) {
     return (
-      <div className="p-8 text-zinc-400 text-sm animate-pulse">Cargando códigos...</div>
+      <div className="p-8 text-zinc-400 text-sm animate-pulse">Cargando códigos…</div>
     )
   }
 
@@ -269,7 +269,7 @@ export default function InvitationsPage() {
 
               <div className="flex gap-2 pt-4">
                 <Button type="submit" className="flex-1" disabled={submitting}>
-                  {submitting ? 'Guardando...' : editingId ? 'Guardar cambios' : 'Crear código'}
+                  {submitting ? 'Guardando…' : editingId ? 'Guardar cambios' : 'Crear código'}
                 </Button>
                 <Button type="button" variant="outline" onClick={resetForm} className="flex-1" disabled={submitting}>
                   Cancelar
@@ -290,7 +290,7 @@ export default function InvitationsPage() {
                     <code className="text-lg font-mono font-bold text-emerald-400">{code.code}</code>
                     <button
                       onClick={() => copyToClipboard(code.code)}
-                      className="p-1 hover:bg-slate-700 rounded"
+                      className="touch-target p-1 hover:bg-slate-700 rounded"
                       title="Copiar enlace de referido"
                     >
                       {copiedCode === code.code

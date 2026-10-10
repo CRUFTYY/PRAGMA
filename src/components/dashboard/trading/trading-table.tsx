@@ -47,26 +47,26 @@ export function TradingTable({ trades }: { trades: CompletedTrade[] }) {
     )
 
     return (
-        <div className="bg-[#0A0A0B] border border-white/[0.06] rounded-2xl overflow-hidden">
+        <div className="bg-surface border border-white/[0.06] rounded-2xl overflow-hidden">
             <div className="px-5 py-4 border-b border-white/[0.05] flex items-center justify-between">
                 <div>
-                    <p className="text-[10px] uppercase tracking-[0.2em] font-black text-zinc-500">Historial de Operaciones</p>
-                    <p className="text-[11px] text-zinc-600 mt-0.5">{trades.length} operaciones completas</p>
+                    <p className="text-micro uppercase tracking-[0.2em] font-black text-zinc-500">Historial de Operaciones</p>
+                    <p className="text-micro text-zinc-500 mt-0.5">{trades.length} operaciones completas</p>
                 </div>
                 {totalPages > 1 && (
                     <div className="flex items-center gap-2">
                         <button
                             disabled={page === 0}
                             onClick={() => setPage(p => p - 1)}
-                            className="px-3 py-1.5 rounded-lg text-[10px] font-bold border border-white/[0.08] text-zinc-400 hover:text-white disabled:opacity-30 transition-colors"
+                            className="px-3 py-1.5 rounded-lg text-micro font-bold border border-white/[0.08] text-zinc-400 hover:text-white disabled:opacity-30 transition-colors"
                         >
                             ←
                         </button>
-                        <span className="text-[10px] text-zinc-500 font-mono">{page + 1} / {totalPages}</span>
+                        <span className="text-micro text-zinc-500 font-mono">{page + 1} / {totalPages}</span>
                         <button
                             disabled={page >= totalPages - 1}
                             onClick={() => setPage(p => p + 1)}
-                            className="px-3 py-1.5 rounded-lg text-[10px] font-bold border border-white/[0.08] text-zinc-400 hover:text-white disabled:opacity-30 transition-colors"
+                            className="px-3 py-1.5 rounded-lg text-micro font-bold border border-white/[0.08] text-zinc-400 hover:text-white disabled:opacity-30 transition-colors"
                         >
                             →
                         </button>
@@ -74,7 +74,7 @@ export function TradingTable({ trades }: { trades: CompletedTrade[] }) {
                 )}
             </div>
 
-            <div className="overflow-x-auto">
+            <div className="scroll-fade-x">
                 <table className="w-full text-xs min-w-[720px]">
                     <thead>
                         <tr className="border-b border-white/[0.05]">
@@ -92,7 +92,7 @@ export function TradingTable({ trades }: { trades: CompletedTrade[] }) {
                                     key={key}
                                     onClick={() => key !== 'direction' && toggleSort(key as SortKey)}
                                     className={cn(
-                                        'text-left px-4 py-3 text-[9px] uppercase tracking-[0.15em] text-zinc-600 font-black select-none',
+                                        'text-left px-4 py-3 text-micro uppercase tracking-[0.15em] text-zinc-500 font-black select-none',
                                         key !== 'direction' && 'cursor-pointer hover:text-zinc-400 transition-colors'
                                     )}
                                 >
@@ -119,13 +119,13 @@ export function TradingTable({ trades }: { trades: CompletedTrade[] }) {
                                 >
                                     <td className="px-4 py-3 font-mono text-zinc-400 whitespace-nowrap">
                                         {new Date(t.date).toLocaleDateString('es-ES', { day: '2-digit', month: 'short' })}
-                                        <span className="text-zinc-600 ml-1 text-[10px]">
+                                        <span className="text-zinc-500 ml-1 text-micro">
                                             {new Date(t.date).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}
                                         </span>
                                     </td>
                                     <td className="px-4 py-3 font-bold text-white">{t.asset}</td>
                                     <td className="px-4 py-3">
-                                        <span className={cn('px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-widest border', dir.color)}>
+                                        <span className={cn('px-2 py-0.5 rounded-full text-micro font-black uppercase tracking-widest border', dir.color)}>
                                             {dir.label}
                                         </span>
                                     </td>

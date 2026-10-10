@@ -13,7 +13,7 @@ export function StaticWidgetCard({ title, subtitle, action, children, className 
     return (
         <div
             className={cn(
-                "group relative flex flex-col h-full bg-[var(--widget-bg)] border border-[var(--widget-border)] rounded-[var(--widget-radius)] overflow-hidden transition-all duration-[var(--transition-base)] select-none shadow-[var(--widget-shadow)] backdrop-blur-sm hover:border-[var(--widget-border-hover)] hover:shadow-[var(--widget-shadow-hover)]",
+                "group relative flex flex-col h-full bg-[var(--widget-bg)] border border-[var(--widget-border)] rounded-[var(--widget-radius)] overflow-hidden transition duration-[var(--transition-base)] select-none shadow-[var(--widget-shadow)] backdrop-blur-sm hover:border-[var(--widget-border-hover)] hover:shadow-[var(--widget-shadow-hover)]",
                 className
             )}
         >
@@ -22,8 +22,8 @@ export function StaticWidgetCard({ title, subtitle, action, children, className 
                 <div className="flex items-center justify-between p-4 border-b border-[var(--widget-border)] bg-[var(--widget-header-bg)]">
                     <div className="flex items-center gap-4">
                         <div className="flex flex-col">
-                            <h3 className="text-sm font-bold text-white uppercase tracking-wider">{title}</h3>
-                            {subtitle && <span className="text-[9px] text-zinc-400 font-mono mt-0.5">{subtitle}</span>}
+                            <h2 className="text-sm font-bold text-white uppercase tracking-wider">{title}</h2>
+                            {subtitle && <span className="text-micro text-zinc-400 font-mono mt-0.5">{subtitle}</span>}
                         </div>
                         {action && <div>{action}</div>}
                     </div>

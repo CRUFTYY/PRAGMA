@@ -2,7 +2,6 @@
 
 import { createClient } from '@/lib/supabase'
 import { useState } from 'react'
-import { motion } from 'framer-motion'
 import { MagneticWrapper } from '@/components/ui/magnetic-wrapper'
 
 interface AuthButtonProps {
@@ -29,16 +28,14 @@ export default function AuthButton({ className, text }: AuthButtonProps) {
 
     return (
         <MagneticWrapper strength={0.2}>
-            <motion.button
+            <button
                 onClick={handleLogin}
                 disabled={loading}
-                whileHover={{ scale: loading ? 1 : 1.05 }}
-                whileTap={{ scale: loading ? 1 : 0.95 }}
-                transition={{ type: "spring", stiffness: 400, damping: 17 }}
-                className={className || "px-[var(--space-8)] py-[var(--space-3)] bg-white text-black font-semibold rounded-full hover:bg-zinc-200 hover:shadow-[0_0_20px_rgba(255,255,255,0.4)] transition-all duration-[var(--transition-base)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--btn-focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-black shadow-[var(--shadow-lg)] tracking-wide disabled:opacity-60 disabled:cursor-not-allowed"}
+                aria-busy={loading}
+                className={className || "min-h-12 px-[var(--space-8)] py-[var(--space-3)] bg-white text-black font-semibold rounded-full hover:bg-zinc-200 active:scale-[0.97] transition duration-[var(--transition-base)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black shadow-[var(--shadow-lg)] tracking-wide disabled:opacity-60 disabled:cursor-not-allowed"}
             >
-                {loading ? 'Conectando...' : (text || "Entrar con Google")}
-            </motion.button>
+                {loading ? 'Conectando…' : (text || "Entrar con Google")}
+            </button>
         </MagneticWrapper>
     )
 }

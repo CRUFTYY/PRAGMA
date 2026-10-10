@@ -189,7 +189,7 @@ const colorMap: Record<string, { badge: string; check: string; bg: string; glow:
 
 function CellValue({ value, checkClass }: { value: boolean | string; checkClass: string }) {
     if (value === true) return <Check className={`${checkClass} w-5 h-5`} />
-    if (value === false) return <X className="text-zinc-700 w-5 h-5" />
+    if (value === false) return <X className="text-zinc-500 w-5 h-5" />
     return <span className="text-xs text-zinc-400 text-center">{value}</span>
 }
 

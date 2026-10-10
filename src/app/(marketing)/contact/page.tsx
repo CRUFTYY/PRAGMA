@@ -16,15 +16,15 @@ function SubmitButton() {
     return (
         <button
             type="submit"
-            className="w-full bg-zinc-100 hover:bg-white text-black font-medium py-3 rounded-lg transition-all mt-6 disabled:opacity-80 disabled:cursor-not-allowed group relative overflow-hidden"
+            className="w-full bg-zinc-100 hover:bg-white text-black font-medium py-3 rounded-lg transition mt-6 disabled:opacity-80 disabled:cursor-not-allowed group relative overflow-hidden"
         >
             <span className="flex items-center justify-center gap-2 transition-transform duration-300 group-disabled:-translate-y-12">
                 Enviar mensaje
                 <Send className="w-4 h-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform duration-300" />
             </span>
             <div className="absolute inset-0 flex items-center justify-center gap-2 bg-zinc-300 transition-transform duration-300 translate-y-12 group-disabled:translate-y-0">
-                <span className="text-zinc-700 font-medium tracking-tight">Procesando...</span>
-                <Loader2 className="w-4 h-4 animate-spin text-zinc-700" />
+                <span className="text-zinc-500 font-medium tracking-tight">Procesando…</span>
+                <Loader2 className="w-4 h-4 animate-spin text-zinc-500" />
             </div>
         </button>
     )
@@ -168,7 +168,7 @@ export default function ContactPage() {
                                                         name="name"
                                                         required
                                                         maxLength={60}
-                                                        className="w-full h-[var(--input-height)] bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-md px-3 py-2 text-sm text-white placeholder:text-zinc-600 transition-[border-color,box-shadow,background-color] duration-[var(--transition-base)] hover:bg-[var(--input-bg-hover)] hover:border-[var(--input-border-hover)] focus-visible:outline-none focus-visible:border-[var(--input-border-focus)] focus-visible:shadow-[var(--input-focus-ring)]"
+                                                        className="w-full h-[var(--input-height)] bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-md px-3 py-2 text-sm text-white placeholder:text-zinc-500 transition-[border-color,box-shadow,background-color] duration-[var(--transition-base)] hover:bg-[var(--input-bg-hover)] hover:border-[var(--input-border-hover)] focus-visible:outline-none focus-visible:border-[var(--input-border-focus)] focus-visible:shadow-[var(--input-focus-ring)]"
                                                         placeholder="Tu nombre"
                                                     />
                                                     {state.errors?.name && <p className="text-red-400 text-xs mt-1">{state.errors.name[0]}</p>}
@@ -180,7 +180,7 @@ export default function ContactPage() {
                                                         name="email"
                                                         required
                                                         maxLength={100}
-                                                        className="w-full h-[var(--input-height)] bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-md px-3 py-2 text-sm text-white placeholder:text-zinc-600 transition-[border-color,box-shadow,background-color] duration-[var(--transition-base)] hover:bg-[var(--input-bg-hover)] hover:border-[var(--input-border-hover)] focus-visible:outline-none focus-visible:border-[var(--input-border-focus)] focus-visible:shadow-[var(--input-focus-ring)]"
+                                                        className="w-full h-[var(--input-height)] bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-md px-3 py-2 text-sm text-white placeholder:text-zinc-500 transition-[border-color,box-shadow,background-color] duration-[var(--transition-base)] hover:bg-[var(--input-bg-hover)] hover:border-[var(--input-border-hover)] focus-visible:outline-none focus-visible:border-[var(--input-border-focus)] focus-visible:shadow-[var(--input-focus-ring)]"
                                                         placeholder="tu@email.com"
                                                     />
                                                     {state.errors?.email && <p className="text-red-400 text-xs mt-1">{state.errors.email[0]}</p>}
@@ -194,7 +194,7 @@ export default function ContactPage() {
                                                     name="subject"
                                                     required
                                                     maxLength={120}
-                                                    className="w-full h-[var(--input-height)] bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-md px-3 py-2 text-sm text-white placeholder:text-zinc-600 transition-[border-color,box-shadow,background-color] duration-[var(--transition-base)] hover:bg-[var(--input-bg-hover)] hover:border-[var(--input-border-hover)] focus-visible:outline-none focus-visible:border-[var(--input-border-focus)] focus-visible:shadow-[var(--input-focus-ring)]"
+                                                    className="w-full h-[var(--input-height)] bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-md px-3 py-2 text-sm text-white placeholder:text-zinc-500 transition-[border-color,box-shadow,background-color] duration-[var(--transition-base)] hover:bg-[var(--input-bg-hover)] hover:border-[var(--input-border-hover)] focus-visible:outline-none focus-visible:border-[var(--input-border-focus)] focus-visible:shadow-[var(--input-focus-ring)]"
                                                     placeholder="Soporte Técnico"
                                                 />
                                                 {state.errors?.subject && <p className="text-red-400 text-xs mt-1">{state.errors.subject[0]}</p>}
@@ -207,7 +207,7 @@ export default function ContactPage() {
                                                     required
                                                     rows={4}
                                                     maxLength={2000}
-                                                    className="w-full min-h-[120px] bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-md px-3 py-2 text-sm text-white placeholder:text-zinc-600 transition-[border-color,box-shadow,background-color] duration-[var(--transition-base)] hover:bg-[var(--input-bg-hover)] hover:border-[var(--input-border-hover)] focus-visible:outline-none focus-visible:border-[var(--input-border-focus)] focus-visible:shadow-[var(--input-focus-ring)] resize-none"
+                                                    className="w-full min-h-[120px] bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-md px-3 py-2 text-sm text-white placeholder:text-zinc-500 transition-[border-color,box-shadow,background-color] duration-[var(--transition-base)] hover:bg-[var(--input-bg-hover)] hover:border-[var(--input-border-hover)] focus-visible:outline-none focus-visible:border-[var(--input-border-focus)] focus-visible:shadow-[var(--input-focus-ring)] resize-none"
                                                     placeholder="¿En qué te podemos ayudar?"
                                                 ></textarea>
                                                 {state.errors?.message && <p className="text-red-400 text-xs mt-1">{state.errors.message[0]}</p>}
@@ -218,7 +218,7 @@ export default function ContactPage() {
                                                     type="checkbox"
                                                     id="rgpd-consent"
                                                     required
-                                                    className="mt-1 w-4 h-4 bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded accent-emerald-500 focus:ring-emerald-500/50 transition-all cursor-pointer"
+                                                    className="mt-1 w-4 h-4 bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded accent-emerald-500 focus:ring-emerald-500/50 transition cursor-pointer"
                                                 />
                                                 <label htmlFor="rgpd-consent" className="text-xs text-zinc-400 cursor-pointer leading-relaxed">
                                                     He leído y acepto la <Link href="/privacy" className="text-blue-400 hover:text-blue-300 underline underline-offset-4 decoration-blue-500/30">Política de Privacidad</Link> y el consentimiento para el tratamiento de mis datos personales.

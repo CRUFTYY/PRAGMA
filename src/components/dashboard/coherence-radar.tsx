@@ -108,11 +108,11 @@ export function CoherenceRadar({ data }: CoherenceRadarProps) {
             {/* Score interpretation */}
             <div className="flex flex-col gap-2 px-2 pt-2 border-t border-[var(--widget-border)]">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
-                    <span className="text-[11px] text-[var(--text-tertiary)] uppercase tracking-widest font-bold shrink-0">Coherencia</span>
+                    <span className="text-micro text-[var(--text-tertiary)] uppercase tracking-widest font-bold shrink-0">Coherencia</span>
                     <span className={`text-sm font-bold font-mono shrink-0 ${scoreColor}`}>{score}/100</span>
-                    <span className="text-[11px] text-[var(--text-tertiary)]">— {scoreLabel}</span>
+                    <span className="text-micro text-[var(--text-tertiary)]">— {scoreLabel}</span>
                     {weakest && (
-                        <span className="text-[10px] text-[var(--text-tertiary)] bg-white/5 px-2 py-0.5 rounded-full shrink-0">
+                        <span className="text-micro text-[var(--text-tertiary)] bg-white/5 px-2 py-0.5 rounded-full shrink-0">
                             ↓ <span className="text-[var(--text-secondary)] font-medium">{weakest.subject}</span>
                         </span>
                     )}
@@ -120,15 +120,15 @@ export function CoherenceRadar({ data }: CoherenceRadarProps) {
                 
                 {lowRiskScore && (
                     <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-2 flex items-center gap-2 animate-in fade-in slide-in-from-top-1 duration-500">
-                        <span className="text-red-400 text-[11px] font-black uppercase tracking-widest shrink-0">ALERTA</span>
-                        <p className="text-[11px] text-red-300 font-medium leading-tight">Exceso de riesgo estructural.</p>
+                        <span className="text-red-400 text-micro font-black uppercase tracking-widest shrink-0">ALERTA</span>
+                        <p className="text-micro text-red-300 font-medium leading-tight">Exceso de riesgo estructural.</p>
                     </div>
                 )}
 
                 {lowDivScore && (
                     <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-2 flex items-center gap-2 animate-in fade-in slide-in-from-top-1 duration-500">
-                        <span className="text-amber-400 text-[11px] font-black uppercase tracking-widest shrink-0">ATENCIÓN</span>
-                        <p className="text-[11px] text-amber-300 font-medium leading-tight">Diversificación insuficiente: pocas posiciones y/o todos los activos del mismo tipo.</p>
+                        <span className="text-amber-400 text-micro font-black uppercase tracking-widest shrink-0">ATENCIÓN</span>
+                        <p className="text-micro text-amber-300 font-medium leading-tight">Diversificación insuficiente: pocas posiciones y/o todos los activos del mismo tipo.</p>
                     </div>
                 )}
             </div>

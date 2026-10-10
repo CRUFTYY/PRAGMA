@@ -71,8 +71,8 @@ export function ProDashboardClient({ goals: initialGoals, userId }: ProDashboard
         <div className="space-y-8 pb-16">
             {/* Header */}
             <motion.div {...fadeIn} transition={{ ...BASE_TRANSITION }} className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-[0_0_30px_rgba(99,102,241,0.4)]">
-                    <Sparkles className="w-6 h-6 text-white" />
+                <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
+                    <Sparkles className="w-6 h-6 text-emerald-400" />
                 </div>
                 <div>
                     <h1 className="text-2xl font-black text-white tracking-tight">PRO Hub</h1>
@@ -87,8 +87,8 @@ export function ProDashboardClient({ goals: initialGoals, userId }: ProDashboard
                 className="flex flex-wrap gap-2"
             >
                 {[
-                    { icon: Target, label: 'Objetivos Patrimoniales', color: 'text-indigo-400 bg-indigo-500/10 border-indigo-500/20' },
-                    { icon: Calculator, label: 'What-If Scenarios', color: 'text-violet-400 bg-violet-500/10 border-violet-500/20' },
+                    { icon: Target, label: 'Objetivos Patrimoniales', color: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20' },
+                    { icon: Calculator, label: 'What-If Scenarios', color: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20' },
                     { icon: Bell, label: 'Alertas Avanzadas', color: 'text-amber-400 bg-amber-500/10 border-amber-500/20' },
                 ].map(({ icon: Icon, label, color }) => (
                     <span key={label} className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-bold ${color}`}>
@@ -123,9 +123,9 @@ export function ProDashboardClient({ goals: initialGoals, userId }: ProDashboard
                 transition={{ ...BASE_TRANSITION, delay: 0.2 }}
                 className="p-5 rounded-2xl border border-dashed border-zinc-800 text-center"
             >
-                <Bell className="w-8 h-8 text-zinc-700 mx-auto mb-3" />
+                <Bell className="w-8 h-8 text-zinc-500 mx-auto mb-3" />
                 <p className="text-sm font-bold text-zinc-500">Alertas Avanzadas de Portfolio</p>
-                <p className="text-xs text-zinc-600 mt-1">
+                <p className="text-xs text-zinc-500 mt-1">
                     Configura alertas por valor total, concentración y drawdown — próximamente disponible en esta sección.
                 </p>
             </motion.div>

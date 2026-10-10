@@ -17,7 +17,7 @@ export function PrivacyMask({ value, className = '', blur = true }: PrivacyMaskP
 
     if (blur) {
         return (
-            <span className={`privacy-hidden-value filter blur-sm select-none transition-all duration-300 ${className}`}>
+            <span className={`privacy-hidden-value filter blur-sm select-none transition duration-300 ${className}`}>
                 {value}
             </span>
         )

@@ -56,7 +56,7 @@ export default async function AnalysisPage() {
             <div>
                 <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-white flex items-center gap-3">
                     Deep Argentina
-                    <span className="px-2 py-0.5 rounded text-[10px] bg-sky-500/20 text-sky-400 border border-sky-500/30 font-mono uppercase tracking-widest">PRO</span>
+                    <span className="px-2 py-0.5 rounded text-micro bg-sky-500/20 text-sky-400 border border-sky-500/30 font-mono uppercase tracking-widest">PRO</span>
                 </h1>
                 <p className="text-zinc-500 mt-1 text-sm">Herramientas avanzadas de arbitraje y localización de mercado.</p>
             </div>

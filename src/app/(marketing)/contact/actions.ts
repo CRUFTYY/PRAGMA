@@ -76,7 +76,7 @@ export async function submitContactForm(
             subject: `[PRAGMA.investments Contacto] ${data.name}: ${data.subject}`, // safe to use original for plain text headers
             text: `Recibiste un nuevo mensaje de contacto desde la plataforma PRAGMA.investments.\n\nNombre: ${data.name}\nEmail: ${data.email}\nAsunto: ${data.subject}\n\nMensaje:\n${data.message}`,
             html: `
-                <div style="font-family: 'Inter', Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; background-color: #0c0c0e; border: 1px solid #27272a; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.5);">
+                <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, sans-serif; max-width: 600px; margin: 0 auto; background-color: #0c0c0e; border: 1px solid #27272a; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.5);">
                     <div style="background-color: #18181b; padding: 24px 32px; border-bottom: 1px solid #27272a; display: flex; align-items: center;">
                         <h2 style="margin: 0; font-size: 20px; font-weight: 600; color: #fafafa; letter-spacing: -0.5px;">PRAGMA.investments<span style="color: #52525b; margin: 0 8px;">|</span><span style="color: #3b82f6; font-weight: 500;">Soporte Técnico</span></h2>
                     </div>

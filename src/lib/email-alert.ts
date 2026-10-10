@@ -56,7 +56,7 @@ function emailWrapper(badgeText: string, body: string, footerNote: string) {
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>PRAGMA.investments</title>
 </head>
-<body style="margin:0; padding:0; background:#09090b; font-family: Arial, Helvetica, sans-serif;">
+<body style="margin:0; padding:0; background:#09090b; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, sans-serif;">
 <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#09090b; padding: 40px 0;">
     <tr>
         <td align="center">

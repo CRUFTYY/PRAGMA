@@ -18,7 +18,7 @@ export function UserGrowthChart({ data }: Props) {
     if (data.every(d => d.usuarios === 0)) {
         return (
             <div className="flex-1 flex items-center justify-center border border-dashed border-white/10 rounded-2xl bg-white/5">
-                <span className="text-zinc-600 font-medium text-sm italic">Sin datos de registros aún</span>
+                <span className="text-zinc-500 font-medium text-sm italic">Sin datos de registros aún</span>
             </div>
         )
     }

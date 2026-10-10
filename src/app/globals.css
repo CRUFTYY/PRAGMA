@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
 @theme {
   --color-background: var(--background);
@@ -24,6 +25,28 @@
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
+
+  /* ── Type families (next/font variables set on <html>) ── */
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* ── Micro text: 11px floor (HIG legibility minimum), rem-based so it
+     follows the user's browser font size instead of ignoring it ── */
+  --text-micro: 0.6875rem;
+  --text-micro--line-height: 1rem;
+
+  /* ── zinc-500 lifted from #71717a (4.2:1 on #050505, fails AA) to a
+     same-hue gray that clears 4.5:1 on the app background and zinc-900
+     cards. Every secondary label in the product inherits the fix. ── */
+  --color-zinc-500: oklch(62% 0.016 286);
+
+  /* ── Surface scale (replaces scattered near-black hex values) ── */
+  --color-app: #050505;
+  --color-surface: #0a0a0a;
+  --color-surface-2: #121212;
+
+  /* ── Premium / PRO accent (replaces #FFD700 + indigo gradients) ── */
+  --color-premium: #fbbf24;
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -183,7 +206,10 @@
     --transition-fast: 150ms ease;
     --transition-base: 200ms ease;
     --transition-slow: 300ms ease-out;
-    --transition-spring: 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    /* Smooth deceleration, no overshoot (was a bounce curve) */
+    --transition-spring: 300ms var(--ease-out-expo);
     --gpu-transition: transform var(--transition-base), opacity var(--transition-base);
 
     /* ── Interactive State Tokens — Buttons ── */
@@ -218,7 +244,7 @@
     --tab-bg-default: transparent;
     --tab-bg-hover: rgba(255, 255, 255, 0.06);
     --tab-bg-active: rgba(255, 255, 255, 0.10);
-    --tab-text-default: #71717a;          /* zinc-500 */
+    --tab-text-default: #a1a1aa;          /* zinc-400 — WCAG AA sobre superficies oscuras */
     --tab-text-hover: #e4e4e7;            /* zinc-200 */
     --tab-text-active: #ffffff;
     --tab-shadow-active: 0 1px 3px rgba(0, 0, 0, 0.4), 0 0 8px rgba(255, 255, 255, 0.04);
@@ -278,7 +304,7 @@
     --text-primary: #ffffff;
     --text-secondary: #a1a1aa;           /* zinc-400 */
     --text-tertiary: #8b8b99;            /* custom — ~4.6:1 en #050505 — pasa WCAG AA */
-    --text-muted: #6b6b7a;              /* custom — ~3.6:1 — pasa para large text */
+    --text-muted: #85858f;              /* ~5.6:1 en #050505 — pasa WCAG AA en texto chico */
     --accent-positive: #34d399;          /* emerald-400 */
     --accent-negative: #f87171;          /* red-400 */
     --accent-info: #60a5fa;              /* blue-400 */
@@ -327,7 +353,7 @@
     background-color: #050505;
     color: #ffffff;
     line-height: 1.5;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -358,15 +384,95 @@
     line-height: var(--heading-line-height-sm);
   }
 
-  /* ── Touch Ergonomics overrides ── */
-  @media (hover: none) and (pointer: coarse) {
-    /* Desactivar hover en dispositivos táctiles */
-    .hover\:bg-white\/\[0\.05\]:hover,
-    .hover\:bg-white\/\[0\.03\]:hover,
-    .hover\:bg-white\/5:hover,
-    .hover\:text-white:hover {
-      /* Removemos forzados pero mantenemos transiciones tap fluidas */
-    }
+  /* ── Focus: every focusable element gets a visible brand ring by default.
+     Components that draw their own ring (focus-visible:ring-*) override it. ── */
+  :focus-visible {
+    outline: 2px solid rgba(52, 211, 153, 0.7);
+    outline-offset: 2px;
+  }
+
+  /* ── Data numerals: figures line up in columns ── */
+  table,
+  .font-mono {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── Touch: kill the 300ms tap highlight flash, keep taps crisp ── */
+  a,
+  button,
+  [role="button"] {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   UTILITIES — Safe areas, touch targets, scroll affordance
+   ═══════════════════════════════════════════════════════════ */
+
+/* iOS notch / Dynamic Island / home indicator (needs viewport-fit=cover) */
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@utility pl-safe {
+  padding-left: env(safe-area-inset-left, 0px);
+}
+@utility pr-safe {
+  padding-right: env(safe-area-inset-right, 0px);
+}
+@utility bottom-safe {
+  bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+}
+
+/* Invisible 44×44 hit area around small icon buttons (HIG minimum)
+   without changing their visual size. Lives in the components layer so a
+   positioning utility (absolute/fixed) on the same element still wins. */
+@layer components {
+  .touch-target {
+    position: relative;
+  }
+  .touch-target::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* Horizontal scroll affordance for wide tables: the edge that still hides
+   content fades out, driven by the scroll position itself (no JS, no
+   listeners). Tables that fit show no fade. Browsers without scroll-driven
+   animations simply scroll normally. */
+@property --fade-l {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fade-r {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes scroll-fade-x {
+  0% { --fade-l: 0px; --fade-r: 32px; }
+  6%, 94% { --fade-l: 32px; --fade-r: 32px; }
+  100% { --fade-l: 32px; --fade-r: 0px; }
+}
+@utility scroll-fade-x {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  @supports (animation-timeline: scroll()) {
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent 100%);
+    animation: scroll-fade-x linear both;
+    animation-timeline: scroll(x self);
   }
 }
 
@@ -462,43 +568,102 @@
   contain: layout style;
 }
 
-/* GPU hint for animated elements */
-[data-gpu-animated] {
-  will-change: transform, opacity;
-}
 
 /* ═══════════════════════════════════════════════════════════
    ACCESSIBILITY — REDUCED MOTION
    ═══════════════════════════════════════════════════════════ */
 
+/* Movement is removed, feedback is kept: colour/opacity changes still
+   fade so state changes stay legible; transforms, slides and loops stop.
+   Spinners keep turning because they communicate "working". */
 @media (prefers-reduced-motion: reduce) {
-
   *,
   ::before,
   ::after {
     animation-delay: -1ms !important;
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
-    background-attachment: initial !important;
     scroll-behavior: auto !important;
+    transition-property: color, background-color, border-color, outline-color, opacity, box-shadow !important;
+    transition-duration: 150ms !important;
     transition-delay: 0s !important;
-    transition-duration: 0s !important;
   }
+
+  .animate-spin {
+    animation-duration: 1s !important;
+    animation-iteration-count: infinite !important;
+  }
+
+  .animate-pulse {
+    animation: none !important;
+    opacity: 0.7;
+  }
+
+  .animate-ping {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+
+  /* Scroll-linked, not autonomous motion: keep it */
+  .scroll-fade-x {
+    animation-delay: 0s !important;
+    animation-duration: auto !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   PERFORMANCE — LITE RENDERING MODE
+   <html class="perf-lite"> is set before first paint by the inline probe
+   in app/layout.tsx when the browser renders without a real GPU
+   (hardware acceleration off, SwiftShader/llvmpipe, Save-Data, ≤2 cores).
+   Everything here keeps the design intact and swaps only effects that
+   repaint large areas on the CPU every frame.
+   ═══════════════════════════════════════════════════════════ */
+
+/* Live backdrop blur on sticky/fixed layers is re-rendered on every
+   scroll frame; replace it with a near-opaque surface. */
+.perf-lite :is(.sticky, .fixed)[class*="backdrop-blur"],
+.perf-lite [data-sticky-glass] {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background-color: rgb(5 5 5 / 0.94) !important;
+}
+
+/* Modal scrims: darker scrim instead of blurring the whole page */
+.perf-lite .fixed.inset-0[class*="backdrop-blur"] {
+  background-color: rgb(0 0 0 / 0.78) !important;
+}
+
+/* Decorative ambient glows: huge blur filters on absolutely positioned
+   blobs. Content blurs (e.g. privacy mode) are inline, so they stay. */
+.perf-lite [data-ambient],
+.perf-lite :is([class^="blur-"], [class*=" blur-"]):where(.absolute, .fixed),
+.perf-lite .animate-ping {
+  display: none !important;
+}
+
+.perf-lite .overlay-blur::after {
+  backdrop-filter: none;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+/* Skeleton pulses breathe slower (fewer repaints); spinners untouched */
+.perf-lite .animate-pulse {
+  animation-duration: 2.4s;
 }
 
 /* ═══════════════════════════════════════════════════════════
    NUMBER TICKER — Odómetro parcial
    ═══════════════════════════════════════════════════════════ */
 @keyframes digit-roll-in {
+  /* transform + opacity only: animating filter repaints on the CPU */
   0% {
     transform: translateY(60%);
     opacity: 0;
-    filter: blur(2px);
   }
   100% {
     transform: translateY(0);
     opacity: 1;
-    filter: blur(0px);
   }
 }
 

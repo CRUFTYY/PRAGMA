@@ -16,7 +16,7 @@ export default function Error({
     return (
         <div className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-black text-white">
             <div className="text-center px-6">
-                <p className="text-7xl font-extrabold text-zinc-700 mb-4">500</p>
+                <p className="text-7xl font-extrabold text-zinc-500 mb-4">500</p>
                 <h1 className="text-2xl font-bold mb-2">Algo salió mal</h1>
                 <p className="text-zinc-400 mb-8 max-w-sm mx-auto">
                     Ocurrió un error inesperado. Podés intentarlo de nuevo o volver al inicio.

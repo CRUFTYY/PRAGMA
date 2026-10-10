@@ -142,8 +142,9 @@ export function NumberTicker({ value, currency, isPrivacy, decimals = 0, classNa
         <span
             className={className}
             style={{ fontVariantNumeric: 'tabular-nums', display: 'inline-flex' }}
-            aria-label={formatted}
         >
+            <span className="sr-only">{formatted}</span>
+            <span aria-hidden="true" style={{ display: 'inline-flex' }}>
             {displayChars.map((item) => {
                 const isDigit = /\d/.test(item.char)
                 
@@ -165,14 +166,14 @@ export function NumberTicker({ value, currency, isPrivacy, decimals = 0, classNa
                         key={item.key}
                         style={{
                             display: 'inline-block',
-                            animation: 'digit-roll-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-                            willChange: 'transform, opacity'
+                            animation: 'digit-roll-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards'
                         }}
                     >
                         {item.char}
                     </span>
                 )
             })}
+            </span>
         </span>
     )
 }

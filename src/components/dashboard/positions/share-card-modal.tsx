@@ -6,6 +6,7 @@ import { X, Loader2, CheckCircle2 } from 'lucide-react'
 import { SerializedAssetPosition } from '@/lib/finance'
 import { ShareCard, CardVariant } from './share-card'
 import { cleanSymbol } from '@/lib/utils'
+import { useDialogA11y } from '@/hooks/use-dialog-a11y'
 
 // ── dataURL → Blob without fetch() (CSP-safe, pure memory operation) ──────────
 function dataUrlToBlob(dataUrl: string): Blob {
@@ -150,6 +151,8 @@ export function ShareCardModal({ isOpen, onClose, position, isHistorical, userNa
     const variants: CardVariant[] = ['roi', 'ganancia']
     const sharedCardProps = { position, isHistorical, variant, userName, showLogo }
 
+    const dialogRef = useDialogA11y<HTMLDivElement>(isOpen, onClose)
+
     return (
         <AnimatePresence>
             {isOpen && (
@@ -188,8 +191,10 @@ export function ShareCardModal({ isOpen, onClose, position, isHistorical, userNa
                         initial={{ opacity: 0, scale: 0.90, y: 24 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.90, y: 24 }}
-                        transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                        transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
                         className="fixed inset-0 z-50 flex items-center justify-center p-4"
+                        onClick={onClose}
+                        ref={dialogRef}
                         role="dialog"
                         aria-modal="true"
                         aria-label="Compartir posición"
@@ -203,7 +208,7 @@ export function ShareCardModal({ isOpen, onClose, position, isHistorical, userNa
                                 id="share-modal-close"
                                 onClick={onClose}
                                 aria-label="Cerrar"
-                                className="absolute top-4 right-4 z-10 w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.12] flex items-center justify-center text-zinc-400 hover:text-white transition-all duration-200"
+                                className="touch-target absolute top-4 right-4 z-10 w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.12] flex items-center justify-center text-zinc-400 hover:text-white transition duration-200"
                             >
                                 <X className="w-3.5 h-3.5" />
                             </button>
@@ -227,7 +232,7 @@ export function ShareCardModal({ isOpen, onClose, position, isHistorical, userNa
                                         key={v}
                                         onClick={() => setVariant(v)}
                                         aria-label={v === 'roi' ? 'Modo ROI' : 'Modo Ganancia'}
-                                        className={`rounded-full transition-all duration-300 ${
+                                        className={`rounded-full transition duration-300 ${
                                             v === variant
                                                 ? 'w-5 h-[6px] bg-white'
                                                 : 'w-[6px] h-[6px] bg-white/20 hover:bg-white/35'
@@ -243,7 +248,7 @@ export function ShareCardModal({ isOpen, onClose, position, isHistorical, userNa
                                         key={v}
                                         id={`share-tab-${v}`}
                                         onClick={() => setVariant(v)}
-                                        className={`flex-1 py-3 rounded-2xl text-[13px] font-bold transition-all duration-200 ${
+                                        className={`flex-1 py-3 rounded-2xl text-[13px] font-bold transition duration-200 ${
                                             variant === v
                                                 ? 'bg-white text-black shadow-[0_2px_12px_rgba(255,255,255,0.08)]'
                                                 : 'bg-white/[0.05] text-zinc-400 hover:text-white hover:bg-white/[0.09]'
@@ -261,17 +266,17 @@ export function ShareCardModal({ isOpen, onClose, position, isHistorical, userNa
                                     role="switch"
                                     aria-checked={showLogo}
                                     onClick={() => setShowLogo(v => !v)}
-                                    className={`relative inline-flex h-5 w-9 items-center rounded-full border transition-all duration-300 ${
+                                    className={`relative inline-flex h-5 w-9 items-center rounded-full border transition duration-300 ${
                                         showLogo
                                             ? 'bg-emerald-500/20 border-emerald-500/30'
                                             : 'bg-white/[0.05] border-white/[0.08]'
                                     }`}
                                 >
-                                    <span className={`inline-block h-3.5 w-3.5 rounded-full transition-all duration-300 ${
+                                    <span className={`inline-block h-3.5 w-3.5 rounded-full transition duration-300 ${
                                         showLogo ? 'translate-x-[18px] bg-emerald-400' : 'translate-x-[2px] bg-zinc-500'
                                     }`} />
                                 </button>
-                                <span className="text-[10px] font-semibold text-zinc-500 uppercase tracking-widest">
+                                <span className="text-micro font-semibold text-zinc-500 uppercase tracking-widest">
                                     Logo del activo / empresa
                                 </span>
                             </div>
@@ -314,7 +319,7 @@ export function ShareCardModal({ isOpen, onClose, position, isHistorical, userNa
 
                             {/* ── Footer ───────────────────────────────────── */}
                             <div className="pb-7 text-center">
-                                <p className="text-[10px] text-zinc-600 font-medium tracking-wide">
+                                <p className="text-micro text-zinc-500 font-medium tracking-wide">
                                     Guardá la imagen y compartila en tus redes sociales
                                 </p>
                             </div>
@@ -342,7 +347,7 @@ function ActionBtn({
                 id={id}
                 onClick={onClick}
                 aria-label={label}
-                className="w-12 h-12 rounded-full bg-white/[0.07] hover:bg-white/[0.13] border border-white/[0.08] flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95"
+                className="w-12 h-12 rounded-full bg-white/[0.07] hover:bg-white/[0.13] border border-white/[0.08] flex items-center justify-center transition duration-200 hover:scale-105 active:scale-95"
             >
                 {state === 'loading'
                     ? <Loader2 className="w-5 h-5 text-white animate-spin" />
@@ -351,7 +356,7 @@ function ActionBtn({
                     : icon
                 }
             </button>
-            <span className="text-[9px] text-zinc-500 font-semibold uppercase tracking-widest">{label}</span>
+            <span className="text-micro text-zinc-500 font-semibold uppercase tracking-widest">{label}</span>
         </div>
     )
 }

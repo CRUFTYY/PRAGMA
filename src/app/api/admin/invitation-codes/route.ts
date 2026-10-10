@@ -2,8 +2,8 @@ import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase-server'
 import prisma from '@/lib/prisma'
 import { Prisma } from '@prisma/client'
+import { ADMIN_EMAIL } from '@/lib/admin'
 
-const ADMIN_EMAIL = 'crufty01@gmail.com'
 
 function prismaErrorMessage(error: unknown): { message: string; status: number } {
   if (error instanceof Prisma.PrismaClientKnownRequestError) {

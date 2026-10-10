@@ -30,7 +30,7 @@ export function PortfolioFilter({
         <div className="relative w-max" ref={dropdownRef}>
             <button 
                 onClick={() => setIsOpen(!isOpen)}
-                className={`flex items-center justify-between gap-8 bg-[#18181B] border transition-colors rounded-xl px-4 py-3 min-w-[280px] hover:bg-[#202025] ${isOpen ? 'border-zinc-700' : 'border-zinc-800'}`}
+                className={`flex items-center justify-between gap-8 bg-zinc-900 border transition-colors rounded-xl px-4 py-3 min-w-[280px] hover:bg-[#202025] ${isOpen ? 'border-zinc-700' : 'border-zinc-800'}`}
             >
                 <span className="text-sm font-semibold text-white">
                     {validPortfolioId ? selectedName : 'Portafolio Principal'}
@@ -45,9 +45,9 @@ export function PortfolioFilter({
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -5 }}
                         transition={{ duration: 0.15 }}
-                        className="absolute z-50 top-[calc(100%+8px)] left-0 w-full bg-[#18181B] border border-zinc-800 shadow-2xl rounded-xl py-3 overflow-hidden"
+                        className="absolute z-50 top-[calc(100%+8px)] left-0 w-full bg-zinc-900 border border-zinc-800 shadow-2xl rounded-xl py-3 overflow-hidden"
                     >
-                        <div className="px-4 py-2 text-[9px] uppercase tracking-widest font-bold text-zinc-400 mb-1">
+                        <div className="px-4 py-2 text-micro uppercase tracking-widest font-bold text-zinc-400 mb-1">
                             Portafolios
                         </div>
                         
@@ -79,7 +79,7 @@ export function PortfolioFilter({
                         </div>
 
                         <div className="mt-3 pt-4 pb-1 border-t border-zinc-800/80">
-                            <div className="px-4 py-2 text-[9px] uppercase tracking-widest font-bold text-zinc-400 mb-1">
+                            <div className="px-4 py-2 text-micro uppercase tracking-widest font-bold text-zinc-400 mb-1">
                                 Clases de Activos
                             </div>
                             <div className="flex flex-col gap-1 px-3">

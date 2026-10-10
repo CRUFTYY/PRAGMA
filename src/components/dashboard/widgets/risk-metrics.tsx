@@ -35,7 +35,7 @@ export function RiskMetrics({ data }: RiskMetricsProps) {
     return (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {/* ALPHA */}
-            <div className="bg-[var(--widget-bg)] border border-[var(--widget-border)] p-[var(--card-padding)] rounded-xl flex flex-col gap-1 transition-all duration-[var(--transition-base)] hover:border-[var(--widget-border-hover)] hover:shadow-[var(--widget-shadow-hover)] hover:-translate-y-0.5">
+            <div className="bg-[var(--widget-bg)] border border-[var(--widget-border)] p-[var(--card-padding)] rounded-xl flex flex-col gap-1 transition duration-[var(--transition-base)] hover:border-[var(--widget-border-hover)] hover:shadow-[var(--widget-shadow-hover)] hover:-translate-y-0.5">
                 <Popover>
                     <PopoverTrigger asChild>
                         <button type="button" className="text-[var(--text-tertiary)] text-xs font-bold uppercase tracking-wider flex items-center gap-1 cursor-pointer hover:text-[var(--text-secondary)] transition-colors duration-[var(--transition-base)] bg-transparent border-none p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 rounded-sm">
@@ -53,7 +53,7 @@ export function RiskMetrics({ data }: RiskMetricsProps) {
             </div>
 
             {/* SHARPE */}
-            <div className="bg-[var(--widget-bg)] border border-[var(--widget-border)] p-[var(--card-padding)] rounded-xl flex flex-col gap-1 transition-all duration-[var(--transition-base)] hover:border-[var(--widget-border-hover)] hover:shadow-[var(--widget-shadow-hover)] hover:-translate-y-0.5">
+            <div className="bg-[var(--widget-bg)] border border-[var(--widget-border)] p-[var(--card-padding)] rounded-xl flex flex-col gap-1 transition duration-[var(--transition-base)] hover:border-[var(--widget-border-hover)] hover:shadow-[var(--widget-shadow-hover)] hover:-translate-y-0.5">
                 <Popover>
                     <PopoverTrigger asChild>
                         <button type="button" className="text-[var(--text-tertiary)] text-xs font-bold uppercase tracking-wider flex items-center gap-1 cursor-pointer hover:text-[var(--text-secondary)] transition-colors duration-[var(--transition-base)] bg-transparent border-none p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 rounded-sm">
@@ -73,7 +73,7 @@ export function RiskMetrics({ data }: RiskMetricsProps) {
             </div>
 
             {/* VOLATILITY */}
-            <div className="bg-[var(--widget-bg)] border border-[var(--widget-border)] p-[var(--card-padding)] rounded-xl flex flex-col gap-1 transition-all duration-[var(--transition-base)] hover:border-[var(--widget-border-hover)] hover:shadow-[var(--widget-shadow-hover)] hover:-translate-y-0.5">
+            <div className="bg-[var(--widget-bg)] border border-[var(--widget-border)] p-[var(--card-padding)] rounded-xl flex flex-col gap-1 transition duration-[var(--transition-base)] hover:border-[var(--widget-border-hover)] hover:shadow-[var(--widget-shadow-hover)] hover:-translate-y-0.5">
                 <Popover>
                     <PopoverTrigger asChild>
                         <button type="button" className="text-[var(--text-tertiary)] text-xs font-bold uppercase tracking-wider flex items-center gap-1 cursor-pointer hover:text-[var(--text-secondary)] transition-colors duration-[var(--transition-base)] bg-transparent border-none p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 rounded-sm">
@@ -93,7 +93,7 @@ export function RiskMetrics({ data }: RiskMetricsProps) {
             </div>
 
             {/* DRAWDOWN */}
-            <div className="bg-[var(--widget-bg)] border border-[var(--widget-border)] p-[var(--card-padding)] rounded-xl flex flex-col gap-1 transition-all duration-[var(--transition-base)] hover:border-[var(--widget-border-hover)] hover:shadow-[var(--widget-shadow-hover)] hover:-translate-y-0.5">
+            <div className="bg-[var(--widget-bg)] border border-[var(--widget-border)] p-[var(--card-padding)] rounded-xl flex flex-col gap-1 transition duration-[var(--transition-base)] hover:border-[var(--widget-border-hover)] hover:shadow-[var(--widget-shadow-hover)] hover:-translate-y-0.5">
                 <Popover>
                     <PopoverTrigger asChild>
                         <button type="button" className="text-[var(--text-tertiary)] text-xs font-bold uppercase tracking-wider flex items-center gap-1 cursor-pointer hover:text-[var(--text-secondary)] transition-colors duration-[var(--transition-base)] bg-transparent border-none p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 rounded-sm">

@@ -19,7 +19,7 @@ function BondRow({ bond, price }: BondRowProps) {
             <td className="py-4 px-6">
                 <div className="flex flex-col">
                     <span className="text-sm font-bold text-white group-hover:text-emerald-400 transition-colors">{bond.symbol}</span>
-                    <span className="text-[10px] text-zinc-500 uppercase tracking-tighter">{bond.name}</span>
+                    <span className="text-micro text-zinc-500 uppercase tracking-tighter">{bond.name}</span>
                 </div>
             </td>
             <td className="py-4 px-6 text-right">
@@ -39,7 +39,7 @@ function BondRow({ bond, price }: BondRowProps) {
                 </span>
             </td>
             <td className="py-4 px-6 text-center">
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-zinc-400 font-medium">
+                <span className="text-micro px-2 py-0.5 rounded-full bg-white/5 text-zinc-400 font-medium">
                     {bond.nextPaymentDate}
                 </span>
             </td>
@@ -95,7 +95,7 @@ export default async function BondsPage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="p-6 rounded-2xl bg-[#0A0A0A] border border-white/5 shadow-2xl relative overflow-hidden group">
+                <div className="p-6 rounded-2xl bg-surface border border-white/5 shadow-2xl relative overflow-hidden group">
                     <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
                         <TrendingUp className="w-12 h-12" />
                     </div>
@@ -103,7 +103,7 @@ export default async function BondsPage() {
                     <h3 className="text-2xl font-black text-white">{bestBond?.bond.symbol || 'AL30D'}</h3>
                     <p className="text-sm text-emerald-400 mt-2 font-medium">+{bestBond?.tir.toFixed(1) || '42.5'}% Yield Est.</p>
                 </div>
-                <div className="p-6 rounded-2xl bg-[#0A0A0A] border border-white/5 shadow-2xl relative overflow-hidden group">
+                <div className="p-6 rounded-2xl bg-surface border border-white/5 shadow-2xl relative overflow-hidden group">
                     <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
                         <DollarSign className="w-12 h-12" />
                     </div>
@@ -111,7 +111,7 @@ export default async function BondsPage() {
                     <h3 className="text-2xl font-black text-white">{avgParity.toFixed(2)}%</h3>
                     <p className="text-sm text-zinc-500 mt-2 font-medium">Riesgo Soberano</p>
                 </div>
-                <div className="p-6 rounded-2xl bg-[#0A0A0A] border border-white/5 shadow-2xl relative overflow-hidden group">
+                <div className="p-6 rounded-2xl bg-surface border border-white/5 shadow-2xl relative overflow-hidden group">
                     <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
                         <Wallet className="w-12 h-12" />
                     </div>
@@ -121,17 +121,17 @@ export default async function BondsPage() {
                 </div>
             </div>
 
-            <div className="rounded-3xl border border-white/5 bg-[#0A0A0A] shadow-2xl overflow-hidden backdrop-blur-xl">
-                <div className="overflow-x-auto">
+            <div className="rounded-3xl border border-white/5 bg-surface shadow-2xl overflow-hidden backdrop-blur-xl">
+                <div className="scroll-fade-x">
                     <table className="w-full text-left border-collapse">
                         <thead>
                             <tr className="border-b border-white/5 bg-white/[0.01]">
-                                <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-zinc-500">Activo</th>
-                                <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-zinc-500 text-right">Precio</th>
-                                <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-zinc-500 text-right">TIR (%)</th>
-                                <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-zinc-500 text-right">Paridad</th>
-                                <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-zinc-500 text-center">Próximo Pago</th>
-                                <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-zinc-500 text-right">Vencimiento</th>
+                                <th className="py-4 px-6 text-micro font-black uppercase tracking-widest text-zinc-500">Activo</th>
+                                <th className="py-4 px-6 text-micro font-black uppercase tracking-widest text-zinc-500 text-right">Precio</th>
+                                <th className="py-4 px-6 text-micro font-black uppercase tracking-widest text-zinc-500 text-right">TIR (%)</th>
+                                <th className="py-4 px-6 text-micro font-black uppercase tracking-widest text-zinc-500 text-right">Paridad</th>
+                                <th className="py-4 px-6 text-micro font-black uppercase tracking-widest text-zinc-500 text-center">Próximo Pago</th>
+                                <th className="py-4 px-6 text-micro font-black uppercase tracking-widest text-zinc-500 text-right">Vencimiento</th>
                             </tr>
                         </thead>
                         <tbody>

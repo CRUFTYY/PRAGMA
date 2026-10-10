@@ -33,7 +33,7 @@ function InputField({
                     const raw = e.target.value
                     onChange(raw === '' ? '' : parseFloat(raw))
                 }}
-                className="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                className="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             />
             <p className="text-xs text-zinc-500">{hint}</p>
         </div>
@@ -162,7 +162,7 @@ export function ImplicitExchangeClient() {
                             <button
                                 key={opt.value}
                                 onClick={() => setReferenceCurrency(opt.value)}
-                                className={`px-4 py-1.5 rounded-full text-xs font-semibold border transition-all duration-200 ${
+                                className={`px-4 py-1.5 rounded-full text-xs font-semibold border transition duration-200 ${
                                     referenceCurrency === opt.value
                                         ? 'bg-emerald-500 border-emerald-500 text-black'
                                         : 'bg-transparent border-zinc-700 text-zinc-400 hover:border-zinc-500 hover:text-white'

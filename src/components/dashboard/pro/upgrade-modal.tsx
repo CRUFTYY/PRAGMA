@@ -49,7 +49,7 @@ export function UpgradeModal({ open, onOpenChange }: UpgradeModalProps) {
         setLoading(true)
         try {
             // Redirigir a la página de pricing/checkout de la app
-            toast.loading('Preparando pasarela de pago segura...')
+            toast.loading('Preparando pasarela de pago segura…')
             router.push('/pricing')
             onOpenChange(false)
         } catch (error) {
@@ -62,17 +62,17 @@ export function UpgradeModal({ open, onOpenChange }: UpgradeModalProps) {
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-w-2xl bg-zinc-950/95 backdrop-blur-2xl border border-zinc-800/80 text-white shadow-[0_0_50px_-12px_rgba(99,102,241,0.25)] rounded-2xl overflow-hidden p-0 sm:max-w-2xl">
+            <DialogContent className="max-w-2xl bg-zinc-950/95 backdrop-blur-2xl border border-zinc-800/80 text-white rounded-2xl overflow-hidden p-0 sm:max-w-2xl">
                 
                 {/* Glowing Aura Effect */}
-                <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-500/10 via-transparent to-transparent z-0" />
+                <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-emerald-500/10 via-transparent to-transparent z-0" />
 
                 <div className="relative z-10 grid grid-cols-1 md:grid-cols-5 h-full">
                     
                     {/* Left: Benefits breakdown */}
                     <div className="md:col-span-3 p-6 border-b md:border-b-0 md:border-r border-zinc-800/60 flex flex-col justify-between">
                         <div>
-                            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/25 text-indigo-400 text-[10px] font-bold uppercase tracking-wider mb-4 animate-pulse">
+                            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-micro font-bold uppercase tracking-wider mb-4 animate-pulse">
                                 <Sparkles className="w-3.5 h-3.5" />
                                 Desbloquea PRAGMA PRO
                             </div>
@@ -88,21 +88,21 @@ export function UpgradeModal({ open, onOpenChange }: UpgradeModalProps) {
                             <div className="mt-6 space-y-4 max-h-[300px] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-zinc-800">
                                 {PRO_BENEFITS.map((benefit, index) => (
                                     <div key={index} className="flex gap-3 items-start">
-                                        <div className="p-1 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 mt-0.5">
+                                        <div className="p-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 mt-0.5">
                                             <Check className="w-3.5 h-3.5" />
                                         </div>
                                         <div>
                                             <h4 className="text-xs font-black text-zinc-100">{benefit.title}</h4>
-                                            <p className="text-[11px] text-zinc-400 leading-normal mt-0.5">{benefit.desc}</p>
+                                            <p className="text-micro text-zinc-400 leading-normal mt-0.5">{benefit.desc}</p>
                                         </div>
                                     </div>
                                 ))}
                             </div>
                         </div>
 
-                        <div className="pt-4 mt-4 border-t border-zinc-800/40 flex items-center justify-between text-[10px] text-zinc-500">
+                        <div className="pt-4 mt-4 border-t border-zinc-800/40 flex items-center justify-between text-micro text-zinc-500">
                             <span className="flex items-center gap-1">
-                                <Shield className="w-3 h-3 text-indigo-400" /> Transacción Segura
+                                <Shield className="w-3 h-3 text-emerald-400" /> Transacción Segura
                             </span>
                             <span className="flex items-center gap-1 cursor-pointer hover:text-zinc-300">
                                 <HelpCircle className="w-3 h-3" /> Soporte Preferencial
@@ -118,7 +118,7 @@ export function UpgradeModal({ open, onOpenChange }: UpgradeModalProps) {
                                     type="button"
                                     onClick={() => setBillingCycle('monthly')}
                                     className={cn(
-                                        "flex-1 py-1.5 rounded-lg text-xs font-bold transition-all",
+                                        "flex-1 py-1.5 rounded-lg text-xs font-bold transition",
                                         billingCycle === 'monthly'
                                             ? 'bg-zinc-800 text-white shadow-sm'
                                             : 'text-zinc-500 hover:text-zinc-300'
@@ -130,22 +130,22 @@ export function UpgradeModal({ open, onOpenChange }: UpgradeModalProps) {
                                     type="button"
                                     onClick={() => setBillingCycle('quarterly')}
                                     className={cn(
-                                        "flex-1 py-1.5 rounded-lg text-xs font-bold transition-all relative",
+                                        "flex-1 py-1.5 rounded-lg text-xs font-bold transition relative",
                                         billingCycle === 'quarterly'
-                                            ? 'bg-indigo-600 text-white shadow-sm'
+                                            ? 'bg-emerald-500 text-zinc-950 shadow-sm'
                                             : 'text-zinc-500 hover:text-zinc-300'
                                     )}
                                 >
                                     Trimestral
-                                    <span className="absolute -top-2.5 -right-1.5 bg-amber-500 text-[8px] font-black text-zinc-950 px-1 py-0.5 rounded-full uppercase tracking-wider animate-bounce">
+                                    <span className="absolute -top-2.5 -right-1.5 bg-amber-500 text-micro font-black text-zinc-950 px-1 py-0.5 rounded-full uppercase tracking-wider">
                                         -20%
                                     </span>
                                 </button>
                             </div>
 
                             <div className="p-5 rounded-2xl bg-zinc-900/80 border border-zinc-800/80 flex flex-col items-center justify-center text-center relative overflow-hidden group">
-                                <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
-                                <span className="text-[10px] font-black text-amber-400 uppercase tracking-widest leading-none">PRAGMA PRO</span>
+                                <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
+                                <span className="text-micro font-black text-amber-400 uppercase tracking-widest leading-none">PRAGMA PRO</span>
                                 
                                 <div className="mt-4 flex items-baseline justify-center font-mono">
                                     <span className="text-3xl font-black text-white">$</span>
@@ -155,7 +155,7 @@ export function UpgradeModal({ open, onOpenChange }: UpgradeModalProps) {
                                     <span className="text-xs text-zinc-500 ml-1">/mes</span>
                                 </div>
 
-                                <p className="text-[10px] text-zinc-500 mt-2 font-medium">
+                                <p className="text-micro text-zinc-500 mt-2 font-medium">
                                     {billingCycle === 'monthly' 
                                         ? 'Cobrado mensualmente. Cancela cuando quieras.' 
                                         : 'Facturado trimestralmente ($72). Ahorra $12 anuales.'}
@@ -168,13 +168,13 @@ export function UpgradeModal({ open, onOpenChange }: UpgradeModalProps) {
                                 type="button"
                                 onClick={handleSubscribe}
                                 disabled={loading}
-                                className="w-full flex items-center justify-center gap-2 py-3 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold rounded-xl text-sm transition-all shadow-[0_4px_20px_-4px_rgba(99,102,241,0.5)] active:scale-[0.98]"
+                                className="w-full flex items-center justify-center gap-2 py-3 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold rounded-xl text-sm transition shadow-[0_4px_20px_-4px_rgba(99,102,241,0.5)] active:scale-[0.98]"
                             >
                                 Suscribirme Ahora
                                 <ArrowRight className="w-4 h-4" />
                             </button>
 
-                            <p className="text-[9px] text-zinc-500 text-center leading-normal">
+                            <p className="text-micro text-zinc-500 text-center leading-normal">
                                 Al suscribirte aceptas nuestros Términos de Servicio. No hay contratos forzosos. Cancela online en 1 clic.
                             </p>
                         </div>

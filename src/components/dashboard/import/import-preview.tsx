@@ -29,7 +29,7 @@ export function ImportPreview({ data, onConfirm, onCancel, isUploading }: Import
                     <button
                         onClick={onConfirm}
                         disabled={isUploading}
-                        className="px-[var(--space-6)] py-[var(--space-2)] rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm transition-all duration-[var(--transition-base)] shadow-[var(--shadow-lg)] shadow-blue-500/20 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-[var(--space-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--btn-focus-ring)]"
+                        className="px-[var(--space-6)] py-[var(--space-2)] rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm transition duration-[var(--transition-base)] shadow-[var(--shadow-lg)] shadow-blue-500/20 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-[var(--space-2)] focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)]"
                     >
                         {isUploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
                         Confirmar e Importar
@@ -37,7 +37,7 @@ export function ImportPreview({ data, onConfirm, onCancel, isUploading }: Import
                 </div>
             </div>
 
-            <div className="border border-[var(--widget-border)] rounded-[var(--widget-radius)] overflow-hidden bg-[var(--widget-bg)] max-h-[400px] overflow-y-auto">
+            <div className="border border-[var(--widget-border)] rounded-[var(--widget-radius)] bg-[var(--widget-bg)] max-h-[400px] overflow-y-auto scroll-fade-x">
                 <table className="w-full text-left text-sm">
                     <thead className="bg-[var(--widget-header-bg)] sticky top-0">
                         <tr>
@@ -56,7 +56,7 @@ export function ImportPreview({ data, onConfirm, onCancel, isUploading }: Import
                                 <td className="p-4 font-bold text-white">{tx.symbol}</td>
                                 <td className="p-4">
                                     <span className={`
-                                        text-[10px] font-bold px-2 py-0.5 rounded border
+                                        text-micro font-bold px-2 py-0.5 rounded border
                                         ${tx.type === 'BUY' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' :
                                             tx.type === 'SELL' ? 'bg-red-500/10 text-red-400 border-red-500/20' :
                                                 'bg-blue-500/10 text-blue-400 border-blue-500/20'}

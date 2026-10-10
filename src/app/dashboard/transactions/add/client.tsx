@@ -28,7 +28,7 @@ export function AddTransactionPageClient({ symbol, isPro, thesesCount }: AddTran
                 <button
                     onClick={() => setTab('transaction')}
                     className={cn(
-                        "flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all",
+                        "flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition",
                         tab === 'transaction'
                             ? "bg-white text-black shadow-sm"
                             : "text-zinc-400 hover:text-zinc-200"
@@ -40,7 +40,7 @@ export function AddTransactionPageClient({ symbol, isPro, thesesCount }: AddTran
                 <button
                     onClick={() => setTab('transfer')}
                     className={cn(
-                        "flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all",
+                        "flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition",
                         tab === 'transfer'
                             ? "bg-white text-black shadow-sm"
                             : "text-zinc-400 hover:text-zinc-200"

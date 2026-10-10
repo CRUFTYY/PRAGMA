@@ -117,7 +117,7 @@ export default async function AnalyticsPage(props: { searchParams: Promise<{ sym
         // Negative margin to break out of the dashboard layout's padding and max-width
         <div className="-m-4 md:-m-[var(--space-8)] flex h-[calc(100vh-var(--top-header-height))] overflow-hidden bg-[var(--app-bg)]">
             {/* LEFT SIDEBAR: Position Navigator */}
-            <aside className="w-72 xl:w-80 h-full hidden lg:flex flex-col border-r border-white/[0.04] bg-[#0A0A0B] flex-shrink-0">
+            <aside className="w-72 xl:w-80 h-full hidden lg:flex flex-col border-r border-white/[0.04] bg-surface flex-shrink-0">
                 <PositionNavigator positions={navigatorPositions} currentSymbol={symbol} />
             </aside>
 
@@ -170,7 +170,7 @@ export default async function AnalyticsPage(props: { searchParams: Promise<{ sym
                 </div>
 
                 {/* STICKY OPERATION TOOLBAR — always visible */}
-                <div className="flex-shrink-0 border-t border-white/[0.04] bg-[#0A0A0B]/95 backdrop-blur-md px-5 lg:px-8">
+                <div className="flex-shrink-0 border-t border-white/[0.04] bg-surface/95 backdrop-blur-md px-5 lg:px-8">
                     <div className="max-w-6xl mx-auto">
                         <OperationToolbar 
                             symbol={symbol} 

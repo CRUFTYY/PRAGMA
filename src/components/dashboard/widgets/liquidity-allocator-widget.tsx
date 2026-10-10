@@ -116,7 +116,7 @@ export function LiquidityAllocatorWidget({ positions }: LiquidityAllocatorWidget
                             </div>
                             <div>
                                 <h3 className="text-xs font-bold text-white">Capital a Proyectar</h3>
-                                <p className="text-[10px] text-zinc-500">Basado en tu liquidez disponible</p>
+                                <p className="text-micro text-zinc-500">Basado en tu liquidez disponible</p>
                             </div>
                         </div>
                         <div className="flex bg-zinc-950/80 border border-zinc-800 rounded-xl p-0.5 shrink-0">
@@ -124,7 +124,7 @@ export function LiquidityAllocatorWidget({ positions }: LiquidityAllocatorWidget
                                 <button
                                     key={c}
                                     onClick={() => handleCurrencySwitch(c)}
-                                    className={`px-3 py-1.5 rounded-[10px] text-[10px] font-bold tracking-wider transition-all duration-200 ${currency === c
+                                    className={`px-3 py-1.5 rounded-[10px] text-micro font-bold tracking-wider transition duration-200 ${currency === c
                                         ? 'bg-emerald-500 text-black shadow-lg shadow-emerald-500/20'
                                         : 'text-zinc-500 hover:text-white'
                                     }`}
@@ -139,7 +139,7 @@ export function LiquidityAllocatorWidget({ positions }: LiquidityAllocatorWidget
                         <span className="absolute left-4 top-1/2 -translate-y-1/2 text-emerald-400/60 font-mono font-bold text-lg">$</span>
                         <input
                             type="number"
-                            className="w-full bg-zinc-950/60 border border-zinc-800/80 rounded-xl py-3.5 pl-9 pr-4 text-2xl font-bold font-mono text-white outline-none focus:border-emerald-500/40 focus:ring-1 focus:ring-emerald-500/20 transition-all"
+                            className="w-full bg-zinc-950/60 border border-zinc-800/80 rounded-xl py-3.5 pl-9 pr-4 text-2xl font-bold font-mono text-white outline-none focus:border-emerald-500/40 focus:ring-1 focus:ring-emerald-500/20 transition"
                             value={baseCapital.toString()}
                             onChange={handleCapitalChange}
                             step="0.01"
@@ -152,7 +152,7 @@ export function LiquidityAllocatorWidget({ positions }: LiquidityAllocatorWidget
                             <button
                                 key={q}
                                 onClick={() => setBaseCapital(q)}
-                                className={`px-3 py-1.5 rounded-lg text-[10px] font-bold font-mono transition-all border ${baseCapital === q
+                                className={`px-3 py-1.5 rounded-lg text-micro font-bold font-mono transition border ${baseCapital === q
                                     ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
                                     : 'bg-zinc-950/40 border-zinc-800/50 text-zinc-500 hover:text-zinc-300 hover:border-zinc-700'
                                 }`}
@@ -165,7 +165,7 @@ export function LiquidityAllocatorWidget({ positions }: LiquidityAllocatorWidget
                             return (
                             <button
                                 onClick={() => setBaseCapital(parseFloat(displayLiq.toFixed(2)))}
-                                className={`px-3 py-1.5 rounded-lg text-[10px] font-bold font-mono transition-all border ${Math.abs(baseCapital - displayLiq) < 0.1
+                                className={`px-3 py-1.5 rounded-lg text-micro font-bold font-mono transition border ${Math.abs(baseCapital - displayLiq) < 0.1
                                     ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
                                     : 'bg-zinc-950/40 border-zinc-800/50 text-zinc-500 hover:text-zinc-300 hover:border-zinc-700'
                                 }`}
@@ -182,11 +182,11 @@ export function LiquidityAllocatorWidget({ positions }: LiquidityAllocatorWidget
                     {/* Search */}
                     <div className="relative z-50 p-4 bg-zinc-900/50 border border-zinc-800/60 rounded-2xl backdrop-blur-sm flex-1">
                         <div className="flex items-center justify-between mb-2.5">
-                            <h3 className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">Agregar Activos</h3>
+                            <h3 className="text-micro font-bold uppercase tracking-widest text-zinc-400">Agregar Activos</h3>
                             {hasAllocations && (
                                 <button
                                     onClick={handleAutoBalance}
-                                    className="text-emerald-400 hover:text-emerald-300 flex items-center gap-1 transition-colors font-bold uppercase tracking-widest text-[9px]"
+                                    className="text-emerald-400 hover:text-emerald-300 flex items-center gap-1 transition-colors font-bold uppercase tracking-widest text-micro"
                                     title="Distribuir porcentajes equitativamente"
                                 >
                                     <RefreshCw className="w-3 h-3" /> Balancear
@@ -202,7 +202,7 @@ export function LiquidityAllocatorWidget({ positions }: LiquidityAllocatorWidget
                     {hasAllocations && (
                         <div className="relative z-40 p-4 bg-zinc-900/50 border border-zinc-800/60 rounded-2xl backdrop-blur-sm">
                             <div className="flex justify-between items-center mb-2">
-                                <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">Distribución</span>
+                                <span className="text-micro font-bold uppercase tracking-widest text-zinc-500">Distribución</span>
                                 <span className={`text-sm font-bold font-mono ${isComplete ? 'text-emerald-400' : remaining > 0 ? 'text-blue-400' : 'text-red-400'}`}>
                                     {totalAllocated.toFixed(1)}%
                                 </span>
@@ -217,10 +217,10 @@ export function LiquidityAllocatorWidget({ positions }: LiquidityAllocatorWidget
                                 />
                             </div>
                             <div className="flex justify-between mt-1.5">
-                                <span className="text-[10px] text-zinc-600 font-mono">
+                                <span className="text-micro text-zinc-500 font-mono">
                                     {allocations.length} activo{allocations.length !== 1 ? 's' : ''}
                                 </span>
-                                <span className={`text-[10px] font-mono ${isComplete ? 'text-emerald-400/70' : 'text-zinc-500'}`}>
+                                <span className={`text-micro font-mono ${isComplete ? 'text-emerald-400/70' : 'text-zinc-500'}`}>
                                     {isComplete ? '✓ Listo' : `${remaining.toFixed(1)}% restante`}
                                 </span>
                             </div>
@@ -233,7 +233,7 @@ export function LiquidityAllocatorWidget({ positions }: LiquidityAllocatorWidget
             {hasAllocations && (
                 <div className="bg-zinc-900/30 border border-zinc-800/40 rounded-2xl overflow-hidden">
                     {/* Table header */}
-                    <div className="grid grid-cols-12 px-5 py-3 bg-zinc-900/60 border-b border-zinc-800/40 text-[10px] font-bold uppercase tracking-widest text-zinc-500">
+                    <div className="grid grid-cols-12 px-5 py-3 bg-zinc-900/60 border-b border-zinc-800/40 text-micro font-bold uppercase tracking-widest text-zinc-500">
                         <div className="col-span-3">Activo</div>
                         <div className="col-span-5 text-center">Asignación</div>
                         <div className="col-span-3 text-right">Proyección</div>
@@ -282,7 +282,7 @@ export function LiquidityAllocatorWidget({ positions }: LiquidityAllocatorWidget
                                         </div>
                                         <div className="min-w-0">
                                             <div className="font-bold text-sm text-white truncate">{baseSymbol}</div>
-                                            <div className="text-[10px] text-zinc-500 font-mono flex items-center gap-1">
+                                            <div className="text-micro text-zinc-500 font-mono flex items-center gap-1">
                                                 <TrendingUp className="w-2.5 h-2.5" />
                                                 ${currentPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                             </div>
@@ -299,7 +299,7 @@ export function LiquidityAllocatorWidget({ positions }: LiquidityAllocatorWidget
                                                 step="0.1"
                                                 value={alloc.percentage}
                                                 onChange={(e) => handlePercentageChange(alloc.id, parseFloat(e.target.value))}
-                                                className="flex-1 h-1.5 bg-zinc-800 rounded-full appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:bg-emerald-400 [&::-webkit-slider-thumb]:rounded-full hover:[&::-webkit-slider-thumb]:scale-125 [&::-webkit-slider-thumb]:transition-transform [&::-webkit-slider-thumb]:shadow-[0_0_10px_rgba(52,211,153,0.5)] focus:outline-none"
+                                                className="flex-1 h-1.5 bg-zinc-800 rounded-full appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:bg-emerald-400 [&::-webkit-slider-thumb]:rounded-full hover:[&::-webkit-slider-thumb]:scale-125 [&::-webkit-slider-thumb]:transition-transform [&::-webkit-slider-thumb]:shadow-[0_0_10px_rgba(52,211,153,0.5)] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50"
                                                 style={{
                                                     background: `linear-gradient(to right, #34d399 ${alloc.percentage}%, #27272a ${alloc.percentage}%)`
                                                 }}
@@ -307,11 +307,11 @@ export function LiquidityAllocatorWidget({ positions }: LiquidityAllocatorWidget
                                             <div className="flex items-center gap-0.5 shrink-0 w-16">
                                                 <input
                                                     type="number"
-                                                    className="w-full bg-transparent text-right font-mono font-bold text-sm outline-none text-emerald-400 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                                    className="w-full bg-transparent text-right font-mono font-bold text-sm outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 text-emerald-400 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                                                     value={alloc.percentage.toFixed(1)}
                                                     onChange={(e) => handlePercentageChange(alloc.id, parseFloat(e.target.value))}
                                                 />
-                                                <span className="text-zinc-600 text-xs font-mono font-bold">%</span>
+                                                <span className="text-zinc-500 text-xs font-mono font-bold">%</span>
                                             </div>
                                         </div>
                                     </div>
@@ -319,20 +319,20 @@ export function LiquidityAllocatorWidget({ positions }: LiquidityAllocatorWidget
                                     {/* Value output */}
                                     <div className="col-span-3 text-right pr-2">
                                         <div className="font-mono text-emerald-400 flex items-center justify-end gap-1">
-                                            <span className="text-[10px] font-bold opacity-70">{currency === 'USD' ? 'US$' : 'AR$'}</span>
+                                            <span className="text-micro font-bold opacity-70">{currency === 'USD' ? 'US$' : 'AR$'}</span>
                                             <span className="text-base font-bold tabular-nums">{amountToBuy.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                                         </div>
                                         <div className="font-mono flex items-center justify-end gap-1 mt-0.5">
-                                            <span className="text-[11px] text-white/50 tabular-nums">{shares.toFixed(4)}</span>
-                                            <span className="text-[9px] text-zinc-600 uppercase">uds</span>
+                                            <span className="text-micro text-white/50 tabular-nums">{shares.toFixed(4)}</span>
+                                            <span className="text-micro text-zinc-500 uppercase">uds</span>
                                         </div>
                                     </div>
 
                                     {/* Remove button */}
                                     <div className="col-span-1 flex justify-end">
-                                        <button
+                                        <button aria-label="Quitar asignación"
                                             onClick={() => handleRemoveAsset(alloc.id)}
-                                            className="w-7 h-7 flex items-center justify-center rounded-lg text-zinc-600 opacity-0 group-hover:opacity-100 hover:bg-red-500/10 hover:text-red-400 transition-all"
+                                            className="touch-target w-7 h-7 flex items-center justify-center rounded-lg text-zinc-500 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 hover:bg-red-500/10 hover:text-red-400 transition"
                                         >
                                             <X className="w-3.5 h-3.5" />
                                         </button>
@@ -345,12 +345,12 @@ export function LiquidityAllocatorWidget({ positions }: LiquidityAllocatorWidget
                     {/* Summary footer */}
                     <div className="grid grid-cols-12 px-5 py-3 bg-zinc-900/60 border-t border-zinc-800/40 items-center">
                         <div className="col-span-3">
-                            <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">Total</span>
+                            <span className="text-micro font-bold uppercase tracking-widest text-zinc-500">Total</span>
                         </div>
                         <div className="col-span-5 px-2">
                             <div className="h-1.5 bg-zinc-800 rounded-full overflow-hidden">
                                 <div
-                                    className={`h-full rounded-full transition-all duration-500 ${isComplete ? 'bg-emerald-500' : 'bg-blue-500'}`}
+                                    className={`h-full rounded-full transition-[width,left,background-color] duration-500 ${isComplete ? 'bg-emerald-500' : 'bg-blue-500'}`}
                                     style={{ width: `${Math.min(totalAllocated, 100)}%` }}
                                 />
                             </div>
@@ -368,7 +368,7 @@ export function LiquidityAllocatorWidget({ positions }: LiquidityAllocatorWidget
             {/* === EMPTY STATE === */}
             {!hasAllocations && (
                 <div className="p-10 border border-dashed border-zinc-800/60 rounded-2xl flex flex-col items-center justify-center text-center bg-zinc-900/20">
-                    <div className="w-14 h-14 rounded-2xl bg-zinc-900/80 flex items-center justify-center text-zinc-600 mb-4 border border-zinc-800/50">
+                    <div className="w-14 h-14 rounded-2xl bg-zinc-900/80 flex items-center justify-center text-zinc-500 mb-4 border border-zinc-800/50">
                         <Target className="w-7 h-7" />
                     </div>
                     <h4 className="text-sm font-bold text-white mb-1">Tu proyector está vacío</h4>
@@ -394,13 +394,13 @@ export function LiquidityAllocatorWidget({ positions }: LiquidityAllocatorWidget
                             </div>
                             <div>
                                 <div className="text-xs font-bold text-emerald-400">Proyección Completa</div>
-                                <div className="text-[10px] text-zinc-500">
+                                <div className="text-micro text-zinc-500">
                                     {allocations.length} activos — {currency === 'USD' ? 'US$' : 'AR$'} {totalInvested.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} total
                                 </div>
                             </div>
                         </div>
                         <button
-                            className="bg-emerald-500 text-black px-5 py-2.5 rounded-xl text-[11px] font-black uppercase tracking-widest hover:bg-emerald-400 transition-all flex items-center gap-2 group shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/30"
+                            className="bg-emerald-500 text-black px-5 py-2.5 rounded-xl text-micro font-black uppercase tracking-widest hover:bg-emerald-400 transition flex items-center gap-2 group shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/30"
                             onClick={() => toast.info('Ejecución múltiple en desarrollo. Podés registrar cada operación desde Transacciones.')}
                         >
                             Ejecutar <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />

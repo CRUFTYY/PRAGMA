@@ -16,20 +16,20 @@ export default function AuthCodeError() {
             <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
                 <Link
                     href="/auth"
-                    className="px-8 py-3 bg-white text-black text-sm font-bold rounded-full hover:bg-zinc-200 hover:-translate-y-0.5 transition-all shadow-lg"
+                    className="px-8 py-3 bg-white text-black text-sm font-bold rounded-full hover:bg-zinc-200 hover:-translate-y-0.5 transition shadow-lg"
                 >
                     Solicitar nuevo acceso
                 </Link>
                 <Link
                     href="/"
-                    className="px-8 py-3 bg-transparent text-white text-sm font-bold rounded-full border border-white/20 hover:bg-white/5 transition-all"
+                    className="px-8 py-3 bg-transparent text-white text-sm font-bold rounded-full border border-white/20 hover:bg-white/5 transition"
                 >
                     Volver a Inicio
                 </Link>
             </div>
             <Link
                 href="/contact"
-                className="text-xs text-zinc-600 hover:text-zinc-400 transition-colors underline underline-offset-4 mt-4"
+                className="text-xs text-zinc-500 hover:text-zinc-400 transition-colors underline underline-offset-4 mt-4"
             >
                 ¿Problemas persistentes? Contactar soporte
             </Link>

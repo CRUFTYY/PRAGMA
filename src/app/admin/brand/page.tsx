@@ -19,24 +19,26 @@ function buildFullTokens(): string {
 --color-zinc-900:        #18181B;   /* rgb(24, 24, 27)      — Cards, inputs */
 --color-zinc-800:        #27272A;   /* rgb(39, 39, 42)      — Bordes de cards */
 --color-zinc-700:        #3F3F46;   /* rgb(63, 63, 70)      — Bordes hover */
---color-zinc-500:        #71717A;   /* rgb(113, 113, 122)   — Texto secundario */
+--color-zinc-500:        #85858F;   /* oklch(62% .016 286)  — Texto secundario (AA ≥4.5:1) */
 --color-zinc-400:        #A1A1AA;   /* rgb(161, 161, 170)   — Iconos inactivos */
 --color-white:           #FFFFFF;   /* rgb(255, 255, 255)   — Texto principal */
 
 /* ── SEMÁNTICOS / ESTADO ───────────────── */
---color-positive:        #22C55E;   /* Ganancia, éxito */
---color-negative:        #EF4444;   /* Pérdida, error */
+--color-positive:        #34D399;   /* Ganancia, éxito */
+--color-negative:        #F87171;   /* Pérdida, error */
 --color-warning:         #F59E0B;   /* Alertas de precio */
 --color-info-indigo:     #6366F1;   /* Datos ARS, ingresos */
 --color-info-blue:       #3B82F6;   /* Datos USD, links */
---color-amber:           #F59E0B;   /* Premium, badges */
+--color-premium:         #FBBF24;   /* Premium, badges PRO */
 
 /* ── DEGRADADOS ────────────────────────── */
---gradient-subtle:   linear-gradient(to right, #050505, rgba(34,197,94,0.2));
---gradient-accent:   linear-gradient(to right, #22C55E, #3B82F6);
+--gradient-subtle:   linear-gradient(to right, #050505, rgba(52,211,153,0.2));
+--gradient-accent:   linear-gradient(to right, #34D399, #3B82F6);
 
 /* ── TIPOGRAFÍA ────────────────────────── */
---font-family:       'Inter', sans-serif;
+--font-sans:         'Hanken Grotesk', system-ui, sans-serif;
+--font-mono:         'IBM Plex Mono', ui-monospace, monospace;
+--text-min:          11px;  /* piso de legibilidad */
 --text-display:      font-size: 72px; font-weight: 900; letter-spacing: -0.05em;
 --text-h1:           font-size: 48px; font-weight: 700; letter-spacing: -0.03em;
 --text-h2:           font-size: 36px; font-weight: 700; letter-spacing: -0.02em;
@@ -82,7 +84,7 @@ function CopyAllButton() {
     return (
         <button
             onClick={copy}
-            className={`flex items-center gap-2.5 px-5 py-3 rounded-xl font-semibold text-sm transition-all border ${
+            className={`flex items-center gap-2.5 px-5 py-3 rounded-xl font-semibold text-sm transition border ${
                 copied
                     ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400'
                     : 'bg-white/5 border-white/10 text-zinc-300 hover:bg-white/10 hover:border-white/20 hover:text-white'
@@ -106,7 +108,7 @@ function CopyButton({ value, label }: { value: string; label?: string }) {
     return (
         <button
             onClick={copy}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-mono text-zinc-400 hover:text-white transition-all group"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-mono text-zinc-400 hover:text-white transition group"
         >
             {copied
                 ? <Check className="w-3 h-3 text-emerald-400" />
@@ -212,7 +214,7 @@ const TYPOGRAPHY_SCALE = [
     { label: 'H3 / 24px / Bold', value: 'font-size: 24px; font-weight: 700;', preview: <span className="text-base font-bold text-white leading-none">Aa</span> },
     { label: 'Body / 16px / Regular', value: 'font-size: 16px; font-weight: 400; line-height: 1.6;', preview: <span className="text-sm text-white leading-none">Aa</span> },
     { label: 'Small / 14px / Medium', value: 'font-size: 14px; font-weight: 500;', preview: <span className="text-xs font-medium text-white leading-none">Aa</span> },
-    { label: 'Caption / 12px / Mono', value: 'font-size: 12px; font-family: monospace; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;', preview: <span className="text-[10px] font-mono font-bold text-white leading-none">Aa</span> },
+    { label: 'Caption / 12px / Mono', value: 'font-size: 12px; font-family: monospace; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;', preview: <span className="text-micro font-mono font-bold text-white leading-none">Aa</span> },
 ];
 
 const SPACING = [
@@ -263,13 +265,13 @@ export default function BrandPage() {
             <section id="logo">
                 <SectionHeader icon={Sparkles} title="Logo & Wordmark" description="Isotipo oficial. Fondo siempre oscuro (#050505 o #0A0A0A)." />
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    <div className="rounded-2xl border border-white/5 bg-[#050505] p-10 flex flex-col items-center justify-center gap-6">
+                    <div className="rounded-2xl border border-white/5 bg-app p-10 flex flex-col items-center justify-center gap-6">
                         <img src="/logo.svg" alt="PRAGMA.investments" className="w-20 h-20" />
-                        <span className="text-[10px] font-mono text-zinc-600 uppercase tracking-widest">Dark Background</span>
+                        <span className="text-micro font-mono text-zinc-500 uppercase tracking-widest">Dark Background</span>
                     </div>
                     <div className="rounded-2xl border border-white/10 bg-white p-10 flex flex-col items-center justify-center gap-6">
                         <img src="/logo.svg" alt="PRAGMA.investments" className="w-20 h-20 invert" />
-                        <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-widest">Light Background</span>
+                        <span className="text-micro font-mono text-zinc-400 uppercase tracking-widest">Light Background</span>
                     </div>
                 </div>
                 <div className="mt-6 p-5 rounded-2xl border border-white/5 bg-zinc-900/40 space-y-3">
@@ -288,38 +290,38 @@ export default function BrandPage() {
 
                 <div className="space-y-10">
                     <div>
-                        <p className="text-xs font-bold text-zinc-600 uppercase tracking-widest mb-4">Primarios</p>
+                        <p className="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-4">Primarios</p>
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                             {COLORS_PRIMARY.map(c => <ColorCard key={c.hex} {...c} />)}
                         </div>
                     </div>
 
                     <div>
-                        <p className="text-xs font-bold text-zinc-600 uppercase tracking-widest mb-4">UI / Escala de Zinc</p>
+                        <p className="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-4">UI / Escala de Zinc</p>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                             {COLORS_UI.map(c => <ColorCard key={c.hex} {...c} />)}
                         </div>
                     </div>
 
                     <div>
-                        <p className="text-xs font-bold text-zinc-600 uppercase tracking-widest mb-4">Semánticos / Estado</p>
+                        <p className="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-4">Semánticos / Estado</p>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                             {COLORS_SEMANTIC.map((c, i) => <ColorCard key={i} {...c} />)}
                         </div>
                     </div>
 
                     <div>
-                        <p className="text-xs font-bold text-zinc-600 uppercase tracking-widest mb-4">Degradados</p>
+                        <p className="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-4">Degradados</p>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div className="rounded-2xl border border-white/5 overflow-hidden">
-                                <div className="h-20 bg-gradient-to-r from-[#050505] to-[#22c55e]/20" />
+                                <div className="h-20 bg-gradient-to-r from-[#050505] to-emerald-400/20" />
                                 <div className="p-4 flex items-center justify-between">
                                     <span className="text-xs text-zinc-500">Black → Pragma /20</span>
                                     <CopyButton value="linear-gradient(to right, #050505, rgba(34,197,94,0.2))" label="CSS" />
                                 </div>
                             </div>
                             <div className="rounded-2xl border border-white/5 overflow-hidden">
-                                <div className="h-20 bg-gradient-to-r from-[#22c55e] to-[#3b82f6]" />
+                                <div className="h-20 bg-gradient-to-r from-emerald-400 to-[#3b82f6]" />
                                 <div className="p-4 flex items-center justify-between">
                                     <span className="text-xs text-zinc-500">Pragma Green → Blue</span>
                                     <CopyButton value="linear-gradient(to right, #22C55E, #3B82F6)" label="CSS" />
@@ -336,12 +338,12 @@ export default function BrandPage() {
 
                 <div className="rounded-2xl border border-white/5 bg-zinc-900/40 p-6 mb-6">
                     <div className="flex items-center justify-between mb-2">
-                        <p className="text-xs font-bold text-zinc-600 uppercase tracking-widest">Familia</p>
+                        <p className="text-xs font-bold text-zinc-500 uppercase tracking-widest">Familia</p>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                        <CopyButton value="Inter" label="Inter" />
-                        <CopyButton value="font-family: 'Inter', sans-serif;" label="CSS font-family" />
-                        <CopyButton value="https://fonts.google.com/specimen/Inter" label="Google Fonts URL" />
+                        <CopyButton value="Hanken Grotesk" label="Hanken Grotesk" />
+                        <CopyButton value="font-family: 'Hanken Grotesk', system-ui, sans-serif;" label="CSS font-family" />
+                        <CopyButton value="https://fonts.google.com/specimen/Hanken+Grotesk" label="Google Fonts URL" />
                     </div>
                 </div>
 

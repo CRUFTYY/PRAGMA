@@ -1,16 +1,20 @@
 "use client"
 
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
-import { Sparkles } from "@/components/ui/sparkles"
+import dynamic from "next/dynamic"
+import { usePerfLite } from "@/hooks/use-perf-lite"
 import { TimelineContent } from "@/components/ui/timeline-animation"
 import { VerticalCutReveal } from "@/components/ui/vertical-cut-reveal"
 import { cn } from "@/lib/utils"
 import NumberFlow from "@number-flow/react"
-import { motion, AnimatePresence } from "framer-motion"
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion"
 import { useRef, useState, useEffect } from "react"
 import { Check, Zap, Building2, Sparkles as SparklesIcon, Loader2, ChevronDown, ShieldCheck, X } from "lucide-react"
 import Link from "next/link"
 import { usePricing } from "@/hooks/use-pricing"
+
+// Particle canvas is code-split and only mounted on GPU-capable devices
+const Sparkles = dynamic(() => import("@/components/ui/sparkles").then(m => m.Sparkles), { ssr: false })
 
 
 const PricingSwitch = ({ onSwitch, discountPct }: { onSwitch: (value: string) => void; discountPct: number }) => {
@@ -23,18 +27,19 @@ const PricingSwitch = ({ onSwitch, discountPct }: { onSwitch: (value: string) =>
 
   return (
     <div className="flex justify-center">
-      <div className="relative z-10 mx-auto flex w-fit rounded-full bg-[#0a0a0a] border border-white/10 p-1">
+      <div className="relative z-10 mx-auto flex w-fit rounded-full bg-surface border border-white/10 p-1">
         <button
           onClick={() => handleSwitch("0")}
+          aria-pressed={selected === "0"}
           className={cn(
-            "relative z-10 w-fit h-9 rounded-full sm:px-6 px-4 sm:py-2 py-1 text-sm font-medium transition-colors",
+            "relative z-10 w-fit h-11 sm:h-9 rounded-full sm:px-6 px-4 sm:py-2 py-1 text-sm font-medium transition-colors",
             selected === "0" ? "text-white" : "text-zinc-400"
           )}
         >
           {selected === "0" && (
             <motion.span
               layoutId="pricing-switch"
-              className="absolute top-0 left-0 h-9 w-full rounded-full border border-emerald-500/60 shadow-[0_0_12px_rgba(16,185,129,0.3)] bg-gradient-to-t from-emerald-700 to-emerald-600"
+              className="absolute inset-0 rounded-full border border-emerald-500/60 bg-gradient-to-t from-emerald-700 to-emerald-600"
               transition={{ type: "spring", stiffness: 500, damping: 30 }}
             />
           )}
@@ -43,21 +48,22 @@ const PricingSwitch = ({ onSwitch, discountPct }: { onSwitch: (value: string) =>
 
         <button
           onClick={() => handleSwitch("1")}
+          aria-pressed={selected === "1"}
           className={cn(
-            "relative z-10 w-fit h-9 flex-shrink-0 rounded-full sm:px-6 px-4 sm:py-2 py-1 text-sm font-medium transition-colors",
+            "relative z-10 w-fit h-11 sm:h-9 flex-shrink-0 rounded-full sm:px-6 px-4 sm:py-2 py-1 text-sm font-medium transition-colors",
             selected === "1" ? "text-white" : "text-zinc-400"
           )}
         >
           {selected === "1" && (
             <motion.span
               layoutId="pricing-switch"
-              className="absolute top-0 left-0 h-9 w-full rounded-full border border-emerald-500/60 shadow-[0_0_12px_rgba(16,185,129,0.3)] bg-gradient-to-t from-emerald-700 to-emerald-600"
+              className="absolute inset-0 rounded-full border border-emerald-500/60 bg-gradient-to-t from-emerald-700 to-emerald-600"
               transition={{ type: "spring", stiffness: 500, damping: 30 }}
             />
           )}
           <span className="relative flex items-center gap-2">
             Trimestral
-            <span className="text-[10px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-1.5 py-0.5 rounded-full font-bold tracking-wide">
+            <span className="text-micro bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-1.5 py-0.5 rounded-full font-bold tracking-wide">
               −{discountPct}%
             </span>
           </span>
@@ -71,14 +77,12 @@ const revealVariants = {
   visible: (i: number) => ({
     y: 0,
     opacity: 1,
-    filter: "blur(0px)",
     transition: {
       delay: i * 0.15,
       duration: 0.5,
     },
   }),
   hidden: {
-    filter: "blur(8px)",
     y: -16,
     opacity: 0,
   },
@@ -113,7 +117,8 @@ function FaqItem({ q, a }: { q: string; a: string }) {
     <div className="border-b border-white/[0.08] last:border-0">
       <button
         onClick={() => setOpen(!open)}
-        className="w-full flex items-center justify-between gap-4 py-4 text-left group"
+        aria-expanded={open}
+        className="w-full flex items-center justify-between gap-4 py-4 min-h-11 text-left group"
       >
         <span className="text-sm font-medium text-zinc-300 group-hover:text-white transition-colors">{q}</span>
         <ChevronDown
@@ -147,6 +152,8 @@ export interface PricingSectionProps {
   priceQuarterlyUsd?: number
   quarterlyDiscountPct?: number
   criptoRate?: number | null
+  /** Usar "h1" cuando la sección es el contenido principal de la página (/pricing). */
+  headingLevel?: "h1" | "h2"
 }
 
 export default function PricingSection({
@@ -156,6 +163,7 @@ export default function PricingSection({
   priceQuarterlyUsd: propPriceQuarterlyUsd,
   quarterlyDiscountPct: propQuarterlyDiscountPct,
   criptoRate = null,
+  headingLevel: Heading = "h2",
 }: PricingSectionProps) {
   const { pricing } = usePricing()
   const [isQuarterly, setIsQuarterly] = useState(false)
@@ -171,6 +179,9 @@ export default function PricingSection({
     error?: string
   } | null>(null)
   const sectionRef = useRef<HTMLDivElement>(null)
+  const perfLite = usePerfLite()
+  const reducedMotion = useReducedMotion()
+  const showParticles = !perfLite && !reducedMotion
 
   // Leer código de invitación desde la base de datos
   useEffect(() => {
@@ -323,20 +334,20 @@ export default function PricingSection({
   return (
     <section
       id="planes"
-      className="relative min-h-auto mx-auto bg-[#050505] overflow-x-hidden py-24 px-6 border-t border-white/5"
+      className="relative min-h-auto mx-auto bg-app overflow-x-hidden py-24 px-6 border-t border-white/5"
       ref={sectionRef}
     >
       {/* Sparkles background */}
       <div className="absolute top-0 left-0 right-0 h-80 overflow-hidden [mask-image:radial-gradient(60%_60%,white,transparent)]">
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff08_1px,transparent_1px),linear-gradient(to_bottom,#ffffff05_1px,transparent_1px)] bg-[size:60px_70px]" />
-        <Sparkles
-          density={600}
+        {showParticles && <Sparkles
+          density={180}
           direction="bottom"
           speed={0.6}
           color="#10b981"
           opacity={0.5}
           className="absolute inset-x-0 bottom-0 h-full w-full [mask-image:radial-gradient(55%_55%,white,transparent_80%)]"
-        />
+        />}
       </div>
 
       {/* Ambient emerald glow */}
@@ -356,7 +367,7 @@ export default function PricingSection({
           <span>Planes PRAGMA</span>
         </div>
 
-        <h2 className="text-4xl md:text-5xl font-black tracking-[-0.03em] text-white">
+        <Heading className="text-4xl md:text-5xl font-black tracking-[-0.03em] text-white">
           <VerticalCutReveal
             splitBy="words"
             staggerDuration={0.12}
@@ -372,7 +383,7 @@ export default function PricingSection({
           >
             Gobernanza financiera para todos.
           </VerticalCutReveal>
-        </h2>
+        </Heading>
 
         <TimelineContent
           as="p"
@@ -450,7 +461,7 @@ export default function PricingSection({
                 >
                   {plan.popular && (
                     <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-30">
-                      <span className="inline-flex items-center gap-1.5 bg-emerald-600 text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full shadow-[0_0_16px_rgba(16,185,129,0.5)]">
+                      <span className="inline-flex items-center gap-1.5 bg-emerald-600 text-white text-micro font-bold uppercase tracking-widest px-3 py-1 rounded-full">
                         <Zap className="w-2.5 h-2.5 fill-white" />
                         Más popular
                       </span>
@@ -493,14 +504,14 @@ export default function PricingSection({
                     </div>
 
                     {plan.popular && criptoRate && (
-                      <p className="text-[11px] text-zinc-500 font-medium -mt-1">
+                      <p className="text-micro text-zinc-500 font-medium -mt-1">
                         ≈ ARS {Math.round((isQuarterly ? priceQuarterlyUsd : priceMonthlyUsd) * criptoRate).toLocaleString('es-AR')}
                         {isQuarterly ? "/trimestre" : "/mes"} al dólar cripto
                       </p>
                     )}
 
                     {plan.popular && isQuarterly && (
-                      <p className="text-[11px] text-emerald-400/80 font-medium">
+                      <p className="text-micro text-emerald-400/80 font-medium">
                         Equivale a USD {(priceQuarterlyUsd / 3).toFixed(2)}/mes · Ahorrás {quarterlyDiscountPct}% vs mensual
                       </p>
                     )}
@@ -518,7 +529,7 @@ export default function PricingSection({
                         <button
                           onClick={handleProClick}
                           disabled={checkoutLoading}
-                          className="w-full mb-6 px-4 py-3 text-sm font-semibold rounded-xl text-center transition-all duration-200 flex items-center justify-center gap-2 bg-gradient-to-b from-emerald-500 to-emerald-700 shadow-[0_4px_20px_rgba(16,185,129,0.35)] border border-emerald-500/50 text-white hover:shadow-[0_4px_28px_rgba(16,185,129,0.5)] hover:from-emerald-400 hover:to-emerald-600 active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
+                          className="w-full mb-6 px-4 py-3 text-sm font-semibold rounded-xl text-center transition duration-200 flex items-center justify-center gap-2 bg-gradient-to-b from-emerald-500 to-emerald-700 shadow-[0_4px_20px_rgba(16,185,129,0.35)] border border-emerald-500/50 text-white hover:shadow-[0_4px_28px_rgba(16,185,129,0.5)] hover:from-emerald-400 hover:to-emerald-600 active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
                         >
                           {checkoutLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : isLoggedIn ? 'Activar PRO' : 'Comenzar con PRO'}
                         </button>
@@ -526,14 +537,14 @@ export default function PricingSection({
                     ) : plan.name === 'Gratis' ? (
                       <Link
                         href={isLoggedIn ? '/dashboard' : '/auth'}
-                        className="w-full mb-6 px-4 py-3 text-sm font-semibold rounded-xl text-center transition-all duration-200 block bg-white/5 border border-white/10 text-zinc-300 hover:bg-white/10 hover:border-white/20 hover:text-white active:scale-95"
+                        className="w-full mb-6 px-4 py-3 text-sm font-semibold rounded-xl text-center transition duration-200 block bg-white/5 border border-white/10 text-zinc-300 hover:bg-white/10 hover:border-white/20 hover:text-white active:scale-95"
                       >
                         {isLoggedIn ? 'Ir al Dashboard' : 'Comenzar gratis'}
                       </Link>
                     ) : (
                       <Link
                         href={plan.href}
-                        className="w-full mb-6 px-4 py-3 text-sm font-semibold rounded-xl text-center transition-all duration-200 block bg-white/5 border border-white/10 text-zinc-300 hover:bg-white/10 hover:border-white/20 hover:text-white active:scale-95"
+                        className="w-full mb-6 px-4 py-3 text-sm font-semibold rounded-xl text-center transition duration-200 block bg-white/5 border border-white/10 text-zinc-300 hover:bg-white/10 hover:border-white/20 hover:text-white active:scale-95"
                       >
                         {plan.buttonText}
                       </Link>
@@ -542,8 +553,8 @@ export default function PricingSection({
                     {/* Trust badge MP */}
                     {plan.popular && !isPro && (
                       <div className="flex items-center justify-center gap-1.5 mb-4 -mt-3">
-                        <ShieldCheck className="w-3 h-3 text-zinc-600" />
-                        <span className="text-[10px] text-zinc-600 font-medium">Pagos seguros con Mercado Pago</span>
+                        <ShieldCheck className="w-3 h-3 text-zinc-500" />
+                        <span className="text-micro text-zinc-500 font-medium">Pagos seguros con Mercado Pago</span>
                       </div>
                     )}
 
@@ -587,7 +598,7 @@ export default function PricingSection({
       </div>
 
       {/* Fine print */}
-      <p className="text-center text-xs text-zinc-600 mt-8 relative z-10">
+      <p className="text-center text-xs text-zinc-500 mt-8 relative z-10">
         Precios en USD. El cobro se procesa en ARS al tipo de cambio del día vía Mercado Pago.
         <br />
         Podés cancelar la renovación automática en cualquier momento desde Configuración. Sin penalidades.

@@ -104,14 +104,14 @@ function CreateGoalForm({ onSubmit, onCancel }: {
             exit={{ opacity: 0, height: 0 }}
             className="overflow-hidden"
         >
-            <div className="p-4 border border-indigo-500/20 rounded-xl bg-indigo-500/5 space-y-3 mt-3">
+            <div className="p-4 border border-emerald-500/20 rounded-xl bg-emerald-500/5 space-y-3 mt-3">
                 <input
                     type="text"
                     placeholder="Nombre del objetivo (ej: Casa en Mendoza)"
                     value={name}
                     onChange={e => setName(e.target.value)}
                     maxLength={255}
-                    className="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-600 outline-none focus:border-indigo-500/60 transition-colors"
+                    className="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-500 outline-none focus:border-emerald-500/60 transition-colors"
                 />
                 <div className="grid grid-cols-2 gap-3">
                     <input
@@ -121,14 +121,14 @@ function CreateGoalForm({ onSubmit, onCancel }: {
                         onChange={e => setAmount(e.target.value)}
                         min="1"
                         step="any"
-                        className="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-600 outline-none focus:border-indigo-500/60 transition-colors font-mono"
+                        className="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-500 outline-none focus:border-emerald-500/60 transition-colors font-mono"
                     />
                     <input
                         type="date"
                         value={date}
                         min={minDateStr}
                         onChange={e => setDate(e.target.value)}
-                        className="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-indigo-500/60 transition-colors"
+                        className="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-emerald-500/60 transition-colors"
                     />
                 </div>
                 {error && (
@@ -140,10 +140,10 @@ function CreateGoalForm({ onSubmit, onCancel }: {
                     <button
                         type="submit"
                         disabled={loading}
-                        className="flex-1 flex items-center justify-center gap-2 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-lg transition-colors disabled:opacity-50"
+                        className="flex-1 flex items-center justify-center gap-2 py-2 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-bold rounded-lg transition-colors disabled:opacity-50"
                     >
                         {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
-                        {loading ? 'Guardando...' : 'Crear Objetivo'}
+                        {loading ? 'Guardando…' : 'Crear Objetivo'}
                     </button>
                     <button
                         type="button"
@@ -186,7 +186,7 @@ function GoalItem({ goal, currentValueUSD, onDelete, privacyMode }: {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             className={cn(
-                'p-4 rounded-xl border transition-all',
+                'p-4 rounded-xl border transition',
                 isAchieved
                     ? 'border-emerald-500/30 bg-emerald-950/20'
                     : isExpired
@@ -206,15 +206,15 @@ function GoalItem({ goal, currentValueUSD, onDelete, privacyMode }: {
                     <div>
                         <p className="text-sm font-bold text-white leading-none">{goal.name}</p>
                         {isAchieved && (
-                            <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider">¡Alcanzado!</span>
+                            <span className="text-micro font-bold text-emerald-400 uppercase tracking-wider">¡Alcanzado!</span>
                         )}
                     </div>
                 </div>
-                <button
+                <button aria-label="Eliminar objetivo"
                     type="button"
                     onClick={handleDelete}
                     disabled={deleting}
-                    className="p-1.5 rounded-lg text-zinc-600 hover:text-red-400 hover:bg-red-500/10 transition-colors"
+                    className="touch-target p-1.5 rounded-lg text-zinc-500 hover:text-red-400 hover:bg-red-500/10 transition-colors"
                 >
                     {deleting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
                 </button>
@@ -222,7 +222,7 @@ function GoalItem({ goal, currentValueUSD, onDelete, privacyMode }: {
 
             {/* Progress bar */}
             <div className="mb-3">
-                <div className="flex justify-between text-[10px] text-zinc-500 font-mono mb-1.5">
+                <div className="flex justify-between text-micro text-zinc-500 font-mono mb-1.5">
                     <span>{formatAmt(currentValueUSD, privacyMode)}</span>
                     <span className="font-bold text-zinc-300">{formatAmt(goal.target_amount, privacyMode)}</span>
                 </div>
@@ -230,22 +230,22 @@ function GoalItem({ goal, currentValueUSD, onDelete, privacyMode }: {
                     <motion.div
                         className={cn(
                             'h-full rounded-full',
-                            isAchieved ? 'bg-emerald-500' : progress > 70 ? 'bg-blue-500' : 'bg-indigo-500'
+                            isAchieved ? 'bg-emerald-500' : progress > 70 ? 'bg-blue-500' : 'bg-zinc-400'
                         )}
                         initial={{ width: 0 }}
                         animate={{ width: `${progress}%` }}
                         transition={{ duration: 0.8, ease: 'easeOut' }}
                     />
                 </div>
-                <p className="text-right text-[10px] text-zinc-500 mt-1 font-mono">{progress.toFixed(1)}%</p>
+                <p className="text-right text-micro text-zinc-500 mt-1 font-mono">{progress.toFixed(1)}%</p>
             </div>
 
             {/* Stats */}
             <div className="grid grid-cols-2 gap-2">
                 <div className="bg-zinc-900/50 rounded-lg p-2">
                     <div className="flex items-center gap-1 mb-0.5">
-                        <Calendar className="w-2.5 h-2.5 text-zinc-600" />
-                        <p className="text-[9px] uppercase tracking-wider text-zinc-600 font-bold">Plazo</p>
+                        <Calendar className="w-2.5 h-2.5 text-zinc-500" />
+                        <p className="text-micro uppercase tracking-wider text-zinc-500 font-bold">Plazo</p>
                     </div>
                     <p className={cn('text-xs font-bold font-mono', isExpired ? 'text-red-400' : days <= 30 ? 'text-amber-400' : 'text-zinc-300')}>
                         {isExpired ? 'Vencido' : `${days}d`}
@@ -253,8 +253,8 @@ function GoalItem({ goal, currentValueUSD, onDelete, privacyMode }: {
                 </div>
                 <div className="bg-zinc-900/50 rounded-lg p-2">
                     <div className="flex items-center gap-1 mb-0.5">
-                        <TrendingUp className="w-2.5 h-2.5 text-zinc-600" />
-                        <p className="text-[9px] uppercase tracking-wider text-zinc-600 font-bold">Retorno req.</p>
+                        <TrendingUp className="w-2.5 h-2.5 text-zinc-500" />
+                        <p className="text-micro uppercase tracking-wider text-zinc-500 font-bold">Retorno req.</p>
                     </div>
                     <p className={cn('text-xs font-bold font-mono', requiredRate !== null && requiredRate > 30 ? 'text-amber-400' : 'text-zinc-300')}>
                         {isAchieved ? '—' : requiredRate !== null ? `+${requiredRate.toFixed(1)}%/yr` : 'N/A'}
@@ -281,18 +281,18 @@ export function GoalTrackingCard({ goals, currentValueUSD, onGoalCreate, onGoalD
             {/* Header */}
             <div className="flex items-center justify-between p-5 border-b border-zinc-800/60">
                 <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
+                    <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
                         <Target className="w-4 h-4" />
                     </div>
                     <div>
                         <h3 className="text-sm font-black text-white">Seguimiento de Objetivos</h3>
-                        <p className="text-[10px] text-zinc-500">Planificación patrimonial a largo plazo</p>
+                        <p className="text-micro text-zinc-500">Planificación patrimonial a largo plazo</p>
                     </div>
                 </div>
                 <button
                     type="button"
                     onClick={() => setShowForm(s => !s)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/20 hover:border-indigo-500/40 text-indigo-400 text-xs font-bold transition-all"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 hover:border-emerald-500/40 text-emerald-400 text-xs font-bold transition"
                 >
                     <Plus className="w-3.5 h-3.5" />
                     Nuevo
@@ -316,9 +316,9 @@ export function GoalTrackingCard({ goals, currentValueUSD, onGoalCreate, onGoalD
                             animate={{ opacity: 1 }}
                             className="text-center py-8"
                         >
-                            <Target className="w-8 h-8 text-zinc-700 mx-auto mb-3" />
+                            <Target className="w-8 h-8 text-zinc-500 mx-auto mb-3" />
                             <p className="text-sm text-zinc-500 font-medium">Sin objetivos aún</p>
-                            <p className="text-xs text-zinc-600 mt-1">Definí tu primer meta patrimonial</p>
+                            <p className="text-xs text-zinc-500 mt-1">Definí tu primer meta patrimonial</p>
                         </motion.div>
                     ) : (
                         goals.map(goal => (
@@ -334,7 +334,7 @@ export function GoalTrackingCard({ goals, currentValueUSD, onGoalCreate, onGoalD
                 </AnimatePresence>
 
                 {/* Legal disclaimer */}
-                <p className="text-[9px] text-zinc-700 text-center leading-relaxed pt-2 border-t border-zinc-800/40">
+                <p className="text-micro text-zinc-500 text-center leading-relaxed pt-2 border-t border-zinc-800/40">
                     Este módulo es una herramienta de planificación personal. Los retornos requeridos son proyecciones
                     matemáticas, no constituyen asesoramiento financiero ni garantía de rendimiento futuro.
                 </p>

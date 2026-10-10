@@ -106,21 +106,21 @@ export function OrderBuilder({
                         {title && (
                             <h4 className={cn(
                                 'font-black uppercase tracking-widest text-white flex items-center gap-2',
-                                compact ? 'text-[11px]' : 'text-xs'
+                                compact ? 'text-micro' : 'text-xs'
                             )}>
                                 <Layers className="w-3.5 h-3.5 text-violet-400" />
                                 {title}
                             </h4>
                         )}
                         {subtitle && (
-                            <p className={cn('text-zinc-500 mt-1 leading-relaxed', compact ? 'text-[10px]' : 'text-[11px]')}>
+                            <p className={cn('text-zinc-500 mt-1 leading-relaxed', compact ? 'text-micro' : 'text-micro')}>
                                 {subtitle}
                             </p>
                         )}
                     </div>
                     <div className="shrink-0">
                         <span className={cn(
-                            'inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold uppercase tracking-widest border',
+                            'inline-flex items-center gap-1 px-2 py-1 rounded-lg text-micro font-bold uppercase tracking-widest border',
                             isShort
                                 ? 'bg-red-500/10 border-red-500/25 text-red-300'
                                 : 'bg-emerald-500/10 border-emerald-500/25 text-emerald-300'
@@ -133,13 +133,13 @@ export function OrderBuilder({
             )}
 
             {!validEntry && (
-                <p className="text-[10px] text-amber-400/80 font-bold uppercase tracking-widest">
+                <p className="text-micro text-amber-400/80 font-bold uppercase tracking-widest">
                     Ingresá un precio de entrada para validar TP/SL.
                 </p>
             )}
 
             {drafts.length === 0 && (
-                <p className={cn('text-zinc-500 text-center py-3', compact ? 'text-[11px]' : 'text-xs')}>
+                <p className={cn('text-zinc-500 text-center py-3', compact ? 'text-micro' : 'text-xs')}>
                     Sin órdenes condicionales aún.
                 </p>
             )}
@@ -179,7 +179,7 @@ export function OrderBuilder({
                                         {isTp ? <Target className="w-3.5 h-3.5" /> : <ShieldAlert className="w-3.5 h-3.5" />}
                                     </div>
                                     <span className={cn(
-                                        'text-[10px] font-black uppercase tracking-widest',
+                                        'text-micro font-black uppercase tracking-widest',
                                         isTp ? 'text-emerald-300' : 'text-red-300'
                                     )}>
                                         {isTp ? 'Take Profit' : 'Stop Loss'} #{idx + 1}
@@ -188,7 +188,7 @@ export function OrderBuilder({
                                 <button
                                     type="button"
                                     onClick={() => remove(d.id)}
-                                    className="p-1 rounded-md text-zinc-600 hover:text-red-400 hover:bg-red-500/10 transition-colors"
+                                    className="touch-target p-1 rounded-md text-zinc-500 hover:text-red-400 hover:bg-red-500/10 transition-colors"
                                     aria-label="Quitar"
                                 >
                                     <X className="w-3.5 h-3.5" />
@@ -197,7 +197,7 @@ export function OrderBuilder({
 
                             <div className="grid grid-cols-2 gap-2">
                                 <div className="space-y-1">
-                                    <label className="text-[9px] uppercase tracking-widest font-bold text-zinc-500 flex justify-between">
+                                    <label className="text-micro uppercase tracking-widest font-bold text-zinc-500 flex justify-between">
                                         <span>Precio</span>
                                         {pct !== null && (
                                             <span className={cn(
@@ -214,11 +214,11 @@ export function OrderBuilder({
                                         placeholder="0.00"
                                         value={d.trigger_price}
                                         onChange={e => update(d.id, { trigger_price: e.target.value })}
-                                        className="w-full bg-zinc-950 border border-zinc-800/70 rounded-lg p-2 text-white text-sm font-mono tabular-nums outline-none focus:border-zinc-600 transition-colors placeholder:text-zinc-700"
+                                        className="w-full bg-zinc-950 border border-zinc-800/70 rounded-lg p-2 text-white text-sm font-mono tabular-nums outline-none focus:border-zinc-600 transition-colors placeholder:text-zinc-500"
                                     />
                                 </div>
                                 <div className="space-y-1">
-                                    <label className="text-[9px] uppercase tracking-widest font-bold text-zinc-500">% a cerrar</label>
+                                    <label className="text-micro uppercase tracking-widest font-bold text-zinc-500">% a cerrar</label>
                                     <div className="relative">
                                         <input
                                             type="number"
@@ -228,15 +228,15 @@ export function OrderBuilder({
                                             placeholder="100"
                                             value={d.close_percentage}
                                             onChange={e => update(d.id, { close_percentage: e.target.value })}
-                                            className="w-full bg-zinc-950 border border-zinc-800/70 rounded-lg p-2 pr-7 text-white text-sm font-mono tabular-nums outline-none focus:border-zinc-600 transition-colors placeholder:text-zinc-700"
+                                            className="w-full bg-zinc-950 border border-zinc-800/70 rounded-lg p-2 pr-7 text-white text-sm font-mono tabular-nums outline-none focus:border-zinc-600 transition-colors placeholder:text-zinc-500"
                                         />
-                                        <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-zinc-600 font-bold pointer-events-none">%</span>
+                                        <span className="absolute right-2 top-1/2 -translate-y-1/2 text-micro text-zinc-500 font-bold pointer-events-none">%</span>
                                     </div>
                                 </div>
                             </div>
 
                             {directionWrong && (
-                                <p className="text-[10px] text-amber-400 font-bold">
+                                <p className="text-micro text-amber-400 font-bold">
                                     {isTp
                                         ? (isShort ? 'En short el TP va por DEBAJO del precio de entrada.' : 'En long el TP va por ENCIMA del precio de entrada.')
                                         : (isShort ? 'En short el SL va por ENCIMA del precio de entrada.' : 'En long el SL va por DEBAJO del precio de entrada.')}
@@ -251,7 +251,7 @@ export function OrderBuilder({
                 <button
                     type="button"
                     onClick={() => add('TAKE_PROFIT')}
-                    className="flex items-center justify-center gap-1.5 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-[11px] font-bold hover:bg-emerald-500/20 transition-colors"
+                    className="flex items-center justify-center gap-1.5 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-micro font-bold hover:bg-emerald-500/20 transition-colors"
                 >
                     <Plus className="w-3.5 h-3.5" />
                     Take Profit
@@ -259,7 +259,7 @@ export function OrderBuilder({
                 <button
                     type="button"
                     onClick={() => add('STOP_LOSS')}
-                    className="flex items-center justify-center gap-1.5 py-2 rounded-xl bg-red-500/10 border border-red-500/25 text-red-300 text-[11px] font-bold hover:bg-red-500/20 transition-colors"
+                    className="flex items-center justify-center gap-1.5 py-2 rounded-xl bg-red-500/10 border border-red-500/25 text-red-300 text-micro font-bold hover:bg-red-500/20 transition-colors"
                 >
                     <Plus className="w-3.5 h-3.5" />
                     Stop Loss
@@ -268,13 +268,13 @@ export function OrderBuilder({
 
             {(stats.tpCount > 0 || stats.slCount > 0) && (
                 <div className="grid grid-cols-2 gap-2 pt-2 border-t border-zinc-800/60">
-                    <div className="text-[10px]">
+                    <div className="text-micro">
                         <span className="text-zinc-500 uppercase tracking-widest font-bold mr-1">TP:</span>
                         <span className={cn('font-mono font-black tabular-nums', stats.tpPct > 100 ? 'text-amber-400' : 'text-emerald-300')}>
                             {stats.tpCount} niveles · {stats.tpPct}%
                         </span>
                     </div>
-                    <div className="text-[10px] text-right">
+                    <div className="text-micro text-right">
                         <span className="text-zinc-500 uppercase tracking-widest font-bold mr-1">SL:</span>
                         <span className={cn('font-mono font-black tabular-nums', stats.slPct > 100 ? 'text-amber-400' : 'text-red-300')}>
                             {stats.slCount} niveles · {stats.slPct}%

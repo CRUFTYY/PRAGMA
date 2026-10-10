@@ -54,7 +54,7 @@ export function HeatmapView({ assets }: HeatmapViewProps) {
     return (
         <div className="space-y-6">
             {/* Header / Controls */}
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-[#080808] p-6 rounded-3xl border border-white/[0.05]">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-surface p-6 rounded-3xl border border-white/[0.05]">
                 <div>
                     <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
                         Mapa de Calor <span className="text-xs bg-emerald-500/10 text-emerald-500 px-2 py-0.5 rounded-full border border-emerald-500/20">Alpha</span>
@@ -67,7 +67,7 @@ export function HeatmapView({ assets }: HeatmapViewProps) {
                         <button
                             key={f}
                             onClick={() => setFilter(f)}
-                            className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all duration-[var(--transition-base)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 ${filter === f ? 'bg-[var(--tab-bg-active)] text-[var(--tab-text-active)] shadow-[var(--tab-shadow-active)]' : 'text-[var(--tab-text-default)] hover:text-[var(--tab-text-hover)] hover:bg-[var(--tab-bg-hover)]'}`}
+                            className={`px-4 py-1.5 rounded-xl text-xs font-bold transition duration-[var(--transition-base)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 ${filter === f ? 'bg-[var(--tab-bg-active)] text-[var(--tab-text-active)] shadow-[var(--tab-shadow-active)]' : 'text-[var(--tab-text-default)] hover:text-[var(--tab-text-hover)] hover:bg-[var(--tab-bg-hover)]'}`}
                         >
                             {f === 'ALL' ? 'Todo' : f === 'STOCK' ? 'Acciones' : 'Cripto'}
                         </button>
@@ -103,7 +103,7 @@ export function HeatmapView({ assets }: HeatmapViewProps) {
                                 onHoverStart={() => setHovered(asset.symbol)}
                                 onHoverEnd={() => setHovered(null)}
                                 onClick={() => setTapped(tapped === asset.symbol ? null : asset.symbol)}
-                                className="relative rounded-2xl overflow-hidden cursor-pointer group border flex flex-col justify-center items-center text-center p-4 transition-all duration-500"
+                                className="relative rounded-2xl overflow-hidden cursor-pointer group border flex flex-col justify-center items-center text-center p-4 transition duration-500"
                                 style={{
                                     flexGrow: Math.max(asset.weight, 5),
                                     flexBasis: `${Math.max(asset.weight * 2, 15)}%`,
@@ -142,15 +142,15 @@ export function HeatmapView({ assets }: HeatmapViewProps) {
                                             className="absolute bottom-3 left-3 right-3 bg-black/85 backdrop-blur-xl p-3 rounded-xl border border-white/10 text-left pointer-events-none space-y-1.5"
                                         >
                                             <div className="flex justify-between items-end">
-                                                <span className="text-[11px] text-zinc-500 uppercase font-bold tracking-widest">Valor Mercado</span>
+                                                <span className="text-micro text-zinc-500 uppercase font-bold tracking-widest">Valor Mercado</span>
                                                 <span className="text-xs font-mono text-white font-bold"><PrivacyMask value={formatCurrency(asset.value)} /></span>
                                             </div>
                                             <div className="flex justify-between items-end">
-                                                <span className="text-[11px] text-zinc-500 uppercase font-bold tracking-widest">Peso Portafolio</span>
+                                                <span className="text-micro text-zinc-500 uppercase font-bold tracking-widest">Peso Portafolio</span>
                                                 <span className="text-xs font-mono text-white font-bold">{asset.weight.toFixed(1)}%</span>
                                             </div>
                                             <div className="flex justify-between items-end border-t border-white/10 pt-1.5">
-                                                <span className="text-[11px] text-zinc-500 uppercase font-bold tracking-widest">Rendimiento</span>
+                                                <span className="text-micro text-zinc-500 uppercase font-bold tracking-widest">Rendimiento</span>
                                                 <span className={`text-xs font-mono font-bold ${asset.plPercent >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
                                                     {getPlSign(asset.plPercent)}{asset.plPercent.toFixed(2)}% (<PrivacyMask value={`${getPlSign(asset.pl)}${formatCurrency(Math.abs(asset.pl))}`} />)
                                                 </span>

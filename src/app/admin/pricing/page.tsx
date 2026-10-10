@@ -31,15 +31,15 @@ export default async function AdminPricingPage() {
                                     PRAGMA.investments utiliza una lógica de 2 capas:
                                 </p>
                                 <ul className="space-y-2">
-                                    <li className="flex items-center gap-2 text-[10px] text-zinc-400 font-medium">
+                                    <li className="flex items-center gap-2 text-micro text-zinc-400 font-medium">
                                         <div className="w-1 h-1 rounded-full bg-indigo-500" />
                                         Se multiplica el <strong>Precio USD</strong> definido arriba.
                                     </li>
-                                    <li className="flex items-center gap-2 text-[10px] text-zinc-400 font-medium">
+                                    <li className="flex items-center gap-2 text-micro text-zinc-400 font-medium">
                                         <div className="w-1 h-1 rounded-full bg-indigo-500" />
                                         Se usa la cotización del <strong>Dólar Cripto</strong> del momento.
                                     </li>
-                                    <li className="flex items-center gap-2 text-[10px] text-zinc-400 font-medium">
+                                    <li className="flex items-center gap-2 text-micro text-zinc-400 font-medium">
                                         <div className="w-1 h-1 rounded-full bg-indigo-500" />
                                         El monto final en ARS se envía a Mercado Pago.
                                     </li>
@@ -55,8 +55,8 @@ export default async function AdminPricingPage() {
                             <Mail className="w-5 h-5 text-indigo-400" />
                         </div>
                         <h3 className="text-sm font-bold text-white mb-2">Previsualización de Email</h3>
-                        <p className="text-[10px] text-zinc-500 leading-relaxed mb-4 italic">
-                            "Hola! Te escribimos para contarte que hemos actualizado el precio de PRAGMA.investments PRO a ${priceMonthly} USD/mes..."
+                        <p className="text-micro text-zinc-500 leading-relaxed mb-4 italic">
+                            "Hola! Te escribimos para contarte que hemos actualizado el precio de PRAGMA.investments PRO a ${priceMonthly} USD/mes…"
                         </p>
                         <TemplateEditor initialTemplate={emailTemplate} />
                     </div>
@@ -68,12 +68,12 @@ export default async function AdminPricingPage() {
                         <h3 className="text-sm font-bold text-white mb-2">Estado de Nodo</h3>
                         <div className="space-y-3">
                             <div className="flex justify-between items-center">
-                                <span className="text-[10px] text-zinc-500 font-medium uppercase tracking-widest">Servidor</span>
-                                <span className="text-[10px] text-emerald-400 font-bold uppercase tracking-widest">Operativo</span>
+                                <span className="text-micro text-zinc-500 font-medium uppercase tracking-widest">Servidor</span>
+                                <span className="text-micro text-emerald-400 font-bold uppercase tracking-widest">Operativo</span>
                             </div>
                             <div className="flex justify-between items-center">
-                                <span className="text-[10px] text-zinc-500 font-medium uppercase tracking-widest">Mail Node</span>
-                                <span className="text-[10px] text-emerald-400 font-bold uppercase tracking-widest">Activo</span>
+                                <span className="text-micro text-zinc-500 font-medium uppercase tracking-widest">Mail Node</span>
+                                <span className="text-micro text-emerald-400 font-bold uppercase tracking-widest">Activo</span>
                             </div>
                         </div>
                     </div>

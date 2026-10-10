@@ -28,7 +28,7 @@ function SharedPositionContent() {
 
     if (error) {
         return (
-            <div className="flex items-center justify-center min-h-screen bg-[#050505]">
+            <div className="flex items-center justify-center min-h-screen bg-app">
                 <p className="text-zinc-500">Error cargando posición.</p>
             </div>
         )
@@ -47,7 +47,7 @@ function SharedPositionContent() {
     const symbolInitial = data.s.charAt(0)
 
     return (
-        <div className="flex items-center justify-center min-h-screen bg-[#050505] p-4 font-sans relative overflow-hidden">
+        <div className="flex items-center justify-center min-h-screen bg-app p-4 font-sans relative overflow-hidden">
             <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] blur-[120px] rounded-full opacity-10 ${isPositive ? 'bg-emerald-500' : 'bg-red-500'} pointer-events-none`} />
 
             <motion.div 
@@ -59,15 +59,15 @@ function SharedPositionContent() {
                 {/* Logo PRAGMA Protagonista y Status minimizado */}
                 <div className="flex justify-between items-center z-10 w-full mb-3">
                      <div className="flex items-center gap-3 opacity-90 mix-blend-plus-lighter pointer-events-none">
-                          <img src="/logo.svg" alt="PRAGMA" className="w-8 h-8 drop-shadow-[0_0_12px_rgba(255,255,255,0.6)]" />
-                          <span className="text-xl font-black tracking-widest uppercase bg-gradient-to-r from-white to-zinc-400 bg-clip-text text-transparent">PRAGMA<span className="lowercase inline tracking-normal text-sm font-bold opacity-80">.investments</span></span>
+                          <img src="/logo.svg" alt="" className="w-8 h-8" />
+                          <span className="text-xl font-black tracking-widest uppercase text-white">PRAGMA<span className="lowercase inline tracking-normal text-sm font-bold opacity-80">.investments</span></span>
                      </div>
                      {isHistorical ? (
-                         <span className="text-[11px] font-bold text-zinc-600 uppercase tracking-widest">Histórico</span>
+                         <span className="text-micro font-bold text-zinc-500 uppercase tracking-widest">Histórico</span>
                      ) : (
-                         <span className="flex items-center gap-2 text-[11px] font-bold text-indigo-400/70 uppercase tracking-widest">
-                             <span className="w-2 h-2 rounded-full bg-indigo-500 shadow-[0_0_8px_rgba(99,102,241,0.8)] absolute animate-ping opacity-50"></span>
-                             <span className="w-2 h-2 rounded-full bg-indigo-400 shadow-[0_0_8px_rgba(99,102,241,0.8)] relative"></span>
+                         <span className="flex items-center gap-2 text-micro font-bold text-emerald-400 uppercase tracking-widest">
+                             <span className="w-2 h-2 rounded-full bg-emerald-500 absolute animate-ping opacity-50" aria-hidden="true"></span>
+                             <span className="w-2 h-2 rounded-full bg-emerald-400 relative" aria-hidden="true"></span>
                              Activo
                          </span>
                      )}
@@ -97,13 +97,13 @@ function SharedPositionContent() {
                 </div>
 
                 <div className="z-10 flex flex-col gap-2">
-                    <p className="text-xs text-[#9CA3AF] tracking-[0.05em] uppercase font-bold">Resultados {isHistorical ? 'Realizados' : 'No Realizados'}</p>
+                    <p className="text-xs text-zinc-400 tracking-[0.05em] uppercase font-bold">Resultados {isHistorical ? 'Realizados' : 'No Realizados'}</p>
                     <div className="flex items-center flex-wrap gap-x-4 gap-y-1">
-                        <span className={`text-6xl tracking-tighter ${isPositive ? 'text-emerald-400' : 'text-[#FF6B6B]'}`}>
+                        <span className={`text-6xl tracking-tighter ${isPositive ? 'text-emerald-400' : 'text-red-400'}`}>
                             {isPositive ? '+' : ''}{pnlPercent.toFixed(2)}%
                         </span>
                         {!privacyMode && (
-                            <span className={`text-2xl font-medium ${isPositive ? 'text-emerald-500/80' : 'text-[#FF6B6B]/80'}`}>
+                            <span className={`text-2xl font-medium ${isPositive ? 'text-emerald-500/80' : 'text-red-400/80'}`}>
                                 {isPositive ? '+' : ''}{formatCurrency(pnl)}
                             </span>
                         )}
@@ -112,11 +112,11 @@ function SharedPositionContent() {
 
                 <div className="grid grid-cols-2 gap-y-6 gap-x-5 pt-6 border-t border-white/5 z-10">
                     <div>
-                        <p className="text-[11px] text-[#9CA3AF] uppercase tracking-[0.05em] mb-1.5 font-bold">Precio Compra</p>
+                        <p className="text-micro text-zinc-400 uppercase tracking-[0.05em] mb-1.5 font-bold">Precio Compra</p>
                         <p className="text-xl font-medium text-white">{formatCurrency(data.ac)}</p>
                     </div>
                     <div>
-                        <p className="text-[11px] text-[#9CA3AF] uppercase tracking-[0.05em] mb-1.5 font-bold">
+                        <p className="text-micro text-zinc-400 uppercase tracking-[0.05em] mb-1.5 font-bold">
                             {isHistorical ? 'Precio Venta' : 'Mercado Actual'}
                         </p>
                         <p className="text-xl font-medium text-white">
@@ -127,12 +127,12 @@ function SharedPositionContent() {
                     {!privacyMode && (
                         <>
                             <div className="flex flex-col">
-                                <p className="text-[11px] text-[#9CA3AF] uppercase tracking-[0.05em] mb-1 font-bold leading-relaxed">Inversión</p>
-                                <p className="text-xs text-[#A1A1AA] mb-1.5 lowercase leading-[1.2]">({data.q.toFixed(2)} nom.)</p>
+                                <p className="text-micro text-zinc-400 uppercase tracking-[0.05em] mb-1 font-bold leading-relaxed">Inversión</p>
+                                <p className="text-xs text-zinc-400 mb-1.5 lowercase leading-[1.2]">({data.q.toFixed(2)} nom.)</p>
                                 <p className="text-base font-medium text-zinc-300">{formatCurrency(data.tc)}</p>
                             </div>
                             <div className="flex flex-col justify-end">
-                                <p className="text-[11px] text-[#9CA3AF] uppercase tracking-[0.05em] mb-1.5 font-bold">{isHistorical ? 'Retorno Total' : 'Valor Actual'}</p>
+                                <p className="text-micro text-zinc-400 uppercase tracking-[0.05em] mb-1.5 font-bold">{isHistorical ? 'Retorno Total' : 'Valor Actual'}</p>
                                 <p className="text-base font-medium text-zinc-300">
                                     {isHistorical ? formatCurrency(data.tc + pnl) : formatCurrency(data.cv)}
                                 </p>
@@ -147,7 +147,7 @@ function SharedPositionContent() {
 
 export default function SharedPositionPage() {
     return (
-        <Suspense fallback={<div className="min-h-screen bg-[#050505]" />}>
+        <Suspense fallback={<div className="min-h-screen bg-app" />}>
             <SharedPositionContent />
         </Suspense>
     )

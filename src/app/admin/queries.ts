@@ -1,7 +1,7 @@
 import prisma from '@/lib/prisma'
 import { createClient } from '@/lib/supabase-server'
+import { ADMIN_EMAIL } from '@/lib/admin'
 
-const ADMIN_EMAIL = 'crufty01@gmail.com'
 
 export async function ensureAdmin() {
     console.log(`[EnsureAdmin] Checking session...`)

@@ -32,7 +32,7 @@ export function ActiveOrdersList({ symbol, portfolioId, refreshKey = 0 }: Props)
 
     if (orders === null) {
         return (
-            <div className="flex items-center justify-center py-4 text-zinc-600">
+            <div className="flex items-center justify-center py-4 text-zinc-500">
                 <Loader2 className="w-4 h-4 animate-spin" />
             </div>
         )
@@ -40,7 +40,7 @@ export function ActiveOrdersList({ symbol, portfolioId, refreshKey = 0 }: Props)
 
     if (orders.length === 0) {
         return (
-            <div className="text-center py-3 text-[11px] text-zinc-500 border border-dashed border-zinc-800/60 rounded-xl">
+            <div className="text-center py-3 text-micro text-zinc-500 border border-dashed border-zinc-800/60 rounded-xl">
                 No hay TP/SL activos para este activo.
             </div>
         )
@@ -80,7 +80,7 @@ export function ActiveOrdersList({ symbol, portfolioId, refreshKey = 0 }: Props)
                         </div>
                         <div className="flex-1 min-w-0">
                             <p className={cn(
-                                'text-[10px] font-black uppercase tracking-widest',
+                                'text-micro font-black uppercase tracking-widest',
                                 isTp ? 'text-emerald-300' : 'text-red-300'
                             )}>
                                 {isTp ? 'TP' : 'SL'} #{o.level} · {o.close_percentage}%
@@ -92,7 +92,7 @@ export function ActiveOrdersList({ symbol, portfolioId, refreshKey = 0 }: Props)
                         <button
                             type="button"
                             onClick={() => handleCancel(o.id)}
-                            className="p-1.5 rounded-md text-zinc-600 hover:text-red-400 hover:bg-red-500/10 transition-colors"
+                            className="touch-target p-1.5 rounded-md text-zinc-500 hover:text-red-400 hover:bg-red-500/10 transition-colors"
                             aria-label="Cancelar orden"
                         >
                             <X className="w-3.5 h-3.5" />

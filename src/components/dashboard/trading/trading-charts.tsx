@@ -29,10 +29,10 @@ function ChartCard({ title, subtitle, children, className }: {
     className?: string
 }) {
     return (
-        <div className={cn('bg-[#0A0A0B] border border-white/[0.06] rounded-2xl p-5 flex flex-col gap-4', className)}>
+        <div className={cn('bg-surface border border-white/[0.06] rounded-2xl p-5 flex flex-col gap-4', className)}>
             <div>
-                <p className="text-[10px] uppercase tracking-[0.2em] font-black text-zinc-500">{title}</p>
-                {subtitle && <p className="text-[11px] text-zinc-600 mt-0.5">{subtitle}</p>}
+                <p className="text-micro uppercase tracking-[0.2em] font-black text-zinc-500">{title}</p>
+                {subtitle && <p className="text-micro text-zinc-500 mt-0.5">{subtitle}</p>}
             </div>
             {children}
         </div>
@@ -70,8 +70,8 @@ function EquityCurveChart({ advStats }: { advStats: TradeAdvStats }) {
                         </linearGradient>
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" stroke={CHART_THEME.grid} />
-                    <XAxis dataKey="date" tick={{ fill: CHART_THEME.text, fontSize: 10 }} tickLine={false} axisLine={false} />
-                    <YAxis tick={{ fill: CHART_THEME.text, fontSize: 10 }} tickLine={false} axisLine={false} tickFormatter={v => `$${v}`} />
+                    <XAxis dataKey="date" tick={{ fill: CHART_THEME.text, fontSize: 11 }} tickLine={false} axisLine={false} />
+                    <YAxis tick={{ fill: CHART_THEME.text, fontSize: 11 }} tickLine={false} axisLine={false} tickFormatter={v => `$${v}`} />
                     <Tooltip content={<CustomTooltip />} />
                     <Area
                         type="monotone" dataKey="cumPnL" name="Equity"
@@ -97,8 +97,8 @@ function PnLByAssetChart({ stats }: { stats: TradeStats }) {
             <ResponsiveContainer width="100%" height={200}>
                 <BarChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: 4 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke={CHART_THEME.grid} vertical={false} />
-                    <XAxis dataKey="asset" tick={{ fill: CHART_THEME.text, fontSize: 10 }} tickLine={false} axisLine={false} />
-                    <YAxis tick={{ fill: CHART_THEME.text, fontSize: 10 }} tickLine={false} axisLine={false} tickFormatter={v => `$${v}`} />
+                    <XAxis dataKey="asset" tick={{ fill: CHART_THEME.text, fontSize: 11 }} tickLine={false} axisLine={false} />
+                    <YAxis tick={{ fill: CHART_THEME.text, fontSize: 11 }} tickLine={false} axisLine={false} tickFormatter={v => `$${v}`} />
                     <Tooltip content={<CustomTooltip />} />
                     <Bar dataKey="pnl" name="PnL" radius={[6, 6, 0, 0]}>
                         {data.map((entry, i) => (
@@ -137,7 +137,7 @@ function WinLossDonut({ stats }: { stats: TradeStats }) {
                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                     <div className="text-center">
                         <p className="text-2xl font-black text-white tabular-nums">{stats.winRate.toFixed(0)}%</p>
-                        <p className="text-[10px] text-zinc-500 uppercase tracking-widest">Win</p>
+                        <p className="text-micro text-zinc-500 uppercase tracking-widest">Win</p>
                     </div>
                 </div>
             </div>
@@ -145,7 +145,7 @@ function WinLossDonut({ stats }: { stats: TradeStats }) {
                 {data.map(d => (
                     <div key={d.name} className="flex items-center gap-1.5">
                         <span className="w-2 h-2 rounded-full" style={{ background: d.color }} />
-                        <span className="text-[10px] text-zinc-400 font-medium">{d.name} ({d.value})</span>
+                        <span className="text-micro text-zinc-400 font-medium">{d.name} ({d.value})</span>
                     </div>
                 ))}
             </div>
@@ -165,8 +165,8 @@ function DayOfWeekChart({ advStats }: { advStats: TradeAdvStats }) {
             <ResponsiveContainer width="100%" height={180}>
                 <BarChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: 4 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke={CHART_THEME.grid} vertical={false} />
-                    <XAxis dataKey="day" tick={{ fill: CHART_THEME.text, fontSize: 10 }} tickLine={false} axisLine={false} />
-                    <YAxis tick={{ fill: CHART_THEME.text, fontSize: 10 }} tickLine={false} axisLine={false} tickFormatter={v => `$${v}`} />
+                    <XAxis dataKey="day" tick={{ fill: CHART_THEME.text, fontSize: 11 }} tickLine={false} axisLine={false} />
+                    <YAxis tick={{ fill: CHART_THEME.text, fontSize: 11 }} tickLine={false} axisLine={false} tickFormatter={v => `$${v}`} />
                     <Tooltip content={<CustomTooltip />} />
                     <Bar dataKey="pnl" name="PnL" radius={[5, 5, 0, 0]}>
                         {data.map((d, i) => (
@@ -189,8 +189,8 @@ function WinRateByAssetChart({ advStats }: { advStats: TradeAdvStats }) {
             <ResponsiveContainer width="100%" height={180}>
                 <BarChart data={data} layout="vertical" margin={{ top: 4, right: 32, bottom: 0, left: 8 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke={CHART_THEME.grid} horizontal={false} />
-                    <XAxis type="number" domain={[0, 100]} tick={{ fill: CHART_THEME.text, fontSize: 10 }} tickLine={false} axisLine={false} tickFormatter={v => `${v}%`} />
-                    <YAxis type="category" dataKey="asset" tick={{ fill: CHART_THEME.text, fontSize: 10 }} tickLine={false} axisLine={false} width={50} />
+                    <XAxis type="number" domain={[0, 100]} tick={{ fill: CHART_THEME.text, fontSize: 11 }} tickLine={false} axisLine={false} tickFormatter={v => `${v}%`} />
+                    <YAxis type="category" dataKey="asset" tick={{ fill: CHART_THEME.text, fontSize: 11 }} tickLine={false} axisLine={false} width={50} />
                     <Tooltip content={<CustomTooltip prefix="" />} />
                     <Bar dataKey="wr" name="Win Rate %" radius={[0, 5, 5, 0]}>
                         {data.map((d, i) => (
@@ -210,8 +210,8 @@ function PnLDistributionChart({ advStats }: { advStats: TradeAdvStats }) {
             <ResponsiveContainer width="100%" height={180}>
                 <BarChart data={advStats.pnlDistribution} margin={{ top: 4, right: 4, bottom: 0, left: 4 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke={CHART_THEME.grid} vertical={false} />
-                    <XAxis dataKey="label" tick={{ fill: CHART_THEME.text, fontSize: 10 }} tickLine={false} axisLine={false} />
-                    <YAxis tick={{ fill: CHART_THEME.text, fontSize: 10 }} tickLine={false} axisLine={false} allowDecimals={false} />
+                    <XAxis dataKey="label" tick={{ fill: CHART_THEME.text, fontSize: 11 }} tickLine={false} axisLine={false} />
+                    <YAxis tick={{ fill: CHART_THEME.text, fontSize: 11 }} tickLine={false} axisLine={false} allowDecimals={false} />
                     <Tooltip content={<CustomTooltip prefix="" />} />
                     <Bar dataKey="count" name="Operaciones" fill={COLORS.violet} fillOpacity={0.8} radius={[5, 5, 0, 0]} />
                 </BarChart>
@@ -230,8 +230,8 @@ function LeverageChart({ advStats }: { advStats: TradeAdvStats }) {
             <ResponsiveContainer width="100%" height={180}>
                 <BarChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: 4 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke={CHART_THEME.grid} vertical={false} />
-                    <XAxis dataKey="lev" tick={{ fill: CHART_THEME.text, fontSize: 10 }} tickLine={false} axisLine={false} />
-                    <YAxis tick={{ fill: CHART_THEME.text, fontSize: 10 }} tickLine={false} axisLine={false} allowDecimals={false} />
+                    <XAxis dataKey="lev" tick={{ fill: CHART_THEME.text, fontSize: 11 }} tickLine={false} axisLine={false} />
+                    <YAxis tick={{ fill: CHART_THEME.text, fontSize: 11 }} tickLine={false} axisLine={false} allowDecimals={false} />
                     <Tooltip content={<CustomTooltip prefix="" />} />
                     <Bar dataKey="count" name="Ops" fill={COLORS.amber} fillOpacity={0.8} radius={[5, 5, 0, 0]} />
                 </BarChart>
@@ -247,8 +247,8 @@ function DurationChart({ advStats }: { advStats: TradeAdvStats }) {
             <ResponsiveContainer width="100%" height={180}>
                 <BarChart data={advStats.durationGroups} margin={{ top: 4, right: 4, bottom: 0, left: 4 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke={CHART_THEME.grid} vertical={false} />
-                    <XAxis dataKey="label" tick={{ fill: CHART_THEME.text, fontSize: 10 }} tickLine={false} axisLine={false} />
-                    <YAxis tick={{ fill: CHART_THEME.text, fontSize: 10 }} tickLine={false} axisLine={false} tickFormatter={v => `$${v}`} />
+                    <XAxis dataKey="label" tick={{ fill: CHART_THEME.text, fontSize: 11 }} tickLine={false} axisLine={false} />
+                    <YAxis tick={{ fill: CHART_THEME.text, fontSize: 11 }} tickLine={false} axisLine={false} tickFormatter={v => `$${v}`} />
                     <Tooltip content={<CustomTooltip />} />
                     <Bar dataKey="pnl" name="PnL" radius={[6, 6, 0, 0]}>
                         {advStats.durationGroups.map((d, i) => (
@@ -266,12 +266,12 @@ function TopCombosTable({ advStats }: { advStats: TradeAdvStats }) {
     const cols = ['Modelo', 'Ops', 'WR%', 'PnL', 'Avg', 'Mejor', 'Peor']
     return (
         <ChartCard title="Mejores Combinaciones" subtitle="Activo / Dirección / Leverage" className="col-span-2">
-            <div className="overflow-x-auto -mx-1">
+            <div className="scroll-fade-x -mx-1">
                 <table className="w-full text-xs min-w-[600px]">
                     <thead>
                         <tr className="border-b border-white/[0.06]">
                             {cols.map(c => (
-                                <th key={c} className="text-left pb-2 text-[9px] uppercase tracking-[0.15em] text-zinc-600 font-black px-2">
+                                <th key={c} className="text-left pb-2 text-micro uppercase tracking-[0.15em] text-zinc-500 font-black px-2">
                                     {c}
                                 </th>
                             ))}

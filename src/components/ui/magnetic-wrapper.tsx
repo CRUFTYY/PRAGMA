@@ -1,49 +1,65 @@
 'use client'
 
 import React, { useRef, useEffect } from 'react'
-import { gsap } from 'gsap'
-import { useGSAP } from '@gsap/react'
 
 interface MagneticWrapperProps {
     children: React.ReactElement
     strength?: number
 }
 
+/**
+ * Pulls its child gently toward the cursor. Transform-only, one rAF per frame,
+ * bounding box cached on enter (no layout reads while moving). Disabled for
+ * touch input and for users who ask the OS to reduce motion.
+ */
 export function MagneticWrapper({ children, strength = 0.35 }: MagneticWrapperProps) {
-    const magneticRef = useRef<HTMLDivElement>(null)
+    const magneticRef = useRef<HTMLSpanElement>(null)
 
-    useGSAP(() => {
-        if (!magneticRef.current) return
+    useEffect(() => {
+        const el = magneticRef.current
+        if (!el) return
+        if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
-        const xTo = gsap.quickTo(magneticRef.current, 'x', { duration: 1, ease: 'elastic.out(1, 0.3)' })
-        const yTo = gsap.quickTo(magneticRef.current, 'y', { duration: 1, ease: 'elastic.out(1, 0.3)' })
+        let rect: DOMRect | null = null
+        let frame = 0
+        let targetX = 0
+        let targetY = 0
 
-        const handleMouseMove = (e: MouseEvent) => {
-            if (!magneticRef.current) return
-            const { clientX, clientY } = e
-            const { height, width, left, top } = magneticRef.current.getBoundingClientRect()
+        const apply = () => {
+            frame = 0
+            el.style.transform = targetX || targetY ? `translate3d(${targetX}px, ${targetY}px, 0)` : ''
+        }
+        const schedule = () => { if (!frame) frame = requestAnimationFrame(apply) }
 
-            const x = clientX - (left + width / 2)
-            const y = clientY - (top + height / 2)
-
-            xTo(x * strength)
-            yTo(y * strength)
+        const onEnter = () => {
+            rect = el.getBoundingClientRect()
+            el.style.transition = 'transform 200ms cubic-bezier(0.16, 1, 0.3, 1)'
+        }
+        const onMove = (e: MouseEvent) => {
+            if (!rect) rect = el.getBoundingClientRect()
+            targetX = (e.clientX - (rect.left + rect.width / 2)) * strength
+            targetY = (e.clientY - (rect.top + rect.height / 2)) * strength
+            schedule()
+        }
+        const onLeave = () => {
+            rect = null
+            el.style.transition = 'transform 500ms cubic-bezier(0.16, 1, 0.3, 1)'
+            targetX = 0
+            targetY = 0
+            schedule()
         }
 
-        const handleMouseLeave = () => {
-            xTo(0)
-            yTo(0)
-        }
-
-        const currentRef = magneticRef.current
-        currentRef.addEventListener('mousemove', handleMouseMove)
-        currentRef.addEventListener('mouseleave', handleMouseLeave)
-
+        el.addEventListener('mouseenter', onEnter)
+        el.addEventListener('mousemove', onMove)
+        el.addEventListener('mouseleave', onLeave)
         return () => {
-            currentRef.removeEventListener('mousemove', handleMouseMove)
-            currentRef.removeEventListener('mouseleave', handleMouseLeave)
+            if (frame) cancelAnimationFrame(frame)
+            el.removeEventListener('mouseenter', onEnter)
+            el.removeEventListener('mousemove', onMove)
+            el.removeEventListener('mouseleave', onLeave)
         }
-    }, [])
+    }, [strength])
 
-    return React.cloneElement(children as React.ReactElement<any>, { ref: magneticRef })
+    return <span ref={magneticRef} className="inline-block">{children}</span>
 }

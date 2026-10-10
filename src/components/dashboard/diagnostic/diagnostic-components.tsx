@@ -616,7 +616,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
         }
 
         if (!isSilent) setIsSweeping(true)
-        const toastId = !isSilent ? toast.show({ title: 'Calculando e inyectando reserva de liquidez...', type: 'loading' }) : undefined
+        const toastId = !isSilent ? toast.show({ title: 'Calculando e inyectando reserva de liquidez…', type: 'loading' }) : undefined
         
         let rawARS = 0
         let rawUSD = 0
@@ -890,7 +890,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
 
     const handleExportExcel = async () => {
         setIsExporting(true)
-        const toastId = toast.show({ title: 'Generando reporte...', type: 'loading' })
+        const toastId = toast.show({ title: 'Generando reporte…', type: 'loading' })
         
         try {
             // Preparar matrices lógicas para inyección
@@ -1000,7 +1000,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                         className="flex items-center gap-2 bg-indigo-600/20 hover:bg-indigo-600/40 border border-indigo-500/30 text-indigo-400 text-xs px-3 py-1.5 rounded-md transition-colors disabled:opacity-50"
                     >
                         <Download className="w-3 h-3" />
-                        {isExporting ? 'Procesando...' : 'Exportar (.xlsx)'}
+                        {isExporting ? 'Procesando…' : 'Exportar (.xlsx)'}
                     </button>
                     <button
                         onClick={startTour}
@@ -1054,7 +1054,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                     <select
                         value={viewCurrency}
                         onChange={e => setViewCurrency(e.target.value as 'ARS' | 'USD')}
-                        className="bg-zinc-900 border border-zinc-800 text-white text-xs px-3 py-1.5 rounded-lg outline-none cursor-pointer"
+                        className="bg-zinc-900 border border-zinc-800 text-white text-xs px-3 py-1.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 cursor-pointer"
                     >
                         <option value="ARS">Visualizar unificado (ARS)</option>
                         <option value="USD">Visualizar unificado (USD)</option>
@@ -1070,14 +1070,14 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                         <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)] animate-pulse"></span>
                         Capital Libre Disponible
                         {contextFilter && (
-                            <span className="ml-1 px-2 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-500/30 text-indigo-300 text-[10px] normal-case tracking-normal font-semibold">
+                            <span className="ml-1 px-2 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-500/30 text-indigo-300 text-micro normal-case tracking-normal font-semibold">
                                 período completo
                             </span>
                         )}
                     </p>
                     <div className="relative z-10 flex items-baseline gap-3">
                         <span className="text-3xl font-light text-zinc-500">{viewCurrency === 'USD' ? 'US$' : 'AR$'}</span>
-                        <span className={`text-6xl md:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-br from-white via-zinc-200 to-zinc-500 tracking-tighter ${privacyMode ? 'blur-xl opacity-70 select-none' : 'transition-all duration-300'}`}>
+                        <span className={`text-6xl md:text-8xl font-black text-white tabular-nums tracking-tighter ${privacyMode ? 'blur-xl opacity-70 select-none' : 'transition duration-300'}`}>
                             {periodCapitalLibre.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
                         </span>
                     </div>
@@ -1141,9 +1141,9 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                     <Store className="w-4 h-4 text-indigo-400" />
                                     Productos Estáticos
                                 </CardTitle>
-                                <button 
+                                <button aria-label="Agregar" 
                                     onClick={() => startEditingProduct()}
-                                    className="p-1.5 bg-zinc-900 border border-zinc-800 hover:border-zinc-700 rounded text-zinc-400 transition"
+                                    className="touch-target p-1.5 bg-zinc-900 border border-zinc-800 hover:border-zinc-700 rounded text-zinc-400 transition"
                                 >
                                     <Plus className="w-4 h-4" />
                                 </button>
@@ -1153,31 +1153,31 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                 <div className="bg-zinc-900 p-4 rounded-xl border border-indigo-900/30 mb-4 animate-in fade-in slide-in-from-top-2">
                                     <div className="flex justify-between items-center mb-3">
                                         <span className="text-xs font-medium text-indigo-400">Configuración Articular</span>
-                                        <button onClick={() => setEditingProductId(null)}><X className="w-4 h-4 text-zinc-500 hover:text-white" /></button>
+                                        <button onClick={() => setEditingProductId(null)}><X className="touch-target w-4 h-4 text-zinc-500 hover:text-white" /></button>
                                     </div>
                                     <div className="space-y-3">
-                                        <input type="text" value={editName} onChange={e => setEditName(e.target.value)} placeholder="Nombre (Ej. Servicio Premium)" className="bg-zinc-950 border border-zinc-800 text-white p-2 text-xs rounded outline-none w-full" />
+                                        <input type="text" value={editName} onChange={e => setEditName(e.target.value)} placeholder="Nombre (Ej. Servicio Premium)" className="bg-zinc-950 border border-zinc-800 text-white p-2 text-xs rounded outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 w-full" />
                                         <div className="grid grid-cols-2 gap-2">
-                                            <input type="number" value={editCost} onChange={e => setEditCost(e.target.value)} placeholder="Costo COGS" className="bg-zinc-950 border border-zinc-800 text-white p-2 text-xs rounded outline-none w-full" />
-                                            <input type="number" value={editPriceFull} onChange={e => setEditPriceFull(e.target.value)} placeholder="Precio Público" className="bg-zinc-950 border border-zinc-800 text-white p-2 text-xs rounded outline-none w-full" />
+                                            <input type="number" value={editCost} onChange={e => setEditCost(e.target.value)} placeholder="Costo COGS" className="bg-zinc-950 border border-zinc-800 text-white p-2 text-xs rounded outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 w-full" />
+                                            <input type="number" value={editPriceFull} onChange={e => setEditPriceFull(e.target.value)} placeholder="Precio Público" className="bg-zinc-950 border border-zinc-800 text-white p-2 text-xs rounded outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 w-full" />
                                         </div>
                                         <div className="flex justify-between items-center bg-zinc-950 border border-zinc-800 rounded p-1">
-                                            <select value={editCurrency} onChange={e => setEditCurrency(e.target.value as any)} className="bg-transparent text-xs text-white outline-none w-full cursor-pointer px-2">
+                                            <select value={editCurrency} onChange={e => setEditCurrency(e.target.value as any)} className="bg-transparent text-xs text-white outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 w-full cursor-pointer px-2">
                                                 <option value="ARS">Operar en ARS</option>
                                                 <option value="USD">Operar en USD</option>
                                             </select>
                                         </div>
                                         <div className="flex items-center justify-between pt-2 border-t border-zinc-800">
-                                            <label className="text-[10px] text-zinc-400 uppercase">Habilitar Fracciones</label>
+                                            <label className="text-micro text-zinc-400 uppercase">Habilitar Fracciones</label>
                                             <label className="relative inline-flex items-center cursor-pointer">
                                                 <input type="checkbox" className="sr-only peer" checked={editIsFractioned} onChange={e => setEditIsFractioned(e.target.checked)} />
-                                                <div className="w-7 h-4 bg-zinc-800 rounded-full peer peer-checked:after:translate-x-full after:absolute after:top-[2px] after:left-[2px] after:bg-zinc-400 after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-indigo-500"></div>
+                                                <div className="w-7 h-4 bg-zinc-800 rounded-full peer peer-checked:after:translate-x-full after:absolute after:top-[2px] after:left-[2px] after:bg-zinc-400 after:rounded-full after:h-3 after:w-3 after:transition peer-checked:bg-indigo-500"></div>
                                             </label>
                                         </div>
                                         {editIsFractioned && (
                                             <div className="grid grid-cols-2 gap-2">
-                                                <input type="number" value={editParts} onChange={e => setEditParts(e.target.value)} placeholder="Partes Totales" className="bg-zinc-950 border border-zinc-800 text-white p-2 text-xs rounded outline-none w-full" />
-                                                <input type="number" value={editPricePart} onChange={e => setEditPricePart(e.target.value)} placeholder="Precio Particionado" className="bg-zinc-950 border border-zinc-800 text-white p-2 text-xs rounded outline-none w-full" />
+                                                <input type="number" value={editParts} onChange={e => setEditParts(e.target.value)} placeholder="Partes Totales" className="bg-zinc-950 border border-zinc-800 text-white p-2 text-xs rounded outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 w-full" />
+                                                <input type="number" value={editPricePart} onChange={e => setEditPricePart(e.target.value)} placeholder="Precio Particionado" className="bg-zinc-950 border border-zinc-800 text-white p-2 text-xs rounded outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 w-full" />
                                             </div>
                                         )}
                                         <div className="flex gap-2 pt-2">
@@ -1199,7 +1199,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                             <div className="flex justify-between items-start mb-2">
                                                 <div className="flex-1 mr-2">
                                                     <h3 className="text-sm font-medium text-white">{p.name}</h3>
-                                                    <div className={`mt-2 mb-2 grid grid-cols-2 gap-2 text-center text-[10px] bg-zinc-950 p-2 rounded border border-zinc-800/80 ${privacyMode ? 'blur-sm' : ''}`}>
+                                                    <div className={`mt-2 mb-2 grid grid-cols-2 gap-2 text-center text-micro bg-zinc-950 p-2 rounded border border-zinc-800/80 ${privacyMode ? 'blur-sm' : ''}`}>
                                                         <div>
                                                             <p className="text-zinc-500 uppercase">Margen Limpio</p>
                                                             <p className="text-emerald-400 font-medium tracking-wide">+{p.currency} {(p.price_full - p.cost).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</p>
@@ -1213,7 +1213,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                                 <button onClick={() => startEditingProduct(p)} className="text-zinc-500 hover:text-white transition opacity-0 group-hover:opacity-100"><Edit2 className="w-3 h-3" /></button>
                                             </div>
                                             <div className="flex flex-col gap-2 mt-3 pt-3 border-t border-zinc-800/50">
-                                                <select required value={productWalletId[p.id] || ''} onChange={e => setProductWalletId({...productWalletId, [p.id]: e.target.value})} className="bg-zinc-950 border border-emerald-900/50 text-emerald-100 text-[10px] p-2 rounded outline-none w-full cursor-pointer appearance-none">
+                                                <select required value={productWalletId[p.id] || ''} onChange={e => setProductWalletId({...productWalletId, [p.id]: e.target.value})} className="bg-zinc-950 border border-emerald-900/50 text-emerald-100 text-micro p-2 rounded outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 w-full cursor-pointer appearance-none">
                                                     <option value="" disabled>Seleccione Destino de Fondeo</option>
                                                     {wallets.map(w => <option key={w.id} value={w.id}>{w.name}</option>)}
                                                 </select>
@@ -1223,22 +1223,22 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                                         min="1" 
                                                         value={productSaleQty[p.id] || 1} 
                                                         onChange={e => setProductSaleQty({...productSaleQty, [p.id]: Number(e.target.value)})} 
-                                                        className="w-14 bg-zinc-950 border border-zinc-800 text-white text-xs p-1.5 rounded outline-none text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" 
+                                                        className="w-14 bg-zinc-950 border border-zinc-800 text-white text-xs p-1.5 rounded outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" 
                                                     />
                                                     <input 
                                                         type="date" 
                                                         value={productSaleDate[p.id] || format(new Date(), 'yyyy-MM-dd')} 
                                                         onChange={e => setProductSaleDate({...productSaleDate, [p.id]: e.target.value})} 
-                                                        className="bg-zinc-950 flex-1 border border-zinc-800 text-zinc-400 p-1.5 text-xs rounded outline-none cursor-pointer" 
+                                                        className="bg-zinc-950 flex-1 border border-zinc-800 text-zinc-400 p-1.5 text-xs rounded outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 cursor-pointer" 
                                                     />
                                                 </div>
                                                 <div className="flex flex-1 gap-1">
-                                                    <button onClick={() => handleSellProduct(p, false)} className="flex-1 bg-emerald-900/30 hover:bg-emerald-900/60 border border-emerald-800/30 text-emerald-400 text-[10px] font-medium py-1.5 rounded transition">
+                                                    <button onClick={() => handleSellProduct(p, false)} className="flex-1 bg-emerald-900/30 hover:bg-emerald-900/60 border border-emerald-800/30 text-emerald-400 text-micro font-medium py-1.5 rounded transition">
                                                         Íntegro
                                                         <span className={`block opacity-50 ${privacyMode ? 'blur-sm' : ''}`}>{p.currency} {p.price_full.toLocaleString()}</span>
                                                     </button>
                                                     {p.is_fractioned && p.price_part && (
-                                                        <button onClick={() => handleSellProduct(p, true)} className="flex-1 bg-blue-900/30 hover:bg-blue-900/60 border border-blue-800/30 text-blue-400 text-[10px] font-medium py-1.5 rounded transition">
+                                                        <button onClick={() => handleSellProduct(p, true)} className="flex-1 bg-blue-900/30 hover:bg-blue-900/60 border border-blue-800/30 text-blue-400 text-micro font-medium py-1.5 rounded transition">
                                                             Fracción
                                                             <span className={`block opacity-50 ${privacyMode ? 'blur-sm' : ''}`}>{p.currency} {p.price_part.toLocaleString()}</span>
                                                         </button>
@@ -1262,8 +1262,8 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                             </div>
                             <div className="space-y-3 mb-4">
                                 <div className="flex gap-2">
-                                    <input type="text" value={newWalletName} onChange={e => setNewWalletName(e.target.value)} placeholder="Denominación (Ej. Banco)" className="bg-zinc-900 border border-zinc-800 text-white p-2 text-xs rounded outline-none flex-[2]" />
-                                    <select value={newWalletCurrency} onChange={e => setNewWalletCurrency(e.target.value as any)} className="bg-zinc-900 border border-zinc-800 text-xs text-zinc-300 p-2 rounded outline-none cursor-pointer flex-1">
+                                    <input type="text" value={newWalletName} onChange={e => setNewWalletName(e.target.value)} placeholder="Denominación (Ej. Banco)" className="bg-zinc-900 border border-zinc-800 text-white p-2 text-xs rounded outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 flex-[2]" />
+                                    <select value={newWalletCurrency} onChange={e => setNewWalletCurrency(e.target.value as any)} className="bg-zinc-900 border border-zinc-800 text-xs text-zinc-300 p-2 rounded outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 cursor-pointer flex-1">
                                         <option value="ARS">ARS</option>
                                         <option value="USD">USD</option>
                                     </select>
@@ -1307,27 +1307,27 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                     <button type="button" onClick={() => setIsIncomeInput(true)} className={`flex-1 text-xs py-1.5 rounded transition-colors ${isIncomeInput ? 'bg-emerald-900/50 text-emerald-400 shadow' : 'text-zinc-500 hover:text-zinc-300'}`}>Ingreso</button>
                                 </div>
                                 <div className="flex bg-zinc-900 border border-zinc-800 rounded md:col-span-3 overflow-hidden">
-                                    <select value={currency} onChange={e => setCurrency(e.target.value as 'ARS' | 'USD')} className="bg-zinc-950 text-[10px] font-medium text-zinc-400 outline-none px-2 border-r border-zinc-800 cursor-pointer">
+                                    <select value={currency} onChange={e => setCurrency(e.target.value as 'ARS' | 'USD')} className="bg-zinc-950 text-micro font-medium text-zinc-400 outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 px-2 border-r border-zinc-800 cursor-pointer">
                                         <option value="ARS">ARS</option>
                                         <option value="USD">USD</option>
                                     </select>
-                                    <input required type="number" step="0.01" value={amount} onChange={e => setAmount(e.target.value)} placeholder="Monto Neto" className="bg-transparent text-white p-2 text-sm min-w-0 w-full outline-none" />
+                                    <input required type="number" step="0.01" value={amount} onChange={e => setAmount(e.target.value)} placeholder="Monto Neto" className="bg-transparent text-white p-2 text-sm min-w-0 w-full outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50" />
                                 </div>
-                                <input required type="text" value={description} onChange={e => setDescription(e.target.value)} placeholder="Referencia textual" className="bg-zinc-900 border border-zinc-800 text-white p-2 text-sm rounded outline-none w-full md:col-span-6" />
+                                <input required type="text" value={description} onChange={e => setDescription(e.target.value)} placeholder="Referencia textual" className="bg-zinc-900 border border-zinc-800 text-white p-2 text-sm rounded outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 w-full md:col-span-6" />
                                 
                                 <div className="relative md:col-span-4 mt-1">
-                                    <select required value={manualWalletId} onChange={e => setManualWalletId(e.target.value)} className="bg-zinc-900 border border-emerald-900/50 text-sm text-emerald-100 p-2 rounded outline-none w-full appearance-none cursor-pointer">
+                                    <select required value={manualWalletId} onChange={e => setManualWalletId(e.target.value)} className="bg-zinc-900 border border-emerald-900/50 text-sm text-emerald-100 p-2 rounded outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 w-full appearance-none cursor-pointer">
                                         <option value="" disabled>1. Seleccione Cartera Destino</option>
                                         {wallets.map(w => <option key={w.id} value={w.id}>{w.name} ({w.currency})</option>)}
                                     </select>
                                 </div>
                                 <div className="relative md:col-span-4 mt-1">
-                                    <select required value={category} onChange={e => setCategory(e.target.value)} className="bg-zinc-900 border border-zinc-800 text-sm text-zinc-300 p-2 rounded outline-none w-full appearance-none cursor-pointer">
+                                    <select required value={category} onChange={e => setCategory(e.target.value)} className="bg-zinc-900 border border-zinc-800 text-sm text-zinc-300 p-2 rounded outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 w-full appearance-none cursor-pointer">
                                         {activeCategories.map(c => <option key={c} value={c}>{c}</option>)}
                                     </select>
                                 </div>
                                 {!isIncomeInput ? (
-                                    <select required value={importance} onChange={e => setImportance(e.target.value as any)} className="bg-zinc-900 border border-zinc-800 text-zinc-300 text-sm p-2 rounded outline-none md:col-span-4 mt-1">
+                                    <select required value={importance} onChange={e => setImportance(e.target.value as any)} className="bg-zinc-900 border border-zinc-800 text-zinc-300 text-sm p-2 rounded outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 md:col-span-4 mt-1">
                                         <option value="VITAL">Categoría: Vital</option>
                                         <option value="ESTRATEGICO">Categoría: Estratégico</option>
                                         <option value="FLEXIBLE">Categoría: Flexible</option>
@@ -1339,7 +1339,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                 
                                 {!isIncomeInput && (
                                     <div className="relative md:col-span-4 mt-1">
-                                        <select required value={manualContext} onChange={e => setManualContext(e.target.value)} className="bg-zinc-900 border border-zinc-800 text-sm text-zinc-300 p-2 rounded outline-none w-full appearance-none cursor-pointer">
+                                        <select required value={manualContext} onChange={e => setManualContext(e.target.value)} className="bg-zinc-900 border border-zinc-800 text-sm text-zinc-300 p-2 rounded outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 w-full appearance-none cursor-pointer">
                                             <option value="Casa">Contexto: Casa</option>
                                             <option value="Trabajo">Contexto: Trabajo</option>
                                             <option value="Hijos">Contexto: Hijos</option>
@@ -1348,8 +1348,8 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                 )}
                                 
                                 <div className={`${!isIncomeInput ? 'md:col-span-8' : 'md:col-span-12'} mt-1 flex gap-2`}>
-                                    <input required type="date" value={manualDate} onChange={e => setManualDate(e.target.value)} className="bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-sm text-zinc-300 p-2 rounded outline-none cursor-pointer flex-1" />
-                                    <button type="submit" className={`flex-[2] flex justify-center items-center py-2 rounded text-sm font-semibold transition-all ${isIncomeInput ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-[0_0_15px_rgba(16,185,129,0.3)]' : 'bg-white hover:bg-zinc-200 text-black'}`}>
+                                    <input required type="date" value={manualDate} onChange={e => setManualDate(e.target.value)} className="bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-sm text-zinc-300 p-2 rounded outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 cursor-pointer flex-1" />
+                                    <button type="submit" className={`flex-[2] flex justify-center items-center py-2 rounded text-sm font-semibold transition ${isIncomeInput ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-[0_0_15px_rgba(16,185,129,0.3)]' : 'bg-white hover:bg-zinc-200 text-black'}`}>
                                         Inyectar {isIncomeInput ? 'Ingreso' : 'Capital'}
                                     </button>
                                 </div>
@@ -1367,17 +1367,17 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div className="space-y-3 bg-zinc-900/50 p-4 rounded-xl border border-zinc-800/50">
                                     <div className="grid grid-cols-2 gap-2">
-                                        <input type="text" value={comName} onChange={e => setComName(e.target.value)} placeholder="Artículo Único" className="col-span-2 bg-zinc-950 border border-zinc-800 text-white p-2 text-xs rounded outline-none w-full" />
-                                        <select required value={dynamicWalletId} onChange={e => setDynamicWalletId(e.target.value)} className="bg-zinc-950 border border-emerald-900/50 text-[10px] text-emerald-100 p-2 rounded outline-none w-full cursor-pointer appearance-none">
+                                        <input type="text" value={comName} onChange={e => setComName(e.target.value)} placeholder="Artículo Único" className="col-span-2 bg-zinc-950 border border-zinc-800 text-white p-2 text-xs rounded outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 w-full" />
+                                        <select required value={dynamicWalletId} onChange={e => setDynamicWalletId(e.target.value)} className="bg-zinc-950 border border-emerald-900/50 text-micro text-emerald-100 p-2 rounded outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 w-full cursor-pointer appearance-none">
                                             <option value="" disabled>Cartera Destino</option>
                                             {wallets.map(w => <option key={w.id} value={w.id}>{w.name}</option>)}
                                         </select>
-                                        <input type="number" value={comCost} onChange={e => setComCost(e.target.value)} placeholder={`Costo (${viewCurrency})`} className="bg-zinc-950 border border-zinc-800 text-white p-2 text-xs rounded outline-none w-full" />
+                                        <input type="number" value={comCost} onChange={e => setComCost(e.target.value)} placeholder={`Costo (${viewCurrency})`} className="bg-zinc-950 border border-zinc-800 text-white p-2 text-xs rounded outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 w-full" />
                                     </div>
-                                    <input type="number" value={comPriceFull} onChange={e => setComPriceFull(e.target.value)} placeholder={`Precio Íntegro (${viewCurrency})`} className="bg-zinc-950 border border-zinc-800 text-white p-2 text-xs rounded outline-none w-full" />
+                                    <input type="number" value={comPriceFull} onChange={e => setComPriceFull(e.target.value)} placeholder={`Precio Íntegro (${viewCurrency})`} className="bg-zinc-950 border border-zinc-800 text-white p-2 text-xs rounded outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 w-full" />
                                     
                                     {Number(comCost) > 0 && Number(comPriceFull) > 0 && (
-                                        <div className={`grid grid-cols-2 gap-2 text-center text-[10px] bg-zinc-950 p-2 rounded border border-zinc-800 ${privacyMode ? 'blur-sm' : ''}`}>
+                                        <div className={`grid grid-cols-2 gap-2 text-center text-micro bg-zinc-950 p-2 rounded border border-zinc-800 ${privacyMode ? 'blur-sm' : ''}`}>
                                             <div>
                                                 <p className="text-zinc-500 uppercase">Utilidad Neta</p>
                                                 <p className="text-emerald-400 font-medium">+{viewCurrency} {(Number(comPriceFull) - Number(comCost)).toLocaleString(undefined, { maximumFractionDigits: 0 })}</p>
@@ -1390,8 +1390,8 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                     )}
 
                                     <div className="flex items-center gap-2 pt-2 border-t border-zinc-800/50">
-                                        <input type="number" min="1" value={fullSaleQty} onChange={e => setFullSaleQty(Number(e.target.value))} className="bg-zinc-950 border border-zinc-800 text-white p-2 text-xs rounded outline-none w-16 text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" />
-                                        <input type="date" value={dynamicDate} onChange={e => setDynamicDate(e.target.value)} className="bg-zinc-950 border border-zinc-800 text-zinc-400 p-2 text-xs rounded outline-none cursor-pointer w-[110px]" />
+                                        <input type="number" min="1" value={fullSaleQty} onChange={e => setFullSaleQty(Number(e.target.value))} className="bg-zinc-950 border border-zinc-800 text-white p-2 text-xs rounded outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 w-16 text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" />
+                                        <input type="date" value={dynamicDate} onChange={e => setDynamicDate(e.target.value)} className="bg-zinc-950 border border-zinc-800 text-zinc-400 p-2 text-xs rounded outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 cursor-pointer w-[110px]" />
                                         <button onClick={() => handleRegisterDynamicSale('FULL')} className="flex-1 bg-emerald-900/20 hover:bg-emerald-900/50 border border-emerald-800/30 text-emerald-400 text-xs py-2 rounded transition font-medium">
                                             Liquidación Directa
                                         </button>
@@ -1399,20 +1399,20 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                 </div>
                                 <div className="space-y-3 bg-zinc-900/50 p-4 rounded-xl border border-zinc-800/50">
                                     <div className="flex items-center justify-between mb-1">
-                                        <label className="text-[10px] text-zinc-400 uppercase">Habilitar Fraccionamiento</label>
+                                        <label className="text-micro text-zinc-400 uppercase">Habilitar Fraccionamiento</label>
                                         <label className="relative inline-flex items-center cursor-pointer">
                                             <input type="checkbox" className="sr-only peer" checked={comIsFractioned} onChange={e => setComIsFractioned(e.target.checked)} />
-                                            <div className="w-7 h-4 bg-zinc-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:absolute after:top-[2px] after:left-[2px] after:bg-zinc-400 after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-emerald-500"></div>
+                                            <div className="w-7 h-4 bg-zinc-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:absolute after:top-[2px] after:left-[2px] after:bg-zinc-400 after:rounded-full after:h-3 after:w-3 after:transition peer-checked:bg-emerald-500"></div>
                                         </label>
                                     </div>
                                     <div className={`transition-opacity ${comIsFractioned ? 'opacity-100' : 'opacity-20 pointer-events-none'}`}>
                                         <div className="grid grid-cols-2 gap-2 mb-3">
-                                            <input type="number" value={comParts} onChange={e => setComParts(e.target.value)} placeholder="Partes" className="bg-zinc-950 border border-zinc-800 text-white p-2 text-xs rounded outline-none w-full" />
-                                            <input type="number" value={comPricePart} onChange={e => setComPricePart(e.target.value)} placeholder="Precio c/u" className="bg-zinc-950 border border-zinc-800 text-white p-2 text-xs rounded outline-none w-full" />
+                                            <input type="number" value={comParts} onChange={e => setComParts(e.target.value)} placeholder="Partes" className="bg-zinc-950 border border-zinc-800 text-white p-2 text-xs rounded outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 w-full" />
+                                            <input type="number" value={comPricePart} onChange={e => setComPricePart(e.target.value)} placeholder="Precio c/u" className="bg-zinc-950 border border-zinc-800 text-white p-2 text-xs rounded outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 w-full" />
                                         </div>
                                         <div className="flex items-center gap-2 pt-2 border-t border-zinc-800/50">
-                                            <input type="number" min="1" value={fractionSaleQty} onChange={e => setFractionSaleQty(Number(e.target.value))} className="bg-zinc-950 border border-zinc-800 text-white p-2 text-xs rounded outline-none w-16 text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" />
-                                            <input type="date" value={dynamicDate} onChange={e => setDynamicDate(e.target.value)} className="bg-zinc-950 border border-zinc-800 text-zinc-400 p-2 text-xs rounded outline-none cursor-pointer w-[110px]" />
+                                            <input type="number" min="1" value={fractionSaleQty} onChange={e => setFractionSaleQty(Number(e.target.value))} className="bg-zinc-950 border border-zinc-800 text-white p-2 text-xs rounded outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 w-16 text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" />
+                                            <input type="date" value={dynamicDate} onChange={e => setDynamicDate(e.target.value)} className="bg-zinc-950 border border-zinc-800 text-zinc-400 p-2 text-xs rounded outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 cursor-pointer w-[110px]" />
                                             <button onClick={() => handleRegisterDynamicSale('FRACTION')} className="flex-1 bg-emerald-900/20 hover:bg-emerald-900/50 border border-emerald-800/30 text-emerald-400 text-xs py-2 rounded transition font-medium">
                                                 Liquidación Fraccionada
                                             </button>
@@ -1449,7 +1449,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                         </div>
                         <div className="text-center mt-2">
                             <span className="text-3xl font-bold text-white">{eliminablePercentage.toFixed(1)}%</span>
-                            <p className="text-[10px] text-zinc-400 mt-1 uppercase tracking-wider">Capital Eliminable Promedio</p>
+                            <p className="text-micro text-zinc-400 mt-1 uppercase tracking-wider">Capital Eliminable Promedio</p>
                         </div>
                     </CardContent>
                 </Card>
@@ -1462,7 +1462,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                 <p className="text-xs text-zinc-400">Ingresos → Categorías de Gasto → Clasificación Estratégica (Vital / Estratégico / Flexible / Eliminable)</p>
                             </div>
                             <div className="flex flex-col items-end gap-2">
-                                <label htmlFor="syncToggle" className={`flex items-center gap-2 text-[10px] bg-zinc-950 px-4 py-2 rounded cursor-pointer border transition-all ${syncEnabled ? 'border-emerald-900/60 shadow-[0_0_12px_rgba(16,185,129,0.08)]' : 'border-zinc-800 hover:border-zinc-700'}`}>
+                                <label htmlFor="syncToggle" className={`flex items-center gap-2 text-micro bg-zinc-950 px-4 py-2 rounded cursor-pointer border transition ${syncEnabled ? 'border-emerald-900/60 shadow-[0_0_12px_rgba(16,185,129,0.08)]' : 'border-zinc-800 hover:border-zinc-700'}`}>
                                     {syncEnabled && (
                                         <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div>
                                     )}
@@ -1487,7 +1487,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                                 }
                                             }} 
                                         />
-                                        <div className="w-7 h-4 bg-zinc-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:absolute after:top-[2px] after:left-[2px] after:bg-zinc-400 after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-emerald-500"></div>
+                                        <div className="w-7 h-4 bg-zinc-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:absolute after:top-[2px] after:left-[2px] after:bg-zinc-400 after:rounded-full after:h-3 after:w-3 after:transition peer-checked:bg-emerald-500"></div>
                                     </div>
                                 </label>
                             </div>
@@ -1570,7 +1570,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                     <CardContent className="p-6">
                         <CardTitle className="text-white text-sm flex justify-between items-center mb-6">
                             <span>Termografía de Egresos por Bóveda</span>
-                            <span className="text-[10px] text-zinc-400 font-normal bg-zinc-950 px-2 py-1 rounded border border-zinc-800/80">Real y % Relativo</span>
+                            <span className="text-micro text-zinc-400 font-normal bg-zinc-950 px-2 py-1 rounded border border-zinc-800/80">Real y % Relativo</span>
                         </CardTitle>
                         <div className="h-[300px] w-full">
                             {walletPerformanceData.length > 0 ? (
@@ -1648,8 +1648,8 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                 <ResponsiveContainer width="100%" height="100%">
                                     <BarChart layout="vertical" data={categoryData} margin={{ top: 0, right: 10, bottom: 0, left: 10 }}>
                                         <CartesianGrid strokeDasharray="3 3" stroke="#27272a" horizontal={false} />
-                                        <XAxis type="number" stroke="#52525b" axisLine={false} tickLine={false} tickFormatter={v => `$${(v / 1000).toFixed(0)}k`} tick={{ fontSize: 10 }} />
-                                        <YAxis dataKey="name" type="category" width={80} stroke="#a1a1aa" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#a1a1aa' }} />
+                                        <XAxis type="number" stroke="#52525b" axisLine={false} tickLine={false} tickFormatter={v => `$${(v / 1000).toFixed(0)}k`} tick={{ fontSize: 11 }} />
+                                        <YAxis dataKey="name" type="category" width={80} stroke="#a1a1aa" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#a1a1aa' }} />
                                         <Tooltip cursor={{ fill: '#27272a', opacity: 0.4 }} contentStyle={{ backgroundColor: '#18181b', border: '1px solid #27272a', borderRadius: '8px', color: '#fff' }} itemStyle={{ color: '#fff' }} formatter={(val: any) => {
                                             const v = Number(val)
                                             const pct = categoryTotal > 0 ? ((v / categoryTotal) * 100).toFixed(1) : 0
@@ -1674,8 +1674,8 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                 <ResponsiveContainer width="100%" height="100%">
                                     <BarChart data={walletPerformanceData} margin={{ top: 10, right: 5, bottom: 0, left: 0 }}>
                                         <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
-                                        <XAxis dataKey="name" stroke="#52525b" axisLine={false} tickLine={false} tick={{ fontSize: 10 }} />
-                                        <YAxis stroke="#52525b" axisLine={false} tickLine={false} tickFormatter={v => `$${(v / 1000).toFixed(0)}k`} tick={{ fontSize: 10 }} />
+                                        <XAxis dataKey="name" stroke="#52525b" axisLine={false} tickLine={false} tick={{ fontSize: 11 }} />
+                                        <YAxis stroke="#52525b" axisLine={false} tickLine={false} tickFormatter={v => `$${(v / 1000).toFixed(0)}k`} tick={{ fontSize: 11 }} />
                                         <Tooltip cursor={{ fill: '#27272a', opacity: 0.4 }} contentStyle={{ backgroundColor: '#18181b', border: '1px solid #27272a', borderRadius: '8px', color: '#fff' }} itemStyle={{ color: '#fff' }} formatter={(val: any) => `${viewCurrency === 'USD' ? 'US$' : '$'}${Number(val).toLocaleString()}`} />
                                         <Legend wrapperStyle={{ fontSize: 11 }} />
                                         <Bar dataKey="Ingresos" fill="#10b981" radius={[4, 4, 0, 0]} barSize={15} />
@@ -1694,7 +1694,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
             <Card id="tour-bitacora" className="bg-zinc-900 border-zinc-800 mt-6">
                 <CardContent className="p-6">
                     <CardTitle className="text-white text-sm mb-6">Bitácora Operacional (Registro Puro Inmutable)</CardTitle>
-                    <div className="overflow-x-auto rounded-xl border border-white/5">
+                    <div className="scroll-fade-x rounded-xl border border-white/5">
                         <table className="w-full text-xs text-left text-zinc-400">
                             <thead className="uppercase bg-black/40 text-zinc-500 border-b border-white/5">
                                 <tr>
@@ -1717,14 +1717,14 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                                         type="date" 
                                                         value={typeof editExpData.executed_at === 'string' ? editExpData.executed_at.substring(0,10) : format(new Date(editExpData.executed_at || new Date()), 'yyyy-MM-dd')} 
                                                         onChange={ev => setEditExpData({...editExpData, executed_at: ev.target.value})} 
-                                                        className="bg-zinc-950 border border-zinc-800 text-white px-2 py-1 text-xs rounded outline-none" 
+                                                        className="bg-zinc-950 border border-zinc-800 text-white px-2 py-1 text-xs rounded outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50" 
                                                     />
                                                 </td>
                                                 <td className="px-5 py-3">
                                                     <select 
                                                         value={editExpData.is_income ? 'true' : 'false'} 
                                                         onChange={ev => setEditExpData({...editExpData, is_income: ev.target.value === 'true', importance_level: ev.target.value === 'true' ? 'ESTRATEGICO' : 'FLEXIBLE', category: ev.target.value === 'true' ? INCOME_CATEGORIES[0] : PREDEFINED_CATEGORIES[0]})} 
-                                                        className="bg-zinc-950 border border-zinc-800 text-white px-2 py-1 text-xs rounded outline-none"
+                                                        className="bg-zinc-950 border border-zinc-800 text-white px-2 py-1 text-xs rounded outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50"
                                                     >
                                                         <option value="false">Egreso</option>
                                                         <option value="true">Ingreso</option>
@@ -1735,14 +1735,14 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                                         type="text" 
                                                         value={editExpData.description || ''} 
                                                         onChange={ev => setEditExpData({...editExpData, description: ev.target.value})} 
-                                                        className="bg-zinc-950 border border-zinc-800 text-white px-2 py-1 text-xs rounded outline-none w-full" 
+                                                        className="bg-zinc-950 border border-zinc-800 text-white px-2 py-1 text-xs rounded outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 w-full" 
                                                     />
                                                 </td>
                                                 <td className="px-5 py-3">
                                                     <select 
                                                         value={editExpData.wallet_id || ''} 
                                                         onChange={ev => setEditExpData({...editExpData, wallet_id: ev.target.value})} 
-                                                        className="bg-zinc-950 border border-zinc-800 text-white px-2 py-1 text-xs rounded outline-none"
+                                                        className="bg-zinc-950 border border-zinc-800 text-white px-2 py-1 text-xs rounded outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50"
                                                     >
                                                         <option value="">Anónima</option>
                                                         {wallets.map(w => <option key={w.id} value={w.id}>{w.name}</option>)}
@@ -1752,7 +1752,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                                     <select 
                                                         value={editExpData.category || ''} 
                                                         onChange={ev => setEditExpData({...editExpData, category: ev.target.value})} 
-                                                        className="bg-zinc-950 border border-zinc-800 text-white px-2 py-1 text-[10px] rounded outline-none"
+                                                        className="bg-zinc-950 border border-zinc-800 text-white px-2 py-1 text-micro rounded outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50"
                                                     >
                                                         {(editExpData.is_income ? INCOME_CATEGORIES : PREDEFINED_CATEGORIES).map(c => <option key={c} value={c}>{c}</option>)}
                                                     </select>
@@ -1760,7 +1760,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                                         <select 
                                                             value={editExpData.context || 'Desconocido'} 
                                                             onChange={ev => setEditExpData({...editExpData, context: ev.target.value})} 
-                                                            className="bg-zinc-950 border border-zinc-800 text-white px-2 py-1 text-[10px] rounded outline-none"
+                                                            className="bg-zinc-950 border border-zinc-800 text-white px-2 py-1 text-micro rounded outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50"
                                                         >
                                                             <option value="Casa">Casa</option>
                                                             <option value="Trabajo">Trabajo</option>
@@ -1772,7 +1772,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                                         <select 
                                                             value={editExpData.importance_level || 'FLEXIBLE'} 
                                                             onChange={ev => setEditExpData({...editExpData, importance_level: ev.target.value as any})} 
-                                                            className="bg-zinc-950 border border-zinc-800 text-white px-2 py-1 text-[10px] rounded outline-none"
+                                                            className="bg-zinc-950 border border-zinc-800 text-white px-2 py-1 text-micro rounded outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50"
                                                         >
                                                             <option value="VITAL">Vital</option>
                                                             <option value="ESTRATEGICO">Estrat</option>
@@ -1785,7 +1785,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                                     <select 
                                                         value={editExpData.currency || 'ARS'} 
                                                         onChange={ev => setEditExpData({...editExpData, currency: ev.target.value})} 
-                                                        className="bg-zinc-950 border border-zinc-800 text-zinc-400 px-1 py-1 text-xs rounded outline-none"
+                                                        className="bg-zinc-950 border border-zinc-800 text-zinc-400 px-1 py-1 text-xs rounded outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50"
                                                     >
                                                         <option value="ARS">ARS</option>
                                                         <option value="USD">USD</option>
@@ -1794,13 +1794,13 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                                         type="number" 
                                                         value={editExpData.amount || ''} 
                                                         onChange={ev => setEditExpData({...editExpData, amount: Number(ev.target.value)})} 
-                                                        className="bg-zinc-950 border border-zinc-800 text-white px-2 py-1 text-xs rounded outline-none w-24 text-right" 
+                                                        className="bg-zinc-950 border border-zinc-800 text-white px-2 py-1 text-xs rounded outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 w-24 text-right" 
                                                     />
                                                 </td>
                                                 <td className="px-5 py-3 text-right">
                                                     <div className="flex items-center justify-end gap-2">
-                                                        <button onClick={handleSaveExpenseEdit} className="text-emerald-500 hover:text-emerald-400 p-1 rounded hover:bg-emerald-500/10 transition"><Save className="w-4 h-4" /></button>
-                                                        <button onClick={cancelEditingExpense} className="text-zinc-500 hover:text-zinc-300 p-1 rounded hover:bg-zinc-800 transition"><X className="w-4 h-4" /></button>
+                                                        <button onClick={handleSaveExpenseEdit} className="touch-target text-emerald-500 hover:text-emerald-400 p-1 rounded hover:bg-emerald-500/10 transition"><Save className="w-4 h-4" /></button>
+                                                        <button onClick={cancelEditingExpense} className="touch-target text-zinc-500 hover:text-zinc-300 p-1 rounded hover:bg-zinc-800 transition"><X className="w-4 h-4" /></button>
                                                     </div>
                                                 </td>
                                             </>
@@ -1817,11 +1817,11 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                                 <td className="px-5 py-3 text-zinc-100 font-medium">{e.description}</td>
                                                 <td className="px-5 py-3">
                                                     {e.wallet_id ? (
-                                                        <span className="px-2 py-0.5 bg-emerald-900/20 text-emerald-400 border border-emerald-800/30 rounded-full text-[10px] font-medium tracking-wide">
+                                                        <span className="px-2 py-0.5 bg-emerald-900/20 text-emerald-400 border border-emerald-800/30 rounded-full text-micro font-medium tracking-wide">
                                                             {wallets.find(w => w.id === e.wallet_id)?.name || 'Desconocida'}
                                                         </span>
                                                     ) : (
-                                                        <span className="text-zinc-600 italic">Pre-Registro</span>
+                                                        <span className="text-zinc-500 italic">Pre-Registro</span>
                                                     )}
                                                 </td>
                                                 <td className="px-5 py-3 flex gap-2 w-full flex-wrap">
@@ -1845,10 +1845,10 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                                 </td>
                                                 <td className="px-5 py-3 text-right">
                                                     <div className="flex items-center justify-end gap-1">
-                                                        <button onClick={() => startEditingExpense(e)} className="text-zinc-500 hover:text-white transition-colors p-1 rounded hover:bg-zinc-800" aria-label="Editar">
+                                                        <button onClick={() => startEditingExpense(e)} className="touch-target text-zinc-500 hover:text-white transition-colors p-1 rounded hover:bg-zinc-800" aria-label="Editar">
                                                             <Edit2 className="w-4 h-4" />
                                                         </button>
-                                                        <button onClick={() => handleDelete(e.id)} className="text-zinc-500 hover:text-red-400 transition-colors p-1 rounded hover:bg-red-400/10" aria-label="Eliminar">
+                                                        <button onClick={() => handleDelete(e.id)} className="touch-target text-zinc-500 hover:text-red-400 transition-colors p-1 rounded hover:bg-red-400/10" aria-label="Eliminar">
                                                             <Trash2 className="w-4 h-4" />
                                                         </button>
                                                     </div>
@@ -1864,14 +1864,14 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                         <div className="flex items-center justify-between border-t border-zinc-800/50 pt-4 mt-4 text-xs text-zinc-400">
                             <span>Mostrando página {bitacoraPage} de {totalPages}</span>
                             <div className="flex bg-zinc-900 border border-zinc-800 rounded overflow-hidden">
-                                <button 
+                                <button aria-label="Página anterior" 
                                     onClick={() => setBitacoraPage(p => Math.max(1, p - 1))} 
                                     disabled={bitacoraPage === 1}
                                     className="px-3 py-1.5 hover:bg-zinc-800 disabled:opacity-30 disabled:cursor-not-allowed transition"
                                 >
                                     <ChevronLeft className="w-4 h-4" />
                                 </button>
-                                <button 
+                                <button aria-label="Página siguiente" 
                                     onClick={() => setBitacoraPage(p => Math.min(totalPages, p + 1))} 
                                     disabled={bitacoraPage === totalPages}
                                     className="px-3 py-1.5 hover:bg-zinc-800 disabled:opacity-30 disabled:cursor-not-allowed border-l border-zinc-800 transition"

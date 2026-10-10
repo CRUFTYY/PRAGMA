@@ -48,7 +48,7 @@ function AssetPicker({
                 type="button"
                 onClick={() => setOpen(o => !o)}
                 className={cn(
-                    "w-full flex items-center gap-3 p-3 rounded-xl border text-left transition-all",
+                    "w-full flex items-center gap-3 p-3 rounded-xl border text-left transition",
                     open
                         ? "border-white/20 bg-[var(--input-bg-default)]"
                         : "border-[var(--input-border-default)] bg-[var(--input-bg-default)] hover:border-zinc-600/60"
@@ -72,7 +72,7 @@ function AssetPicker({
                             <span className="text-sm font-bold text-white font-mono truncate">
                                 {selected.symbol.replace(/^[A-Z]+:/, '')}
                             </span>
-                            <span className="text-[10px] font-bold text-zinc-500 bg-zinc-800/60 px-1.5 py-0.5 rounded">
+                            <span className="text-micro font-bold text-zinc-500 bg-zinc-800/60 px-1.5 py-0.5 rounded">
                                 {TYPE_LABELS[selected.asset_type] ?? selected.asset_type}
                             </span>
                         </div>
@@ -98,7 +98,7 @@ function AssetPicker({
                                 autoFocus
                                 type="text"
                                 placeholder="Filtrar…"
-                                className="flex-1 bg-transparent text-sm text-white outline-none placeholder:text-zinc-600"
+                                className="flex-1 bg-transparent text-sm text-white outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 placeholder:text-zinc-500"
                                 value={filter}
                                 onChange={e => setFilter(e.target.value)}
                                 onClick={e => e.stopPropagation()}
@@ -131,7 +131,7 @@ function AssetPicker({
                                                     <span className="text-sm font-bold text-white font-mono">
                                                         {a.symbol.replace(/^[A-Z]+:/, '')}
                                                     </span>
-                                                    <span className="text-[10px] font-bold text-zinc-500 bg-zinc-800/60 px-1.5 py-0.5 rounded">
+                                                    <span className="text-micro font-bold text-zinc-500 bg-zinc-800/60 px-1.5 py-0.5 rounded">
                                                         {TYPE_LABELS[a.asset_type] ?? a.asset_type}
                                                     </span>
                                                 </div>
@@ -145,7 +145,7 @@ function AssetPicker({
                             </ul>
                         )}
 
-                        <div className="px-3 py-1.5 border-t border-zinc-800/60 text-[10px] text-zinc-600 font-bold uppercase tracking-widest">
+                        <div className="px-3 py-1.5 border-t border-zinc-800/60 text-micro text-zinc-500 font-bold uppercase tracking-widest">
                             {assets.length} activo{assets.length !== 1 ? 's' : ''} con saldo positivo
                         </div>
                     </div>
@@ -244,7 +244,7 @@ export default function TransferForm({ onSuccess }: { onSuccess?: () => void }) 
     if (portfolios.length < 2) {
         return (
             <div className="text-center py-20 border border-dashed border-[var(--border-subtle)] rounded-2xl">
-                <ArrowLeftRight className="w-8 h-8 text-zinc-600 mx-auto mb-4" />
+                <ArrowLeftRight className="w-8 h-8 text-zinc-500 mx-auto mb-4" />
                 <p className="text-[var(--text-secondary)] mb-2 font-bold">Necesitás al menos dos portafolios para transferir.</p>
                 <p className="text-sm text-zinc-500 mb-6">Creá un segundo portafolio y volvé aquí.</p>
                 <button
@@ -269,7 +269,7 @@ export default function TransferForm({ onSuccess }: { onSuccess?: () => void }) 
                 {/* Origen → Destino */}
                 <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-4">
                     <div className="space-y-3">
-                        <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Origen</label>
+                        <label className="text-micro uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Origen</label>
                         <select
                             className="w-full bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-xl p-3 text-white focus:border-[var(--input-border-focus)] outline-none transition-colors"
                             value={fromId}
@@ -288,7 +288,7 @@ export default function TransferForm({ onSuccess }: { onSuccess?: () => void }) 
                     </div>
 
                     <div className="space-y-3">
-                        <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Destino</label>
+                        <label className="text-micro uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Destino</label>
                         <select
                             className="w-full bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-xl p-3 text-white focus:border-[var(--input-border-focus)] outline-none transition-colors"
                             value={toId}
@@ -304,10 +304,10 @@ export default function TransferForm({ onSuccess }: { onSuccess?: () => void }) 
 
                 {/* Selector de activo */}
                 <div className="space-y-3">
-                    <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">
+                    <label className="text-micro uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">
                         Activo a Transferir
                         {!holdingsLoading && holdings.length > 0 && (
-                            <span className="ml-2 normal-case tracking-normal text-zinc-600">
+                            <span className="ml-2 normal-case tracking-normal text-zinc-500">
                                 ({holdings.length} disponible{holdings.length !== 1 ? 's' : ''})
                             </span>
                         )}
@@ -324,16 +324,16 @@ export default function TransferForm({ onSuccess }: { onSuccess?: () => void }) 
                 <div className="grid grid-cols-2 gap-6 p-6 border border-zinc-800/50 rounded-2xl bg-[var(--widget-header-bg)]">
                     <div className="space-y-3">
                         <div className="flex items-center justify-between">
-                            <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Cantidad</label>
+                            <label className="text-micro uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Cantidad</label>
                             {selectedAsset && (
                                 <div className="flex items-center gap-2">
-                                    <span className="text-[10px] font-mono text-zinc-500">
+                                    <span className="text-micro font-mono text-zinc-500">
                                         máx {available?.toLocaleString('en-US', { maximumFractionDigits: 8 })}
                                     </span>
                                     <button
                                         type="button"
                                         onClick={handleMax}
-                                        className="flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold text-emerald-400 border border-emerald-500/25 bg-emerald-500/8 hover:bg-emerald-500/15 transition-all"
+                                        className="flex items-center gap-1 px-2 py-0.5 rounded-md text-micro font-bold text-emerald-400 border border-emerald-500/25 bg-emerald-500/8 hover:bg-emerald-500/15 transition"
                                     >
                                         <ChevronsUp className="w-3 h-3" />
                                         MAX
@@ -346,7 +346,7 @@ export default function TransferForm({ onSuccess }: { onSuccess?: () => void }) 
                             step="any"
                             placeholder="0.00"
                             className={cn(
-                                "w-full bg-[var(--input-bg-default)] border rounded-xl p-3 text-white font-mono tabular-nums outline-none transition-all",
+                                "w-full bg-[var(--input-bg-default)] border rounded-xl p-3 text-white font-mono tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 transition",
                                 overMax
                                     ? "border-red-500/50 focus:border-red-500/70"
                                     : "border-[var(--input-border-default)] focus:border-white/20"
@@ -356,7 +356,7 @@ export default function TransferForm({ onSuccess }: { onSuccess?: () => void }) 
                             required
                         />
                         {overMax && (
-                            <p className="flex items-center gap-1.5 text-[11px] text-red-400 font-bold">
+                            <p className="flex items-center gap-1.5 text-micro text-red-400 font-bold">
                                 <AlertTriangle className="w-3 h-3" />
                                 Supera el saldo disponible
                             </p>
@@ -364,10 +364,10 @@ export default function TransferForm({ onSuccess }: { onSuccess?: () => void }) 
                     </div>
 
                     <div className="space-y-3">
-                        <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Fecha</label>
+                        <label className="text-micro uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">Fecha</label>
                         <input
                             type="datetime-local"
-                            className="w-full bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-xl p-3 text-white focus:border-white/20 outline-none transition-all"
+                            className="w-full bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-xl p-3 text-white focus:border-white/20 outline-none transition"
                             value={date}
                             onChange={e => setDate(e.target.value)}
                         />
@@ -376,13 +376,13 @@ export default function TransferForm({ onSuccess }: { onSuccess?: () => void }) 
 
                 {/* Notas */}
                 <div className="space-y-3">
-                    <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">
-                        Notas <span className="normal-case tracking-normal text-zinc-600">(opcional)</span>
+                    <label className="text-micro uppercase tracking-[0.2em] font-bold text-[var(--text-tertiary)]">
+                        Notas <span className="normal-case tracking-normal text-zinc-500">(opcional)</span>
                     </label>
                     <input
                         type="text"
                         placeholder="ej: Rebalanceo mensual"
-                        className="w-full bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-xl p-3 text-white outline-none focus:border-white/20 transition-all placeholder:text-zinc-700"
+                        className="w-full bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded-xl p-3 text-white outline-none focus:border-white/20 transition placeholder:text-zinc-500"
                         value={notes}
                         onChange={e => setNotes(e.target.value)}
                     />
@@ -392,21 +392,21 @@ export default function TransferForm({ onSuccess }: { onSuccess?: () => void }) 
                 {selectedAsset && qtyNum > 0 && fromPortfolio && toPortfolio && !overMax && (
                     <div className="p-4 rounded-xl bg-black/40 border border-white/5 grid grid-cols-[1fr_auto_1fr] items-center gap-3 animate-in fade-in slide-in-from-top-2 duration-300">
                         <div className="text-center">
-                            <p className="text-[10px] uppercase tracking-widest text-zinc-500 font-bold mb-1">{fromPortfolio.name}</p>
+                            <p className="text-micro uppercase tracking-widest text-zinc-500 font-bold mb-1">{fromPortfolio.name}</p>
                             <p className="text-sm font-black text-red-400 font-mono tabular-nums">
                                 −{qtyNum.toLocaleString('en-US', { maximumFractionDigits: 8 })}
                             </p>
-                            <p className="text-[10px] text-zinc-600 font-mono mt-0.5">
+                            <p className="text-micro text-zinc-500 font-mono mt-0.5">
                                 {selectedAsset.symbol.replace(/^[A-Z]+:/, '')}
                             </p>
                         </div>
-                        <ArrowRight className="w-4 h-4 text-zinc-600 flex-shrink-0" />
+                        <ArrowRight className="w-4 h-4 text-zinc-500 flex-shrink-0" />
                         <div className="text-center">
-                            <p className="text-[10px] uppercase tracking-widest text-zinc-500 font-bold mb-1">{toPortfolio.name}</p>
+                            <p className="text-micro uppercase tracking-widest text-zinc-500 font-bold mb-1">{toPortfolio.name}</p>
                             <p className="text-sm font-black text-emerald-400 font-mono tabular-nums">
                                 +{qtyNum.toLocaleString('en-US', { maximumFractionDigits: 8 })}
                             </p>
-                            <p className="text-[10px] text-zinc-600 font-mono mt-0.5">
+                            <p className="text-micro text-zinc-500 font-mono mt-0.5">
                                 {selectedAsset.symbol.replace(/^[A-Z]+:/, '')}
                             </p>
                         </div>
@@ -416,7 +416,7 @@ export default function TransferForm({ onSuccess }: { onSuccess?: () => void }) 
                 <button
                     type="submit"
                     disabled={loading || overMax || !selectedAsset || !toId || !qty}
-                    className="w-full py-5 bg-white text-black font-extrabold uppercase tracking-[0.3em] text-xs hover:bg-zinc-200 active:scale-[0.98] transition-all rounded-2xl disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="w-full py-5 bg-white text-black font-extrabold uppercase tracking-[0.3em] text-xs hover:bg-zinc-200 active:scale-[0.98] transition rounded-2xl disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                     {loading ? 'Transfiriendo…' : 'Confirmar Transferencia'}
                 </button>

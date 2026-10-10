@@ -85,9 +85,9 @@ export function SimulatorPanel({ initialPositions }: SimulatorPanelProps) {
                     whileTap={(!active && !isOpen) ? { scale: 0.9 } : {}}
                     onClick={() => { if (!active && !isOpen) { toggleSimulation(); setIsOpen(true) } }}
                     disabled={active || isOpen}
-                    className={`fixed bottom-6 right-6 p-0 w-14 h-14 rounded-full z-40 flex items-center justify-center border border-white/20 transition-all ${
+                    className={`fixed bottom-safe right-6 p-0 w-14 h-14 rounded-full z-40 flex items-center justify-center border border-white/20 transition ${
                         (!active && !isOpen)
-                            ? 'bg-gradient-to-tr from-blue-600 to-indigo-600 text-white shadow-[0_0_20px_rgba(37,99,235,0.5)] cursor-pointer'
+                            ? 'bg-blue-600 hover:bg-blue-500 text-white shadow-[var(--shadow-lg)] cursor-pointer'
                             : 'bg-zinc-800 text-zinc-500 cursor-not-allowed opacity-40'
                     }`}
                     id="tour-simulator-trigger"
@@ -105,7 +105,7 @@ export function SimulatorPanel({ initialPositions }: SimulatorPanelProps) {
                         animate={{ y: 0, opacity: 1, scale: 1 }}
                         exit={{ y: 40, opacity: 0, scale: 0.95 }}
                         transition={{ type: "spring", stiffness: 400, damping: 15 }}
-                        className="fixed bottom-6 right-6 w-[340px] bg-zinc-950 border border-white/10 rounded-3xl shadow-2xl z-50 overflow-hidden flex flex-col"
+                        className="fixed bottom-safe left-4 right-4 sm:left-auto sm:right-6 sm:w-[340px] bg-zinc-950 border border-white/10 rounded-3xl shadow-2xl z-50 overflow-hidden flex flex-col"
                     >
                         {/* Header */}
                         <div className="bg-white/5 p-4 border-b border-white/5 flex justify-between items-center">
@@ -115,20 +115,20 @@ export function SimulatorPanel({ initialPositions }: SimulatorPanelProps) {
                                 </div>
                                 <div>
                                     <h3 className="text-sm font-bold text-white leading-none">Simulador</h3>
-                                    <p className="text-[10px] text-zinc-400 font-mono mt-0.5">ESCENARIOS "WHAT IF"</p>
+                                    <p className="text-micro text-zinc-400 font-mono mt-0.5">ESCENARIOS "WHAT IF"</p>
                                 </div>
                             </div>
                             <div className="flex gap-1">
                                 <button
                                     onClick={resetSimulation}
-                                    className="p-1.5 hover:bg-white/10 rounded-full text-zinc-400 hover:text-white transition-colors"
+                                    className="touch-target p-1.5 hover:bg-white/10 rounded-full text-zinc-400 hover:text-white transition-colors"
                                     title="Resetear Valores"
                                 >
                                     <RotateCcw className="w-3.5 h-3.5" />
                                 </button>
                                 <button
                                     onClick={handleClose}
-                                    className="p-1.5 hover:bg-red-500/20 rounded-full text-zinc-400 hover:text-red-400 transition-colors"
+                                    className="touch-target p-1.5 hover:bg-red-500/20 rounded-full text-zinc-400 hover:text-red-400 transition-colors"
                                     title="Cerrar y Resetear"
                                 >
                                     <X className="w-3.5 h-3.5" />
@@ -141,7 +141,7 @@ export function SimulatorPanel({ initialPositions }: SimulatorPanelProps) {
 
                             {/* Macro Scenarios */}
                             <div className="space-y-4">
-                                <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-2">Variables Macro</p>
+                                <p className="text-micro font-bold text-zinc-500 uppercase tracking-wider mb-2">Variables Macro</p>
 
                                 <div className="space-y-1">
                                     <div className="flex justify-between items-center mb-1">
@@ -150,10 +150,10 @@ export function SimulatorPanel({ initialPositions }: SimulatorPanelProps) {
                                                 <div className="p-1 rounded bg-white/5"><DollarSign className="w-3.5 h-3.5 text-emerald-400" /></div>
                                                 Dólar (FX)
                                             </div>
-                                            {adjustments['USD_RATE'] > 0 && <span className="text-[10px] text-emerald-500/70 ml-8 mt-0.5">Valor forzado manualmente</span>}
+                                            {adjustments['USD_RATE'] > 0 && <span className="text-micro text-emerald-500/70 ml-8 mt-0.5">Valor forzado manualmente</span>}
                                         </div>
                                         <div className="relative group">
-                                            <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] text-zinc-500">$</span>
+                                            <span className="absolute left-2 top-1/2 -translate-y-1/2 text-micro text-zinc-500">$</span>
                                             <input
                                                 type="number"
                                                 step="any"
@@ -161,7 +161,8 @@ export function SimulatorPanel({ initialPositions }: SimulatorPanelProps) {
                                                 onFocus={() => setIsEditing(true)}
                                                 onBlur={() => setIsEditing(false)}
                                                 onChange={handleInputChange}
-                                                className="w-20 bg-zinc-900 border border-white/10 rounded-lg text-right text-xs font-mono font-bold text-emerald-400 py-1.5 pr-2 pl-4 focus:outline-none focus:border-emerald-500/50 focus:scale-[1.02] focus:ring-1 focus:ring-emerald-500/50 transition-all duration-300 ease-out"
+                                                aria-label="Tipo de cambio del dólar simulado"
+                                                className="w-20 bg-zinc-900 border border-white/10 rounded-lg text-right text-xs font-mono font-bold text-emerald-400 py-1.5 pr-2 pl-4 focus:outline-none focus:border-emerald-500/50 focus:scale-[1.02] focus:ring-1 focus:ring-emerald-500/50 transition duration-300 ease-out"
                                             />
                                         </div>
                                     </div>
@@ -178,7 +179,7 @@ export function SimulatorPanel({ initialPositions }: SimulatorPanelProps) {
 
                             {/* Micro Scenarios */}
                             <div className="pt-2">
-                                <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-3">Impacto en Top Activos</p>
+                                <p className="text-micro font-bold text-zinc-500 uppercase tracking-wider mb-3">Impacto en Top Activos</p>
                                 <div className="space-y-3">
                                     {topAssets.map(asset => {
                                         const currentPrice = prices[asset.symbol] || asset.averageCost || 0
@@ -192,9 +193,9 @@ export function SimulatorPanel({ initialPositions }: SimulatorPanelProps) {
                                                         <span className="text-xs font-bold text-zinc-200">{asset.symbol}</span>
                                                     </div>
                                                     <div className="flex items-center gap-2">
-                                                        <span className="text-[9px] text-zinc-500 font-mono uppercase">Precio Obj.</span>
+                                                        <span className="text-micro text-zinc-500 font-mono uppercase">Precio Obj.</span>
                                                         <div className="relative">
-                                                            <span className="absolute left-1.5 top-1/2 -translate-y-1/2 text-[8px] text-zinc-600">$</span>
+                                                            <span className="absolute left-1.5 top-1/2 -translate-y-1/2 text-micro text-zinc-500">$</span>
                                                             <input
                                                                 type="number"
                                                                 step="any"
@@ -206,7 +207,8 @@ export function SimulatorPanel({ initialPositions }: SimulatorPanelProps) {
                                                                         setAdjustment(asset.symbol, pct)
                                                                     }
                                                                 }}
-                                                                className="w-20 bg-black/40 border border-white/10 rounded-md text-right text-[10px] font-mono font-bold text-blue-400 py-0.5 pr-1.5 pl-4 focus:outline-none focus:border-blue-500/50 transition-all"
+                                                                aria-label={`Precio objetivo de ${asset.symbol}`}
+                                                                className="w-24 bg-black/40 border border-white/10 rounded-md text-right text-micro font-mono font-bold text-blue-400 py-0.5 pr-1.5 pl-4 focus:outline-none focus:border-blue-500/50 transition"
                                                             />
                                                         </div>
                                                     </div>
@@ -216,6 +218,7 @@ export function SimulatorPanel({ initialPositions }: SimulatorPanelProps) {
                                                     onChange={(v) => setAdjustment(asset.symbol, v)}
                                                     colorClass="blue"
                                                     compact
+                                                    ariaLabel={`Variación de precio de ${asset.symbol}`}
                                                 />
                                             </div>
                                         )
@@ -226,7 +229,7 @@ export function SimulatorPanel({ initialPositions }: SimulatorPanelProps) {
                         </div>
 
                         {/* Status Footer */}
-                        <div className="bg-blue-500/5 p-2 text-[9px] text-center text-blue-400/60 font-mono uppercase tracking-widest border-t border-blue-500/10">
+                        <div className="bg-blue-500/5 p-2 text-micro text-center text-blue-400/60 font-mono uppercase tracking-widest border-t border-blue-500/10">
                             Modo Simulación Activo
                         </div>
                     </motion.div>
@@ -244,9 +247,11 @@ interface SimulationSliderProps {
     colorClass: 'blue' | 'emerald' | 'red' | 'orange'
     compact?: boolean
     hideHeader?: boolean
+    /** Nombre accesible cuando el slider no muestra `label` (modo compact) */
+    ariaLabel?: string
 }
 
-function SimulationSlider({ icon, label, value, onChange, colorClass, compact = false, hideHeader = false }: SimulationSliderProps) {
+function SimulationSlider({ icon, label, value, onChange, colorClass, compact = false, hideHeader = false, ariaLabel }: SimulationSliderProps) {
     const [isEditing, setIsEditing] = useState(false)
     const [editValue, setEditValue] = useState('')
 
@@ -290,7 +295,7 @@ function SimulationSlider({ icon, label, value, onChange, colorClass, compact = 
                         <div 
                             title="Haz clic para escribir un número manual"
                             onClick={() => { setIsEditing(true); setEditValue(value.toString()) }}
-                            className={cn("font-mono text-xs font-bold bg-white/5 px-1.5 py-0.5 rounded cursor-pointer hover:bg-white/10 transition-colors", value !== 0 ? textColor : "text-zinc-600")}
+                            className={cn("font-mono text-xs font-bold bg-white/5 px-1.5 py-0.5 rounded cursor-pointer hover:bg-white/10 transition-colors", value !== 0 ? textColor : "text-zinc-500")}
                         >
                             {value > 0 ? '+' : ''}{value.toFixed(1)}%
                         </div>
@@ -316,10 +321,12 @@ function SimulationSlider({ icon, label, value, onChange, colorClass, compact = 
                  <input
                     type="range"
                     min="-100" max="100" step="0.1"
+                    aria-label={ariaLabel ?? label}
+                    aria-valuetext={`${(value || 0).toFixed(1)}%`}
                     value={value || 0}
                     onChange={(e) => onChange(parseFloat(e.target.value))}
                     className={cn(
-                        "w-full h-6 appearance-none bg-transparent cursor-pointer z-10 relative focus:outline-none",
+                        "w-full h-6 appearance-none bg-transparent cursor-pointer z-10 relative focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50",
                         "[&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:shadow-lg [&::-webkit-slider-thumb]:transition-transform [&::-webkit-slider-thumb]:hover:scale-125",
                         "[&::-moz-range-thumb]:w-3 [&::-moz-range-thumb]:h-3 [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:shadow-lg [&::-moz-range-thumb]:transition-transform [&::-moz-range-thumb]:hover:scale-125"
                     )}
@@ -342,13 +349,13 @@ function SimulationSlider({ icon, label, value, onChange, colorClass, compact = 
                                 onKeyDown={(e) => {
                                     if (e.key === 'Enter') e.currentTarget.blur()
                                 }}
-                                className={cn("w-full bg-black/80 border border-white/20 rounded text-right text-[10px] font-mono font-bold px-1 py-0.5 outline-none focus:border-white/50", textColor)}
+                                className={cn("w-full bg-black/80 border border-white/20 rounded text-right text-micro font-mono font-bold px-1 py-0.5 outline-none focus:border-white/50", textColor)}
                             />
                         ) : (
                             <div 
                                 title="Editar"
                                 onClick={() => { setIsEditing(true); setEditValue(value.toString()) }}
-                                className={cn("font-mono text-[10px] font-bold cursor-pointer hover:underline bg-[#050505] px-1 rounded", value !== 0 ? textColor : "text-zinc-600")}
+                                className={cn("font-mono text-micro font-bold cursor-pointer hover:underline bg-app px-1 rounded", value !== 0 ? textColor : "text-zinc-500")}
                             >
                                 {value > 0 ? '+' : ''}{value.toFixed(1)}%
                             </div>
@@ -357,7 +364,7 @@ function SimulationSlider({ icon, label, value, onChange, colorClass, compact = 
                 )}
             </div>
             {!compact && (
-                <div className="flex justify-between text-[8px] text-zinc-600 font-mono uppercase px-1">
+                <div className="flex justify-between text-micro text-zinc-500 font-mono uppercase px-1">
                     <span>-100%</span>
                     <span>0%</span>
                     <span>+100%</span>

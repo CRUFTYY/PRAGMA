@@ -67,28 +67,28 @@ export function NotificationBell() {
                 </button>
             </PopoverTrigger>
             <PopoverContent className="w-80 p-0 bg-zinc-950 border-white/10 shadow-2xl backdrop-blur-xl" align="end">
-                <div className="p-4 border-b border-white/5 bg-white/5 font-bold text-[10px] text-white flex justify-between items-center uppercase tracking-widest">
+                <div className="p-4 border-b border-white/5 bg-white/5 font-bold text-micro text-white flex justify-between items-center uppercase tracking-widest">
                     <span>Notificaciones</span>
                     {unreadCount > 0 && (
-                        <span className="text-[9px] bg-emerald-400 px-2 py-0.5 rounded-full text-black font-black animate-pulse">
+                        <span className="text-micro bg-emerald-400 px-2 py-0.5 rounded-full text-black font-black animate-pulse">
                             {unreadCount} NUEVAS
                         </span>
                     )}
                 </div>
                 <div className="max-h-[350px] overflow-y-auto p-2 custom-scrollbar">
                     {notifications.length === 0 ? (
-                        <div className="py-12 text-center text-zinc-600 text-xs italic">
+                        <div className="py-12 text-center text-zinc-500 text-xs italic">
                             No tienes notificaciones pendientes.
                         </div>
                     ) : (
                         notifications.map(n => (
                             <div 
                                 key={n.id} 
-                                className={`p-4 rounded-2xl mb-1 transition-all border ${!n.is_read ? 'bg-white/5 border-white/10' : 'hover:bg-white/5 border-transparent opacity-60 hover:opacity-100'}`}
+                                className={`p-4 rounded-2xl mb-1 transition border ${!n.is_read ? 'bg-white/5 border-white/10' : 'hover:bg-white/5 border-transparent opacity-60 hover:opacity-100'}`}
                             >
                                 <h4 className="font-bold text-xs text-zinc-200">{n.title}</h4>
-                                <p className="text-[11px] text-zinc-500 mt-1 leading-relaxed">{n.message}</p>
-                                <div className="mt-2 text-[10px] text-zinc-600 font-medium uppercase tracking-wide">
+                                <p className="text-micro text-zinc-500 mt-1 leading-relaxed">{n.message}</p>
+                                <div className="mt-2 text-micro text-zinc-500 font-medium uppercase tracking-wide">
                                     {new Date(n.created_at).toLocaleDateString()}
                                 </div>
                             </div>

@@ -65,7 +65,7 @@ export default function LeakFinderPage() {
   }, [leaks]);
 
   return (
-    <div className="min-h-screen bg-[#050505] text-white p-6 lg:p-12">
+    <div className="min-h-screen bg-app text-white p-6 lg:p-12">
       <div className="max-w-6xl mx-auto space-y-12">
         {/* Header */}
         <header className="space-y-4">
@@ -90,7 +90,7 @@ export default function LeakFinderPage() {
               </h2>
               <form onSubmit={addLeak} className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div className="md:col-span-2">
-                  <label className="block text-[10px] uppercase tracking-widest text-zinc-600 font-bold mb-2">Nombre del Gasto</label>
+                  <label className="block text-micro uppercase tracking-widest text-zinc-500 font-bold mb-2">Nombre del Gasto</label>
                   <input
                     type="text"
                     value={newName}
@@ -100,7 +100,7 @@ export default function LeakFinderPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] uppercase tracking-widest text-zinc-600 font-bold mb-2">Monto (USD)</label>
+                  <label className="block text-micro uppercase tracking-widest text-zinc-500 font-bold mb-2">Monto (USD)</label>
                   <input
                     type="number"
                     value={newAmount || ''}
@@ -110,7 +110,7 @@ export default function LeakFinderPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] uppercase tracking-widest text-zinc-600 font-bold mb-2">Frecuencia</label>
+                  <label className="block text-micro uppercase tracking-widest text-zinc-500 font-bold mb-2">Frecuencia</label>
                   <select
                     value={newFreq}
                     onChange={e => setNewFreq(e.target.value as Frequency)}
@@ -121,14 +121,14 @@ export default function LeakFinderPage() {
                     <option value="weekly" className="bg-zinc-950 text-white">Semanal</option>
                   </select>
                 </div>
-                <button type="submit" className="md:col-span-4 mt-2 bg-emerald-500 text-black font-bold py-4 rounded-2xl hover:bg-emerald-400 transition-all shadow-lg shadow-emerald-500/10">
+                <button type="submit" className="md:col-span-4 mt-2 bg-emerald-500 text-black font-bold py-4 rounded-2xl hover:bg-emerald-400 transition shadow-lg shadow-emerald-500/10">
                   Analizar Impacto
                 </button>
               </form>
             </section>
 
             <section className="space-y-4">
-              <h3 className="text-sm font-bold text-zinc-600 uppercase tracking-widest">Tus Fugas Detectadas ({leaks.length})</h3>
+              <h3 className="text-sm font-bold text-zinc-500 uppercase tracking-widest">Tus Fugas Detectadas ({leaks.length})</h3>
               <div className="space-y-3">
                 <AnimatePresence mode="popLayout">
                   {leaks.map((l) => (
@@ -138,7 +138,7 @@ export default function LeakFinderPage() {
                       initial={{ opacity: 0, scale: 0.9 }}
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, scale: 0.9 }}
-                      className="p-5 rounded-3xl bg-white/5 border border-white/5 flex items-center justify-between group hover:bg-white/[0.08] transition-all"
+                      className="p-5 rounded-3xl bg-white/5 border border-white/5 flex items-center justify-between group hover:bg-white/[0.08] transition"
                     >
                       <div className="flex items-center gap-4">
                         <div className="w-10 h-10 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center">
@@ -146,14 +146,14 @@ export default function LeakFinderPage() {
                         </div>
                         <div>
                           <h4 className="font-bold text-white">{l.name}</h4>
-                          <span className="text-[10px] text-zinc-500 uppercase font-black">{l.frequency}</span>
+                          <span className="text-micro text-zinc-500 uppercase font-black">{l.frequency}</span>
                         </div>
                       </div>
                       <div className="flex items-center gap-6">
                         <span className="text-xl font-black text-red-400">-{formatCurrency(l.amount)}</span>
-                        <button
+                        <button aria-label="Eliminar"
                           onClick={() => removeLeak(l.id)}
-                          className="p-2 rounded-xl bg-white/5 text-zinc-600 hover:text-red-500 hover:bg-red-500/10 transition-all opacity-0 group-hover:opacity-100"
+                          className="p-2 rounded-xl bg-white/5 text-zinc-500 hover:text-red-500 hover:bg-red-500/10 transition opacity-0 group-hover:opacity-100"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -163,7 +163,7 @@ export default function LeakFinderPage() {
                 </AnimatePresence>
                 {leaks.length === 0 && (
                   <div className="p-12 text-center border border-dashed border-white/10 rounded-[32px]">
-                    <p className="text-zinc-600 italic">No hay fugas registradas. ¡Tu flujo de caja parece sano!</p>
+                    <p className="text-zinc-500 italic">No hay fugas registradas. ¡Tu flujo de caja parece sano!</p>
                   </div>
                 )}
               </div>
@@ -177,7 +177,7 @@ export default function LeakFinderPage() {
                 <TrendingUp className="w-32 h-32" />
               </div>
               <div className="relative z-10">
-                <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-[0.2em] mb-4 block">Costo Mensual Total</span>
+                <span className="text-micro font-bold text-emerald-400 uppercase tracking-[0.2em] mb-4 block">Costo Mensual Total</span>
                 <p className="text-5xl font-black text-white">{formatCurrency(totals.monthlyTotal)}</p>
                 <p className="mt-4 text-sm text-zinc-400 leading-relaxed">
                   Si redireccionas este capital al mercado, estarías construyendo la siguiente fortuna:

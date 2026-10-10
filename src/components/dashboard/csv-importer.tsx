@@ -9,6 +9,7 @@ import { sileo as toast } from 'sileo'
 import { useRouter } from 'next/navigation'
 import { Loader2, X } from 'lucide-react'
 import { transactionSchema } from '@/lib/validations/transaction'
+import { useDialogA11y } from '@/hooks/use-dialog-a11y'
 
 interface Portfolio {
     id: string
@@ -108,18 +109,21 @@ export function CsvImporter({ portfolios, onClose }: CsvImporterProps) {
         }
     }
 
+    const dialogRef = useDialogA11y<HTMLDivElement>(true, onClose)
+
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-[var(--space-4)] bg-black/80 animate-in fade-in duration-200">
-            <div className="bg-[var(--widget-bg)] border border-[var(--widget-border)] rounded-[var(--widget-radius)] w-full max-w-4xl max-h-[90vh] overflow-y-auto shadow-[var(--shadow-2xl)] relative">
+            <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="csv-import-title" className="bg-zinc-950 border border-[var(--widget-border)] rounded-[var(--widget-radius)] w-full max-w-4xl max-h-[90vh] overflow-y-auto shadow-[var(--shadow-xl)] relative">
                 <button
                     onClick={onClose}
-                    className="absolute top-[var(--space-4)] right-[var(--space-4)] p-[var(--space-2)] rounded-full hover:bg-[var(--btn-bg-hover)] transition-colors duration-[var(--transition-base)] z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--btn-focus-ring)]"
+                    aria-label="Cerrar importador"
+                    className="absolute top-[var(--space-4)] right-[var(--space-4)] p-2.5 rounded-full hover:bg-[var(--btn-bg-hover)] transition-colors duration-[var(--transition-base)] z-10 focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)]"
                 >
                     <X className="w-5 h-5 text-[var(--text-secondary)]" />
                 </button>
 
                 <div className="p-[var(--card-padding-lg)]">
-                    <h2 className="text-2xl font-black text-white mb-[var(--space-2)]">Importar Historial</h2>
+                    <h2 id="csv-import-title" className="text-2xl font-black text-white mb-[var(--space-2)]">Importar historial</h2>
                     <p className="text-[var(--text-secondary)] mb-[var(--space-8)]">Sube tu archivo CSV para poblar tu portafolio masivamente.</p>
 
                     {/* Portfolio Selector */}
@@ -130,7 +134,7 @@ export function CsvImporter({ portfolios, onClose }: CsvImporterProps) {
                         <select
                             value={selectedPortfolio}
                             onChange={(e) => setSelectedPortfolio(e.target.value)}
-                            className="w-full bg-[var(--btn-bg-disabled)] border border-[var(--btn-border-default)] rounded-xl p-[var(--space-3)] text-white outline-none transition-colors duration-[var(--transition-base)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--btn-focus-ring)]"
+                            className="w-full bg-[var(--btn-bg-disabled)] border border-[var(--btn-border-default)] rounded-xl p-[var(--space-3)] text-white outline-none transition-colors duration-[var(--transition-base)] focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)]"
                         >
                             <option value="" disabled className="bg-zinc-950 text-white">Selecciona un portafolio</option>
                             {portfolios.map(p => (

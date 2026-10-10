@@ -28,7 +28,7 @@ const renderCustomLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent
 
 export const AllocationChart = memo(function AllocationChart({ data }: AllocationChartProps) {
     return (
-        <div id="tour-allocation-chart" className="w-full h-[300px] min-h-[300px]">
+        <div id="tour-allocation-chart" className="w-full h-[300px] min-h-[300px] [&_.recharts-legend-item-text]:!text-zinc-400 [&_.recharts-legend-item-text]:text-xs [&_.recharts-legend-item-text]:uppercase [&_.recharts-legend-item-text]:tracking-widest">
             <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
                 <PieChart>
                     <Pie
@@ -71,7 +71,7 @@ export const AllocationChart = memo(function AllocationChart({ data }: Allocatio
                     <Legend
                         verticalAlign="bottom"
                         height={36}
-                        formatter={(value) => <span className="text-zinc-400 text-xs uppercase tracking-widest">{value}</span>}
+                        // Texto estilado desde el contenedor: un formatter que devuelve JSX rompe el aria-label del ícono ("[object Object] legend icon")
                     />
                 </PieChart>
             </ResponsiveContainer>

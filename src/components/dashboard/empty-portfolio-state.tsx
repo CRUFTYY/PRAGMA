@@ -17,7 +17,7 @@ export function EmptyPortfolioState() {
                 </div>
 
                 <div className="space-y-2">
-                    <h2 className="text-2xl font-bold text-white">Crea tu primer Portafolio</h2>
+                    <h1 className="text-2xl font-bold text-white">Creá tu primer portafolio</h1>
                     <p className="text-sm text-zinc-400">
                         Un portafolio agrupa tus inversiones. Puedes tener varios (Broker USA, Cold Wallet, etc).
                     </p>
@@ -32,7 +32,7 @@ export function EmptyPortfolioState() {
                     Crear Portafolio
                 </Link>
 
-                <p className="text-xs text-zinc-600">
+                <p className="text-xs text-zinc-500">
                     Tarda 2 minutos. Después cargarás tu primer activo.
                 </p>
             </div>

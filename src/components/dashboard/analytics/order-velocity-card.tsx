@@ -10,33 +10,33 @@ export function OrderVelocityCard({ volume, avgVolume }: { volume?: number, avgV
     const isHigh = hasData && vol > avg
 
     return (
-        <div className="bg-[#121212] border border-white/5 rounded-xl p-6 flex flex-col shadow-lg relative overflow-hidden group hover:border-white/10 transition-colors">
+        <div className="bg-surface-2 border border-white/5 rounded-xl p-6 flex flex-col shadow-lg relative overflow-hidden group hover:border-white/10 transition-colors">
             <div className="flex justify-between items-center mb-6">
                 <div className="flex items-center gap-2">
                     <Activity className="w-4 h-4 text-emerald-400" />
                     <h3 className="text-sm font-bold text-white tracking-tight">Market Activity</h3>
                 </div>
-                <Info className="w-4 h-4 text-zinc-600 cursor-pointer hover:text-white transition-colors" />
+                <Info className="w-4 h-4 text-zinc-500 cursor-pointer hover:text-white transition-colors" />
             </div>
 
             <div className="flex flex-col gap-5">
                 <div className="flex flex-col gap-2">
                     <div className="flex justify-between items-center text-xs font-semibold">
                         <span className="text-zinc-400">Volume Velocity</span>
-                        <span className={isHigh ? 'text-emerald-400' : (hasData ? 'text-zinc-500' : 'text-zinc-600')}>
+                        <span className={isHigh ? 'text-emerald-400' : (hasData ? 'text-zinc-500' : 'text-zinc-500')}>
                             {hasData ? `${ratio.toFixed(1)}% of Avg` : 'No Data'}
                         </span>
                     </div>
                     {/* Velocity Bar */}
                     <div className="w-full h-1.5 rounded-full overflow-hidden bg-zinc-900 border border-white/5">
                         <div 
-                            className={`h-full transition-all duration-1000 ${isHigh ? 'bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.5)]' : (hasData ? 'bg-zinc-700' : 'bg-transparent')}`} 
+                            className={`h-full transition-[width,left,background-color] duration-1000 ${isHigh ? 'bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.5)]' : (hasData ? 'bg-zinc-700' : 'bg-transparent')}`} 
                             style={{ width: `${hasData ? ratio : 0}%` }}
                         ></div>
                     </div>
                 </div>
 
-                <div className="flex justify-between items-center text-[10px] font-bold uppercase tracking-wider text-zinc-600">
+                <div className="flex justify-between items-center text-micro font-bold uppercase tracking-wider text-zinc-500">
                     <span>3M AVG BENCHMARK</span>
                     <span className="text-zinc-400">{hasData ? (isHigh ? 'ABOVE AVERAGE' : 'NORMAL') : 'PENDING'}</span>
                 </div>

@@ -23,12 +23,12 @@ function Stat({ label, value, sub, sign = 'neutral' }: Metric) {
     const valueColor = sign === 'pos' ? 'text-emerald-400' : sign === 'neg' ? 'text-red-400' : 'text-white'
     return (
         <div className="flex flex-col justify-between p-4 border-b border-r border-white/[0.05] last:border-r-0">
-            <p className="text-[8.5px] uppercase tracking-[0.22em] font-bold text-zinc-600 mb-2">{label}</p>
+            <p className="text-[8.5px] uppercase tracking-[0.22em] font-bold text-zinc-500 mb-2">{label}</p>
             <div>
                 <p className={cn('text-xl font-black font-mono tabular-nums tracking-tight leading-none', valueColor)}>
                     {value}
                 </p>
-                {sub && <p className="text-[10px] text-zinc-600 font-mono mt-1 leading-snug">{sub}</p>}
+                {sub && <p className="text-micro text-zinc-500 font-mono mt-1 leading-snug">{sub}</p>}
             </div>
         </div>
     )
@@ -65,11 +65,11 @@ export function TradingKPIs({ stats, advStats }: { stats: TradeStats; advStats: 
             <div className="px-4 py-3 flex flex-wrap gap-x-6 gap-y-1.5 bg-white/[0.01]">
                 {Object.entries(stats.byAsset).sort((a, b) => b[1].pnl - a[1].pnl).map(([asset, d]) => (
                     <div key={asset} className="flex items-center gap-2">
-                        <span className="text-[10px] font-bold text-zinc-400 font-mono">{asset}</span>
-                        <span className={cn('text-[10px] font-black font-mono tabular-nums', d.pnl >= 0 ? 'text-emerald-400' : 'text-red-400')}>
+                        <span className="text-micro font-bold text-zinc-400 font-mono">{asset}</span>
+                        <span className={cn('text-micro font-black font-mono tabular-nums', d.pnl >= 0 ? 'text-emerald-400' : 'text-red-400')}>
                             {d.pnl >= 0 ? '+' : ''}${Math.abs(d.pnl).toFixed(2)}
                         </span>
-                        <span className="text-[9px] text-zinc-700 font-mono">{d.count} ops</span>
+                        <span className="text-micro text-zinc-500 font-mono">{d.count} ops</span>
                     </div>
                 ))}
             </div>

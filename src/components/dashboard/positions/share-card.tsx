@@ -114,7 +114,7 @@ export const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(
                 width: W, height: H,
                 background: bgGrad,
                 borderRadius: noBorderRadius ? 0 : 28, overflow: 'hidden',
-                fontFamily: "'Inter','Helvetica Neue',Arial,sans-serif",
+                fontFamily: "var(--font-hanken),'Helvetica Neue',Arial,sans-serif",
                 position: 'relative', display: 'flex', flexDirection: 'column',
                 border: '1px solid rgba(255,255,255,0.12)',
                 // Glassmorphism rim lights & base border
@@ -151,8 +151,8 @@ export const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(
                             </div>
                         )}
                         <span style={{ fontSize:22, fontWeight:900, color:'#fff', letterSpacing:'-0.02em', flexShrink:0, whiteSpace:'nowrap', lineHeight:1 }}>{symbol}</span>
-                        <div style={{ display:'flex', alignItems:'center', justifyContent:'center', fontSize:10, fontWeight:800, color:accent, background:accentBg, border:`1px solid ${accentBd}`, borderRadius:100, padding:'3px 8px 2px', flexShrink:0, whiteSpace:'nowrap', lineHeight:1, marginLeft: 2 }}>{direction}</div>
-                        <V /><span style={{ fontSize:9, fontWeight:700, color:'rgba(255,255,255,0.5)', textTransform:'uppercase', letterSpacing:'0.06em', flexShrink:0, whiteSpace:'nowrap', lineHeight:1 }}>{typeLabel}</span>
+                        <div style={{ display:'flex', alignItems:'center', justifyContent:'center', fontSize:11, fontWeight:800, color:accent, background:accentBg, border:`1px solid ${accentBd}`, borderRadius:100, padding:'3px 8px 2px', flexShrink:0, whiteSpace:'nowrap', lineHeight:1, marginLeft: 2 }}>{direction}</div>
+                        <V /><span style={{ fontSize:11, fontWeight:700, color:'rgba(255,255,255,0.5)', textTransform:'uppercase', letterSpacing:'0.06em', flexShrink:0, whiteSpace:'nowrap', lineHeight:1 }}>{typeLabel}</span>
                     </div>
 
                     {/* Hero */}
@@ -190,10 +190,10 @@ export const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(
                     {/* Ref Pill Module */}
                     <div style={{ display:'flex', alignItems:'center', gap:12, background:'rgba(255,255,255,0.03)', border:'1px solid rgba(255,255,255,0.06)', borderRadius:100, padding:'6px 6px 6px 16px', boxShadow:`inset 0 1px 0 rgba(255,255,255,0.02), 0 4px 12px rgba(0,0,0,0.1)` }}>
                         <div style={{ display:'flex', flexDirection:'column', alignItems:'flex-end', gap:4 }}>
-                            <div style={{ fontSize:8, fontWeight:600, color:'rgba(255,255,255,0.4)', letterSpacing:'0.08em', textTransform:'uppercase', whiteSpace:'nowrap', lineHeight:1 }}>Únete a Pragma</div>
+                            <div style={{ fontSize:11, fontWeight:600, color:'rgba(255,255,255,0.4)', letterSpacing:'0.08em', textTransform:'uppercase', whiteSpace:'nowrap', lineHeight:1 }}>Únete a Pragma</div>
                             <div style={{ display:'flex', alignItems:'center', gap:6 }}>
                                 <div style={{ fontSize:15, fontWeight:900, color:'#fff', letterSpacing:'0.05em', whiteSpace:'nowrap', lineHeight:1 }}>{COUPON}</div>
-                                <div style={{ fontSize:8, fontWeight:800, color:accent, background:accentBg, border:`1px solid ${accentBd}`, borderRadius:6, padding:'4px 6px', textTransform:'uppercase', letterSpacing:'0.05em', whiteSpace:'nowrap', lineHeight:1 }}>10% OFF</div>
+                                <div style={{ fontSize:11, fontWeight:800, color:accent, background:accentBg, border:`1px solid ${accentBd}`, borderRadius:6, padding:'4px 6px', textTransform:'uppercase', letterSpacing:'0.05em', whiteSpace:'nowrap', lineHeight:1 }}>10% OFF</div>
                             </div>
                         </div>
                         <div style={{ width:40, height:40, flexShrink:0, display:'flex', alignItems:'center', justifyContent:'center' }}>
@@ -215,7 +215,7 @@ function V() { return <div style={{ width:1, height:14, background:'rgba(255,255
 function Pr({ label, value }: { label: string; value: string }) {
     return (
         <div style={{ display:'flex', flexDirection:'column', gap:4, flexShrink:0 }}>
-            <span style={{ fontSize:9, fontWeight:600, color:'rgba(255,255,255,0.55)', textTransform:'uppercase', letterSpacing:'0.06em', whiteSpace:'nowrap', lineHeight:1, textShadow:'0 2px 4px rgba(0,0,0,0.8)' }}>{label}</span>
+            <span style={{ fontSize:11, fontWeight:600, color:'rgba(255,255,255,0.55)', textTransform:'uppercase', letterSpacing:'0.06em', whiteSpace:'nowrap', lineHeight:1, textShadow:'0 2px 4px rgba(0,0,0,0.8)' }}>{label}</span>
             <span style={{ fontSize:15, fontWeight:800, color:'#ffffff', whiteSpace:'nowrap', lineHeight:1, fontFamily:"'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'Liberation Mono', 'Courier New', monospace", textShadow:'0 2px 8px rgba(0,0,0,0.9)' }}>{value}</span>
         </div>
     )

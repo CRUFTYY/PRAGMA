@@ -61,7 +61,7 @@ function UnifiedStatsGridSkeleton() {
             {([0, 150, 300, 450] as const).map((delay, i) => (
                 <div
                     key={i}
-                    className="p-4 lg:p-5 rounded-2xl bg-[#0E0E10] border border-white/[0.04] min-h-[100px] flex flex-col justify-between"
+                    className="p-4 lg:p-5 rounded-2xl bg-surface border border-white/[0.04] min-h-[100px] flex flex-col justify-between"
                 >
                     <SkeletonBlock className="h-[9px] w-[52px] rounded-sm" delay={delay} />
                     <div className="space-y-2 mt-4">
@@ -108,7 +108,7 @@ function CurrencyPieSkeleton() {
             <div className="relative w-[160px] h-[160px] flex-shrink-0">
                 <SkeletonBlock className="absolute inset-0 rounded-full" delay={0} />
                 {/* Donut hole */}
-                <div className="absolute inset-[26px] rounded-full bg-[#080808]" />
+                <div className="absolute inset-[26px] rounded-full bg-surface" />
             </div>
             <div className="flex flex-col gap-3">
                 {([0, 150, 300, 450] as const).map((d) => (

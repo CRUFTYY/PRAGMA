@@ -61,7 +61,7 @@ export function DragDropZone({ onFileSelected, isLoading }: DragDropZoneProps) {
         )}
         <div
             className={`
-                relative border-2 border-dashed rounded-[var(--widget-radius)] p-[var(--card-padding-lg)] transition-all duration-[var(--transition-base)]
+                relative border-2 border-dashed rounded-[var(--widget-radius)] p-[var(--card-padding-lg)] transition duration-[var(--transition-base)]
                 flex flex-col items-center justify-center text-center cursor-pointer
                 ${isDragging
                     ? 'border-blue-500 bg-blue-500/10 scale-[1.02]'

@@ -75,7 +75,7 @@ export default function BlogIndex() {
                 <div className="space-y-6">
                     {sortedPosts.map(([slug, post]) => (
                         <Link href={`/blog/${slug}`} key={slug} className="block group">
-                            <article className="border border-zinc-800 rounded-2xl bg-zinc-950/50 p-6 md:p-8 hover:bg-zinc-900/50 hover:border-emerald-500/30 transition-all duration-300">
+                            <article className="border border-zinc-800 rounded-2xl bg-zinc-950/50 p-6 md:p-8 hover:bg-zinc-900/50 hover:border-emerald-500/30 transition duration-300">
                                 <div className="flex items-center gap-4 text-sm text-zinc-500 mb-4">
                                     <span className="text-emerald-400 font-medium">{post.category}</span>
                                     <span>•</span>

@@ -81,14 +81,14 @@ export const BenchmarkSection = memo(function BenchmarkSection({ positions, isWi
 
             {loading ? (
                 <div className="h-64 border border-[var(--widget-border)] rounded-xl bg-[var(--widget-bg)] flex items-center justify-center animate-pulse">
-                    <span className="text-[var(--text-tertiary)] text-sm">Analizando mercado histórico...</span>
+                    <span className="text-[var(--text-tertiary)] text-sm">Analizando mercado histórico…</span>
                 </div>
             ) : data ? (
                 <>
                     <div className={`${isWidget ? 'bg-transparent border-0 p-0' : 'bg-[var(--widget-bg)] border border-[var(--widget-border)] rounded-xl p-[var(--card-padding-lg)]'}`}>
                         <div className="flex justify-between items-center mb-4">
                             <h3 className="text-sm font-bold text-[var(--text-secondary)] uppercase tracking-widest">Backtesting (1 AÑO)</h3>
-                            <span className="text-[10px] text-[var(--text-muted)] bg-[var(--widget-header-bg)] border border-[var(--widget-border)] px-2 py-1 rounded">Simulación basada en tenencia actual (excluye liquidez fiat)</span>
+                            <span className="text-micro text-[var(--text-muted)] bg-[var(--widget-header-bg)] border border-[var(--widget-border)] px-2 py-1 rounded">Simulación basada en tenencia actual (excluye liquidez fiat)</span>
                         </div>
                         <BenchmarkChart data={data.chart} />
                     </div>

@@ -143,7 +143,7 @@ export const DashboardGrid = memo(function DashboardGrid({ metricsData, allocati
                                                 onClick={() => setAnalysisTab(tab.key)}
                                                 role="tab"
                                                 aria-selected={analysisTab === tab.key}
-                                                className={`flex items-center gap-2 px-3 py-2 rounded-md text-[11px] font-bold uppercase tracking-wider transition-colors duration-[var(--transition-base)] whitespace-nowrap focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] ${analysisTab === tab.key
+                                                className={`flex items-center gap-2 px-3 py-2 rounded-md text-micro font-bold uppercase tracking-wider transition-colors duration-[var(--transition-base)] whitespace-nowrap focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] ${analysisTab === tab.key
                                                     ? 'bg-[var(--tab-bg-active)] text-[var(--tab-text-active)] shadow-[var(--tab-shadow-active)]'
                                                     : 'text-[var(--tab-text-default)] hover:text-[var(--tab-text-hover)] hover:bg-[var(--tab-bg-hover)]'
                                                     }`}
@@ -170,7 +170,7 @@ export const DashboardGrid = memo(function DashboardGrid({ metricsData, allocati
                                         <div className="space-y-6">
                                             <div className="flex items-center justify-between">
                                                 <h4 className="text-xs font-bold uppercase tracking-widest text-emerald-400">Análisis de Fugas</h4>
-                                                <Link href="/dashboard/leak-finder" className="text-[10px] font-bold uppercase tracking-widest text-zinc-500 hover:text-white transition-colors">
+                                                <Link href="/dashboard/leak-finder" className="text-micro font-bold uppercase tracking-widest text-zinc-500 hover:text-white transition-colors">
                                                     Abrir Herramienta Full →
                                                 </Link>
                                             </div>
@@ -179,7 +179,7 @@ export const DashboardGrid = memo(function DashboardGrid({ metricsData, allocati
                                                     Detecta gastos recurrentes que están erosionando tu riqueza a largo plazo. 
                                                     ¿Sabías que $50/mes se convierten en <span className="text-white font-bold">$9,000</span> en 10 años?
                                                 </p>
-                                                <Link href="/dashboard/leak-finder" className="inline-block bg-emerald-500 text-black px-6 py-2 rounded-full text-[10px] font-black uppercase tracking-widest hover:bg-emerald-400 transition-all">
+                                                <Link href="/dashboard/leak-finder" className="inline-block bg-emerald-500 text-black px-6 py-2 rounded-full text-micro font-black uppercase tracking-widest hover:bg-emerald-400 transition">
                                                     Empezar Análisis
                                                 </Link>
                                             </div>
@@ -191,7 +191,7 @@ export const DashboardGrid = memo(function DashboardGrid({ metricsData, allocati
                                     <div role="tabpanel" style={{ display: analysisTab === 'portfolios' ? 'block' : 'none' }}>
                                         <div className="space-y-4">
                                             <div className="flex justify-end">
-                                                <Link href="/dashboard/portfolios/new" className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-zinc-400 hover:text-white transition-colors border border-zinc-800 rounded px-2 py-1 hover:border-zinc-600">
+                                                <Link href="/dashboard/portfolios/new" className="flex items-center gap-2 text-micro font-bold uppercase tracking-widest text-zinc-400 hover:text-white transition-colors border border-zinc-800 rounded px-2 py-1 hover:border-zinc-600">
                                                     <Plus className="w-3 h-3" /> Crear
                                                 </Link>
                                             </div>

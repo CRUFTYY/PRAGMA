@@ -23,7 +23,7 @@ export function StaticThesisMock() {
                     </div>
                     <div className="text-right">
                         <div className="text-emerald-400 font-bold text-lg">+12.5%</div>
-                        <div className="text-[10px] text-[var(--text-tertiary)] font-mono">PNL ACTUAL</div>
+                        <div className="text-micro text-[var(--text-tertiary)] font-mono">PNL ACTUAL</div>
                     </div>
                 </div>
 
@@ -40,13 +40,13 @@ export function StaticThesisMock() {
 
                 {/* Validation Tags */}
                 <div className="flex gap-[var(--space-2)] flex-wrap">
-                    <span className="px-[var(--space-2)] py-[var(--space-1)] rounded bg-emerald-500/10 border border-emerald-500/20 text-[10px] text-emerald-400 font-mono">
+                    <span className="px-[var(--space-2)] py-[var(--space-1)] rounded bg-emerald-500/10 border border-emerald-500/20 text-micro text-emerald-400 font-mono">
                         #MACRO
                     </span>
-                    <span className="px-[var(--space-2)] py-[var(--space-1)] rounded bg-blue-500/10 border border-blue-500/20 text-[10px] text-blue-400 font-mono">
+                    <span className="px-[var(--space-2)] py-[var(--space-1)] rounded bg-blue-500/10 border border-blue-500/20 text-micro text-blue-400 font-mono">
                         #LIQUIDITY_CYCLE
                     </span>
-                    <span className="px-[var(--space-2)] py-[var(--space-1)] rounded bg-purple-500/10 border border-purple-500/20 text-[10px] text-purple-400 font-mono">
+                    <span className="px-[var(--space-2)] py-[var(--space-1)] rounded bg-purple-500/10 border border-purple-500/20 text-micro text-purple-400 font-mono">
                         #LONG_TERM
                     </span>
                 </div>

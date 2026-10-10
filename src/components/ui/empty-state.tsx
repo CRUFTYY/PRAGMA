@@ -56,8 +56,8 @@ const variantStyles: Record<IconVariant, { wrapper: string; icon: string; border
 }
 
 function ActionButton({ action, variant = 'primary' }: { action: ActionDef; variant?: 'primary' | 'ghost' }) {
-    const primaryCls = 'inline-flex items-center justify-center px-6 py-2.5 bg-white text-black text-sm font-bold rounded-full hover:bg-zinc-200 hover:-translate-y-0.5 transition-all duration-200'
-    const ghostCls   = 'inline-flex items-center justify-center px-6 py-2.5 bg-transparent text-zinc-400 text-sm font-bold rounded-full border border-white/15 hover:bg-white/5 hover:text-white hover:-translate-y-0.5 transition-all duration-200'
+    const primaryCls = 'inline-flex items-center justify-center px-6 py-2.5 bg-white text-black text-sm font-bold rounded-full hover:bg-zinc-200 hover:-translate-y-0.5 transition duration-200'
+    const ghostCls   = 'inline-flex items-center justify-center px-6 py-2.5 bg-transparent text-zinc-400 text-sm font-bold rounded-full border border-white/15 hover:bg-white/5 hover:text-white hover:-translate-y-0.5 transition duration-200'
     const cls = variant === 'primary' ? primaryCls : ghostCls
 
     if (action.href) {

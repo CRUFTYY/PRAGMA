@@ -34,7 +34,7 @@ export default function DashboardError({
 
             <button
                 onClick={reset}
-                className="flex items-center gap-2 px-5 py-2.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl text-sm font-semibold text-zinc-300 hover:text-white transition-all"
+                className="flex items-center gap-2 px-5 py-2.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl text-sm font-semibold text-zinc-300 hover:text-white transition"
             >
                 <RotateCcw className="w-4 h-4" />
                 Reintentar

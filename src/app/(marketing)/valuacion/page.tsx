@@ -100,7 +100,7 @@ export default function ValuacionPage() {
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ delay: 0.2, duration: 0.6, ease: 'backOut' }}
-                    className="bg-black/40 border border-white/5 rounded-2xl p-8 relative overflow-hidden mb-20 group hover:border-white/10 transition-all duration-500"
+                    className="bg-black/40 border border-white/5 rounded-2xl p-8 relative overflow-hidden mb-20 group hover:border-white/10 transition duration-500"
                 >
                     <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 via-transparent to-transparent opacity-50 group-hover:opacity-100 transition-opacity duration-500" />
                     <h2 className="text-xl font-bold text-white mb-6 relative">Fuentes de Datos en Vivo</h2>
@@ -123,7 +123,7 @@ export default function ValuacionPage() {
                                             <p className="text-zinc-500 text-xs mt-0.5">{feed.detail}</p>
                                         </div>
                                     </div>
-                                    <div className={`flex items-center gap-2 text-[10px] ${feed.statusColor} font-bold tracking-wider`}>
+                                    <div className={`flex items-center gap-2 text-micro ${feed.statusColor} font-bold tracking-wider`}>
                                         {feed.ping && (
                                             <div className="relative flex h-1.5 w-1.5">
                                                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
@@ -150,7 +150,7 @@ export default function ValuacionPage() {
                                 whileInView="visible"
                                 viewport={{ once: true, margin: "-50px" }}
                                 variants={fadeUp}
-                                className="bg-white/[0.02] border border-white/5 rounded-2xl p-8 hover:border-emerald-500/20 hover:bg-emerald-500/[0.03] transition-all duration-300"
+                                className="bg-white/[0.02] border border-white/5 rounded-2xl p-8 hover:border-emerald-500/20 hover:bg-emerald-500/[0.03] transition duration-300"
                             >
                                 <Icon className="w-8 h-8 text-emerald-400 mb-4" />
                                 <h3 className="text-lg font-bold text-white mb-3">{cap.title}</h3>

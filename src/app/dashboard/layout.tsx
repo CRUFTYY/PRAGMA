@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase-server'
 import { redirect } from 'next/navigation'
 import { DashboardNav } from '@/components/dashboard/dashboard-nav'
+import { isAdminEmail } from '@/lib/admin'
 import { DashboardShell } from '@/components/dashboard/dashboard-shell'
 import { TopHeader } from '@/components/dashboard/top-header'
 import { PriceProvider } from '@/context/price-context'
@@ -128,7 +129,7 @@ export default async function DashboardLayout({
             <OrdersCountProvider>
             <DashboardShell>
                 {/* Navigation (Desktop Sidebar + Mobile Header/Menu) */}
-                <DashboardNav userEmail={user?.email} activePortfolioId={activePortfolioId} isPro={profile?.is_pro} />
+                <DashboardNav userEmail={user?.email} activePortfolioId={activePortfolioId} isPro={profile?.is_pro} isAdmin={isAdminEmail(user?.email)} />
 
                 {/* Main Content */}
                 <main className="flex flex-col flex-1 min-w-0 w-full overflow-x-hidden relative">

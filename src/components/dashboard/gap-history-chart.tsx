@@ -172,14 +172,14 @@ export function GapHistoryChart() {
                                         <XAxis
                                             dataKey="date"
                                             stroke="#71717a"
-                                            fontSize={10}
+                                            fontSize={11}
                                             tickFormatter={(val) => format(parseISO(val), 'dd/MM', { locale: es })}
                                             minTickGap={30}
                                         />
                                         <YAxis
                                             yAxisId="price"
                                             stroke="#71717a"
-                                            fontSize={10}
+                                            fontSize={11}
                                             tickFormatter={(val) => `$${val}`}
                                             domain={['auto', 'auto']}
                                         />
@@ -187,7 +187,7 @@ export function GapHistoryChart() {
                                             yAxisId="gap"
                                             orientation="right"
                                             stroke="#3b82f6"
-                                            fontSize={10}
+                                            fontSize={11}
                                             tickFormatter={(val) => `${val}%`}
                                             domain={[0, 'auto']}
                                         />

@@ -38,7 +38,7 @@ export function TransactionsList({ transactions, portfolios }: TransactionsListP
                     </Link>
                     <button
                         onClick={() => setShowImporter(true)}
-                        className="inline-flex items-center gap-2 px-4 py-2 bg-[var(--btn-bg-default)] border border-[var(--btn-border-default)] text-[var(--btn-text-hover)] text-sm font-bold rounded-full hover:bg-[var(--btn-bg-hover)] hover:border-[var(--btn-border-hover)] hover:-translate-y-0.5 shadow-[var(--btn-shadow-hover)] transition-all duration-[var(--transition-base)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50"
+                        className="inline-flex items-center gap-2 px-4 py-2 bg-[var(--btn-bg-default)] border border-[var(--btn-border-default)] text-[var(--btn-text-hover)] text-sm font-bold rounded-full hover:bg-[var(--btn-bg-hover)] hover:border-[var(--btn-border-hover)] hover:-translate-y-0.5 shadow-[var(--btn-shadow-hover)] transition duration-[var(--transition-base)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50"
                     >
                         <FileSpreadsheet className="w-4 h-4 text-emerald-500" />
                         Importar CSV
@@ -48,9 +48,9 @@ export function TransactionsList({ transactions, portfolios }: TransactionsListP
 
             <div className="border border-[var(--widget-border)] rounded-[var(--widget-radius)] overflow-hidden bg-[var(--widget-bg)] shadow-[var(--widget-shadow)]">
                 {/* Unified Responsive Table with Scroll Snapping */}
-                <div className="overflow-x-auto snap-x snap-mandatory custom-scrollbar relative">
+                <div className="scroll-fade-x custom-scrollbar relative">
                     <table className="w-full text-left text-sm min-w-[900px]">
-                        <thead className="bg-[var(--widget-header-bg)] text-[var(--text-tertiary)] uppercase tracking-widest text-[10px] font-bold">
+                        <thead className="bg-[var(--widget-header-bg)] text-[var(--text-tertiary)] uppercase tracking-widest text-micro font-bold">
                             <tr>
                                 <th className="p-4 md:p-5 snap-start">Fecha</th>
                                 <th className="p-4 md:p-5 snap-start sticky left-0 z-20 bg-[var(--widget-header-bg)] shadow-[2px_0_8px_-4px_rgba(0,0,0,0.8)] md:static md:shadow-none md:bg-transparent">Activo</th>
@@ -69,9 +69,9 @@ export function TransactionsList({ transactions, portfolios }: TransactionsListP
                                         className="hover:bg-[var(--btn-bg-hover)] transition-colors duration-[var(--transition-base)] group cursor-pointer"
                                         onClick={() => setExpandedTx(expandedTx === tx.id ? null : tx.id)}
                                     >
-                                        <td className="p-4 md:p-5 text-zinc-400 font-mono text-[10px] md:text-xs snap-start align-middle">
+                                        <td className="p-4 md:p-5 text-zinc-400 font-mono text-micro md:text-xs snap-start align-middle">
                                             {format(new Date(tx.executed_at), 'dd MMM yyyy', { locale: es })}
-                                            <div className="text-[9px] text-zinc-600 mt-0.5">{format(new Date(tx.executed_at), 'HH:mm', { locale: es })}</div>
+                                            <div className="text-micro text-zinc-500 mt-0.5">{format(new Date(tx.executed_at), 'HH:mm', { locale: es })}</div>
                                         </td>
                                         <td className="p-4 md:p-5 snap-start sticky left-0 z-10 bg-[var(--widget-bg)] group-hover:bg-[#151515] transition-colors shadow-[2px_0_8px_-4px_rgba(0,0,0,0.8)] md:static md:shadow-none md:bg-transparent md:group-hover:bg-transparent align-middle">
                                             <div className="flex items-center gap-3">
@@ -81,25 +81,25 @@ export function TransactionsList({ transactions, portfolios }: TransactionsListP
                                                         {cleanSymbol(tx.asset_symbol)}
                                                         {tx.notes && <BookOpen className="w-3 h-3 text-emerald-400 shrink-0" />}
                                                     </span>
-                                                    <span className="text-[10px] text-zinc-500 font-bold uppercase truncate">{tx.asset_type}</span>
+                                                    <span className="text-micro text-zinc-500 font-bold uppercase truncate">{tx.asset_type}</span>
                                                 </div>
                                             </div>
                                         </td>
                                         <td className="p-4 md:p-5 text-center snap-start align-middle">
                                             <div className="flex items-center justify-center gap-1.5 flex-wrap min-w-[80px]">
-                                                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${tx.transaction_type === 'BUY' ? 'bg-emerald-500/10 text-emerald-400' :
+                                                <span className={`px-2 py-0.5 rounded-full text-micro font-bold uppercase ${tx.transaction_type === 'BUY' ? 'bg-emerald-500/10 text-emerald-400' :
                                                     tx.transaction_type === 'SELL' ? 'bg-red-500/10 text-red-400' :
                                                         'bg-blue-500/10 text-blue-400'
                                                     }`}>
                                                     {tx.transaction_type}
                                                 </span>
                                                 {tx.is_short && (
-                                                    <span className="px-1.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-red-500/10 text-red-400">
+                                                    <span className="px-1.5 py-0.5 rounded-full text-micro font-black uppercase bg-red-500/10 text-red-400">
                                                         SHORT
                                                     </span>
                                                 )}
                                                 {tx.leverage && Number(tx.leverage) > 1 && (
-                                                    <span className="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-amber-500/10 text-amber-400">
+                                                    <span className="px-1.5 py-0.5 rounded-full text-micro font-black bg-amber-500/10 text-amber-400">
                                                         {Number(tx.leverage)}x
                                                     </span>
                                                 )}
@@ -154,7 +154,7 @@ export function TransactionsList({ transactions, portfolios }: TransactionsListP
                                             <td colSpan={8} className="p-4 md:p-6 relative snap-start sticky left-0 w-full z-10 max-w-[100vw]">
                                                 <div className="absolute left-0 top-0 bottom-0 w-1 bg-green-500/50"></div>
                                                 <div className="ml-4 space-y-2 max-w-[calc(100vw-32px)]">
-                                                    <div className="flex items-center gap-2 text-emerald-400 text-[10px] uppercase tracking-widest font-bold">
+                                                    <div className="flex items-center gap-2 text-emerald-400 text-micro uppercase tracking-widest font-bold">
                                                         <BookOpen className="w-3 h-3" /> Tesis de Inversión
                                                     </div>
                                                     <p className="text-sm font-mono text-zinc-300 leading-relaxed whitespace-normal break-words">

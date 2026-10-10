@@ -33,7 +33,7 @@ function InputField({
                     const raw = e.target.value
                     onChange(raw === '' ? '' : parseFloat(raw))
                 }}
-                className="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition-all [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                className="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             />
             <p className="text-xs text-zinc-500">{hint}</p>
         </div>
@@ -110,7 +110,7 @@ export function RebalancingCalculatorClient() {
                                     value={asset.name}
                                     maxLength={40}
                                     onChange={e => updateAsset(i, 'name', e.target.value)}
-                                    className="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/40 transition-all"
+                                    className="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/40 transition"
                                 />
                             </div>
                             <InputField
@@ -179,7 +179,7 @@ export function RebalancingCalculatorClient() {
                         <h3 className="text-lg font-bold text-white">Acciones de Rebalanceo</h3>
                         <p className="text-zinc-500 text-xs mt-1">Basado en el valor total actual del portafolio</p>
                     </div>
-                    <div className="overflow-x-auto">
+                    <div className="scroll-fade-x">
                         <table className="w-full text-sm">
                             <thead>
                                 <tr className="bg-zinc-900/60">

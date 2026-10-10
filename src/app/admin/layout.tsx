@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase-server'
 import { redirect } from 'next/navigation'
 import Footer from '@/components/footer'
 import { AdminNav, AdminMobileNav } from '@/components/admin/admin-nav'
+import { ADMIN_EMAIL } from '@/lib/admin'
 
 export const dynamic = 'force-dynamic'
 
@@ -9,7 +10,6 @@ export const metadata = {
     robots: { index: false, follow: false },
 }
 
-const ADMIN_EMAIL = 'crufty01@gmail.com'
 
 export default async function AdminLayout({
     children,
@@ -34,7 +34,7 @@ export default async function AdminLayout({
                         <img src="/logo.svg" alt="PRAGMA.investments" className="w-8 h-8 pointer-events-none select-none flex-shrink-0" />
                         <div className="min-w-0">
                             <p className="text-white font-black tracking-tighter text-base uppercase leading-tight truncate">PRAGMA.investments</p>
-                            <p className="text-[var(--nav-text-active)] text-[10px] font-bold tracking-widest opacity-80 uppercase">ADMIN</p>
+                            <p className="text-[var(--nav-text-active)] text-micro font-bold tracking-widest opacity-80 uppercase">ADMIN</p>
                         </div>
                     </div>
 
@@ -47,7 +47,7 @@ export default async function AdminLayout({
                         <img src="/logo.svg" alt="PRAGMA.investments" className="w-6 h-6" />
                         <span className="text-white font-black tracking-tighter text-base uppercase">
                             PRAGMA.investments{' '}
-                            <span className="text-[var(--nav-text-active)] text-[10px] font-bold tracking-widest">ADMIN</span>
+                            <span className="text-[var(--nav-text-active)] text-micro font-bold tracking-widest">ADMIN</span>
                         </span>
                     </div>
                     <AdminMobileNav />

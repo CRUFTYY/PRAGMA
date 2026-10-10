@@ -20,8 +20,8 @@ const DNA_ITEMS = [
     title: 'Propuesta de Valor',
     content: 'Ofrecemos una interfaz intuitiva que combina análisis de mercado en tiempo real, estrategias de inversión algorítmicas y una comunidad de expertos, todo en un entorno seguro y regulado.',
     icon: Gem,
-    color: 'from-purple-500/20 to-pink-500/5',
-    borderColor: 'border-purple-500/20'
+    color: 'from-amber-500/15 to-amber-500/5',
+    borderColor: 'border-amber-500/20'
   }
 ];
 
@@ -49,14 +49,14 @@ export default function BrandDNA() {
 
       {/* Personality & Audience */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        <div className="p-8 rounded-3xl bg-[#0a0a0a] border border-white/5">
+        <div className="p-8 rounded-3xl bg-surface border border-white/5">
           <div className="flex items-center gap-3 mb-8">
-            <Heart className="w-6 h-6 text-[#22c55e]" />
+            <Heart className="w-6 h-6 text-emerald-400" />
             <h3 className="text-2xl font-bold">Personalidad</h3>
           </div>
           <div className="flex flex-wrap gap-3">
             {['Vanguardista', 'Transparente', 'Sofisticada', 'Confiable', 'Disruptiva', 'Precisa'].map((attr) => (
-              <span key={attr} className="px-5 py-2 rounded-full bg-white/5 border border-white/10 text-sm font-medium hover:bg-[#22c55e]/10 hover:border-[#22c55e]/30 hover:text-[#22c55e] transition-all cursor-default">
+              <span key={attr} className="px-5 py-2 rounded-full bg-white/5 border border-white/10 text-sm font-medium hover:bg-emerald-400/10 hover:border-emerald-400/30 hover:text-emerald-400 transition cursor-default">
                 {attr}
               </span>
             ))}
@@ -66,7 +66,7 @@ export default function BrandDNA() {
           </p>
         </div>
 
-        <div className="p-8 rounded-3xl bg-[#0a0a0a] border border-white/5">
+        <div className="p-8 rounded-3xl bg-surface border border-white/5">
           <div className="flex items-center gap-3 mb-8">
             <Users className="w-6 h-6 text-blue-500" />
             <h3 className="text-2xl font-bold">Público Objetivo</h3>

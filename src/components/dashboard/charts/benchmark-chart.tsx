@@ -26,7 +26,7 @@ export function BenchmarkChart({ data }: BenchmarkChartProps) {
                     <YAxis
                         tickFormatter={(val) => `${val}%`}
                         stroke="#71717a"
-                        fontSize={10}
+                        fontSize={11}
                         domain={['auto', 'auto']}
                     />
                     <Tooltip
