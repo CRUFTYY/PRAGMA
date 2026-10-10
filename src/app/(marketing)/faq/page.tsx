@@ -1,5 +1,6 @@
 import { Metadata } from 'next'
 import { FaqAccordion, FAQItem } from '@/components/faq-accordion'
+import { AmbientGlow } from '@/components/ui/ambient-glow'
 
 export const metadata: Metadata = {
     title: 'Preguntas Frecuentes sobre PRAGMA.investments | FAQ',
@@ -82,8 +83,7 @@ export default function FAQPage() {
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
             />
-            <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-purple-900/10 blur-[150px] rounded-full pointer-events-none" />
-
+            <AmbientGlow placement="top-right" size={600} />
             <div className="max-w-3xl mx-auto relative z-10">
                 <div className="text-center mb-16">
                     <h1 className="text-4xl md:text-5xl font-bold mb-4 tracking-tight">Preguntas Frecuentes</h1>

@@ -1,6 +1,7 @@
 import { Metadata } from 'next'
 import { Check, X } from 'lucide-react'
 import { notFound } from 'next/navigation'
+import { AmbientGlow } from '@/components/ui/ambient-glow'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -163,25 +164,25 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     }
 }
 
-const colorMap: Record<string, { badge: string; check: string; bg: string; glow: string; prose: string }> = {
+const colorMap: Record<string, { badge: string; check: string; link: string; glow: string; prose: string }> = {
     blue: {
         badge: 'bg-blue-500/10 border-blue-500/20 text-blue-400',
         check: 'text-blue-500',
-        bg: 'bg-blue-900/10',
+        link: 'text-blue-400 hover:text-blue-300',
         glow: 'left-1/4',
         prose: 'prose-blue',
     },
     violet: {
         badge: 'bg-violet-500/10 border-violet-500/20 text-violet-400',
         check: 'text-violet-500',
-        bg: 'bg-violet-900/10',
+        link: 'text-violet-400 hover:text-violet-300',
         glow: 'right-1/4',
         prose: 'prose-violet',
     },
     emerald: {
         badge: 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400',
         check: 'text-emerald-500',
-        bg: 'bg-emerald-900/10',
+        link: 'text-emerald-400 hover:text-emerald-300',
         glow: 'left-1/4',
         prose: 'prose-emerald',
     },
@@ -236,8 +237,7 @@ export default async function ComparativaPage({ params }: Props) {
         <div className="min-h-screen bg-black text-white pt-24 pb-16 px-6 relative selection:bg-blue-500/30">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
-            <div className={`absolute top-0 ${colors.glow} w-[600px] h-[600px] ${colors.bg} blur-[150px] rounded-full pointer-events-none`} />
-
+            <AmbientGlow placement={colors.glow === 'left-1/4' ? 'top-left' : 'top-right'} size={600} />
             <article className="max-w-4xl mx-auto relative z-10">
                 <header className="mb-16 text-center">
                     <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full border text-xs font-medium mb-8 ${colors.badge}`}>
@@ -282,7 +282,7 @@ export default async function ComparativaPage({ params }: Props) {
                         <p className="mb-4 text-zinc-400">{data.closing}</p>
                         <a
                             href="/pricing"
-                            className={`inline-flex items-center gap-2 text-sm font-semibold text-${data.accentColor}-400 hover:text-${data.accentColor}-300 transition-colors no-underline`}
+                            className={`inline-flex items-center gap-2 text-sm font-semibold ${colors.link} transition-colors no-underline`}
                         >
                             Ver planes de PRAGMA.investments <span>→</span>
                         </a>

@@ -76,6 +76,8 @@ export function SimulatorPanel({ initialPositions }: SimulatorPanelProps) {
 
     return (
         <>
+            {/* Reserva espacio al final de la página para que el botón flotante no tape el último contenido */}
+            <div aria-hidden="true" className="h-16" />
             <AnimatePresence>
                 <motion.button
                     initial={{ scale: 0, opacity: 0 }}
@@ -87,7 +89,7 @@ export function SimulatorPanel({ initialPositions }: SimulatorPanelProps) {
                     disabled={active || isOpen}
                     className={`fixed bottom-safe right-6 p-0 w-14 h-14 rounded-full z-40 flex items-center justify-center border border-white/20 transition ${
                         (!active && !isOpen)
-                            ? 'bg-blue-600 hover:bg-blue-500 text-white shadow-[var(--shadow-lg)] cursor-pointer'
+                            ? 'bg-sim-600 hover:bg-sim-500 text-white shadow-[var(--shadow-lg)] cursor-pointer'
                             : 'bg-zinc-800 text-zinc-500 cursor-not-allowed opacity-40'
                     }`}
                     id="tour-simulator-trigger"
@@ -110,7 +112,7 @@ export function SimulatorPanel({ initialPositions }: SimulatorPanelProps) {
                         {/* Header */}
                         <div className="bg-white/5 p-4 border-b border-white/5 flex justify-between items-center">
                             <div className="flex items-center gap-2.5">
-                                <div className="p-1.5 bg-blue-500/20 rounded-lg text-blue-400">
+                                <div className="p-1.5 bg-sim-500/20 rounded-lg text-sim-400">
                                     <Rocket className="w-4 h-4" />
                                 </div>
                                 <div>
@@ -208,7 +210,7 @@ export function SimulatorPanel({ initialPositions }: SimulatorPanelProps) {
                                                                     }
                                                                 }}
                                                                 aria-label={`Precio objetivo de ${asset.symbol}`}
-                                                                className="w-24 bg-black/40 border border-white/10 rounded-md text-right text-micro font-mono font-bold text-blue-400 py-0.5 pr-1.5 pl-4 focus:outline-none focus:border-blue-500/50 transition"
+                                                                className="w-24 bg-black/40 border border-white/10 rounded-md text-right text-micro font-mono font-bold text-sim-400 py-0.5 pr-1.5 pl-4 focus:outline-none focus:border-sim-500/50 transition"
                                                             />
                                                         </div>
                                                     </div>
@@ -229,7 +231,7 @@ export function SimulatorPanel({ initialPositions }: SimulatorPanelProps) {
                         </div>
 
                         {/* Status Footer */}
-                        <div className="bg-blue-500/5 p-2 text-micro text-center text-blue-400/60 font-mono uppercase tracking-widest border-t border-blue-500/10">
+                        <div className="bg-sim-500/5 p-2 text-micro text-center text-sim-400/60 font-mono uppercase tracking-widest border-t border-sim-500/10">
                             Modo Simulación Activo
                         </div>
                     </motion.div>
@@ -256,7 +258,7 @@ function SimulationSlider({ icon, label, value, onChange, colorClass, compact = 
     const [editValue, setEditValue] = useState('')
 
     const colors = {
-        blue: 'accent-blue-500 text-blue-400 bg-blue-500',
+        blue: 'accent-sim-500 text-sim-400 bg-sim-500',
         emerald: 'accent-emerald-500 text-emerald-400 bg-emerald-500',
         red: 'accent-red-500 text-red-400 bg-red-500',
         orange: 'accent-orange-500 text-orange-400 bg-orange-500',

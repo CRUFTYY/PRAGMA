@@ -123,12 +123,12 @@ export function HeatmapView({ assets }: HeatmapViewProps) {
                                 <span className={`${isLarge ? 'text-xl' : 'text-sm'} font-black text-white drop-shadow-md`}>{asset.symbol.replace(/^[A-Z0-9]+:/, '')}</span>
 
                                 {/* Portfolio Weight (primary metric) */}
-                                <span className="text-xs font-bold text-white/70 mt-1">
+                                <span className="text-xs font-bold text-white/90 mt-1">
                                     {asset.weight.toFixed(1)}%
                                 </span>
 
                                 {/* P/L Badge */}
-                                <span className={`mt-1 text-xs font-bold px-2 py-0.5 rounded-full ${asset.plPercent >= 0 ? 'bg-green-500/20 text-green-300' : 'bg-red-500/20 text-red-300'}`}>
+                                <span className="mt-1 text-xs font-bold px-2 py-0.5 rounded-full bg-black/25 text-white">
                                     {getPlSign(asset.plPercent)}{asset.plPercent.toFixed(2)}%
                                 </span>
 

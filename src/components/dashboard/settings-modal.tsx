@@ -16,6 +16,7 @@ import { useSettings } from '@/context/price-context'
 import { fetchExportData, downloadJSON, downloadCSV } from '@/lib/data-management'
 import { checkImportDuplicates, syncImportedTransactions } from '@/app/import-actions'
 import { useDialogA11y } from '@/hooks/use-dialog-a11y'
+import { AmbientGlow } from '@/components/ui/ambient-glow'
 
 interface SettingsModalProps {
     isOpen: boolean
@@ -436,7 +437,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
 
                     {[
                         { id: 'general', label: 'Ajustes Generales', icon: Shield, active: 'bg-zinc-800 text-white border-white/5', inactive: 'text-zinc-400 hover:text-white hover:bg-white/5' },
-                        { id: 'subscription', label: 'Suscripción PRO', icon: Sparkles, active: 'bg-blue-500/10 text-blue-400 shadow-[0_0_15px_rgba(59,130,246,0.1)] border-blue-500/20', inactive: 'text-zinc-400 hover:text-white hover:bg-white/5' },
+                        { id: 'subscription', label: 'Suscripción PRO', icon: Sparkles, active: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20', inactive: 'text-zinc-400 hover:text-white hover:bg-white/5' },
                         { id: 'data', label: 'Gestión de Datos', icon: Download, active: 'bg-sky-500/10 text-sky-400 shadow-[0_0_15px_rgba(14,165,233,0.1)] border-sky-500/20', inactive: 'text-zinc-400 hover:text-white hover:bg-white/5' },
                     ].map(({ id, label, icon: Icon, active, inactive }) => (
                         <button key={id} onClick={() => setActiveTab(id as Tab)}
@@ -571,7 +572,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                                     <option value="15">15 seg</option>
                                                     <option value="60">60 seg</option>
                                                 </select>
-                                                {!profile?.is_pro && <span className="block text-micro text-blue-400 text-right mt-1 font-bold">SOLO PRO</span>}
+                                                {!profile?.is_pro && <span className="block text-micro text-emerald-400 text-right mt-1 font-bold">SOLO PRO</span>}
                                             </div>
                                         </div>
                                     </div>
@@ -600,15 +601,15 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                             <motion.div key="subscription" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} className="space-y-6 max-w-xl">
                                 <div>
                                     <h3 className="text-2xl font-black text-white mb-2">Suscripción PRO</h3>
-                                    <p className="text-sm text-blue-200/60">Eleva tus inversiones al nivel institucional.</p>
+                                    <p className="text-sm text-zinc-400">Eleva tus inversiones al nivel institucional.</p>
                                 </div>
 
                                 {!profile?.is_pro ? (
-                                    <div className="bg-gradient-to-br from-[#0c1020] to-[#05060b] border border-blue-500/20 rounded-3xl p-8 relative overflow-hidden">
-                                        <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/20 blur-[50px] pointer-events-none" />
-                                        <Sparkles className="w-8 h-8 text-blue-400 mb-6" />
+                                    <div className="bg-surface border border-emerald-500/20 rounded-3xl p-8 relative overflow-hidden">
+                                        <AmbientGlow placement="top-right" size={240} />
+                                        <Sparkles className="w-8 h-8 text-emerald-400 mb-6" />
                                         <h4 className="text-xl font-bold text-white mb-2">Pásate a PRAGMA.investments PRO</h4>
-                                        <ul className="space-y-3 text-sm text-blue-100/70 mb-8 list-none">
+                                        <ul className="space-y-3 text-sm text-zinc-300 mb-8 list-none">
                                             <li className="flex gap-2 items-center"><CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" /> Alertas de precio en tiempo real</li>
                                             <li className="flex gap-2 items-center"><CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" /> Cotizaciones directas sin lag</li>
                                             <li className="flex gap-2 items-center"><CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" /> Simulaciones ilimitadas</li>
@@ -616,7 +617,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                             <li className="flex gap-2 items-center"><CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" /> Backup automático mensual</li>
                                         </ul>
                                         <button onClick={handleUpgradePro} disabled={loading}
-                                            className="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-6 rounded-xl transition-colors shadow-[0_0_20px_rgba(37,99,235,0.3)] text-sm tracking-widest uppercase">
+                                            className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 px-6 rounded-xl transition-colors text-sm tracking-widest uppercase">
                                             {loading ? 'Preparando…' : 'Hacer Upgrade — PRO Mensual'}
                                         </button>
                                     </div>

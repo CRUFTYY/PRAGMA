@@ -16,10 +16,6 @@ const nextConfig: NextConfig = {
     'officegen',
     'mercadopago',
   ],
-  typescript: {
-    // Ignore TypeScript errors during builds so Vercel can deploy successfully despite any remaining type issues
-    ignoreBuildErrors: true,
-  },
   experimental: {
     // Tell Turbopack to only import the specific named exports used from each package
     // instead of the whole barrel. Critical for large icon/component libraries.

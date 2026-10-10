@@ -59,7 +59,7 @@ export function TimelineContent({
   const variants = customVariants ?? defaultVariants
   const MotionTag = getMotionTag(Tag)
 
-  /* eslint-disable react-hooks/static-components, @typescript-eslint/no-explicit-any */
+  /* eslint-disable react-hooks/static-components */
   return (
     <MotionTag
       ref={ref as any /* pre-built from static map, not created during render */}

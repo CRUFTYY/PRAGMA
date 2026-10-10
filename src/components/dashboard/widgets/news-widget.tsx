@@ -57,14 +57,14 @@ function stripExchangeSuffix(ticker: string): string {
 
 /** Indicador de frescura — se actualiza cada minuto */
 function CacheAge({ timestamp }: { timestamp: number }) {
-    const [, tick] = useState(0)
+    const [now, setNow] = useState(() => Date.now())
 
     useEffect(() => {
-        const id = setInterval(() => tick(n => n + 1), 60_000)
+        const id = setInterval(() => setNow(Date.now()), 60_000)
         return () => clearInterval(id)
     }, [])
 
-    const diff = Math.floor((Date.now() - timestamp) / 1000 / 60)
+    const diff = Math.floor((now - timestamp) / 1000 / 60)
     if (diff < 1) return (
         <span className="flex items-center gap-1 text-micro text-emerald-400 font-mono">
             <Clock className="w-2.5 h-2.5" /> Ahora
@@ -144,8 +144,8 @@ export const NewsWidget = memo(function NewsWidget({ symbols }: NewsWidgetProps)
         try {
             let url = '/api/news'
             if (tab === 'Mercado Global') {
-                const portfolioSymbols = symbols.slice(0, 4).join(',')
-                const query = portfolioSymbols ? `^MERV,${portfolioSymbols}` : '^MERV'
+                // _GLOBAL = noticias generales de mercado; la API busca cada término por separado
+                const query = ['_GLOBAL', ...symbols.slice(0, 4)].join(',')
                 url = `/api/news?symbols=${encodeURIComponent(query)}`
             } else {
                 url = `/api/news?symbols=${encodeURIComponent(tab)}`

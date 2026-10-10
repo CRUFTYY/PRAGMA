@@ -100,7 +100,7 @@ export function applyStressScenario(
     ]);
 
     const stressedPositions = positions.map(pos => {
-        let type = (pos.type || 'STOCK').toUpperCase()
+        const type = (pos.type || 'STOCK').toUpperCase()
 
         // Use map lookup or default to type if not found in map (but still needs to be one of the main keys)
         // If it's already STOCK, CRYPTO, FIAT it won't be in the map but that's fine.

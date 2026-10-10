@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { sileo as toast } from 'sileo'
 import { motion, AnimatePresence } from 'framer-motion'
 import { submitContactForm, ContactFormState } from './actions'
+import { AmbientGlow } from '@/components/ui/ambient-glow'
 
 const initialState: ContactFormState = {
     message: '',
@@ -44,8 +45,7 @@ export default function ContactPage() {
     return (
         <div className="min-h-screen text-white pt-24 pb-16 px-6 relative">
             {/* Background elements */}
-            <div className="absolute top-20 left-10 w-[400px] h-[400px] bg-blue-900/10 blur-[120px] rounded-full pointer-events-none" />
-
+            <AmbientGlow placement="top-left" size={400} />
             <div className="max-w-5xl mx-auto relative z-10">
                 <div className="text-center mb-16">
                     <h1 className="text-4xl md:text-5xl font-bold mb-4 tracking-tight">Contacto</h1>

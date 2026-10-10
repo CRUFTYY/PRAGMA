@@ -23,6 +23,8 @@ export default async function ArticlePage({ params, searchParams }: Props) {
     const articleUrl = sp.src ? decodeURIComponent(sp.src) : null
     const publisher  = sp.pub ? decodeURIComponent(sp.pub) : ''
     const title      = sp.t   ? decodeURIComponent(sp.t)   : ''
+    // Server Component: Date.now() corre una vez por request
+    // eslint-disable-next-line react-hooks/purity
     const timestamp  = sp.ts  ? parseInt(sp.ts, 10)         : Math.floor(Date.now() / 1000)
     const thumbnail  = sp.thumb ? decodeURIComponent(sp.thumb) : undefined
 

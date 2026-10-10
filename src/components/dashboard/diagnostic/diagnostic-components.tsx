@@ -175,7 +175,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
             }, 1000)
             return () => clearTimeout(tourTimer)
         }
-    }, [startTour]) // eslint-disable-line react-hooks/exhaustive-deps
+    }, [startTour])  
 
     // Formulario de Caja Central
     const [isIncomeInput, setIsIncomeInput] = useState<boolean>(false)
@@ -997,7 +997,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                     <button
                         onClick={handleExportExcel}
                         disabled={isExporting}
-                        className="flex items-center gap-2 bg-indigo-600/20 hover:bg-indigo-600/40 border border-indigo-500/30 text-indigo-400 text-xs px-3 py-1.5 rounded-md transition-colors disabled:opacity-50"
+                        className="flex items-center gap-2 bg-info-600/20 hover:bg-info-600/40 border border-info-500/30 text-info-400 text-xs px-3 py-1.5 rounded-md transition-colors disabled:opacity-50"
                     >
                         <Download className="w-3 h-3" />
                         {isExporting ? 'Procesando…' : 'Exportar (.xlsx)'}
@@ -1070,7 +1070,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                         <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)] animate-pulse"></span>
                         Capital Libre Disponible
                         {contextFilter && (
-                            <span className="ml-1 px-2 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-500/30 text-indigo-300 text-micro normal-case tracking-normal font-semibold">
+                            <span className="ml-1 px-2 py-0.5 rounded-full bg-info-500/20 border border-info-500/30 text-info-300 text-micro normal-case tracking-normal font-semibold">
                                 período completo
                             </span>
                         )}
@@ -1083,7 +1083,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                     </div>
                     {contextFilter && (
                         <p className="relative z-10 mt-2 text-xs text-zinc-500">
-                            Gastos <span className="text-indigo-400 font-semibold">{contextFilter}</span>: {viewCurrency === 'USD' ? 'US$' : 'AR$'} {privacyMode ? '••••' : totalGastos.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+                            Gastos <span className="text-info-400 font-semibold">{contextFilter}</span>: {viewCurrency === 'USD' ? 'US$' : 'AR$'} {privacyMode ? '••••' : totalGastos.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
                         </p>
                     )}
                 </div>
@@ -1138,7 +1138,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                         <CardContent className="p-5 flex flex-col h-full">
                             <div className="flex justify-between items-center mb-5 border-b border-zinc-800/50 pb-3">
                                 <CardTitle className="text-zinc-200 text-sm flex items-center gap-2">
-                                    <Store className="w-4 h-4 text-indigo-400" />
+                                    <Store className="w-4 h-4 text-info-400" />
                                     Productos Estáticos
                                 </CardTitle>
                                 <button aria-label="Agregar" 
@@ -1150,9 +1150,9 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                             </div>
 
                             {editingProductId && (
-                                <div className="bg-zinc-900 p-4 rounded-xl border border-indigo-900/30 mb-4 animate-in fade-in slide-in-from-top-2">
+                                <div className="bg-zinc-900 p-4 rounded-xl border border-info-900/30 mb-4 animate-in fade-in slide-in-from-top-2">
                                     <div className="flex justify-between items-center mb-3">
-                                        <span className="text-xs font-medium text-indigo-400">Configuración Articular</span>
+                                        <span className="text-xs font-medium text-info-400">Configuración Articular</span>
                                         <button onClick={() => setEditingProductId(null)}><X className="touch-target w-4 h-4 text-zinc-500 hover:text-white" /></button>
                                     </div>
                                     <div className="space-y-3">
@@ -1171,7 +1171,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                             <label className="text-micro text-zinc-400 uppercase">Habilitar Fracciones</label>
                                             <label className="relative inline-flex items-center cursor-pointer">
                                                 <input type="checkbox" className="sr-only peer" checked={editIsFractioned} onChange={e => setEditIsFractioned(e.target.checked)} />
-                                                <div className="w-7 h-4 bg-zinc-800 rounded-full peer peer-checked:after:translate-x-full after:absolute after:top-[2px] after:left-[2px] after:bg-zinc-400 after:rounded-full after:h-3 after:w-3 after:transition peer-checked:bg-indigo-500"></div>
+                                                <div className="w-7 h-4 bg-zinc-800 rounded-full peer peer-checked:after:translate-x-full after:absolute after:top-[2px] after:left-[2px] after:bg-zinc-400 after:rounded-full after:h-3 after:w-3 after:transition peer-checked:bg-info-500"></div>
                                             </label>
                                         </div>
                                         {editIsFractioned && (
@@ -1184,7 +1184,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                             {editingProductId !== 'new' && (
                                                 <button onClick={() => handleDeleteProduct(editingProductId)} className="p-2 border border-red-900/50 bg-red-900/20 hover:bg-red-900/40 text-red-400 rounded transition"><Trash2 className="w-4 h-4" /></button>
                                             )}
-                                            <button onClick={handleSaveProduct} className="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium py-2 rounded transition flex items-center justify-center gap-1"><Save className="w-3 h-3" /> Guardar Geometría</button>
+                                            <button onClick={handleSaveProduct} className="flex-1 bg-info-600 hover:bg-info-500 text-white text-xs font-medium py-2 rounded transition flex items-center justify-center gap-1"><Save className="w-3 h-3" /> Guardar Geometría</button>
                                         </div>
                                     </div>
                                 </div>
@@ -1206,7 +1206,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                                         </div>
                                                         <div>
                                                             <p className="text-zinc-500 uppercase">R.O.I.</p>
-                                                            <p className="text-indigo-400 font-medium tracking-wide">+{p.cost > 0 ? (((p.price_full - p.cost) / p.cost) * 100).toFixed(1) : 0}%</p>
+                                                            <p className="text-info-400 font-medium tracking-wide">+{p.cost > 0 ? (((p.price_full - p.cost) / p.cost) * 100).toFixed(1) : 0}%</p>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -1384,7 +1384,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                             </div>
                                             <div>
                                                 <p className="text-zinc-500 uppercase">R.O.I. Proyectado</p>
-                                                <p className="text-indigo-400 font-medium">+{(((Number(comPriceFull) - Number(comCost)) / Number(comCost)) * 100).toFixed(1)}%</p>
+                                                <p className="text-info-400 font-medium">+{(((Number(comPriceFull) - Number(comCost)) / Number(comCost)) * 100).toFixed(1)}%</p>
                                             </div>
                                         </div>
                                     )}
@@ -1827,7 +1827,7 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                                                 <td className="px-5 py-3 flex gap-2 w-full flex-wrap">
                                                     <span className="px-2 py-0.5 bg-zinc-800 rounded border border-zinc-700/50">{e.category}</span>
                                                     {e.context && (
-                                                        <span className="px-2 py-0.5 bg-indigo-900/20 text-indigo-400 rounded border border-indigo-700/30">
+                                                        <span className="px-2 py-0.5 bg-info-900/20 text-info-400 rounded border border-info-700/30">
                                                             {e.context}
                                                         </span>
                                                     )}

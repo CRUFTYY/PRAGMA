@@ -14,26 +14,34 @@ const DEFAULTS: PricingData = {
     quarterlyDiscountPct: 20,
 }
 
+// Un solo pedido por carga de página, compartido entre todos los componentes que usan el hook
+let pricingPromise: Promise<PricingData | null> | null = null
+
+function loadPricing(): Promise<PricingData | null> {
+    if (!pricingPromise) {
+        pricingPromise = fetch('/api/pricing')
+            .then(res => (res.ok ? res.json() : null))
+            .catch(error => {
+                console.error('Failed to fetch pricing:', error)
+                pricingPromise = null // permitir reintento en el próximo montaje
+                return null
+            })
+    }
+    return pricingPromise
+}
+
 export function usePricing() {
     const [pricing, setPricing] = useState<PricingData>(DEFAULTS)
     const [loading, setLoading] = useState(true)
 
     useEffect(() => {
-        const fetchPricing = async () => {
-            try {
-                const res = await fetch('/api/pricing')
-                if (res.ok) {
-                    const data = await res.json()
-                    setPricing(data)
-                }
-            } catch (error) {
-                console.error('Failed to fetch pricing:', error)
-            } finally {
-                setLoading(false)
-            }
-        }
-
-        fetchPricing()
+        let cancelled = false
+        loadPricing().then(data => {
+            if (cancelled) return
+            if (data) setPricing(data)
+            setLoading(false)
+        })
+        return () => { cancelled = true }
     }, [])
 
     return { pricing, loading }

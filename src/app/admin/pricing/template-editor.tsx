@@ -34,7 +34,7 @@ export function TemplateEditor({ initialTemplate }: { initialTemplate: string })
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <button className="w-full py-2.5 bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-400 text-micro font-black tracking-widest uppercase rounded-xl transition">
+                <button className="w-full py-2.5 bg-info-500/20 hover:bg-info-500/30 text-info-400 text-micro font-black tracking-widest uppercase rounded-xl transition">
                     Ver/Modificar Plantilla
                 </button>
             </DialogTrigger>
@@ -47,14 +47,14 @@ export function TemplateEditor({ initialTemplate }: { initialTemplate: string })
                     <div className="flex bg-zinc-900/50 p-1 rounded-xl border border-white/5">
                         <button
                             onClick={() => setView('EDIT')}
-                            className={`flex-1 py-2 text-xs font-bold rounded-lg transition flex items-center justify-center gap-2 ${view === 'EDIT' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/20' : 'text-zinc-500 hover:text-white'}`}
+                            className={`flex-1 py-2 text-xs font-bold rounded-lg transition flex items-center justify-center gap-2 ${view === 'EDIT' ? 'bg-info-600 text-white shadow-lg shadow-info-500/20' : 'text-zinc-500 hover:text-white'}`}
                         >
                             <Code className="w-3.5 h-3.5" />
                             Código HTML
                         </button>
                         <button
                             onClick={() => setView('PREVIEW')}
-                            className={`flex-1 py-2 text-xs font-bold rounded-lg transition flex items-center justify-center gap-2 ${view === 'PREVIEW' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/20' : 'text-zinc-500 hover:text-white'}`}
+                            className={`flex-1 py-2 text-xs font-bold rounded-lg transition flex items-center justify-center gap-2 ${view === 'PREVIEW' ? 'bg-info-600 text-white shadow-lg shadow-info-500/20' : 'text-zinc-500 hover:text-white'}`}
                         >
                             <Eye className="w-3.5 h-3.5" />
                             Previsualizar
@@ -66,11 +66,11 @@ export function TemplateEditor({ initialTemplate }: { initialTemplate: string })
                             <textarea
                                 value={template}
                                 onChange={(e) => setTemplate(e.target.value)}
-                                className="w-full h-[400px] bg-black/40 border border-white/10 rounded-2xl p-6 text-sm font-mono text-indigo-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition resize-none"
+                                className="w-full h-[400px] bg-black/40 border border-white/10 rounded-2xl p-6 text-sm font-mono text-info-100 focus:outline-none focus:ring-2 focus:ring-info-500/20 transition resize-none"
                                 placeholder="Escribe tu HTML aquí…"
                             />
-                            <div className="p-4 rounded-xl bg-indigo-500/5 border border-indigo-500/10">
-                                <p className="text-micro text-indigo-400/80 leading-relaxed font-bold uppercase tracking-wider mb-2">Variables Disponibles:</p>
+                            <div className="p-4 rounded-xl bg-info-500/5 border border-info-500/10">
+                                <p className="text-micro text-info-400/80 leading-relaxed font-bold uppercase tracking-wider mb-2">Variables Disponibles:</p>
                                 <div className="flex flex-wrap gap-2">
                                     <code className="text-micro bg-zinc-800 px-2 py-1 rounded text-zinc-300">{"{{name}}"} - Nombre del usuario</code>
                                     <code className="text-micro bg-zinc-800 px-2 py-1 rounded text-zinc-300">{"{{price}}"} - Nuevo precio USD</code>
@@ -89,7 +89,7 @@ export function TemplateEditor({ initialTemplate }: { initialTemplate: string })
                     <Button
                         onClick={handleSave}
                         disabled={loading}
-                        className="bg-indigo-600 hover:bg-indigo-500 text-white font-black tracking-widest uppercase text-xs h-12 rounded-xl w-full"
+                        className="bg-info-600 hover:bg-info-500 text-white font-black tracking-widest uppercase text-xs h-12 rounded-xl w-full"
                     >
                         {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Save className="w-4 h-4 mr-2" /> Guardar Plantilla</>}
                     </Button>

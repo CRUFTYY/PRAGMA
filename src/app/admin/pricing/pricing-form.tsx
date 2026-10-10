@@ -43,7 +43,7 @@ export function PricingForm({ priceMonthly, quarterlyDiscount }: PricingFormProp
                         step="0.01"
                         min="0.01"
                         required
-                        className="w-full bg-black/40 border border-white/10 rounded-2xl py-6 pl-12 pr-6 text-3xl font-black text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500/40 transition font-mono"
+                        className="w-full bg-black/40 border border-white/10 rounded-2xl py-6 pl-12 pr-6 text-3xl font-black text-white focus:outline-none focus:ring-2 focus:ring-info-500/20 focus:border-info-500/40 transition font-mono"
                     />
                 </div>
                 <p className="text-micro text-zinc-500 ml-1">Cobro recurrente cada mes por Mercado Pago.</p>
@@ -55,7 +55,7 @@ export function PricingForm({ priceMonthly, quarterlyDiscount }: PricingFormProp
                     Descuento Trimestral (%)
                 </label>
                 <div className="relative">
-                    <Percent className="absolute left-6 top-1/2 -translate-y-1/2 w-5 h-5 text-indigo-500/50" />
+                    <Percent className="absolute left-6 top-1/2 -translate-y-1/2 w-5 h-5 text-info-500/50" />
                     <input
                         name="quarterlyDiscount"
                         type="number"
@@ -64,7 +64,7 @@ export function PricingForm({ priceMonthly, quarterlyDiscount }: PricingFormProp
                         min="0"
                         max="99"
                         required
-                        className="w-full bg-black/40 border border-white/10 rounded-2xl py-6 pl-12 pr-6 text-3xl font-black text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500/40 transition font-mono"
+                        className="w-full bg-black/40 border border-white/10 rounded-2xl py-6 pl-12 pr-6 text-3xl font-black text-white focus:outline-none focus:ring-2 focus:ring-info-500/20 focus:border-info-500/40 transition font-mono"
                     />
                 </div>
 
@@ -94,7 +94,7 @@ export function PricingForm({ priceMonthly, quarterlyDiscount }: PricingFormProp
             <button
                 type="submit"
                 disabled={isPending}
-                className="w-full bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-black tracking-[0.2em] uppercase text-xs py-5 rounded-2xl shadow-[0_0_30px_rgba(79,70,229,0.3)] transition flex items-center justify-center gap-3 active:scale-[0.98]"
+                className="w-full bg-info-600 hover:bg-info-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-black tracking-[0.2em] uppercase text-xs py-5 rounded-2xl shadow-[0_0_30px_rgba(79,70,229,0.3)] transition flex items-center justify-center gap-3 active:scale-[0.98]"
             >
                 {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                 {isPending ? 'Guardando…' : 'Guardar y Notificar Cambios'}

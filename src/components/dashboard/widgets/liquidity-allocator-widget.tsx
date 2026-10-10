@@ -82,8 +82,8 @@ export function LiquidityAllocatorWidget({ positions }: LiquidityAllocatorWidget
             return prev.map(a => {
                 if (a.id === id) {
                     const othersTotal = prev.filter(x => x.id !== id).reduce((acc, curr) => acc + curr.percentage, 0)
-                    let maxAllowed = 100 - othersTotal
-                    let finalVal = Math.min(Math.max(0, newPercentage), maxAllowed)
+                    const maxAllowed = 100 - othersTotal
+                    const finalVal = Math.min(Math.max(0, newPercentage), maxAllowed)
                     return { ...a, percentage: finalVal }
                 }
                 return a

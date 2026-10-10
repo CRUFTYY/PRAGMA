@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import path from 'path'
 import fs from 'fs'
-// @ts-ignore
+// @ts-expect-error -- xlsx-populate no publica tipos
 import XlsxPopulate from 'xlsx-populate'
 import { format } from 'date-fns'
 import { createClient } from '@/lib/supabase-server'
@@ -62,7 +62,7 @@ export async function POST(request: Request) {
         }
 
         // Categorías (Gráfico)
-        let maxCats = payload.categorias ? Math.min(payload.categorias.length, 10) : 0
+        const maxCats = payload.categorias ? Math.min(payload.categorias.length, 10) : 0
         if (maxCats > 0) {
             for (let i = 0; i < maxCats; i++) {
                 const cat = payload.categorias[i]

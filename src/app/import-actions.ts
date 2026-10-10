@@ -78,7 +78,7 @@ export async function syncImportedTransactions(incoming: any[], resolution: 'ski
     const incomingNames = Array.from(new Set(incoming.map(t => t.portfolio_name || 'Importado')))
     
     // Get current portfolios
-    let currentPortfolios = await prisma.portfolios.findMany({ where: { user_id: user.id } })
+    const currentPortfolios = await prisma.portfolios.findMany({ where: { user_id: user.id } })
     
     const portfolioMap = new Map<string, string>()
     currentPortfolios.forEach(p => portfolioMap.set(p.name, p.id))

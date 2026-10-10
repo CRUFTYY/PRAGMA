@@ -39,9 +39,9 @@ export default async function AdminDashboardPage({
         name: `Ganancias (${currency})`,
         value: `${currency === 'ARS' ? '$' : currency + ' '}${amount.toLocaleString()}`,
         icon: TrendingUp,
-        color: currency === 'ARS' ? 'text-indigo-400' : 'text-emerald-400',
-        bg: currency === 'ARS' ? 'bg-indigo-500/10' : 'bg-emerald-500/10',
-        border: currency === 'ARS' ? 'border-indigo-500/20' : 'border-emerald-500/20'
+        color: currency === 'ARS' ? 'text-info-400' : 'text-emerald-400',
+        bg: currency === 'ARS' ? 'bg-info-500/10' : 'bg-emerald-500/10',
+        border: currency === 'ARS' ? 'border-info-500/20' : 'border-emerald-500/20'
     }))
 
     const cards: MetricCard[] = [
@@ -139,7 +139,7 @@ export default async function AdminDashboardPage({
                         </div>
                         <div className={`px-3 py-1 rounded-full text-micro font-bold tracking-widest uppercase flex items-center gap-1 ${
                             revenueHistory.isRecord
-                                ? 'bg-indigo-500/10 border border-indigo-500/20 text-indigo-400'
+                                ? 'bg-info-500/10 border border-info-500/20 text-info-400'
                                 : 'bg-zinc-800 border border-zinc-700 text-zinc-400'
                         }`}>
                             <ArrowUpRight className="w-3 h-3" />

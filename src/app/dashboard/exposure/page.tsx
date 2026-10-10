@@ -37,7 +37,7 @@ export default async function ExposurePage() {
         return p.symbol
     }).filter(s => s !== 'CASH')
 
-    let serverPricesInUSD: Record<string, number> = {}
+    const serverPricesInUSD: Record<string, number> = {}
     if (symbols.length > 0) {
         try {
             const { default: yahooFinance } = await import('yahoo-finance2')

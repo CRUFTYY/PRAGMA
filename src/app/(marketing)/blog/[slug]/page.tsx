@@ -1,5 +1,6 @@
 import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { AmbientGlow } from '@/components/ui/ambient-glow'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -657,7 +658,40 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 // ─── Content renderer ──────────────────────────────────────────────────────────
-function renderBlock(block: Block, index: number, accentColor: string) {
+// Clases completas por acento: Tailwind no genera clases armadas interpoladas en template strings
+const ACCENT_CLASSES = {
+    emerald: {
+        category: 'text-emerald-400',
+        selection: 'selection:bg-emerald-500/30',
+        links: '[&_:is(p,li)_a]:text-emerald-300 [&_:is(p,li)_a]:bg-emerald-500/10 [&_:is(p,li)_a]:border-emerald-500/30 hover:[&_:is(p,li)_a]:bg-emerald-500/20 hover:[&_:is(p,li)_a]:border-emerald-500/50',
+        ctaBox: 'border-emerald-500/30 shadow-emerald-900/5',
+        ctaLink: 'text-emerald-400 hover:text-emerald-300',
+    },
+    orange: {
+        category: 'text-orange-400',
+        selection: 'selection:bg-orange-500/30',
+        links: '[&_:is(p,li)_a]:text-orange-300 [&_:is(p,li)_a]:bg-orange-500/10 [&_:is(p,li)_a]:border-orange-500/30 hover:[&_:is(p,li)_a]:bg-orange-500/20 hover:[&_:is(p,li)_a]:border-orange-500/50',
+        ctaBox: 'border-orange-500/30 shadow-orange-900/5',
+        ctaLink: 'text-orange-400 hover:text-orange-300',
+    },
+    blue: {
+        category: 'text-blue-400',
+        selection: 'selection:bg-blue-500/30',
+        links: '[&_:is(p,li)_a]:text-blue-300 [&_:is(p,li)_a]:bg-blue-500/10 [&_:is(p,li)_a]:border-blue-500/30 hover:[&_:is(p,li)_a]:bg-blue-500/20 hover:[&_:is(p,li)_a]:border-blue-500/50',
+        ctaBox: 'border-blue-500/30 shadow-blue-900/5',
+        ctaLink: 'text-blue-400 hover:text-blue-300',
+    },
+    violet: {
+        category: 'text-violet-400',
+        selection: 'selection:bg-violet-500/30',
+        links: '[&_:is(p,li)_a]:text-violet-300 [&_:is(p,li)_a]:bg-violet-500/10 [&_:is(p,li)_a]:border-violet-500/30 hover:[&_:is(p,li)_a]:bg-violet-500/20 hover:[&_:is(p,li)_a]:border-violet-500/50',
+        ctaBox: 'border-violet-500/30 shadow-violet-900/5',
+        ctaLink: 'text-violet-400 hover:text-violet-300',
+    },
+} as const
+type Accent = keyof typeof ACCENT_CLASSES
+
+function renderBlock(block: Block, index: number, accent: Accent) {
     switch (block.t) {
         case 'h2':
             return <h2 key={index} className="text-2xl md:text-3xl mt-16 mb-6 font-bold text-white tracking-tight">{block.text}</h2>
@@ -705,13 +739,13 @@ function renderBlock(block: Block, index: number, accentColor: string) {
             )
         case 'callout':
             return (
-                <div key={index} className={`bg-zinc-900/40 border border-${accentColor}-500/30 p-8 rounded-2xl my-12 shadow-lg shadow-${accentColor}-900/5`}>
+                <div key={index} className={`bg-zinc-900/40 border ${ACCENT_CLASSES[accent].ctaBox} p-8 rounded-2xl my-12 shadow-lg`}>
                     <h3 className="text-xl font-bold text-white mb-3 mt-0">{block.title}</h3>
                     <p className={`text-zinc-300 text-[17px] leading-[1.8] ${block.cta ? 'mb-6' : 'mb-0'}`}>{block.body}</p>
                     {block.cta && (
                         <a
                             href={block.cta.href}
-                            className={`inline-flex items-center gap-2 text-sm font-bold text-${accentColor}-400 hover:text-${accentColor}-300 transition-colors no-underline uppercase tracking-wide`}
+                            className={`inline-flex items-center gap-2 text-sm font-bold ${ACCENT_CLASSES[accent].ctaLink} transition-colors no-underline uppercase tracking-wide`}
                         >
                             {block.cta.label} <span className="text-lg leading-none transition-transform hover:translate-x-1">→</span>
                         </a>
@@ -807,27 +841,19 @@ export default async function BlogPost({ params }: Props) {
         ],
     }
 
-    const accentMap: Record<string, string> = {
-        emerald: 'emerald',
-        orange: 'orange',
-        blue: 'blue',
-        violet: 'violet',
-    }
-    const accent = accentMap[post.accentColor] ?? 'emerald'
-    const glowColor = `bg-${accent}-900/10`
-    const selectionColor = `selection:bg-${accent}-500/30`
+    const accent: Accent = post.accentColor in ACCENT_CLASSES ? (post.accentColor as Accent) : 'emerald'
+    const accentClasses = ACCENT_CLASSES[accent]
 
     return (
-        <div className={`min-h-screen bg-black text-white pt-24 pb-16 px-6 relative ${selectionColor}`}>
+        <div className={`min-h-screen bg-black text-white pt-24 pb-16 px-6 relative ${accentClasses.selection}`}>
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
             {faqSchema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />}
-            <div className={`absolute top-0 right-1/4 w-[600px] h-[600px] ${glowColor} blur-[150px] rounded-full pointer-events-none`} />
-
+            <AmbientGlow placement="top-right" size={600} />
             <article className="max-w-3xl mx-auto relative z-10">
                 <header className="mb-12">
                     <div className="flex items-center gap-4 text-sm text-zinc-500 mb-6">
-                        <span className={`text-${accent}-400 font-medium`}>{post.category}</span>
+                        <span className={`${accentClasses.category} font-medium`}>{post.category}</span>
                         <span>•</span>
                         <time dateTime={post.dateISO}>{post.date}</time>
                     </div>
@@ -842,7 +868,7 @@ export default async function BlogPost({ params }: Props) {
                 <div className={`
                     prose prose-invert max-w-none text-zinc-300
                     [&_strong]:text-white
-                    [&_:is(p,li)_a]:relative [&_:is(p,li)_a]:inline [&_:is(p,li)_a]:font-medium [&_:is(p,li)_a]:text-${accent}-300 [&_:is(p,li)_a]:no-underline [&_:is(p,li)_a]:bg-${accent}-500/10 [&_:is(p,li)_a]:border [&_:is(p,li)_a]:border-${accent}-500/30 [&_:is(p,li)_a]:px-2 [&_:is(p,li)_a]:py-[2px] [&_:is(p,li)_a]:rounded-md hover:[&_:is(p,li)_a]:bg-${accent}-500/20 hover:[&_:is(p,li)_a]:border-${accent}-500/50 [&_:is(p,li)_a]:transition
+                    [&_:is(p,li)_a]:relative [&_:is(p,li)_a]:inline [&_:is(p,li)_a]:font-medium [&_:is(p,li)_a]:no-underline [&_:is(p,li)_a]:border [&_:is(p,li)_a]:px-2 [&_:is(p,li)_a]:py-[2px] [&_:is(p,li)_a]:rounded-md [&_:is(p,li)_a]:transition ${accentClasses.links}
                     [&_:is(p,li)_a]:after:content-['↗'] [&_:is(p,li)_a]:after:ml-1 [&_:is(p,li)_a]:after:font-sans [&_:is(p,li)_a]:after:text-micro [&_:is(p,li)_a]:after:opacity-70
                 `}>
                     {post.blocks.map((block, i) => renderBlock(block, i, accent))}

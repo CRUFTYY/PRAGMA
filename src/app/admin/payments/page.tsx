@@ -32,12 +32,12 @@ export default async function AdminPaymentsPage({
                 </div>
 
                 <form className="relative group w-full md:w-80">
-                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500 group-focus-within:text-indigo-400 transition-colors" />
+                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500 group-focus-within:text-info-400 transition-colors" />
                     <input
                         name="q"
                         defaultValue={query}
                         placeholder="Buscar por usuario o referencia…"
-                        className="w-full bg-zinc-900/50 border border-white/5 rounded-2xl py-3 pl-12 pr-4 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500/40 transition font-medium"
+                        className="w-full bg-zinc-900/50 border border-white/5 rounded-2xl py-3 pl-12 pr-4 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-info-500/20 focus:border-info-500/40 transition font-medium"
                     />
                 </form>
             </div>
@@ -91,7 +91,7 @@ export default async function AdminPaymentsPage({
                                         </td>
                                         <td className="px-6 py-5">
                                             <div className="flex flex-col">
-                                                <span className="text-sm font-bold text-white leading-none mb-1 group-hover:text-indigo-300 transition-colors uppercase tracking-tight">
+                                                <span className="text-sm font-bold text-white leading-none mb-1 group-hover:text-info-300 transition-colors uppercase tracking-tight">
                                                     {payment.profile?.full_name || `Usuario ${payment.user_id.slice(0, 8)}`}
                                                 </span>
                                                 <span className="text-micro text-zinc-500 font-medium tracking-tight">
@@ -149,8 +149,8 @@ function SortHeader({ field, label, searchParams, sortBy, order }: any) {
             >
                 {label}
                 <div className="flex flex-col">
-                    <ChevronUp className={`w-2.5 h-2.5 -mb-1 ${sortBy === field && order === 'asc' ? 'text-indigo-400' : 'text-zinc-500'}`} />
-                    <ChevronDown className={`w-2.5 h-2.5 ${sortBy === field && order === 'desc' ? 'text-indigo-400' : 'text-zinc-500'}`} />
+                    <ChevronUp className={`w-2.5 h-2.5 -mb-1 ${sortBy === field && order === 'asc' ? 'text-info-400' : 'text-zinc-500'}`} />
+                    <ChevronDown className={`w-2.5 h-2.5 ${sortBy === field && order === 'desc' ? 'text-info-400' : 'text-zinc-500'}`} />
                 </div>
             </Link>
         </th>

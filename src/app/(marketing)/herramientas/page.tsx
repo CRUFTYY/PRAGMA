@@ -1,6 +1,7 @@
 ﻿import { Metadata } from 'next'
 import Link from 'next/link'
 import { Calculator, GitCompare, TrendingUp, RefreshCw } from 'lucide-react'
+import { AmbientGlow } from '@/components/ui/ambient-glow'
 
 export const metadata: Metadata = {
     title: 'Herramientas Financieras Gratuitas — Calculadoras de Riesgo | PRAGMA.investments',
@@ -99,8 +100,7 @@ export default function HerramientasIndex() {
         <div className="min-h-screen text-white pt-24 pb-16 px-6 relative">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(toolsListSchema) }} />
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
-            <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-orange-900/10 blur-[150px] rounded-full pointer-events-none" />
-
+            <AmbientGlow placement="top-right" size={600} />
             <div className="max-w-4xl mx-auto relative z-10">
                 <div className="text-center mb-16">
                     <h1 className="text-4xl md:text-5xl font-black tracking-tight mb-4">Herramientas Abiertas</h1>
@@ -111,9 +111,9 @@ export default function HerramientasIndex() {
 
                 <p className="text-center text-zinc-500 text-sm mb-10 -mt-8">
                     ¿Querés entender la teoría antes de usar la calculadora? Leé{' '}
-                    <a href="/blog/como-calcular-maximum-drawdown" className="text-orange-400 hover:text-orange-300 underline underline-offset-2">
+                    <Link href="/blog/como-calcular-maximum-drawdown" className="text-orange-400 hover:text-orange-300 underline underline-offset-2">
                         qué es el Maximum Drawdown y cómo calcularlo
-                    </a>.
+                    </Link>.
                 </p>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

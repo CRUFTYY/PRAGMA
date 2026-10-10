@@ -143,8 +143,8 @@ export default async function BondsPage() {
                 </div>
             </div>
 
-            <div className="p-6 rounded-2xl bg-indigo-500/5 border border-indigo-500/10 flex items-start gap-4">
-                <div className="p-2 rounded-lg bg-indigo-500/10 text-indigo-400">
+            <div className="p-6 rounded-2xl bg-info-500/5 border border-info-500/10 flex items-start gap-4">
+                <div className="p-2 rounded-lg bg-info-500/10 text-info-400">
                     <ScrollText className="w-5 h-5" />
                 </div>
                 <div className="space-y-1">

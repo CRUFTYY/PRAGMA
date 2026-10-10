@@ -31,7 +31,6 @@ export async function generateDashboardPDF({
             skipFonts: true,
             // Fallback for failed external images (CORS/404s)
             imagePlaceholder: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
-            // @ts-ignore
             onImageErrorHandler: (e) => {
                 console.warn('html-to-image replaced a broken image:', e)
             },

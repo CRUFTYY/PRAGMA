@@ -86,7 +86,7 @@ export function CurrencyExposureChart({ data }: CurrencyExposureChartProps) {
                         itemStyle={{ color: '#fff' }}
                         formatter={(value: any) => {
                             const num = typeof value === 'number' ? value : 0;
-                            return [<PrivacyMask value={formatCurrency(num)} />, 'Valor'];
+                            return [<PrivacyMask key="value" value={formatCurrency(num)} />, 'Valor'];
                         }}
                     />
                     <Legend

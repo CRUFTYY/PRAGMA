@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion'
 import { Shield, Brain, Eye, Target, Compass, Scale } from 'lucide-react'
 import AuthButton from '@/components/auth-button'
+import { AmbientGlow } from '@/components/ui/ambient-glow'
 
 const principles = [
     {
@@ -92,9 +93,7 @@ export default function ManifestoPage() {
     return (
         <div className="min-h-screen text-white pt-32 pb-24 px-6 relative overflow-hidden">
             {/* Background ambience */}
-            <div className="absolute top-0 left-1/4 w-[800px] h-[800px] bg-emerald-900/8 blur-[200px] rounded-full pointer-events-none" />
-            <div className="absolute bottom-0 right-1/4 w-[600px] h-[600px] bg-blue-900/8 blur-[180px] rounded-full pointer-events-none" />
-
+            <AmbientGlow placement="top-left" size={800} />
             <div className="max-w-4xl mx-auto relative z-10">
                 {/* Header */}
                 <motion.div

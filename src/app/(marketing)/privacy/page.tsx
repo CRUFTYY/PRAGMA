@@ -1,4 +1,5 @@
 import { Metadata } from 'next'
+import { AmbientGlow } from '@/components/ui/ambient-glow'
 
 export const metadata: Metadata = {
     title: 'Política de Privacidad',
@@ -9,8 +10,7 @@ export default function PrivacyPolicyPage() {
     return (
         <div className="min-h-screen text-white pt-24 pb-16 px-6 relative">
             {/* Background elements */}
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-blue-900/10 blur-[120px] rounded-full pointer-events-none" />
-
+            <AmbientGlow placement="top-center" size={800} />
             <div className="max-w-3xl mx-auto relative z-10">
                 <div className="mb-12">
                     <h1 className="text-4xl md:text-5xl font-bold mb-4 tracking-tight">Política de Privacidad</h1>

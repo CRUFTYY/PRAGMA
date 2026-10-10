@@ -67,7 +67,7 @@ export function Sparkles({
       },
       move: {
         enable: true,
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+         
         direction: direction as any,
         speed: {
           min: minSpeed ?? speed / 10,

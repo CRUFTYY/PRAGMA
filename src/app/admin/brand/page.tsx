@@ -27,8 +27,8 @@ function buildFullTokens(): string {
 --color-positive:        #34D399;   /* Ganancia, éxito */
 --color-negative:        #F87171;   /* Pérdida, error */
 --color-warning:         #F59E0B;   /* Alertas de precio */
---color-info-indigo:     #6366F1;   /* Datos ARS, ingresos */
---color-info-blue:       #3B82F6;   /* Datos USD, links */
+--color-info-400:        #38BDF8;   /* info-* (sky): notas, ayudas, datos ARS */
+--color-sim-500:         #3B82F6;   /* sim-* (blue): modo simulación */
 --color-premium:         #FBBF24;   /* Premium, badges PRO */
 
 /* ── DEGRADADOS ────────────────────────── */

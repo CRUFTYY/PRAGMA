@@ -847,12 +847,12 @@ export default function AddTransactionForm({
                     )}
 
                     {txType === 'ADJUSTMENT' && (
-                        <div className="md:col-span-3 mt-2 p-5 rounded-2xl bg-indigo-500/5 border border-indigo-500/10 flex gap-4 animate-in fade-in slide-in-from-top-2 duration-500">
-                            <div className="shrink-0 p-2 rounded-xl bg-indigo-500/10 h-fit">
-                                <Info className="w-5 h-5 text-indigo-400" />
+                        <div className="md:col-span-3 mt-2 p-5 rounded-2xl bg-info-500/5 border border-info-500/10 flex gap-4 animate-in fade-in slide-in-from-top-2 duration-500">
+                            <div className="shrink-0 p-2 rounded-xl bg-info-500/10 h-fit">
+                                <Info className="w-5 h-5 text-info-400" />
                             </div>
                             <div className="space-y-1">
-                                <h4 className="text-micro font-black text-indigo-300 uppercase tracking-widest">Sincronización de ROI Histórico</h4>
+                                <h4 className="text-micro font-black text-info-300 uppercase tracking-widest">Sincronización de ROI Histórico</h4>
                                 <p className="text-micro text-zinc-400 leading-relaxed">
                                     Utilizá este ajuste para <strong>migrar tus ganancias previas</strong>.
                                     Ingresá el monto de beneficio acumulado que ya hayas cobrado.

@@ -32,15 +32,15 @@ export default async function AdminPricingPage() {
                                 </p>
                                 <ul className="space-y-2">
                                     <li className="flex items-center gap-2 text-micro text-zinc-400 font-medium">
-                                        <div className="w-1 h-1 rounded-full bg-indigo-500" />
+                                        <div className="w-1 h-1 rounded-full bg-info-500" />
                                         Se multiplica el <strong>Precio USD</strong> definido arriba.
                                     </li>
                                     <li className="flex items-center gap-2 text-micro text-zinc-400 font-medium">
-                                        <div className="w-1 h-1 rounded-full bg-indigo-500" />
+                                        <div className="w-1 h-1 rounded-full bg-info-500" />
                                         Se usa la cotización del <strong>Dólar Cripto</strong> del momento.
                                     </li>
                                     <li className="flex items-center gap-2 text-micro text-zinc-400 font-medium">
-                                        <div className="w-1 h-1 rounded-full bg-indigo-500" />
+                                        <div className="w-1 h-1 rounded-full bg-info-500" />
                                         El monto final en ARS se envía a Mercado Pago.
                                     </li>
                                 </ul>
@@ -50,9 +50,9 @@ export default async function AdminPricingPage() {
                 </div>
 
                 <div className="space-y-6">
-                    <div className="p-6 rounded-3xl bg-indigo-600/10 border border-indigo-500/20">
-                        <div className="p-2 rounded-xl bg-indigo-500/20 w-fit mb-4">
-                            <Mail className="w-5 h-5 text-indigo-400" />
+                    <div className="p-6 rounded-3xl bg-info-600/10 border border-info-500/20">
+                        <div className="p-2 rounded-xl bg-info-500/20 w-fit mb-4">
+                            <Mail className="w-5 h-5 text-info-400" />
                         </div>
                         <h3 className="text-sm font-bold text-white mb-2">Previsualización de Email</h3>
                         <p className="text-micro text-zinc-500 leading-relaxed mb-4 italic">

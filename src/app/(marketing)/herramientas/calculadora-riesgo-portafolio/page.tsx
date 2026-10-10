@@ -1,5 +1,7 @@
 ﻿import { Metadata } from 'next'
 import { RiskCalculatorClient } from '@/components/landing/risk-calculator-client'
+import { AmbientGlow } from '@/components/ui/ambient-glow'
+import Link from 'next/link'
 
 export const metadata: Metadata = {
     title: 'Calculadora de Riesgo de Portafolio Gratis — Maximum Drawdown | PRAGMA.investments',
@@ -63,8 +65,7 @@ export default function RiskCalculatorPage() {
         <div className="min-h-screen text-white pt-24 pb-16 px-6 relative">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(toolSchema) }} />
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
-            <div className="absolute top-0 left-1/4 w-[600px] h-[600px] bg-red-900/10 blur-[150px] rounded-full pointer-events-none" />
-
+            <AmbientGlow tone="danger" placement="top-left" size={600} />
             <article className="max-w-4xl mx-auto relative z-10">
                 <header className="mb-16 text-center">
                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/10 border border-orange-500/20 text-xs font-medium text-orange-400 mb-8">
@@ -81,9 +82,9 @@ export default function RiskCalculatorPage() {
                 <RiskCalculatorClient />
 
                 <div className="prose prose-invert prose-orange max-w-none text-zinc-300 leading-relaxed mt-20">
-                    <h2>Por qué necesitás medir el <a href="/blog/como-calcular-maximum-drawdown" className="text-orange-400 hover:text-orange-300 no-underline">Maximum Drawdown</a></h2>
+                    <h2>Por qué necesitás medir el <Link href="/blog/como-calcular-maximum-drawdown" className="text-orange-400 hover:text-orange-300 underline decoration-orange-400/50 underline-offset-4">Maximum Drawdown</Link></h2>
                     <p>
-                        El <a href="/blog/como-calcular-maximum-drawdown" className="text-orange-400 hover:text-orange-300 no-underline">Drawdown Máximo</a> no es otra cosa que la caída desde el punto más alto de tus inversiones hasta el más bajo. Si tu portafolio pasó de valer USD 10.000 a valer USD 5.000, <strong>tu drawdown fue del 50%.</strong>
+                        El <Link href="/blog/como-calcular-maximum-drawdown" className="text-orange-400 hover:text-orange-300 underline decoration-orange-400/50 underline-offset-4">Drawdown Máximo</Link> no es otra cosa que la caída desde el punto más alto de tus inversiones hasta el más bajo. Si tu portafolio pasó de valer USD 10.000 a valer USD 5.000, <strong>tu drawdown fue del 50%.</strong>
                     </p>
                     <p>
                         La mayoría de inversores novatos arma su cartera optimizando ganancias ("Upside Potential"), pero nunca midiendo el riesgo. Una caída del 50% requiere ganar luego un 100% de rentabilidad <em>solo para volver a empatar</em> (Breakeven).

@@ -6,6 +6,7 @@ import { motion } from 'framer-motion'
 import { formatCurrency } from '@/lib/finance'
 
 import { Suspense } from 'react'
+import { AmbientGlow } from '@/components/ui/ambient-glow'
 
 function SharedPositionContent() {
     const searchParams = useSearchParams()
@@ -48,8 +49,7 @@ function SharedPositionContent() {
 
     return (
         <div className="flex items-center justify-center min-h-screen bg-app p-4 font-sans relative overflow-hidden">
-            <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] blur-[120px] rounded-full opacity-10 ${isPositive ? 'bg-emerald-500' : 'bg-red-500'} pointer-events-none`} />
-
+            <AmbientGlow tone={isPositive ? 'brand' : 'danger'} placement="center" size={500} />
             <motion.div 
                 initial={{ opacity: 0, scale: 0.95, y: 20 }} 
                 animate={{ opacity: 1, scale: 1, y: 0 }}

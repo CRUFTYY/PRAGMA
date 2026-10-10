@@ -280,3 +280,73 @@ Esta vez se levantó la app y se recorrió página por página en Chrome, en com
 ### Lo que se vio pero NO se tocó
 - El botón flotante del Simulador sigue en azul a propósito: todo el simulador usa azul como su color propio.
 - El dashboard real (con tu cuenta) no se pudo probar porque necesita las claves de Supabase.
+
+---
+
+## Tercera tanda: mejoras propuestas (10/10/2026)
+
+### Lo que ve el usuario
+- **Portada:** nuevo botón **"Ver demo"** al lado de "Entrar con Google". Lleva al dashboard de demostración sin registrarse.
+- **Demo:** arriba aparece "Estás viendo una demo con datos de ejemplo · Crear cuenta gratis". **Mapa de calor** y **Exposición** ahora muestran datos de ejemplo de verdad, en vez de un candado.
+- **Menú del celular:** ahora tiene **"Entrar"** para quien ya tiene cuenta (antes solo estaba "Comenzar").
+- **Aviso de cookies:** pasó de ser una tarjeta grande a una barra fina abajo. Ya no tapa los precios ni otros contenidos.
+- **Botón flotante del simulador:** el dashboard deja espacio abajo para que no tape lo último de la página.
+- **Página 404:** estaba en inglés ("Go Home") y en celular el texto se salía de la pantalla. Ahora está en español y entra bien.
+- **Configuración → Suscripción PRO:** estaba en azul; ahora es verde, como PRO en todo el producto.
+- **Colores:** las luces de fondo de las páginas públicas (había azules, violetas, naranjas) ahora son todas verdes de la marca, salvo las de riesgo, que son rojas. Además son más livianas para el navegador.
+- **Blog y comparativas:** los enlaces dentro de los artículos tenían estilos que nunca se aplicaban. Ahora se ven como corresponde.
+- **Calculadora de riesgo:** los controles deslizantes ahora dicen a qué corresponden, y los enlaces del texto están subrayados.
+- **Contraste:** se arreglaron textos poco legibles en el mapa de calor, la etiqueta "Más popular" de Precios y el resultado del ROI.
+
+### Lo que no se ve pero importa
+- **Google:** se quitó una calificación de "5 estrellas con 1 reseña" en Precios que Google podía considerar spam.
+- **Precios:** la página ya no pide el precio varias veces por visita, y la respuesta se guarda 60 segundos. El cobro sigue usando siempre el precio actual.
+- **Bug de cálculo:** el patrimonio no se recalculaba si cambiaba solo el tipo de cambio. Arreglado.
+- **Red de seguridad:**
+  - El build ahora **falla si hay errores de tipos** (antes los ignoraba).
+  - El revisor de código (lint) está activo: 0 errores. Quedan 558 avisos de deuda vieja para ir bajando.
+  - Hay **87 pruebas automáticas**: todas las páginas públicas y de la demo, en computadora y celular, más accesibilidad y los recorridos principales. Corren solas en GitHub en cada cambio.
+  - Las pruebas del **dashboard con cuenta** ya están escritas. Se activan cuando se carguen las credenciales de un proyecto Supabase **de prueba** en GitHub (ver abajo).
+
+### Para activar las pruebas con cuenta
+Crear un proyecto Supabase aparte (no el de producción), un usuario con contraseña, y cargar en GitHub → Settings → Secrets:
+`E2E_SUPABASE_URL`, `E2E_SUPABASE_ANON_KEY`, `E2E_USER_EMAIL`, `E2E_USER_PASSWORD` y, si hace falta base, `E2E_DATABASE_URL`.
+
+### Pendiente
+- Quedan colores azules y violetas con significado propio (por ejemplo "Dólar Blue" o el tipo de operación). Se pueden pasar a tokens semánticos de a poco, como se hizo con `info` y `sim`.
+- Los 558 avisos del revisor de código (sobre todo tipos `any`).
+
+---
+
+## Backtesting "Sin datos" (10/10/2026)
+
+**Qué pasaba:** el panel Análisis → Rendimiento mostraba "Sin datos" y cuatro cajas vacías.
+
+**Por qué:**
+- La fuente de precios históricos (Yahoo) **bloquea los pedidos que no se identifican como navegador**, y el servidor no se identificaba. Casi siempre fallaba.
+- Cuando fallaba, el sistema **inventaba una serie de precios** y la mostraba como si fuera el rendimiento real. Eso afectaba al backtesting y a la "Variación" del patrimonio de los usuarios PRO.
+- En la demo, además, la consulta exigía estar logueado, así que siempre fallaba.
+- El panel no distinguía un error de un resultado vacío, y por eso mostraba cajas en blanco.
+
+**Qué se cambió:**
+- El servidor ahora se identifica correctamente ante Yahoo y usa el símbolo correcto para cripto (por ejemplo ETH → ETH-USD).
+- **Nunca más se inventan precios.** Si no hay datos, no se muestran números falsos.
+- Si el proveedor no responde, el panel dice "No pudimos cargar el historial de precios" y ofrece **Reintentar**.
+- La demo muestra el backtesting real (con un límite de consultas por visitante).
+- Una prueba automática verifica que este panel nunca vuelva a quedar vacío.
+
+---
+
+## Noticias "Sin noticias recientes" (10/10/2026)
+
+**Qué pasaba:** la pestaña "Mercado Global" del panel de noticias **nunca mostraba nada, a ningún usuario**. Las pestañas de cripto (BTC, ETH, SOL) también quedaban vacías.
+
+**Por qué:**
+- "Mercado Global" le pedía a Yahoo una sola búsqueda con todo junto ("^MERV AAPL BTC ETH MSFT"). Yahoo no entiende eso y devuelve cero resultados.
+- Yahoo no tiene noticias para el Merval (^MERV) ni para tickers cripto como "BTC". Sí las tiene buscando "bitcoin".
+
+**Qué se cambió:**
+- Ahora se hace una búsqueda por cada activo, en paralelo, y después se juntan, se quitan las repetidas y se ordenan de la más nueva a la más vieja.
+- "Mercado Global" muestra noticias generales de mercado más las de tus activos (hasta 30).
+- Las cripto se buscan por su nombre (bitcoin, ethereum, solana…). Los CEDEARs (AAPL.BA) se buscan por el ticker original.
+- Si fallan algunas búsquedas, se muestran las que sí funcionaron, en lugar de no mostrar nada.

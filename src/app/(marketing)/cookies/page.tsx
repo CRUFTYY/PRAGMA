@@ -1,4 +1,5 @@
 import { Metadata } from 'next'
+import { AmbientGlow } from '@/components/ui/ambient-glow'
 
 export const metadata: Metadata = {
     title: 'Política de Cookies',
@@ -9,8 +10,7 @@ export default function CookiesPage() {
     return (
         <div className="min-h-screen text-white pt-24 pb-16 px-6 relative">
             {/* Background elements */}
-            <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-emerald-900/10 blur-[150px] rounded-full pointer-events-none" />
-
+            <AmbientGlow placement="top-right" size={600} />
             <div className="max-w-3xl mx-auto relative z-10">
                 <div className="mb-12 border-b border-zinc-800 pb-8">
                     <h1 className="text-4xl md:text-5xl font-bold mb-4 tracking-tight">Política de Cookies</h1>

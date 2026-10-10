@@ -393,7 +393,7 @@ export function usePortfolioMetrics({
             allocationData: allocation,
             radarData: radar
         }
-    }, [currentPositions, prices, currency, dolarRates, simActive, adjustments, preferredFx, hiddenClasses])
+    }, [currentPositions, prices, currency, dolarRates, exchangeRates, simActive, adjustments, preferredFx, hiddenClasses])
 
     return metrics
 }

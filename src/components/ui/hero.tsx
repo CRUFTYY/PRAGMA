@@ -2,6 +2,8 @@
 import { useEffect, useRef, useState } from "react"
 import { motion, useReducedMotion } from "framer-motion"
 import AuthButton from '@/components/auth-button'
+import Link from 'next/link'
+import { ArrowRight } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import { usePerfLite } from '@/hooks/use-perf-lite'
 
@@ -88,8 +90,16 @@ export default function ShaderShowcase() {
                         </p>
                     </motion.div>
 
-                    <motion.div className="flex flex-col sm:flex-row gap-4 mb-20 justify-center" {...rise(0.25)}>
+                    <motion.div className="flex flex-col sm:flex-row gap-4 mb-20 justify-center items-center" {...rise(0.25)}>
                         <AuthButton />
+                        {/* Probar sin registrarse: dashboard de demostración con datos de ejemplo */}
+                        <Link
+                            href="/dashmock"
+                            className="min-h-12 px-[var(--space-8)] inline-flex items-center gap-2 text-white font-semibold rounded-full border border-white/20 hover:bg-white/10 hover:border-white/30 transition duration-[var(--transition-base)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black tracking-wide"
+                        >
+                            Ver demo
+                            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                        </Link>
                     </motion.div>
                 </div>
 

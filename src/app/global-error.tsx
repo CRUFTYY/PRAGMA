@@ -30,6 +30,8 @@ export default function GlobalError({
                             >
                                 Reintentar
                             </button>
+                            {/* <a> a propósito: global-error reemplaza el root layout, así que se fuerza recarga completa */}
+                            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
                             <a
                                 href="/"
                                 style={{ padding: '10px 20px', borderRadius: '8px', background: '#fff', color: '#000', textDecoration: 'none', fontSize: '14px', fontWeight: 500 }}

@@ -141,7 +141,7 @@ export function LandingNav() {
                             </div>
                             
                             {/* CTA Botones */}
-                            <div className="flex w-full flex-col space-y-3 sm:flex-row sm:gap-3 sm:space-y-0 md:w-fit pt-4 lg:pt-0 items-center">
+                            <div className="flex w-full flex-col gap-3 sm:flex-row md:w-fit pt-4 lg:pt-0 items-center">
                                 {user ? (
                                     /* Usuario logueado → botón al dashboard */
                                     <Link
@@ -154,8 +154,9 @@ export function LandingNav() {
                                 ) : user === null ? (
                                     /* No logueado → botones de auth */
                                     <>
-                                        <div className={cn("hidden lg:block")}>
-                                            <AuthButton className="text-sm text-zinc-300 hover:text-white transition-colors bg-transparent border-0 hover:bg-transparent shadow-none px-3 min-h-9 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400" text="Entrar" />
+                                        {/* En el menú móvil va debajo de "Comenzar" como acción secundaria, para quien ya tiene cuenta */}
+                                        <div className="order-2 lg:order-none w-full sm:w-auto">
+                                            <AuthButton className="text-sm text-zinc-300 hover:text-white transition-colors bg-transparent border border-white/10 lg:border-0 hover:bg-white/5 lg:hover:bg-transparent shadow-none px-3 min-h-11 lg:min-h-9 rounded-lg w-full sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400" text="Entrar" />
                                         </div>
                                         <div className={cn(isScrolled ? 'lg:inline-flex' : 'inline-flex', "w-full sm:w-auto")}>
                                             <AuthButton className="text-sm font-semibold px-5 min-h-11 lg:min-h-9 bg-white text-black rounded-lg hover:bg-zinc-200 transition duration-200 shadow-none w-full sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black" text="Comenzar" />

@@ -33,7 +33,7 @@ export function AdminNav({ userEmail }: { userEmail: string }) {
                             }`}
                         >
                             <item.icon className={`w-4 h-4 transition-colors ${
-                                isActive ? 'text-indigo-400' : 'text-zinc-500 group-hover:text-indigo-400'
+                                isActive ? 'text-info-400' : 'text-zinc-500 group-hover:text-info-400'
                             }`} />
                             {item.name}
                         </Link>
@@ -74,7 +74,7 @@ export function AdminMobileNav() {
                             isActive ? 'bg-white/10 text-white' : 'hover:bg-white/5 text-zinc-400'
                         }`}
                     >
-                        <item.icon className={`w-5 h-5 ${isActive ? 'text-indigo-400' : 'text-zinc-400'}`} />
+                        <item.icon className={`w-5 h-5 ${isActive ? 'text-info-400' : 'text-zinc-400'}`} />
                         <span className="text-micro font-bold truncate">{item.name}</span>
                     </Link>
                 )

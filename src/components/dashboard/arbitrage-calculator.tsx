@@ -49,7 +49,7 @@ export function ArbitrageCalculator() {
         setOpen(false)
     }
 
-    const calculateArbitrage = () => {
+    const result = useMemo(() => {
         const local = parseFloat(localPrice)
         const ratio = parseFloat(conversionRatio)
         const usa = parseFloat(usaPrice)
@@ -63,9 +63,7 @@ export function ArbitrageCalculator() {
         const gap = ccl ? ((impliedRate - ccl) / ccl) * 100 : 0
 
         return { impliedRate, gap, mep, ccl }
-    }
-
-    const result = useMemo(calculateArbitrage, [localPrice, conversionRatio, usaPrice, dolarRates])
+    }, [localPrice, conversionRatio, usaPrice, dolarRates])
 
     return (
         <Card className="bg-zinc-900 border-zinc-800">

@@ -1,6 +1,7 @@
 ﻿import { Metadata } from 'next'
 import { ImplicitExchangeClient } from '@/components/landing/implicit-exchange-client'
 import Link from 'next/link'
+import { AmbientGlow } from '@/components/ui/ambient-glow'
 
 export const metadata: Metadata = {
     title: 'Calculadora de Tipo de Cambio Implícito — Dólar MEP y CCL | PRAGMA.investments',
@@ -55,8 +56,7 @@ export default function ImplicitExchangePage() {
         <div className="min-h-screen text-white pt-24 pb-16 px-6 relative">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(toolSchema) }} />
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
-            <div className="absolute top-0 left-1/3 w-[600px] h-[600px] bg-emerald-900/10 blur-[150px] rounded-full pointer-events-none" />
-
+            <AmbientGlow placement="top-left" size={600} />
             <article className="max-w-4xl mx-auto relative z-10">
                 <header className="mb-10 text-center">
                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs font-medium text-emerald-400 mb-8">

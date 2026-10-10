@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion'
 import { Shield, TrendingDown, Flame, Snowflake, BarChart3, AlertTriangle } from 'lucide-react'
 import AuthButton from '@/components/auth-button'
+import { AmbientGlow } from '@/components/ui/ambient-glow'
 
 const scenarios = [
     {
@@ -62,9 +63,7 @@ export default function SimuladorPage() {
     return (
         <div className="min-h-screen text-white pt-32 pb-24 px-6 relative overflow-hidden">
             {/* Background */}
-            <div className="absolute top-[-10%] right-[-5%] w-[700px] h-[700px] bg-red-900/10 blur-[200px] rounded-full pointer-events-none" />
-            <div className="absolute bottom-[-10%] left-[-5%] w-[500px] h-[500px] bg-orange-900/5 blur-[150px] rounded-full pointer-events-none" />
-
+            <AmbientGlow tone="danger" placement="top-right" size={700} />
             <div className="max-w-5xl mx-auto relative z-10">
                 {/* Header */}
                 <motion.div

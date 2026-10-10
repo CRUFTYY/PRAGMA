@@ -126,7 +126,7 @@ const VerticalCutReveal = forwardRef<VerticalCutRevealRef, TextProps>(
 
     useEffect(() => {
       if (autoStart) {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
+         
         startAnimation()
       }
     }, [autoStart, startAnimation])
@@ -137,7 +137,7 @@ const VerticalCutReveal = forwardRef<VerticalCutRevealRef, TextProps>(
         y: 0,
         transition: {
           ...transition,
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+           
           delay: ((transition as any)?.delay || 0) + getStaggerDelay(i),
         },
       }),

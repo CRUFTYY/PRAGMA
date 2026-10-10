@@ -47,6 +47,25 @@
 
   /* ── Premium / PRO accent (replaces #FFD700 + indigo gradients) ── */
   --color-premium: #fbbf24;
+
+  /* ── Semantic hue scales ──
+     Usar el rol, no el color: `text-info-400` en vez de `text-indigo-400`.
+     Cambiar el tono de un rol = editar solo estas líneas. */
+  /* info: notas, ayudas y estados informativos */
+  --color-info-100: var(--color-sky-100);
+  --color-info-200: var(--color-sky-200);
+  --color-info-300: var(--color-sky-300);
+  --color-info-400: var(--color-sky-400);
+  --color-info-500: var(--color-sky-500);
+  --color-info-600: var(--color-sky-600);
+  --color-info-700: var(--color-sky-700);
+  --color-info-900: var(--color-sky-900);
+  --color-info-950: var(--color-sky-950);
+  /* sim: identidad del modo simulación (botón, panel y valores simulados) */
+  --color-sim-300: var(--color-blue-300);
+  --color-sim-400: var(--color-blue-400);
+  --color-sim-500: var(--color-blue-500);
+  --color-sim-600: var(--color-blue-600);
 }
 
 /* ═══════════════════════════════════════════════════════════

@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion'
 import { BookOpen, PenTool, CheckCircle, AlertTriangle, TrendingUp, Clock } from 'lucide-react'
 import AuthButton from '@/components/auth-button'
+import { AmbientGlow } from '@/components/ui/ambient-glow'
 
 const journalFeatures = [
     {
@@ -59,9 +60,7 @@ export default function BitacoraPage() {
     return (
         <div className="min-h-screen text-white pt-32 pb-24 px-6 relative overflow-hidden">
             {/* Background */}
-            <div className="absolute top-0 left-1/3 w-[700px] h-[700px] bg-orange-900/8 blur-[200px] rounded-full pointer-events-none" />
-            <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-purple-900/6 blur-[150px] rounded-full pointer-events-none" />
-
+            <AmbientGlow placement="top-left" size={700} />
             <div className="max-w-5xl mx-auto relative z-10">
                 {/* Header */}
                 <motion.div

@@ -1,10 +1,23 @@
-import { MockLockedPage } from '@/app/dashmock/_components/mock-locked-page'
+import { HeatmapView } from '@/components/dashboard/heatmap-view'
+import { getValuedMockPositions } from '../_data'
 
 export default function MockHeatmapPage() {
-    return (
-        <MockLockedPage
-            title="Mapa de Calor del Portafolio"
-            description="Mirá de un vistazo qué activos suben, cuáles bajan y cuánto pesa cada uno en tu patrimonio."
-        />
-    )
+    const positions = getValuedMockPositions()
+    const totalNetWorth = positions.reduce((acc, p) => acc + (p.currentValue ?? 0), 0)
+
+    // Misma forma que arma /dashboard/heatmap, sin la liquidez
+    const assets = positions
+        .filter(p => p.type !== 'FIAT')
+        .map(p => ({
+            symbol: p.symbol,
+            quantity: p.quantity,
+            value: p.currentValue ?? 0,
+            weight: totalNetWorth > 0 ? ((p.currentValue ?? 0) / totalNetWorth) * 100 : 0,
+            pl: p.unrealizedPL ?? 0,
+            plPercent: p.unrealizedPLPercent ?? 0,
+            type: p.type,
+        }))
+        .sort((a, b) => b.value - a.value)
+
+    return <HeatmapView assets={assets} />
 }

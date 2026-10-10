@@ -1,6 +1,7 @@
 ﻿import { Metadata } from 'next'
 import { RebalancingCalculatorClient } from '@/components/landing/rebalancing-calculator-client'
 import Link from 'next/link'
+import { AmbientGlow } from '@/components/ui/ambient-glow'
 
 export const metadata: Metadata = {
     title: 'Calculadora de Rebalanceo de Portafolio — Qué Comprar y Vender | PRAGMA.investments',
@@ -55,8 +56,7 @@ export default function RebalancingPage() {
         <div className="min-h-screen text-white pt-24 pb-16 px-6 relative">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(toolSchema) }} />
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
-            <div className="absolute top-0 right-1/3 w-[600px] h-[600px] bg-violet-900/10 blur-[150px] rounded-full pointer-events-none" />
-
+            <AmbientGlow placement="top-right" size={600} />
             <article className="max-w-4xl mx-auto relative z-10">
                 <header className="mb-10 text-center">
                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-500/20 text-xs font-medium text-violet-400 mb-8">
