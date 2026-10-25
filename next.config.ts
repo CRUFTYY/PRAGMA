@@ -1,6 +1,15 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Las páginas legales viven en /legal/<slug> (src/lib/legal/registry.ts).
+  async redirects() {
+    return [
+      { source: '/privacy', destination: '/legal/privacidad', permanent: true },
+      { source: '/terms', destination: '/legal/terminos', permanent: true },
+      { source: '/cookies', destination: '/legal/cookies', permanent: true },
+      { source: '/legal-notice', destination: '/legal/aviso', permanent: true },
+    ];
+  },
   // Packages that should NOT be bundled by Turbopack — let Node.js require() them natively.
   // Critical for CJS-only or Node.js-native packages: prevents Turbopack from wasting time
   // trying to transform/bundle them, which is the #1 cause of slow local compilation.
@@ -73,7 +82,7 @@ const nextConfig: NextConfig = {
               // unsafe-eval requerido por SDK de MercadoPago (usa Function constructor internamente)
               // cdnjs.cloudflare.com es requerido para cargar la librería legacy de three.js en shader-lines
               // googletagmanager.com / google-analytics.com requeridos por Google Tag Manager (layout.tsx)
-              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com https://sdk.mercadopago.com https://cdnjs.cloudflare.com https://www.googletagmanager.com https://www.google-analytics.com",
+              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com https://cdnjs.cloudflare.com https://www.googletagmanager.com https://www.google-analytics.com",
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
               "font-src 'self' https://fonts.gstatic.com",
               "img-src 'self' data: blob: https:",

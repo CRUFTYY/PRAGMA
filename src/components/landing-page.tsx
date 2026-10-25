@@ -262,7 +262,7 @@ export default function LandingPage({ pricing }: { pricing?: Pick<PricingSection
                         <AuthButton />
 
                         <p className="text-xs text-zinc-400 max-w-[300px] leading-relaxed">
-                            Al registrarte, aceptás nuestros <Link href="/terms" className="text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-600">Términos</Link> y la <Link href="/privacy" className="text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-600">Política de Privacidad</Link>.
+                            Al crear tu cuenta te pediremos aceptar los <Link href="/legal/terminos" className="text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-600">Términos</Link> y la <Link href="/legal/privacidad" className="text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-600">Política de Privacidad</Link>.
                         </p>
                     </div>
                 </div>

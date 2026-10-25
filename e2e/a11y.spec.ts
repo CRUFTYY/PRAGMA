@@ -1,11 +1,11 @@
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
-import { COOKIE_CONSENT_SCRIPT } from './routes'
+import { COOKIE_CONSENT_SCRIPT, waitForPageSettled } from './routes'
 
 const PAGES = [
     '/',
     '/pricing',
-    '/privacy',
+    '/legal/privacidad',
     '/herramientas/calculadora-riesgo-portafolio',
     '/dashmock',
     '/dashmock/heatmap',
@@ -20,6 +20,7 @@ for (const route of PAGES) {
     test(`${route} sin violaciones de accesibilidad graves`, async ({ page }) => {
         await page.goto(route)
         await page.waitForLoadState('networkidle')
+        await waitForPageSettled(page)
 
         const results = await new AxeBuilder({ page })
             .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])

@@ -9,7 +9,7 @@ test.describe('menú de celular', () => {
     test.skip(({ isMobile }) => !isMobile, 'solo en celular')
 
     test('abre, muestra Entrar y Comenzar, y cierra con Escape', async ({ page }) => {
-        await page.goto('/privacy')
+        await page.goto('/legal/privacidad')
         const toggle = page.getByRole('button', { name: 'Abrir menú' })
         await expect(toggle).toBeInViewport()
         await toggle.click()

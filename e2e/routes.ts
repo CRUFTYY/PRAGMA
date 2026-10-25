@@ -15,10 +15,10 @@ export const PUBLIC_ROUTES = [
     '/herramientas/calculadora-tipo-cambio-implicito',
     '/faq',
     '/contact',
-    '/privacy',
-    '/terms',
-    '/legal-notice',
-    '/cookies',
+    '/legal/privacidad',
+    '/legal/terminos',
+    '/legal/aviso',
+    '/legal/cookies',
     '/auth',
 ]
 
@@ -39,4 +39,20 @@ export const DEMO_ROUTES = [
 ]
 
 /** Marca el consentimiento de cookies para que el aviso no tape contenido en las pruebas. */
-export const COOKIE_CONSENT_SCRIPT = `try { localStorage.setItem('pragma_cookie_consent', JSON.stringify({ functional: true, analytics: false, timestamp: new Date().toISOString() })) } catch {}`
+export const COOKIE_CONSENT_SCRIPT = `try { localStorage.setItem('pragma_cookie_consent', JSON.stringify({ version: '1.0', date: new Date().toISOString(), categories: { analytics: false } })) } catch {}`
+
+/**
+ * Espera a que termine la transición de entrada de src/app/template.tsx
+ * (fundido de opacidad): medir contraste a mitad del fundido da falsos positivos.
+ */
+export async function waitForPageSettled(page: import('@playwright/test').Page) {
+    await page.waitForFunction(() => {
+        let n: Element | null = document.querySelector('h1')
+        if (!n) return true
+        while (n) {
+            if (getComputedStyle(n).opacity !== '1') return false
+            n = n.parentElement
+        }
+        return true
+    })
+}

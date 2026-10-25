@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { CheckoutLegalNote } from '@/components/legal/checkout-legal-note'
 import {
     X, Shield, Activity, Sparkles, CheckCircle2, RefreshCw, XCircle, Trash2,
     CheckSquare, Download, Loader2, Eye, EyeOff, AlertTriangle, Building2,
@@ -239,7 +240,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
             await toast.promise(deleteAccount(), {
                 loading: { title: 'Eliminando registros…' },
                 success: { title: 'Cuenta eliminada. Redirigiendo…' },
-                error: { title: 'Ocurrió un error. Intenta de nuevo.' }
+                error: { title: 'No se pudo eliminar la cuenta. No se borró nada; intentá de nuevo o escribinos.' }
             })
             window.location.href = '/'
         } catch { setDeleting(false) }
@@ -620,6 +621,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                             className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 px-6 rounded-xl transition-colors text-sm tracking-widest uppercase">
                                             {loading ? 'Preparando…' : 'Hacer Upgrade — PRO Mensual'}
                                         </button>
+                                        <CheckoutLegalNote className="mt-4" />
                                     </div>
                                 ) : (
                                     <div className="space-y-4">
@@ -880,7 +882,8 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                     <Trash2 className="w-8 h-8 text-red-500 mb-6" />
                                     <h4 className="text-lg font-bold text-white mb-2">Eliminar Definitivamente</h4>
                                     <p className="text-sm text-red-200/60 mb-8 leading-relaxed">
-                                        Perderás todos los portafolios, historial de transacciones y estados calculados. Esta acción borra drásticamente la base de datos para tu UUID y es absolutamente irreversible.
+                                        Se cancela tu suscripción y se borran tu perfil, portafolios, operaciones, alertas y diagnósticos. Solo conservamos el registro contable de tus pagos, sin tu nombre ni email. No se puede deshacer.{' '}
+                                        <a href="/legal/eliminar-cuenta" target="_blank" className="underline underline-offset-2 hover:text-white">Qué se borra y qué se conserva</a>
                                     </p>
 
                                     <button onClick={() => setTermsAccepted(!termsAccepted)} className="flex items-start gap-4 p-2 -mx-2 mb-6 rounded-lg hover:bg-red-500/5 transition-colors text-left w-full group">

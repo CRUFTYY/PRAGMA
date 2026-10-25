@@ -1,42 +1,71 @@
 import Link from 'next/link'
+import { CookiePreferencesButton } from '@/components/legal/cookie-preferences-button'
+import { groupedLegalDocs, LEGAL_OWNER, SITE_NAME } from '@/lib/legal/registry'
 
-const FOOTER_LINKS = [
+const SITE_LINKS = [
     { href: '/pricing', label: 'Precios' },
-    { href: '/blog', label: 'Blog' },
-    { href: '/comparativas', label: 'Comparativas' },
     { href: '/herramientas', label: 'Herramientas' },
-    { href: '/privacy', label: 'Privacidad' },
-    { href: '/terms', label: 'Términos' },
-    { href: '/legal-notice', label: 'Aviso legal' },
-    { href: '/cookies', label: 'Cookies' },
-    { href: '/faq', label: 'FAQ' },
+    { href: '/comparativas', label: 'Comparativas' },
+    { href: '/blog', label: 'Blog' },
+    { href: '/faq', label: 'Preguntas frecuentes' },
     { href: '/contact', label: 'Contacto' },
 ]
 
+// Accesos que la normativa de consumo pide visibles (Res. SCI 424/2020 y
+// botón de baja): se anclan a secciones de los documentos del registro.
+const EXTRA_LINKS: Record<string, { href: string; label: string }[]> = {
+    compras: [
+        { href: '/legal/reembolsos#formulario', label: 'Botón de arrepentimiento' },
+        { href: '/legal/condiciones-venta#baja', label: 'Botón de baja' },
+    ],
+}
+
+const linkCls = 'inline-flex items-center min-h-9 text-sm text-zinc-400 hover:text-white transition-colors duration-150'
+
 export default function Footer() {
+    const groups = groupedLegalDocs((d) => d.footer)
+
     return (
-        <footer className="w-full bg-app relative pb-safe">
-            <div aria-hidden="true" className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent"></div>
+        <footer className="w-full bg-app relative pb-safe border-t border-white/[0.06]">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-12 pb-8">
+                <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4">
+                    <nav aria-labelledby="footer-site">
+                        <h2 id="footer-site" className="text-xs font-semibold text-zinc-200">{SITE_NAME}</h2>
+                        <ul className="mt-3 space-y-0.5">
+                            {SITE_LINKS.map((l) => (
+                                <li key={l.href}><Link href={l.href} className={linkCls}>{l.label}</Link></li>
+                            ))}
+                        </ul>
+                    </nav>
 
-            <div className="max-w-7xl mx-auto px-6 py-8 flex flex-col md:flex-row items-center justify-between gap-4">
-                <nav aria-label="Enlaces del sitio">
-                    <ul className="flex flex-wrap items-center justify-center md:justify-start gap-x-1 gap-y-1 text-xs font-medium text-zinc-400 uppercase tracking-wider">
-                        {FOOTER_LINKS.map((link) => (
-                            <li key={link.href}>
-                                <Link
-                                    href={link.href}
-                                    className="inline-flex items-center min-h-11 px-2.5 rounded-md hover:text-white transition-colors duration-150"
-                                >
-                                    {link.label}
-                                </Link>
-                            </li>
-                        ))}
-                    </ul>
-                </nav>
+                    {groups.map((g) => (
+                        <nav key={g.id} aria-labelledby={`footer-${g.id}`}>
+                            <h2 id={`footer-${g.id}`} className="text-xs font-semibold text-zinc-200">{g.label}</h2>
+                            <ul className="mt-3 space-y-0.5">
+                                {g.docs.map((d) => (
+                                    <li key={d.slug}><Link href={`/legal/${d.slug}`} className={linkCls}>{d.title}</Link></li>
+                                ))}
+                                {EXTRA_LINKS[g.id]?.map((l) => (
+                                    <li key={l.href}><Link href={l.href} className={`${linkCls} text-zinc-200 underline underline-offset-4 decoration-white/30`}>{l.label}</Link></li>
+                                ))}
+                                {g.id === 'base' && (
+                                    <>
+                                        <li><Link href="/legal" className={linkCls}>Todos los documentos</Link></li>
+                                        <li><CookiePreferencesButton className={linkCls} /></li>
+                                    </>
+                                )}
+                            </ul>
+                        </nav>
+                    ))}
+                </div>
 
-                <p className="text-xs text-zinc-500 shrink-0">
-                    © {new Date().getFullYear()} PRAGMA.investments
-                </p>
+                <div className="mt-12 border-t border-white/[0.06] pt-6 space-y-3 text-xs leading-relaxed text-zinc-400">
+                    <p className="max-w-[80ch]">
+                        {SITE_NAME} es una herramienta de análisis y registro. No brinda asesoramiento financiero, impositivo ni legal, y nada de lo que muestra es una recomendación de compra o venta.{' '}
+                        <Link href="/legal/terminos#descargo" className="text-zinc-300 underline underline-offset-4 hover:text-white">Leer el descargo</Link>
+                    </p>
+                    <p>© {new Date().getFullYear()} {LEGAL_OWNER} · {SITE_NAME} · Todos los derechos reservados</p>
+                </div>
             </div>
         </footer>
     )

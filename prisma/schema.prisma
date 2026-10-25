@@ -193,6 +193,23 @@ model payments {
   @@map("payments")
 }
 
+// Respaldo fiscal de pagos de cuentas eliminadas: sin datos personales ni FK.
+model payments_archive {
+  id                  String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  original_payment_id String         @unique(map: "idx_payments_archive_original") @db.Uuid
+  status              payment_status
+  amount              Decimal        @db.Decimal
+  currency            String
+  method              String
+  external_id         String?
+  external_ref        String?
+  paid_at             DateTime       @db.Timestamptz(6)
+  archived_at         DateTime       @default(now()) @db.Timestamptz(6)
+
+  @@index([paid_at], map: "idx_payments_archive_paid_at")
+  @@map("payments_archive")
+}
+
 model system_settings {
   key        String   @id
   value      String

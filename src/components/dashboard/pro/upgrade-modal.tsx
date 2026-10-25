@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { CheckoutLegalNote } from '@/components/legal/checkout-legal-note'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import { Check, Sparkles, Shield, HelpCircle, ArrowRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -174,9 +175,7 @@ export function UpgradeModal({ open, onOpenChange }: UpgradeModalProps) {
                                 <ArrowRight className="w-4 h-4" />
                             </button>
 
-                            <p className="text-micro text-zinc-500 text-center leading-normal">
-                                Al suscribirte aceptas nuestros Términos de Servicio. No hay contratos forzosos. Cancela online en 1 clic.
-                            </p>
+                            <CheckoutLegalNote className="text-center" />
                         </div>
                     </div>
 

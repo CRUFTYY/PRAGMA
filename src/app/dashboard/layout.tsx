@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase-server'
 import { redirect } from 'next/navigation'
 import { DashboardNav } from '@/components/dashboard/dashboard-nav'
 import { isAdminEmail } from '@/lib/admin'
+import { LEGAL_TERMS_VERSION } from '@/lib/legal/registry'
 import { DashboardShell } from '@/components/dashboard/dashboard-shell'
 import { TopHeader } from '@/components/dashboard/top-header'
 import { PriceProvider } from '@/context/price-context'
@@ -43,6 +44,11 @@ export default async function DashboardLayout({
 
     if (!user) {
         redirect('/')
+    }
+
+    // Clickwrap: sin aceptar la versión vigente de los Términos no se usa el servicio.
+    if (user.user_metadata?.legal_terms_version !== LEGAL_TERMS_VERSION) {
+        redirect('/auth/aceptar')
     }
 
     // Solo queries a Supabase — las tasas de cambio las fetchea el cliente en PriceProvider.

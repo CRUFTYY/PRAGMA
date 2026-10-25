@@ -1,6 +1,7 @@
 "use client"
 
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import { CheckoutLegalNote } from '@/components/legal/checkout-legal-note'
 import dynamic from "next/dynamic"
 import { usePerfLite } from "@/hooks/use-perf-lite"
 import { TimelineContent } from "@/components/ui/timeline-animation"
@@ -557,6 +558,8 @@ export default function PricingSection({
                         <span className="text-micro text-zinc-500 font-medium">Pagos seguros con Mercado Pago</span>
                       </div>
                     )}
+
+                    {plan.popular && !isPro && <CheckoutLegalNote className="mb-4 -mt-1" />}
 
                     {/* Error de checkout */}
                     {plan.popular && checkoutError && (

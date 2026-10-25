@@ -151,13 +151,86 @@ export async function deleteAccount() {
 
     if (!user) throw new Error("Unauthorized")
 
-    await prisma.$transaction([
-        prisma.transactions.deleteMany({ where: { user_id: user.id } }),
-        prisma.portfolios.deleteMany({ where: { user_id: user.id } }),
-        prisma.price_alerts.deleteMany({ where: { user_id: user.id } }),
-        prisma.notifications.deleteMany({ where: { user_id: user.id } }),
-        prisma.profiles.delete({ where: { id: user.id } })
-    ])
+    // Borrado solicitado por el propio titular (derecho de supresión, Ley 25.326).
+    // Todo se acota a user.id. Lo único que se conserva es el respaldo fiscal de
+    // pagos en payments_archive, sin email, nombre ni vínculo con la cuenta.
+    // Documentado en content/legal/eliminar-cuenta.md: mantener ambos en sync.
+    const uid = user.id
+
+    const profile = await prisma.profiles.findUnique({
+        where: { id: uid },
+        select: { mp_subscription_id: true }
+    })
+
+    // 1. Cortar la renovación automática antes de borrar nada: si Mercado Pago
+    //    falla, no se borra la cuenta (si no, seguiría cobrando sin cuenta).
+    if (profile?.mp_subscription_id) {
+        try {
+            const { MercadoPagoConfig, PreApproval } = await import('mercadopago')
+            const client = new MercadoPagoConfig({ accessToken: process.env.MERCADOPAGO_ACCESS_TOKEN || '' })
+            await new PreApproval(client).update({ id: profile.mp_subscription_id, body: { status: 'cancelled' } })
+        } catch (error) {
+            console.error('deleteAccount: no se pudo cancelar la suscripción', error)
+            throw new Error('No pudimos cancelar tu suscripción en Mercado Pago. Tu cuenta no fue eliminada; intentá de nuevo o escribinos.')
+        }
+    }
+
+    // 2. Borrado atómico: si cualquier paso falla, Prisma hace ROLLBACK completo.
+    try {
+        await prisma.$transaction(async (tx) => {
+            const payments = await tx.payments.findMany({ where: { user_id: uid } })
+            if (payments.length > 0) {
+                await tx.payments_archive.createMany({
+                    data: payments.map((p) => ({
+                        original_payment_id: p.id,
+                        status: p.status,
+                        amount: p.amount,
+                        currency: p.currency,
+                        method: p.method,
+                        external_id: p.external_id,
+                        external_ref: p.external_ref,
+                        paid_at: p.created_at,
+                    })),
+                    skipDuplicates: true,
+                })
+                await tx.payments.deleteMany({ where: { user_id: uid } })
+            }
+
+            // Hijos antes que padres (investment_theses y fund_assets caen en cascada).
+            await tx.position_orders.deleteMany({ where: { user_id: uid } })
+            await tx.transactions.deleteMany({ where: { user_id: uid } })
+            await tx.portfolios.deleteMany({ where: { user_id: uid } })
+            await tx.trading_sessions.deleteMany({ where: { user_id: uid } })
+            await tx.price_alerts.deleteMany({ where: { user_id: uid } })
+            await tx.portfolio_alerts.deleteMany({ where: { user_id: uid } })
+            await tx.portfolio_events.deleteMany({ where: { user_id: uid } })
+            await tx.price_scenarios.deleteMany({ where: { user_id: uid } })
+            await tx.goals.deleteMany({ where: { user_id: uid } })
+            await tx.investment_funds.deleteMany({ where: { user_id: uid } })
+            await tx.notifications.deleteMany({ where: { user_id: uid } })
+            await tx.user_invitations.deleteMany({ where: { user_id: uid } })
+            await tx.expenses.deleteMany({ where: { user_id: uid } })
+            await tx.diagnostic_wallets.deleteMany({ where: { user_id: uid } })
+            await tx.commercial_products.deleteMany({ where: { user_id: uid } })
+            await tx.profiles.deleteMany({ where: { id: uid } })
+        })
+    } catch (error) {
+        console.error('deleteAccount: rollback del borrado', error)
+        throw new Error('No pudimos eliminar tu cuenta. No se borró nada; intentá de nuevo o escribinos.')
+    }
+
+    // 3. Eliminar la identidad de Supabase Auth (email, proveedor Google, sesiones).
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
+    if (!serviceKey) {
+        console.error('deleteAccount: falta SUPABASE_SERVICE_ROLE_KEY; el usuario de Auth quedó sin borrar', uid)
+    } else {
+        const { createClient: createAdminClient } = await import('@supabase/supabase-js')
+        const admin = createAdminClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceKey, {
+            auth: { autoRefreshToken: false, persistSession: false },
+        })
+        const { error } = await admin.auth.admin.deleteUser(uid)
+        if (error) console.error('deleteAccount: fallo al borrar el usuario de Auth', uid, error.message)
+    }
 
     await supabase.auth.signOut()
     revalidatePath('/')

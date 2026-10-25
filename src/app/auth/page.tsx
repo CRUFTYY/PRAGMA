@@ -2,6 +2,7 @@ import AuthButton from '@/components/auth-button'
 import { createClient } from '@/lib/supabase-server'
 import { redirect } from 'next/navigation'
 import Image from 'next/image'
+import Link from 'next/link'
 
 export default async function AuthPage() {
     const supabase = await createClient()
@@ -33,11 +34,11 @@ export default async function AuthPage() {
 
                 <div className="flex flex-col items-center gap-4">
                     <AuthButton />
-                    <p className="text-xs text-zinc-500 max-w-[260px] leading-relaxed">
-                        Al ingresar aceptás los{' '}
-                        <a href="/terms" className="text-zinc-500 hover:text-white underline underline-offset-2">Términos</a>
+                    <p className="text-xs text-zinc-400 max-w-[280px] leading-relaxed">
+                        Al crear tu cuenta te pediremos aceptar los{' '}
+                        <Link href="/legal/terminos" className="text-zinc-300 hover:text-white underline underline-offset-2">Términos</Link>
                         {' '}y la{' '}
-                        <a href="/privacy" className="text-zinc-500 hover:text-white underline underline-offset-2">Política de Privacidad</a>.
+                        <Link href="/legal/privacidad" className="text-zinc-300 hover:text-white underline underline-offset-2">Política de Privacidad</Link>.
                     </p>
                 </div>
             </div>

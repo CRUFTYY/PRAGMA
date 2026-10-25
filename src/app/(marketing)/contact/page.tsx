@@ -221,7 +221,7 @@ export default function ContactPage() {
                                                     className="mt-1 w-4 h-4 bg-[var(--input-bg-default)] border border-[var(--input-border-default)] rounded accent-emerald-500 focus:ring-emerald-500/50 transition cursor-pointer"
                                                 />
                                                 <label htmlFor="rgpd-consent" className="text-xs text-zinc-400 cursor-pointer leading-relaxed">
-                                                    He leído y acepto la <Link href="/privacy" className="text-blue-400 hover:text-blue-300 underline underline-offset-4 decoration-blue-500/30">Política de Privacidad</Link> y el consentimiento para el tratamiento de mis datos personales.
+                                                    He leído y acepto la <Link href="/legal/privacidad" className="text-blue-400 hover:text-blue-300 underline underline-offset-4 decoration-blue-500/30">Política de Privacidad</Link> y el consentimiento para el tratamiento de mis datos personales.
                                                 </label>
                                             </div>
 

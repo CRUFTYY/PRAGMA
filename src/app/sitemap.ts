@@ -1,6 +1,7 @@
 import { MetadataRoute } from 'next'
 import { posts } from './(marketing)/blog/[slug]/page'
 import { comparativas } from './(marketing)/comparativas/[slug]/page'
+import { LEGAL_DOCS } from '@/lib/legal/registry'
 
 export default function sitemap(): MetadataRoute.Sitemap {
     const baseUrl = 'https://pragma.investments'
@@ -132,30 +133,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
             priority: 0.5,
         },
 
-        // ── Legal (must be indexed, low priority) ──────────────────────────────
+        // ── Legal: generado desde el registro (src/lib/legal/registry.ts) ─────
         {
-            url: `${baseUrl}/privacy`,
+            url: `${baseUrl}/legal`,
             lastModified: new Date(),
             changeFrequency: 'yearly',
             priority: 0.3,
         },
-        {
-            url: `${baseUrl}/terms`,
+        ...LEGAL_DOCS.map((d) => ({
+            url: `${baseUrl}/legal/${d.slug}`,
             lastModified: new Date(),
-            changeFrequency: 'yearly',
+            changeFrequency: 'yearly' as const,
             priority: 0.3,
-        },
-        {
-            url: `${baseUrl}/cookies`,
-            lastModified: new Date(),
-            changeFrequency: 'yearly',
-            priority: 0.2,
-        },
-        {
-            url: `${baseUrl}/legal-notice`,
-            lastModified: new Date(),
-            changeFrequency: 'yearly',
-            priority: 0.2,
-        },
+        })),
     ]
 }

@@ -1,6 +1,7 @@
 import { test, expect, type BrowserContext } from '@playwright/test'
 import { createClient } from '@supabase/supabase-js'
 import { COOKIE_CONSENT_SCRIPT } from './routes'
+import { LEGAL_TERMS_VERSION } from '../src/lib/legal/registry'
 
 /**
  * Recorridos con cuenta real contra un proyecto Supabase DE PRUEBA (nunca producción).
@@ -18,6 +19,14 @@ async function signIn(context: BrowserContext, baseURL: string) {
     const supabase = createClient(E2E_SUPABASE_URL!, E2E_SUPABASE_ANON_KEY!, { auth: { persistSession: false } })
     const { data, error } = await supabase.auth.signInWithPassword({ email: E2E_USER_EMAIL!, password: E2E_USER_PASSWORD! })
     if (error || !data.session) throw error ?? new Error('Sin sesión')
+
+    // El dashboard exige haber aceptado la versión vigente de los Términos (/auth/aceptar).
+    if (data.user.user_metadata?.legal_terms_version !== LEGAL_TERMS_VERSION) {
+        const { error: acceptError } = await supabase.auth.updateUser({
+            data: { legal_terms_version: LEGAL_TERMS_VERSION, legal_terms_accepted_at: new Date().toISOString() },
+        })
+        if (acceptError) throw acceptError
+    }
 
     const projectRef = new URL(E2E_SUPABASE_URL!).hostname.split('.')[0]
     const name = `sb-${projectRef}-auth-token`
