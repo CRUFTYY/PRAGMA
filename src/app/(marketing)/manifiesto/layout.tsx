@@ -1,4 +1,12 @@
 import { Metadata } from 'next'
+import { Newsreader } from 'next/font/google'
+
+const manifesto = Newsreader({
+    subsets: ['latin'],
+    style: ['normal', 'italic'],
+    display: 'swap',
+    variable: '--font-manifesto',
+})
 
 export const metadata: Metadata = {
     title: 'El Manifiesto PRAGMA — Por qué la Gobernanza de Capital Importa',
@@ -41,7 +49,7 @@ export default function ManifiestoLayout({ children }: { children: React.ReactNo
         <>
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
-            {children}
+            <div className={manifesto.variable}>{children}</div>
         </>
     )
 }

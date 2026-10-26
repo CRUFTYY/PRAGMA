@@ -2,58 +2,35 @@
 
 import { m } from 'framer-motion'
 import { transitions } from '@/lib/motion'
-import { Shield, Brain, Eye, Target, Compass, Scale } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import AuthButton from '@/components/auth-button'
-import { AmbientGlow } from '@/components/ui/ambient-glow'
+
+const display = 'font-[family-name:var(--font-manifesto)]'
 
 const principles = [
     {
-        icon: Brain,
         title: 'Invertir es decidir, no apostar.',
-        description: 'Cada operación debe nacer de una tesis fundamentada. Si no podés explicar por qué comprás, no deberías comprar. PRAGMA te obliga a escribir tu razonamiento antes de actuar.',
-        color: 'text-emerald-400',
-        bg: 'bg-emerald-500/10',
-        border: 'border-emerald-500/20',
+        description: 'Cada operación tiene que nacer de una tesis escrita antes de ejecutarse. Si no podés explicar por qué comprás, todavía no es una decisión: es una corazonada.',
     },
     {
-        icon: Eye,
         title: 'La transparencia mata al autoengaño.',
-        description: 'Los números no mienten, pero el ego sí. Nuestro Radar de Salud Patrimonial te muestra la verdad de tu portafolio sin piedad: concentración excesiva, falta de diversificación, riesgo descontrolado.',
-        color: 'text-blue-400',
-        bg: 'bg-blue-500/10',
-        border: 'border-blue-500/20',
+        description: 'El Radar de Salud Patrimonial evalúa tu portafolio en liquidez, diversificación, riesgo, crecimiento y rentabilidad. Los números no tienen ego: si hay concentración excesiva, aparece.',
     },
     {
-        icon: Shield,
         title: 'Primero sobrevivir, después prosperar.',
-        description: 'El control de riesgo no es opcional. Un portafolio sin liquidez de emergencia, sin diversificación y sin límites de exposición es una bomba de tiempo. PRAGMA penaliza la imprudencia.',
-        color: 'text-red-400',
-        bg: 'bg-red-500/10',
-        border: 'border-red-500/20',
+        description: 'Un portafolio sin liquidez de emergencia y sin límites de exposición no está diversificado: está esperando una mala semana. Medir el riesgo antes que el retorno es el orden correcto.',
     },
     {
-        icon: Target,
-        title: 'Tus datos son tuyos. Punto.',
-        description: 'No conectamos tus cuentas bancarias. No vendemos tu información. No rastreamos tus movimientos. Vos controlás lo que ingresás. Nosotros solo ponemos el precio de mercado.',
-        color: 'text-purple-400',
-        bg: 'bg-purple-500/10',
-        border: 'border-purple-500/20',
+        title: 'Tus datos son tuyos.',
+        description: 'No conectamos tus cuentas bancarias, no rastreamos tus movimientos y no vendemos tu información. Cargás lo que invertís o lo importás desde tu broker por CSV. Nosotros solo ponemos el precio de mercado.',
     },
     {
-        icon: Compass,
         title: 'La disciplina vence al talento.',
-        description: 'No importa si sos un genio del análisis técnico. Sin un sistema de gobernanza que regule tus impulsos, vas a terminar comprando caro y vendiendo barato como todos los demás.',
-        color: 'text-orange-400',
-        bg: 'bg-orange-500/10',
-        border: 'border-orange-500/20',
+        description: 'No hace falta ser un genio del análisis técnico. Sin reglas que frenen los impulsos, terminás comprando caro y vendiendo barato, como casi todos.',
     },
     {
-        icon: Scale,
         title: 'Medir para mejorar.',
-        description: 'Si no medís tu rentabilidad real, tu diversificación efectiva y tu exposición al riesgo con honestidad matemática, estás navegando a ciegas. PRAGMA convierte la intuición en datos.',
-        color: 'text-cyan-400',
-        bg: 'bg-cyan-500/10',
-        border: 'border-cyan-500/20',
+        description: 'Si no medís tu rentabilidad real, tu diversificación efectiva y tu exposición al riesgo, navegás a ciegas. Sharpe, alpha, beta y drawdown convierten la intuición en números que podés revisar.',
     },
 ]
 
@@ -62,150 +39,122 @@ const foundationalReads = [
         href: '/blog/por-que-inversores-pierden-sin-gobernanza',
         category: 'Estrategia',
         title: 'Por qué el 90% de los inversores pierde sin Gobernanza de Capital',
-        accent: 'text-emerald-400',
-        hoverBorder: 'hover:border-emerald-500/30',
     },
     {
         href: '/blog/como-calcular-maximum-drawdown',
-        category: 'Métricas de Riesgo',
+        category: 'Métricas de riesgo',
         title: 'Qué es el Maximum Drawdown y cómo calcularlo para tu portafolio',
-        accent: 'text-orange-400',
-        hoverBorder: 'hover:border-orange-500/30',
     },
     {
         href: '/blog/sharpe-ratio-que-es-como-calcularlo',
-        category: 'Métricas de Riesgo',
-        title: 'Sharpe Ratio: Qué Es, Cómo Calcularlo y Para Qué Sirve',
-        accent: 'text-blue-400',
-        hoverBorder: 'hover:border-blue-500/30',
+        category: 'Métricas de riesgo',
+        title: 'Sharpe Ratio: qué es, cómo calcularlo y para qué sirve',
     },
 ]
 
-
 export default function ManifestoPage() {
     return (
-        <div className="min-h-screen text-white pt-32 pb-24 px-6 relative overflow-hidden">
-            {/* Background ambience */}
-            <AmbientGlow placement="top-left" size={800} />
-            <div className="max-w-4xl mx-auto relative z-10">
-                {/* Header */}
-                <div
-                    className="text-center mb-20"
-                >
-                    <div className="inline-flex items-center gap-2 text-emerald-400 text-xs font-bold uppercase tracking-[0.2em] mb-6">
-                        <Compass className="w-4 h-4" />
-                        <span>Nuestras Creencias</span>
-                    </div>
-                    <h1 className="text-4xl md:text-6xl font-black tracking-[-0.03em] mb-6">
-                        Manifiesto
+        <div className="min-h-screen px-4 pt-32 pb-28 text-zinc-100 md:px-6">
+            <main className="mx-auto max-w-5xl">
+                <header>
+                    <h1 className={`${display} max-w-4xl text-5xl leading-[1.02] tracking-[-0.02em] text-white sm:text-6xl md:text-7xl`}>
+                        Invertir es decidir, <span className="italic text-emerald-400">no apostar.</span>
                     </h1>
-                    <p className="text-zinc-400 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed">
-                        PRAGMA no es una app de finanzas más. Es un sistema de gobernanza de capital
-                        construido sobre principios inquebrantables.
+                    <p className="mt-8 max-w-xl text-lg leading-relaxed text-zinc-300 md:text-xl">
+                        PRAGMA es un sistema de gobernanza de capital. Antes de cada operación escribís la tesis. Después, el sistema te muestra si tu razonamiento se sostuvo o si fue un impulso con buena prosa.
                     </p>
-                </div>
-
-                {/* Epigraph */}
-                <m.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={transitions.base}
-                    className="border-l-2 border-emerald-500/40 pl-6 mb-20 max-w-2xl mx-auto"
-                >
-                    <p className="text-xl md:text-2xl text-zinc-300 italic leading-relaxed">
-                        &ldquo;El mercado es irracional. Tu estrategia no debería serlo.&rdquo;
-                    </p>
-                    <p className="text-sm text-zinc-500 mt-3 font-mono">— Principio fundador de PRAGMA</p>
-                </m.div>
-
-                {/* Principles Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-20">
-                    {principles.map((principle, index) => {
-                        const Icon = principle.icon
-                        return (
-                            <div
-                                key={index}
-                                className={`${principle.bg} border ${principle.border} rounded-2xl p-8 group hover:scale-[1.02] transition-transform duration-300`}
-                            >
-                                <div className="flex items-start gap-4">
-                                    <div className={`${principle.color} mt-1`}>
-                                        <Icon className="w-6 h-6" />
-                                    </div>
-                                    <div className="space-y-3">
-                                        <h3 className="text-lg font-bold text-white">{principle.title}</h3>
-                                        <p className="text-zinc-400 leading-relaxed text-sm">{principle.description}</p>
-                                    </div>
-                                </div>
-                            </div>
-                        )
-                    })}
-                </div>
-
-                {/* Foundational Reads */}
-                <m.div
-                    initial={{ opacity: 0, y: 16 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={transitions.base}
-                    className="mb-20"
-                >
-                    <div className="border-t border-white/5 pt-16 mb-10">
-                        <p className="text-xs font-bold uppercase tracking-[0.2em] text-zinc-500 mb-3">Profundizá los Fundamentos</p>
-                        <h2 className="text-2xl md:text-3xl font-bold text-white">
-                            La teoría detrás de los principios
-                        </h2>
-                        <p className="text-zinc-400 mt-3 text-sm max-w-xl">
-                            Cada principio del manifiesto tiene un correlato cuantitativo. Estos artículos explican las métricas y la lógica que los sustentan.
-                        </p>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        {foundationalReads.map((post, index) => (
-                            <a
-                                key={post.href}
-                                href={post.href}
-                                className={`group block border border-zinc-800 rounded-xl bg-zinc-950/50 p-5 transition duration-300 ${post.hoverBorder} hover:bg-zinc-900/40`}
-                            >
-                                <span className={`text-xs font-semibold uppercase tracking-wider ${post.accent} mb-3 block`}>
-                                    {post.category}
-                                </span>
-                                <h3 className="text-sm font-semibold text-zinc-200 group-hover:text-white leading-snug transition-colors">
-                                    {post.title}
-                                </h3>
-                                <span className={`mt-4 inline-flex items-center gap-1 text-xs font-medium ${post.accent} opacity-0 group-hover:opacity-100 transition-opacity`}>
-                                    Leer artículo <span className="group-hover:translate-x-0.5 transition-transform inline-block">→</span>
-                                </span>
-                            </a>
-                        ))}
-                    </div>
-                </m.div>
-
-                {/* Closing CTA */}
-                <m.div
-                    initial={{ opacity: 0, y: 16 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={transitions.base}
-                    className="text-center space-y-8"
-                >
-                    <div className="border-t border-white/5 pt-12" />
-                    <h2 className="text-2xl md:text-3xl font-bold text-white">
-                        ¿Listo para invertir con <span className="text-emerald-400">disciplina</span>?
-                    </h2>
-                    <p className="text-zinc-400 max-w-lg mx-auto">
-                        Dejá de improvisar. Empezá a construir un patrimonio con lógica, estructura y datos reales.
-                    </p>
-                    <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                        <AuthButton text="Comenzar Gratis" />
+                    <div className="mt-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-8">
+                        <AuthButton
+                            text="Empezar gratis con Google"
+                            className="min-h-12 rounded-full bg-emerald-400 px-8 py-3 font-semibold tracking-wide text-zinc-950 transition-colors hover:bg-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 disabled:cursor-not-allowed disabled:opacity-60"
+                        />
                         <a
                             href="/pricing"
-                            className="text-sm font-semibold text-zinc-400 hover:text-white transition-colors underline underline-offset-4 decoration-zinc-700 hover:decoration-zinc-400"
+                            className="inline-flex items-center gap-2 text-sm font-semibold text-zinc-400 underline decoration-zinc-700 underline-offset-4 transition-colors hover:text-white hover:decoration-zinc-400"
                         >
-                            Ver planes y funcionalidades →
+                            Ver planes y funcionalidades
+                            <ArrowRight className="h-4 w-4" aria-hidden="true" />
                         </a>
                     </div>
-                </m.div>
-            </div>
+                    <p className="mt-14 font-mono text-xs uppercase tracking-[0.14em] text-zinc-500">
+                        CEDEARs · Bonos soberanos · USD/ARS · Cripto · Liquidez
+                    </p>
+                </header>
+
+                <section aria-labelledby="principios" className="mt-28">
+                    <h2 id="principios" className={`${display} text-3xl text-white md:text-4xl`}>
+                        Seis principios de trabajo
+                    </h2>
+                    <ul className="mt-12">
+                        {principles.map((principle) => (
+                            <li
+                                key={principle.title}
+                                className="grid gap-4 border-t border-white/10 py-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:gap-12"
+                            >
+                                <h3 className={`${display} text-2xl leading-snug text-white md:text-3xl`}>
+                                    {principle.title}
+                                </h3>
+                                <p className="text-base leading-relaxed text-zinc-400 md:text-lg">
+                                    {principle.description}
+                                </p>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+
+                <section aria-labelledby="fundamentos" className="mt-28">
+                    <m.div
+                        initial={{ scaleX: 0 }}
+                        whileInView={{ scaleX: 1 }}
+                        viewport={{ once: true, amount: 0.5 }}
+                        transition={transitions.base}
+                        style={{ originX: 0 }}
+                        className="mb-10 h-px bg-emerald-400/60"
+                    />
+                    <h2 id="fundamentos" className={`${display} text-3xl text-white md:text-4xl`}>
+                        Los números detrás de cada principio
+                    </h2>
+                    <p className="mt-4 max-w-xl text-zinc-400">
+                        Estos artículos explican las métricas que usamos para medir lo que decimos.
+                    </p>
+                    <ul className="mt-12">
+                        {foundationalReads.map((post) => (
+                            <li key={post.href} className="border-t border-white/10 last:border-b">
+                                <a
+                                    href={post.href}
+                                    className="group flex flex-col gap-2 py-6 transition-colors hover:text-emerald-300 md:flex-row md:items-baseline md:gap-8"
+                                >
+                                    <span className="shrink-0 font-mono text-xs uppercase tracking-[0.14em] text-zinc-500 md:w-44">
+                                        {post.category}
+                                    </span>
+                                    <span className={`${display} flex-1 text-xl leading-snug text-zinc-100 group-hover:text-emerald-300 md:text-2xl`}>
+                                        {post.title}
+                                    </span>
+                                    <ArrowRight
+                                        aria-hidden="true"
+                                        className="hidden h-5 w-5 shrink-0 self-center text-zinc-600 transition-transform group-hover:translate-x-1 group-hover:text-emerald-400 md:block"
+                                    />
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+
+                <section aria-labelledby="registro" className="mt-28 border-t border-white/10 pt-20">
+                    <h2 id="registro" className={`${display} max-w-3xl text-4xl leading-[1.05] text-white md:text-6xl`}>
+                        Escribí tu primera tesis.
+                    </h2>
+                    <p className="mt-6 max-w-xl text-lg leading-relaxed text-zinc-400">
+                        Registrate con Google y cargá tu cartera. Desde ahí, cada decisión lleva su razón escrita.
+                    </p>
+                    <div className="mt-10">
+                        <AuthButton
+                            text="Empezar gratis con Google"
+                            className="min-h-12 rounded-full bg-emerald-400 px-8 py-3 font-semibold tracking-wide text-zinc-950 transition-colors hover:bg-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 disabled:cursor-not-allowed disabled:opacity-60"
+                        />
+                    </div>
+                </section>
+            </main>
         </div>
     )
 }
-
