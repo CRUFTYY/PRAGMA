@@ -2,11 +2,11 @@
 
 import Link from 'next/link'
 import { Plus, TrendingUp } from 'lucide-react'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 
 export function EmptyPortfolioState() {
     return (
-        <motion.div
+        <m.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             className="flex items-center justify-center min-h-[60vh]"
@@ -36,6 +36,6 @@ export function EmptyPortfolioState() {
                     Tarda 2 minutos. Después cargarás tu primer activo.
                 </p>
             </div>
-        </motion.div>
+        </m.div>
     )
 }

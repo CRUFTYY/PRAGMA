@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { m, AnimatePresence } from 'framer-motion'
 import { Info, LayoutGrid } from 'lucide-react'
 import { AssetLogo } from '@/components/ui/asset-logo'
 import { formatCurrency } from '@/lib/finance'
@@ -94,11 +94,8 @@ export function HeatmapView({ assets }: HeatmapViewProps) {
                         const isMedium = asset.weight > 8 && !isLarge
 
                         return (
-                            <motion.div
+                            <m.div
                                 key={asset.symbol}
-                                layoutId={asset.symbol}
-                                initial={{ opacity: 0, scale: 0.9 }}
-                                animate={{ opacity: 1, scale: 1 }}
                                 whileHover={{ scale: 0.98, zIndex: 10 }}
                                 onHoverStart={() => setHovered(asset.symbol)}
                                 onHoverEnd={() => setHovered(null)}
@@ -135,7 +132,7 @@ export function HeatmapView({ assets }: HeatmapViewProps) {
                                 {/* Detail Tooltip on Hover (desktop) or Tap (mobile) */}
                                 <AnimatePresence>
                                     {(hovered === asset.symbol || tapped === asset.symbol) && (
-                                        <motion.div
+                                        <m.div
                                             initial={{ opacity: 0, y: 10 }}
                                             animate={{ opacity: 1, y: 0 }}
                                             exit={{ opacity: 0, y: 10 }}
@@ -155,10 +152,10 @@ export function HeatmapView({ assets }: HeatmapViewProps) {
                                                     {getPlSign(asset.plPercent)}{asset.plPercent.toFixed(2)}% (<PrivacyMask value={`${getPlSign(asset.pl)}${formatCurrency(Math.abs(asset.pl))}`} />)
                                                 </span>
                                             </div>
-                                        </motion.div>
+                                        </m.div>
                                     )}
                                 </AnimatePresence>
-                            </motion.div>
+                            </m.div>
                         )
                     })}
                 </div>

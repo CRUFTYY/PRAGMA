@@ -1,7 +1,8 @@
 'use client'
 
 import { useState, useMemo } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { m, AnimatePresence } from 'framer-motion'
+import { transitions } from '@/lib/motion'
 import { SmartSearch, MarketAsset } from '@/components/dashboard/smart-search'
 import { X, Calculator, RefreshCw, AlertTriangle, ArrowRight, TrendingUp, Wallet, Target, ChevronDown } from 'lucide-react'
 import { usePrices, useRates } from '@/context/price-context'
@@ -209,11 +210,12 @@ export function LiquidityAllocatorWidget({ positions }: LiquidityAllocatorWidget
                             </div>
                             {/* Progress bar */}
                             <div className="h-2 bg-zinc-800 rounded-full overflow-hidden">
-                                <motion.div
+                                <m.div
                                     className={`h-full rounded-full ${isComplete ? 'bg-emerald-500' : totalAllocated > 100 ? 'bg-red-500' : 'bg-blue-500'}`}
-                                    initial={{ width: 0 }}
-                                    animate={{ width: `${Math.min(totalAllocated, 100)}%` }}
-                                    transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+                                    style={{ originX: 0 }}
+                                    initial={{ scaleX: 0 }}
+                                    animate={{ scaleX: Math.min(totalAllocated, 100) / 100 }}
+                                    transition={transitions.spring}
                                 />
                             </div>
                             <div className="flex justify-between mt-1.5">
@@ -255,12 +257,12 @@ export function LiquidityAllocatorWidget({ positions }: LiquidityAllocatorWidget
                             const pctOfTotal = totalAllocated > 0 ? (alloc.percentage / totalAllocated) * 100 : 0
 
                             return (
-                                <motion.div
+                                <m.div
                                     key={alloc.id}
                                     initial={{ opacity: 0, y: 10 }}
                                     animate={{ opacity: 1, y: 0 }}
                                     exit={{ opacity: 0, x: -20, height: 0 }}
-                                    transition={{ delay: index * 0.05 }}
+                                    transition={{ ...transitions.base, delay: Math.min(index, 8) * 0.04 }}
                                     className={`grid grid-cols-12 px-5 py-4 items-center group hover:bg-white/[0.02] transition-colors ${index < allocations.length - 1 ? 'border-b border-zinc-800/30' : ''}`}
                                 >
                                     {/* Asset info */}
@@ -337,7 +339,7 @@ export function LiquidityAllocatorWidget({ positions }: LiquidityAllocatorWidget
                                             <X className="w-3.5 h-3.5" />
                                         </button>
                                     </div>
-                                </motion.div>
+                                </m.div>
                             )
                         })}
                     </AnimatePresence>
@@ -379,9 +381,9 @@ export function LiquidityAllocatorWidget({ positions }: LiquidityAllocatorWidget
             )}
 
             {/* === FOOTER: Warning or Execute === */}
-            <AnimatePresence mode="wait">
+            <AnimatePresence mode="popLayout">
                 {hasAllocations && isComplete && (
-                    <motion.div
+                    <m.div
                         key="execute"
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -405,11 +407,11 @@ export function LiquidityAllocatorWidget({ positions }: LiquidityAllocatorWidget
                         >
                             Ejecutar <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                         </button>
-                    </motion.div>
+                    </m.div>
                 )}
 
                 {hasAllocations && !isComplete && (
-                    <motion.div
+                    <m.div
                         key="warning"
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -422,7 +424,7 @@ export function LiquidityAllocatorWidget({ positions }: LiquidityAllocatorWidget
                                 Asigna exactamente el <span className="font-bold">100%</span> para ejecutar — tienes <span className="font-bold font-mono">{totalAllocated.toFixed(1)}%</span> asignado.
                             </span>
                         </div>
-                    </motion.div>
+                    </m.div>
                 )}
             </AnimatePresence>
         </div>

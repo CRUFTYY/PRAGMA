@@ -27,7 +27,7 @@ interface AmbientGlowProps {
 /**
  * Luz ambiental decorativa detrás del contenido.
  * Usa un radial-gradient en vez de `blur()`: mismo resultado visual sin filtros
- * que repinten áreas grandes, así que no hace falta ocultarla en modo perf-lite.
+ * que repinten áreas grandes, así que no hace falta ocultarla en modo ligero.
  * El contenedor padre necesita `relative`; el layout de marketing recorta el desborde (overflow-x-clip).
  */
 export function AmbientGlow({ tone = 'brand', placement = 'top-right', size = 640, className }: AmbientGlowProps) {

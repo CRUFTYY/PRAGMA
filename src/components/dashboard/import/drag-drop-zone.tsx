@@ -2,7 +2,7 @@
 
 import { useState, useRef } from 'react'
 import { CloudUpload, Check, AlertCircle } from 'lucide-react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { m, AnimatePresence } from 'framer-motion'
 
 interface DragDropZoneProps {
     onFileSelected: (file: File) => void
@@ -83,9 +83,9 @@ export function DragDropZone({ onFileSelected, isLoading }: DragDropZoneProps) {
                 onChange={handleFileInput}
             />
 
-            <AnimatePresence mode="wait">
+            <AnimatePresence mode="popLayout">
                 {fileName ? (
-                    <motion.div
+                    <m.div
                         initial={{ opacity: 0, scale: 0.8 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.8 }}
@@ -96,9 +96,9 @@ export function DragDropZone({ onFileSelected, isLoading }: DragDropZoneProps) {
                         </div>
                         <h3 className="text-lg font-bold text-white mb-1">{fileName}</h3>
                         <p className="text-[var(--text-secondary)] text-sm">Listo para procesar</p>
-                    </motion.div>
+                    </m.div>
                 ) : (
-                    <motion.div
+                    <m.div
                         initial={{ opacity: 0, scale: 0.8 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.8 }}
@@ -116,7 +116,7 @@ export function DragDropZone({ onFileSelected, isLoading }: DragDropZoneProps) {
                         <p className="text-[var(--text-secondary)] text-sm max-w-[200px]">
                             Soporta archivos de Binance, IBKR o nuestra plantilla genérica.
                         </p>
-                    </motion.div>
+                    </m.div>
                 )}
             </AnimatePresence>
         </div>

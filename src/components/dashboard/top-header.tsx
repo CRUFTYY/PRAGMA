@@ -8,7 +8,7 @@ import Link from 'next/link'
 import { Database } from '@/lib/database.types'
 import { useRouter, usePathname } from 'next/navigation'
 import { switchPortfolio, switchAssetClass, setHiddenClasses } from '@/app/actions'
-import { motion, AnimatePresence } from 'framer-motion'
+import { m, AnimatePresence } from 'framer-motion'
 import { useSettings, useLivePrices, useRates } from '@/context/price-context'
 import { processPortfolio, serializePositions } from '@/lib/finance'
 import { sileo as toast } from 'sileo'
@@ -329,7 +329,7 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, in
 
                     <AnimatePresence>
                         {isDropdownOpen && (
-                            <motion.div 
+                            <m.div 
                                 initial={{ opacity: 0, y: 8, scale: 0.96 }}
                                 animate={{ opacity: 1, y: 0, scale: 1 }}
                                 exit={{ opacity: 0, y: 8, scale: 0.96 }}
@@ -343,7 +343,7 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, in
 
                                 <div className="px-2 pb-2 space-y-0.5">
                                     {/* Todas las cuentas (Global) */}
-                                    <motion.button
+                                    <m.button
                                         onClick={() => handleSwitch(null)}
                                         aria-pressed={!activeId}
                                         whileTap={{ scale: 0.97 }}
@@ -360,13 +360,13 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, in
                                                 {formatValue(globalTotal)}
                                             </span>
                                         </div>
-                                    </motion.button>
+                                    </m.button>
 
                                     {portfolios.map(p => {
                                         const isActive = activeId === p.id
                                         const total = portfolioTotals[p.id] || 0
                                         return (
-                                            <motion.button
+                                            <m.button
                                                 key={p.id}
                                                 onClick={() => handleSwitch(p.id)}
                                                 aria-pressed={isActive}
@@ -384,7 +384,7 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, in
                                                         {formatValue(total)}
                                                     </span>
                                                 </div>
-                                            </motion.button>
+                                            </m.button>
                                         )
                                     })}
                                 </div>
@@ -424,7 +424,7 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, in
                                         Gestionar portafolios
                                     </Link>
                                 </div>
-                            </motion.div>
+                            </m.div>
                         )}
                     </AnimatePresence>
                 </div>
@@ -460,7 +460,7 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, in
                     {/* Notification Dropdown */}
                     <AnimatePresence>
                         {isNotifOpen && (
-                            <motion.div
+                            <m.div
                                 ref={notifRef}
                                 initial={{ opacity: 0, y: 10, scale: 0.95 }}
                                 animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -515,14 +515,14 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, in
                                         })}
                                     </div>
                                 )}
-                            </motion.div>
+                            </m.div>
                         )}
                     </AnimatePresence>
 
                     {/* Export Dropdown */}
                     <AnimatePresence>
                         {isExportOpen && (
-                            <motion.div 
+                            <m.div 
                                 ref={exportRef}
                                 initial={{ opacity: 0, y: 10, scale: 0.95 }}
                                 animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -576,7 +576,7 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, in
                                         <span className="text-micro text-zinc-500 leading-tight">Datos estructurados</span>
                                     </div>
                                 </button>
-                            </motion.div>
+                            </m.div>
                         )}
                     </AnimatePresence>
 

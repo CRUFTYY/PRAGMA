@@ -7,7 +7,7 @@ import Link from 'next/link'
 import { Database } from '@/lib/database.types'
 import { useRouter, usePathname } from 'next/navigation'
 import { switchPortfolio } from '@/app/actions'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 
 type Portfolio = Database['public']['Tables']['portfolios']['Row']
 
@@ -69,7 +69,7 @@ export function SidebarPortfolios({ initialActiveId = null }: SidebarPortfoliosP
 
             <div className="space-y-1">
                 {/* Global View Button */}
-                <motion.button
+                <m.button
                     whileTap={{ scale: 0.95 }}
                     onClick={() => handleSwitch(null)}
                     className={`w-full flex items-center justify-between group px-2 py-2 rounded-lg transition-colors duration-[var(--transition-base)] ${!activeId ? 'bg-[var(--tab-bg-active)] text-white shadow-[var(--tab-shadow-active)]' : 'hover:bg-[var(--btn-bg-hover)] text-[var(--text-secondary)]'}`}
@@ -82,12 +82,12 @@ export function SidebarPortfolios({ initialActiveId = null }: SidebarPortfoliosP
                             Global
                         </span>
                     </div>
-                </motion.button>
+                </m.button>
 
                 {portfolios.map(portfolio => {
                     const isActive = activeId === portfolio.id
                     return (
-                        <motion.button
+                        <m.button
                             key={portfolio.id}
                             whileTap={{ scale: 0.95 }}
                             onClick={() => handleSwitch(portfolio.id)}
@@ -102,7 +102,7 @@ export function SidebarPortfolios({ initialActiveId = null }: SidebarPortfoliosP
                                 </span>
                             </div>
                             <Settings className={`w-3 h-3 transition-opacity duration-[var(--transition-base)] hover:text-white ${isActive ? 'text-[var(--text-tertiary)] opacity-100' : 'text-[var(--text-tertiary)] opacity-0 group-hover:opacity-100'}`} />
-                        </motion.button>
+                        </m.button>
                     )
                 })}
 

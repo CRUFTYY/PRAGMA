@@ -1,6 +1,5 @@
 'use client'
 
-import { createClient } from '@/lib/supabase'
 import { useState } from 'react'
 import { MagneticWrapper } from '@/components/ui/magnetic-wrapper'
 
@@ -10,14 +9,15 @@ interface AuthButtonProps {
 }
 
 export default function AuthButton({ className, text }: AuthButtonProps) {
-    const supabase = createClient()
     const [loading, setLoading] = useState(false)
 
     const handleLogin = async () => {
         if (loading) return
         setLoading(true)
 
-        await supabase.auth.signInWithOAuth({
+        // Supabase se carga al hacer clic: no viaja en el JS inicial de la portada.
+        const { createClient } = await import('@/lib/supabase')
+        await createClient().auth.signInWithOAuth({
             provider: 'google',
             options: {
                 redirectTo: `${window.location.origin}/auth/callback`,

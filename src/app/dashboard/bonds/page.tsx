@@ -81,7 +81,7 @@ export default async function BondsPage() {
         : 58.4; // Fallback to a realistic default if no data
 
     return (
-        <div className="p-8 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+        <div className="p-8 space-y-8">
             <div className="flex flex-col gap-2">
                 <div className="flex items-center gap-3">
                     <div className="p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20">

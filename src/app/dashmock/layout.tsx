@@ -60,7 +60,8 @@ export default async function DashmockLayout({
                             Crear cuenta gratis
                         </Link>
                     </div>
-                    <div className="flex-1 p-4 md:p-8 space-y-8">
+                    {/* min-h: el footer arranca fuera de pantalla y no salta cuando cargan los widgets (CLS) */}
+                    <div className="flex-1 min-h-[100svh] p-4 md:p-8 space-y-8">
                         <div className="max-w-7xl mx-auto">
                             {children}
                         </div>

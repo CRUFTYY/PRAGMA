@@ -8,7 +8,8 @@ import { usePrices } from '@/context/price-context'
 import { AssetLogo } from '@/components/ui/asset-logo'
 import Decimal from 'decimal.js'
 import { cn } from '@/lib/utils'
-import { motion, AnimatePresence } from 'framer-motion'
+import { m, AnimatePresence } from 'framer-motion'
+import { transitions } from '@/lib/motion'
 
 interface SimulatorPanelProps {
     initialPositions: SerializedAssetPosition[]
@@ -79,7 +80,7 @@ export function SimulatorPanel({ initialPositions }: SimulatorPanelProps) {
             {/* Reserva espacio al final de la página para que el botón flotante no tape el último contenido */}
             <div aria-hidden="true" className="h-16" />
             <AnimatePresence>
-                <motion.button
+                <m.button
                     initial={{ scale: 0, opacity: 0 }}
                     animate={(!active && !isOpen) ? { scale: 1, opacity: 1 } : { scale: 0, opacity: 0, pointerEvents: 'none' }}
                     exit={{ scale: 0, opacity: 0 }}
@@ -96,17 +97,17 @@ export function SimulatorPanel({ initialPositions }: SimulatorPanelProps) {
                     title="Simular Escenarios"
                 >
                     <Rocket className="w-6 h-6" />
-                </motion.button>
+                </m.button>
             </AnimatePresence>
 
             <AnimatePresence>
                 {isOpen && (
-                    <motion.div
+                    <m.div
                         id="tour-sim-panel"
                         initial={{ y: 40, opacity: 0, scale: 0.95 }}
                         animate={{ y: 0, opacity: 1, scale: 1 }}
                         exit={{ y: 40, opacity: 0, scale: 0.95 }}
-                        transition={{ type: "spring", stiffness: 400, damping: 15 }}
+                        transition={transitions.spring}
                         className="fixed bottom-safe left-4 right-4 sm:left-auto sm:right-6 sm:w-[340px] bg-zinc-950 border border-white/10 rounded-3xl shadow-2xl z-50 overflow-hidden flex flex-col"
                     >
                         {/* Header */}
@@ -234,7 +235,7 @@ export function SimulatorPanel({ initialPositions }: SimulatorPanelProps) {
                         <div className="bg-sim-500/5 p-2 text-micro text-center text-sim-400/60 font-mono uppercase tracking-widest border-t border-sim-500/10">
                             Modo Simulación Activo
                         </div>
-                    </motion.div>
+                    </m.div>
                 )}
             </AnimatePresence>
         </>

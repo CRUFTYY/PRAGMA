@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useTransition, useEffect, useRef } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { m, AnimatePresence } from 'framer-motion'
 import { Loader2, RotateCcw, Save, Plus, Trash2, AlertTriangle, CheckCircle2, Eye } from 'lucide-react'
 import { toast } from 'sonner'
 import { TradingKPIs } from './trading-kpis'
@@ -182,9 +182,9 @@ export function TradingJournalView() {
                 <div className="h-px bg-white/[0.05] mt-5" />
             </div>
 
-            <AnimatePresence mode="wait">
+            <AnimatePresence mode="popLayout">
                 {!result ? (
-                    <motion.div
+                    <m.div
                         key="input"
                         initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                         className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-6"
@@ -252,9 +252,9 @@ export function TradingJournalView() {
                                 </div>
                             )}
                         </div>
-                    </motion.div>
+                    </m.div>
                 ) : (
-                    <motion.div key="results" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
+                    <m.div key="results" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
 
                         {/* Toolbar */}
                         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -308,7 +308,7 @@ export function TradingJournalView() {
                         {/* Save input */}
                         <AnimatePresence>
                             {showSaveInput && (
-                                <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+                                <m.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
                                     <div className="flex gap-2 pb-2">
                                         <input
                                             autoFocus
@@ -322,14 +322,14 @@ export function TradingJournalView() {
                                             Guardar
                                         </button>
                                     </div>
-                                </motion.div>
+                                </m.div>
                             )}
                         </AnimatePresence>
 
                         {/* Append panel */}
                         <AnimatePresence>
                             {showAppend && (
-                                <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+                                <m.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
                                     <div className="p-4 border border-white/[0.06] rounded-xl bg-white/[0.01] space-y-3">
                                         <div className="flex items-start justify-between gap-4">
                                             <div>
@@ -400,14 +400,14 @@ export function TradingJournalView() {
                                             </button>
                                         </div>
                                     </div>
-                                </motion.div>
+                                </m.div>
                             )}
                         </AnimatePresence>
 
                         <TradingKPIs stats={result.stats} advStats={result.advStats} />
                         <TradingCharts trades={result.trades} stats={result.stats} advStats={result.advStats} />
                         <TradingTable trades={result.trades} />
-                    </motion.div>
+                    </m.div>
                 )}
             </AnimatePresence>
         </div>

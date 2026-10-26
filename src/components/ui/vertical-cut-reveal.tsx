@@ -9,7 +9,8 @@ import {
   useRef,
   useState,
 } from "react"
-import { motion, Transition } from "framer-motion"
+import { m, Transition } from "framer-motion"
+import { transitions } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 interface TextProps {
@@ -43,13 +44,9 @@ const VerticalCutReveal = forwardRef<VerticalCutRevealRef, TextProps>(
     {
       children,
       reverse = false,
-      transition = {
-        type: "spring",
-        stiffness: 190,
-        damping: 22,
-      },
+      transition = transitions.spring,
       splitBy = "words",
-      staggerDuration = 0.2,
+      staggerDuration = 0.04,
       staggerFrom = "first",
       containerClassName,
       wordLevelClassName,
@@ -181,7 +178,7 @@ const VerticalCutReveal = forwardRef<VerticalCutRevealRef, TextProps>(
                   )}
                   key={charIndex}
                 >
-                  <motion.span
+                  <m.span
                     custom={previousCharsCount + charIndex}
                     initial="hidden"
                     animate={isAnimating ? "visible" : "hidden"}
@@ -195,7 +192,7 @@ const VerticalCutReveal = forwardRef<VerticalCutRevealRef, TextProps>(
                     className="inline-block"
                   >
                     {char}
-                  </motion.span>
+                  </m.span>
                 </span>
               ))}
               {wordObj.needsSpace && <span> </span>}

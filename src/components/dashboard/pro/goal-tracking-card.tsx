@@ -1,7 +1,8 @@
 'use client'
 
 import { useState, useCallback } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { m, AnimatePresence } from 'framer-motion'
+import { transitions } from '@/lib/motion'
 import { Target, Plus, Trash2, Check, Calendar, TrendingUp, AlertCircle, Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useSettings } from '@/context/price-context'
@@ -97,7 +98,7 @@ function CreateGoalForm({ onSubmit, onCancel }: {
     }
 
     return (
-        <motion.form
+        <m.form
             onSubmit={handleSubmit}
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
@@ -154,7 +155,7 @@ function CreateGoalForm({ onSubmit, onCancel }: {
                     </button>
                 </div>
             </div>
-        </motion.form>
+        </m.form>
     )
 }
 
@@ -180,8 +181,7 @@ function GoalItem({ goal, currentValueUSD, onDelete, privacyMode }: {
     }
 
     return (
-        <motion.div
-            layout
+        <m.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
@@ -227,14 +227,15 @@ function GoalItem({ goal, currentValueUSD, onDelete, privacyMode }: {
                     <span className="font-bold text-zinc-300">{formatAmt(goal.target_amount, privacyMode)}</span>
                 </div>
                 <div className="h-1.5 bg-zinc-800 rounded-full overflow-hidden">
-                    <motion.div
+                    <m.div
                         className={cn(
                             'h-full rounded-full',
                             isAchieved ? 'bg-emerald-500' : progress > 70 ? 'bg-blue-500' : 'bg-zinc-400'
                         )}
-                        initial={{ width: 0 }}
-                        animate={{ width: `${progress}%` }}
-                        transition={{ duration: 0.8, ease: 'easeOut' }}
+                        style={{ originX: 0 }}
+                        initial={{ scaleX: 0 }}
+                        animate={{ scaleX: Math.min(progress, 100) / 100 }}
+                        transition={transitions.base}
                     />
                 </div>
                 <p className="text-right text-micro text-zinc-500 mt-1 font-mono">{progress.toFixed(1)}%</p>
@@ -261,7 +262,7 @@ function GoalItem({ goal, currentValueUSD, onDelete, privacyMode }: {
                     </p>
                 </div>
             </div>
-        </motion.div>
+        </m.div>
     )
 }
 
@@ -310,7 +311,7 @@ export function GoalTrackingCard({ goals, currentValueUSD, onGoalCreate, onGoalD
                 {/* Goals list */}
                 <AnimatePresence mode="popLayout">
                     {goals.length === 0 && !showForm ? (
-                        <motion.div
+                        <m.div
                             key="empty"
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
@@ -319,7 +320,7 @@ export function GoalTrackingCard({ goals, currentValueUSD, onGoalCreate, onGoalD
                             <Target className="w-8 h-8 text-zinc-500 mx-auto mb-3" />
                             <p className="text-sm text-zinc-500 font-medium">Sin objetivos aún</p>
                             <p className="text-xs text-zinc-500 mt-1">Definí tu primer meta patrimonial</p>
-                        </motion.div>
+                        </m.div>
                     ) : (
                         goals.map(goal => (
                             <GoalItem

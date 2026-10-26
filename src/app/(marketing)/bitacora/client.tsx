@@ -1,6 +1,7 @@
 ﻿'use client'
 
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
+import { transitions } from '@/lib/motion'
 import { BookOpen, PenTool, CheckCircle, AlertTriangle, TrendingUp, Clock } from 'lucide-react'
 import AuthButton from '@/components/auth-button'
 import { AmbientGlow } from '@/components/ui/ambient-glow'
@@ -47,14 +48,6 @@ const process = [
     { step: '04', title: 'El tiempo te juzga', description: 'PRAGMA guarda todo. Después podés auditar si fuiste disciplinado o impulsivo.' },
 ]
 
-const fadeUp = {
-    hidden: { opacity: 0, y: 30 },
-    visible: (i: number) => ({
-        opacity: 1,
-        y: 0,
-        transition: { delay: i * 0.1, duration: 0.6, ease: [0.16, 1, 0.3, 1] as const },
-    }),
-}
 
 export default function BitacoraPage() {
     return (
@@ -63,10 +56,7 @@ export default function BitacoraPage() {
             <AmbientGlow placement="top-left" size={700} />
             <div className="max-w-5xl mx-auto relative z-10">
                 {/* Header */}
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                <div
                     className="text-center mb-20"
                 >
                     <div className="inline-flex items-center gap-2 text-orange-400 text-xs font-bold uppercase tracking-[0.2em] mb-6">
@@ -80,20 +70,15 @@ export default function BitacoraPage() {
                         La mayoría de los inversores pierden dinero no por falta de información,
                         sino por falta de disciplina. La Bitácora de Tesis te obliga a pensar antes de actuar.
                     </p>
-                </motion.div>
+                </div>
 
                 {/* Features Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-24">
                     {journalFeatures.map((feature, index) => {
                         const Icon = feature.icon
                         return (
-                            <motion.div
+                            <div
                                 key={index}
-                                custom={index}
-                                initial="hidden"
-                                whileInView="visible"
-                                viewport={{ once: true, margin: "-50px" }}
-                                variants={fadeUp}
                                 className={`${feature.bg} border ${feature.border} rounded-2xl p-8 hover:scale-[1.02] transition-transform duration-300`}
                             >
                                 <div className="flex items-start gap-4">
@@ -103,29 +88,24 @@ export default function BitacoraPage() {
                                         <p className="text-zinc-400 leading-relaxed text-sm">{feature.description}</p>
                                     </div>
                                 </div>
-                            </motion.div>
+                            </div>
                         )
                     })}
                 </div>
 
                 {/* Process Flow */}
-                <motion.div
+                <m.div
                     initial={{ opacity: 0 }}
                     whileInView={{ opacity: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.8 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={transitions.base}
                     className="mb-24"
                 >
                     <h2 className="text-2xl font-bold text-center mb-12">Cómo Funciona</h2>
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
                         {process.map((item, index) => (
-                            <motion.div
+                            <div
                                 key={index}
-                                custom={index}
-                                initial="hidden"
-                                whileInView="visible"
-                                viewport={{ once: true }}
-                                variants={fadeUp}
                                 className="relative text-center space-y-4"
                             >
                                 <div className="text-5xl font-black text-white/5">{item.step}</div>
@@ -134,17 +114,17 @@ export default function BitacoraPage() {
                                 {index < process.length - 1 && (
                                     <div className="hidden md:block absolute top-8 -right-3 w-6 h-px bg-white/10" />
                                 )}
-                            </motion.div>
+                            </div>
                         ))}
                     </div>
-                </motion.div>
+                </m.div>
 
                 {/* Warning Block */}
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
+                <m.div
+                    initial={{ opacity: 0, y: 16 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.6 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={transitions.base}
                     className="bg-orange-500/5 border border-orange-500/20 rounded-2xl p-8 mb-20 flex items-start gap-4"
                 >
                     <AlertTriangle className="w-6 h-6 text-orange-400 shrink-0 mt-1" />
@@ -155,14 +135,14 @@ export default function BitacoraPage() {
                             PRAGMA está diseñado para inversores que quieren separar la suerte de la habilidad.
                         </p>
                     </div>
-                </motion.div>
+                </m.div>
 
                 {/* CTA */}
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
+                <m.div
+                    initial={{ opacity: 0, y: 16 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.8 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={transitions.base}
                     className="text-center space-y-8"
                 >
                     <div className="border-t border-white/5 pt-12" />
@@ -175,7 +155,7 @@ export default function BitacoraPage() {
                     <div className="flex justify-center">
                         <AuthButton text="Comenzar Gratis" />
                     </div>
-                </motion.div>
+                </m.div>
             </div>
         </div>
     )

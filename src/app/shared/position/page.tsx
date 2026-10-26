@@ -2,7 +2,8 @@
 
 import { useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
+import { transitions } from '@/lib/motion'
 import { formatCurrency } from '@/lib/finance'
 
 import { Suspense } from 'react'
@@ -50,10 +51,10 @@ function SharedPositionContent() {
     return (
         <div className="flex items-center justify-center min-h-screen bg-app p-4 font-sans relative overflow-hidden">
             <AmbientGlow tone={isPositive ? 'brand' : 'danger'} placement="center" size={500} />
-            <motion.div 
+            <m.div 
                 initial={{ opacity: 0, scale: 0.95, y: 20 }} 
                 animate={{ opacity: 1, scale: 1, y: 0 }}
-                transition={{ duration: 0.5, ease: 'easeOut' }}
+                transition={transitions.base}
                 className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-br from-[#111] to-[#0a0a0a] p-8 md:p-10 shadow-2xl flex flex-col gap-8 w-full max-w-lg mb-20"
             >
                 {/* Logo PRAGMA Protagonista y Status minimizado */}
@@ -140,7 +141,7 @@ function SharedPositionContent() {
                         </>
                     )}
                 </div>
-            </motion.div>
+            </m.div>
         </div>
     )
 }

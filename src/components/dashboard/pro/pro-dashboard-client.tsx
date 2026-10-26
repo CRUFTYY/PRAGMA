@@ -1,7 +1,8 @@
 'use client'
 
 import { useState, useCallback, useEffect } from 'react'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
+import { stagger, transitions } from '@/lib/motion'
 import type { Transition } from 'framer-motion'
 import { Sparkles, Target, Calculator, Bell } from 'lucide-react'
 import { GoalTrackingCard, type Goal } from './goal-tracking-card'
@@ -14,7 +15,7 @@ interface ProDashboardClientProps {
     userId: string
 }
 
-const BASE_TRANSITION: Transition = { duration: 0.4, ease: 'easeOut' }
+const BASE_TRANSITION: Transition = transitions.base
 
 const fadeIn = { initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 } }
 
@@ -70,7 +71,7 @@ export function ProDashboardClient({ goals: initialGoals, userId }: ProDashboard
     return (
         <div className="space-y-8 pb-16">
             {/* Header */}
-            <motion.div {...fadeIn} transition={{ ...BASE_TRANSITION }} className="flex items-center gap-4">
+            <m.div {...fadeIn} transition={{ ...BASE_TRANSITION }} className="flex items-center gap-4">
                 <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
                     <Sparkles className="w-6 h-6 text-emerald-400" />
                 </div>
@@ -78,12 +79,12 @@ export function ProDashboardClient({ goals: initialGoals, userId }: ProDashboard
                     <h1 className="text-2xl font-black text-white tracking-tight">PRO Hub</h1>
                     <p className="text-sm text-zinc-400">Tus herramientas exclusivas de análisis patrimonial</p>
                 </div>
-            </motion.div>
+            </m.div>
 
             {/* Feature badges */}
-            <motion.div
+            <m.div
                 {...fadeIn}
-                transition={{ ...BASE_TRANSITION, delay: 0.05 }}
+                transition={{ ...BASE_TRANSITION, delay: stagger(1) }}
                 className="flex flex-wrap gap-2"
             >
                 {[
@@ -96,31 +97,31 @@ export function ProDashboardClient({ goals: initialGoals, userId }: ProDashboard
                         {label}
                     </span>
                 ))}
-            </motion.div>
+            </m.div>
 
             {/* Main grid */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <motion.div {...fadeIn} transition={{ ...BASE_TRANSITION, delay: 0.1 }}>
+                <m.div {...fadeIn} transition={{ ...BASE_TRANSITION, delay: stagger(2) }}>
                     <GoalTrackingCard
                         goals={goals}
                         currentValueUSD={currentNetWorth}
                         onGoalCreate={handleGoalCreate}
                         onGoalDelete={handleGoalDelete}
                     />
-                </motion.div>
+                </m.div>
 
-                <motion.div {...fadeIn} transition={{ ...BASE_TRANSITION, delay: 0.15 }}>
+                <m.div {...fadeIn} transition={{ ...BASE_TRANSITION, delay: stagger(3) }}>
                     <WhatIfCalculator
                         positions={emptyPositions}
                         currentNetWorth={currentNetWorth}
                     />
-                </motion.div>
+                </m.div>
             </div>
 
             {/* Coming soon */}
-            <motion.div
+            <m.div
                 {...fadeIn}
-                transition={{ ...BASE_TRANSITION, delay: 0.2 }}
+                transition={{ ...BASE_TRANSITION, delay: stagger(4) }}
                 className="p-5 rounded-2xl border border-dashed border-zinc-800 text-center"
             >
                 <Bell className="w-8 h-8 text-zinc-500 mx-auto mb-3" />
@@ -128,7 +129,7 @@ export function ProDashboardClient({ goals: initialGoals, userId }: ProDashboard
                 <p className="text-xs text-zinc-500 mt-1">
                     Configura alertas por valor total, concentración y drawdown — próximamente disponible en esta sección.
                 </p>
-            </motion.div>
+            </m.div>
         </div>
     )
 }

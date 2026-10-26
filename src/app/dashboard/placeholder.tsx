@@ -1,6 +1,6 @@
 'use client'
 
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { processPortfolio, formatCurrency } from '@/lib/finance'
 import { getBulkPrices } from '@/lib/prices'
 import { PortfolioList } from '@/components/dashboard/portfolio-list'

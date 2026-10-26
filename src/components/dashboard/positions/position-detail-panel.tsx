@@ -2,7 +2,8 @@
 
 import React, { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { motion, AnimatePresence } from 'framer-motion'
+import { m, AnimatePresence } from 'framer-motion'
+import { transitions } from '@/lib/motion'
 import { X, AlertTriangle, Target, History, Plus } from 'lucide-react'
 import { toast } from 'sonner'
 import { formatCurrency, SerializedAssetPosition, EnrichedTransaction } from '@/lib/finance'
@@ -206,7 +207,7 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
             {isOpen && (
                 <>
                     {/* Backdrop */}
-                    <motion.div 
+                    <m.div 
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
@@ -216,7 +217,7 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
                     />
 
                     {/* Side Panel */}
-                    <motion.div
+                    <m.div
                         ref={dialogRef}
                         role="dialog"
                         aria-modal="true"
@@ -224,7 +225,7 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
                         initial={{ x: '100%' }}
                         animate={{ x: 0 }}
                         exit={{ x: '100%' }}
-                        transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+                        transition={transitions.base}
                         className="fixed right-0 top-0 h-full w-full sm:w-[400px] pt-safe pb-safe bg-surface border-l border-white/[0.06] shadow-2xl z-50 flex flex-col overflow-y-auto"
                     >
                         <div className="p-6 flex-1 flex flex-col">
@@ -405,11 +406,11 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
                         {/* Sticky Bottom Actions */}
                         <div className="p-6 bg-surface border-t border-white/[0.06] mt-auto">
                             {!isHistorical && portfolioId !== 'global' && isClosing && (
-                                <motion.div 
-                                    initial={{ opacity: 0, height: 0, marginBottom: 0 }}
-                                    animate={{ opacity: 1, height: 'auto', marginBottom: 20 }}
-                                    exit={{ opacity: 0, height: 0, marginBottom: 0 }}
-                                    className="overflow-hidden"
+                                <m.div 
+                                    initial={{ opacity: 0, height: 0 }}
+                                    animate={{ opacity: 1, height: 'auto' }}
+                                    exit={{ opacity: 0, height: 0 }}
+                                    className="overflow-hidden pb-5"
                                 >
                                     <div className="bg-white/[0.03] border border-red-500/20 rounded-2xl p-4 flex flex-col gap-3 relative shadow-2xl">
                                         <div className="flex justify-between items-center mb-1">
@@ -492,16 +493,16 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
                                             </p>
                                         )}
                                     </div>
-                                </motion.div>
+                                </m.div>
                             )}
 
                             {/* Builder TP/SL colapsable */}
                             {!isHistorical && portfolioId !== 'global' && isOrdering && (
-                                <motion.div
-                                    initial={{ opacity: 0, height: 0, marginBottom: 0 }}
-                                    animate={{ opacity: 1, height: 'auto', marginBottom: 20 }}
-                                    exit={{ opacity: 0, height: 0, marginBottom: 0 }}
-                                    className="overflow-hidden"
+                                <m.div
+                                    initial={{ opacity: 0, height: 0 }}
+                                    animate={{ opacity: 1, height: 'auto' }}
+                                    exit={{ opacity: 0, height: 0 }}
+                                    className="overflow-hidden pb-5"
                                 >
                                     <OrderBuilder
                                         compact
@@ -529,16 +530,16 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
                                             {savingOrders ? 'Guardando…' : 'Guardar órdenes'}
                                         </button>
                                     </div>
-                                </motion.div>
+                                </m.div>
                             )}
 
                             {/* Agregar margen — sólo posiciones apalancadas abiertas */}
                             {!isHistorical && portfolioId !== 'global' && leverage > 1 && isAddingMargin && (
-                                <motion.div
-                                    initial={{ opacity: 0, height: 0, marginBottom: 0 }}
-                                    animate={{ opacity: 1, height: 'auto', marginBottom: 20 }}
-                                    exit={{ opacity: 0, height: 0, marginBottom: 0 }}
-                                    className="overflow-hidden"
+                                <m.div
+                                    initial={{ opacity: 0, height: 0 }}
+                                    animate={{ opacity: 1, height: 'auto' }}
+                                    exit={{ opacity: 0, height: 0 }}
+                                    className="overflow-hidden pb-5"
                                 >
                                     <div className="bg-white/[0.03] border border-emerald-500/20 rounded-2xl p-4 flex flex-col gap-3 shadow-2xl">
                                         <div className="flex justify-between items-center mb-1">
@@ -586,7 +587,7 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
                                             {savingMargin ? 'Agregando…' : 'Confirmar Margen'}
                                         </button>
                                     </div>
-                                </motion.div>
+                                </m.div>
                             )}
 
                             {!isHistorical && portfolioId !== 'global' && leverage > 1 && (
@@ -626,7 +627,7 @@ export function PositionDetailPanel({ position, portfolioId, isHistorical, histo
                             </div>
                         </div>
 
-                    </motion.div>
+                    </m.div>
                 </>
             )}
         </AnimatePresence>

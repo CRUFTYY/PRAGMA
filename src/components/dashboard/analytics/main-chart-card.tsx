@@ -1,7 +1,8 @@
 'use client'
 
 import { useState, useEffect, useTransition, useRef } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { m, AnimatePresence } from 'framer-motion'
+import { transitions } from '@/lib/motion'
 import { fetchAssetChartData, TimeRange } from '@/app/dashboard/analytics/actions'
 import { formatCurrency } from '@/lib/finance'
 
@@ -257,7 +258,7 @@ export function MainChartCard({ symbol, initialData, averageCost }: { symbol: st
                                 const p = validPrices[idx]
                                 const y = (height * 0.85) - (((p - minPrice) / rangePrice) * (height * 0.75))
                                 return (
-                                    <motion.div 
+                                    <m.div 
                                         key={`dynamic-label-${idx}-${i}`}
                                         initial={{ opacity: 0, x: -10 }}
                                         animate={{ opacity: 1, x: 0 }}
@@ -266,7 +267,7 @@ export function MainChartCard({ symbol, initialData, averageCost }: { symbol: st
                                         style={{ top: `${y}px`, transform: 'translateY(-50%)' }}
                                     >
                                         {formatCurrency(p)}
-                                    </motion.div>
+                                    </m.div>
                                 )
                             })}
                         </div>
@@ -311,13 +312,13 @@ export function MainChartCard({ symbol, initialData, averageCost }: { symbol: st
                         </defs>
                         {validPrices.length > 0 && width > 0 && height > 0 && (
                             <>
-                                <motion.path 
+                                <m.path 
                                     d={pathD}
                                     fill={`url(#${isPositive ? 'chartGradientPos' : 'chartGradientNeg'})`}
                                     initial={{ opacity: 0 }}
                                     animate={{ opacity: 1 }}
                                     key={`fill-${range}-${symbol}`}
-                                    transition={{ duration: 0.5 }}
+                                    transition={transitions.base}
                                 />
                                 <path 
                                     d={lineD}
@@ -401,7 +402,7 @@ export function MainChartCard({ symbol, initialData, averageCost }: { symbol: st
                     {/* Central Tooltip */}
                     <AnimatePresence>
                         {selection && (
-                            <motion.div 
+                            <m.div 
                                 initial={{ opacity: 0, scale: 0.95 }}
                                 animate={{ opacity: 1, scale: 1 }}
                                 exit={{ opacity: 0, scale: 0.95 }}
@@ -415,7 +416,7 @@ export function MainChartCard({ symbol, initialData, averageCost }: { symbol: st
                                 <div className="bg-[#0b0b0b] border border-emerald-400/50 rounded-lg px-2 md:px-3 py-1 md:py-2 shadow-[0_0_30px_rgba(0,0,0,0.8)] flex flex-row items-center justify-center whitespace-nowrap">
                                     {renderTooltipContent()}
                                 </div>
-                            </motion.div>
+                            </m.div>
                         )}
                     </AnimatePresence>
                 </div>

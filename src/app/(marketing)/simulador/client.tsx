@@ -1,6 +1,7 @@
 'use client'
 
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
+import { transitions } from '@/lib/motion'
 import { Shield, TrendingDown, Flame, Snowflake, BarChart3, AlertTriangle } from 'lucide-react'
 import AuthButton from '@/components/auth-button'
 import { AmbientGlow } from '@/components/ui/ambient-glow'
@@ -50,14 +51,6 @@ const features = [
     },
 ]
 
-const fadeUp = {
-    hidden: { opacity: 0, y: 30 },
-    visible: (i: number) => ({
-        opacity: 1,
-        y: 0,
-        transition: { delay: i * 0.12, duration: 0.6, ease: [0.16, 1, 0.3, 1] as const },
-    }),
-}
 
 export default function SimuladorPage() {
     return (
@@ -66,10 +59,7 @@ export default function SimuladorPage() {
             <AmbientGlow tone="danger" placement="top-right" size={700} />
             <div className="max-w-5xl mx-auto relative z-10">
                 {/* Header */}
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                <div
                     className="text-center mb-20"
                 >
                     <div className="inline-flex items-center gap-2 text-[var(--color-danger)] text-xs font-bold uppercase tracking-[0.2em] mb-6">
@@ -84,7 +74,7 @@ export default function SimuladorPage() {
                         ¿Qué pasa si Bitcoin cae un 50%? ¿Si el dólar se devalúa?
                         Proyectá el impacto de eventos macroeconómicos en tu patrimonio antes de que ocurran.
                     </p>
-                </motion.div>
+                </div>
 
                 {/* Scenarios (Interactive Cards) */}
                 <div className="space-y-4 mb-24">
@@ -92,13 +82,8 @@ export default function SimuladorPage() {
                     {scenarios.map((scenario, index) => {
                         const Icon = scenario.icon
                         return (
-                            <motion.div
+                            <div
                                 key={index}
-                                custom={index}
-                                initial="hidden"
-                                whileInView="visible"
-                                viewport={{ once: true, margin: "-50px" }}
-                                variants={fadeUp}
                                 className="bg-white/[0.02] border border-white/5 rounded-2xl p-6 md:p-8 hover:border-white/10 transition duration-300 group"
                             >
                                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -121,7 +106,7 @@ export default function SimuladorPage() {
                                         </div>
                                     </div>
                                 </div>
-                            </motion.div>
+                            </div>
                         )
                     })}
                 </div>
@@ -131,29 +116,24 @@ export default function SimuladorPage() {
                     {features.map((feature, index) => {
                         const Icon = feature.icon
                         return (
-                            <motion.div
+                            <div
                                 key={index}
-                                custom={index}
-                                initial="hidden"
-                                whileInView="visible"
-                                viewport={{ once: true, margin: "-50px" }}
-                                variants={fadeUp}
                                 className="bg-white/[0.02] border border-white/5 rounded-2xl p-8 hover:border-red-500/20 hover:bg-red-500/[0.02] transition duration-300"
                             >
                                 <Icon className="w-8 h-8 text-red-400 mb-4" />
                                 <h3 className="text-lg font-bold text-white mb-3">{feature.title}</h3>
                                 <p className="text-zinc-400 text-sm leading-relaxed">{feature.description}</p>
-                            </motion.div>
+                            </div>
                         )
                     })}
                 </div>
 
                 {/* CTA */}
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
+                <m.div
+                    initial={{ opacity: 0, y: 16 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.8 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={transitions.base}
                     className="text-center space-y-8"
                 >
                     <div className="border-t border-white/5 pt-12" />
@@ -166,7 +146,7 @@ export default function SimuladorPage() {
                     <div className="flex justify-center">
                         <AuthButton text="Comenzar Gratis" />
                     </div>
-                </motion.div>
+                </m.div>
             </div>
         </div>
     )

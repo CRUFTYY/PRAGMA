@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { motion, AnimatePresence } from 'framer-motion'
+import { m, AnimatePresence } from 'framer-motion'
+import { transitions } from '@/lib/motion'
 import { Cookie } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { CONSENT_OPEN_EVENT, readConsent, writeConsent } from '@/lib/consent'
@@ -62,11 +63,11 @@ export default function CookieBanner() {
     return (
         <AnimatePresence>
             {isVisible && (
-                <motion.div
+                <m.div
                     initial={{ y: 16, opacity: 0 }}
                     animate={{ y: 0, opacity: 1 }}
                     exit={{ y: 16, opacity: 0 }}
-                    transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                    transition={transitions.base}
                     // Posicionado con flex (no translate) porque framer-motion controla el transform
                     className={cn(
                         'fixed bottom-safe inset-x-4 md:inset-x-6 z-[100] pl-safe pr-safe flex pointer-events-none',
@@ -146,7 +147,7 @@ export default function CookieBanner() {
                             </div>
                         )}
                     </div>
-                </motion.div>
+                </m.div>
             )}
         </AnimatePresence>
     )

@@ -6,7 +6,8 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { closePositionAction, getMarketPriceAction } from '@/app/dashboard/positions/actions'
 import { SerializedAssetPosition, formatCurrency } from '@/lib/finance'
-import { motion, AnimatePresence } from 'framer-motion'
+import { m, AnimatePresence } from 'framer-motion'
+import { transitions } from '@/lib/motion'
 import { toast } from 'sonner'
 
 interface Props {
@@ -104,11 +105,11 @@ export function OperationToolbar({ symbol, position, portfolioId }: Props) {
             {/* Sell Panel — slides up above the toolbar */}
             <AnimatePresence>
                 {isSellOpen && position && (
-                    <motion.div
+                    <m.div
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: 'auto', opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
-                        transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+                        transition={transitions.spring}
                         className="overflow-hidden"
                     >
                         <div className="bg-[#111114] border border-red-500/15 rounded-2xl p-5 mb-3 relative">
@@ -207,7 +208,7 @@ export function OperationToolbar({ symbol, position, portfolioId }: Props) {
                                 </p>
                             )}
                         </div>
-                    </motion.div>
+                    </m.div>
                 )}
             </AnimatePresence>
         </>

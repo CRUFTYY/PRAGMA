@@ -1,7 +1,6 @@
 'use client'
 
 import React, { useState, useTransition } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
 import { Share2, Lock, Unlock, ArrowRight, Target, Eye, EyeOff } from 'lucide-react'
 import { formatCurrency, formatPrice, SerializedAssetPosition } from '@/lib/finance'
 import { cleanSymbol } from '@/lib/utils'
@@ -49,14 +48,12 @@ export const PositionCard = React.memo(function PositionCard({ position, portfol
                 : 0)
 
     return (
-        <motion.div 
-            initial={{ opacity: 0, scale: 0.95 }} 
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-            className="group relative flex flex-col overflow-hidden rounded-[24px] bg-surface border border-white/[0.04] p-5 shadow-2xl transition duration-500 hover:border-white/[0.08] hover:shadow-[0_8px_30px_rgb(0,0,0,0.8)]"
+        // Tarjeta repetida en lista: sin animación de entrada. Hover = borde + 1 px, sin sombra creciente.
+        <div
+            className="group relative flex flex-col overflow-hidden rounded-[24px] bg-surface border border-white/[0.04] p-5 shadow-2xl transition-[border-color,translate] duration-150 hover:border-white/[0.08] hover:-translate-y-px"
         >
             {/* Ambient Background Glows */}
-            <div className={`absolute -top-32 -right-32 w-64 h-64 rounded-full blur-[100px] opacity-20 mix-blend-screen transition-opacity duration-700 group-hover:opacity-30 ${isPositive ? 'bg-emerald-500' : 'bg-red-500'}`} />
+            <div data-ambient aria-hidden="true" className="absolute -top-32 -right-32 w-64 h-64 rounded-full opacity-20 transition-opacity duration-300 group-hover:opacity-30" style={{ background: `radial-gradient(circle, ${isPositive ? 'rgb(16 185 129 / 0.6)' : 'rgb(239 68 68 / 0.6)'}, transparent 70%)` }} />
             <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-white/[0.05] to-transparent" />
 
             {/* HEADER: Branding & Status */}
@@ -253,6 +250,6 @@ export const PositionCard = React.memo(function PositionCard({ position, portfol
                 isHistorical={isHistorical}
                 userName={userName}
             />
-        </motion.div>
+        </div>
     )
 })

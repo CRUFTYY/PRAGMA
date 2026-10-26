@@ -4,7 +4,8 @@ import { useState, useEffect } from 'react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Plus, Loader2, Search, X, PieChart, Info } from 'lucide-react'
 import { sileo as toast } from 'sileo'
-import { motion, AnimatePresence } from 'framer-motion'
+import { m, AnimatePresence } from 'framer-motion'
+import { transitions } from '@/lib/motion'
 import { useDebounce } from '@/hooks/use-debounce'
 import { AssetLogo } from '@/components/ui/asset-logo'
 import { useRouter } from 'next/navigation'
@@ -198,7 +199,7 @@ export function CreateFundModal({ children, onCreated, open: controlledOpen, onO
                             {/* Search Results Dropdown */}
                             <AnimatePresence>
                                 {query && (
-                                    <motion.div 
+                                    <m.div 
                                         initial={{ opacity: 0, y: -10 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         exit={{ opacity: 0, y: -10 }}
@@ -226,7 +227,7 @@ export function CreateFundModal({ children, onCreated, open: controlledOpen, onO
                                         ) : (
                                             <div className="text-center text-zinc-500 text-xs py-4">Sin resultados</div>
                                         )}
-                                    </motion.div>
+                                    </m.div>
                                 )}
                             </AnimatePresence>
                         </div>
@@ -244,20 +245,20 @@ export function CreateFundModal({ children, onCreated, open: controlledOpen, onO
                             
                             {/* Progress Bar */}
                             <div className="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden">
-                                <motion.div 
+                                <m.div 
                                     className={`h-full ${progressColor}`}
-                                    initial={{ width: 0 }}
-                                    animate={{ width: `${Math.min(totalWeight, 100)}%` }}
-                                    transition={{ duration: 0.3 }}
+                                    style={{ originX: 0 }}
+                                    initial={{ scaleX: 0 }}
+                                    animate={{ scaleX: Math.min(totalWeight, 100) / 100 }}
+                                    transition={transitions.base}
                                 />
                             </div>
 
                             <div className="space-y-2">
                                 <AnimatePresence mode="popLayout">
                                     {assets.map((asset, idx) => (
-                                        <motion.div
+                                        <m.div
                                             key={asset.symbol}
-                                            layout
                                             initial={{ opacity: 0, x: -20 }}
                                             animate={{ opacity: 1, x: 0 }}
                                             exit={{ opacity: 0, scale: 0.95 }}
@@ -287,7 +288,7 @@ export function CreateFundModal({ children, onCreated, open: controlledOpen, onO
                                                     <X className="w-4 h-4" />
                                                 </button>
                                             </div>
-                                        </motion.div>
+                                        </m.div>
                                     ))}
                                 </AnimatePresence>
                             </div>
@@ -296,7 +297,7 @@ export function CreateFundModal({ children, onCreated, open: controlledOpen, onO
 
                     {/* Info Warning if Not 100% */}
                     {assets.length > 0 && totalWeight !== 100 && (
-                        <motion.div 
+                        <m.div 
                             initial={{ opacity: 0, height: 0 }}
                             animate={{ opacity: 1, height: 'auto' }}
                             className="bg-blue-500/10 border border-blue-500/20 rounded-xl p-3 flex items-start gap-3"
@@ -305,7 +306,7 @@ export function CreateFundModal({ children, onCreated, open: controlledOpen, onO
                             <p className="text-xs text-blue-200">
                                 El peso total de los activos deber ser exactamente 100%. Te falta un <span className="font-bold">{(100 - totalWeight).toFixed(1)}%</span> por asignar.
                             </p>
-                        </motion.div>
+                        </m.div>
                     )}
                 </div>
 

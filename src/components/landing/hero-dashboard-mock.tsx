@@ -1,6 +1,6 @@
 'use client'
 
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { MetricCards } from '@/components/dashboard/metric-cards'
 import { StaticWidgetCard } from '@/components/dashboard/widgets/static-widget-card'
 import { AllocationChart } from '@/components/dashboard/allocation-chart'

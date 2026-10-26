@@ -158,7 +158,8 @@ export default async function DashboardLayout({
                     )}
                     <AlertManager />
                     <OrdersWatcher />
-                    <div id="tour-welcome" className="flex-1 p-4 md:p-[var(--space-8)] space-y-[var(--space-8)]">
+                    {/* min-h: el footer arranca fuera de pantalla y no salta cuando cargan los widgets (CLS) */}
+                    <div id="tour-welcome" className="flex-1 min-h-[100svh] p-4 md:p-[var(--space-8)] space-y-[var(--space-8)]">
                         <div className="max-w-[var(--content-max-width)] mx-auto">
                             {children}
                         </div>

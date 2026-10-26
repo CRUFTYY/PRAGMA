@@ -3,7 +3,8 @@
 import AuthButton from '@/components/auth-button'
 import dynamic from 'next/dynamic'
 import { Globe, Activity, Layers } from 'lucide-react'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
+import { reveal } from '@/lib/motion'
 import Link from 'next/link'
 import ShaderShowcase from '@/components/ui/hero'
 import PricingSection, { type PricingSectionProps } from '@/components/ui/pricing-section'
@@ -17,15 +18,8 @@ const StaticSimulatorMock = dynamic(() => import('@/components/landing/static-si
     loading: () => <div className="w-full h-[320px] bg-neutral-900/50 rounded-xl animate-pulse" />
 })
 
-const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const
-
 // Product visuals settle into place once; copy is visible immediately.
-const visualReveal = {
-    initial: { opacity: 0, y: 24 },
-    whileInView: { opacity: 1, y: 0 },
-    viewport: { once: true, margin: '-10%' },
-    transition: { duration: 0.7, ease: EASE_OUT_EXPO },
-}
+const visualReveal = reveal
 
 /** Soft colour pool behind a product visual — a gradient, not a blur filter. */
 function Glow({ color }: { color: string }) {
@@ -101,7 +95,7 @@ export default function LandingPage({ pricing }: { pricing?: Pick<PricingSection
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-                    <motion.div
+                    <m.div
                         {...visualReveal}
                         className="bg-black/40 border border-[var(--widget-border)] rounded-xl p-6 relative overflow-hidden hover:border-[var(--widget-border-hover)] transition-colors duration-300"
                     >
@@ -111,7 +105,7 @@ export default function LandingPage({ pricing }: { pricing?: Pick<PricingSection
                             <LiveFeedRow icon={Activity} label="Dólar Blue / MEP / CCL" status="live" />
                             <LiveFeedRow icon={Layers} label="Acciones & Bonos" status="delayed" />
                         </div>
-                    </motion.div>
+                    </m.div>
 
                     <div className="space-y-6">
                         <h3 className="text-3xl font-bold text-white tracking-tight">
@@ -129,7 +123,7 @@ export default function LandingPage({ pricing }: { pricing?: Pick<PricingSection
             </section>
 
             {/* Feature: Thesis Journal */}
-            <section id="thesis-journal" className="relative z-10 py-32 px-6 bg-white/[0.02] border-t border-white/5">
+            <section id="thesis-journal" className="cv-auto relative z-10 py-32 px-6 bg-white/[0.02] border-t border-white/5">
                 <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
                     <div className="space-y-6 order-2 md:order-1">
                         <h2 className="text-3xl font-bold text-white tracking-tight text-balance">
@@ -143,24 +137,24 @@ export default function LandingPage({ pricing }: { pricing?: Pick<PricingSection
                         </p>
                     </div>
 
-                    <motion.div {...visualReveal} className="order-1 md:order-2 relative">
+                    <m.div {...visualReveal} className="order-1 md:order-2 relative">
                         <Glow color="rgba(234, 88, 12, 0.18)" />
                         <div className="relative">
                             <StaticThesisMock />
                         </div>
-                    </motion.div>
+                    </m.div>
                 </div>
             </section>
 
             {/* Feature: Simulator */}
-            <section id="simulator" className="relative z-10 py-32 px-6 max-w-5xl mx-auto">
+            <section id="simulator" className="cv-auto relative z-10 py-32 px-6 max-w-5xl mx-auto">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
-                    <motion.div {...visualReveal} className="relative">
+                    <m.div {...visualReveal} className="relative">
                         <Glow color="rgba(220, 38, 38, 0.16)" />
                         <div className="relative">
                             <StaticSimulatorMock />
                         </div>
-                    </motion.div>
+                    </m.div>
 
                     <div className="space-y-6">
                         <h2 className="text-3xl font-bold text-white tracking-tight">
@@ -178,7 +172,7 @@ export default function LandingPage({ pricing }: { pricing?: Pick<PricingSection
             </section>
 
             {/* Privacy / Trust */}
-            <section className="relative z-10 py-24 px-6 border-y border-white/5 bg-surface">
+            <section className="cv-auto relative z-10 py-24 px-6 border-y border-white/5 bg-surface">
                 <div className="max-w-2xl mx-auto space-y-6 text-center">
                     <h2 className="text-3xl font-bold text-white">Confiá, pero verificá.</h2>
                     <p className="text-zinc-400 leading-relaxed">
@@ -202,7 +196,7 @@ export default function LandingPage({ pricing }: { pricing?: Pick<PricingSection
             <PricingSection {...pricing} />
 
             {/* Resources / Blog Section */}
-            <section className="relative z-10 py-20 border-t border-white/5 mt-4">
+            <section className="cv-auto relative z-10 py-20 border-t border-white/5 mt-4">
                 <div className="max-w-5xl mx-auto px-6">
                     <div className="flex items-center justify-between gap-4 mb-10">
                         <h2 className="text-2xl md:text-3xl font-black tracking-tight">Recursos para inversores</h2>
@@ -253,7 +247,7 @@ export default function LandingPage({ pricing }: { pricing?: Pick<PricingSection
             </section>
 
             {/* Footer CTA */}
-            <section className="relative z-10 py-20 border-t border-white/5 mt-20">
+            <section className="cv-auto relative z-10 py-20 border-t border-white/5 mt-20">
                 <div className="max-w-4xl mx-auto text-center px-6">
                     <h2 className="text-4xl md:text-5xl font-black tracking-[-0.03em] mb-8">
                         Recuperá el control.

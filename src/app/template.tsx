@@ -1,20 +1,17 @@
 'use client'
 
-import { motion } from 'framer-motion'
-import { usePathname } from 'next/navigation'
+import { useEffect } from 'react'
+
+// La primera carga se pinta tal cual: el contenido (y el LCP) es visible
+// desde el primer frame. Las navegaciones posteriores entran con un fundido
+// de opacidad de 150 ms en CSS (.page-enter), que el modo ligero desactiva.
+let hydrated = false
 
 export default function Template({ children }: { children: React.ReactNode }) {
-    const pathname = usePathname()
+    const animate = hydrated
+    useEffect(() => {
+        hydrated = true
+    }, [])
 
-    return (
-        <motion.div
-            key={pathname}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.8, ease: "circOut" }}
-        >
-            {children}
-        </motion.div>
-    )
+    return <div className={animate ? 'page-enter' : undefined}>{children}</div>
 }

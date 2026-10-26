@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, memo, useMemo } from 'react'
-import { Reorder, motion, Variants } from 'framer-motion'
+import { Reorder, m, Variants } from 'framer-motion'
 import { WidgetCard } from './widget-card'
 import { AssetsWidget } from './assets-widget'
 import { ChartsRowWidget } from './charts-row-widget'
@@ -49,9 +49,21 @@ const DEFAULT_ORDER = ['charts_row', 'assets', 'analysis', 'news']
 
 type AnalysisTab = 'benchmark' | 'projection' | 'stress' | 'alerts' | 'portfolios' | 'leaks' | 'allocator'
 
+const containerVariants: Variants = {
+    hidden: { opacity: 0 },
+    visible: { opacity: 1, transition: { staggerChildren: 0.04, delayChildren: 0.04 } },
+}
+
 export const DashboardGrid = memo(function DashboardGrid({ metricsData, allocationData, radarData, assetsData, currency, getRate, isDraggable, positions, extendedPrices, portfolioId }: DashboardGridProps) {
     const [order, setOrder] = useState(DEFAULT_ORDER)
     const [analysisTab, setAnalysisTab] = useState<AnalysisTab>('benchmark')
+    // Cada pestaña se monta la primera vez que se abre y después queda montada
+    // (conserva su estado). Montarlas todas al cargar costaba ~300 ms de JS en CPU lenta.
+    const [visitedTabs, setVisitedTabs] = useState<AnalysisTab[]>(['benchmark'])
+    const openTab = (tab: AnalysisTab) => {
+        setAnalysisTab(tab)
+        setVisitedTabs(prev => prev.includes(tab) ? prev : [...prev, tab])
+    }
 
     useEffect(() => {
         const saved = localStorage.getItem('pragma_dashboard_layout_v3')
@@ -70,16 +82,6 @@ export const DashboardGrid = memo(function DashboardGrid({ metricsData, allocati
         }
     }, [])
 
-    const containerVariants: Variants = {
-        hidden: { opacity: 0 },
-        visible: {
-            opacity: 1,
-            transition: {
-                staggerChildren: 0.1,
-                delayChildren: 0.3
-            }
-        }
-    }
 
     const handleReorder = (newOrder: string[]) => {
         setOrder(newOrder)
@@ -101,13 +103,14 @@ export const DashboardGrid = memo(function DashboardGrid({ metricsData, allocati
     }, [positions])
 
     return (
-        <motion.div
+        <m.div
             className="space-y-4"
             initial="hidden"
             animate="visible"
             variants={containerVariants}
         >
-            <Reorder.Group axis="y" values={order} onReorder={handleReorder} className="space-y-6">
+            {/* Los ítems son Reorder.Item (drag + layout, miden el DOM) solo en modo edición */}
+            <Reorder.Group as="div" axis="y" values={order} onReorder={handleReorder} className="space-y-6">
                 {order.map(id => {
                     if (id === 'charts_row') {
                         return (
@@ -123,7 +126,7 @@ export const DashboardGrid = memo(function DashboardGrid({ metricsData, allocati
 
                     if (id === 'assets') {
                         return (
-                            <WidgetCard key={id} id="tour-asset-breakdown" title="Desglose de Activos" subtitle="Real-Time" isDraggable={isDraggable} reorder={true}>
+                            <WidgetCard key={id} id="tour-asset-breakdown" title="Desglose de Activos" subtitle="Real-Time" isDraggable={isDraggable} reorder={isDraggable}>
                                 <AssetsWidget positions={assetsData} currency={currency} getRate={getRate} extendedPrices={extendedPrices} portfolioId={portfolioId} />
                             </WidgetCard>
                         )
@@ -131,16 +134,16 @@ export const DashboardGrid = memo(function DashboardGrid({ metricsData, allocati
 
                     if (id === 'analysis') {
                         return (
-                            <WidgetCard key={id} id="tour-analysis-section" title="Análisis" isDraggable={isDraggable} reorder={true}>
+                            <WidgetCard key={id} id="tour-analysis-section" title="Análisis" isDraggable={isDraggable} reorder={isDraggable}>
                                 {/* Tab Navigation — flat hierarchy, no nested tabs */}
                                 <div className="px-4 md:px-5 pt-4 md:pt-5">
                                     <div className="flex items-center gap-1 p-1 bg-zinc-900/60 rounded-lg overflow-x-auto" role="tablist" aria-label="Secciones de análisis">
                                         {analysisTabs.map(tab => (
-                                            <motion.button
+                                            <m.button
                                                 key={tab.key}
                                                 id={`tour-tab-${tab.key}`}
                                                 whileTap={{ scale: 0.95 }}
-                                                onClick={() => setAnalysisTab(tab.key)}
+                                                onClick={() => openTab(tab.key)}
                                                 role="tab"
                                                 aria-selected={analysisTab === tab.key}
                                                 className={`flex items-center gap-2 px-3 py-2 rounded-md text-micro font-bold uppercase tracking-wider transition-colors duration-[var(--transition-base)] whitespace-nowrap focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] ${analysisTab === tab.key
@@ -150,56 +153,70 @@ export const DashboardGrid = memo(function DashboardGrid({ metricsData, allocati
                                             >
                                                 {tab.icon}
                                                 {tab.label}
-                                            </motion.button>
+                                            </m.button>
                                         ))}
                                     </div>
                                 </div>
 
-                                {/* Tab Content — all rendered, hidden with CSS to preserve state */}
+                                {/* Tab Content — mounted on first visit, then hidden with CSS to preserve state */}
                                 <div className="p-4 md:p-5">
                                     <div role="tabpanel" style={{ display: analysisTab === 'benchmark' ? 'block' : 'none' }}>
-                                        <BenchmarkSection positions={positions} isWidget={true} />
+                                        {visitedTabs.includes('benchmark') && (<>
+                                            <BenchmarkSection positions={positions} isWidget={true} />
+                                        </>)}
                                     </div>
                                     <div role="tabpanel" style={{ display: analysisTab === 'projection' ? 'block' : 'none' }}>
-                                        <WealthProjection initialWealth={metricsData.netWorth} currency={currency} />
+                                        {visitedTabs.includes('projection') && (<>
+                                            <WealthProjection initialWealth={metricsData.netWorth} currency={currency} />
+                                        </>)}
                                     </div>
                                     <div role="tabpanel" style={{ display: analysisTab === 'stress' ? 'block' : 'none' }}>
-                                        <StressTest positions={positions} />
+                                        {visitedTabs.includes('stress') && (<>
+                                            <StressTest positions={positions} />
+                                        </>)}
                                     </div>
                                     <div role="tabpanel" style={{ display: analysisTab === 'leaks' ? 'block' : 'none' }}>
-                                        <div className="space-y-6">
-                                            <div className="flex items-center justify-between">
-                                                <h4 className="text-xs font-bold uppercase tracking-widest text-emerald-400">Análisis de Fugas</h4>
-                                                <Link href="/dashboard/leak-finder" className="text-micro font-bold uppercase tracking-widest text-zinc-500 hover:text-white transition-colors">
-                                                    Abrir Herramienta Full →
-                                                </Link>
+                                        {visitedTabs.includes('leaks') && (<>
+                                            <div className="space-y-6">
+                                                <div className="flex items-center justify-between">
+                                                    <h4 className="text-xs font-bold uppercase tracking-widest text-emerald-400">Análisis de Fugas</h4>
+                                                    <Link href="/dashboard/leak-finder" className="text-micro font-bold uppercase tracking-widest text-zinc-500 hover:text-white transition-colors">
+                                                        Abrir Herramienta Full →
+                                                    </Link>
+                                                </div>
+                                                <div className="p-8 rounded-2xl bg-emerald-500/5 border border-emerald-500/10 text-center space-y-4">
+                                                    <p className="text-sm text-zinc-400">
+                                                        Detecta gastos recurrentes que están erosionando tu riqueza a largo plazo. 
+                                                        ¿Sabías que $50/mes se convierten en <span className="text-white font-bold">$9,000</span> en 10 años?
+                                                    </p>
+                                                    <Link href="/dashboard/leak-finder" className="inline-block bg-emerald-500 text-black px-6 py-2 rounded-full text-micro font-black uppercase tracking-widest hover:bg-emerald-400 transition">
+                                                        Empezar Análisis
+                                                    </Link>
+                                                </div>
                                             </div>
-                                            <div className="p-8 rounded-2xl bg-emerald-500/5 border border-emerald-500/10 text-center space-y-4">
-                                                <p className="text-sm text-zinc-400">
-                                                    Detecta gastos recurrentes que están erosionando tu riqueza a largo plazo. 
-                                                    ¿Sabías que $50/mes se convierten en <span className="text-white font-bold">$9,000</span> en 10 años?
-                                                </p>
-                                                <Link href="/dashboard/leak-finder" className="inline-block bg-emerald-500 text-black px-6 py-2 rounded-full text-micro font-black uppercase tracking-widest hover:bg-emerald-400 transition">
-                                                    Empezar Análisis
-                                                </Link>
-                                            </div>
-                                        </div>
+                                        </>)}
                                     </div>
                                     <div role="tabpanel" style={{ display: analysisTab === 'alerts' ? 'block' : 'none' }}>
-                                        <AlertsWidget />
+                                        {visitedTabs.includes('alerts') && (<>
+                                            <AlertsWidget />
+                                        </>)}
                                     </div>
                                     <div role="tabpanel" style={{ display: analysisTab === 'portfolios' ? 'block' : 'none' }}>
-                                        <div className="space-y-4">
-                                            <div className="flex justify-end">
-                                                <Link href="/dashboard/portfolios/new" className="flex items-center gap-2 text-micro font-bold uppercase tracking-widest text-zinc-400 hover:text-white transition-colors border border-zinc-800 rounded px-2 py-1 hover:border-zinc-600">
-                                                    <Plus className="w-3 h-3" /> Crear
-                                                </Link>
+                                        {visitedTabs.includes('portfolios') && (<>
+                                            <div className="space-y-4">
+                                                <div className="flex justify-end">
+                                                    <Link href="/dashboard/portfolios/new" className="flex items-center gap-2 text-micro font-bold uppercase tracking-widest text-zinc-400 hover:text-white transition-colors border border-zinc-800 rounded px-2 py-1 hover:border-zinc-600">
+                                                        <Plus className="w-3 h-3" /> Crear
+                                                    </Link>
+                                                </div>
+                                                <PortfolioList hideHeader={true} />
                                             </div>
-                                            <PortfolioList hideHeader={true} />
-                                        </div>
+                                        </>)}
                                     </div>
                                     <div role="tabpanel" style={{ display: analysisTab === 'allocator' ? 'block' : 'none' }}>
-                                        <LiquidityAllocatorWidget positions={positions} />
+                                        {visitedTabs.includes('allocator') && (<>
+                                            <LiquidityAllocatorWidget positions={positions} />
+                                        </>)}
                                     </div>
                                 </div>
                             </WidgetCard>
@@ -208,7 +225,7 @@ export const DashboardGrid = memo(function DashboardGrid({ metricsData, allocati
 
                     if (id === 'news') {
                         return (
-                            <WidgetCard key={id} id="tour-news-feed" title="Noticias Relevantes" isDraggable={isDraggable} reorder={true}>
+                            <WidgetCard key={id} id="tour-news-feed" title="Noticias Relevantes" isDraggable={isDraggable} reorder={isDraggable}>
                                 <NewsWidget symbols={activeSymbols} />
                             </WidgetCard>
                         )
@@ -217,6 +234,6 @@ export const DashboardGrid = memo(function DashboardGrid({ metricsData, allocati
                     return null
                 })}
             </Reorder.Group>
-        </motion.div>
+        </m.div>
     )
 })

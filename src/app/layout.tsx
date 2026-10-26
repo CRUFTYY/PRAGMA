@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { Hanken_Grotesk, IBM_Plex_Mono } from 'next/font/google'
 import './globals.css'
 import { cn } from '@/lib/utils'
-import { Toaster } from 'sileo'
+import Toaster from '@/components/toaster'
 import 'sileo/styles.css'
 import CookieBanner from '@/components/cookie-banner'
 import ConsentScripts from '@/components/consent-scripts'
@@ -14,11 +14,15 @@ import ReferralTracker from '@/components/referral-tracker'
 const sans = Hanken_Grotesk({ subsets: ['latin'], display: 'swap', variable: '--font-hanken' })
 const mono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500', '600', '700'], display: 'swap', variable: '--font-plex-mono' })
 
-// Runs before first paint. Detects rendering without a real GPU (hardware
-// acceleration disabled, software WebGL, Save-Data, very low core count) and
-// marks <html> with .perf-lite so CSS/JS swap heavy effects for cheap ones.
-// Result is cached per session; localStorage 'pragma-perf' = 'lite'|'full' forces a mode.
-const perfProbe = `(function(){var d=document.documentElement;try{var f=localStorage.getItem('pragma-perf');var c=sessionStorage.getItem('pragma-perf-probe');var lite;if(f==='lite'||f==='full'){lite=f==='lite'}else if(c){lite=c==='lite'}else{lite=false;var cv=document.createElement('canvas');var g=cv.getContext('webgl',{failIfMajorPerformanceCaveat:true})||cv.getContext('experimental-webgl',{failIfMajorPerformanceCaveat:true});if(!g){lite=true}else{var e=g.getExtension('WEBGL_debug_renderer_info');var r=e?String(g.getParameter(e.UNMASKED_RENDERER_WEBGL)):'';if(/swiftshader|llvmpipe|softpipe|software|basic render|microsoft basic/i.test(r))lite=true;var l=g.getExtension('WEBGL_lose_context');if(l)l.loseContext()}var n=navigator;if(n.hardwareConcurrency&&n.hardwareConcurrency<=2)lite=true;if(n.connection&&n.connection.saveData)lite=true;sessionStorage.setItem('pragma-perf-probe',lite?'lite':'full')}if(lite)d.classList.add('perf-lite')}catch(x){}})();`
+// Runs before first paint and sets <html data-perf="lite|full">.
+// Lite when any strong signal holds: WebGL unavailable or software-rendered
+// (hardware acceleration off → SwiftShader/llvmpipe), prefers-reduced-motion,
+// Save-Data, or a weak device (≤2 cores or ≤2 GB). After load, a frame probe
+// measures ~500 ms of rAF; a median frame >20 ms (>18 ms on ≤4 cores/≤4 GB)
+// also switches to lite and is remembered for 7 days.
+// localStorage 'pragma-perf' = 'lite'|'full' is the manual override (Settings → Efectos).
+// window.__pragmaPerfAuto() recomputes the automatic verdict for the settings toggle.
+const perfProbe = `(function(){var d=document.documentElement,w=window,n=navigator;function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(x){return null}}function hard(){try{var c=sessionStorage.getItem('pragma-perf-probe');if(c)return c==='lite'}catch(x){}var lite=false;try{var cv=document.createElement('canvas');var g=cv.getContext('webgl',{failIfMajorPerformanceCaveat:true})||cv.getContext('experimental-webgl',{failIfMajorPerformanceCaveat:true});if(!g){lite=true}else{var e=g.getExtension('WEBGL_debug_renderer_info');var r=e?String(g.getParameter(e.UNMASKED_RENDERER_WEBGL)):'';if(/swiftshader|llvmpipe|softpipe|software|basic render|microsoft basic/i.test(r))lite=true;var l=g.getExtension('WEBGL_lose_context');if(l)l.loseContext()}}catch(x){lite=true}if((n.hardwareConcurrency&&n.hardwareConcurrency<=2)||(n.deviceMemory&&n.deviceMemory<=2))lite=true;if(n.connection&&n.connection.saveData)lite=true;if(w.matchMedia&&w.matchMedia('(prefers-reduced-motion: reduce)').matches)lite=true;try{sessionStorage.setItem('pragma-perf-probe',lite?'lite':'full')}catch(x){}return lite}function frames(){var f=ls('pragma-perf-frames');if(!f)return null;var p=f.split(':');if(Date.now()-Number(p[1])>6048e5){ls('pragma-perf-frames',null);return null}return p[0]==='lite'}function auto(){return hard()||frames()===true}w.__pragmaPerfAuto=auto;var pref=ls('pragma-perf');var lite=pref==='lite'||pref==='full'?pref==='lite':auto();d.dataset.perf=lite?'lite':'full';if(lite||pref||frames()!==null)return;var weak=(n.hardwareConcurrency&&n.hardwareConcurrency<=4)||(n.deviceMemory&&n.deviceMemory<=4);w.addEventListener('load',function(){setTimeout(function(){var t=[],last=0;function tick(now){if(last)t.push(now-last);last=now;if(t.length<30&&document.visibilityState==='visible')requestAnimationFrame(tick);else done()}function done(){if(t.length<20)return;t.sort(function(a,b){return a-b});var med=t[t.length>>1];var slow=med>(weak?18:20);ls('pragma-perf-frames',(slow?'lite':'full')+':'+Date.now());if(slow&&!ls('pragma-perf')){d.dataset.perf='lite';w.dispatchEvent(new Event('pragma:perf-change'))}}requestAnimationFrame(tick)},1000)})})();`
 
 export const viewport = {
     themeColor: '#050505',
@@ -158,10 +162,10 @@ export default function RootLayout({
                 <Providers>
                     <ReferralTracker />
                     {children}
+                    <CookieBanner />
                 </Providers>
                 <ConsentScripts />
-                <Toaster theme="dark" options={{ fill: "#0A0A0B" }} />
-                <CookieBanner />
+                <Toaster />
             </body>
         </html>
     )

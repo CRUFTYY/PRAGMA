@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { m, AnimatePresence } from 'framer-motion'
 import { ChevronDown, Check } from 'lucide-react'
 
 export function PortfolioFilter({ 
@@ -40,7 +40,7 @@ export function PortfolioFilter({
 
             <AnimatePresence>
                 {isOpen && (
-                    <motion.div 
+                    <m.div 
                         initial={{ opacity: 0, y: -5 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -5 }}
@@ -97,7 +97,7 @@ export function PortfolioFilter({
                                 </label>
                             </div>
                         </div>
-                    </motion.div>
+                    </m.div>
                 )}
             </AnimatePresence>
         </div>

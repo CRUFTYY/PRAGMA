@@ -20,7 +20,7 @@ export default async function TransactionsPage() {
         .order('name')
 
     return (
-        <div className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-700">
+        <div className="space-y-8">
             <div>
                 <h1 className="text-3xl font-bold text-white">Historial de Transacciones</h1>
                 <p className="text-zinc-500 mt-1">Registro completo de movimientos de capital.</p>

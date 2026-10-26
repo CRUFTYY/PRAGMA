@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { X, ArrowRight, Zap, BookOpen, Clock, Search, Loader2, Check, ChevronLeft, ArrowDown, ArrowUp, TrendingDown, TrendingUp, Plus, Trash2, Layers } from 'lucide-react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { m, AnimatePresence } from 'framer-motion'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
@@ -313,7 +313,7 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
 
     return (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-            <motion.div
+            <m.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
@@ -322,7 +322,7 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                 onClick={onClose}
             />
 
-            <motion.div
+            <m.div
                 ref={dialogRef}
                 role="dialog"
                 aria-modal="true"
@@ -332,9 +332,9 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                 exit={{ opacity: 0, scale: 0.95, y: 20 }}
                 className="relative w-full max-w-md bg-surface border border-white/10 rounded-2xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col"
             >
-                <AnimatePresence mode="wait" initial={false}>
+                <AnimatePresence mode="popLayout" initial={false}>
                     {view === 'menu' ? (
-                        <motion.div
+                        <m.div
                             key="menu"
                             initial={{ opacity: 0, x: -20 }}
                             animate={{ opacity: 1, x: 0 }}
@@ -393,9 +393,9 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                     <div className="absolute inset-0 bg-gradient-to-r from-sky-500/0 via-sky-500/0 to-sky-500/5 opacity-0 group-hover:opacity-100 rounded-xl transition-opacity pointer-events-none" />
                                 </button>
                             </div>
-                        </motion.div>
+                        </m.div>
                     ) : (
-                        <motion.div
+                        <m.div
                             key="quick"
                             initial={{ opacity: 0, x: 20 }}
                             animate={{ opacity: 1, x: 0 }}
@@ -463,7 +463,7 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                         {/* Search Results Dropdown */}
                                         <AnimatePresence>
                                             {isSearchOpen && (
-                                                <motion.div
+                                                <m.div
                                                     initial={{ opacity: 0, y: -4 }}
                                                     animate={{ opacity: 1, y: 0 }}
                                                     exit={{ opacity: 0, y: -4 }}
@@ -494,7 +494,7 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                                             </button>
                                                         ))
                                                     )}
-                                                </motion.div>
+                                                </m.div>
                                             )}
                                         </AnimatePresence>
                                     </div>
@@ -599,9 +599,9 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                     </button>
                                 </div>
 
-                                <AnimatePresence mode="wait">
+                                <AnimatePresence mode="popLayout">
                                     {batchMode ? (
-                                        <motion.div
+                                        <m.div
                                             key="batch"
                                             initial={{ opacity: 0, y: -4 }}
                                             animate={{ opacity: 1, y: 0 }}
@@ -620,7 +620,7 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                             <div className="space-y-1.5 max-h-44 overflow-y-auto pr-0.5">
                                                 <AnimatePresence initial={false}>
                                                     {lots.map((lot, idx) => (
-                                                        <motion.div
+                                                        <m.div
                                                             key={lot.id}
                                                             initial={{ opacity: 0, height: 0 }}
                                                             animate={{ opacity: 1, height: 'auto' }}
@@ -653,7 +653,7 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                                             >
                                                                 <Trash2 className="w-3 h-3" />
                                                             </button>
-                                                        </motion.div>
+                                                        </m.div>
                                                     ))}
                                                 </AnimatePresence>
                                             </div>
@@ -680,9 +680,9 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                                     </div>
                                                 )}
                                             </div>
-                                        </motion.div>
+                                        </m.div>
                                     ) : (
-                                        <motion.div
+                                        <m.div
                                             key="single"
                                             initial={{ opacity: 0, y: 4 }}
                                             animate={{ opacity: 1, y: 0 }}
@@ -715,7 +715,7 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                                     </span>
                                                 </div>
                                             )}
-                                        </motion.div>
+                                        </m.div>
                                     )}
                                 </AnimatePresence>
                             </div>
@@ -760,10 +760,10 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                     </button>
                                 )
                             })()}
-                        </motion.div>
+                        </m.div>
                     )}
                 </AnimatePresence>
-            </motion.div>
+            </m.div>
         </div>
     )
 }

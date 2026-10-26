@@ -192,7 +192,34 @@ npm run lint         # ESLint
 npm run db:push      # Sync schema sin migraciones (dev rápido)
 npm run db:migrate   # Migraciones formales con historial
 npm run db:generate  # Regenerar cliente Prisma tras cambios al schema
+npm run test:e2e     # Pruebas end-to-end, accesibilidad y reglas de rendimiento (requiere build)
+npm run perf         # Medición sin GPU + CPU 4x contra `next start -p 3100`
 ```
+
+### Rendimiento
+
+La app tiene que ir fluida con la aceleración por hardware desactivada. Las reglas (propiedades que se pueden animar, presets de Motion, efectos prohibidos y sus sustitutos, modo ligero) están en [`.claude/rules/performance.md`](./.claude/rules/performance.md). ESLint y `e2e/perf.spec.ts` las hacen cumplir.
+
+### Versiones
+
+El proyecto usa [Versionado Semántico](https://semver.org/lang/es/) y registra cada cambio en [`CHANGELOG.md`](./CHANGELOG.md):
+
+- **PATCH** (`1.1.1`): correcciones.
+- **MINOR** (`1.2.0`): funcionalidades o mejoras que no rompen nada.
+- **MAJOR** (`2.0.0`): cambios que rompen algo para el usuario o los datos.
+
+Para publicar una versión:
+
+```bash
+# 1. Pasar lo de "## [Sin publicar]" de CHANGELOG.md a una sección "## [X.Y.Z] - AAAA-MM-DD"
+#    y actualizar los enlaces de comparación del final del archivo.
+# 2. Subir la versión (crea el commit y el tag vX.Y.Z):
+npm version minor -m "release: v%s"     # o patch / major
+# 3. Publicar:
+git push --follow-tags
+```
+
+Al recibir el tag, el workflow `.github/workflows/release.yml` verifica que coincida con `package.json` y publica el GitHub Release con las notas de esa sección del changelog.
 
 ---
 

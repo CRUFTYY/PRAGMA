@@ -10,7 +10,7 @@ interface MagneticWrapperProps {
 /**
  * Pulls its child gently toward the cursor. Transform-only, one rAF per frame,
  * bounding box cached on enter (no layout reads while moving). Disabled for
- * touch input and for users who ask the OS to reduce motion.
+ * touch input, for users who ask the OS to reduce motion and in lite mode.
  */
 export function MagneticWrapper({ children, strength = 0.35 }: MagneticWrapperProps) {
     const magneticRef = useRef<HTMLSpanElement>(null)
@@ -20,6 +20,8 @@ export function MagneticWrapper({ children, strength = 0.35 }: MagneticWrapperPr
         if (!el) return
         if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+        // Efecto que sigue al cursor: fuera en modo ligero
+        if (document.documentElement.dataset.perf === 'lite') return
 
         let rect: DOMRect | null = null
         let frame = 0
@@ -44,7 +46,7 @@ export function MagneticWrapper({ children, strength = 0.35 }: MagneticWrapperPr
         }
         const onLeave = () => {
             rect = null
-            el.style.transition = 'transform 500ms cubic-bezier(0.16, 1, 0.3, 1)'
+            el.style.transition = 'transform 260ms cubic-bezier(0.2, 0, 0, 1)'
             targetX = 0
             targetY = 0
             schedule()

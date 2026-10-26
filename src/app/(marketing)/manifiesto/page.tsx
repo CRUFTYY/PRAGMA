@@ -1,6 +1,7 @@
 ﻿'use client'
 
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
+import { transitions } from '@/lib/motion'
 import { Shield, Brain, Eye, Target, Compass, Scale } from 'lucide-react'
 import AuthButton from '@/components/auth-button'
 import { AmbientGlow } from '@/components/ui/ambient-glow'
@@ -80,14 +81,6 @@ const foundationalReads = [
     },
 ]
 
-const fadeUp = {
-    hidden: { opacity: 0, y: 30 },
-    visible: (i: number) => ({
-        opacity: 1,
-        y: 0,
-        transition: { delay: i * 0.1, duration: 0.6, ease: [0.16, 1, 0.3, 1] as const },
-    }),
-}
 
 export default function ManifestoPage() {
     return (
@@ -96,10 +89,7 @@ export default function ManifestoPage() {
             <AmbientGlow placement="top-left" size={800} />
             <div className="max-w-4xl mx-auto relative z-10">
                 {/* Header */}
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                <div
                     className="text-center mb-20"
                 >
                     <div className="inline-flex items-center gap-2 text-emerald-400 text-xs font-bold uppercase tracking-[0.2em] mb-6">
@@ -113,33 +103,28 @@ export default function ManifestoPage() {
                         PRAGMA no es una app de finanzas más. Es un sistema de gobernanza de capital
                         construido sobre principios inquebrantables.
                     </p>
-                </motion.div>
+                </div>
 
                 {/* Epigraph */}
-                <motion.div
+                <m.div
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
-                    transition={{ delay: 0.3, duration: 1 }}
+                    transition={transitions.base}
                     className="border-l-2 border-emerald-500/40 pl-6 mb-20 max-w-2xl mx-auto"
                 >
                     <p className="text-xl md:text-2xl text-zinc-300 italic leading-relaxed">
                         &ldquo;El mercado es irracional. Tu estrategia no debería serlo.&rdquo;
                     </p>
                     <p className="text-sm text-zinc-500 mt-3 font-mono">— Principio fundador de PRAGMA</p>
-                </motion.div>
+                </m.div>
 
                 {/* Principles Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-20">
                     {principles.map((principle, index) => {
                         const Icon = principle.icon
                         return (
-                            <motion.div
+                            <div
                                 key={index}
-                                custom={index}
-                                initial="hidden"
-                                whileInView="visible"
-                                viewport={{ once: true, margin: "-50px" }}
-                                variants={fadeUp}
                                 className={`${principle.bg} border ${principle.border} rounded-2xl p-8 group hover:scale-[1.02] transition-transform duration-300`}
                             >
                                 <div className="flex items-start gap-4">
@@ -151,17 +136,17 @@ export default function ManifestoPage() {
                                         <p className="text-zinc-400 leading-relaxed text-sm">{principle.description}</p>
                                     </div>
                                 </div>
-                            </motion.div>
+                            </div>
                         )
                     })}
                 </div>
 
                 {/* Foundational Reads */}
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
+                <m.div
+                    initial={{ opacity: 0, y: 16 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: "-50px" }}
-                    transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={transitions.base}
                     className="mb-20"
                 >
                     <div className="border-t border-white/5 pt-16 mb-10">
@@ -175,14 +160,9 @@ export default function ManifestoPage() {
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         {foundationalReads.map((post, index) => (
-                            <motion.a
+                            <a
                                 key={post.href}
                                 href={post.href}
-                                custom={index}
-                                initial="hidden"
-                                whileInView="visible"
-                                viewport={{ once: true, margin: "-30px" }}
-                                variants={fadeUp}
                                 className={`group block border border-zinc-800 rounded-xl bg-zinc-950/50 p-5 transition duration-300 ${post.hoverBorder} hover:bg-zinc-900/40`}
                             >
                                 <span className={`text-xs font-semibold uppercase tracking-wider ${post.accent} mb-3 block`}>
@@ -194,17 +174,17 @@ export default function ManifestoPage() {
                                 <span className={`mt-4 inline-flex items-center gap-1 text-xs font-medium ${post.accent} opacity-0 group-hover:opacity-100 transition-opacity`}>
                                     Leer artículo <span className="group-hover:translate-x-0.5 transition-transform inline-block">→</span>
                                 </span>
-                            </motion.a>
+                            </a>
                         ))}
                     </div>
-                </motion.div>
+                </m.div>
 
                 {/* Closing CTA */}
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
+                <m.div
+                    initial={{ opacity: 0, y: 16 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.8 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={transitions.base}
                     className="text-center space-y-8"
                 >
                     <div className="border-t border-white/5 pt-12" />
@@ -223,7 +203,7 @@ export default function ManifestoPage() {
                             Ver planes y funcionalidades →
                         </a>
                     </div>
-                </motion.div>
+                </m.div>
             </div>
         </div>
     )

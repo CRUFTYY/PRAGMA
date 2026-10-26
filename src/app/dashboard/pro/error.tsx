@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { AlertCircle, RotateCcw } from 'lucide-react'
 
 export default function ProDashboardError({
@@ -18,7 +18,7 @@ export default function ProDashboardError({
 
     return (
         <div className="flex flex-col items-center justify-center min-h-[60vh] text-center px-4">
-            <motion.div
+            <m.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 className="bg-red-500/10 border border-red-500/20 rounded-2xl p-6 max-w-md w-full"
@@ -37,7 +37,7 @@ export default function ProDashboardError({
                     <RotateCcw className="w-4 h-4" />
                     Intentar nuevamente
                 </button>
-            </motion.div>
+            </m.div>
         </div>
     )
 }

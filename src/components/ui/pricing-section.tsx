@@ -8,7 +8,8 @@ import { TimelineContent } from "@/components/ui/timeline-animation"
 import { VerticalCutReveal } from "@/components/ui/vertical-cut-reveal"
 import { cn } from "@/lib/utils"
 import NumberFlow from "@number-flow/react"
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion"
+import { m, AnimatePresence, useReducedMotion } from "framer-motion"
+import { stagger, transitions } from "@/lib/motion"
 import { useRef, useState, useEffect } from "react"
 import { Check, Zap, Building2, Sparkles as SparklesIcon, Loader2, ChevronDown, ShieldCheck, X } from "lucide-react"
 import Link from "next/link"
@@ -38,10 +39,10 @@ const PricingSwitch = ({ onSwitch, discountPct }: { onSwitch: (value: string) =>
           )}
         >
           {selected === "0" && (
-            <motion.span
+            <m.span
               layoutId="pricing-switch"
               className="absolute inset-0 rounded-full border border-emerald-500/60 bg-gradient-to-t from-emerald-700 to-emerald-600"
-              transition={{ type: "spring", stiffness: 500, damping: 30 }}
+              transition={transitions.spring}
             />
           )}
           <span className="relative">Mensual</span>
@@ -56,10 +57,10 @@ const PricingSwitch = ({ onSwitch, discountPct }: { onSwitch: (value: string) =>
           )}
         >
           {selected === "1" && (
-            <motion.span
+            <m.span
               layoutId="pricing-switch"
               className="absolute inset-0 rounded-full border border-emerald-500/60 bg-gradient-to-t from-emerald-700 to-emerald-600"
-              transition={{ type: "spring", stiffness: 500, damping: 30 }}
+              transition={transitions.spring}
             />
           )}
           <span className="relative flex items-center gap-2">
@@ -78,13 +79,10 @@ const revealVariants = {
   visible: (i: number) => ({
     y: 0,
     opacity: 1,
-    transition: {
-      delay: i * 0.15,
-      duration: 0.5,
-    },
+    transition: { ...transitions.base, delay: stagger(i) },
   }),
   hidden: {
-    y: -16,
+    y: -12,
     opacity: 0,
   },
 }
@@ -131,7 +129,7 @@ function FaqItem({ q, a }: { q: string; a: string }) {
       </button>
       <AnimatePresence initial={false}>
         {open && (
-          <motion.div
+          <m.div
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
@@ -139,7 +137,7 @@ function FaqItem({ q, a }: { q: string; a: string }) {
             className="overflow-hidden"
           >
             <p className="text-sm text-zinc-500 leading-relaxed pb-4">{a}</p>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </div>
@@ -371,16 +369,11 @@ export default function PricingSection({
         <Heading className="text-4xl md:text-5xl font-black tracking-[-0.03em] text-white">
           <VerticalCutReveal
             splitBy="words"
-            staggerDuration={0.12}
+            staggerDuration={0.04}
             staggerFrom="first"
             reverse={true}
             containerClassName="justify-center flex-wrap"
-            transition={{
-              type: "spring",
-              stiffness: 250,
-              damping: 40,
-              delay: 0,
-            }}
+            transition={transitions.spring}
           >
             Gobernanza financiera para todos.
           </VerticalCutReveal>
@@ -447,9 +440,9 @@ export default function PricingSection({
               animationNum={2 + index}
               customVariants={revealVariants}
             >
-              <motion.div
-                whileHover={{ y: -4, scale: 1.01 }}
-                transition={{ type: "spring", stiffness: 300, damping: 25 }}
+              <m.div
+                whileHover={{ y: -4 }}
+                transition={transitions.spring}
                 className="h-full"
               >
                 <Card
@@ -594,7 +587,7 @@ export default function PricingSection({
                     </div>
                   </CardContent>
                 </Card>
-              </motion.div>
+              </m.div>
             </TimelineContent>
           )
         })}

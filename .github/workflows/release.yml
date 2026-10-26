@@ -1,0 +1,57 @@
+name: Release
+
+# Al empujar un tag vX.Y.Z publica un GitHub Release con la sección
+# correspondiente de CHANGELOG.md como notas. Ver "Versiones" en el README.
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Los tags anteriores al sistema de versiones (v1.0.0) no tienen CHANGELOG.md:
+      # su Release se publicó a mano y el workflow no hace nada.
+      - name: Comprobar CHANGELOG.md
+        id: check
+        run: |
+          if [ -f CHANGELOG.md ]; then echo "skip=false" >> "$GITHUB_OUTPUT"; else echo "skip=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Verificar que el tag coincide con package.json
+        if: steps.check.outputs.skip == 'false'
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          PKG="$(node -p "require('./package.json').version")"
+          if [ "$TAG" != "$PKG" ]; then
+            echo "El tag v$TAG no coincide con package.json ($PKG)"; exit 1
+          fi
+
+      - name: Extraer notas de CHANGELOG.md
+        if: steps.check.outputs.skip == 'false'
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          # Desde "## [X.Y.Z]" hasta la siguiente versión o los enlaces del final
+          awk -v h="## [$VERSION]" '
+            index($0, h) == 1 { found=1; next }
+            found && (/^## \[/ || /^\[[^]]+\]: /) { exit }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then
+            echo "CHANGELOG.md no tiene una sección para $VERSION"; exit 1
+          fi
+
+      - name: Publicar release
+        if: steps.check.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release edit "$GITHUB_REF_NAME" --notes-file notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag
+          fi

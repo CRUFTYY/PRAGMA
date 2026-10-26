@@ -1,7 +1,8 @@
 'use client'
 
 import React, { useRef, useState, useCallback } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { m, AnimatePresence } from 'framer-motion'
+import { transitions } from '@/lib/motion'
 import { X, Loader2, CheckCircle2 } from 'lucide-react'
 import { SerializedAssetPosition } from '@/lib/finance'
 import { ShareCard, CardVariant } from './share-card'
@@ -158,7 +159,7 @@ export function ShareCardModal({ isOpen, onClose, position, isHistorical, userNa
             {isOpen && (
                 <>
                     {/* ── Backdrop ──────────────────────────────────────────── */}
-                    <motion.div
+                    <m.div
                         key="sc-backdrop"
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
@@ -186,12 +187,12 @@ export function ShareCardModal({ isOpen, onClose, position, isHistorical, userNa
                     </div>
 
                     {/* ── Modal ─────────────────────────────────────────────── */}
-                    <motion.div
+                    <m.div
                         key="sc-modal"
                         initial={{ opacity: 0, scale: 0.90, y: 24 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.90, y: 24 }}
-                        transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                        transition={transitions.base}
                         className="fixed inset-0 z-50 flex items-center justify-center p-4"
                         onClick={onClose}
                         ref={dialogRef}
@@ -324,7 +325,7 @@ export function ShareCardModal({ isOpen, onClose, position, isHistorical, userNa
                                 </p>
                             </div>
                         </div>
-                    </motion.div>
+                    </m.div>
                 </>
             )}
         </AnimatePresence>

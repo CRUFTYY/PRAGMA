@@ -6,7 +6,6 @@ import { Menu, X, LayoutDashboard } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import AuthButton from '@/components/auth-button'
 import { usePathname } from 'next/navigation'
-import { createClient } from '@/lib/supabase'
 import type { User } from '@supabase/supabase-js'
 
 const menuItems = [
@@ -38,9 +37,19 @@ export function LandingNav() {
         return () => window.removeEventListener('keydown', onKey)
     }, [menuState])
 
+    // Sesión: Supabase se importa diferido, cuando el hilo principal queda libre
+    // tras la hidratación (fuera del JS inicial y de las tareas de carga).
     React.useEffect(() => {
-        const client = createClient()
-        client.auth.getUser().then(({ data }) => setUser(data.user ?? null))
+        let cancelled = false
+        const run = () => import('@/lib/supabase').then(({ createClient }) =>
+            createClient().auth.getUser().then(({ data }) => { if (!cancelled) setUser(data.user ?? null) }))
+        const idle = typeof requestIdleCallback === 'function'
+        const id = idle ? requestIdleCallback(run, { timeout: 1500 }) : setTimeout(run, 300)
+        return () => {
+            cancelled = true
+            if (idle) cancelIdleCallback(id as number)
+            else clearTimeout(id)
+        }
     }, [])
 
     return (

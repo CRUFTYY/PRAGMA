@@ -1,9 +1,22 @@
 'use client'
 
-import { MotionConfig } from 'framer-motion'
+import { LazyMotion, MotionConfig } from 'framer-motion'
+import { usePerfLiteConfig } from '@/hooks/use-perf-lite'
+import { transitions } from '@/lib/motion'
 
-// reducedMotion="user": every framer-motion animation in the app honours the
-// OS "Reduce motion" setting (transforms are skipped, opacity still fades).
+const loadFeatures = () => import('@/lib/motion-features').then((mod) => mod.default)
+
+// - LazyMotion: los componentes usan `m` y las features llegan en un chunk diferido.
+//   (`motion` está prohibido por lint; Reorder lo usa internamente y es la excepción.)
+// - reducedMotion="user": respeta "Reducir movimiento" del sistema.
+// - Modo ligero: "always" (sin transforms ni layout; quedan fundidos de opacidad cortos).
 export default function Providers({ children }: { children: React.ReactNode }) {
-    return <MotionConfig reducedMotion="user">{children}</MotionConfig>
+    const lite = usePerfLiteConfig()
+    return (
+        <LazyMotion features={loadFeatures}>
+            <MotionConfig reducedMotion={lite ? 'always' : 'user'} transition={lite ? transitions.fast : transitions.base}>
+                {children}
+            </MotionConfig>
+        </LazyMotion>
+    )
 }

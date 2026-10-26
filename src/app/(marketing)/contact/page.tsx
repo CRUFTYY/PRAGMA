@@ -4,7 +4,8 @@ import { useActionState, useEffect } from 'react'
 import { Mail, MapPin, Send, Loader2 } from 'lucide-react'
 import Link from 'next/link'
 import { sileo as toast } from 'sileo'
-import { motion, AnimatePresence } from 'framer-motion'
+import { m, AnimatePresence } from 'framer-motion'
+import { transitions } from '@/lib/motion'
 import { submitContactForm, ContactFormState } from './actions'
 import { AmbientGlow } from '@/components/ui/ambient-glow'
 
@@ -88,16 +89,16 @@ export default function ContactPage() {
                     <div className="bg-[var(--widget-bg)] border border-[var(--widget-border)] rounded-2xl p-8 relative overflow-hidden min-h-[480px]">
                         <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/5 blur-[50px] rounded-full pointer-events-none" />
 
-                        <AnimatePresence mode="wait">
+                        <AnimatePresence mode="popLayout">
                             {state.success ? (
-                                <motion.div
+                                <m.div
                                     key="success"
                                     initial={{ opacity: 0, scale: 0.95 }}
                                     animate={{ opacity: 1, scale: 1 }}
                                     className="flex flex-col items-center justify-center h-full absolute inset-0 text-center px-6"
                                 >
                                     {/* Flying Paper Plane SVG Animation */}
-                                    <motion.div
+                                    <m.div
                                         initial={{ x: -80, y: 80, opacity: 0, scale: 0.5 }}
                                         animate={{
                                             x: [0, 40, 200],
@@ -105,27 +106,27 @@ export default function ContactPage() {
                                             opacity: [0, 1, 0],
                                             scale: [0.5, 1, 0.8]
                                         }}
-                                        transition={{ duration: 2, ease: "easeInOut", times: [0, 0.4, 1] }}
+                                        transition={{ duration: 0.9, ease: "easeOut", times: [0, 0.4, 1] }}
                                         className="absolute pointer-events-none"
                                     >
                                         <svg width="64" height="64" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                             <path d="M22 2L11 13" stroke="#3b82f6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                                             <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="#3b82f6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="rgba(59,130,246,0.2)" />
                                         </svg>
-                                    </motion.div>
+                                    </m.div>
 
-                                    <motion.div
-                                        initial={{ opacity: 0, scale: 0.8 }}
+                                    <m.div
+                                        initial={{ opacity: 0, scale: 0.96 }}
                                         animate={{ opacity: 1, scale: 1 }}
-                                        transition={{ delay: 1.2, duration: 0.4 }}
+                                        transition={{ ...transitions.base, delay: 0.1 }}
                                         className="relative z-10 flex flex-col items-center mt-6"
                                     >
                                         {/* Drawing Checkmark SVG Animation */}
                                         <div className="w-16 h-16 rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center mb-6 shadow-[0_0_30px_rgba(59,130,246,0.2)]">
-                                            <motion.svg
+                                            <svg
                                                 width="32" height="32" viewBox="0 0 24 24" fill="none"
                                             >
-                                                <motion.path
+                                                <m.path
                                                     d="M20 6L9 17L4 12"
                                                     stroke="#3b82f6"
                                                     strokeWidth="3"
@@ -133,9 +134,9 @@ export default function ContactPage() {
                                                     strokeLinejoin="round"
                                                     initial={{ pathLength: 0 }}
                                                     animate={{ pathLength: 1 }}
-                                                    transition={{ delay: 1.5, duration: 0.6, ease: "easeOut" }}
+                                                    transition={{ delay: 0.2, duration: 0.3, ease: "easeOut" }}
                                                 />
-                                            </motion.svg>
+                                            </svg>
                                         </div>
                                         <h3 className="text-2xl font-bold mb-3 text-white tracking-tight">¡Mensaje enviado!</h3>
                                         <p className="text-zinc-400 max-w-xs leading-relaxed">
@@ -147,15 +148,15 @@ export default function ContactPage() {
                                         >
                                             Enviar otro mensaje
                                         </button>
-                                    </motion.div>
-                                </motion.div>
+                                    </m.div>
+                                </m.div>
                             ) : (
-                                <motion.div
+                                <m.div
                                     key="form"
                                     initial={{ opacity: 0 }}
                                     animate={{ opacity: 1 }}
-                                    exit={{ opacity: 0, scale: 0.95, filter: "blur(4px)" }}
-                                    transition={{ duration: 0.4 }}
+                                    exit={{ opacity: 0, scale: 0.98 }}
+                                    transition={transitions.exit}
                                 >
                                     <h3 className="text-xl font-medium mb-6">Envíanos un mensaje</h3>
                                     <form action={formAction} className="space-y-4">
@@ -228,7 +229,7 @@ export default function ContactPage() {
                                             <SubmitButton />
                                         </fieldset>
                                     </form>
-                                </motion.div>
+                                </m.div>
                             )}
                         </AnimatePresence>
                     </div>

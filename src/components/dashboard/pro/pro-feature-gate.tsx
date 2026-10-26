@@ -2,7 +2,8 @@
 
 import { useState, useRef } from 'react'
 import { Lock, Sparkles } from 'lucide-react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { m, AnimatePresence } from 'framer-motion'
+import { transitions } from '@/lib/motion'
 import { UpgradeModal } from './upgrade-modal'
 
 interface ProFeatureGateProps {
@@ -69,20 +70,20 @@ export function ProFeatureGate({
                 <div className="absolute inset-0 bg-gradient-to-b from-transparent via-black/30 to-black/70 pointer-events-none" />
 
                 {/* Lock Badge — centered, animated */}
-                <motion.div
+                <m.div
                     className="absolute inset-0 flex flex-col items-center justify-center gap-3"
                     initial={{ opacity: 0, scale: 0.92 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.35, ease: 'easeOut' }}
+                    transition={transitions.base}
                 >
                     {/* Gold lock icon with glow */}
-                    <motion.div
+                    <m.div
                         className="w-12 h-12 rounded-2xl bg-premium/15 border border-premium/40 flex items-center justify-center transition-shadow duration-300"
                         whileHover={{ scale: 1.1, rotate: -5 }}
-                        transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+                        transition={transitions.spring}
                     >
                         <Lock className="w-6 h-6 text-zinc-950" />
-                    </motion.div>
+                    </m.div>
 
                     {/* Label */}
                     <div className="text-center px-4">
@@ -95,16 +96,16 @@ export function ProFeatureGate({
 
                     {/* Hover CTA */}
                     <AnimatePresence>
-                        <motion.p
+                        <m.p
                             className="text-micro text-zinc-400 group-hover:text-white transition-colors"
                             initial={{ opacity: 0, y: 4 }}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.1 }}
+                            transition={{ ...transitions.base, delay: 0.04 }}
                         >
                             Clic para desbloquear →
-                        </motion.p>
+                        </m.p>
                     </AnimatePresence>
-                </motion.div>
+                </m.div>
             </div>
 
             <UpgradeModal open={upgradeOpen} onOpenChange={setUpgradeOpen} />

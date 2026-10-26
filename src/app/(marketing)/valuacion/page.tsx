@@ -1,6 +1,7 @@
 'use client'
 
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
+import { transitions } from '@/lib/motion'
 import { Zap, Globe, Activity, Layers, TrendingUp, DollarSign, BarChart3 } from 'lucide-react'
 import AuthButton from '@/components/auth-button'
 import { AmbientGlow } from '@/components/ui/ambient-glow'
@@ -58,14 +59,6 @@ const capabilities = [
     },
 ]
 
-const fadeUp = {
-    hidden: { opacity: 0, y: 30 },
-    visible: (i: number) => ({
-        opacity: 1,
-        y: 0,
-        transition: { delay: i * 0.12, duration: 0.6, ease: [0.16, 1, 0.3, 1] as const },
-    }),
-}
 
 export default function ValuacionPage() {
     return (
@@ -74,10 +67,7 @@ export default function ValuacionPage() {
             <AmbientGlow placement="top-right" size={700} />
             <div className="max-w-5xl mx-auto relative z-10">
                 {/* Header */}
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                <div
                     className="text-center mb-20"
                 >
                     <div className="inline-flex items-center gap-2 text-emerald-400 text-xs font-bold uppercase tracking-[0.2em] mb-6">
@@ -92,13 +82,13 @@ export default function ValuacionPage() {
                         Ya no hace falta entrar a 5 apps distintas para saber cuánto tenés.
                         Unificamos Cripto, Acciones, Inmuebles y Efectivo bajo una sola unidad de cuenta.
                     </p>
-                </motion.div>
+                </div>
 
                 {/* Live Feeds Panel */}
-                <motion.div
+                <m.div
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: 0.2, duration: 0.6, ease: 'backOut' }}
+                    transition={transitions.base}
                     className="bg-black/40 border border-white/5 rounded-2xl p-8 relative overflow-hidden mb-20 group hover:border-white/10 transition duration-500"
                 >
                     <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 via-transparent to-transparent opacity-50 group-hover:opacity-100 transition-opacity duration-500" />
@@ -107,12 +97,8 @@ export default function ValuacionPage() {
                         {feeds.map((feed, index) => {
                             const Icon = feed.icon
                             return (
-                                <motion.div
+                                <div
                                     key={index}
-                                    custom={index}
-                                    initial="hidden"
-                                    animate="visible"
-                                    variants={fadeUp}
                                     className="flex items-center justify-between p-4 rounded-xl hover:bg-white/5 transition-colors cursor-default"
                                 >
                                     <div className="flex items-center gap-4">
@@ -131,40 +117,35 @@ export default function ValuacionPage() {
                                         )}
                                         <span>{feed.status}</span>
                                     </div>
-                                </motion.div>
+                                </div>
                             )
                         })}
                     </div>
-                </motion.div>
+                </m.div>
 
                 {/* Capabilities */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-20">
                     {capabilities.map((cap, index) => {
                         const Icon = cap.icon
                         return (
-                            <motion.div
+                            <div
                                 key={index}
-                                custom={index}
-                                initial="hidden"
-                                whileInView="visible"
-                                viewport={{ once: true, margin: "-50px" }}
-                                variants={fadeUp}
                                 className="bg-white/[0.02] border border-white/5 rounded-2xl p-8 hover:border-emerald-500/20 hover:bg-emerald-500/[0.03] transition duration-300"
                             >
                                 <Icon className="w-8 h-8 text-emerald-400 mb-4" />
                                 <h3 className="text-lg font-bold text-white mb-3">{cap.title}</h3>
                                 <p className="text-zinc-400 text-sm leading-relaxed">{cap.description}</p>
-                            </motion.div>
+                            </div>
                         )
                     })}
                 </div>
 
                 {/* CTA */}
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
+                <m.div
+                    initial={{ opacity: 0, y: 16 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.8 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={transitions.base}
                     className="text-center space-y-8"
                 >
                     <div className="border-t border-white/5 pt-12" />
@@ -177,7 +158,7 @@ export default function ValuacionPage() {
                     <div className="flex justify-center">
                         <AuthButton text="Comenzar Gratis" />
                     </div>
-                </motion.div>
+                </m.div>
             </div>
         </div>
     )

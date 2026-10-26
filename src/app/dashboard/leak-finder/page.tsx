@@ -11,7 +11,7 @@ import {
   Clock,
   DollarSign
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import {
   Leak,
   Frequency,
@@ -132,9 +132,8 @@ export default function LeakFinderPage() {
               <div className="space-y-3">
                 <AnimatePresence mode="popLayout">
                   {leaks.map((l) => (
-                    <motion.div
+                    <m.div
                       key={l.id}
-                      layout
                       initial={{ opacity: 0, scale: 0.9 }}
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, scale: 0.9 }}
@@ -158,7 +157,7 @@ export default function LeakFinderPage() {
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
-                    </motion.div>
+                    </m.div>
                   ))}
                 </AnimatePresence>
                 {leaks.length === 0 && (

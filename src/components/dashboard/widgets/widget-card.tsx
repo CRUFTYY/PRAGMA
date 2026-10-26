@@ -2,7 +2,8 @@
 
 import { ReactNode } from 'react'
 import { GripVertical } from 'lucide-react'
-import { Reorder, useDragControls, DragControls, motion, Variants } from 'framer-motion'
+import { Reorder, useDragControls, DragControls, m, Variants } from 'framer-motion'
+import { transitions } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
 interface WidgetCardProps {
@@ -15,6 +16,12 @@ interface WidgetCardProps {
     isDraggable?: boolean
     reorder?: boolean // New prop to explicitly mark as part of a Reorder.Group
     dragControls?: DragControls
+}
+
+// Variants fuera del componente; spring firme del preset (se asienta en <300 ms).
+const itemVariants: Variants = {
+    hidden: { y: 12, opacity: 0 },
+    visible: { y: 0, opacity: 1, transition: transitions.spring },
 }
 
 export function WidgetCard({ 
@@ -32,22 +39,10 @@ export function WidgetCard({
     const controls = dragControls || internalControls
 
     // If it's not explicitly meant to be a reorder item (direct child of Reorder.Group), 
-    // render as a regular motion.div to prevent "Reorder.Item must be a child of Reorder.Group"
+    // render as a regular m.div to prevent "Reorder.Item must be a child of Reorder.Group"
     // and to avoid invalid HTML nesting (li inside li).
     const shouldRenderAsReorderItem = reorder
 
-    const itemVariants: Variants = {
-        hidden: { y: 20, opacity: 0 },
-        visible: {
-            y: 0,
-            opacity: 1,
-            transition: {
-                type: 'spring',
-                stiffness: 100,
-                damping: 20
-            }
-        }
-    }
 
     const cardClassName = cn(
         "group relative flex flex-col h-full bg-[var(--widget-bg)] border border-[var(--widget-border)] rounded-[var(--widget-radius)] overflow-hidden transition duration-[var(--transition-base)] select-none shadow-[var(--widget-shadow)] backdrop-blur-sm",
@@ -94,12 +89,13 @@ export function WidgetCard({
     if (shouldRenderAsReorderItem) {
         return (
             <Reorder.Item
+                as="div"
                 value={id}
                 id={id}
                 dragListener={false}
                 dragControls={controls}
                 layout={isDraggable ? true : undefined}
-                transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                transition={transitions.spring}
                 variants={itemVariants}
                 data-widget-card
                 className={cardClassName}
@@ -110,12 +106,12 @@ export function WidgetCard({
     }
 
     return (
-        <motion.div
+        <m.div
             variants={itemVariants}
             data-widget-card
             className={cardClassName}
         >
             {layoutContent}
-        </motion.div>
+        </m.div>
     )
 }

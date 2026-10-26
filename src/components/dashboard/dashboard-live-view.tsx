@@ -12,7 +12,7 @@ import { NotificationBell } from '@/components/layout/notification-bell'
 import { useDebounce } from '@/hooks/use-debounce'
 import { usePortfolioMetrics } from '@/hooks/use-portfolio-metrics'
 import { usePortfolioVariations } from '@/hooks/use-portfolio-variations'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { MagneticWrapper } from '@/components/ui/magnetic-wrapper'
 
 const DashboardGrid = dynamic(
@@ -146,7 +146,7 @@ export function DashboardLiveView({ initialPositions, transactions, portfolioNam
     }
 
     return (
-        <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700 pb-24" suppressHydrationWarning>
+        <div className="space-y-6 pb-24" suppressHydrationWarning>
             {/* Hidden PDF Report Payload Template */}
             <PdfReportTemplate
                 netWorth={netWorth.toNumber()}

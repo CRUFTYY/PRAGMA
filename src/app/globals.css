@@ -631,44 +631,121 @@
 }
 
 /* ═══════════════════════════════════════════════════════════
+   PAGE TRANSITION — client navigations only (see app/template.tsx)
+   ═══════════════════════════════════════════════════════════ */
+@keyframes page-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.page-enter {
+  animation: page-in 150ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Secciones largas bajo el pliegue: el navegador no las maqueta ni pinta
+   hasta que se acercan al viewport. El tamaño intrínseco reserva su alto. */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
+
+/* tw-animate-css (animate-in / animate-out): entradas y salidas de 260 ms como
+   máximo en toda la app, aunque el componente pida duration-500/700. */
+.animate-in,
+.animate-out {
+  animation-duration: min(var(--tw-animation-duration, var(--tw-duration, 150ms)), 260ms);
+}
+
+/* ═══════════════════════════════════════════════════════════
    PERFORMANCE — LITE RENDERING MODE
-   <html class="perf-lite"> is set before first paint by the inline probe
-   in app/layout.tsx when the browser renders without a real GPU
-   (hardware acceleration off, SwiftShader/llvmpipe, Save-Data, ≤2 cores).
-   Everything here keeps the design intact and swaps only effects that
-   repaint large areas on the CPU every frame.
+   <html data-perf="lite"> is set before first paint by the inline probe in
+   app/layout.tsx when the browser renders without a real GPU (hardware
+   acceleration off → CPU raster + CPU compositing), on Save-Data,
+   reduce-motion, weak devices, or when measured frames are slow. Also
+   selectable in Settings → Efectos.
+   Rule: keep the design, swap only what repaints large areas on the CPU.
+   Cheap feedback (colour changes, presses, short fades) stays.
    ═══════════════════════════════════════════════════════════ */
 
-/* Live backdrop blur on sticky/fixed layers is re-rendered on every
-   scroll frame; replace it with a near-opaque surface. */
-.perf-lite :is(.sticky, .fixed)[class*="backdrop-blur"],
-.perf-lite [data-sticky-glass] {
+/* 1 · Backdrop blur → near-opaque surface + the element's own border.
+   Sticky/fixed layers and scrims get an explicit surface colour; in-flow
+   glass cards keep their translucent tint, which over the near-black app
+   background reads the same. */
+[data-perf="lite"] [class*="backdrop-blur"],
+[data-perf="lite"] [class*="backdrop-filter"],
+[data-perf="lite"] [data-sticky-glass] {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
-  background-color: rgb(5 5 5 / 0.94) !important;
 }
-
-/* Modal scrims: darker scrim instead of blurring the whole page */
-.perf-lite .fixed.inset-0[class*="backdrop-blur"] {
+[data-perf="lite"] :is(.sticky, .fixed)[class*="backdrop-blur"]:not(.inset-0),
+[data-perf="lite"] [data-sticky-glass] {
+  background-color: rgb(5 5 5 / 0.95) !important;
+}
+[data-perf="lite"] .fixed.inset-0[class*="backdrop-blur"] {
   background-color: rgb(0 0 0 / 0.78) !important;
 }
-
-/* Decorative ambient glows: huge blur filters on absolutely positioned
-   blobs. Content blurs (e.g. privacy mode) are inline, so they stay. */
-.perf-lite [data-ambient],
-.perf-lite :is([class^="blur-"], [class*=" blur-"]):where(.absolute, .fixed),
-.perf-lite .animate-ping {
-  display: none !important;
-}
-
-.perf-lite .overlay-blur::after {
+[data-perf="lite"] .overlay-blur::after {
   backdrop-filter: none;
   background: rgba(0, 0, 0, 0.6);
 }
 
-/* Skeleton pulses breathe slower (fewer repaints); spinners untouched */
-.perf-lite .animate-pulse {
+/* 2 · Decorative blur filters (glows, orbs) → gone. Content blurs such as
+   privacy masks are inline styles or small text and stay. */
+[data-perf="lite"] [data-ambient],
+[data-perf="lite"] :is([class^="blur-"], [class*=" blur-"]):where(.absolute, .fixed),
+[data-perf="lite"] .animate-ping {
+  display: none !important;
+}
+
+/* 3 · Large, layered or coloured shadows → one small shadow. Overriding the
+   Tailwind variable keeps rings (focus) and shadow colours intact. */
+[data-perf="lite"] :is([class*="shadow-xl"], [class*="shadow-2xl"], [class*="shadow-lg"], [class*="shadow-[0"]) {
+  --tw-shadow: 0 1px 2px var(--tw-shadow-color, rgb(0 0 0 / 0.4)) !important;
+}
+[data-perf="lite"] [class*="drop-shadow"] {
+  --tw-drop-shadow: none !important;
+  filter: none !important;
+}
+[data-perf="lite"] [class*="text-shadow"],
+[data-perf="lite"] [class*="text-glow"] {
+  text-shadow: none !important;
+}
+
+/* 4 · Motion budget: transitions stay but finish in ≤150 ms; loops that
+   only decorate stop. Spinners keep turning (they mean "working"). */
+[data-perf="lite"] [class*="duration-"],
+[data-perf="lite"] [class*="delay-"] {
+  transition-duration: 150ms !important;
+  transition-delay: 0s !important;
+}
+[data-perf="lite"] .animate-pulse {
   animation-duration: 2.4s;
+}
+[data-perf="lite"] [data-sk-beam] {
+  animation: none !important;
+  opacity: 0;
+}
+[data-perf="lite"] .animate-bounce {
+  animation: none !important;
+}
+[data-perf="lite"] .page-enter {
+  animation: none;
+}
+/* Entradas de tw-animate-css: solo fundido corto, sin desplazamiento ni escala */
+[data-perf="lite"] :is(.animate-in, .animate-out) {
+  --tw-enter-translate-x: 0;
+  --tw-enter-translate-y: 0;
+  --tw-enter-scale: 1;
+  --tw-enter-rotate: 0;
+  --tw-exit-translate-x: 0;
+  --tw-exit-translate-y: 0;
+  --tw-exit-scale: 1;
+  --tw-exit-rotate: 0;
+  animation-duration: 150ms;
+}
+
+/* 5 · Mix-blend is composited per pixel on the CPU */
+[data-perf="lite"] [class*="mix-blend"] {
+  mix-blend-mode: normal !important;
 }
 
 /* ═══════════════════════════════════════════════════════════

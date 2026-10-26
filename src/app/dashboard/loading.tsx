@@ -2,7 +2,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 
 export default function DashboardLoading() {
     return (
-        <div className="space-y-8 animate-in fade-in duration-500">
+        <div className="space-y-8">
             <div className="flex justify-between items-end border-b border-white/10 pb-6">
                 <div className="space-y-2">
                     <Skeleton className="h-10 w-64" />

@@ -39,6 +39,7 @@ function SkeletonBlock({ className, delay = 0 }: SkeletonBlockProps) {
             )}
         >
             <div
+                data-sk-beam
                 className="absolute inset-0 bg-gradient-to-r from-transparent via-white/[0.055] to-transparent"
                 style={{
                     animation: 'sk-shine 2.6s ease-in-out infinite',

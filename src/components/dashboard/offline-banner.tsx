@@ -2,7 +2,7 @@
 
 import { useSettings } from '@/context/price-context'
 import { WifiOff } from 'lucide-react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { m, AnimatePresence } from 'framer-motion'
 import { useEffect, useState } from 'react'
 
 export function OfflineBanner() {
@@ -22,7 +22,7 @@ export function OfflineBanner() {
     return (
         <AnimatePresence>
             {show && (
-                <motion.div
+                <m.div
                     initial={{ height: 0, opacity: 0 }}
                     animate={{ height: 'auto', opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }}
@@ -32,7 +32,7 @@ export function OfflineBanner() {
                         <WifiOff className="w-4 h-4" />
                         <span>Mercados en vivo inaccesibles en este momento. Estás visualizando los últimos precios conocidos en caché.</span>
                     </div>
-                </motion.div>
+                </m.div>
             )}
         </AnimatePresence>
     )

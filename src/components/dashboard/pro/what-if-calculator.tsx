@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useMemo, useCallback } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { m, AnimatePresence } from 'framer-motion'
 import { Calculator, TrendingUp, TrendingDown, Plus, X, ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useRates, useSettings } from '@/context/price-context'
@@ -229,9 +229,8 @@ export function WhatIfCalculator({ positions, currentNetWorth, className }: What
                     {scenarios.map(s => {
                         const isPositive = s.changePercent >= 0
                         return (
-                            <motion.div
+                            <m.div
                                 key={s.id}
-                                layout
                                 initial={{ opacity: 0, x: -8 }}
                                 animate={{ opacity: 1, x: 0 }}
                                 exit={{ opacity: 0, x: 8 }}
@@ -255,7 +254,7 @@ export function WhatIfCalculator({ positions, currentNetWorth, className }: What
                                 >
                                     <X className="w-3.5 h-3.5" />
                                 </button>
-                            </motion.div>
+                            </m.div>
                         )
                     })}
                 </AnimatePresence>
@@ -263,7 +262,7 @@ export function WhatIfCalculator({ positions, currentNetWorth, className }: What
                 {/* Impact summary */}
                 <AnimatePresence>
                     {impact && (
-                        <motion.div
+                        <m.div
                             initial={{ opacity: 0, y: 8 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0 }}
@@ -305,7 +304,7 @@ export function WhatIfCalculator({ positions, currentNetWorth, className }: What
                                     </p>
                                 </div>
                             </div>
-                        </motion.div>
+                        </m.div>
                     )}
                 </AnimatePresence>
 

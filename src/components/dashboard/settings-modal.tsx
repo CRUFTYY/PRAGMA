@@ -7,7 +7,8 @@ import {
     CheckSquare, Download, Loader2, Eye, EyeOff, AlertTriangle, Building2,
     DollarSign, TrendingUp, Scale, Zap, Archive, CreditCard, Clock, FileText
 } from 'lucide-react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { m, AnimatePresence } from 'framer-motion'
+import { EffectsSetting } from '@/components/dashboard/effects-setting'
 import {
     toggleTelemetry, deleteAccount, cancelSubscription,
     updateRiskProfile, toggleBackup, fetchPaymentHistory
@@ -411,13 +412,13 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
 
     return (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-            <motion.div
+            <m.div
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                 className="absolute inset-0 bg-black/60 backdrop-blur-sm"
                 onClick={onClose}
             />
 
-            <motion.div
+            <m.div
                 ref={dialogRef}
                 role="dialog"
                 aria-modal="true"
@@ -465,10 +466,10 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                         <X className="w-5 h-5" />
                     </button>
 
-                    <AnimatePresence mode="wait">
+                    <AnimatePresence mode="popLayout">
                         {/* ─── GENERAL ─── */}
                         {activeTab === 'general' && (
-                            <motion.div key="general" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} className="space-y-8 max-w-xl">
+                            <m.div key="general" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} className="space-y-8 max-w-xl">
                                 <div>
                                     <h3 className="text-2xl font-black text-white mb-2">Ajustes Generales</h3>
                                     <p className="text-sm text-zinc-400">Personaliza la experiencia y privacidad de PRAGMA.</p>
@@ -510,6 +511,9 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                             </select>
                                         </div>
                                     </div>
+
+                                    {/* Visual effects (lite / full rendering) */}
+                                    <EffectsSetting />
 
                                     {/* Risk Profile */}
                                     <div className="bg-white/[0.02] border border-white/5 rounded-2xl p-5">
@@ -594,12 +598,12 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                         </div>
                                     </div>
                                 </div>
-                            </motion.div>
+                            </m.div>
                         )}
 
                         {/* ─── SUBSCRIPTION ─── */}
                         {activeTab === 'subscription' && (
-                            <motion.div key="subscription" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} className="space-y-6 max-w-xl">
+                            <m.div key="subscription" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} className="space-y-6 max-w-xl">
                                 <div>
                                     <h3 className="text-2xl font-black text-white mb-2">Suscripción PRO</h3>
                                     <p className="text-sm text-zinc-400">Eleva tus inversiones al nivel institucional.</p>
@@ -739,7 +743,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                         )}
 
                                         {showCancelConfirm && (
-                                            <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }}
+                                            <m.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }}
                                                 className="bg-red-500/5 border border-red-500/20 rounded-xl p-4 space-y-3">
                                                 <p className="text-sm text-red-300">¿Confirmar cancelación? Cancelás la renovación automática. Tu acceso PRO continúa hasta que venza el período ya pagado.</p>
                                                 <div className="flex gap-2">
@@ -752,16 +756,16 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                                         Mantener PRO
                                                     </button>
                                                 </div>
-                                            </motion.div>
+                                            </m.div>
                                         )}
                                     </div>
                                 )}
-                            </motion.div>
+                            </m.div>
                         )}
 
                         {/* ─── DATA ─── */}
                         {activeTab === 'data' && (
-                            <motion.div key="data" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} className="space-y-6 max-w-xl">
+                            <m.div key="data" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} className="space-y-6 max-w-xl">
                                 <div>
                                     <h3 className="text-2xl font-black text-white mb-2">Gestión de Datos</h3>
                                     <p className="text-sm text-sky-200/60">Exporta e importa tu historial transaccional como CSV o JSON.</p>
@@ -859,12 +863,12 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                         </div>
                                     )}
                                 </div>
-                            </motion.div>
+                            </m.div>
                         )}
 
                         {/* ─── DANGER ─── */}
                         {activeTab === 'danger' && (
-                            <motion.div key="danger" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} className="space-y-6 max-w-xl">
+                            <m.div key="danger" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} className="space-y-6 max-w-xl">
                                 <div>
                                     <h3 className="text-2xl font-black text-red-500 mb-2">Zona de Peligro</h3>
                                     <p className="text-sm text-red-400/70">Desmantelamiento total y permanente de la cuenta.</p>
@@ -894,7 +898,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                     </button>
 
                                     {termsAccepted && (
-                                        <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
+                                        <m.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
                                             <p className="text-xs text-zinc-400 mb-2">
                                                 Escribí <span className="font-mono text-red-400 font-bold">ELIMINAR</span> para confirmar:
                                             </p>
@@ -905,7 +909,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                                 placeholder="ELIMINAR"
                                                 className="w-full bg-zinc-900 border border-red-500/20 text-white text-sm rounded-xl px-4 py-3 outline-none focus:border-red-500/50 placeholder:text-zinc-500 font-mono tracking-wider"
                                             />
-                                        </motion.div>
+                                        </m.div>
                                     )}
 
                                     <button onClick={handleDeleteAccount}
@@ -914,18 +918,18 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                         {deleting ? 'Eliminando…' : 'Eliminar Cuenta'}
                                     </button>
                                 </div>
-                            </motion.div>
+                            </m.div>
                         )}
                     </AnimatePresence>
                 </div>
-            </motion.div>
+            </m.div>
 
             {/* Duplicates Overlay */}
             <AnimatePresence>
                 {isConflictOpen && (
                     <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 pl-[var(--sidebar-width)]">
-                        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-black/80 backdrop-blur-sm" />
-                        <motion.div
+                        <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-black/80 backdrop-blur-sm" />
+                        <m.div
                             initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }}
                             className="relative w-full max-w-md bg-zinc-950 border border-yellow-500/30 rounded-3xl p-8 shadow-2xl flex flex-col gap-4 text-center"
                         >
@@ -948,7 +952,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
                                 </button>
                             </div>
                             <button onClick={() => setIsConflictOpen(false)} className="text-xs text-zinc-500 hover:text-white underline mt-2">Cancelar Subida</button>
-                        </motion.div>
+                        </m.div>
                     </div>
                 )}
             </AnimatePresence>

@@ -1,6 +1,7 @@
 "use client"
 import { useEffect, useRef, useState } from "react"
-import { motion, useReducedMotion } from "framer-motion"
+import { m, useReducedMotion } from "framer-motion"
+import { stagger, transitions } from "@/lib/motion"
 import AuthButton from '@/components/auth-button'
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
@@ -22,7 +23,13 @@ const HeroDashboardMock = dynamic(() => import('@/components/landing/hero-dashbo
     )
 })
 
-const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const
+// El título (LCP) se pinta visible desde el primer frame; lo secundario sube
+// 16 px en 220 ms, escalonado 40 ms.
+const rise = (i: number) => ({
+    initial: { y: 16, opacity: 0 },
+    animate: { y: 0, opacity: 1 },
+    transition: { ...transitions.base, delay: stagger(i) },
+})
 
 export default function ShaderShowcase() {
     const sectionRef = useRef<HTMLElement>(null)
@@ -42,11 +49,6 @@ export default function ShaderShowcase() {
     const showShader = !perfLite
     const shaderSpeed = reducedMotion || !inView ? 0 : 0.12
 
-    const rise = (delay: number) => ({
-        initial: { y: 24, opacity: 0 },
-        animate: { y: 0, opacity: 1 },
-        transition: { duration: 0.7, ease: EASE_OUT_EXPO, delay },
-    })
 
     return (
         <section ref={sectionRef} aria-labelledby="hero-title" className="min-h-[100svh] bg-black relative overflow-hidden flex flex-col justify-center">
@@ -74,23 +76,22 @@ export default function ShaderShowcase() {
 
             <div className="relative z-20 w-full max-w-5xl mx-auto px-6 pt-32 pb-20 flex flex-col items-center text-center">
                 <div className="flex flex-col items-center max-w-3xl">
-                    <motion.h1
+                    <h1
                         id="hero-title"
                         className="text-5xl md:text-7xl lg:text-8xl font-black tracking-[-0.03em] mb-8 leading-[1.05] text-white text-balance"
-                        {...rise(0.05)}
                     >
                         Todos tus brokers <br />
                         <span className="text-emerald-400">En un solo lugar.</span>
-                    </motion.h1>
+                    </h1>
 
-                    <motion.div className="mb-10 max-w-2xl" {...rise(0.15)}>
+                    <m.div className="mb-10 max-w-2xl" {...rise(1)}>
                         <h2 className="text-2xl md:text-3xl font-bold text-white mb-4 text-balance">Tracker de Portafolio Crypto y Acciones en Tiempo Real.</h2>
                         <p className="text-lg md:text-xl text-zinc-300 leading-relaxed">
                             Gobernanza de capital en tiempo real. Auditoría continua de precios, riesgo y rendimiento. Sin opacidad.
                         </p>
-                    </motion.div>
+                    </m.div>
 
-                    <motion.div className="flex flex-col sm:flex-row gap-4 mb-20 justify-center items-center" {...rise(0.25)}>
+                    <m.div className="flex flex-col sm:flex-row gap-4 mb-20 justify-center items-center" {...rise(2)}>
                         <AuthButton />
                         {/* Probar sin registrarse: dashboard de demostración con datos de ejemplo */}
                         <Link
@@ -100,14 +101,14 @@ export default function ShaderShowcase() {
                             Ver demo
                             <ArrowRight className="w-4 h-4" aria-hidden="true" />
                         </Link>
-                    </motion.div>
+                    </m.div>
                 </div>
 
                 {/* Product preview */}
-                <motion.div
-                    initial={{ opacity: 0, y: 32 }}
+                <m.div
+                    initial={{ opacity: 0, y: 16 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.9, ease: EASE_OUT_EXPO, delay: 0.35 }}
+                    transition={{ ...transitions.base, delay: stagger(3) }}
                     className="w-full relative z-10"
                 >
                     {/* Glow as a cheap radial gradient (was a 100px blur filter) */}
@@ -118,7 +119,7 @@ export default function ShaderShowcase() {
                         style={{ background: 'radial-gradient(ellipse 60% 50% at 50% 50%, rgba(16, 185, 129, 0.16), transparent 70%)' }}
                     />
                     <HeroDashboardMock />
-                </motion.div>
+                </m.div>
             </div>
         </section>
     )

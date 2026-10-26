@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { Search, Loader2, ServerCog, PlusCircle, ChevronDown, Check } from 'lucide-react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { m, AnimatePresence } from 'framer-motion'
+import { transitions } from '@/lib/motion'
 import { useDebounce } from '@/hooks/use-debounce'
 import { AssetLogo } from '@/components/ui/asset-logo'
 import { Input } from '@/components/ui/input'
@@ -138,7 +139,7 @@ function ExchangeDropdown({ selected, onSelect }: { selected: ExchangeId; onSele
             {/* Dropdown panel */}
             <AnimatePresence>
                 {open && (
-                    <motion.div
+                    <m.div
                         initial={{ opacity: 0, y: -4, scaleY: 0.95 }}
                         animate={{ opacity: 1, y: 0, scaleY: 1 }}
                         exit={{ opacity: 0, y: -4, scaleY: 0.95 }}
@@ -169,11 +170,19 @@ function ExchangeDropdown({ selected, onSelect }: { selected: ExchangeId; onSele
                                 </button>
                             ))}
                         </div>
-                    </motion.div>
+                    </m.div>
                 )}
             </AnimatePresence>
         </div>
     )
+}
+
+// Desplegable de resultados: aparece con opacidad + 4 px, sin animar la altura
+// (la lista cambia con cada tecla) ni escalonar los ítems.
+const containerVariants = {
+    hidden: { opacity: 0, y: -4 },
+    show: { opacity: 1, y: 0, transition: transitions.fast },
+    exit: { opacity: 0, y: -4, transition: transitions.exit },
 }
 
 export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSelect = false }: SmartSearchProps) {
@@ -322,40 +331,6 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
         setQuery('')
     }
 
-    const containerVariants = {
-        hidden: { opacity: 0, height: 0 },
-        show: {
-            opacity: 1,
-            height: "auto",
-            transition: {
-                height: { duration: 0.4 },
-                staggerChildren: 0.1,
-            },
-        },
-        exit: {
-            opacity: 0,
-            height: 0,
-            transition: {
-                height: { duration: 0.3 },
-                opacity: { duration: 0.2 },
-            },
-        },
-    }
-
-    const itemVariants = {
-        hidden: { opacity: 0, y: 20 },
-        show: {
-            opacity: 1,
-            y: 0,
-            transition: { duration: 0.3 },
-        },
-        exit: {
-            opacity: 0,
-            y: -10,
-            transition: { duration: 0.2 },
-        },
-    }
-
     return (
         <div className="w-full relative mx-auto">
             <div className="relative">
@@ -379,7 +354,7 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
                 <div className="absolute left-[var(--space-3)] top-1/2 -translate-y-1/2 text-[var(--text-tertiary)] flex items-center justify-center w-5 h-5 pointer-events-none">
                     <AnimatePresence mode="popLayout">
                         {isLoading ? (
-                            <motion.div
+                            <m.div
                                 key="loading"
                                 initial={{ y: -20, opacity: 0 }}
                                 animate={{ y: 0, opacity: 1 }}
@@ -387,9 +362,9 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
                                 transition={{ duration: 0.2 }}
                             >
                                 <Loader2 className="w-4 h-4 animate-spin text-emerald-400" />
-                            </motion.div>
+                            </m.div>
                         ) : query.length > 0 ? (
-                            <motion.div
+                            <m.div
                                 key="server"
                                 initial={{ y: -20, opacity: 0 }}
                                 animate={{ y: 0, opacity: 1 }}
@@ -397,9 +372,9 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
                                 transition={{ duration: 0.2 }}
                             >
                                 <ServerCog className="w-4 h-4 text-zinc-500" />
-                            </motion.div>
+                            </m.div>
                         ) : (
-                            <motion.div
+                            <m.div
                                 key="search"
                                 initial={{ y: -20, opacity: 0 }}
                                 animate={{ y: 0, opacity: 1 }}
@@ -407,7 +382,7 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
                                 transition={{ duration: 0.2 }}
                             >
                                 <Search className="w-4 h-4 text-zinc-500" />
-                            </motion.div>
+                            </m.div>
                         )}
                     </AnimatePresence>
                 </div>
@@ -416,7 +391,7 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
             <div className="w-full absolute top-[105%] left-0 right-0 z-50">
                 <AnimatePresence>
                     {isFocused && (
-                        <motion.div
+                        <m.div
                             className="w-full border rounded-xl overflow-hidden border-[var(--widget-border)] bg-zinc-950 shadow-[var(--shadow-xl)] mt-1"
                             variants={containerVariants}
                             initial="hidden"
@@ -432,7 +407,7 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
                             )}
 
                             {results.length > 0 ? (
-                                <motion.ul className="max-h-64 overflow-y-auto divide-y divide-[var(--widget-border)] pointer-events-auto custom-scrollbar">
+                                <ul className="max-h-64 overflow-y-auto divide-y divide-[var(--widget-border)] pointer-events-auto custom-scrollbar">
                                     
                                     {(!debouncedQuery && filterType !== 'FIAT') && (
                                         <>
@@ -445,11 +420,9 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
                                                 </div>
                                             )}
                                             {userFunds.map((asset, index) => (
-                                                <motion.li
+                                                <li
                                                     key={`fund-${asset.symbol}-${index}`}
                                                     className="px-4 py-3 flex items-center justify-between hover:bg-zinc-800/50 cursor-pointer group transition-colors"
-                                                    variants={itemVariants}
-                                                    layout
                                                     onClick={() => {
                                                         onSelect(asset)
                                                         if (clearOnSelect) {
@@ -477,7 +450,7 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
                                                             FONDO
                                                         </span>
                                                     </div>
-                                                </motion.li>
+                                                </li>
                                             ))}
                                             
                                             <div 
@@ -506,11 +479,9 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
 
                                     {/* Normal map for search or default items not rendered above */}
                                     {results.filter(a => debouncedQuery ? true : a.type !== 'FUND').map((asset, index) => (
-                                        <motion.li
+                                        <li
                                             key={`${asset.symbol}-${index}`}
                                             className="px-4 py-3 flex items-center justify-between hover:bg-[var(--btn-bg-hover)] cursor-pointer group transition-colors"
-                                            variants={itemVariants}
-                                            layout
                                             onClick={() => {
                                                 onSelect(asset)
                                                 if (clearOnSelect) {
@@ -540,9 +511,9 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
                                                     {asset.type}
                                                 </span>
                                             </div>
-                                        </motion.li>
+                                        </li>
                                     ))}
-                                </motion.ul>
+                                </ul>
                             ) : (
                                 <div className="p-6 text-center text-sm text-[var(--text-tertiary)]">
                                     No se encontraron activos para "{query}"
@@ -555,7 +526,7 @@ export function SmartSearch({ onSelect, defaultValue = '', filterType, clearOnSe
                                     <span>ESC para cerrar</span>
                                 </div>
                             </div>
-                        </motion.div>
+                        </m.div>
                     )}
                 </AnimatePresence>
             </div>

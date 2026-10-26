@@ -1,7 +1,8 @@
 "use client"
 
 import { useRef, ElementType, ReactNode, RefObject } from "react"
-import { motion, useInView, Variants } from "framer-motion"
+import { m, useInView, Variants } from "framer-motion"
+import { transitions } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 interface TimelineContentProps {
@@ -15,27 +16,28 @@ interface TimelineContentProps {
 }
 
 const defaultVariants: Variants = {
-  hidden: { opacity: 0, y: 20, filter: "blur(6px)" },
-  visible: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.5 } },
+  // Sin filter: blur animado repinta el bloque entero en cada frame.
+  hidden: { opacity: 0, y: 16 },
+  visible: { opacity: 1, y: 0, transition: transitions.base },
 }
 
 // Mapa de motion components pre-construidos — definidos fuera del render para no violar react-hooks/static-components.
 const motionComponents = {
-  div: motion.div,
-  p: motion.p,
-  section: motion.section,
-  article: motion.article,
-  span: motion.span,
-  h1: motion.h1,
-  h2: motion.h2,
-  h3: motion.h3,
-  h4: motion.h4,
-  ul: motion.ul,
-  li: motion.li,
-  header: motion.header,
-  footer: motion.footer,
-  main: motion.main,
-  aside: motion.aside,
+  div: m.div,
+  p: m.p,
+  section: m.section,
+  article: m.article,
+  span: m.span,
+  h1: m.h1,
+  h2: m.h2,
+  h3: m.h3,
+  h4: m.h4,
+  ul: m.ul,
+  li: m.li,
+  header: m.header,
+  footer: m.footer,
+  main: m.main,
+  aside: m.aside,
 } as const
 
 type SupportedTag = keyof typeof motionComponents
@@ -44,7 +46,7 @@ function getMotionTag(tag: ElementType) {
   if (typeof tag === "string" && tag in motionComponents) {
     return motionComponents[tag as SupportedTag]
   }
-  return motion.div
+  return m.div
 }
 
 export function TimelineContent({
@@ -55,7 +57,7 @@ export function TimelineContent({
   children,
 }: TimelineContentProps) {
   const ref = useRef<HTMLDivElement>(null)
-  const isInView = useInView(ref as RefObject<Element>, { once: false, margin: "-5% 0px" })
+  const isInView = useInView(ref as RefObject<Element>, { once: true, amount: 0.2 })
   const variants = customVariants ?? defaultVariants
   const MotionTag = getMotionTag(Tag)
 
