@@ -4,67 +4,108 @@ updated: 2026-10-25
 version: 1.0
 ---
 
-> **Resumen en lenguaje claro**
->
-> - Usamos cookies y almacenamiento local esenciales para mantener tu sesión y recordar cómo dejaste la pantalla. Esas no se pueden desactivar.
-> - La analítica (Google Tag Manager y Vercel Analytics) **solo se carga si la aceptás**. Si la rechazás, tu navegador no se conecta a esos servicios.
-> - No usamos cookies de publicidad.
-> - Podés cambiar tu elección cuando quieras desde "Preferencias de cookies", al pie de cada página.
+## 1. Objeto y Ámbito de Aplicación
 
-## 1. Qué son y cómo las usamos
+**1.1** La presente Política de Cookies regula la utilización de cookies, almacenamiento local y tecnologías similares en la Plataforma, así como la obtención, registro, modificación y revocación del consentimiento del Usuario para las categorías que lo requieren.
 
-Las cookies son pequeños archivos que un sitio guarda en tu navegador. El almacenamiento local (localStorage y sessionStorage) cumple una función parecida, pero sus datos nunca se envían a nuestros servidores: se quedan en tu dispositivo.
+**1.2** La Política de Cookies obliga al Titular respecto de toda tecnología de almacenamiento o acceso a información en el dispositivo del Usuario que la Plataforma utilice, y rige desde la fecha de su última actualización consignada al pie del presente documento.
 
-PRAGMA.investments (en adelante, "la Plataforma") usa dos categorías:
-
-- **Esenciales.** Necesarias para que funcione lo que pediste: iniciar sesión, mantenerla segura, recordar el portafolio o los filtros que elegiste y tu decisión sobre las cookies. Están siempre activas, porque sin ellas la Plataforma no puede prestarte el servicio.
-- **Analítica.** Nos permiten medir visitas, tiempos de carga y el uso de las páginas para mejorarlas. Están **desactivadas por defecto** y solo se activan si las aceptás.
+**1.3** Los términos con mayúscula inicial no definidos en el presente documento tendrán el significado que se les atribuye en los [Términos y Condiciones](/legal/terminos) y en la [Política de Privacidad](/legal/privacidad). En materia de cookies y almacenamiento local, la Política de Cookies prevalece sobre los demás Documentos Legales. El Tratamiento de los Datos Personales obtenidos mediante estas tecnologías se rige por la Política de Privacidad.
 
 ---
 
-## 2. Cookies
+## 2. Definiciones y Categorías
 
-| Nombre | Proveedor | Finalidad | Duración | Categoría |
+**2.1** A los efectos de la Política de Cookies:
+
+(a) **"Almacenamiento Local"**: los mecanismos de almacenamiento del navegador denominados localStorage y sessionStorage, cuyos datos permanecen en el dispositivo del Usuario y no se transmiten automáticamente a los servidores del Titular;
+
+(b) **"Cookie"**: el archivo de datos que la Plataforma o un Tercero almacena en el navegador del Usuario y que el navegador remite con las solicitudes posteriores al dominio que lo emitió;
+
+(c) **"Categoría Esencial"**: el conjunto de Cookies y claves de Almacenamiento Local estrictamente necesarias para prestar el Servicio expresamente solicitado por el Usuario, incluidas la autenticación, la seguridad de la sesión, la conservación de las preferencias de visualización elegidas por el Usuario y el registro de su decisión sobre el consentimiento;
+
+(d) **"Categoría Analítica"**: el conjunto de Cookies y tecnologías cuya finalidad es medir el uso y el rendimiento de la Plataforma.
+
+**2.2** La Plataforma no utiliza Cookies ni tecnologías con fines publicitarios, de seguimiento entre sitios ni de elaboración de perfiles comerciales.
+
+---
+
+## 3. Inventario de Cookies
+
+**3.1** La Plataforma utiliza las siguientes Cookies:
+
+| Nombre | Emisor | Finalidad | Duración | Categoría |
 | --- | --- | --- | --- | --- |
-| `sb-…-auth-token` (puede dividirse en `.0`, `.1`) | Supabase (la Plataforma) | Mantener tu sesión iniciada de forma segura | Mientras dure la sesión, con renovación automática | Esencial |
-| `pragma_portfolio_id` | La Plataforma | Recordar el portafolio seleccionado | Hasta un (1) año | Esencial |
-| `pragma_asset_class` | La Plataforma | Recordar la clase de activo seleccionada | Treinta (30) días | Esencial |
-| `pragma_hidden_classes` | La Plataforma | Recordar qué clases de activo ocultaste | Treinta (30) días | Esencial |
-| `pragma_ref` | La Plataforma | Recordar el código de referido con el que llegaste, para aplicarlo al crear tu cuenta | Veinticuatro (24) horas | Esencial |
-| `_ga`, `_ga_*` | Google (vía Google Tag Manager) | Distinguir visitas para la medición de uso | Hasta dos (2) años | Analítica |
+| `sb-…-auth-token`, que podrá fraccionarse en `.0` y `.1` | Plataforma (Supabase Inc.) | Autenticación y mantenimiento seguro de la sesión | Duración de la sesión, con renovación automática | Esencial |
+| `pragma_portfolio_id` | Plataforma | Conservación del portafolio seleccionado | Hasta un (1) año | Esencial |
+| `pragma_asset_class` | Plataforma | Conservación de la clase de activo seleccionada | Treinta (30) días corridos | Esencial |
+| `pragma_hidden_classes` | Plataforma | Conservación de las clases de activo ocultadas | Treinta (30) días corridos | Esencial |
+| `pragma_ref` | Plataforma | Conservación del Código de Referido con el que se accedió, para su aplicación al crear la Cuenta | Veinticuatro (24) horas | Esencial |
+| `_ga` y `_ga_*` | Google LLC, mediante Google Tag Manager | Distinción de visitas para la medición de uso | Hasta dos (2) años | Analítica |
 
-Vercel Analytics no usa cookies: mide visitas de forma agregada. Aun así, lo tratamos como analítica y solo se carga con tu consentimiento.
-
----
-
-## 3. Almacenamiento local
-
-| Clave | Finalidad | Duración | Categoría |
-| --- | --- | --- | --- |
-| `pragma_cookie_consent` | Guardar tu elección sobre cookies (versión, fecha y categorías) | Hasta que la cambies o borres los datos del navegador | Esencial |
-| `pragma_dashboard_layout_v3` | Orden y disposición de los paneles del dashboard | Hasta que la borres | Esencial |
-| `pragma_sidebar_collapsed` | Si la barra lateral está contraída | Hasta que la borres | Esencial |
-| `pragma:lastPortfolioId` | Último portafolio abierto | Hasta que la borres | Esencial |
-| `pragma_preferred_fx` | Tipo de cambio preferido | Hasta que la borres | Esencial |
-| `pragma_refresh_interval` | Frecuencia de actualización de precios | Hasta que la borres | Esencial |
-| `pragma_notif_last_viewed` | Fecha de la última notificación vista | Hasta que la borres | Esencial |
-| `pragma_tour_seen`, `pragma_force_tour_restart`, `diagnostic_tour_seen` | Si ya viste los recorridos guiados | Hasta que la borres | Esencial |
-| `pragma_upgrade_banner_dismissed` | Si cerraste el aviso del Plan PRO | Hasta que la borres | Esencial |
-| `pragma_export_history` | Historial de tus exportaciones de datos, solo en tu dispositivo | Hasta que la borres | Esencial |
-| `pragma-perf` y `pragma-perf-probe` (sessionStorage) | Elegir efectos visuales livianos si tu dispositivo no tiene aceleración gráfica | Hasta que la borres; la de sessionStorage, hasta cerrar la pestaña | Esencial |
+**3.2** Vercel Analytics no emplea Cookies y realiza una medición agregada. No obstante, el Titular lo somete al régimen de la Categoría Analítica y únicamente lo carga con el consentimiento del Usuario.
 
 ---
 
-## 4. Cómo cambiar tu elección
+## 4. Inventario de Almacenamiento Local
 
-La primera vez que entrás te mostramos un aviso con tres opciones del mismo peso: "Aceptar todo", "Rechazar todo" y "Configurar". Podés cambiar tu elección en cualquier momento con el enlace **Preferencias de cookies** al pie de cada página.
+**4.1** La Plataforma utiliza las siguientes claves de Almacenamiento Local, todas de la Categoría Esencial:
 
-Si retirás el consentimiento de analítica, borramos las cookies de Google Analytics de este sitio y recargamos la página para que esos servicios dejen de ejecutarse. Si cambiamos esta política de forma que afecte a las categorías, te volveremos a preguntar.
+| Clave | Finalidad | Duración |
+| --- | --- | --- |
+| `pragma_cookie_consent` | Registro de la decisión del Usuario sobre el consentimiento, con versión, fecha y categorías | Hasta su modificación por el Usuario o la eliminación de los datos del navegador |
+| `pragma_dashboard_layout_v3` | Disposición de los paneles del tablero | Hasta su eliminación |
+| `pragma_sidebar_collapsed` | Estado de la barra lateral | Hasta su eliminación |
+| `pragma:lastPortfolioId` | Último portafolio abierto | Hasta su eliminación |
+| `pragma_preferred_fx` | Tipo de cambio preferido | Hasta su eliminación |
+| `pragma_refresh_interval` | Frecuencia de actualización de Datos de Mercado | Hasta su eliminación |
+| `pragma_notif_last_viewed` | Fecha de la última notificación visualizada | Hasta su eliminación |
+| `pragma_tour_seen`, `pragma_force_tour_restart` y `diagnostic_tour_seen` | Registro de la visualización de los recorridos guiados | Hasta su eliminación |
+| `pragma_upgrade_banner_dismissed` | Registro del cierre del aviso del Plan PRO | Hasta su eliminación |
+| `pragma_export_history` | Historial de exportaciones del Contenido del Usuario, conservado únicamente en el dispositivo | Hasta su eliminación |
+| `pragma-perf` | Selección del modo de efectos visuales | Hasta su eliminación |
+| `pragma-perf-probe` (sessionStorage) | Resultado de la detección de aceleración gráfica del dispositivo | Hasta el cierre de la pestaña del navegador |
 
 ---
 
-## 5. Cómo borrarlas desde el navegador
+## 5. Consentimiento
 
-Podés borrar las cookies y el almacenamiento local desde la configuración de tu navegador (en Chrome, Edge, Firefox y Safari, en la sección de privacidad o de datos de sitios). Si borrás las cookies esenciales, se cerrará tu sesión y se perderán tus preferencias de pantalla, pero no los datos de tu cuenta, que están guardados en nuestros servidores.
+**5.1** Las Cookies y claves de la Categoría Esencial no requieren consentimiento, por ser estrictamente necesarias para la prestación del Servicio solicitado por el Usuario. Su utilización se informa en la presente Política de Cookies.
 
-Más información sobre el tratamiento de tus datos en la [Política de Privacidad](/legal/privacidad).
+**5.2** Las tecnologías de la Categoría Analítica únicamente se cargan con el consentimiento previo del Usuario, otorgado de forma libre, específica, informada e inequívoca. Con carácter previo a dicho consentimiento, la Plataforma no realiza solicitud alguna a los servidores de Google Tag Manager ni de Vercel Analytics.
+
+**5.3** En el primer acceso, la Plataforma presenta al Usuario un aviso con tres opciones de idéntica jerarquía visual: aceptar todas las categorías, rechazar todas las categorías no esenciales y configurar la elección por categoría. La Categoría Analítica se presenta desactivada por defecto.
+
+**5.4** La decisión del Usuario se registra en la clave `pragma_cookie_consent` con indicación de la versión de la Política de Cookies, la fecha y hora de la decisión y las categorías aceptadas. Cuando el Titular modifique la Política de Cookies de forma que afecte a las categorías o a las tecnologías empleadas, la Plataforma deberá requerir nuevamente la decisión del Usuario.
+
+**5.5** Si el navegador del Usuario impide el Almacenamiento Local, la decisión solo surtirá efecto durante la visita en curso y la Plataforma requerirá nuevamente la decisión en el acceso siguiente.
+
+---
+
+## 6. Modificación y Revocación del Consentimiento
+
+**6.1** El Usuario podrá modificar o revocar su consentimiento en cualquier momento, sin costo y con la misma facilidad con que lo otorgó, mediante el enlace "Preferencias de cookies" incluido en el pie de todas las páginas de la Plataforma.
+
+**6.2** La revocación del consentimiento para la Categoría Analítica produce los siguientes efectos inmediatos: (a) la eliminación de las Cookies `_ga` y `_ga_*` del dominio de la Plataforma; (b) la recarga de la página, con el fin de detener la ejecución de las tecnologías de la Categoría Analítica; y (c) la abstención de cargar dichas tecnologías en los accesos posteriores. La revocación no afecta la licitud del Tratamiento realizado con anterioridad.
+
+---
+
+## 7. Eliminación desde el Navegador
+
+**7.1** El Usuario podrá eliminar las Cookies y el Almacenamiento Local desde la configuración de privacidad o de datos de sitios de su navegador.
+
+**7.2** La eliminación de las Cookies y claves de la Categoría Esencial produce el cierre de la sesión y la pérdida de las preferencias de visualización, sin afectar el Contenido del Usuario, que se conserva en la Base de Datos conforme a la Política de Privacidad.
+
+---
+
+## 8. Fallas de Terceros
+
+**8.1** Si un Tercero emisor de tecnologías de la Categoría Analítica modificara sus Cookies, su duración o su finalidad, el Titular deberá actualizar la Política de Cookies conforme a la cláusula 9 y, cuando la modificación afecte las categorías, requerir nuevamente la decisión del Usuario conforme a la cláusula 5.4.
+
+**8.2** Si se incorporaran a Google Tag Manager etiquetas con finalidades distintas de la medición de uso, el Titular deberá, con carácter previo a su activación, crear la categoría correspondiente, desactivada por defecto, y requerir nuevamente la decisión del Usuario.
+
+---
+
+## 9. Modificaciones
+
+**9.1** La modificación de la Política de Cookies se rige por la cláusula 21 de los [Términos y Condiciones](/legal/terminos), sin perjuicio de lo previsto en la cláusula 5.4.

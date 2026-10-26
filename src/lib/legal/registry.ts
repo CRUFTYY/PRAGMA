@@ -34,6 +34,8 @@ export interface LegalDoc {
 export const LEGAL_EMAIL = 'help.pragma@gmail.com'
 export const LEGAL_OWNER = 'CRUFTY'
 export const SITE_NAME = 'PRAGMA.investments'
+/** Lugar que figura al pie de cada documento legal. */
+export const LEGAL_PLACE = 'República Argentina'
 /**
  * Versión de Términos + Privacidad que el usuario acepta al entrar (se guarda en
  * user_metadata de Supabase). Subirla solo ante un cambio sustancial: obliga a
@@ -55,7 +57,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
     {
         slug: 'terminos',
         title: 'Términos y Condiciones',
-        description: 'Las reglas de uso de la plataforma, qué hace y qué no hace, y quién responde por qué.',
+        description: 'Condiciones de acceso y uso de la Plataforma, definiciones, responsabilidades y jurisdicción.',
         category: 'base',
         icon: FileText,
         footer: true,
@@ -63,7 +65,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
     {
         slug: 'privacidad',
         title: 'Política de Privacidad',
-        description: 'Qué datos tratamos, para qué, con qué proveedores y durante cuánto tiempo.',
+        description: 'Datos Personales tratados, finalidades, bases de licitud, Proveedores, transferencias y plazos de conservación.',
         category: 'base',
         icon: ShieldCheck,
         footer: true,
@@ -71,7 +73,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
     {
         slug: 'cookies',
         title: 'Política de Cookies',
-        description: 'Cada cookie y clave de almacenamiento local que usamos, y cómo cambiar tu elección.',
+        description: 'Inventario de cookies y almacenamiento local, y régimen del consentimiento.',
         category: 'base',
         icon: Cookie,
         footer: true,
@@ -79,7 +81,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
     {
         slug: 'aviso',
         title: 'Aviso Legal',
-        description: 'Quién está detrás del sitio, propiedad intelectual y cómo pedir el retiro de contenido.',
+        description: 'Identificación del Titular, propiedad intelectual y procedimiento de notificación y retiro de contenido.',
         category: 'base',
         icon: Landmark,
         footer: true,
@@ -88,7 +90,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
     {
         slug: 'accesibilidad',
         title: 'Declaración de Accesibilidad',
-        description: 'Qué nivel de accesibilidad cumplimos hoy, qué falta y cómo reportar una barrera.',
+        description: 'Estándar de referencia, grado de conformidad y comunicación de barreras de accesibilidad.',
         category: 'base',
         icon: Accessibility,
         footer: false,
@@ -96,8 +98,8 @@ export const LEGAL_DOCS: LegalDoc[] = [
     },
     {
         slug: 'licencias',
-        title: 'Licencias de terceros',
-        description: 'Software y tipografías de terceros que usamos, con sus licencias.',
+        title: 'Licencias de Terceros',
+        description: 'Componentes de software y tipografías de Terceros incorporados a la Plataforma y sus licencias.',
         category: 'base',
         icon: Package,
         footer: false,
@@ -105,7 +107,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
     {
         slug: 'derechos',
         title: 'Ejercicio de Derechos',
-        description: 'Cómo acceder, corregir, exportar o suprimir tus datos personales.',
+        description: 'Procedimiento y plazos para ejercer los derechos de acceso, rectificación, actualización y supresión.',
         category: 'datos',
         icon: UserCheck,
         footer: true,
@@ -113,8 +115,8 @@ export const LEGAL_DOCS: LegalDoc[] = [
     },
     {
         slug: 'eliminar-cuenta',
-        title: 'Eliminar tu cuenta',
-        description: 'Los pasos para borrar tu cuenta, qué se borra y qué conservamos por ley.',
+        title: 'Eliminación de la Cuenta',
+        description: 'Procedimiento de eliminación de la Cuenta, datos suprimidos y datos conservados.',
         category: 'datos',
         icon: Trash2,
         footer: false,
@@ -122,7 +124,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
     {
         slug: 'seguridad',
         title: 'Seguridad y Divulgación Responsable',
-        description: 'Cómo protegemos el servicio y cómo reportar una vulnerabilidad.',
+        description: 'Medidas de seguridad, incidentes y programa de divulgación responsable de vulnerabilidades.',
         category: 'datos',
         icon: ShieldHalf,
         footer: false,
@@ -131,7 +133,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
     {
         slug: 'condiciones-venta',
         title: 'Condiciones de Contratación del Plan PRO',
-        description: 'Precio, cobro, renovación automática, baja y códigos de descuento.',
+        description: 'Precio, pago, renovación automática, baja de la Suscripción y Códigos de Invitación.',
         category: 'compras',
         icon: CreditCard,
         footer: true,
@@ -139,7 +141,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
     {
         slug: 'reembolsos',
         title: 'Arrepentimiento y Reembolsos',
-        description: 'Tu derecho a revocar la compra en diez (10) días corridos y cómo pedir un reembolso.',
+        description: 'Derecho de revocación dentro de los diez (10) días corridos, Botón de Arrepentimiento y reembolsos.',
         category: 'compras',
         icon: RotateCcw,
         footer: true,

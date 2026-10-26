@@ -25,6 +25,27 @@ test.describe('registro legal (sin navegador)', () => {
         }
     })
 
+    test('registro jurídico: sin resúmenes, notas, tuteo, primera persona, marcadores ni texto abreviado', () => {
+        const forbidden: [string, RegExp][] = [
+            ['resumen o destacado', /resumen|tl;dr|en pocas palabras|lo más importante|puntos clave|preguntas frecuentes|en conclusión/i],
+            ['recuadro (cita)', /^>/m],
+            ['texto incompleto o marcador', /\{\{|\[\.\.\.\]|\betc\.|\bcompletar\b|\ba definir\b|\by similares\b/i],
+            ['exclamación o pregunta', /[¡!¿?]/],
+            ['segunda persona', /\b(tú|tu|tus|te|ti|contigo|vos|usted|ustedes|puedes|podés|tienes|tenés|quieres|querés|debes|debés)\b/i],
+            ['primera persona', /\b(nosotros|nosotras|nuestro|nuestra|nuestros|nuestras|nos|hacemos|usamos|tratamos|guardamos|respondemos)\b/i],
+        ]
+        for (const slug of mdSlugs) {
+            const { body } = parseFrontmatter(readFileSync(path.join(CONTENT_DIR, `${slug}.md`), 'utf8'))
+            // Las URLs de las tablas de licencias no son texto jurídico.
+            const prose = body.replace(/\]\([^)]*\)/g, ']').replace(/https?:\/\/\S+/g, '')
+            for (const [label, re] of forbidden) {
+                const m = prose.match(re)
+                expect(m, `${slug}: ${label} → "${m?.[0]}"`).toBeNull()
+            }
+            expect(body.trimStart().startsWith('## 1. Objeto y Ámbito de Aplicación'), `${slug}: primera cláusula`).toBe(true)
+        }
+    })
+
     test('la versión de aceptación coincide con la de los Términos', () => {
         const { meta } = parseFrontmatter(readFileSync(path.join(CONTENT_DIR, 'terminos.md'), 'utf8'))
         expect(meta.version).toBe(LEGAL_TERMS_VERSION)

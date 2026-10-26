@@ -16,7 +16,7 @@ export default function LegalIndexPage() {
             <header className="max-w-[60ch]">
                 <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-white leading-[1.1] text-balance">Documentos legales</h1>
                 <p className="mt-4 text-zinc-400 leading-relaxed">
-                    Las reglas de {SITE_NAME}, escritas para leerse. Cada documento empieza con un resumen en lenguaje claro.
+                    Documentos que regulan el acceso y uso de {SITE_NAME}, el Tratamiento de Datos Personales y la contratación del Plan PRO.
                 </p>
             </header>
 

@@ -4,64 +4,107 @@ updated: 2026-10-25
 version: 1.0
 ---
 
-> **Resumen en lenguaje claro**
->
-> - PRAGMA.investments es un proyecto de CRUFTY, desarrollador independiente en Argentina.
-> - El sitio está alojado en Vercel. El código, el diseño y la marca son nuestros: todos los derechos reservados.
-> - Si un artículo de terceros o cualquier contenido del sitio infringe tus derechos, podés pedir que lo retiremos con el formulario de abajo.
-> - Si sos consumidor, también podés reclamar ante Defensa del Consumidor.
+## 1. Objeto y Ámbito de Aplicación
 
-## 1. Identificación del titular
+**1.1** El presente Aviso Legal identifica al Titular de la Plataforma, regula la titularidad y utilización de los derechos de propiedad intelectual e industrial sobre la Plataforma y el Contenido, y establece el procedimiento de notificación y retiro de contenido y los canales de reclamo de los Usuarios Consumidores.
 
-| Dato | Detalle |
+**1.2** El Aviso Legal obliga al Titular y a toda persona que acceda a la Plataforma, y rige desde la fecha de su última actualización consignada al pie del presente documento.
+
+**1.3** Los términos con mayúscula inicial no definidos en el presente documento tendrán el significado que se les atribuye en los [Términos y Condiciones](/legal/terminos). El Aviso Legal integra los Documentos Legales y prevalece sobre ellos en las materias que regula.
+
+---
+
+## 2. Identificación del Titular
+
+**2.1** La Plataforma es de titularidad del Titular, cuyos datos de identificación son los siguientes:
+
+| Concepto | Dato |
 | --- | --- |
 | Titular | CRUFTY, desarrollador independiente |
 | Domicilio | República Argentina |
-| Email legal | [help.pragma@gmail.com](mailto:help.pragma@gmail.com) |
-| Sitio | pragma.investments |
-| Alojamiento | Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, Estados Unidos |
-| Base de datos | Supabase Inc., Estados Unidos |
+| Correo electrónico a todos los efectos legales | [help.pragma@gmail.com](mailto:help.pragma@gmail.com) |
+| Dominio | pragma.investments |
+| Proveedor de alojamiento | Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, Estados Unidos de América |
+| Proveedor de Base de Datos | Supabase Inc., Estados Unidos de América |
+
+**2.2** El domicilio consignado en la cláusula 2.1 constituye el domicilio del Titular a los efectos de la cláusula 25 de los Términos y Condiciones.
 
 ---
 
-## 2. Propiedad intelectual
+## 3. Propiedad Intelectual e Industrial
 
-El software, los algoritmos de cálculo, el diseño de la interfaz, los textos, los artículos del blog, los logotipos y la marca PRAGMA.investments (en adelante, "la Plataforma") son propiedad de CRUFTY y están protegidos por la Ley N° 11.723 de Propiedad Intelectual y demás normas aplicables. Todos los derechos reservados.
+**3.1** El Titular es titular de los derechos de propiedad intelectual sobre el software de la Plataforma, sus algoritmos de cálculo, el diseño de sus interfaces, sus textos, los artículos de su blog y los demás elementos del Contenido, protegidos por la Ley N° 11.723 de Régimen Legal de la Propiedad Intelectual (en adelante, "Ley de Propiedad Intelectual"), así como sobre la denominación y los signos distintivos PRAGMA.investments. Todos los derechos se encuentran reservados.
 
-Podés citar fragmentos breves del blog con mención de la fuente y enlace. Cualquier otro uso, reproducción o distribución requiere autorización previa y por escrito. Los componentes de terceros se listan en [Licencias de terceros](/legal/licencias). Las marcas y logotipos de empresas y activos que aparecen en la Plataforma pertenecen a sus titulares y su uso no implica relación ni patrocinio.
+**3.2** Queda prohibida la reproducción, distribución, comunicación pública, transformación o explotación comercial, total o parcial, del Contenido, por cualquier medio, sin la autorización previa y por escrito del Titular, salvo en los siguientes supuestos:
 
----
+(a) la utilización comprendida en la licencia de uso prevista en la cláusula 6 de los Términos y Condiciones;
 
-## 3. Contenido de terceros y enlaces
+(b) la cita de fragmentos breves de los artículos del blog con indicación de la fuente y enlace a la publicación original, en los términos del artículo 10 de la Ley de Propiedad Intelectual.
 
-La Plataforma muestra cotizaciones, logotipos y noticias de terceros. El lector de noticias presenta artículos de medios externos, siempre con enlace a la publicación original. El Titular no es autor de ese contenido ni lo verifica.
+**3.3** Los componentes de software y las tipografías de Terceros incorporados a la Plataforma se rigen por sus respectivas licencias, individualizadas en el documento de [Licencias de Terceros](/legal/licencias). Las marcas, denominaciones y logotipos de emisores y activos exhibidos en la Plataforma pertenecen a sus respectivos titulares; su exhibición tiene fines exclusivamente identificatorios y no implica relación, patrocinio ni respaldo.
 
-Los enlaces a sitios externos se ofrecen por conveniencia. El Titular no controla esos sitios ni es responsable de su contenido o de sus políticas.
-
----
-
-## 4. Reporte y retiro de contenido {#retiro}
-
-Si sos titular de derechos de autor o de marca y considerás que un contenido de la Plataforma los infringe, o si encontrás contenido ilícito, falso o que expone tus datos personales, podés reportarlo con el formulario de esta página o por email a [help.pragma@gmail.com](mailto:help.pragma@gmail.com) con el asunto "[REPORTE]".
-
-### 4.1 Qué incluir
-
-Para poder actuar necesitamos: tu nombre y un email de contacto; la dirección (URL) exacta del contenido; una descripción de por qué lo reportás; y, si se trata de derechos de autor o de marca, la identificación de la obra o la marca y una declaración de buena fe de que sos su titular o estás autorizado a actuar en su nombre.
-
-### 4.2 Qué hacemos
-
-Te enviamos un número de caso al instante. Analizamos el reporte y te respondemos en un plazo de diez (10) días hábiles. Si el contenido es manifiestamente ilícito, lo retiramos de inmediato mientras lo analizamos. Cuando corresponda, informamos la decisión y sus motivos a quien publicó el contenido. Si no estás de acuerdo con nuestra decisión, podés responder al email del caso y la revisaremos.
-
-No compartimos tus datos con el autor del contenido sin tu consentimiento, salvo que una autoridad competente lo requiera. Los reportes hechos de mala fe pueden generar responsabilidad para quien los presenta.
+**3.4** El Titular se reserva el derecho de ejercer las acciones civiles y penales que correspondan frente a toda infracción de sus derechos de propiedad intelectual e industrial.
 
 ---
 
-## 5. Reclamos de consumidores
+## 4. Contenido de Terceros y Enlaces Externos
 
-Si sos consumidor, podés escribirnos primero a [help.pragma@gmail.com](mailto:help.pragma@gmail.com) para que intentemos resolver tu reclamo. En cualquier momento podés también presentarlo ante la Dirección Nacional de Defensa del Consumidor ([argentina.gob.ar/defensadelconsumidor](https://www.argentina.gob.ar/defensadelconsumidor)) o ante la autoridad de defensa del consumidor de tu provincia o municipio. Para reclamos sobre datos personales es competente la [Agencia de Acceso a la Información Pública](https://www.argentina.gob.ar/aaip).
+**4.1** La Plataforma exhibe Contenido de Terceros, incluidos los Datos de Mercado, los logotipos de emisores y activos y los artículos periodísticos que el lector de noticias presenta con indicación de su fuente y enlace a la publicación original. El Titular no es autor del Contenido de Terceros ni lo verifica.
+
+**4.2** Los enlaces a sitios web de Terceros se ofrecen con fines de referencia. El Titular no controla dichos sitios y su acceso y utilización se rigen por las condiciones y políticas de sus respectivos titulares.
 
 ---
 
-## 6. Documentos relacionados
+## 5. Procedimiento de Notificación y Retiro de Contenido {#retiro}
 
-Este aviso se complementa con los [Términos y Condiciones](/legal/terminos), la [Política de Privacidad](/legal/privacidad) y el resto de los [documentos legales](/legal).
+### 5.1 Legitimación y supuestos
+
+**5.1.1** Toda persona podrá notificar al Titular la existencia en la Plataforma de: (a) Contenido o Contenido de Terceros que infrinja derechos de propiedad intelectual o industrial; (b) contenido ilícito; (c) información falsa o engañosa; o (d) Datos Personales del notificante exhibidos sin base legal.
+
+### 5.2 Forma y requisitos de la notificación
+
+**5.2.1** La notificación deberá presentarse mediante el formulario habilitado al pie del presente documento o por correo electrónico a [help.pragma@gmail.com](mailto:help.pragma@gmail.com) con la referencia "[REPORTE]", y deberá contener:
+
+(a) el nombre y apellido del notificante y una dirección de correo electrónico de contacto;
+
+(b) la dirección web exacta del contenido notificado;
+
+(c) la descripción del contenido y de los fundamentos de la notificación;
+
+(d) cuando se invoquen derechos de propiedad intelectual o industrial, la identificación de la obra o del signo distintivo afectado;
+
+(e) la declaración de buena fe de que la información consignada es exacta y, cuando corresponda, de que el notificante es titular de los derechos invocados o se encuentra autorizado para actuar en nombre de su titular.
+
+**5.2.2** Si la notificación no reuniera los requisitos de la cláusula 5.2.1, el Titular deberá requerir al notificante su subsanación dentro de los cinco (5) días hábiles contados desde su recepción. El plazo de la cláusula 5.3.1 comenzará a correr desde la recepción de la notificación subsanada.
+
+### 5.3 Trámite y plazos
+
+**5.3.1** La Plataforma emitirá un número de caso en el momento de la recepción de la notificación. El Titular deberá analizar la notificación y comunicar al notificante su decisión fundada dentro de los diez (10) días hábiles contados desde su recepción.
+
+**5.3.2** Cuando el contenido notificado resulte manifiestamente ilícito, el Titular deberá suspender su exhibición dentro de las veinticuatro (24) horas contadas desde la recepción de la notificación, sin perjuicio de la decisión definitiva prevista en la cláusula 5.3.1.
+
+**5.3.3** Cuando la decisión afecte Contenido de Terceros, el Titular podrá comunicarla al Tercero titular del contenido con indicación de sus fundamentos. El Titular no comunicará los Datos Personales del notificante al Tercero sin su consentimiento, salvo requerimiento de autoridad competente.
+
+### 5.4 Revisión de la decisión
+
+**5.4.1** El notificante y, en su caso, el Tercero afectado podrán solicitar la revisión de la decisión dentro de los diez (10) días hábiles contados desde su comunicación, mediante respuesta al correo electrónico del caso. El Titular deberá resolver la revisión de forma fundada dentro de los diez (10) días hábiles contados desde su recepción.
+
+### 5.5 Notificaciones de mala fe y requerimientos de autoridades
+
+**5.5.1** Quien presente una notificación a sabiendas de su falsedad responderá por los daños que cause conforme a la Legislación Aplicable.
+
+**5.5.2** Los requerimientos de autoridades judiciales o administrativas competentes se cumplirán en los términos y plazos que estas establezcan.
+
+---
+
+## 6. Reclamos de Usuarios Consumidores
+
+**6.1** El Usuario Consumidor podrá formular sus reclamos ante el Titular por los medios previstos en la cláusula 25 de los Términos y Condiciones. El Titular deberá responder de forma fundada dentro de los diez (10) días hábiles contados desde su recepción.
+
+**6.2** El Usuario Consumidor podrá, en cualquier momento y sin necesidad de reclamo previo ante el Titular, presentar su reclamo ante la Dirección Nacional de Defensa del Consumidor ([argentina.gob.ar/defensadelconsumidor](https://www.argentina.gob.ar/defensadelconsumidor)) o ante la autoridad de aplicación de la Ley N° 24.240 de Defensa del Consumidor de su jurisdicción provincial o municipal. Los reclamos en materia de protección de Datos Personales podrán presentarse ante la [Agencia de Acceso a la Información Pública](https://www.argentina.gob.ar/aaip).
+
+---
+
+## 7. Modificaciones
+
+**7.1** La modificación del Aviso Legal se rige por la cláusula 21 de los [Términos y Condiciones](/legal/terminos). La modificación de los datos de identificación de la cláusula 2.1 deberá publicarse dentro de los cinco (5) días hábiles contados desde que se produzca.

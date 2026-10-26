@@ -3,7 +3,7 @@ import { ArrowUpRight } from 'lucide-react'
 import { Markdown, extractHeadings } from './markdown'
 import { ContactForm } from './contact-form'
 import { formatLegalDate, loadLegalContent } from '@/lib/legal/content'
-import { LEGAL_DOCS, LEGAL_EMAIL, RESPONSE_TIME, type LegalDoc } from '@/lib/legal/registry'
+import { LEGAL_DOCS, LEGAL_EMAIL, LEGAL_PLACE, RESPONSE_TIME, type LegalDoc } from '@/lib/legal/registry'
 
 /** Server Component: el .md se lee en el build (páginas estáticas), sin fetch en el cliente. */
 export async function LegalDocument({ doc }: { doc: LegalDoc }) {
@@ -40,6 +40,10 @@ export async function LegalDocument({ doc }: { doc: LegalDoc }) {
             <div className="legal-prose mt-10">
                 <Markdown source={body} />
             </div>
+
+            <p className="mt-12 border-t border-white/[0.08] pt-6 font-mono text-xs text-zinc-400">
+                {LEGAL_PLACE}, <time dateTime={meta.updated}>{formatLegalDate(meta.updated)}</time>. Versión {meta.version}.
+            </p>
 
             {doc.form && (
                 <div id="formulario" className="mt-14 scroll-mt-28">

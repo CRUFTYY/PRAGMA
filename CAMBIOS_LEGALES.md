@@ -43,12 +43,13 @@ Ahora hay un **sistema legal completo y honesto**: 11 documentos que describen l
 ## Nueva sección: Documentos legales (/legal)
 
 - Una página índice con todos los documentos agrupados por tema, cada uno con una frase que explica de qué trata.
-- Cada documento empieza con un **"Resumen en lenguaje claro"** de 3 a 5 puntos.
+- Los documentos están escritos en lenguaje jurídico formal, como los redactaría un abogado: en tercera persona ("el Usuario", "el Titular"), con definiciones al principio, cláusulas numeradas (1.1, 1.2, incisos (a), (b)…) y las limitaciones de responsabilidad en MAYÚSCULAS para que se destaquen, como exige la ley. Un test verifica que no tengan resúmenes, tuteo ni texto incompleto.
+- Al pie de cada documento figuran el lugar, la fecha y la versión.
 - Arriba de cada documento se ven la fecha de la última actualización y la versión.
 - Los documentos largos tienen un índice para saltar a cada sección.
 - Las direcciones viejas (/privacy, /terms, /cookies, /legal-notice) redirigen solas a las nuevas.
 
-Los 11 documentos son: Términos y Condiciones, Política de Privacidad, Política de Cookies, Aviso Legal, Declaración de Accesibilidad, Licencias de terceros, Ejercicio de Derechos, Eliminar tu cuenta, Seguridad, Condiciones de Contratación del Plan PRO, y Arrepentimiento y Reembolsos.
+Los 11 documentos son: Términos y Condiciones, Política de Privacidad, Política de Cookies, Aviso Legal, Declaración de Accesibilidad, Licencias de Terceros, Ejercicio de Derechos, Eliminación de la Cuenta, Seguridad y Divulgación Responsable, Condiciones de Contratación del Plan PRO, y Arrepentimiento y Reembolsos.
 
 ---
 

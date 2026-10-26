@@ -4,53 +4,114 @@ updated: 2026-10-25
 version: 1.0
 ---
 
-> **Resumen en lenguaje claro**
->
-> - Podés ver, corregir, exportar y borrar tus datos vos mismo, desde Configuración, sin pedirnos nada.
-> - Si preferís hacer un pedido formal, usá el formulario de abajo con el email de tu cuenta.
-> - Es gratis. Respondemos en diez (10) días corridos los pedidos de acceso y en cinco (5) días hábiles los de corrección o borrado.
-> - Si no te respondemos o no estás conforme, podés reclamar ante la Agencia de Acceso a la Información Pública.
+## 1. Objeto y Ámbito de Aplicación
 
-## 1. Tus derechos
+**1.1** El presente documento regula el procedimiento mediante el cual los Interesados pueden ejercer ante el Titular los derechos que les reconoce la Ley N° 25.326 de Protección de los Datos Personales (en adelante, "LPDP") respecto de los Datos Personales tratados con motivo de la operación de la Plataforma.
 
-La Ley N° 25.326 te reconoce, como titular de tus datos, los derechos de acceso, rectificación, actualización y supresión, y la posibilidad de retirar el consentimiento cuando el tratamiento se basa en él. PRAGMA.investments (en adelante, "la Plataforma") te los garantiza de forma gratuita. Qué datos tratamos y para qué está explicado en la [Política de Privacidad](/legal/privacidad).
+**1.2** El presente documento obliga al Titular frente a todo Interesado, sea o no Usuario, y rige desde la fecha de su última actualización consignada al pie del presente documento.
+
+**1.3** Los términos con mayúscula inicial no definidos en el presente documento tendrán el significado que se les atribuye en los [Términos y Condiciones](/legal/terminos) y en la [Política de Privacidad](/legal/privacidad). El presente documento desarrolla la cláusula 10 de la Política de Privacidad y prevalece sobre los demás Documentos Legales en materia de procedimiento de ejercicio de derechos.
 
 ---
 
-## 2. Cómo ejercer cada derecho en la Plataforma
+## 2. Derechos Reconocidos
 
-| Derecho | Qué podés hacer vos mismo | Pedido formal |
-| --- | --- | --- |
-| Acceso | Ver todos tus portafolios, operaciones, alertas y diagnósticos en el dashboard. Descargarlos en Configuración → Gestión de Datos (CSV o JSON). | Pedí una copia de todos los datos asociados a tu cuenta, incluidos los de pago. |
-| Rectificación y actualización | Editar o borrar cualquier operación, portafolio, alerta, meta o registro del diagnóstico. Tu nombre y foto se actualizan desde tu cuenta de Google. | Pedí que corrijamos un dato que no puedas editar. |
-| Supresión | [Eliminar tu cuenta](/legal/eliminar-cuenta) desde Configuración → Zona de Peligro. | Pedí la eliminación si no podés acceder a tu cuenta. |
-| Retirar el consentimiento | Rechazar la analítica en "Preferencias de cookies". Desactivar el backup automático por email en Configuración → Ajustes Generales, y borrar tus alertas. | Pedí que dejemos de tratar un dato basado en tu consentimiento. |
-| Portabilidad | Exportar en CSV o JSON, formatos que podés abrir en una planilla o importar en otra herramienta. | Pedí el archivo completo si la exportación no incluye algo que necesitás. |
+**2.1** El Interesado podrá ejercer los siguientes derechos:
 
----
+(a) **acceso**: obtener información sobre sus Datos Personales incluidos en la Base de Datos, su origen, las finalidades del Tratamiento y los destinatarios, conforme a los artículos 14 y 15 de la LPDP;
 
-## 3. Cómo hacer un pedido formal
+(b) **rectificación y actualización**: obtener la corrección de los Datos Personales inexactos o incompletos y la actualización de los desactualizados, conforme al artículo 16 de la LPDP;
 
-Completá el formulario de esta página o escribí a [help.pragma@gmail.com](mailto:help.pragma@gmail.com) con el asunto "[ARCO]". Indicá qué derecho querés ejercer y sobre qué datos.
+(c) **supresión**: obtener la eliminación de sus Datos Personales, conforme al artículo 16 de la LPDP, con las excepciones previstas en la cláusula 7;
 
-### 3.1 Verificación de identidad
+(d) **revocación del consentimiento**: retirar el consentimiento otorgado para los Tratamientos que se fundan en él, sin efectos retroactivos, conforme al artículo 5 de la LPDP;
 
-Para proteger tu cuenta, solo atendemos pedidos enviados desde el email con el que entrás a la Plataforma, o que puedas confirmar desde ese email. Si escribís desde otra dirección, te pediremos esa confirmación. No pedimos copia de documentos salvo que sea indispensable, y en ese caso la borramos al cerrar el caso.
-
-### 3.2 Plazos
-
-Te enviamos un número de caso al instante. Respondemos los pedidos de acceso en un plazo de diez (10) días corridos (art. 14, Ley 25.326) y los de rectificación, actualización o supresión en un plazo de cinco (5) días hábiles (art. 16, Ley 25.326), contados desde que recibimos el pedido completo.
-
-### 3.3 Gratuidad
-
-El ejercicio de estos derechos es gratuito. El titular de los datos personales tiene la facultad de ejercer el derecho de acceso a los mismos en forma gratuita a intervalos no inferiores a seis meses, salvo que se acredite un interés legítimo al efecto conforme lo establecido en el artículo 14, inciso 3 de la Ley N° 25.326.
-
-### 3.4 Límites
-
-Podemos conservar ciertos datos aunque pidas su supresión cuando una ley nos obligue a hacerlo, como el registro contable de los pagos. En ese caso te explicamos qué conservamos, por qué y hasta cuándo.
+(e) **obtención de una copia en formato estructurado**: recibir el Contenido del Usuario en un formato de uso común y lectura mecánica.
 
 ---
 
-## 4. Si no estás conforme
+## 3. Ejercicio Directo en la Plataforma
 
-La AGENCIA DE ACCESO A LA INFORMACIÓN PÚBLICA, en su carácter de Órgano de Control de la Ley N° 25.326, tiene la atribución de atender las denuncias y reclamos que interpongan quienes resulten afectados en sus derechos por incumplimiento de las normas vigentes en materia de protección de datos personales. Podés contactarla en [argentina.gob.ar/aaip](https://www.argentina.gob.ar/aaip).
+**3.1** Sin perjuicio del derecho a presentar una solicitud formal conforme a la cláusula 4, el Usuario podrá ejercer directamente en la Plataforma los derechos que se indican a continuación:
+
+| Derecho | Medio de ejercicio directo |
+| --- | --- |
+| Acceso | Visualización del Contenido del Usuario en el tablero de la Plataforma; descarga en formatos CSV y JSON desde Configuración, sección "Gestión de Datos" |
+| Rectificación y actualización | Edición o eliminación de cualquier elemento del Contenido del Usuario desde el tablero; actualización del nombre y de la imagen de perfil desde la cuenta de Google LLC del Usuario |
+| Supresión | Eliminación de la Cuenta desde Configuración, sección "Zona de Peligro", conforme al documento [Eliminación de la Cuenta](/legal/eliminar-cuenta) |
+| Revocación del consentimiento | Rechazo de la Categoría Analítica mediante el enlace "Preferencias de cookies"; desactivación del envío automático de copias de respaldo desde Configuración, sección "Ajustes Generales"; eliminación de alertas desde el tablero |
+| Obtención de una copia en formato estructurado | Descarga en formatos CSV y JSON desde Configuración, sección "Gestión de Datos" |
+
+---
+
+## 4. Solicitud Formal
+
+### 4.1 Forma de presentación
+
+**4.1.1** La solicitud formal deberá presentarse mediante el formulario habilitado al pie del presente documento o por correo electrónico a [help.pragma@gmail.com](mailto:help.pragma@gmail.com) con la referencia "[ARCO]".
+
+**4.1.2** La solicitud deberá indicar el derecho que se ejerce y los Datos Personales a los que se refiere. Si la solicitud no permitiera identificar su objeto, el Titular deberá requerir su aclaración dentro de los tres (3) días hábiles contados desde su recepción; los plazos de la cláusula 5 comenzarán a correr desde la recepción de la aclaración.
+
+### 4.2 Verificación de la identidad
+
+**4.2.1** Con el fin de evitar el acceso de Terceros a Datos Personales ajenos, el Titular únicamente dará curso a las solicitudes presentadas desde la dirección de correo electrónico asociada a la Cuenta o confirmadas desde dicha dirección. Cuando la solicitud provenga de otra dirección, el Titular deberá requerir la confirmación desde la dirección asociada a la Cuenta dentro de los tres (3) días hábiles contados desde su recepción.
+
+**4.2.2** Respecto de los Interesados que no sean Usuarios, la verificación se realizará mediante la dirección de correo electrónico desde la que se remitió la comunicación objeto de Tratamiento.
+
+**4.2.3** El Titular no requerirá copia de documentos de identidad salvo que resulte indispensable para verificar la identidad en un caso concreto. En tal supuesto, deberá suprimir la copia al cierre del caso.
+
+### 4.3 Representación
+
+**4.3.1** Los derechos podrán ser ejercidos por el Interesado, por su representante legal o por apoderado con poder suficiente, y por los sucesores universales del Interesado fallecido, conforme al artículo 14 del Decreto Reglamentario N° 1558/2001. El representante o sucesor deberá acreditar su carácter con la solicitud.
+
+---
+
+## 5. Plazos
+
+**5.1** El Titular emitirá un número de caso en el momento de la recepción de la solicitud presentada mediante el formulario.
+
+**5.2** El Titular deberá responder:
+
+(a) las solicitudes de acceso, dentro de los diez (10) días corridos contados desde la recepción de la solicitud, conforme al artículo 14, inciso 2, de la LPDP;
+
+(b) las solicitudes de rectificación, actualización y supresión, dentro de los cinco (5) días hábiles contados desde la recepción de la solicitud, conforme al artículo 16, inciso 2, de la LPDP;
+
+(c) las solicitudes de revocación del consentimiento y de obtención de una copia en formato estructurado, dentro de los diez (10) días hábiles contados desde la recepción de la solicitud.
+
+**5.3** La respuesta se remitirá por correo electrónico a la dirección desde la que se presentó la solicitud y será clara, exenta de codificaciones y, en su caso, acompañada de una explicación de los términos que se utilicen, conforme al artículo 15 de la LPDP.
+
+---
+
+## 6. Gratuidad
+
+**6.1** El ejercicio de los derechos regulados en el presente documento es gratuito.
+
+**6.2** El titular de los datos personales tiene la facultad de ejercer el derecho de acceso a los mismos en forma gratuita a intervalos no inferiores a seis meses, salvo que se acredite un interés legítimo al efecto conforme lo establecido en el artículo 14, inciso 3 de la Ley N° 25.326.
+
+---
+
+## 7. Excepciones y Denegación
+
+**7.1** El Titular podrá denegar total o parcialmente una solicitud únicamente en los supuestos previstos en el artículo 17 de la LPDP y cuando la conservación de los Datos Personales resulte obligatoria conforme a la Legislación Aplicable, incluido el registro contable de pagos previsto en la cláusula 9.1 de la Política de Privacidad.
+
+**7.2** Toda denegación deberá ser fundada, comunicada dentro de los plazos de la cláusula 5.2 e indicar los Datos Personales conservados, el fundamento legal de su conservación y el plazo máximo de conservación.
+
+---
+
+## 8. Incumplimiento del Titular
+
+**8.1** Vencidos los plazos de la cláusula 5.2 sin respuesta, o si la respuesta fuera insatisfactoria, el Interesado quedará habilitado para interponer la acción de protección de los datos personales prevista en el artículo 33 de la LPDP y para denunciar el incumplimiento ante la Autoridad de Control, conforme al artículo 14, inciso 2, y al artículo 16, inciso 3, de la LPDP.
+
+**8.2** La AGENCIA DE ACCESO A LA INFORMACIÓN PÚBLICA, en su carácter de Órgano de Control de la Ley N° 25.326, tiene la atribución de atender las denuncias y reclamos que interpongan quienes resulten afectados en sus derechos por incumplimiento de las normas vigentes en materia de protección de datos personales. La Autoridad de Control es accesible en [argentina.gob.ar/aaip](https://www.argentina.gob.ar/aaip).
+
+---
+
+## 9. Ejercicio de Derechos tras la Terminación
+
+**9.1** Los derechos regulados en el presente documento podrán ejercerse respecto de los Datos Personales que el Titular conserve tras la extinción de la relación con el Usuario, durante los plazos de conservación previstos en la cláusula 9.1 de la Política de Privacidad. Respecto del registro contable de pagos disociado, el Titular deberá informar al Interesado la imposibilidad de vincularlo con su identidad.
+
+---
+
+## 10. Modificaciones
+
+**10.1** La modificación del presente documento se rige por la cláusula 21 de los [Términos y Condiciones](/legal/terminos). Los derechos que una norma posterior reconozca a los Interesados serán ejercibles por los medios previstos en el presente documento desde su entrada en vigencia, conforme a la cláusula 19.2 de la Política de Privacidad.

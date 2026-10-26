@@ -6,7 +6,8 @@ import path from 'node:path'
 
 const root = process.cwd()
 const pkg = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'))
-const today = new Date().toISOString().slice(0, 10)
+// Fecha local de Argentina en formato AAAA-MM-DD (sv-SE usa ese formato).
+const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' })
 
 const repoUrl = (p) => {
     const r = typeof p.repository === 'string' ? p.repository : p.repository?.url
@@ -39,12 +40,12 @@ const license = (p, dir) => {
     if (typeof p.license === 'string' && /^SEE LICENSE/i.test(p.license)) {
         const fromFile = licenseFromFile(dir)
         const url = p.license.match(/https?:\/\/\S+/)?.[0]?.replace(/[.,]$/, '')
-        return fromFile ?? (url ? `Licencia propia ([texto](${url}))` : 'Licencia propia')
+        return fromFile ?? (url ? `Licencia propia del autor ([texto](${url}))` : 'Licencia propia del autor')
     }
     if (typeof p.license === 'string') return p.license
     if (p.license?.type) return p.license.type
     if (Array.isArray(p.licenses)) return p.licenses.map((l) => l.type || l).join(' OR ')
-    return licenseFromFile(dir) ?? 'Ver repositorio'
+    return licenseFromFile(dir) ?? 'Indicada en el repositorio del componente'
 }
 
 const rows = []
@@ -55,54 +56,62 @@ for (const name of Object.keys(pkg.dependencies).sort()) {
     rows.push(`| [${name}](${repoUrl(p)}) | ${p.version} | ${author(p)} | ${license(p, path.dirname(file))} |`)
 }
 
+const NL = String.fromCharCode(10)
+
 const md = `---
-title: Licencias de terceros
+title: Licencias de Terceros
 updated: ${today}
 version: 1.0
 ---
 
-> **Resumen en lenguaje claro**
->
-> - El código, el diseño y los textos de PRAGMA.investments son de su titular: todos los derechos reservados.
-> - Para funcionar usamos software libre de terceros. Acá listamos cada componente, su autor y su licencia.
-> - Este listado se genera automáticamente desde las dependencias del proyecto.
+## 1. Objeto y Ámbito de Aplicación
 
-## 1. Licencia propia
+**1.1** El presente documento declara el régimen de titularidad del software propio de la Plataforma e individualiza los componentes de software y las tipografías de Terceros incorporados a ella, con indicación de su autor y de la licencia bajo la cual se utilizan, en cumplimiento de las condiciones de atribución de dichas licencias.
 
-El software, el diseño, los textos y la marca de PRAGMA.investments (en adelante, "la Plataforma") son propiedad de CRUFTY. Todos los derechos reservados. Ninguna parte puede copiarse, modificarse ni distribuirse sin autorización previa y por escrito, salvo lo permitido por la ley o por los [Términos y Condiciones](/legal/terminos).
+**1.2** El presente documento rige desde la fecha de su última actualización consignada al pie del presente documento y se actualiza cada vez que se incorpora o suprime un componente de Terceros.
+
+**1.3** Los términos con mayúscula inicial no definidos en el presente documento tendrán el significado que se les atribuye en los [Términos y Condiciones](/legal/terminos). El régimen de propiedad intelectual sobre la Plataforma y el Contenido se rige por la cláusula 3 del [Aviso Legal](/legal/aviso).
 
 ---
 
-## 2. Tipografías
+## 2. Software Propio
+
+**2.1** El software, el diseño, los textos y los signos distintivos de la Plataforma son de titularidad del Titular, con todos los derechos reservados, conforme a la cláusula 3 del Aviso Legal. Su utilización por el Usuario se limita a la licencia de uso prevista en la cláusula 6 de los Términos y Condiciones.
+
+---
+
+## 3. Tipografías de Terceros
+
+**3.1** La Plataforma utiliza las siguientes tipografías, que se sirven desde los servidores de la Plataforma sin conexión del navegador del Usuario con servidores de Terceros:
 
 | Componente | Autor | Licencia |
 | --- | --- | --- |
 | [Hanken Grotesk](https://fonts.google.com/specimen/Hanken+Grotesk) | Hanken Design Co. | SIL Open Font License 1.1 |
 | [IBM Plex Mono](https://github.com/IBM/plex) | IBM Corp. | SIL Open Font License 1.1 |
 
-Las tipografías se sirven desde nuestros propios servidores (Next.js las descarga durante el build): el navegador no se conecta a Google Fonts para mostrarlas.
-
 ---
 
-## 3. Dependencias de software
+## 4. Componentes de Software de Terceros
 
-La tabla incluye las dependencias directas de producción. Cada una puede incluir, a su vez, otras dependencias con licencias compatibles; el texto completo de cada licencia está en el repositorio enlazado.
+**4.1** La Plataforma incorpora los siguientes componentes de software de Terceros como dependencias directas de producción. Cada componente puede incorporar, a su vez, dependencias propias bajo licencias compatibles, cuyo texto íntegro consta en el repositorio enlazado de cada componente.
 
 | Componente | Versión | Autor | Licencia |
 | --- | --- | --- | --- |
-${rows.join('\n')}
+${rows.join(NL)}
+
+**4.2** Los textos íntegros de las licencias enumeradas en la cláusula 4.1, incluidas las notas de derechos de autor que exigen, se encuentran disponibles en los repositorios enlazados.
 
 ---
 
-## 4. Datos e imágenes de terceros
+## 5. Datos y Signos de Terceros
 
-Las cotizaciones, noticias y logotipos de activos provienen de servicios de terceros (entre ellos Yahoo Finance, Finnhub, CoinGecko, DolarApi y ArgentinaDatos). Son propiedad de sus respectivos titulares y se muestran solo con fines informativos. Las marcas y logotipos de empresas y activos pertenecen a sus dueños y su uso no implica relación ni patrocinio.
+**5.1** Los Datos de Mercado, los artículos periodísticos y los logotipos de emisores y activos exhibidos en la Plataforma constituyen Contenido de Terceros y pertenecen a sus respectivos titulares, conforme a las cláusulas 3.3 y 4.1 del Aviso Legal.
 
 ---
 
-## 5. Contacto
+## 6. Comunicación de Errores de Atribución
 
-Si sos autor de alguno de estos componentes y encontrás un error en la atribución, escribinos a [help.pragma@gmail.com](mailto:help.pragma@gmail.com).
+**6.1** El autor de un componente que advierta un error u omisión en su atribución podrá comunicarlo a [help.pragma@gmail.com](mailto:help.pragma@gmail.com). El Titular deberá corregir la atribución dentro de los diez (10) días hábiles contados desde la recepción de la comunicación.
 `
 
 writeFileSync(path.join(root, 'content', 'legal', 'licencias.md'), md)

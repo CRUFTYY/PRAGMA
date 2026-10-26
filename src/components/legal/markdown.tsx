@@ -74,6 +74,8 @@ function renderBlocks(lines: string[], keyBase: string): ReactNode[] {
     const blocks: ReactNode[] = []
     let i = 0
     let n = 0
+    // Última letra de inciso vista, para distinguir "(i)" letra de "(i)" romano.
+    let lastLetter = ''
     const key = () => `${keyBase}-${n++}`
 
     while (i < lines.length) {
@@ -151,9 +153,34 @@ function renderBlocks(lines: string[], keyBase: string): ReactNode[] {
         ) para.push(lines[i++].trim())
         if (para.length === 0) { i++; continue }
         const k = key()
-        blocks.push(<p key={k}>{renderInline(para.join(' '), k)}</p>)
+        const text = para.join(' ')
+        const level = incisoLevel(text, lastLetter)
+        if (level === 'inciso') lastLetter = text.replace(/^\*\*/, '').charAt(1)
+        else if (level === null) lastLetter = ''
+        blocks.push(
+            <p key={k} className={level === 'inciso' ? 'legal-inciso' : level === 'subinciso' ? 'legal-subinciso' : undefined}>
+                {renderInline(text, k)}
+            </p>
+        )
     }
     return blocks
+}
+
+const ROMAN = new Set(['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x'])
+
+/**
+ * Párrafos que empiezan con "(a)" son incisos y con "(i)" sub-incisos.
+ * "(i)", "(v)" y "(x)" son letras si siguen a la letra anterior del abecedario.
+ */
+function incisoLevel(text: string, lastLetter: string): 'inciso' | 'subinciso' | null {
+    // Admite el inciso en negrita: "**(a) TEXTO**".
+    const m = text.match(/^(?:\*\*)?\(([a-z]+)\)\s/)
+    if (!m) return null
+    const tag = m[1]
+    const followsLetter = tag.length === 1 && lastLetter !== '' && tag.charCodeAt(0) === lastLetter.charCodeAt(0) + 1
+    if (ROMAN.has(tag) && !followsLetter) return 'subinciso'
+    // Una letra, o letra duplicada tras la "z": (aa), (bb)…
+    return tag.length === 1 || /^([a-z])\1$/.test(tag) ? 'inciso' : null
 }
 
 export function Markdown({ source }: { source: string }) {

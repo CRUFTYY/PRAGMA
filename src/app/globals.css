@@ -846,3 +846,15 @@
 }
 @media (min-width: 640px) { .legal-form-panel { padding: 2rem; } }
 .legal-table code { white-space: nowrap; overflow-wrap: normal; }
+/* Registro jurídico: justificado con guionado (evita ríos de espacio en móvil). */
+.legal-prose p, .legal-prose li { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+.legal-prose .legal-inciso { padding-left: 1.75rem; }
+.legal-prose .legal-subinciso { padding-left: 3.5rem; }
+.legal-prose .legal-inciso + .legal-inciso,
+.legal-prose .legal-inciso + .legal-subinciso,
+.legal-prose .legal-subinciso + .legal-subinciso,
+.legal-prose .legal-subinciso + .legal-inciso { margin-top: 0.5em; }
+@media (max-width: 639px) {
+  .legal-prose .legal-inciso { padding-left: 1rem; }
+  .legal-prose .legal-subinciso { padding-left: 2rem; }
+}
