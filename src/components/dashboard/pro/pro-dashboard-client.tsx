@@ -8,11 +8,13 @@ import { Sparkles, Target, Calculator, Bell } from 'lucide-react'
 import { GoalTrackingCard, type Goal } from './goal-tracking-card'
 import { WhatIfCalculator } from './what-if-calculator'
 import { usePrices } from '@/context/price-context'
-import { processPortfolio, serializePositions } from '@/lib/finance'
+import { processPortfolio, serializePositions, type SerializedAssetPosition } from '@/lib/finance'
 
 interface ProDashboardClientProps {
     goals: Goal[]
     userId: string
+    /** Solo para la demo de /dashmock: posiciones y patrimonio de ejemplo */
+    demo?: { positions: SerializedAssetPosition[]; netWorthUSD: number }
 }
 
 const BASE_TRANSITION: Transition = transitions.base
@@ -26,7 +28,7 @@ const fadeIn = { initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 } }
  * from the shared price context and renders PRO-exclusive widgets.
  * Goals CRUD is handled via /api/goals route.
  */
-export function ProDashboardClient({ goals: initialGoals, userId }: ProDashboardClientProps) {
+export function ProDashboardClient({ goals: initialGoals, userId, demo }: ProDashboardClientProps) {
     const [isMounted, setIsMounted] = useState(false)
     const [goals, setGoals] = useState<Goal[]>(initialGoals)
     const { prices, exchangeRates, dolarRates } = usePrices()
@@ -40,11 +42,11 @@ export function ProDashboardClient({ goals: initialGoals, userId }: ProDashboard
     // Note: transactions are not available in this route, so we use an empty array.
     // The What-If calculator will show 0 positions until the user navigates back.
     // A future improvement could share transaction state via context/Server Action.
-    const emptyPositions = serializePositions(processPortfolio([], exchangeRates))
+    const emptyPositions = demo ? demo.positions : serializePositions(processPortfolio([], exchangeRates))
 
     // Approximate current net worth from dolar rates (simplified for PRO hub)
     const mepRate = dolarRates?.bolsa?.venta || 1250
-    const currentNetWorth = 0 // Will be populated once transactions are loaded
+    const currentNetWorth = demo?.netWorthUSD ?? 0 // Will be populated once transactions are loaded
 
     const handleGoalCreate = useCallback(async (data: { name: string; target_amount: number; target_date: string }) => {
         const res = await fetch('/api/goals', {

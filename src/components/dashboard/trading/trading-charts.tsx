@@ -70,7 +70,7 @@ function EquityCurveChart({ advStats }: { advStats: TradeAdvStats }) {
                         </linearGradient>
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" stroke={CHART_THEME.grid} />
-                    <XAxis dataKey="date" tick={{ fill: CHART_THEME.text, fontSize: 11 }} tickLine={false} axisLine={false} />
+                    <XAxis dataKey="date" tick={{ fill: CHART_THEME.text, fontSize: 11 }} tickLine={false} axisLine={false} tickFormatter={v => new Date(v).toLocaleDateString('es-AR', { day: '2-digit', month: 'short' })} />
                     <YAxis tick={{ fill: CHART_THEME.text, fontSize: 11 }} tickLine={false} axisLine={false} tickFormatter={v => `$${v}`} />
                     <Tooltip content={<CustomTooltip />} />
                     <Area

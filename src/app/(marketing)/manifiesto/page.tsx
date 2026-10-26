@@ -2,37 +2,63 @@
 
 import { m } from 'framer-motion'
 import { transitions } from '@/lib/motion'
+import Image from 'next/image'
 import { ArrowRight } from 'lucide-react'
 import AuthButton from '@/components/auth-button'
 
 const display = 'font-[family-name:var(--font-manifesto)]'
 
-const principles = [
+const ctaClass = 'min-h-12 rounded-full bg-emerald-400 px-8 py-3 font-semibold tracking-wide text-zinc-950 transition-colors hover:bg-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 disabled:cursor-not-allowed disabled:opacity-60'
+
+const pillars = [
     {
-        title: 'Invertir es decidir, no apostar.',
-        description: 'Cada operación tiene que nacer de una tesis escrita antes de ejecutarse. Si no podés explicar por qué comprás, todavía no es una decisión: es una corazonada.',
+        name: 'Visibilidad',
+        line: 'Tu patrimonio completo, en tiempo real.',
+        items: [
+            'Net worth consolidado',
+            'USD/ARS con Blue, MEP, CCL y oficial',
+            'CEDEARs y bonos soberanos a precio de mercado',
+            'Mapa de calor de tu exposición',
+        ],
     },
     {
-        title: 'La transparencia mata al autoengaño.',
-        description: 'El Radar de Salud Patrimonial evalúa tu portafolio en liquidez, diversificación, riesgo, crecimiento y rentabilidad. Los números no tienen ego: si hay concentración excesiva, aparece.',
+        name: 'Análisis',
+        line: 'Medí cada decisión, no solo el resultado.',
+        items: [
+            'Sharpe, alpha, beta y volatilidad',
+            'Bitácora de tesis por operación',
+            'Leak Finder: fugas de riqueza y su costo',
+            'Calendario de dividendos',
+        ],
     },
     {
-        title: 'Primero sobrevivir, después prosperar.',
-        description: 'Un portafolio sin liquidez de emergencia y sin límites de exposición no está diversificado: está esperando una mala semana. Medir el riesgo antes que el retorno es el orden correcto.',
-    },
-    {
-        title: 'Tus datos son tuyos.',
-        description: 'No conectamos tus cuentas bancarias, no rastreamos tus movimientos y no vendemos tu información. Cargás lo que invertís o lo importás desde tu broker por CSV. Nosotros solo ponemos el precio de mercado.',
-    },
-    {
-        title: 'La disciplina vence al talento.',
-        description: 'No hace falta ser un genio del análisis técnico. Sin reglas que frenen los impulsos, terminás comprando caro y vendiendo barato, como casi todos.',
-    },
-    {
-        title: 'Medir para mejorar.',
-        description: 'Si no medís tu rentabilidad real, tu diversificación efectiva y tu exposición al riesgo, navegás a ciegas. Sharpe, alpha, beta y drawdown convierten la intuición en números que podés revisar.',
+        name: 'Ejecución',
+        line: 'Probá antes de arriesgar.',
+        items: [
+            'Simulador de escenarios macro',
+            'Importación CSV de brokers y exchanges',
+            'Alertas de precio por email',
+            'Reportes en PDF',
+        ],
     },
 ]
+
+const steps = [
+    {
+        title: 'Escribís la tesis.',
+        description: 'Antes de operar, dejás escrito por qué.',
+    },
+    {
+        title: 'Cargás la operación.',
+        description: 'Compra, venta o dividendo, en pesos o en dólares.',
+    },
+    {
+        title: 'Auditás la decisión.',
+        description: 'Después, el sistema te muestra si fue inversión o sesgo.',
+    },
+]
+
+const radarDimensions = ['Liquidez', 'Diversificación', 'Riesgo', 'Crecimiento', 'Rentabilidad']
 
 const foundationalReads = [
     {
@@ -64,10 +90,7 @@ export default function ManifestoPage() {
                         PRAGMA es un sistema de gobernanza de capital. Antes de cada operación escribís la tesis. Después, el sistema te muestra si tu razonamiento se sostuvo o si fue un impulso con buena prosa.
                     </p>
                     <div className="mt-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-8">
-                        <AuthButton
-                            text="Empezar gratis con Google"
-                            className="min-h-12 rounded-full bg-emerald-400 px-8 py-3 font-semibold tracking-wide text-zinc-950 transition-colors hover:bg-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 disabled:cursor-not-allowed disabled:opacity-60"
-                        />
+                        <AuthButton text="Empezar gratis con Google" className={ctaClass} />
                         <a
                             href="/pricing"
                             className="inline-flex items-center gap-2 text-sm font-semibold text-zinc-400 underline decoration-zinc-700 underline-offset-4 transition-colors hover:text-white hover:decoration-zinc-400"
@@ -81,28 +104,44 @@ export default function ManifestoPage() {
                     </p>
                 </header>
 
-                <section aria-labelledby="principios" className="mt-28">
-                    <h2 id="principios" className={`${display} text-3xl text-white md:text-4xl`}>
-                        Seis principios de trabajo
+                <figure className="mx-auto mt-20 max-w-[880px]">
+                    <Image
+                        src="/manifiesto/producto-cartera.webp"
+                        alt="Panel de PRAGMA con el patrimonio neto, la distribución de capital y el radar de coherencia de un portafolio de ejemplo"
+                        width={1600}
+                        height={1000}
+                        sizes="(min-width: 1024px) 880px, calc(100vw - 32px)"
+                        unoptimized
+                        className="h-auto w-full rounded-2xl border border-white/10"
+                    />
+                    <figcaption className="mt-4 font-mono text-xs uppercase tracking-[0.14em] text-zinc-500">
+                        Vista de ejemplo con datos ficticios
+                    </figcaption>
+                </figure>
+
+                <section aria-labelledby="plataforma" className="mt-28">
+                    <h2 id="plataforma" className={`${display} max-w-3xl text-4xl leading-[1.05] text-white md:text-6xl`}>
+                        Todo tu dinero, en un solo lugar.
                     </h2>
-                    <ul className="mt-12">
-                        {principles.map((principle) => (
-                            <li
-                                key={principle.title}
-                                className="grid gap-4 border-t border-white/10 py-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:gap-12"
-                            >
-                                <h3 className={`${display} text-2xl leading-snug text-white md:text-3xl`}>
-                                    {principle.title}
-                                </h3>
-                                <p className="text-base leading-relaxed text-zinc-400 md:text-lg">
-                                    {principle.description}
-                                </p>
+                    <ul className="mt-14 grid gap-12 md:grid-cols-3 md:gap-10">
+                        {pillars.map((pillar) => (
+                            <li key={pillar.name} className="border-t border-white/10 pt-8">
+                                <h3 className={`${display} text-3xl text-white`}>{pillar.name}</h3>
+                                <p className="mt-3 text-base text-emerald-300">{pillar.line}</p>
+                                <ul className="mt-8 space-y-4">
+                                    {pillar.items.map((item) => (
+                                        <li key={item} className="flex gap-3 text-base leading-snug text-zinc-300">
+                                            <span aria-hidden="true" className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-emerald-400" />
+                                            {item}
+                                        </li>
+                                    ))}
+                                </ul>
                             </li>
                         ))}
                     </ul>
                 </section>
 
-                <section aria-labelledby="fundamentos" className="mt-28">
+                <section aria-labelledby="radar" className="mt-28">
                     <m.div
                         initial={{ scaleX: 0 }}
                         whileInView={{ scaleX: 1 }}
@@ -111,12 +150,45 @@ export default function ManifestoPage() {
                         style={{ originX: 0 }}
                         className="mb-10 h-px bg-emerald-400/60"
                     />
-                    <h2 id="fundamentos" className={`${display} text-3xl text-white md:text-4xl`}>
-                        Los números detrás de cada principio
+                    <h2 id="radar" className={`${display} max-w-3xl text-4xl text-white md:text-5xl`}>
+                        Tu portafolio, revisado en cinco frentes.
                     </h2>
                     <p className="mt-4 max-w-xl text-zinc-400">
-                        Estos artículos explican las métricas que usamos para medir lo que decimos.
+                        El Radar de Salud Patrimonial muestra dónde está frágil tu cartera, antes de que el mercado te lo cobre.
                     </p>
+                    <ul className="mt-12 grid grid-cols-2 gap-x-6 border-t border-white/10 md:grid-cols-5 md:gap-x-8">
+                        {radarDimensions.map((dimension) => (
+                            <li
+                                key={dimension}
+                                className={`${display} border-b border-white/10 py-6 text-2xl text-zinc-100 md:border-b-0 md:py-10 md:text-2xl`}
+                            >
+                                {dimension}
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+
+                <section aria-labelledby="flujo" className="mt-28">
+                    <h2 id="flujo" className={`${display} text-4xl text-white md:text-5xl`}>
+                        Así funciona una decisión.
+                    </h2>
+                    <ol className="mt-14 grid gap-10 md:grid-cols-3">
+                        {steps.map((step, index) => (
+                            <li key={step.title} className="space-y-3">
+                                <span className="font-mono text-xs tracking-[0.14em] text-emerald-400">
+                                    {String(index + 1).padStart(2, '0')}
+                                </span>
+                                <h3 className={`${display} text-2xl text-white`}>{step.title}</h3>
+                                <p className="text-base leading-relaxed text-zinc-400">{step.description}</p>
+                            </li>
+                        ))}
+                    </ol>
+                </section>
+
+                <section aria-labelledby="fundamentos" className="mt-28">
+                    <h2 id="fundamentos" className={`${display} text-3xl text-white md:text-4xl`}>
+                        Las métricas, explicadas
+                    </h2>
                     <ul className="mt-12">
                         {foundationalReads.map((post) => (
                             <li key={post.href} className="border-t border-white/10 last:border-b">
@@ -148,10 +220,7 @@ export default function ManifestoPage() {
                         Registrate con Google y cargá tu cartera. Desde ahí, cada decisión lleva su razón escrita.
                     </p>
                     <div className="mt-10">
-                        <AuthButton
-                            text="Empezar gratis con Google"
-                            className="min-h-12 rounded-full bg-emerald-400 px-8 py-3 font-semibold tracking-wide text-zinc-950 transition-colors hover:bg-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 disabled:cursor-not-allowed disabled:opacity-60"
-                        />
+                        <AuthButton text="Empezar gratis con Google" className={ctaClass} />
                     </div>
                 </section>
             </main>

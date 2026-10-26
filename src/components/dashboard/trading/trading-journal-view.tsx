@@ -21,14 +21,21 @@ type AnalysisResult = {
     pendingOpeners: SerializableRawTx[]
 }
 
+/** Estado inicial para la demo de /dashmock: evita pedir sesiones al servidor. */
+export type TradingJournalDemo = {
+    rawData: string
+    result: AnalysisResult
+    sessions: SessionSummary[]
+}
+
 function pnlColor(n: number) { return n >= 0 ? 'text-emerald-400' : 'text-red-400' }
 function fmtPnl(n: number) { return `${n >= 0 ? '+' : ''}$${Math.abs(n).toFixed(2)}` }
 
-export function TradingJournalView() {
-    const [rawData, setRawData]       = useState('')
-    const [result, setResult]         = useState<AnalysisResult | null>(null)
+export function TradingJournalView({ demo }: { demo?: TradingJournalDemo } = {}) {
+    const [rawData, setRawData]       = useState(demo?.rawData ?? '')
+    const [result, setResult]         = useState<AnalysisResult | null>(demo?.result ?? null)
     const [activeSession, setActiveSession] = useState<SessionFull | null>(null)
-    const [sessions, setSessions]     = useState<SessionSummary[]>([])
+    const [sessions, setSessions]     = useState<SessionSummary[]>(demo?.sessions ?? [])
     const [sessionName, setSessionName] = useState('')
     const [showSaveInput, setShowSaveInput] = useState(false)
     const [showAppend, setShowAppend] = useState(false)
@@ -40,7 +47,7 @@ export function TradingJournalView() {
     const [appendLoading, setAppendLoading] = useState(false)
     const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-    useEffect(() => { listSessionsAction().then(setSessions) }, [])
+    useEffect(() => { if (!demo) listSessionsAction().then(setSessions) }, [demo])
 
     // Auto-preview as user types in the append box
     useEffect(() => {

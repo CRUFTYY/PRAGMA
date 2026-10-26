@@ -1,11 +1,12 @@
-import { MockLockedPage } from '@/app/dashmock/_components/mock-locked-page'
+import { AddTransactionPageClient } from '@/app/dashboard/transactions/add/client'
 
-export default function MockAddTransactionPage() {
-    return (
-        <MockLockedPage
-            title="Empezá a construir tu Portafolio"
-            description="El motor de PRAGMA.investments necesita conocer tus operaciones para poder auditar tu gobernanza de capital. Ingresá tus compras, ventas y dividendos para tener visibilidad total sobre tu riesgo."
-            ctaLabel="Crear cuenta en PRAGMA.investments"
-        />
-    )
+export default async function MockAddTransactionPage({
+    searchParams,
+}: {
+    searchParams: Promise<{ symbol?: string }>
+}) {
+    const { symbol } = await searchParams
+
+    // Demo: el formulario se muestra completo como en la cuenta PRO. No guarda nada: la demo no tiene sesión.
+    return <AddTransactionPageClient symbol={symbol} isPro thesesCount={4} />
 }

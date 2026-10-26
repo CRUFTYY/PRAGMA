@@ -1,10 +1,8 @@
-import { MockLockedPage } from '@/app/dashmock/_components/mock-locked-page'
+import { TradingJournalView } from '@/components/dashboard/trading/trading-journal-view'
+import { MOCK_TRADING_DEMO } from '../_mock-trading'
+
+export const metadata = { title: 'Diario de Trading · PRAGMA' }
 
 export default function MockTradingPage() {
-    return (
-        <MockLockedPage
-            title="Diario de Trading"
-            description="Registrá tus operaciones apalancadas y medí tu tasa de acierto, drawdown y mejores combinaciones de activo y dirección."
-        />
-    )
+    return <TradingJournalView demo={MOCK_TRADING_DEMO} />
 }

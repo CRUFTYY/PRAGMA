@@ -48,7 +48,7 @@ export default async function DashmockLayout({
         >
             <DashboardShell>
                 {/* Navigation */}
-                <DashboardNav userEmail="investor@pragma.dev" activePortfolioId={null} />
+                <DashboardNav userEmail="investor@pragma.dev" activePortfolioId={null} isPro />
 
                 {/* Main Content */}
                 <main className="flex-1 flex flex-col min-w-0">

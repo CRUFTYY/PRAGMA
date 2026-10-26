@@ -13,6 +13,7 @@ export default function DashmockPage() {
                     initialPositions={MOCK_POSITIONS as any}
                     transactions={mockTransactions as any}
                     portfolioName="Portafolio Principal"
+                    isPro
                 />
                 <SimulatorPanel initialPositions={MOCK_POSITIONS as any} />
             </div>
