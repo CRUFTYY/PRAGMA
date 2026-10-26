@@ -56,3 +56,15 @@ desktop.ini
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Herramientas de agentes instaladas localmente (impeccable, brag, Codex…)
+/.agent/
+/.agents/
+/.codex/
+/.claude/agents/
+/.claude/skills/
+/skills-lock.json
+
+# Salidas generadas por herramientas locales
+/brag-output/
+/graphify-out/
