@@ -12,7 +12,7 @@ slug: src-app-preview-v2
 # Análisis de Diseño, Confianza y Comodidad: `/preview-v2` y `/preview-v2/dashmock`
 
 > **Método:** `dual-agent (A: 1fb0dc3e-0fdd-4322-b321-c2c6934d858b · B: c09c24d5-2b50-4920-90a8-44fe4b9acc49)`  
-> **Alcance analizado:** `src/app/preview-v2/*` (`layout.tsx`, `preview-v2.css`, `page.tsx`, `dashmock/page.tsx`) y `src/components/preview-v2/*` (`landing-v2.tsx`, `dashmock-v2.tsx`, `anime-blueprint-stage.tsx`, `artcraft-ruler-rail.tsx`), contrastado contra `PRODUCT.md` y `.claude/rules/performance.md`.  
+> **Alcance analizado:** `src/app/preview-v2/*` (`layout.tsx`, `preview-v2.css`, `page.tsx`, `dashmock/page.tsx`) y `src/components/preview-v2/*` (`landing-v2.tsx`, `dashmock-v2.tsx`, `anime-blueprint-stage.tsx`, `artcraft-ruler-rail.tsx`), contrastado contra `docs/PRODUCT.md` y `.claude/rules/performance.md`.  
 > **Evidencia automática (`impeccable detect` en vivo sobre `localhost:3000`):** `33` hallazgos en `/preview-v2` y `42` hallazgos en `/preview-v2/dashmock` (`75` hallazgos totales).
 
 ---
@@ -64,8 +64,8 @@ El detector automático confirmó exactamente los antipatrones clásicos de slop
 
 Un inversor argentino que llega desde Google a una app financiera viene **a la defensiva** (corralitos, cepo, estafas cripto, brecha cambiaria, apps que piden claves de comitente, cobros ocultos en dólar tarjeta). Para que confíe y se sienta cómodo, la interfaz tiene que transmitir **honestidad verificable, calma, claridad numérica y pertenencia real al mercado local**. Hoy `/preview-v2` y `/preview-v2/dashmock` rompen esa confianza en 6 frentes:
 
-### 3.1. Cifras fabricadas y humo (violación directa de `PRODUCT.md`)
-`PRODUCT.md` establece explícitamente: *"Evidence on Hand: Ninguna. Ningún trabajo futuro debe inventar cifras, usuarios, rendimientos ni testimonios"* y *"Tono: directo, sin humo y sin promesas de rentabilidad"*. Sin embargo:
+### 3.1. Cifras fabricadas y humo (violación directa de `docs/PRODUCT.md`)
+`docs/PRODUCT.md` establece explícitamente: *"Evidence on Hand: Ninguna. Ningún trabajo futuro debe inventar cifras, usuarios, rendimientos ni testimonios"* y *"Tono: directo, sin humo y sin promesas de rentabilidad"*. Sin embargo:
 1. **Badge `"MÁS POPULAR"` en el plan Pro (`landing-v2.tsx:832`):** prueba social inventada sin base real.
 2. **Curva hero sintética con `+61.88% vs. costo` (`landing-v2.tsx:57-77, 406`):** generada con `Math.sin`/`Math.cos`, batiendo cómodamente al S&P 500, con barras de `flow` inventadas (`"ops"`).
 3. **`+42.5% Alpha vs SPY` y `Sharpe 1.64` en `dashmock-v2.tsx:969, 978-982`:** retornos dignos de Renaissance Technologies puestos como si fueran una cartera normal. Un inversor con experiencia ve `+42.5% Alpha` y automáticamente desconfía del producto.
@@ -73,7 +73,7 @@ Un inversor argentino que llega desde Google a una app financiera viene **a la d
 5. **Cinta `"en vivo"` congelada (`landing-v2.tsx:280`):** valores estáticos sin fecha ni aviso de que son datos de ejemplo.
 
 ### 3.2. Contradicciones internas en la misma página
-- **Privacidad vs. Enterprise:** en `landing-v2.tsx:704` se promete *"PRAGMA nunca entra a tu banco ni a tu comitente"*, pero 190 líneas más abajo, en el plan Enterprise (`landing-v2.tsx:896`), se vende `"Integración con brokers AR"` y `"SLA garantizado"` (cuando PRAGMA es una herramienta personal según `PRODUCT.md`).
+- **Privacidad vs. Enterprise:** en `landing-v2.tsx:704` se promete *"PRAGMA nunca entra a tu banco ni a tu comitente"*, pero 190 líneas más abajo, en el plan Enterprise (`landing-v2.tsx:896`), se vende `"Integración con brokers AR"` y `"SLA garantizado"` (cuando PRAGMA es una herramienta personal según `docs/PRODUCT.md`).
 - **Latencia de cotizaciones inconsistente:** en Gratis dice `"delay 60s"` (`landing-v2.tsx:809`), en Pro dice `"tiempo real (3s)"` (`landing-v2.tsx:856`) y en otras partes implica actualización al segundo.
 - **Precios en `US$` sin calma cambiaria a la vista:** mostrar precios en dólares (`US$`) y esconder la aclaración de que se paga en pesos por Mercado Pago sin tarjeta internacional dentro de un FAQ colapsado (`landing-v2.tsx:132-134`) dispara ansiedad inmediata por dólar tarjeta / percepciones.
 
@@ -225,7 +225,7 @@ Estos son los cambios estructurales que transforman `/preview-v2` de "plantilla 
    - Reemplazar `"Telemetría institucional"` (`:858`) por prestaciones concretas (`Motor de riesgo: Sharpe, Beta, Drawdown y Radar Patrimonial`).
    - Unificar la latencia de cotizaciones con la realidad técnica del producto.
    - Mostrar visiblemente debajo del precio Pro: *"Pagás en pesos argentinos por Mercado Pago. Sin tarjeta internacional ni dólar tarjeta."*
-7. **Logo (`:149-158`):** usar `public/logo.svg` (`PRODUCT.md:34`) en lugar de duplicar el SVG inline.
+7. **Logo (`:149-158`):** usar `public/logo.svg` (`docs/PRODUCT.md:34`) en lugar de duplicar el SVG inline.
 
 ### 6.5. `src/components/preview-v2/dashmock-v2.tsx`
 1. **Colapsar la Arquitectura de Información (de 9 rutas + 7 sub-tabs a 5 vistas claras):**
@@ -257,7 +257,7 @@ Estos son los cambios estructurales que transforman `/preview-v2` de "plantilla 
 
 | Orden | Prioridad | Qué atacar | Comando sugerido |
 |-------|-----------|------------|------------------|
-| 1 | **P0** | Eliminar humo/contradicciones (`MÁS POPULAR`, Enterprise broker integration, `+42.5% Alpha`, 4/4 tesis verdes, cartera US$ 420k BTC) y alinear todo con `PRODUCT.md`. | `/impeccable clarify` |
+| 1 | **P0** | Eliminar humo/contradicciones (`MÁS POPULAR`, Enterprise broker integration, `+42.5% Alpha`, 4/4 tesis verdes, cartera US$ 420k BTC) y alinear todo con `docs/PRODUCT.md`. | `/impeccable clarify` |
 | 2 | **P0** | Cerrar fugas de `privacyMode` en `dashmock-v2.tsx`, corregir `+-X%`, `Decimal.js`, barra `* 2` y métricas congeladas durante shock. | `/impeccable harden` |
 | 3 | **P1** | Borrar `ArtcraftRulerRail`, `pv2-grain-overlay`, scrollbar-hiding y reemplazar `AnimeBlueprintStage` (`320vh`) por un flujo liviano y accesible que cumpla `performance.md`. | `/impeccable optimize` + `/impeccable distill` |
 | 4 | **P1** | Rediseñar el sistema visual (paleta editorial sobria, sin glows ni rim spotlights, contraste `≥4.5:1`, tipografía `≥12px` y mono solo en números). | `/impeccable polish` + `/impeccable colorize` |

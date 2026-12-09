@@ -63,6 +63,8 @@ desktop.ini
 /.codex/
 /.claude/agents/
 /.claude/skills/
+/.claude/settings.local.json
+/.claude/worktrees/
 /skills-lock.json
 
 # Salidas generadas por herramientas locales

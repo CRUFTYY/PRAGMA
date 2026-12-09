@@ -132,7 +132,7 @@ flowchart LR
 
 ```text
 ├── assets/                 # Mockups, capture archive (captures/archive/) and market samples
-├── docs/                   # Organized documentation (PRD, metrics, guides/, audits/, history/)
+├── docs/                   # Organized documentation (PRD, PRODUCT, metrics, agents/, guides/, audits/, history/)
 ├── e2e/                    # Playwright E2E, performance & accessibility specs
 ├── prisma/                 # Database schema & Prisma config
 ├── public/                 # Static imagery, textures, SVGs and brand assets
@@ -224,6 +224,7 @@ For bug reports or formula discrepancies, open an Issue referencing the relevant
 
 - [Documentation Index](./docs/README.md)
 - [Product Requirements Document (PRD)](./docs/PRD.md)
+- [Product Brief](./docs/PRODUCT.md)
 - [Financial Metrics Methodology](./docs/METRICS_GUIDE.md)
 - [Data Sources & Refresh Cadence](./docs/fuentes_de_datos.md)
 - [Project Roadmap](./docs/ROADMAP.md)
@@ -360,7 +361,7 @@ flowchart LR
 
 ```text
 ├── assets/                 # Mockups, archivo de capturas (captures/archive/) y datos de muestra
-├── docs/                   # Documentación ordenada (PRD, métricas, guides/, audits/, history/)
+├── docs/                   # Documentación ordenada (PRD, PRODUCT, métricas, agents/, guides/, audits/, history/)
 ├── e2e/                    # Pruebas E2E, presupuesto de rendimiento y accesibilidad en Playwright
 ├── prisma/                 # Esquema de base de datos y configuración Prisma
 ├── public/                 # Activos estáticos, imágenes editoriales y SVG de marca
@@ -452,6 +453,7 @@ Ante inconsistencias en cálculos o errores de comportamiento, abrí un Issue in
 
 - [Índice de Documentación](./docs/README.md)
 - [Product Requirements Document (PRD)](./docs/PRD.md)
+- [Definición de Producto](./docs/PRODUCT.md)
 - [Guía de Métricas Financieras](./docs/METRICS_GUIDE.md)
 - [Fuentes de Datos y Frecuencia de Actualización](./docs/fuentes_de_datos.md)
 - [Roadmap del Proyecto](./docs/ROADMAP.md)
