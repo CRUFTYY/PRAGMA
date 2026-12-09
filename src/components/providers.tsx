@@ -3,6 +3,7 @@
 import { LazyMotion, MotionConfig } from 'framer-motion'
 import { usePerfLiteConfig } from '@/hooks/use-perf-lite'
 import { transitions } from '@/lib/motion'
+import { PageTransitionProvider } from '@/components/page-transition-provider'
 
 const loadFeatures = () => import('@/lib/motion-features').then((mod) => mod.default)
 
@@ -15,7 +16,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
     return (
         <LazyMotion features={loadFeatures}>
             <MotionConfig reducedMotion={lite ? 'always' : 'user'} transition={lite ? transitions.fast : transitions.base}>
-                {children}
+                <PageTransitionProvider>{children}</PageTransitionProvider>
             </MotionConfig>
         </LazyMotion>
     )

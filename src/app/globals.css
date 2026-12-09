@@ -935,3 +935,29 @@
   .legal-prose .legal-inciso { padding-left: 1rem; }
   .legal-prose .legal-subinciso { padding-left: 2rem; }
 }
+
+/* ═══════════════════════════════════════════════════════════
+   PAGE TRANSITIONS — Cortina global al cambiar de ruta/página
+   ═══════════════════════════════════════════════════════════ */
+@keyframes pragmaCurtainSweep {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+  }
+  100% {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+.pragma-curtain-bar {
+  animation: pragmaCurtainSweep 900ms cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pragma-curtain-bar {
+    animation: none;
+  }
+}
+
+html[data-perf='lite'] .pragma-curtain-bar {
+  animation: none;
+}

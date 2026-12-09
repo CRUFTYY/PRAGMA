@@ -1,0 +1,858 @@
+/* ═══════════════════════════════════════════════════════════════════
+   PRAGMA.investments — Galería Editorial Obsidiana + Blueprint Dinámico
+   Base oscura arquitectónica (#080a09) + Verde Esmeralda PRAGMA (#22c55e)
+   Inspirado en composición editorial de lujo, iluminación atmosférica y
+   micro-interacciones táctiles. Mantiene tokens --pv2-* para /dashmock.
+   ═══════════════════════════════════════════════════════════════════ */
+
+.pv2-root,
+.pv2-root[data-pv2-theme='dark'] {
+  /* Superficies oscuras obsidiana por defecto */
+  --pv2-bg: #080a09;
+  --pv2-bg-sunken: #050706;
+  --pv2-bg-panel: #101312;
+  --pv2-bg-raised: #161a18;
+  --pv2-bg-hover: #1d2220;
+
+  /* Tinta de alto contraste sobre obsidiana (WCAG AA/AAA) */
+  --pv2-ink: #e4e8e5;
+  --pv2-ink-strong: #f8faf8;
+  --pv2-muted: #9aa39d;
+  --pv2-faint: #7e8882; /* ≥ 4.8:1 sobre #101312 y #080a09 */
+
+  /* Líneas estructurales 1px translúcidas */
+  --pv2-line: rgba(255, 255, 255, 0.08);
+  --pv2-line-soft: rgba(255, 255, 255, 0.05);
+  --pv2-line-strong: rgba(255, 255, 255, 0.16);
+
+  /* Verde PRAGMA como contraste calibrado */
+  --pv2-pragma: #22c55e;
+  --pv2-accent: #22c55e;
+  --pv2-accent-hover: #16a34a;
+  --pv2-accent-ink: #041b0c;
+  --pv2-accent-soft: rgba(34, 197, 94, 0.13);
+  --pv2-accent-border: rgba(34, 197, 94, 0.38);
+
+  /* Acento champagne relojero / editorial */
+  --pv2-champagne: #d6be92;
+  --pv2-champagne-soft: rgba(214, 190, 146, 0.13);
+  --pv2-champagne-border: rgba(214, 190, 146, 0.3);
+
+  /* Semánticos de datos */
+  --pv2-positive: #4ade80;
+  --pv2-positive-soft: rgba(34, 197, 94, 0.14);
+  --pv2-negative: #f87171;
+  --pv2-negative-soft: rgba(248, 113, 113, 0.14);
+  --pv2-warning: #fbbf24;
+  --pv2-warning-soft: rgba(251, 191, 36, 0.14);
+  --pv2-blueprint: #34d399;
+  --pv2-chart-muted: #8b948e;
+  --pv2-grid-line: rgba(255, 255, 255, 0.06);
+
+  /* Tipografía */
+  --pv2-font-editorial: var(--font-pv2-editorial), Georgia, 'Times New Roman', serif;
+  --pv2-font-sans: var(--font-pv2-sans), 'Helvetica Neue', Helvetica, Arial, ui-sans-serif, system-ui, sans-serif;
+  --pv2-font-mono: var(--font-pv2-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --pv2-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  font-family: var(--pv2-font-sans);
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  background-color: var(--pv2-bg);
+  color: var(--pv2-ink);
+  color-scheme: dark;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Override claro opcional (disponible para el switcher de /preview-v2/dashmock) */
+.pv2-root[data-pv2-theme='light'] {
+  --pv2-bg: #f6f7f6;
+  --pv2-bg-sunken: #eceeed;
+  --pv2-bg-panel: #ffffff;
+  --pv2-bg-raised: #f9faf9;
+  --pv2-bg-hover: #f0f2f1;
+
+  --pv2-ink: #242826;
+  --pv2-ink-strong: #101312;
+  --pv2-muted: #4d534f;
+  --pv2-faint: #5e6560;
+
+  --pv2-line: #dde2df;
+  --pv2-line-soft: #eaeeec;
+  --pv2-line-strong: #c4cbc7;
+
+  --pv2-pragma: #22c55e;
+  --pv2-accent: #16a34a;
+  --pv2-accent-hover: #15803d;
+  --pv2-accent-ink: #ffffff;
+  --pv2-accent-soft: rgba(34, 197, 94, 0.11);
+  --pv2-accent-border: rgba(22, 163, 74, 0.35);
+
+  --pv2-positive: #16a34a;
+  --pv2-positive-soft: rgba(34, 197, 94, 0.12);
+  --pv2-negative: #dc2626;
+  --pv2-negative-soft: rgba(220, 38, 38, 0.1);
+  --pv2-warning: #b45309;
+  --pv2-warning-soft: rgba(180, 83, 9, 0.11);
+  --pv2-blueprint: #2563eb;
+  --pv2-chart-muted: #6c726e;
+  --pv2-grid-line: rgba(17, 19, 18, 0.06);
+
+  color-scheme: light;
+}
+
+.pv2-root ::selection {
+  background-color: var(--pv2-accent-soft);
+  color: var(--pv2-ink-strong);
+}
+
+.pv2-root :focus-visible {
+  outline: 2px solid var(--pv2-accent);
+  outline-offset: 2px;
+}
+
+/* Scrollbar y selección integrados al sistema obsidiana */
+.pv2-root {
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+  scrollbar-width: thin;
+}
+
+.pv2-root ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.pv2-root ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.pv2-root ::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+}
+
+.pv2-root ::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 255, 255, 0.24);
+}
+
+/* Tipografía editorial de galería */
+.pv2-editorial {
+  font-family: var(--pv2-font-editorial);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.pv2-heading {
+  font-family: var(--pv2-font-sans);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.22;
+}
+
+/* Mono estrictamente para números financieros, tickers y tablas */
+.pv2-mono {
+  font-family: var(--pv2-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+/* Superficie compatible con /dashmock y tarjetas internas */
+.pv2-panel {
+  border-radius: 16px;
+  border: 1px solid var(--pv2-line);
+  background-color: var(--pv2-bg-panel);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 12px 32px -12px rgba(0, 0, 0, 0.45);
+  transition:
+    border-color 220ms var(--pv2-ease-out),
+    transform 240ms var(--pv2-ease-out);
+}
+
+.pv2-root[data-pv2-theme='light'] .pv2-panel {
+  box-shadow: 0 1px 3px rgba(17, 19, 18, 0.06);
+}
+
+.pv2-panel-interactive:hover {
+  border-color: var(--pv2-line-strong);
+  transform: translateY(-2px);
+}
+
+.pv2-panel-pro {
+  border-radius: 24px;
+  border: 1px solid rgba(52, 211, 153, 0.36);
+  background: linear-gradient(180deg, #131a16 0%, #0d110f 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(52, 211, 153, 0.22),
+    0 26px 60px -28px rgba(0, 0, 0, 0.82);
+}
+
+/* Superficie arquitectónica con profundidad física para bloques editoriales */
+.pv2-card-sculptural {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: linear-gradient(180deg, #131715 0%, #0d100f 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 26px 60px -28px rgba(0, 0, 0, 0.8);
+  transition: border-color 220ms var(--pv2-ease-out);
+}
+
+.pv2-card-sculptural:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+/* Escenario principal y superficies de materialidad táctil para dashmock */
+.pv2-dash-stage {
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: linear-gradient(180deg, #141917 0%, #0d100f 65%, #0b0e0d 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 24px 54px -30px rgba(0, 0, 0, 0.85);
+}
+
+.pv2-dash-panel {
+  border-radius: 18px;
+  border: 1px solid var(--pv2-line);
+  background: linear-gradient(180deg, #121614 0%, #0d100f 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.055),
+    0 14px 32px -22px rgba(0, 0, 0, 0.78);
+}
+
+.pv2-dash-well {
+  border-radius: 14px;
+  background-color: #090b0a;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* Fondo arquitectónico limpio para el escenario Blueprint */
+.pv2-blueprint-stage-bg {
+  background-color: var(--pv2-bg-sunken);
+}
+
+/* Botón alabastro estilo Origin con destello especular al hacer hover */
+.pv2-btn-white {
+  position: relative;
+  overflow: hidden;
+  background-color: #f8faf8;
+  color: #080a09;
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  transition:
+    background-color 220ms var(--pv2-ease-out),
+    transform 220ms var(--pv2-ease-out),
+    box-shadow 260ms var(--pv2-ease-out);
+}
+
+.pv2-btn-white::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 60%;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(34, 197, 94, 0.16) 45%,
+    rgba(255, 255, 255, 0.45) 55%,
+    transparent 100%
+  );
+  transform: translate3d(-160%, 0, 0);
+  transition: transform 520ms var(--pv2-ease-out);
+  pointer-events: none;
+}
+
+.pv2-btn-white:hover {
+  background-color: #ffffff;
+  transform: translate3d(0, -2px, 0);
+  box-shadow: 0 14px 32px -10px rgba(255, 255, 255, 0.36);
+}
+
+.pv2-btn-white:hover::after {
+  transform: translate3d(260%, 0, 0);
+}
+
+.pv2-btn-white:active {
+  transform: scale(0.975);
+}
+
+/* Botón cristal ahumado */
+.pv2-btn-glass {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #f8faf8;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition:
+    background-color 220ms var(--pv2-ease-out),
+    border-color 220ms var(--pv2-ease-out),
+    box-shadow 240ms var(--pv2-ease-out),
+    transform 220ms var(--pv2-ease-out);
+}
+
+.pv2-btn-glass:hover {
+  background-color: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 10px 26px -14px rgba(34, 197, 94, 0.25);
+  transform: translate3d(0, -1.5px, 0);
+}
+
+.pv2-btn-glass:active {
+  transform: scale(0.98);
+}
+
+/* Pills de navegación superior */
+.pv2-nav-pill {
+  background-color: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  transition:
+    color 200ms var(--pv2-ease-out),
+    background-color 220ms var(--pv2-ease-out),
+    border-color 220ms var(--pv2-ease-out),
+    transform 200ms var(--pv2-ease-out);
+}
+
+.pv2-nav-pill:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(52, 211, 153, 0.35);
+  transform: translate3d(0, -1px, 0);
+}
+
+.pv2-nav-pill:active {
+  transform: scale(0.97);
+}
+
+/* Botones primarios y secundarios */
+.pv2-btn-primary {
+  background-color: var(--pv2-accent);
+  color: var(--pv2-accent-ink);
+  transition:
+    background-color 180ms var(--pv2-ease-out),
+    transform 180ms var(--pv2-ease-out),
+    box-shadow 220ms var(--pv2-ease-out);
+}
+.pv2-btn-primary:hover {
+  background-color: var(--pv2-accent-hover);
+  transform: translate3d(0, -1.5px, 0);
+  box-shadow: 0 10px 24px -10px rgba(34, 197, 94, 0.45);
+}
+.pv2-btn-primary:active {
+  transform: scale(0.98);
+}
+
+.pv2-btn-secondary {
+  background-color: var(--pv2-bg-panel);
+  color: var(--pv2-ink-strong);
+  border: 1px solid var(--pv2-line-strong);
+  transition:
+    background-color 200ms var(--pv2-ease-out),
+    border-color 200ms var(--pv2-ease-out),
+    transform 200ms var(--pv2-ease-out),
+    box-shadow 220ms var(--pv2-ease-out);
+}
+.pv2-btn-secondary:hover {
+  background-color: var(--pv2-bg-hover);
+  border-color: rgba(255, 255, 255, 0.36);
+  box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.6);
+  transform: translate3d(0, -1.5px, 0);
+}
+.pv2-btn-secondary:active {
+  transform: scale(0.98);
+}
+
+/* Transición entre páginas con cortina obsidiana */
+.pv2-page-curtain {
+  transition: opacity 280ms var(--pv2-ease-out);
+}
+
+@keyframes pv2CurtainSweep {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+  }
+  100% {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+.pv2-curtain-bar {
+  animation: pv2CurtainSweep 900ms var(--pv2-ease-out) infinite;
+}
+
+/* Fallback nativo de anclas */
+#inicio,
+#sistema,
+#plataforma,
+#gobernanza,
+#herramientas,
+#planes {
+  scroll-margin-top: 64px;
+}
+
+@media (min-width: 1024px) {
+  html:has(.pv2-has-ruler) {
+    scrollbar-width: none;
+  }
+  html:has(.pv2-has-ruler)::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Regla derecha GetArtCraft exacta (60px, blur + mask fade, aguja en verde PRAGMA) */
+.pv2-ruler-backdrop {
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+  background-color: color-mix(in srgb, var(--pv2-bg) 58%, transparent);
+  -webkit-mask-image: linear-gradient(
+    to left,
+    black 40%,
+    rgba(0, 0, 0, 0.745) 47.5%,
+    rgba(0, 0, 0, 0.4) 68%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to left,
+    black 40%,
+    rgba(0, 0, 0, 0.745) 47.5%,
+    rgba(0, 0, 0, 0.4) 68%,
+    transparent 100%
+  );
+}
+
+.pv2-ruler-label-shadow {
+  text-shadow:
+    0 0 6px var(--pv2-bg),
+    0 0 14px var(--pv2-bg);
+}
+
+.pv2-ruler-tick {
+  transform-origin: right center;
+  transition:
+    transform 160ms var(--pv2-ease-out),
+    background-color 160ms var(--pv2-ease-out),
+    opacity 160ms var(--pv2-ease-out);
+}
+
+.pv2-digit-col {
+  display: inline-flex;
+  flex-direction: column;
+  line-height: 1;
+  transition: transform 240ms var(--pv2-ease-out);
+}
+
+/* Marquee continuo de referencias de mercado */
+@keyframes pv2TickerScroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.pv2-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: pv2TickerScroll 42s linear infinite;
+}
+
+.pv2-ticker-wrap:hover .pv2-ticker-track {
+  animation-play-state: paused;
+}
+
+/* Slider accesible */
+.pv2-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.12);
+}
+.pv2-range:focus-visible {
+  outline: 2px solid var(--pv2-accent);
+  outline-offset: 4px;
+}
+.pv2-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background-color: #f8faf8;
+  border: 2.5px solid var(--pv2-accent);
+  cursor: pointer;
+  transition: transform 150ms var(--pv2-ease-out);
+}
+.pv2-range::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+.pv2-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background-color: #f8faf8;
+  border: 2.5px solid var(--pv2-accent);
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pv2-card-sculptural:hover,
+  .pv2-panel-interactive:hover,
+  .pv2-btn-white:hover,
+  .pv2-btn-glass:hover,
+  .pv2-btn-primary:hover,
+  .pv2-btn-secondary:hover {
+    transform: none;
+  }
+  .pv2-digit-col {
+    transition: none;
+  }
+  .pv2-ticker-track,
+  .pv2-dial-spin,
+  .pv2-dial-spin-reverse,
+  .pv2-svg-draw,
+  .pv2-bar-grow-x,
+  .pv2-bar-grow-y,
+  .pv2-view-enter,
+  .pv2-hero-settle,
+  .pv2-headline-glide,
+  .pv2-modal-backdrop,
+  .pv2-modal-sheet,
+  .pv2-drawer-panel,
+  .pv2-sheet-panel {
+    animation: none !important;
+  }
+  .pv2-art-curtain,
+  .pv2-art-curtain-media,
+  .pv2-flip-inner,
+  .pv2-metallic-sheen::after {
+    transition: none !important;
+    clip-path: none !important;
+    transform: none !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   ESTÉTICA CINEMATOGRÁFICA ORIGIN / AWWWARDS + TARJETA METÁLICA 3D
+   Animaciones puras en transform / opacity / clip-path (60fps en CPU).
+   ═══════════════════════════════════════════════════════════════════ */
+@keyframes pv2HeroSettle {
+  from {
+    transform: scale(1.06);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes pv2HeadlineGlide {
+  from {
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes pv2ModalBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pv2ModalExpand {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.93);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.pv2-hero-settle {
+  animation: pv2HeroSettle 1100ms var(--pv2-ease-out) both;
+}
+
+.pv2-headline-glide {
+  opacity: 1;
+  animation: pv2HeadlineGlide 680ms var(--pv2-ease-out) both;
+}
+
+.pv2-art-curtain {
+  position: relative;
+  overflow: hidden;
+}
+
+.pv2-art-curtain-media {
+  transform: none;
+}
+
+.pv2-metallic-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.pv2-metallic-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 55%;
+  background: linear-gradient(
+    112deg,
+    transparent 0%,
+    rgba(214, 190, 146, 0.09) 42%,
+    rgba(248, 250, 248, 0.14) 50%,
+    rgba(214, 190, 146, 0.06) 58%,
+    transparent 100%
+  );
+  transform: translate3d(-165%, 0, 0);
+  transition: transform 680ms var(--pv2-ease-out);
+  pointer-events: none;
+  z-index: 30;
+}
+
+.pv2-metallic-sheen:hover::after {
+  transform: translate3d(260%, 0, 0);
+}
+
+.pv2-flip-scene {
+  perspective: 1400px;
+}
+
+.pv2-flip-inner {
+  position: relative;
+  width: 100%;
+  transform-style: preserve-3d;
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pv2-flip-inner[data-flipped='true'] {
+  transform: rotateY(180deg);
+}
+
+.pv2-flip-inner > .pv2-flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: opacity 1ms linear 180ms;
+}
+
+.pv2-flip-inner > .pv2-flip-front {
+  transform: rotateY(0deg) translateZ(1px);
+  opacity: 1;
+}
+
+.pv2-flip-inner > .pv2-flip-back {
+  transform: rotateY(180deg) translateZ(1px);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pv2-flip-inner[data-flipped='true'] > .pv2-flip-front {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pv2-flip-inner[data-flipped='true'] > .pv2-flip-back {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.pv2-modal-backdrop {
+  animation: pv2ModalBackdropIn 180ms ease-out both;
+}
+
+.pv2-modal-sheet {
+  animation: pv2ModalExpand 260ms var(--pv2-ease-out) both;
+}
+
+@keyframes pv2DrawerSlideIn {
+  from {
+    opacity: 0;
+    transform: translate3d(28px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.pv2-drawer-panel {
+  animation: pv2DrawerSlideIn 240ms var(--pv2-ease-out) both;
+}
+
+@keyframes pv2SheetSlideUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.pv2-sheet-panel {
+  animation: pv2SheetSlideUp 240ms var(--pv2-ease-out) both;
+}
+
+.pv2-no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.pv2-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.pv2-safe-bottom {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+.pv2-safe-bottom-nav {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@media (hover: none) {
+  .pv2-panel-interactive:hover,
+  .pv2-btn-white:hover,
+  .pv2-btn-glass:hover,
+  .pv2-btn-primary:hover,
+  .pv2-btn-secondary:hover,
+  .pv2-nav-pill:hover {
+    transform: none;
+  }
+  .pv2-btn-white:hover::after,
+  .pv2-metallic-sheen:hover::after {
+    transform: translate3d(-165%, 0, 0);
+  }
+}
+
+@media (pointer: coarse) {
+  .pv2-range {
+    height: 8px;
+    touch-action: pan-y;
+  }
+  .pv2-range::-webkit-slider-thumb {
+    width: 24px;
+    height: 24px;
+  }
+  .pv2-range::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+/* Modo Privacidad con desenfoque óptico elegante (sin puntos ni saltos de layout) */
+.pv2-sensitive,
+.pv2-sensitive-lg {
+  transition: opacity 200ms ease-out;
+}
+
+[data-privacy='true'] .pv2-sensitive {
+  filter: blur(5px);
+  opacity: 0.62;
+  user-select: none;
+}
+
+[data-privacy='true'] .pv2-sensitive-lg {
+  filter: blur(9px);
+  opacity: 0.65;
+  user-select: none;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   MOTION GRAPHICS DETERMINISTAS Y CPU-SAFE (opacity / transform / SVG)
+   Corren a 60fps incluso con aceleración por hardware desactivada.
+   ═══════════════════════════════════════════════════════════════════ */
+@keyframes pv2DialSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pv2StrokeDraw {
+  from {
+    stroke-dashoffset: 320;
+    opacity: 0.35;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes pv2BarGrowX {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes pv2BarGrowY {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes pv2ViewEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.pv2-dial-spin {
+  transform-origin: center;
+  animation: pv2DialSpin 54s linear infinite;
+}
+
+.pv2-dial-spin-reverse {
+  transform-origin: center;
+  animation: pv2DialSpin 72s linear infinite reverse;
+}
+
+.pv2-svg-draw {
+  stroke-dasharray: 320;
+  animation: pv2StrokeDraw 720ms var(--pv2-ease-out) both;
+}
+
+.pv2-bar-grow-x {
+  transform-origin: left center;
+  animation: pv2BarGrowX 520ms var(--pv2-ease-out) both;
+}
+
+.pv2-bar-grow-y {
+  transform-origin: bottom center;
+  animation: pv2BarGrowY 560ms var(--pv2-ease-out) both;
+}
+
+.pv2-view-enter {
+  animation: pv2ViewEnter 240ms cubic-bezier(0.2, 0, 0, 1) both;
+}
