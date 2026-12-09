@@ -2,8 +2,9 @@ const { PrismaClient } = require('@prisma/client')
 const prisma = new PrismaClient()
 
 async function main() {
+  const email = process.env.TEST_PROFILE_EMAIL ?? 'demo@example.com'
   const profile = await prisma.profiles.findFirst({
-    where: { email: 'crufty01@gmail.com' }
+    where: { email },
   })
   console.log(profile)
 }

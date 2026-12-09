@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Image from 'next/image'
-import { Building2, Bitcoin, ScrollText, PieChart, DollarSign } from 'lucide-react'
+import { Building2, ScrollText, PieChart } from 'lucide-react'
 import { extractCryptoBase } from '@/lib/exchanges'
 
 interface AssetLogoProps {
@@ -17,11 +17,37 @@ const FIAT_SYMBOLS: Record<string, string> = {
     PEN: 'S/', COP: '$', CNY: '¥', USDT: '₮', USDC: '₵', DAI: '◈',
 }
 
-export function AssetLogo({ symbol, type, className = "w-8 h-8" }: AssetLogoProps) {
-    const [imgError, setImgError] = useState(false)
-    const [fallbackError, setFallbackError] = useState(false)
+/**
+ * Extrae iniciales seguras por grapheme cluster (`Intl.Segmenter`)
+ * para no cortar emojis ZWJ ni pares subrogados Unicode.
+ */
+function getSafeMonogram(raw: string): string {
+    const clean = raw.trim()
+    if (!clean) return '—'
+    try {
+        if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+            const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+            const graphemes = Array.from(segmenter.segment(clean), (s) => s.segment).filter((g) => g.trim().length > 0)
+            if (graphemes.length === 0) return '—'
+            const isAsciiTicker = /^[A-Za-z0-9.-]+$/.test(clean)
+            if (isAsciiTicker) {
+                return graphemes.slice(0, 2).join('').toUpperCase()
+            }
+            return graphemes[0].toUpperCase()
+        }
+    } catch {
+        // Fallback abajo si Intl.Segmenter no está disponible
+    }
+    return Array.from(clean).slice(0, 2).join('').toUpperCase()
+}
 
-    if (!symbol) {
+export function AssetLogo({ symbol, type, className = 'w-8 h-8' }: AssetLogoProps) {
+    const cleanSymbol = (symbol ?? '').trim()
+    const lookupKey = `${type}:${cleanSymbol}`
+    const [failedPrimaryKey, setFailedPrimaryKey] = useState<string | null>(null)
+    const [failedFallbackKey, setFailedFallbackKey] = useState<string | null>(null)
+
+    if (!cleanSymbol) {
         return (
             <div className={`${className} bg-white/5 flex items-center justify-center rounded-lg text-zinc-500`}>
                 <Building2 className="w-1/2 h-1/2" />
@@ -30,7 +56,7 @@ export function AssetLogo({ symbol, type, className = "w-8 h-8" }: AssetLogoProp
     }
 
     if (type === 'FIAT') {
-        const sign = FIAT_SYMBOLS[symbol.toUpperCase()] ?? symbol.slice(0, 1)
+        const sign = FIAT_SYMBOLS[cleanSymbol.toUpperCase()] ?? getSafeMonogram(cleanSymbol)
         return (
             <div className={`${className} bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center rounded-lg text-emerald-400 font-black text-micro`}>
                 {sign}
@@ -54,22 +80,28 @@ export function AssetLogo({ symbol, type, className = "w-8 h-8" }: AssetLogoProp
         )
     }
 
+    // Evitar 404 / ERR_BLOCKED_BY_ORB de CDNs externos con tickers no estándar o de prueba masiva (`A0001`..`A1000`, guiones, emojis, 1 letra)
+    const isStandardRemoteTicker =
+        /^[A-Za-z0-9]{2,8}(\.[A-Za-z]{2,4})?$/.test(cleanSymbol) && !/^A\d{4}$/.test(cleanSymbol)
+
+    const imgError = failedPrimaryKey === lookupKey
+    const fallbackError = failedFallbackKey === lookupKey
+
+    if (!isStandardRemoteTicker || (imgError && fallbackError)) {
+        return (
+            <div
+                aria-hidden="true"
+                className={`${className} bg-white/[0.06] border border-white/[0.08] flex items-center justify-center rounded-lg text-[10px] font-semibold tracking-tight text-zinc-300 select-none overflow-hidden`}
+            >
+                {getSafeMonogram(cleanSymbol)}
+            </div>
+        )
+    }
+
     if (type === 'CRYPTO') {
-        // Extract clean base token from any exchange format
-        const base = extractCryptoBase(symbol)  // e.g. "paxg", "btc", "gold"
-
-        // Primary: CoinCap icons (covers most crypto tokens)
+        const base = extractCryptoBase(cleanSymbol)
         const primarySrc = `https://assets.coincap.io/assets/icons/${base}@2x.png`
-        // Fallback: CryptoIcons
         const fallbackSrc = `https://raw.githubusercontent.com/spothq/cryptocurrency-icons/master/128/color/${base}.png`
-
-        if (imgError && fallbackError) {
-            return (
-                <div className={`${className} bg-white/5 flex items-center justify-center rounded-lg text-zinc-500`}>
-                    <Bitcoin className="w-1/2 h-1/2" />
-                </div>
-            )
-        }
 
         return (
             <div className={`${className} relative rounded-lg overflow-hidden bg-white/5`}>
@@ -78,32 +110,23 @@ export function AssetLogo({ symbol, type, className = "w-8 h-8" }: AssetLogoProp
                     alt={base}
                     fill
                     className="object-contain p-0.5"
-                    onError={() => imgError ? setFallbackError(true) : setImgError(true)}
+                    onError={() => (imgError ? setFailedFallbackKey(lookupKey) : setFailedPrimaryKey(lookupKey))}
                     unoptimized
                 />
             </div>
         )
     }
 
-    // STOCK
-    if ((imgError && fallbackError)) {
-        return (
-            <div className={`${className} bg-white/5 flex items-center justify-center rounded-lg text-zinc-500`}>
-                <Building2 className="w-1/2 h-1/2" />
-            </div>
-        )
-    }
-
-    const stockFallback = `https://logo.clearbit.com/${symbol.toLowerCase().replace('.ba', '')}.com`
+    const stockFallback = `https://logo.clearbit.com/${cleanSymbol.toLowerCase().replace('.ba', '')}.com`
 
     return (
         <div className={`${className} relative rounded-lg overflow-hidden bg-white/5`}>
             <Image
-                src={imgError ? stockFallback : `https://assets.parqet.com/logos/symbol/${symbol}?format=png`}
-                alt={symbol}
+                src={imgError ? stockFallback : `https://assets.parqet.com/logos/symbol/${cleanSymbol}?format=png`}
+                alt={cleanSymbol}
                 fill
                 className="object-cover"
-                onError={() => imgError ? setFallbackError(true) : setImgError(true)}
+                onError={() => (imgError ? setFailedFallbackKey(lookupKey) : setFailedPrimaryKey(lookupKey))}
                 unoptimized
             />
         </div>

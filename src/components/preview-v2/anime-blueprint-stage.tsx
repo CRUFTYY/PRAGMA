@@ -1,10 +1,9 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { m } from 'framer-motion'
+import { m, useReducedMotion } from 'framer-motion'
 import { animate, createScope, createTimeline, stagger, svg, type Timeline } from 'animejs'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { transitions } from '@/lib/motion'
 import { smoothScrollToY } from './smooth-scroll'
 
 interface BlueprintPhase {
@@ -56,6 +55,7 @@ export function AnimeBlueprintStage() {
     const stageRef = useRef<HTMLDivElement>(null)
     const tlRef = useRef<Timeline | null>(null)
     const progressFillRef = useRef<HTMLDivElement>(null)
+    const prefersReduced = Boolean(useReducedMotion())
 
     const [phaseIdx, setPhaseIdx] = useState(0)
     const [isCompact, setIsCompact] = useState(false)
@@ -589,9 +589,17 @@ export function AnimeBlueprintStage() {
                     <div className="lg:col-span-5 lg:order-1 space-y-3 sm:space-y-4">
                         <m.div
                             key={active.id}
-                            initial={{ opacity: 0, y: 8 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={transitions.fast}
+                            initial={
+                                prefersReduced
+                                    ? { opacity: 0 }
+                                    : { opacity: 0, transform: 'translate3d(0, 6px, 0)' }
+                            }
+                            animate={
+                                prefersReduced
+                                    ? { opacity: 1 }
+                                    : { opacity: 1, transform: 'translate3d(0, 0, 0)' }
+                            }
+                            transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
                             className="space-y-2.5 sm:space-y-3.5"
                         >
                             <p className="text-xs font-medium text-[var(--pv2-accent)]">

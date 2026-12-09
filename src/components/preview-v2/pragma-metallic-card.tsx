@@ -100,11 +100,11 @@ export function PragmaMetallicCard({
                                         className="w-4 h-4 rounded-sm"
                                     />
                                 </span>
-                                <span className="pv2-mono text-[10.5px] font-semibold tracking-[0.18em] text-[var(--pv2-ink-strong)]">
+                                <span className="pv2-mono text-[0.6875rem] font-semibold tracking-[0.18em] text-[var(--pv2-ink-strong)]">
                                     PRAGMA
                                 </span>
                             </div>
-                            <span className="pv2-mono text-[10px] tracking-[0.12em] uppercase px-2 py-0.5 rounded-md border border-white/[0.12] bg-black/50 text-[var(--pv2-champagne)]">
+                            <span className="pv2-mono text-[0.6875rem] tracking-[0.12em] uppercase px-2 py-0.5 rounded-md border border-white/[0.12] bg-black/50 text-[var(--pv2-champagne)]">
                                 {currencyLabel}
                             </span>
                         </div>
@@ -163,7 +163,7 @@ export function PragmaMetallicCard({
                                     </strong>
                                 </span>
                             </div>
-                            <span className="inline-flex items-center gap-1 text-[10.5px] text-[var(--pv2-muted)] group-hover:text-[var(--pv2-ink-strong)] transition-colors">
+                            <span className="inline-flex items-center gap-1 text-[0.6875rem] text-[var(--pv2-muted)] group-hover:text-[var(--pv2-ink-strong)] transition-colors">
                                 <span>Girar</span>
                                 <RotateCw className="w-3 h-3 transition-transform duration-300 group-hover:rotate-90" aria-hidden="true" />
                             </span>
@@ -207,36 +207,36 @@ export function PragmaMetallicCard({
 
                         <div className={`relative z-10 grid grid-cols-2 ${compact ? 'gap-1.5 my-1.5' : 'gap-2.5 my-2'}`}>
                             <div className={`${compact ? 'p-2' : 'p-2.5'} rounded-lg bg-black/55 border border-white/[0.08] min-w-0`}>
-                                <p className="text-[10px] text-[var(--pv2-faint)] truncate">Activos</p>
-                                <p className={`pv2-mono ${compact ? 'text-[11px]' : 'text-xs'} font-semibold text-[var(--pv2-ink-strong)] mt-0.5 whitespace-nowrap`}>
+                                <p className="text-[0.6875rem] text-[var(--pv2-faint)] truncate">Activos</p>
+                                <p className={`pv2-mono ${compact ? 'text-[0.6875rem]' : 'text-xs'} font-semibold text-[var(--pv2-ink-strong)] mt-0.5 whitespace-nowrap`}>
                                     {assetCount} pos.
                                 </p>
                             </div>
                             <div className={`${compact ? 'p-2' : 'p-2.5'} rounded-lg bg-black/55 border border-white/[0.08] min-w-0`}>
-                                <p className="text-[10px] text-[var(--pv2-faint)] truncate">En USD</p>
-                                <p className={`pv2-sensitive pv2-mono ${compact ? 'text-[11px]' : 'text-xs'} font-semibold text-[var(--pv2-ink-strong)] mt-0.5 whitespace-nowrap`}>
+                                <p className="text-[0.6875rem] text-[var(--pv2-faint)] truncate">En USD</p>
+                                <p className={`pv2-sensitive pv2-mono ${compact ? 'text-[0.6875rem]' : 'text-xs'} font-semibold text-[var(--pv2-ink-strong)] mt-0.5 whitespace-nowrap`}>
                                     {usdSharePct.toLocaleString('es-AR')}%
                                 </p>
                             </div>
                             <div className={`${compact ? 'p-2' : 'p-2.5'} rounded-lg bg-black/55 border border-white/[0.08] min-w-0`}>
-                                <p className="text-[10px] text-[var(--pv2-faint)] truncate">Radar Salud</p>
-                                <p className={`pv2-mono ${compact ? 'text-[11px]' : 'text-xs'} font-semibold text-[var(--pv2-champagne)] mt-0.5 whitespace-nowrap`}>
+                                <p className="text-[0.6875rem] text-[var(--pv2-faint)] truncate">Salud patrimonial</p>
+                                <p className={`pv2-mono ${compact ? 'text-[0.6875rem]' : 'text-xs'} font-semibold text-[var(--pv2-champagne)] mt-0.5 whitespace-nowrap`}>
                                     {healthScore.toLocaleString('es-AR')} / 100
                                 </p>
                             </div>
                             <div className={`${compact ? 'p-2' : 'p-2.5'} rounded-lg bg-black/55 border border-white/[0.08] min-w-0`}>
-                                <p className="text-[10px] text-[var(--pv2-faint)] truncate">Custodia</p>
-                                <p className={`pv2-mono ${compact ? 'text-[11px]' : 'text-xs'} font-semibold text-[var(--pv2-ink-strong)] mt-0.5 whitespace-nowrap`}>
+                                <p className="text-[0.6875rem] text-[var(--pv2-faint)] truncate">Custodia</p>
+                                <p className={`pv2-mono ${compact ? 'text-[0.6875rem]' : 'text-xs'} font-semibold text-[var(--pv2-ink-strong)] mt-0.5 whitespace-nowrap`}>
                                     Sin claves
                                 </p>
                             </div>
                         </div>
 
                         <div className="relative z-10 flex items-center justify-between gap-2 pt-2 border-t border-white/[0.08]">
-                            <span className="pv2-mono text-[9.5px] text-[var(--pv2-faint)] whitespace-nowrap">
+                            <span className="pv2-mono text-[0.6875rem] text-[var(--pv2-faint)] whitespace-nowrap">
                                 DECIMAL.JS
                             </span>
-                            <span className="inline-flex items-center gap-1 text-[10.5px] text-[var(--pv2-champagne)] whitespace-nowrap">
+                            <span className="inline-flex items-center gap-1 text-[0.6875rem] text-[var(--pv2-champagne)] whitespace-nowrap">
                                 <RotateCw className="w-3 h-3 shrink-0" aria-hidden="true" />
                                 <span>Frente</span>
                             </span>

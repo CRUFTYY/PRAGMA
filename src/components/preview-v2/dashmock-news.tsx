@@ -20,12 +20,14 @@ interface DashMockNewsViewProps {
     portfolioSymbols: string[]
     theses: DemoThesis[]
     onOpenThesis: (thesisId: string) => void
+    articles?: DemoNewsArticle[]
 }
 
 interface DashMockNewsPreviewStripProps {
     onOpenAll: () => void
     onOpenThesis: (thesisId: string) => void
     theses: DemoThesis[]
+    articles?: DemoNewsArticle[]
 }
 
 function ArticleReaderModal({
@@ -57,13 +59,13 @@ function ArticleReaderModal({
                         <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white/[0.06] border border-white/10 text-[var(--pv2-ink)]">
                             {article.category}
                         </span>
-                        <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--pv2-muted)]">
+                        <span title={article.publisher} className="inline-flex items-center gap-1.5 min-w-0 max-w-[210px] sm:max-w-xs text-xs font-medium text-[var(--pv2-muted)] truncate">
                             {article.isTrusted && (
-                                <ShieldCheck className="w-3.5 h-3.5 text-[var(--pv2-accent)]" aria-label="Fuente verificada" />
+                                <ShieldCheck className="w-3.5 h-3.5 text-[var(--pv2-accent)] shrink-0" aria-label="Fuente verificada" />
                             )}
-                            {article.publisher}
+                            <span className="truncate">{article.publisher}</span>
                         </span>
-                        <span className="pv2-mono text-xs text-[var(--pv2-faint)]">{article.publishedAgo}</span>
+                        <span className="pv2-mono text-xs text-[var(--pv2-faint)] shrink-0">{article.publishedAgo}</span>
                     </div>
                     <button
                         type="button"
@@ -82,7 +84,7 @@ function ArticleReaderModal({
                     {article.title}
                 </h2>
 
-                <p className="text-sm sm:text-base text-[var(--pv2-ink)] leading-relaxed">
+                <p className="text-sm sm:text-base text-[var(--pv2-ink)] leading-relaxed [overflow-wrap:anywhere]">
                     {article.summary}
                 </p>
 
@@ -105,7 +107,7 @@ function ArticleReaderModal({
                     <span className="text-xs font-medium text-[var(--pv2-accent)] block">
                         Lectura sobre tu cartera demo
                     </span>
-                    <p className="text-xs sm:text-sm text-[var(--pv2-ink-strong)] leading-relaxed">
+                    <p className="text-xs sm:text-sm text-[var(--pv2-ink-strong)] leading-relaxed [overflow-wrap:anywhere]">
                         {article.impactNote}
                     </p>
                 </div>
@@ -152,6 +154,7 @@ export function DashMockNewsView({
     portfolioSymbols,
     theses,
     onOpenThesis,
+    articles = DEMO_NEWS,
 }: DashMockNewsViewProps) {
     const [activeTab, setActiveTab] = useState('Mercado Global')
     const [trustedOnly, setTrustedOnly] = useState(false)
@@ -174,11 +177,11 @@ export function DashMockNewsView({
     const filteredNews = useMemo(() => {
         const bySymbol =
             activeTab === 'Mercado Global'
-                ? DEMO_NEWS
-                : DEMO_NEWS.filter((item) => item.relatedTickers.includes(activeTab))
+                ? articles
+                : articles.filter((item) => item.relatedTickers.includes(activeTab))
 
         return trustedOnly ? bySymbol.filter((item) => item.isTrusted) : bySymbol
-    }, [activeTab, trustedOnly])
+    }, [activeTab, trustedOnly, articles])
 
     const totalPages = Math.max(1, Math.ceil(filteredNews.length / PAGE_SIZE))
     const safePage = Math.min(page, totalPages)
@@ -187,7 +190,7 @@ export function DashMockNewsView({
     const leadArticle = safePage === 1 && paginatedNews.length > 0 ? paginatedNews[0] : null
     const gridArticles = leadArticle ? paginatedNews.slice(1) : paginatedNews
 
-    const selectedArticle = DEMO_NEWS.find((a) => a.id === selectedArticleId) ?? null
+    const selectedArticle = articles.find((a) => a.id === selectedArticleId) ?? null
     const matchedThesisForModal = selectedArticle
         ? theses.find((t) => selectedArticle.relatedTickers.includes(t.symbol))
         : undefined
@@ -323,27 +326,38 @@ export function DashMockNewsView({
                 <div className="pv2-dash-panel p-10 text-center space-y-3">
                     <Newspaper className="w-8 h-8 text-[var(--pv2-faint)] mx-auto" aria-hidden="true" />
                     <p className="text-sm text-[var(--pv2-muted)]">
-                        No hay titulares recientes para <strong className="text-[var(--pv2-ink-strong)]">{activeTab}</strong>
-                        {trustedOnly ? ' con el filtro de fuentes verificadas activo.' : '.'}
-                    </p>
-                    <div className="flex justify-center gap-2 pt-1">
-                        {trustedOnly && (
-                            <button
-                                type="button"
-                                onClick={() => setTrustedOnly(false)}
-                                className="px-3.5 py-1.5 rounded-lg border border-[var(--pv2-line)] text-xs text-[var(--pv2-ink)] hover:bg-white/[0.06] cursor-pointer"
-                            >
-                                Mostrar todas las fuentes
-                            </button>
+                        {articles.length === 0 ? (
+                            'Todavía no hay titulares disponibles para esta cartera.'
+                        ) : (
+                            <>
+                                No hay titulares recientes para{' '}
+                                <strong className="text-[var(--pv2-ink-strong)]">{activeTab}</strong>
+                                {trustedOnly ? ' con el filtro de fuentes verificadas activo.' : '.'}
+                            </>
                         )}
-                        <button
-                            type="button"
-                            onClick={() => handleTabSelect('Mercado Global')}
-                            className="bg-[#f8faf8] text-[#080a09] px-4 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"
-                        >
-                            Volver a Mercado Global
-                        </button>
-                    </div>
+                    </p>
+                    {(trustedOnly || activeTab !== 'Mercado Global') && (
+                        <div className="flex justify-center gap-2 pt-1">
+                            {trustedOnly && (
+                                <button
+                                    type="button"
+                                    onClick={() => setTrustedOnly(false)}
+                                    className="px-3.5 py-1.5 rounded-lg border border-[var(--pv2-line)] text-xs text-[var(--pv2-ink)] hover:bg-white/[0.06] cursor-pointer"
+                                >
+                                    Mostrar todas las fuentes
+                                </button>
+                            )}
+                            {activeTab !== 'Mercado Global' && (
+                                <button
+                                    type="button"
+                                    onClick={() => handleTabSelect('Mercado Global')}
+                                    className="bg-[#f8faf8] text-[#080a09] px-4 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"
+                                >
+                                    Volver a Mercado Global
+                                </button>
+                            )}
+                        </div>
+                    )}
                 </div>
             ) : (
                 <div className="space-y-5">
@@ -355,11 +369,14 @@ export function DashMockNewsView({
                                     <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-white/[0.06] text-[var(--pv2-ink)]">
                                         {leadArticle.category}
                                     </span>
-                                    <span className="inline-flex items-center gap-1.5 text-xs text-[var(--pv2-ink)] font-medium">
+                                    <span
+                                        title={leadArticle.publisher}
+                                        className="inline-flex items-center gap-1.5 text-xs text-[var(--pv2-ink)] font-medium min-w-0 max-w-[200px] sm:max-w-xs truncate"
+                                    >
                                         {leadArticle.isTrusted && (
-                                            <ShieldCheck className="w-3.5 h-3.5 text-[var(--pv2-accent)]" aria-label="Fuente verificada" />
+                                            <ShieldCheck className="w-3.5 h-3.5 text-[var(--pv2-accent)] shrink-0" aria-label="Fuente verificada" />
                                         )}
-                                        {leadArticle.publisher}
+                                        <span className="truncate">{leadArticle.publisher}</span>
                                     </span>
                                     <span className="pv2-mono text-xs text-[var(--pv2-faint)]">
                                         {leadArticle.publishedAgo}
@@ -391,13 +408,13 @@ export function DashMockNewsView({
                                             {leadArticle.title}
                                         </h2>
                                     </button>
-                                    <p className="text-sm text-[var(--pv2-muted)] leading-relaxed">
+                                    <p className="text-sm text-[var(--pv2-muted)] leading-relaxed [overflow-wrap:anywhere]">
                                         {leadArticle.summary}
                                     </p>
                                 </div>
 
-                                <div className="lg:col-span-4 flex flex-col justify-between gap-3 border-t lg:border-t-0 lg:border-l border-[var(--pv2-line)] pt-4 lg:pt-0 lg:pl-6">
-                                    <p className="text-xs text-[var(--pv2-ink)] leading-relaxed">
+                                <div className="lg:col-span-4 flex flex-col justify-between gap-3 border-t lg:border-t-0 lg:border-l border-[var(--pv2-line)] pt-4 lg:pt-0 lg:pl-6 min-w-0">
+                                    <p className="text-xs text-[var(--pv2-ink)] leading-relaxed [overflow-wrap:anywhere]">
                                         {leadArticle.impactNote}
                                     </p>
                                     <button
@@ -463,7 +480,7 @@ export function DashMockNewsView({
                                                     key={sym}
                                                     type="button"
                                                     onClick={() => handleTabSelect(sym)}
-                                                    className="pv2-mono text-[10.5px] font-semibold px-2 py-0.5 rounded bg-white/[0.04] border border-white/10 text-[var(--pv2-muted)] hover:text-[var(--pv2-ink-strong)] hover:border-white/25 transition-colors cursor-pointer"
+                                                    className="pv2-mono text-[0.6875rem] font-semibold px-2 py-0.5 rounded bg-white/[0.04] border border-white/10 text-[var(--pv2-muted)] hover:text-[var(--pv2-ink-strong)] hover:border-white/25 transition-colors cursor-pointer"
                                                 >
                                                     {sym}
                                                 </button>
@@ -554,10 +571,11 @@ export function DashMockNewsPreviewStrip({
     onOpenAll,
     onOpenThesis,
     theses,
+    articles = DEMO_NEWS,
 }: DashMockNewsPreviewStripProps) {
     const [selectedArticleId, setSelectedArticleId] = useState<string | null>(null)
-    const topThree = DEMO_NEWS.slice(0, 3)
-    const selectedArticle = DEMO_NEWS.find((a) => a.id === selectedArticleId) ?? null
+    const topThree = articles.slice(0, 3)
+    const selectedArticle = articles.find((a) => a.id === selectedArticleId) ?? null
     const matchedThesis = selectedArticle
         ? theses.find((t) => selectedArticle.relatedTickers.includes(t.symbol))
         : undefined
@@ -568,10 +586,10 @@ export function DashMockNewsPreviewStrip({
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <h2 className="pv2-heading text-base text-[var(--pv2-ink-strong)]">
-                            Últimas noticias de tu cartera
+                            Últimas noticias de cartera
                         </h2>
                         <p className="text-xs text-[var(--pv2-muted)] mt-0.5">
-                            Titulares recientes vinculados a tus activos
+                            Titulares recientes vinculados a los activos en cartera
                         </p>
                     </div>
                     <button
@@ -583,6 +601,13 @@ export function DashMockNewsPreviewStrip({
                     </button>
                 </div>
 
+                {topThree.length === 0 ? (
+                    <div className="border-t border-[var(--pv2-line)] pt-4">
+                        <p className="text-xs text-[var(--pv2-muted)]">
+                            Sin titulares recientes vinculados a la cartera actual.
+                        </p>
+                    </div>
+                ) : (
                 <div className="grid grid-cols-1 md:grid-cols-3 border-t border-[var(--pv2-line)] divide-y md:divide-y-0 md:divide-x divide-[var(--pv2-line)]">
                     {topThree.map((item) => {
                         return (
@@ -594,16 +619,16 @@ export function DashMockNewsPreviewStrip({
                             >
                                 <div className="space-y-1.5">
                                     <div className="flex items-center justify-between gap-2">
-                                        <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--pv2-muted)]">
-                                            <span className="inline-flex items-center justify-center w-4 h-4 rounded bg-white/[0.06] pv2-mono text-[9px] font-semibold text-[var(--pv2-ink-strong)]">
-                                                {item.publisher.slice(0, 2).toUpperCase()}
+                                        <span className="inline-flex items-center gap-1.5 text-[0.6875rem] font-medium text-[var(--pv2-muted)] min-w-0">
+                                            <span className="inline-flex items-center justify-center w-5 h-5 rounded bg-white/[0.06] pv2-mono text-[0.6875rem] font-semibold text-[var(--pv2-ink-strong)] shrink-0">
+                                                {Array.from(item.publisher.trim()).slice(0, 2).join('').toUpperCase()}
                                             </span>
                                             {item.isTrusted && (
-                                                <ShieldCheck className="w-3 h-3 text-[var(--pv2-ink)]" aria-hidden="true" />
+                                                <ShieldCheck className="w-3 h-3 text-[var(--pv2-ink)] shrink-0" aria-hidden="true" />
                                             )}
-                                            <span className="truncate">{item.publisher}</span>
+                                            <span title={item.publisher} className="truncate">{item.publisher}</span>
                                         </span>
-                                        <span className="pv2-mono text-[10px] text-[var(--pv2-faint)] shrink-0">
+                                        <span className="pv2-mono text-[0.6875rem] text-[var(--pv2-faint)] shrink-0">
                                             {item.publishedAgo}
                                         </span>
                                     </div>
@@ -616,7 +641,7 @@ export function DashMockNewsPreviewStrip({
                                         {item.relatedTickers.slice(0, 2).map((sym) => (
                                             <span
                                                 key={sym}
-                                                className="pv2-mono text-[10px] px-1.5 py-0.5 rounded bg-white/[0.05] text-[var(--pv2-muted)]"
+                                                className="pv2-mono text-[0.6875rem] px-1.5 py-0.5 rounded bg-white/[0.05] text-[var(--pv2-muted)]"
                                             >
                                                 {sym}
                                             </span>
@@ -630,6 +655,7 @@ export function DashMockNewsPreviewStrip({
                         )
                     })}
                 </div>
+                )}
             </div>
 
             {selectedArticle && (

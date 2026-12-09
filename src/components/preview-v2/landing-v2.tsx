@@ -161,7 +161,7 @@ function buildRealisticSeries(range: HeroRange, finalVal: number) {
     })
 }
 
-const REVEAL_EASE = [0.16, 1, 0.3, 1] as const
+const REVEAL_EASE = [0.23, 1, 0.32, 1] as const
 
 const HERO_CLASS_META = [
     { cls: 'CEDEAR' as const, label: 'CEDEARs', color: '#e4e8e5' },
@@ -225,8 +225,8 @@ function ScenarioRangeBar({
               ? 'text-[var(--pv2-negative)]'
               : 'text-[var(--pv2-ink-strong)]'
     const trackEaseClass = isDragging
-        ? 'transition-[width,left,background-color,border-color] duration-75 ease-out'
-        : 'transition-[width,left,transform,background-color,border-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]'
+        ? 'transition-[background-color,border-color] duration-75 ease-[var(--pv2-ease-out)]'
+        : 'transition-[transform,background-color,border-color] duration-200 ease-[var(--pv2-ease-out)]'
 
     return (
         <div className="group/slider space-y-2">
@@ -244,15 +244,19 @@ function ScenarioRangeBar({
             <div className="relative h-11 sm:h-6 flex items-center">
                 <div className="w-full h-2 sm:h-1.5 rounded-full bg-white/10 overflow-hidden">
                     <div
-                        style={{ width: `${pct}%` }}
-                        className={`h-full rounded-full ${trackEaseClass} ${fillColor}`}
+                        style={{ transform: `scaleX(${pct / 100})` }}
+                        className={`w-full h-full origin-left rounded-full ${trackEaseClass} ${fillColor}`}
                     />
                 </div>
-                <span
+                <div
                     aria-hidden="true"
-                    style={{ left: `${pct}%` }}
-                    className={`pointer-events-none absolute -translate-x-1/2 w-6 h-6 sm:w-[18px] sm:h-[18px] rounded-full bg-[#f8faf8] border-[2.5px] shadow-md group-hover/slider:scale-110 group-focus-within/slider:scale-125 ${trackEaseClass} ${ringColor}`}
-                />
+                    style={{ transform: `translate3d(${pct}%, 0, 0)` }}
+                    className={`pointer-events-none absolute inset-0 flex items-center ${isDragging ? '' : 'transition-transform duration-200 ease-[var(--pv2-ease-out)]'}`}
+                >
+                    <span
+                        className={`-translate-x-1/2 w-6 h-6 sm:w-[18px] sm:h-[18px] rounded-full bg-[#f8faf8] border-[2.5px] shadow-md transition-[transform,border-color] duration-150 ease-[var(--pv2-ease-out)] [@media(hover:hover)_and_(pointer:fine)]:group-hover/slider:scale-110 group-focus-within/slider:scale-125 ${ringColor}`}
+                    />
+                </div>
                 <input
                     type="range"
                     min={min}
@@ -299,11 +303,16 @@ export default function LandingV2({ pricing }: LandingV2Props) {
 
     useEffect(() => {
         if (!mobileMenuOpen) return
+        const prevOverflow = document.body.style.overflow
+        document.body.style.overflow = 'hidden'
         const onKeyDown = (e: KeyboardEvent) => {
             if (e.key === 'Escape') setMobileMenuOpen(false)
         }
         window.addEventListener('keydown', onKeyDown)
-        return () => window.removeEventListener('keydown', onKeyDown)
+        return () => {
+            document.body.style.overflow = prevOverflow
+            window.removeEventListener('keydown', onKeyDown)
+        }
     }, [mobileMenuOpen])
 
     // Scroll choreography: Parallax hero backdrop + 3D portfolio card un-tilt
@@ -554,7 +563,7 @@ export default function LandingV2({ pricing }: LandingV2Props) {
             </div>
 
             {/* Header flotante de cristal ahumado */}
-            <header className="sticky top-0 z-30 h-16 bg-[#080a09]/80 backdrop-blur-xl border-b border-[var(--pv2-line)] relative">
+            <header className="sticky top-0 z-30 h-16 bg-[#080a09]/82 backdrop-blur-xl backdrop-saturate-150 border-b border-[var(--pv2-line)] relative">
                 <div
                     ref={topProgressRef}
                     style={{ transform: 'scaleX(0)', transformOrigin: '0% 50%' }}
@@ -567,7 +576,7 @@ export default function LandingV2({ pricing }: LandingV2Props) {
                             alt=""
                             width={24}
                             height={24}
-                            className="w-6 h-6 rounded-md shrink-0 transition-transform duration-200 group-hover:scale-105"
+                            className="w-6 h-6 rounded-md shrink-0 transition-transform duration-150 ease-[var(--pv2-ease-out)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-105"
                         />
                         <span className="text-sm font-semibold tracking-tight text-[var(--pv2-ink-strong)]">
                             PRAGMA<span className="hidden sm:inline text-[var(--pv2-muted)] font-normal">.investments</span>
@@ -632,17 +641,19 @@ export default function LandingV2({ pricing }: LandingV2Props) {
                     role="dialog"
                     aria-modal="true"
                     aria-label="Navegación móvil"
-                    className="lg:hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex flex-col justify-start"
+                    className="lg:hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex justify-end"
                     onClick={() => setMobileMenuOpen(false)}
                 >
                     <div
                         onClick={(e) => e.stopPropagation()}
-                        className="pv2-sheet-panel bg-[#0b0e0d] border-b border-[var(--pv2-line-strong)] shadow-2xl"
+                        className="pv2-drawer-panel w-full max-w-[380px] h-[100dvh] bg-[#090c0b] border-l border-[var(--pv2-line-strong)] shadow-2xl flex flex-col justify-between overflow-hidden"
                     >
-                        <div className="h-16 px-3.5 border-b border-[var(--pv2-line)] flex items-center justify-between gap-3">
-                            <div className="flex items-center gap-2">
-                                <Image src="/logo.svg" alt="" width={24} height={24} className="w-6 h-6 rounded-md shrink-0" />
-                                <span className="text-sm font-semibold tracking-tight text-[var(--pv2-ink-strong)]">
+                        <div className="h-16 px-4 border-b border-[var(--pv2-line)] flex items-center justify-between gap-3 shrink-0">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                                <span className="w-8 h-8 rounded-lg border border-white/[0.08] bg-white/[0.03] flex items-center justify-center shrink-0">
+                                    <Image src="/logo.svg" alt="" width={18} height={18} className="w-[18px] h-[18px] rounded-sm" />
+                                </span>
+                                <span className="text-sm font-semibold tracking-tight text-[var(--pv2-ink-strong)] truncate">
                                     PRAGMA<span className="text-[var(--pv2-muted)] font-normal">.investments</span>
                                 </span>
                             </div>
@@ -650,20 +661,20 @@ export default function LandingV2({ pricing }: LandingV2Props) {
                                 type="button"
                                 onClick={() => setMobileMenuOpen(false)}
                                 aria-label="Cerrar menú de navegación"
-                                className="w-11 h-11 rounded-full border border-[var(--pv2-line-strong)] bg-white/[0.06] text-[var(--pv2-ink-strong)] inline-flex items-center justify-center shrink-0 cursor-pointer"
+                                className="w-11 h-11 rounded-full border border-[var(--pv2-line-strong)] bg-white/[0.05] hover:bg-white/[0.1] text-[var(--pv2-ink-strong)] inline-flex items-center justify-center shrink-0 cursor-pointer transition-colors"
                             >
                                 <X className="w-4 h-4" aria-hidden="true" />
                             </button>
                         </div>
 
-                        <div className="px-4 py-4 space-y-4">
+                        <div className="flex-1 overflow-y-auto px-5 py-5 space-y-6">
                             <nav aria-label="Secciones en celular" className="divide-y divide-[var(--pv2-line-soft)]">
                                 {[
-                                    { id: 'sistema', label: 'Blueprint en 4 capas', hint: 'Cómo funciona' },
-                                    { id: 'plataforma', label: 'Plataforma y Bonos', hint: 'Mercado AR y global' },
-                                    { id: 'gobernanza', label: 'Bitácora & Simulador', hint: 'Tesis y estrés' },
-                                    { id: 'herramientas', label: 'Privacidad & Calculadoras', hint: '4 herramientas abiertas' },
-                                    { id: 'planes', label: 'Planes y FAQ', hint: 'Gratis, PRO y equipos' },
+                                    { id: 'sistema', label: 'Blueprint en 4 capas', hint: 'Consolidación, tesis, shock y auditoría' },
+                                    { id: 'plataforma', label: 'Plataforma y Bonos', hint: 'Valuación MEP / CCL y soberanos AL30 / GD30' },
+                                    { id: 'gobernanza', label: 'Bitácora & Simulador', hint: 'Registro de decisiones y escenarios de estrés' },
+                                    { id: 'herramientas', label: 'Privacidad & Calculadoras', hint: 'Modo blur óptico y calculadoras abiertas' },
+                                    { id: 'planes', label: 'Planes y FAQ', hint: 'Gratis, PRO y respuestas clave' },
                                 ].map((item) => (
                                     <a
                                         key={item.id}
@@ -673,30 +684,73 @@ export default function LandingV2({ pricing }: LandingV2Props) {
                                             setMobileMenuOpen(false)
                                             smoothScrollToId(item.id)
                                         }}
-                                        className="min-h-[48px] py-2.5 flex items-center justify-between gap-3 text-[var(--pv2-ink-strong)] hover:text-[var(--pv2-accent)] transition-colors"
+                                        className="group min-h-[60px] py-3.5 px-2 -mx-2 rounded-xl flex items-center justify-between gap-4 hover:bg-white/[0.04] transition-colors"
                                     >
-                                        <span className="text-sm font-medium">{item.label}</span>
-                                        <span className="text-xs text-[var(--pv2-faint)]">{item.hint}</span>
+                                        <div className="min-w-0 space-y-0.5">
+                                            <span className="block pv2-editorial text-[21px] leading-tight text-[var(--pv2-ink-strong)] group-hover:text-[var(--pv2-accent)] transition-colors">
+                                                {item.label}
+                                            </span>
+                                            <span className="block text-xs text-[var(--pv2-muted)] leading-snug">
+                                                {item.hint}
+                                            </span>
+                                        </div>
+                                        <span className="w-1.5 h-1.5 rounded-full bg-white/15 group-hover:bg-[var(--pv2-accent)] shrink-0 transition-colors" aria-hidden="true" />
                                     </a>
                                 ))}
                             </nav>
 
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-[var(--pv2-line)]">
+                            {/* Referencias cambiarias compactas */}
+                            <div className="rounded-xl border border-[var(--pv2-line)] bg-white/[0.02] grid grid-cols-3 divide-x divide-[var(--pv2-line)]">
+                                {DEMO_DOLAR_RATES.slice(1, 4).map((rate) => (
+                                    <div key={rate.name} className="px-3 py-2.5 text-center">
+                                        <p className="text-[11px] text-[var(--pv2-muted)]">{rate.name}</p>
+                                        <p className="pv2-mono text-xs font-semibold text-[var(--pv2-ink-strong)] mt-0.5">
+                                            ${rate.sell.toLocaleString('es-AR')}
+                                        </p>
+                                    </div>
+                                ))}
+                            </div>
+
+                            {/* Accesos directos secundarios con transición global PageTransitionProvider */}
+                            <div className="grid grid-cols-2 gap-2">
+                                {[
+                                    { href: '/herramientas', label: 'Calculadoras' },
+                                    { href: '/faq', label: 'Preguntas frecuentes' },
+                                    { href: '/contact', label: 'Contacto' },
+                                    { href: '/legal', label: 'Legales' },
+                                ].map((sub) => (
+                                    <PreviewLink
+                                        key={sub.href}
+                                        href={sub.href}
+                                        onClick={() => setMobileMenuOpen(false)}
+                                        className="min-h-[42px] px-3 py-2 rounded-xl border border-[var(--pv2-line)] bg-white/[0.02] hover:bg-white/[0.06] text-xs font-medium text-[var(--pv2-ink)] inline-flex items-center justify-center transition-colors"
+                                    >
+                                        {sub.label}
+                                    </PreviewLink>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="px-5 pt-4 pb-5 border-t border-[var(--pv2-line)] bg-[#080a09] space-y-2.5 shrink-0 pv2-safe-bottom">
+                            <div className="grid grid-cols-1 gap-2">
                                 <PreviewLink
                                     href="/preview-v2/dashmock"
                                     onClick={() => setMobileMenuOpen(false)}
-                                    className="pv2-btn-glass text-xs font-semibold rounded-full min-h-[46px] px-5 py-3 inline-flex items-center justify-center"
+                                    className="pv2-btn-white text-xs font-semibold rounded-full min-h-[48px] px-5 py-3 inline-flex items-center justify-center"
                                 >
                                     Explorar demo en vivo
                                 </PreviewLink>
                                 <PreviewLink
                                     href="/auth"
                                     onClick={() => setMobileMenuOpen(false)}
-                                    className="pv2-btn-white text-xs font-semibold rounded-full min-h-[46px] px-5 py-3 inline-flex items-center justify-center"
+                                    className="pv2-btn-glass text-xs font-semibold rounded-full min-h-[48px] px-5 py-3 inline-flex items-center justify-center"
                                 >
                                     Crear cuenta gratis
                                 </PreviewLink>
                             </div>
+                            <p className="text-[11px] text-center text-[var(--pv2-faint)]">
+                                Sin custodia ni claves de broker
+                            </p>
                         </div>
                     </div>
                 </div>
@@ -711,7 +765,7 @@ export default function LandingV2({ pricing }: LandingV2Props) {
                     <m.div
                         aria-hidden="true"
                         style={shouldReduceMotion ? undefined : { y: heroBackdropY }}
-                        className="pointer-events-none absolute inset-x-0 -top-8 h-[840px] sm:h-[920px] will-change-transform"
+                        className="pointer-events-none absolute inset-x-0 -top-8 h-[840px] sm:h-[920px]"
                     >
                         <Image
                             src="/preview-v2/hero-andes-obsidian.jpg"
@@ -803,20 +857,8 @@ export default function LandingV2({ pricing }: LandingV2Props) {
                                           transformPerspective: 1400,
                                       }
                             }
-                            className="pv2-card-sculptural pv2-metallic-sheen relative will-change-transform"
+                            className="pv2-card-sculptural pv2-metallic-sheen relative"
                         >
-                            <span
-                                aria-hidden="true"
-                                className="pointer-events-none select-none pv2-mono text-[11px] text-[var(--pv2-champagne)]/45 absolute top-2.5 left-3.5 leading-none"
-                            >
-                                +
-                            </span>
-                            <span
-                                aria-hidden="true"
-                                className="pointer-events-none select-none pv2-mono text-[11px] text-[var(--pv2-champagne)]/45 absolute top-2.5 right-3.5 leading-none"
-                            >
-                                +
-                            </span>
                             <div className="px-5 sm:px-8 py-5 border-b border-[var(--pv2-line)] flex flex-wrap items-center justify-between gap-4">
                                 <div>
                                     <p className="text-xs font-medium text-[var(--pv2-muted)]">
@@ -884,7 +926,7 @@ export default function LandingV2({ pricing }: LandingV2Props) {
                                                     {heroRange === r && (
                                                         <m.span
                                                             layoutId="hero-range-pill"
-                                                            transition={transitions.spring}
+                                                            transition={shouldReduceMotion ? { duration: 0 } : transitions.spring}
                                                             className="absolute inset-0 rounded-full bg-[#f8faf8]"
                                                         />
                                                     )}
@@ -908,7 +950,7 @@ export default function LandingV2({ pricing }: LandingV2Props) {
                                                     {heroUnit === u && (
                                                         <m.span
                                                             layoutId="hero-unit-pill"
-                                                            transition={transitions.spring}
+                                                            transition={shouldReduceMotion ? { duration: 0 } : transitions.spring}
                                                             className="absolute inset-0 rounded-full bg-[var(--pv2-bg-raised)] border border-[var(--pv2-line-strong)]"
                                                         />
                                                     )}
@@ -959,7 +1001,11 @@ export default function LandingV2({ pricing }: LandingV2Props) {
                                             </div>
                                         </div>
                                     </div>
-                                    <div className="h-[220px] sm:h-[245px] w-full">
+                                    <figure
+                                        role="img"
+                                        aria-label={`Evolución ${heroRange} de cartera de ejemplo en ${heroUnit}: ${heroUnit === 'USD' ? 'US$ ' : '$ '}${Math.round(heroAmount).toLocaleString('es-AR')} (${formatSignedPct(activeHeroPortfolio.globalRoiPct)} vs. costo), comparada con S&P 500`}
+                                        className="h-[220px] sm:h-[245px] w-full"
+                                    >
                                         <ResponsiveContainer width="100%" height="100%">
                                             <ComposedChart data={heroSeries} margin={{ top: 6, right: 6, left: 0, bottom: 0 }}>
                                                 <defs>
@@ -1034,7 +1080,7 @@ export default function LandingV2({ pricing }: LandingV2Props) {
                                                 />
                                             </ComposedChart>
                                         </ResponsiveContainer>
-                                    </div>
+                                    </figure>
                                 </div>
 
                                 <div className="lg:col-span-4 p-5 sm:p-7 flex flex-col justify-between bg-white/[0.02] space-y-4">
@@ -1252,14 +1298,14 @@ export default function LandingV2({ pricing }: LandingV2Props) {
                             {/* Tarjeta artística mineral/botánica */}
                             <div
                                 ref={splitDriftLeftRef}
-                                className="lg:col-span-5 relative overflow-hidden rounded-[20px] border border-[var(--pv2-line)] hover:border-white/25 transition-colors duration-300 min-h-[380px] flex flex-col justify-between p-7 sm:p-8 will-change-transform group"
+                                className="lg:col-span-5 relative overflow-hidden rounded-[20px] border border-[var(--pv2-line)] hover:border-white/25 transition-colors duration-200 min-h-[380px] flex flex-col justify-between p-7 sm:p-8 group"
                             >
                                 <Image
                                     src="/preview-v2/editorial-mineral-emerald.jpg"
                                     alt=""
                                     fill
                                     sizes="(max-width: 1024px) 100vw, 42vw"
-                                    className="object-cover object-center transition-transform duration-700 group-hover:scale-105"
+                                    className="object-cover object-center transition-transform duration-300 ease-[var(--pv2-ease-out)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-105"
                                 />
                                 <div
                                     aria-hidden="true"
@@ -1283,7 +1329,7 @@ export default function LandingV2({ pricing }: LandingV2Props) {
                                         {DEMO_DOLAR_RATES.map((rate) => (
                                             <span
                                                 key={rate.name}
-                                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black/60 border border-white/12 backdrop-blur-md text-xs"
+                                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#080a09]/88 border border-white/15 text-xs"
                                             >
                                                 <span className="text-[var(--pv2-muted)]">{rate.name}</span>
                                                 <span className="pv2-mono font-semibold text-[var(--pv2-ink-strong)]">
@@ -1298,7 +1344,7 @@ export default function LandingV2({ pricing }: LandingV2Props) {
                             {/* Monitor de Bonos AR & Deep Argentina */}
                             <div
                                 ref={splitDriftRightRef}
-                                className="lg:col-span-7 will-change-transform flex"
+                                className="lg:col-span-7 flex"
                             >
                                 <SpotlightCard className="p-6 sm:p-8 flex flex-col justify-between w-full space-y-6">
                                     <div className="space-y-4">
@@ -1480,7 +1526,7 @@ export default function LandingV2({ pricing }: LandingV2Props) {
                                             Fugas de capital a 10 años
                                         </h3>
                                         <span className="pv2-mono text-xs font-semibold text-[var(--pv2-champagne)]">
-                                            US$ {leakProjection10Y.monthlyTotal}/mes
+                                            US$ {leakProjection10Y.monthlyTotal.toLocaleString('es-AR')}/mes
                                         </span>
                                     </div>
                                     <div className="flex items-end justify-between gap-4 pt-1">
@@ -1575,7 +1621,7 @@ export default function LandingV2({ pricing }: LandingV2Props) {
                                                             {isSelected && (
                                                                 <m.span
                                                                     layoutId="thesis-tab-pill"
-                                                                    transition={transitions.spring}
+                                                                    transition={shouldReduceMotion ? { duration: 0 } : transitions.spring}
                                                                     className="absolute inset-0 rounded-full bg-[#f8faf8]"
                                                                 />
                                                             )}
@@ -1588,9 +1634,17 @@ export default function LandingV2({ pricing }: LandingV2Props) {
 
                                         <m.div
                                             key={currentThesis.id}
-                                            initial={{ opacity: 0, y: 8 }}
-                                            animate={{ opacity: 1, y: 0 }}
-                                            transition={{ duration: 0.28, ease: REVEAL_EASE }}
+                                            initial={
+                                                shouldReduceMotion
+                                                    ? { opacity: 0 }
+                                                    : { opacity: 0, transform: 'translate3d(0, 6px, 0)' }
+                                            }
+                                            animate={
+                                                shouldReduceMotion
+                                                    ? { opacity: 1 }
+                                                    : { opacity: 1, transform: 'translate3d(0, 0, 0)' }
+                                            }
+                                            transition={{ duration: 0.2, ease: REVEAL_EASE }}
                                             className="space-y-4"
                                         >
                                             <div className="flex items-center justify-between pt-4 border-t border-[var(--pv2-line)]">
@@ -1621,7 +1675,7 @@ export default function LandingV2({ pricing }: LandingV2Props) {
                                             </div>
 
                                             {/* Línea de trazabilidad de la decisión */}
-                                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-2 sm:gap-2 py-3 sm:py-2.5 border-y border-white/[0.06] text-[11px] sm:text-[10.5px]">
+                                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-2 sm:gap-2 py-3 sm:py-2.5 border-y border-white/[0.06] text-[0.6875rem] sm:text-xs">
                                                 {(['Entrada', 'Tesis escrita', 'Seguimiento', 'Veredicto'] as const).map((step, idx) => {
                                                     const isVerdict = idx === 3
                                                     const dotColor = isVerdict
@@ -1705,7 +1759,7 @@ export default function LandingV2({ pricing }: LandingV2Props) {
                                                             type="button"
                                                             onClick={() => applyScenarioPreset(p)}
                                                             aria-pressed={isPresetActive}
-                                                            className={`relative min-h-[38px] sm:min-h-0 px-3 py-1.5 sm:py-1 rounded-full text-xs font-medium border transition-[color,border-color,transform] duration-200 hover:-translate-y-0.5 active:scale-[0.97] cursor-pointer ${
+                                                            className={`relative min-h-[38px] sm:min-h-0 px-3 py-1.5 sm:py-1 rounded-full text-xs font-medium border transition-[color,border-color,transform] duration-150 ease-[var(--pv2-ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 active:scale-[0.97] cursor-pointer ${
                                                                 isPresetActive
                                                                     ? 'border-white/50 text-[#080a09] font-semibold'
                                                                     : 'border-[var(--pv2-line-strong)] text-[var(--pv2-muted)] hover:text-[var(--pv2-ink-strong)] hover:border-white/40 hover:bg-white/[0.04]'
@@ -1714,7 +1768,7 @@ export default function LandingV2({ pricing }: LandingV2Props) {
                                                             {isPresetActive && (
                                                                 <m.span
                                                                     layoutId="stress-preset-pill"
-                                                                    transition={transitions.spring}
+                                                                    transition={shouldReduceMotion ? { duration: 0 } : transitions.spring}
                                                                     className="absolute inset-0 rounded-full bg-[#f8faf8]"
                                                                 />
                                                             )}
@@ -2056,7 +2110,7 @@ export default function LandingV2({ pricing }: LandingV2Props) {
                                         {!isQuarterly && (
                                             <m.span
                                                 layoutId="pricing-period-pill"
-                                                transition={transitions.spring}
+                                                transition={shouldReduceMotion ? { duration: 0 } : transitions.spring}
                                                 className="absolute inset-0 rounded-full bg-[#f8faf8]"
                                             />
                                         )}
@@ -2074,7 +2128,7 @@ export default function LandingV2({ pricing }: LandingV2Props) {
                                         {isQuarterly && (
                                             <m.span
                                                 layoutId="pricing-period-pill"
-                                                transition={transitions.spring}
+                                                transition={shouldReduceMotion ? { duration: 0 } : transitions.spring}
                                                 className="absolute inset-0 rounded-full bg-[#f8faf8]"
                                             />
                                         )}
@@ -2265,7 +2319,7 @@ export default function LandingV2({ pricing }: LandingV2Props) {
                                                 </span>
                                                 <span
                                                     aria-hidden="true"
-                                                    className={`inline-flex items-center justify-center w-6 h-6 rounded-full border border-white/10 text-[var(--pv2-ink-strong)] shrink-0 transition-[transform,border-color,background-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/faq:border-white/30 ${
+                                                    className={`inline-flex items-center justify-center w-6 h-6 rounded-full border border-white/10 text-[var(--pv2-ink-strong)] shrink-0 transition-[transform,border-color,background-color] duration-200 ease-[var(--pv2-ease-out)] group-hover/faq:border-white/30 ${
                                                         isOpen ? 'rotate-45 bg-white/10 border-white/30' : ''
                                                     }`}
                                                 >
@@ -2279,7 +2333,11 @@ export default function LandingV2({ pricing }: LandingV2Props) {
                                                         initial={{ height: 0, opacity: 0 }}
                                                         animate={{ height: 'auto', opacity: 1 }}
                                                         exit={{ height: 0, opacity: 0 }}
-                                                        transition={{ duration: 0.34, ease: REVEAL_EASE }}
+                                                        transition={
+                                                            shouldReduceMotion
+                                                                ? { duration: 0.14, ease: REVEAL_EASE }
+                                                                : { duration: 0.24, ease: REVEAL_EASE }
+                                                        }
                                                         className="overflow-hidden"
                                                     >
                                                         <p className="pb-4 text-sm text-[var(--pv2-muted)] leading-relaxed max-w-[68ch]">
@@ -2302,7 +2360,7 @@ export default function LandingV2({ pricing }: LandingV2Props) {
                             <m.div
                                 aria-hidden="true"
                                 style={shouldReduceMotion ? undefined : { scale: horizonScale }}
-                                className="pointer-events-none absolute inset-0 will-change-transform"
+                                className="pointer-events-none absolute inset-0"
                             >
                                 <Image
                                     src="/preview-v2/cta-horizon-emerald.jpg"

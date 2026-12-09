@@ -18,7 +18,7 @@
   --pv2-ink: #e4e8e5;
   --pv2-ink-strong: #f8faf8;
   --pv2-muted: #9aa39d;
-  --pv2-faint: #7e8882; /* ≥ 4.8:1 sobre #101312 y #080a09 */
+  --pv2-faint: #919c96; /* >= 6.1:1 sobre #161a18, >= 6.7:1 sobre #101312 */
 
   /* Líneas estructurales 1px translúcidas */
   --pv2-line: rgba(255, 255, 255, 0.08);
@@ -54,7 +54,9 @@
   --pv2-font-sans: var(--font-pv2-sans), 'Helvetica Neue', Helvetica, Arial, ui-sans-serif, system-ui, sans-serif;
   --pv2-font-mono: var(--font-pv2-mono), ui-monospace, SFMono-Regular, monospace;
 
-  --pv2-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --pv2-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --pv2-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --pv2-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
   font-family: var(--pv2-font-sans);
   font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
@@ -83,13 +85,13 @@
   --pv2-line-strong: #c4cbc7;
 
   --pv2-pragma: #22c55e;
-  --pv2-accent: #16a34a;
-  --pv2-accent-hover: #15803d;
+  --pv2-accent: #15803d; /* >= 5.14:1 sobre #ffffff y con #ffffff encima */
+  --pv2-accent-hover: #166534;
   --pv2-accent-ink: #ffffff;
-  --pv2-accent-soft: rgba(34, 197, 94, 0.11);
-  --pv2-accent-border: rgba(22, 163, 74, 0.35);
+  --pv2-accent-soft: rgba(21, 128, 61, 0.11);
+  --pv2-accent-border: rgba(21, 128, 61, 0.35);
 
-  --pv2-positive: #16a34a;
+  --pv2-positive: #15803d;
   --pv2-positive-soft: rgba(34, 197, 94, 0.12);
   --pv2-negative: #dc2626;
   --pv2-negative-soft: rgba(220, 38, 38, 0.1);
@@ -168,17 +170,19 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.06),
     0 12px 32px -12px rgba(0, 0, 0, 0.45);
   transition:
-    border-color 220ms var(--pv2-ease-out),
-    transform 240ms var(--pv2-ease-out);
+    border-color 200ms var(--pv2-ease-out),
+    transform 200ms var(--pv2-ease-out);
 }
 
 .pv2-root[data-pv2-theme='light'] .pv2-panel {
   box-shadow: 0 1px 3px rgba(17, 19, 18, 0.06);
 }
 
-.pv2-panel-interactive:hover {
-  border-color: var(--pv2-line-strong);
-  transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+  .pv2-panel-interactive:hover {
+    border-color: var(--pv2-line-strong);
+    transform: translateY(-2px);
+  }
 }
 
 .pv2-panel-pro {
@@ -238,6 +242,8 @@
 }
 
 /* Botón alabastro estilo Origin con destello especular al hacer hover */
+.pv2-root a.pv2-btn-white,
+.pv2-root button.pv2-btn-white,
 .pv2-btn-white {
   position: relative;
   overflow: hidden;
@@ -245,9 +251,8 @@
   color: #080a09;
   border: 1px solid rgba(255, 255, 255, 0.92);
   transition:
-    background-color 220ms var(--pv2-ease-out),
-    transform 220ms var(--pv2-ease-out),
-    box-shadow 260ms var(--pv2-ease-out);
+    background-color 180ms var(--pv2-ease-out),
+    transform 160ms var(--pv2-ease-out);
 }
 
 .pv2-btn-white::after {
@@ -263,22 +268,24 @@
     transparent 100%
   );
   transform: translate3d(-160%, 0, 0);
-  transition: transform 520ms var(--pv2-ease-out);
+  transition: transform 420ms var(--pv2-ease-out);
   pointer-events: none;
 }
 
-.pv2-btn-white:hover {
-  background-color: #ffffff;
-  transform: translate3d(0, -2px, 0);
-  box-shadow: 0 14px 32px -10px rgba(255, 255, 255, 0.36);
-}
+@media (hover: hover) and (pointer: fine) {
+  .pv2-btn-white:hover {
+    background-color: #ffffff;
+    transform: translate3d(0, -2px, 0);
+    box-shadow: 0 14px 32px -10px rgba(255, 255, 255, 0.36);
+  }
 
-.pv2-btn-white:hover::after {
-  transform: translate3d(260%, 0, 0);
+  .pv2-btn-white:hover::after {
+    transform: translate3d(260%, 0, 0);
+  }
 }
 
 .pv2-btn-white:active {
-  transform: scale(0.975);
+  transform: scale(0.97);
 }
 
 /* Botón cristal ahumado */
@@ -290,23 +297,24 @@
   -webkit-backdrop-filter: blur(12px);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
   transition:
-    background-color 220ms var(--pv2-ease-out),
-    border-color 220ms var(--pv2-ease-out),
-    box-shadow 240ms var(--pv2-ease-out),
-    transform 220ms var(--pv2-ease-out);
+    background-color 180ms var(--pv2-ease-out),
+    border-color 180ms var(--pv2-ease-out),
+    transform 160ms var(--pv2-ease-out);
 }
 
-.pv2-btn-glass:hover {
-  background-color: rgba(255, 255, 255, 0.11);
-  border-color: rgba(255, 255, 255, 0.34);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    0 10px 26px -14px rgba(34, 197, 94, 0.25);
-  transform: translate3d(0, -1.5px, 0);
+@media (hover: hover) and (pointer: fine) {
+  .pv2-btn-glass:hover {
+    background-color: rgba(255, 255, 255, 0.11);
+    border-color: rgba(255, 255, 255, 0.34);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.16),
+      0 10px 26px -14px rgba(34, 197, 94, 0.25);
+    transform: translate3d(0, -1.5px, 0);
+  }
 }
 
 .pv2-btn-glass:active {
-  transform: scale(0.98);
+  transform: scale(0.97);
 }
 
 /* Pills de navegación superior */
@@ -314,16 +322,18 @@
   background-color: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.07);
   transition:
-    color 200ms var(--pv2-ease-out),
-    background-color 220ms var(--pv2-ease-out),
-    border-color 220ms var(--pv2-ease-out),
-    transform 200ms var(--pv2-ease-out);
+    color 180ms var(--pv2-ease-out),
+    background-color 180ms var(--pv2-ease-out),
+    border-color 180ms var(--pv2-ease-out),
+    transform 160ms var(--pv2-ease-out);
 }
 
-.pv2-nav-pill:hover {
-  background-color: rgba(255, 255, 255, 0.1);
-  border-color: rgba(52, 211, 153, 0.35);
-  transform: translate3d(0, -1px, 0);
+@media (hover: hover) and (pointer: fine) {
+  .pv2-nav-pill:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    border-color: rgba(52, 211, 153, 0.35);
+    transform: translate3d(0, -1px, 0);
+  }
 }
 
 .pv2-nav-pill:active {
@@ -335,17 +345,18 @@
   background-color: var(--pv2-accent);
   color: var(--pv2-accent-ink);
   transition:
-    background-color 180ms var(--pv2-ease-out),
-    transform 180ms var(--pv2-ease-out),
-    box-shadow 220ms var(--pv2-ease-out);
+    background-color 160ms var(--pv2-ease-out),
+    transform 160ms var(--pv2-ease-out);
 }
-.pv2-btn-primary:hover {
-  background-color: var(--pv2-accent-hover);
-  transform: translate3d(0, -1.5px, 0);
-  box-shadow: 0 10px 24px -10px rgba(34, 197, 94, 0.45);
+@media (hover: hover) and (pointer: fine) {
+  .pv2-btn-primary:hover {
+    background-color: var(--pv2-accent-hover);
+    transform: translate3d(0, -1.5px, 0);
+    box-shadow: 0 10px 24px -10px rgba(34, 197, 94, 0.45);
+  }
 }
 .pv2-btn-primary:active {
-  transform: scale(0.98);
+  transform: scale(0.97);
 }
 
 .pv2-btn-secondary {
@@ -353,19 +364,20 @@
   color: var(--pv2-ink-strong);
   border: 1px solid var(--pv2-line-strong);
   transition:
-    background-color 200ms var(--pv2-ease-out),
-    border-color 200ms var(--pv2-ease-out),
-    transform 200ms var(--pv2-ease-out),
-    box-shadow 220ms var(--pv2-ease-out);
+    background-color 180ms var(--pv2-ease-out),
+    border-color 180ms var(--pv2-ease-out),
+    transform 160ms var(--pv2-ease-out);
 }
-.pv2-btn-secondary:hover {
-  background-color: var(--pv2-bg-hover);
-  border-color: rgba(255, 255, 255, 0.36);
-  box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.6);
-  transform: translate3d(0, -1.5px, 0);
+@media (hover: hover) and (pointer: fine) {
+  .pv2-btn-secondary:hover {
+    background-color: var(--pv2-bg-hover);
+    border-color: rgba(255, 255, 255, 0.36);
+    box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.6);
+    transform: translate3d(0, -1.5px, 0);
+  }
 }
 .pv2-btn-secondary:active {
-  transform: scale(0.98);
+  transform: scale(0.97);
 }
 
 /* Transición entre páginas con cortina obsidiana */
@@ -491,8 +503,10 @@
   cursor: pointer;
   transition: transform 150ms var(--pv2-ease-out);
 }
-.pv2-range::-webkit-slider-thumb:hover {
-  transform: scale(1.12);
+@media (hover: hover) and (pointer: fine) {
+  .pv2-range::-webkit-slider-thumb:hover {
+    transform: scale(1.12);
+  }
 }
 .pv2-range::-moz-range-thumb {
   width: 18px;
@@ -503,13 +517,24 @@
   cursor: pointer;
 }
 
+@keyframes pv2FadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pv2-card-sculptural:hover,
   .pv2-panel-interactive:hover,
   .pv2-btn-white:hover,
   .pv2-btn-glass:hover,
   .pv2-btn-primary:hover,
-  .pv2-btn-secondary:hover {
+  .pv2-btn-secondary:hover,
+  .pv2-nav-pill:hover,
+  .pv2-range::-webkit-slider-thumb:hover {
     transform: none;
   }
   .pv2-digit-col {
@@ -521,14 +546,16 @@
   .pv2-svg-draw,
   .pv2-bar-grow-x,
   .pv2-bar-grow-y,
-  .pv2-view-enter,
   .pv2-hero-settle,
-  .pv2-headline-glide,
+  .pv2-headline-glide {
+    animation: none !important;
+  }
   .pv2-modal-backdrop,
   .pv2-modal-sheet,
   .pv2-drawer-panel,
-  .pv2-sheet-panel {
-    animation: none !important;
+  .pv2-sheet-panel,
+  .pv2-view-enter {
+    animation: pv2FadeIn 180ms ease both !important;
   }
   .pv2-art-curtain,
   .pv2-art-curtain-media,
@@ -624,8 +651,10 @@
   z-index: 30;
 }
 
-.pv2-metallic-sheen:hover::after {
-  transform: translate3d(260%, 0, 0);
+@media (hover: hover) and (pointer: fine) {
+  .pv2-metallic-sheen:hover::after {
+    transform: translate3d(260%, 0, 0);
+  }
 }
 
 .pv2-flip-scene {
@@ -636,7 +665,7 @@
   position: relative;
   width: 100%;
   transform-style: preserve-3d;
-  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 420ms var(--pv2-ease-in-out);
 }
 
 .pv2-flip-inner[data-flipped='true'] {
@@ -673,11 +702,11 @@
 }
 
 .pv2-modal-backdrop {
-  animation: pv2ModalBackdropIn 180ms ease-out both;
+  animation: pv2ModalBackdropIn 180ms var(--pv2-ease-out) both;
 }
 
 .pv2-modal-sheet {
-  animation: pv2ModalExpand 260ms var(--pv2-ease-out) both;
+  animation: pv2ModalExpand 240ms var(--pv2-ease-out) both;
 }
 
 @keyframes pv2DrawerSlideIn {
@@ -692,7 +721,7 @@
 }
 
 .pv2-drawer-panel {
-  animation: pv2DrawerSlideIn 240ms var(--pv2-ease-out) both;
+  animation: pv2DrawerSlideIn 260ms var(--pv2-ease-drawer) both;
 }
 
 @keyframes pv2SheetSlideUp {
@@ -707,7 +736,7 @@
 }
 
 .pv2-sheet-panel {
-  animation: pv2SheetSlideUp 240ms var(--pv2-ease-out) both;
+  animation: pv2SheetSlideUp 260ms var(--pv2-ease-drawer) both;
 }
 
 .pv2-no-scrollbar {
@@ -725,21 +754,6 @@
 
 .pv2-safe-bottom-nav {
   padding-bottom: env(safe-area-inset-bottom);
-}
-
-@media (hover: none) {
-  .pv2-panel-interactive:hover,
-  .pv2-btn-white:hover,
-  .pv2-btn-glass:hover,
-  .pv2-btn-primary:hover,
-  .pv2-btn-secondary:hover,
-  .pv2-nav-pill:hover {
-    transform: none;
-  }
-  .pv2-btn-white:hover::after,
-  .pv2-metallic-sheen:hover::after {
-    transform: translate3d(-165%, 0, 0);
-  }
 }
 
 @media (pointer: coarse) {
@@ -760,7 +774,7 @@
 /* Modo Privacidad con desenfoque óptico elegante (sin puntos ni saltos de layout) */
 .pv2-sensitive,
 .pv2-sensitive-lg {
-  transition: opacity 200ms ease-out;
+  transition: opacity 200ms var(--pv2-ease-out);
 }
 
 [data-privacy='true'] .pv2-sensitive {
@@ -820,7 +834,7 @@
 @keyframes pv2ViewEnter {
   from {
     opacity: 0;
-    transform: translate3d(0, 10px, 0);
+    transform: translate3d(0, 6px, 0);
   }
   to {
     opacity: 1;
@@ -845,14 +859,58 @@
 
 .pv2-bar-grow-x {
   transform-origin: left center;
-  animation: pv2BarGrowX 520ms var(--pv2-ease-out) both;
+  animation: pv2BarGrowX 280ms var(--pv2-ease-out) both;
 }
 
 .pv2-bar-grow-y {
   transform-origin: bottom center;
-  animation: pv2BarGrowY 560ms var(--pv2-ease-out) both;
+  animation: pv2BarGrowY 280ms var(--pv2-ease-out) both;
 }
 
 .pv2-view-enter {
-  animation: pv2ViewEnter 240ms cubic-bezier(0.2, 0, 0, 1) both;
+  animation: pv2ViewEnter 180ms var(--pv2-ease-out) both;
+}
+
+/* Preferencias del sistema: Reducir transparencia y Aumentar contraste */
+@media (prefers-reduced-transparency: reduce) {
+  .pv2-root .pv2-btn-glass,
+  .pv2-root .pv2-ruler-backdrop,
+  .pv2-root [class*='backdrop-blur'] {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .pv2-root .pv2-btn-glass {
+    background-color: var(--pv2-bg-raised);
+  }
+  .pv2-root header[class*='backdrop-blur'],
+  .pv2-root nav[class*='backdrop-blur'],
+  .pv2-root .pv2-ruler-backdrop {
+    background-color: var(--pv2-bg);
+  }
+  .pv2-root .pv2-modal-backdrop {
+    background-color: rgba(5, 7, 6, 0.94);
+  }
+}
+
+@media (prefers-contrast: more) {
+  .pv2-root,
+  .pv2-root[data-pv2-theme='dark'] {
+    --pv2-muted: #c2cbc5;
+    --pv2-faint: #b0bab4;
+    --pv2-line: rgba(255, 255, 255, 0.28);
+    --pv2-line-soft: rgba(255, 255, 255, 0.18);
+    --pv2-line-strong: rgba(255, 255, 255, 0.48);
+  }
+  .pv2-root[data-pv2-theme='light'] {
+    --pv2-muted: #242826;
+    --pv2-faint: #333835;
+    --pv2-line: #8c948f;
+    --pv2-line-soft: #a4aca7;
+    --pv2-line-strong: #58605b;
+  }
+  .pv2-root .pv2-panel,
+  .pv2-root .pv2-dash-panel,
+  .pv2-root .pv2-dash-stage {
+    border-color: var(--pv2-line-strong);
+  }
 }

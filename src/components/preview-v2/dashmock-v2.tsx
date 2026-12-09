@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import Image from 'next/image'
 import Decimal from 'decimal.js'
 import NumberFlow from '@number-flow/react'
@@ -13,7 +13,6 @@ import {
     EyeOff,
     HelpCircle,
     Home,
-    LayoutGrid,
     Newspaper,
     PanelLeftClose,
     PanelLeftOpen,
@@ -58,19 +57,17 @@ import {
     DEMO_DOLAR_RATES,
     DEMO_GAP_HISTORY,
     DEMO_GOALS,
-    DEMO_LEAKS,
     DEMO_RADAR_DATA,
-    DEMO_THESES,
     DEMO_TRADING_TRADES,
-    DEMO_TRANSACTIONS,
-    DEMO_POSITIONS,
     computeDemoPortfolio,
     formatSignedPct,
     type DemoAssetClass,
+    type DemoNewsArticle,
     type DemoPositionSeed,
     type DemoThesis,
     type DemoTransaction,
 } from './demo-data'
+import { getDashStressDataset, type DemoStressMode } from './demo-stress-data'
 
 type DashRoute =
     | 'resumen'
@@ -82,6 +79,82 @@ type DashRoute =
     | 'diagnostico'
 
 type SortKey = 'valueUsd' | 'weightPct' | 'plPct'
+
+const TABLE_PAGE_SIZE = 25
+const THESIS_PAGE_SIZE = 12
+const subscribeNoop = () => () => {}
+
+function normalizeSearch(value: string): string {
+    return value
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+}
+
+function tokenizeQuery(rawQuery: string): string[] {
+    return normalizeSearch(rawQuery)
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+}
+
+function matchesAllTokens(haystack: string, tokens: string[]): boolean {
+    if (tokens.length === 0) return true
+    const norm = normalizeSearch(haystack)
+    return tokens.every((tok) => norm.includes(tok))
+}
+
+function findNormalizedSpan(source: string, needleNorm: string): { start: number; end: number } | null {
+    if (!source || !needleNorm) return null
+    let normText = ''
+    const startMap: number[] = []
+    for (let i = 0; i < source.length; ) {
+        const cp = source.codePointAt(i) ?? 0
+        const ch = String.fromCodePoint(cp)
+        const base = ch
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+        for (let k = 0; k < base.length; k++) {
+            normText += base[k]
+            startMap.push(i)
+        }
+        i += ch.length
+    }
+    const idx = normText.indexOf(needleNorm)
+    if (idx < 0) return null
+    const rawStart = startMap[idx] ?? 0
+    const lastNormIdx = idx + needleNorm.length - 1
+    let rawEnd = (startMap[lastNormIdx] ?? rawStart) + 1
+    while (rawEnd < source.length && /[\u0300-\u036f]/.test(source[rawEnd])) {
+        rawEnd += 1
+    }
+    return { start: rawStart, end: rawEnd }
+}
+
+function extractHighlightSnippet(
+    text: string,
+    rawQuery: string,
+    tokens: string[],
+): { prefix: string; match: string; suffix: string } | null {
+    if (!text.trim() || tokens.length === 0) return null
+    const trimmedPhrase = normalizeSearch(rawQuery).trim()
+    let span = trimmedPhrase ? findNormalizedSpan(text, trimmedPhrase) : null
+    if (!span) {
+        const sortedTokens = [...tokens].sort((a, b) => b.length - a.length)
+        for (const tok of sortedTokens) {
+            span = findNormalizedSpan(text, tok)
+            if (span) break
+        }
+    }
+    if (!span) return null
+    const winStart = Math.max(0, span.start - 36)
+    const winEnd = Math.min(text.length, span.end + 64)
+    const prefix = (winStart > 0 ? '…' : '') + text.slice(winStart, span.start)
+    const match = text.slice(span.start, span.end)
+    const suffix = text.slice(span.end, winEnd) + (winEnd < text.length ? '…' : '')
+    return { prefix, match, suffix }
+}
 
 interface NavGroup {
     section: string
@@ -160,10 +233,10 @@ function InfoHint({ text }: { text: string }) {
             </button>
             <span
                 role="tooltip"
-                className={`pointer-events-none absolute bottom-full left-0 sm:left-1/2 sm:-translate-x-1/2 mb-2 w-56 p-2.5 rounded-xl bg-[#161a18] border border-white/15 text-[#e4e8e5] text-xs font-normal leading-snug transition-opacity duration-150 z-40 shadow-xl ${
+                className={`pointer-events-none origin-bottom absolute bottom-full left-0 sm:left-1/2 sm:-translate-x-1/2 mb-2 w-56 p-2.5 rounded-xl bg-[#161a18] border border-white/15 text-[#e4e8e5] text-xs font-normal leading-snug transition-[opacity,transform] duration-150 ease-[var(--pv2-ease-out)] motion-reduce:transition-opacity z-40 shadow-xl ${
                     open
-                        ? 'opacity-100'
-                        : 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100'
+                        ? 'opacity-100 scale-100'
+                        : 'opacity-0 scale-95 group-hover:opacity-100 group-hover:scale-100 group-focus-within:opacity-100 group-focus-within:scale-100'
                 }`}
             >
                 {text}
@@ -183,7 +256,12 @@ const CHART_STYLE = {
     tick: '#9aa39d',
 } as const
 
-export default function DashMockV2() {
+interface DashMockV2Props {
+    initialStressMode?: DemoStressMode
+}
+
+export default function DashMockV2({ initialStressMode = 'demo' }: DashMockV2Props) {
+    const initialDataset = useMemo(() => getDashStressDataset(initialStressMode), [initialStressMode])
     const [route, setRoute] = useState<DashRoute>('resumen')
     const [carteraTab, setCarteraTab] = useState<'posiciones' | 'heatmap' | 'historial'>('posiciones')
     const [holdingsView, setHoldingsView] = useState<'visual' | 'table'>('visual')
@@ -195,19 +273,24 @@ export default function DashMockV2() {
     const [privacyMode, setPrivacyMode] = useState(false)
     const [heroRange, setHeroRange] = useState<'7D' | '30D' | '90D' | '1A'>('1A')
 
-    // Estado interactivo de la sesión demo
-    const [positions, setPositions] = useState<DemoPositionSeed[]>(DEMO_POSITIONS)
-    const [theses, setTheses] = useState<DemoThesis[]>(DEMO_THESES)
-    const [transactions, setTransactions] = useState<DemoTransaction[]>(DEMO_TRANSACTIONS)
+    // Estado interactivo de la sesión demo y dataset dev-only para /break-ui
+    const [stressMode, setStressMode] = useState<DemoStressMode>(initialStressMode)
+    const [positions, setPositions] = useState<DemoPositionSeed[]>(() => initialDataset.positions)
+    const [theses, setTheses] = useState<DemoThesis[]>(() => initialDataset.theses)
+    const [transactions, setTransactions] = useState<DemoTransaction[]>(() => initialDataset.transactions)
+    const [newsArticles, setNewsArticles] = useState<DemoNewsArticle[]>(() => initialDataset.news)
 
     // Posiciones & Heatmap filters
     const [classFilter, setClassFilter] = useState<'ALL' | DemoAssetClass>('ALL')
+    const [posQuery, setPosQuery] = useState('')
+    const [posPage, setPosPage] = useState(1)
     const [heatmapFilter, setHeatmapFilter] = useState<'ALL' | DemoAssetClass>('ALL')
     const [sortBy, setSortBy] = useState<SortKey>('valueUsd')
     const [sortDesc, setSortDesc] = useState(true)
 
     // Historial filter
     const [txFilter, setTxFilter] = useState<'ALL' | 'COMPRA' | 'VENTA' | 'CON_TESIS' | 'SIN_TESIS'>('ALL')
+    const [txPage, setTxPage] = useState(1)
 
     // Deep Argentina CEDEAR Arbitrage interactive state
     const [selectedArbitrageSymbol, setSelectedArbitrageSymbol] = useState<string>(DEMO_CEDEAR_ARBITRAGE[0].symbol)
@@ -225,6 +308,7 @@ export default function DashMockV2() {
 
     // Bitácora filter & highlight
     const [thesisFilter, setThesisFilter] = useState<'ALL' | DemoThesis['status']>('ALL')
+    const [thesisPage, setThesisPage] = useState(1)
     const [highlightedThesisId, setHighlightedThesisId] = useState<string | null>(null)
 
     // Trading Journal filter
@@ -235,8 +319,8 @@ export default function DashMockV2() {
     const [horizonYears, setHorizonYears] = useState<5 | 10 | 20>(10)
     const [annualRate, setAnnualRate] = useState(8)
     const [leaks, setLeaks] = useState<LeakEntry[]>(() =>
-        DEMO_LEAKS.map((l, i) => ({
-            id: `leak-${i}`,
+        initialDataset.leaks.map((l, i) => ({
+            id: `${initialStressMode}-leak-${i}`,
             desc: l.desc,
             monthlyUsd: l.monthlyUsd,
             level: l.level,
@@ -246,18 +330,60 @@ export default function DashMockV2() {
     const [newLeakName, setNewLeakName] = useState('')
     const [newLeakAmount, setNewLeakAmount] = useState('')
 
-    // Modales, Command Palette (⌘K), Bottom Sheet móvil y Drawer lateral de activo
+    // Modales, Command Palette (Ctrl K / ⌘K), Bottom Sheet móvil y Drawer lateral de activo
     const [opModalOpen, setOpModalOpen] = useState(false)
     const [csvModalOpen, setCsvModalOpen] = useState(false)
     const [csvFeedback, setCsvFeedback] = useState<string | null>(null)
     const [cmdOpen, setCmdOpen] = useState(false)
     const [cmdQuery, setCmdQuery] = useState('')
+    const [cmdActiveIdx, setCmdActiveIdx] = useState(0)
     const [inspectedSymbol, setInspectedSymbol] = useState<string | null>(null)
-    const [mobileMoreOpen, setMobileMoreOpen] = useState(false)
+
+    const isMac = useSyncExternalStore(
+        subscribeNoop,
+        () =>
+            typeof navigator !== 'undefined' &&
+            /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent),
+        () => false,
+    )
+    const shortcutLabel = isMac ? '⌘K' : 'Ctrl K'
+
+    const applyStressMode = useCallback((nextMode: DemoStressMode, syncUrl = true) => {
+        const ds = getDashStressDataset(nextMode)
+        setStressMode(nextMode)
+        setPositions(ds.positions)
+        setTheses(ds.theses)
+        setTransactions(ds.transactions)
+        setNewsArticles(ds.news)
+        setLeaks(
+            ds.leaks.map((l, i) => ({
+                id: `${nextMode}-leak-${i}`,
+                desc: l.desc,
+                monthlyUsd: l.monthlyUsd,
+                level: l.level,
+                active: true,
+            })),
+        )
+        setInspectedSymbol(null)
+        setHighlightedThesisId(null)
+        setSpotlightThesisIdx(0)
+        setPosPage(1)
+        setTxPage(1)
+        setThesisPage(1)
+        setPosQuery('')
+        if (syncUrl && typeof window !== 'undefined') {
+            const url = new URL(window.location.href)
+            if (nextMode === 'demo') {
+                url.searchParams.delete('data')
+            } else {
+                url.searchParams.set('data', nextMode)
+            }
+            window.history.replaceState(null, '', url.toString())
+        }
+    }, [])
 
     const navigateRoute = useCallback((nextRoute: DashRoute) => {
         setRoute(nextRoute)
-        setMobileMoreOpen(false)
     }, [])
 
     useEffect(() => {
@@ -271,11 +397,11 @@ export default function DashMockV2() {
             if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
                 e.preventDefault()
                 setCmdQuery('')
+                setCmdActiveIdx(0)
                 setCmdOpen((prev) => !prev)
             } else if (e.key === 'Escape') {
                 setCmdOpen(false)
                 setInspectedSymbol(null)
-                setMobileMoreOpen(false)
                 setOpModalOpen(false)
                 setCsvModalOpen(false)
             }
@@ -368,6 +494,14 @@ export default function DashMockV2() {
         return usdTotal.div(portfolio.netWorthUsd).times(100).toDecimalPlaces(1).toNumber()
     }, [portfolio.rows, portfolio.netWorthUsd])
 
+    const arsSharePct = useMemo(
+        () =>
+            portfolio.netWorthUsd > 0
+                ? new Decimal(100).minus(usdSharePct).toDecimalPlaces(1).toNumber()
+                : 0,
+        [portfolio.netWorthUsd, usdSharePct],
+    )
+
     const bestPosition = useMemo(() => {
         if (portfolio.rows.length === 0) return null
         return portfolio.rows.reduce((best, curr) => (curr.plPct > best.plPct ? curr : best), portfolio.rows[0])
@@ -393,15 +527,35 @@ export default function DashMockV2() {
     }, [portfolio.rows, portfolio.netWorthUsd])
 
     const filteredSortedPositions = useMemo(() => {
-        const base =
-            classFilter === 'ALL'
-                ? portfolio.rows
-                : portfolio.rows.filter((r) => r.assetClass === classFilter)
+        const q = posQuery.trim().toLowerCase()
+        const base = portfolio.rows.filter((r) => {
+            if (classFilter !== 'ALL' && r.assetClass !== classFilter) return false
+            if (
+                q &&
+                !r.symbol.toLowerCase().includes(q) &&
+                !r.name.toLowerCase().includes(q) &&
+                !r.broker.toLowerCase().includes(q)
+            ) {
+                return false
+            }
+            return true
+        })
         return [...base].sort((a, b) => {
             const diff = a[sortBy] - b[sortBy]
             return sortDesc ? -diff : diff
         })
-    }, [portfolio.rows, classFilter, sortBy, sortDesc])
+    }, [portfolio.rows, classFilter, posQuery, sortBy, sortDesc])
+
+    const totalPosPages = Math.max(1, Math.ceil(filteredSortedPositions.length / TABLE_PAGE_SIZE))
+    const safePosPage = Math.min(posPage, totalPosPages)
+    const paginatedPositions = useMemo(
+        () =>
+            filteredSortedPositions.slice(
+                (safePosPage - 1) * TABLE_PAGE_SIZE,
+                safePosPage * TABLE_PAGE_SIZE,
+            ),
+        [filteredSortedPositions, safePosPage],
+    )
 
     const heatmapPositions = useMemo(
         () =>
@@ -410,6 +564,8 @@ export default function DashMockV2() {
                 : portfolio.rows.filter((r) => r.assetClass === heatmapFilter),
         [portfolio.rows, heatmapFilter],
     )
+
+    const visibleHeatmapPositions = useMemo(() => heatmapPositions.slice(0, 24), [heatmapPositions])
 
     const bondRows = useMemo(
         () =>
@@ -432,6 +588,17 @@ export default function DashMockV2() {
         if (txFilter === 'SIN_TESIS') return transactions.filter((t) => !t.hasThesis)
         return transactions
     }, [transactions, txFilter])
+
+    const totalTxPages = Math.max(1, Math.ceil(filteredTransactions.length / TABLE_PAGE_SIZE))
+    const safeTxPage = Math.min(txPage, totalTxPages)
+    const paginatedTransactions = useMemo(
+        () =>
+            filteredTransactions.slice(
+                (safeTxPage - 1) * TABLE_PAGE_SIZE,
+                safeTxPage * TABLE_PAGE_SIZE,
+            ),
+        [filteredTransactions, safeTxPage],
+    )
 
     const txSummary = useMemo(() => {
         const total = transactions.length
@@ -471,6 +638,17 @@ export default function DashMockV2() {
     const filteredTheses = useMemo(
         () => (thesisFilter === 'ALL' ? theses : theses.filter((t) => t.status === thesisFilter)),
         [theses, thesisFilter],
+    )
+
+    const totalThesisPages = Math.max(1, Math.ceil(filteredTheses.length / THESIS_PAGE_SIZE))
+    const safeThesisPage = Math.min(thesisPage, totalThesisPages)
+    const paginatedTheses = useMemo(
+        () =>
+            filteredTheses.slice(
+                (safeThesisPage - 1) * THESIS_PAGE_SIZE,
+                safeThesisPage * THESIS_PAGE_SIZE,
+            ),
+        [filteredTheses, safeThesisPage],
     )
 
     const tradingMetrics = useMemo(() => {
@@ -530,9 +708,10 @@ export default function DashMockV2() {
     }, [leaks])
 
     const radarScore = useMemo(() => {
+        if (portfolio.rows.length === 0) return 0
         const sum = DEMO_RADAR_DATA.reduce((acc, d) => acc + d.A, 0)
         return Math.round((sum / DEMO_RADAR_DATA.length) * 10) / 10
-    }, [])
+    }, [portfolio.rows.length])
 
     const toggleSort = (key: SortKey) => {
         if (sortBy === key) {
@@ -545,9 +724,19 @@ export default function DashMockV2() {
 
     const openThesisForAsset = (thesisId: string) => {
         setThesisFilter('ALL')
+        const idxInAll = theses.findIndex((t) => t.id === thesisId)
+        if (idxInAll >= 0) {
+            setThesisPage(Math.floor(idxInAll / THESIS_PAGE_SIZE) + 1)
+        }
         setHighlightedThesisId(thesisId)
         setGovTab('bitacora')
         setRoute('gobernanza')
+        window.setTimeout(() => {
+            document.getElementById(`thesis-card-${thesisId}`)?.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center',
+            })
+        }, 80)
     }
 
     const updateThesisStatus = (id: string, nextStatus: DemoThesis['status']) => {
@@ -784,7 +973,7 @@ export default function DashMockV2() {
                                                 }`}
                                             >
                                                 <Icon
-                                                    className={`w-4 h-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 ${
+                                                    className={`w-4 h-4 shrink-0 transition-transform duration-150 ease-[var(--pv2-ease-out)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5 ${
                                                         active ? 'text-[var(--pv2-accent)]' : ''
                                                     }`}
                                                     strokeWidth={active ? 2 : 1.7}
@@ -866,35 +1055,37 @@ export default function DashMockV2() {
                 {/* Contenido principal */}
                 <main className="flex-1 min-w-0 flex flex-col">
                     {/* Header operativo flotante */}
-                    <header className="sticky top-0 z-20 bg-[#080a09]/88 backdrop-blur-xl border-b border-[var(--pv2-line)]">
-                        {/* Header compacto de 1 fila para celular (< lg) */}
-                        <div className="lg:hidden h-14 px-3 flex items-center justify-between gap-1.5">
-                            <div className="flex items-center gap-2 min-w-0">
+                    <header className="sticky top-0 z-20 bg-[#080a09]/88 backdrop-blur-xl backdrop-saturate-150 border-b border-[var(--pv2-line)]">
+                        {/* Header compacto de 1 fila para celular (< lg) con targets mínimos de 44px */}
+                        <div className="lg:hidden h-16 px-2.5 flex items-center justify-between gap-1.5">
+                            <div className="flex items-center gap-1.5 min-w-0 flex-1">
                                 <PreviewLink
                                     href="/preview-v2"
                                     aria-label="Volver a portada PRAGMA"
-                                    className="w-8 h-8 rounded-lg border border-white/[0.08] bg-white/[0.03] flex items-center justify-center shrink-0"
+                                    className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 hover:bg-white/[0.04] transition-colors"
                                 >
-                                    <Image src="/logo.svg" alt="" width={18} height={18} className="w-[18px] h-[18px] rounded-sm" />
+                                    <span className="w-8 h-8 rounded-lg border border-white/[0.08] bg-white/[0.03] flex items-center justify-center">
+                                        <Image src="/logo.svg" alt="" width={18} height={18} className="w-[18px] h-[18px] rounded-sm" />
+                                    </span>
                                 </PreviewLink>
                                 <div className="min-w-0 leading-tight">
                                     <p className="text-[13px] font-semibold text-[var(--pv2-ink-strong)] whitespace-nowrap truncate">
                                         {ALL_NAV_ITEMS.find((it) => it.id === route)?.shortLabel ?? 'Resumen'}
                                     </p>
-                                    <p className="pv2-mono text-[10px] text-[var(--pv2-muted)] whitespace-nowrap">
+                                    <p className="hidden min-[375px]:block pv2-mono text-[0.6875rem] text-[var(--pv2-muted)] whitespace-nowrap truncate">
                                         MEP ${portfolio.effectiveMepRate.toLocaleString('es-AR')}
                                     </p>
                                 </div>
                             </div>
 
-                            <div className="flex items-center gap-1 shrink-0">
-                                <div className="inline-flex h-9 rounded-lg bg-black/45 p-0.5 border border-[var(--pv2-line)]">
+                            <div className="flex items-center gap-1 min-[375px]:gap-1.5 shrink-0">
+                                <div className="inline-flex h-11 items-center rounded-xl bg-black/45 p-1 border border-[var(--pv2-line)]">
                                     {(['USD', 'ARS'] as const).map((c) => (
                                         <button
                                             key={c}
                                             type="button"
                                             onClick={() => setCurrency(c)}
-                                            className={`px-1.5 rounded-md pv2-mono text-[11px] transition-colors cursor-pointer ${
+                                            className={`h-9 px-1.5 min-[375px]:px-2 rounded-lg pv2-mono text-[0.6875rem] transition-colors cursor-pointer ${
                                                 currency === c
                                                     ? 'bg-[#f8faf8] text-[#080a09] font-semibold'
                                                     : 'text-[var(--pv2-ink)]'
@@ -909,8 +1100,8 @@ export default function DashMockV2() {
                                     type="button"
                                     onClick={() => setPrivacyMode((v) => !v)}
                                     aria-pressed={privacyMode}
-                                    aria-label={privacyMode ? 'Mostrar montos' : 'Ocultar montos (Modo Privacidad)'}
-                                    className={`inline-flex w-10 h-10 items-center justify-center rounded-lg border transition-colors cursor-pointer ${
+                                    aria-label={privacyMode ? 'Mostrar montos' : 'Ocultar montos (Modo privacidad)'}
+                                    className={`inline-flex w-11 h-11 items-center justify-center rounded-xl border transition-colors cursor-pointer ${
                                         privacyMode
                                             ? 'bg-[var(--pv2-accent-soft)] border-[var(--pv2-accent-border)] text-[var(--pv2-accent)]'
                                             : 'bg-white/[0.03] border-[var(--pv2-line-strong)] text-[var(--pv2-muted)]'
@@ -927,10 +1118,12 @@ export default function DashMockV2() {
                                     type="button"
                                     onClick={() => {
                                         setCmdQuery('')
+                                        setCmdActiveIdx(0)
                                         setCmdOpen(true)
                                     }}
-                                    aria-label="Buscar activo o vista"
-                                    className="inline-flex w-10 h-10 items-center justify-center rounded-lg border border-[var(--pv2-line-strong)] bg-white/[0.03] text-[var(--pv2-muted)] cursor-pointer"
+                                    aria-label="Abrir buscador rápido (Ctrl+K o ⌘K)"
+                                    title="Buscar activos, tesis, noticias o vistas (Ctrl+K / ⌘K)"
+                                    className="inline-flex w-11 h-11 items-center justify-center rounded-xl border border-[var(--pv2-line-strong)] bg-white/[0.03] text-[var(--pv2-muted)] cursor-pointer"
                                 >
                                     <Search className="w-4 h-4" aria-hidden="true" />
                                 </button>
@@ -942,7 +1135,7 @@ export default function DashMockV2() {
                                         setOpModalOpen(true)
                                     }}
                                     aria-label="Registrar operación"
-                                    className="inline-flex w-10 h-10 items-center justify-center rounded-full bg-[#f8faf8] text-[#080a09] font-semibold cursor-pointer"
+                                    className="inline-flex w-11 h-11 items-center justify-center rounded-full bg-[#f8faf8] text-[#080a09] font-semibold cursor-pointer"
                                 >
                                     <Plus className="w-4 h-4" aria-hidden="true" />
                                 </button>
@@ -1006,15 +1199,17 @@ export default function DashMockV2() {
                                     type="button"
                                     onClick={() => {
                                         setCmdQuery('')
+                                        setCmdActiveIdx(0)
                                         setCmdOpen(true)
                                     }}
-                                    aria-label="Abrir buscador rápido Command K"
+                                    aria-label="Abrir buscador rápido (Ctrl+K o ⌘K)"
+                                    title="Buscar activos, tesis, noticias o vistas (Ctrl+K / ⌘K)"
                                     className="inline-flex h-8 items-center gap-2 px-2.5 rounded-lg border border-[var(--pv2-line)] bg-white/[0.025] hover:bg-white/[0.06] text-xs text-[var(--pv2-muted)] hover:text-[var(--pv2-ink-strong)] transition-colors cursor-pointer"
                                 >
                                     <Search className="w-3.5 h-3.5" aria-hidden="true" />
                                     <span className="hidden md:inline">Buscar…</span>
-                                    <kbd className="pv2-mono text-[10px] px-1.5 py-0.5 rounded bg-black/50 border border-white/[0.08] text-[var(--pv2-faint)]">
-                                        ⌘K
+                                    <kbd className="pv2-mono text-[0.6875rem] px-1.5 py-0.5 rounded bg-black/50 border border-white/[0.08] text-[var(--pv2-faint)] whitespace-nowrap">
+                                        {shortcutLabel}
                                     </kbd>
                                 </button>
 
@@ -1101,7 +1296,7 @@ export default function DashMockV2() {
                                         href="/auth"
                                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/[0.09] bg-white/[0.03] hover:bg-white/[0.07] text-xs font-medium text-[var(--pv2-ink-strong)] transition-colors"
                                     >
-                                        Crear cuenta con mis propios datos
+                                        Crear cuenta propia
                                     </PreviewLink>
                                 </div>
 
@@ -1122,25 +1317,13 @@ export default function DashMockV2() {
                                                 'linear-gradient(98deg, rgba(11,14,13,0.92) 0%, rgba(11,14,13,0.78) 56%, rgba(11,14,13,0.86) 100%)',
                                         }}
                                     />
-                                    <span
-                                        aria-hidden="true"
-                                        className="pointer-events-none select-none pv2-mono text-[11px] text-[var(--pv2-champagne)]/45 absolute top-3 left-3.5 leading-none z-10"
-                                    >
-                                        +
-                                    </span>
-                                    <span
-                                        aria-hidden="true"
-                                        className="pointer-events-none select-none pv2-mono text-[11px] text-[var(--pv2-champagne)]/45 absolute top-3 right-3.5 leading-none z-10"
-                                    >
-                                        +
-                                    </span>
                                     <div className="relative z-10 grid grid-cols-1 xl:grid-cols-12 gap-7 xl:gap-0 items-center xl:divide-x xl:divide-[var(--pv2-line)]">
-                                        <div className="xl:col-span-4 xl:pr-7 space-y-5">
-                                            <div>
+                                        <div className="xl:col-span-4 xl:pr-7 space-y-5 min-w-0">
+                                            <div className="min-w-0">
                                                 <p className="text-xs font-medium text-[var(--pv2-muted)]">
                                                     Patrimonio neto total ({currency === 'USD' ? 'USD' : 'ARS MEP'})
                                                 </p>
-                                                <div className="pv2-sensitive-lg mt-1.5 pv2-mono text-4xl sm:text-5xl font-semibold text-[var(--pv2-ink-strong)] tracking-tight">
+                                                <div className="pv2-sensitive-lg mt-1.5 pv2-mono text-[clamp(1.7rem,2.35vw,2.65rem)] leading-tight font-semibold text-[var(--pv2-ink-strong)] tracking-tight whitespace-nowrap overflow-hidden">
                                                     <NumberFlow
                                                         value={convert(portfolio.netWorthUsd)}
                                                         format={{
@@ -1161,9 +1344,11 @@ export default function DashMockV2() {
                                                     >
                                                         {formatSignedPct(portfolio.globalRoiPct)} vs. costo
                                                     </span>
-                                                    <span className="pv2-mono text-xs text-[var(--pv2-muted)]">
-                                                        24H +0,4%, 30D +2,3%
-                                                    </span>
+                                                    {portfolio.rows.length > 0 && (
+                                                        <span className="pv2-mono text-xs text-[var(--pv2-muted)]">
+                                                            24H +0,4%, 30D +2,3%
+                                                        </span>
+                                                    )}
                                                 </div>
 
                                                 {/* Barra segmentada interactiva de composición por clase */}
@@ -1224,17 +1409,17 @@ export default function DashMockV2() {
                                                 </div>
                                             </div>
 
-                                            <div className="grid grid-cols-2 border-t border-[var(--pv2-line)] pt-2">
-                                                <div className="pr-3 py-2.5 border-r border-b border-[var(--pv2-line)] space-y-1">
+                                            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 border-t border-[var(--pv2-line)] pt-2">
+                                                <div className="min-w-0 py-2.5 min-[360px]:pr-3 min-[360px]:border-r border-b border-[var(--pv2-line)] space-y-1">
                                                     <div className="flex items-center justify-between gap-2">
                                                         <p className="text-[11px] text-[var(--pv2-muted)] whitespace-nowrap">Costo base</p>
-                                                        <span className="w-2 h-[2px] rounded-full bg-[var(--pv2-champagne)]/75" />
+                                                        <span className="w-2 h-[2px] rounded-full bg-[var(--pv2-champagne)]/75 shrink-0" />
                                                     </div>
-                                                    <p className="pv2-sensitive pv2-mono text-sm font-semibold text-[var(--pv2-ink-strong)]">
+                                                    <p className="pv2-sensitive pv2-mono text-sm font-semibold text-[var(--pv2-ink-strong)] whitespace-nowrap">
                                                         {fmtMoney(portfolio.totalCostUsd)}
                                                     </p>
                                                 </div>
-                                                <div className="pl-3 py-2.5 border-b border-[var(--pv2-line)] flex items-center justify-between gap-2">
+                                                <div className="min-w-0 py-2.5 min-[360px]:pl-3 border-b border-[var(--pv2-line)] flex items-center justify-between gap-2">
                                                     <div className="min-w-0 space-y-1">
                                                         <p className="text-[11px] text-[var(--pv2-muted)] whitespace-nowrap">Resultado</p>
                                                         <p
@@ -1247,7 +1432,7 @@ export default function DashMockV2() {
                                                             {fmtMoney(portfolio.globalPlUsd, true)}
                                                         </p>
                                                     </div>
-                                                    <svg viewBox="0 0 36 18" className="w-9 h-4 shrink-0" aria-hidden="true">
+                                                    <svg viewBox="0 0 36 18" className="hidden min-[380px]:block w-9 h-4 shrink-0" aria-hidden="true">
                                                         <polyline
                                                             fill="none"
                                                             stroke={portfolio.globalPlUsd >= 0 ? '#34d399' : '#f87171'}
@@ -1259,7 +1444,7 @@ export default function DashMockV2() {
                                                         />
                                                     </svg>
                                                 </div>
-                                                <div className="pr-3 pt-2.5 border-r border-[var(--pv2-line)] flex items-center justify-between gap-2">
+                                                <div className="min-w-0 py-2.5 min-[360px]:pt-2.5 min-[360px]:pb-0 min-[360px]:pr-3 min-[360px]:border-r border-b min-[360px]:border-b-0 border-[var(--pv2-line)] flex items-center justify-between gap-2">
                                                     <div className="min-w-0 space-y-1">
                                                         <p className="text-[11px] text-[var(--pv2-muted)] whitespace-nowrap">
                                                             Exposición en USD
@@ -1268,7 +1453,7 @@ export default function DashMockV2() {
                                                             {usdSharePct.toLocaleString('es-AR')}% USD
                                                         </p>
                                                     </div>
-                                                    <svg viewBox="0 0 32 32" className="w-7 h-7 sm:w-8 sm:h-8 -rotate-90 shrink-0" aria-hidden="true">
+                                                    <svg viewBox="0 0 32 32" className="hidden min-[380px]:block w-7 h-7 sm:w-8 sm:h-8 -rotate-90 shrink-0" aria-hidden="true">
                                                         <circle cx="16" cy="16" r="12" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="2.8" />
                                                         <circle
                                                             cx="16"
@@ -1282,10 +1467,13 @@ export default function DashMockV2() {
                                                         />
                                                     </svg>
                                                 </div>
-                                                <div className="pl-3 pt-2.5 flex items-center justify-between gap-2">
+                                                <div className="min-w-0 pt-2.5 min-[360px]:pl-3 flex items-center justify-between gap-2">
                                                     <div className="min-w-0 space-y-1">
                                                         <p className="text-[11px] text-[var(--pv2-muted)] whitespace-nowrap">Mejor activo</p>
-                                                        <p className="pv2-mono text-sm font-semibold text-[var(--pv2-positive)] truncate">
+                                                        <p
+                                                            title={bestPosition ? `${bestPosition.symbol} ${formatSignedPct(bestPosition.plPct)}` : undefined}
+                                                            className="pv2-mono text-sm font-semibold text-[var(--pv2-positive)] truncate"
+                                                        >
                                                             {bestPosition ? `${bestPosition.symbol} ${formatSignedPct(bestPosition.plPct)}` : '—'}
                                                         </p>
                                                     </div>
@@ -1300,7 +1488,7 @@ export default function DashMockV2() {
                                             <div className="flex flex-wrap items-center justify-between gap-2">
                                                 <div className="flex items-center gap-5 text-xs text-[var(--pv2-muted)]">
                                                     <span className="flex items-center gap-2">
-                                                        <span className="w-3 h-0.5 bg-[var(--pv2-accent)]" /> Tu cartera
+                                                        <span className="w-3 h-0.5 bg-[var(--pv2-accent)]" /> Cartera
                                                     </span>
                                                     <span className="flex items-center gap-2">
                                                         <span className="w-3 h-0.5 bg-[var(--pv2-chart-muted)]" /> S&amp;P 500
@@ -1327,7 +1515,15 @@ export default function DashMockV2() {
                                                 </div>
                                             </div>
 
-                                            <div className="h-[235px] sm:h-[260px] w-full min-w-0">
+                                            <figure
+                                                role="img"
+                                                aria-label={
+                                                    privacyMode
+                                                        ? `Evolución ${heroRange} de cartera en ${currency} comparada con S&P 500 (${formatSignedPct(portfolio.globalRoiPct)} vs. costo)`
+                                                        : `Evolución ${heroRange} de cartera: ${fmtMoney(portfolio.netWorthUsd)} (${formatSignedPct(portfolio.globalRoiPct)} vs. costo), comparada con S&P 500`
+                                                }
+                                                className="h-[235px] sm:h-[260px] w-full min-w-0"
+                                            >
                                                 <ResponsiveContainer width="100%" height="100%">
                                                     <ComposedChart data={heroSeries} margin={{ top: 10, right: 6, left: 0, bottom: 0 }}>
                                                         <defs>
@@ -1393,14 +1589,14 @@ export default function DashMockV2() {
                                                         <Area
                                                             type="monotone"
                                                             dataKey="cartera"
-                                                            name="Tu cartera"
+                                                            name="Cartera"
                                                             stroke={CHART_STYLE.stroke}
                                                             strokeWidth={2}
                                                             fill="url(#dashHeroGrad)"
                                                         />
                                                     </ComposedChart>
                                                 </ResponsiveContainer>
-                                            </div>
+                                            </figure>
                                         </div>
 
                                         <div className="xl:col-span-3 xl:pl-7">
@@ -1476,7 +1672,35 @@ export default function DashMockV2() {
                                             </div>
                                         </div>
 
-                                        {holdingsView === 'visual' ? (
+                                        {portfolio.rows.length === 0 ? (
+                                            <div className="rounded-xl border border-dashed border-[var(--pv2-line)] bg-white/[0.02] p-6 text-center space-y-3">
+                                                <p className="text-sm font-medium text-[var(--pv2-ink-strong)]">
+                                                    Todavía no tenés posiciones registradas
+                                                </p>
+                                                <p className="text-xs text-[var(--pv2-muted)] max-w-sm mx-auto">
+                                                    Cargá tu primera compra en USD o ARS, o importá un CSV de tu broker sin entregar contraseñas.
+                                                </p>
+                                                <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setOpModalOpen(true)}
+                                                        className="pv2-btn-white px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer"
+                                                    >
+                                                        Registrar operación
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            setCsvFeedback(null)
+                                                            setCsvModalOpen(true)
+                                                        }}
+                                                        className="pv2-btn-secondary px-4 py-2 rounded-lg text-xs font-medium cursor-pointer"
+                                                    >
+                                                        Importar CSV
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        ) : holdingsView === 'visual' ? (
                                             <div className="space-y-2">
                                                 {portfolio.rows.slice(0, 5).map((pos, idx) => {
                                                     const accentHex = CLASS_BAR_COLORS[pos.assetClass]
@@ -1486,7 +1710,7 @@ export default function DashMockV2() {
                                                             key={pos.symbol}
                                                             type="button"
                                                             onClick={() => setInspectedSymbol(pos.symbol)}
-                                                            className="pv2-dash-well group relative w-full overflow-hidden px-3.5 py-2.5 flex items-center justify-between gap-3 text-left hover:-translate-y-0.5 hover:border-white/[0.16] transition-[transform,border-color] duration-200 cursor-pointer"
+                                                            className="pv2-dash-well group relative w-full overflow-hidden px-3.5 py-2.5 flex items-center justify-between gap-3 text-left [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 hover:border-white/[0.16] transition-[transform,border-color] duration-150 ease-[var(--pv2-ease-out)] cursor-pointer"
                                                         >
                                                             {/* Relleno cinético proporcional al peso sin animar layout */}
                                                             <span
@@ -1501,11 +1725,17 @@ export default function DashMockV2() {
                                                             <div className="relative z-10 flex items-center gap-3 min-w-0">
                                                                 <AssetLogo symbol={pos.symbol} type={pos.logoType} className="w-7 h-7 shrink-0" />
                                                                 <div className="min-w-0">
-                                                                    <div className="flex items-center gap-2">
-                                                                        <span className="pv2-mono text-xs sm:text-[13px] font-semibold text-[var(--pv2-ink-strong)]">
+                                                                    <div className="flex items-center gap-2 min-w-0">
+                                                                        <span
+                                                                            title={pos.symbol}
+                                                                            className="pv2-mono text-xs sm:text-[13px] font-semibold text-[var(--pv2-ink-strong)] whitespace-nowrap shrink-0 max-w-[130px] truncate"
+                                                                        >
                                                                             {pos.symbol}
                                                                         </span>
-                                                                        <span className="pv2-mono text-[10px] px-1.5 py-0.5 rounded bg-white/[0.05] text-[var(--pv2-muted)] whitespace-nowrap max-w-[98px] sm:max-w-none truncate">
+                                                                        <span
+                                                                            title={pos.broker}
+                                                                            className="pv2-mono text-[0.6875rem] px-1.5 py-0.5 rounded bg-white/[0.05] text-[var(--pv2-muted)] whitespace-nowrap max-w-[98px] sm:max-w-[155px] truncate"
+                                                                        >
                                                                             {pos.broker}
                                                                         </span>
                                                                     </div>
@@ -1528,7 +1758,7 @@ export default function DashMockV2() {
                                                                     />
                                                                 </svg>
                                                                 <div className="text-right">
-                                                                    <p className="pv2-sensitive pv2-mono text-xs sm:text-[13px] font-semibold text-[var(--pv2-ink-strong)]">
+                                                                    <p className="pv2-sensitive pv2-mono text-xs sm:text-[13px] font-semibold text-[var(--pv2-ink-strong)] whitespace-nowrap">
                                                                         {fmtMoney(pos.valueUsd)}
                                                                     </p>
                                                                     <span
@@ -1569,13 +1799,16 @@ export default function DashMockV2() {
                                                                 <td className="py-2.5 pr-2 sm:pr-3">
                                                                     <div className="flex items-center gap-2 sm:gap-2.5">
                                                                         <AssetLogo symbol={pos.symbol} type={pos.logoType} className="w-6 h-6 shrink-0" />
-                                                                        <span className="pv2-mono text-xs font-semibold text-[var(--pv2-ink-strong)]">
+                                                                        <span
+                                                                            title={pos.symbol}
+                                                                            className="pv2-mono text-xs font-semibold text-[var(--pv2-ink-strong)] whitespace-nowrap max-w-[125px] truncate"
+                                                                        >
                                                                             {pos.symbol}
                                                                         </span>
                                                                     </div>
                                                                 </td>
-                                                                <td className="py-2.5 px-3 text-xs text-[var(--pv2-muted)] hidden sm:table-cell">
-                                                                    {pos.broker}
+                                                                <td className="py-2.5 px-3 text-xs text-[var(--pv2-muted)] hidden sm:table-cell max-w-[140px]">
+                                                                    <span title={pos.broker} className="block truncate">{pos.broker}</span>
                                                                 </td>
                                                                 <td className="py-2.5 px-3 hidden sm:table-cell">
                                                                     <div className="flex justify-center">
@@ -1642,7 +1875,7 @@ export default function DashMockV2() {
                                         <button
                                             type="button"
                                             onClick={() => setRoute('riesgo')}
-                                            className="pv2-dash-well group w-full p-3.5 flex items-center gap-4 text-left hover:-translate-y-0.5 hover:border-white/[0.15] transition-[transform,border-color] duration-200 cursor-pointer"
+                                            className="pv2-dash-well group w-full p-3.5 flex items-center gap-4 text-left [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 hover:border-white/[0.15] transition-[transform,border-color] duration-150 ease-[var(--pv2-ease-out)] cursor-pointer"
                                         >
                                             <div className="relative w-14 h-14 shrink-0 flex items-center justify-center">
                                                 <svg viewBox="0 0 60 60" className="w-14 h-14 -rotate-90" aria-hidden="true">
@@ -1660,16 +1893,16 @@ export default function DashMockV2() {
                                                     />
                                                 </svg>
                                                 <span className="absolute pv2-mono text-xs font-semibold text-[var(--pv2-ink-strong)]">
-                                                    {radarScore.toFixed(0)}
+                                                    {portfolio.rows.length > 0 ? radarScore.toFixed(0) : '—'}
                                                 </span>
                                             </div>
                                             <div className="flex-1 min-w-0 space-y-2">
                                                 <div className="flex items-center justify-between gap-2">
                                                     <span className="text-xs font-semibold text-[var(--pv2-ink-strong)]">
-                                                        Salud Patrimonial
+                                                        Salud patrimonial
                                                     </span>
                                                     <span className="pv2-mono text-[11px] font-semibold text-[var(--pv2-champagne)]">
-                                                        Ver radar
+                                                        {portfolio.rows.length > 0 ? 'Ver radar' : 'Sin datos'}
                                                     </span>
                                                 </div>
                                                 <div className="grid grid-cols-2 sm:grid-cols-6 gap-x-4 gap-y-2 sm:gap-1.5">
@@ -1678,13 +1911,13 @@ export default function DashMockV2() {
                                                             <div className="h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
                                                                 <div
                                                                     style={{
-                                                                        width: `${d.A}%`,
+                                                                        width: portfolio.rows.length > 0 ? `${d.A}%` : '0%',
                                                                         animationDelay: `${idx * 50}ms`,
                                                                     }}
                                                                     className="pv2-bar-grow-x h-full rounded-full bg-[var(--pv2-accent)]"
                                                                 />
                                                             </div>
-                                                            <span className="block truncate text-[10.5px] sm:text-[9.5px] text-[var(--pv2-muted)] sm:text-[var(--pv2-faint)]">
+                                                            <span className="block truncate text-[0.6875rem] text-[var(--pv2-muted)] sm:text-[var(--pv2-faint)]">
                                                                 {d.subject}
                                                             </span>
                                                         </div>
@@ -1694,7 +1927,23 @@ export default function DashMockV2() {
                                         </button>
 
                                         {/* Spotlight interactivo de Tesis */}
-                                        {(() => {
+                                        {theses.length === 0 ? (
+                                            <div className="rounded-xl border border-dashed border-[var(--pv2-line)] bg-white/[0.02] p-4 space-y-2">
+                                                <p className="text-xs font-medium text-[var(--pv2-ink-strong)]">
+                                                    Sin tesis registradas
+                                                </p>
+                                                <p className="text-xs text-[var(--pv2-muted)]">
+                                                    Documentá el motivo de tu próxima compra o venta para auditar tu disciplina.
+                                                </p>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setOpModalOpen(true)}
+                                                    className="text-xs font-medium text-[var(--pv2-accent)] hover:underline cursor-pointer"
+                                                >
+                                                    Registrar primera tesis
+                                                </button>
+                                            </div>
+                                        ) : (() => {
                                             const activeThesis = theses[spotlightThesisIdx % theses.length] ?? theses[0]
                                             return (
                                                 <div className="space-y-3 pt-1">
@@ -1705,7 +1954,7 @@ export default function DashMockV2() {
                                                                     key={th.id}
                                                                     type="button"
                                                                     onClick={() => setSpotlightThesisIdx(idx)}
-                                                                    className={`px-2 py-0.5 rounded-md pv2-mono text-[11px] transition-colors cursor-pointer ${
+                                                                    className={`px-2 py-0.5 rounded-md pv2-mono text-[11px] max-w-[96px] truncate transition-colors cursor-pointer ${
                                                                         spotlightThesisIdx % theses.length === idx
                                                                             ? 'bg-[#f8faf8] text-[#080a09] font-semibold'
                                                                             : 'text-[var(--pv2-muted)] hover:text-[var(--pv2-ink-strong)]'
@@ -1742,7 +1991,7 @@ export default function DashMockV2() {
                                                                     </span>
                                                                 </div>
                                                                 <span
-                                                                    className={`text-[10.5px] font-semibold px-2 py-0.5 rounded ${
+                                                                    className={`text-[0.6875rem] font-semibold px-2 py-0.5 rounded ${
                                                                         activeThesis.status === 'INVALIDADA'
                                                                             ? 'bg-[var(--pv2-negative-soft)] text-[var(--pv2-negative)]'
                                                                             : activeThesis.status === 'EN_REVISION'
@@ -1770,6 +2019,7 @@ export default function DashMockV2() {
                                     <div className="lg:col-span-7">
                                         <DashMockNewsPreviewStrip
                                             theses={theses}
+                                            articles={newsArticles}
                                             onOpenAll={() => setRoute('noticias')}
                                             onOpenThesis={openThesisForAsset}
                                         />
@@ -1792,49 +2042,128 @@ export default function DashMockV2() {
                                             Tenencias valuadas, mapa de concentración y libro de operaciones.
                                         </p>
                                     </div>
-                                     <div className="inline-flex rounded-lg bg-black/45 p-0.5 border border-[var(--pv2-line)] max-w-full overflow-x-auto pv2-no-scrollbar">
-                                         {(
-                                             [
-                                                 { id: 'posiciones', label: 'Posiciones y Bonos' },
-                                                 { id: 'heatmap', label: 'Mapa de calor' },
-                                                 { id: 'historial', label: 'Historial' },
-                                             ] as const
-                                         ).map((tab) => (
+                                     <div className="flex flex-wrap items-center gap-2 max-w-full">
+                                         <div className="inline-flex flex-wrap rounded-lg bg-black/45 p-0.5 border border-[var(--pv2-line)] max-w-full gap-0.5">
+                                             {(
+                                                 [
+                                                     { id: 'posiciones', label: 'Posiciones y Bonos' },
+                                                     { id: 'heatmap', label: 'Mapa de calor' },
+                                                     { id: 'historial', label: 'Historial' },
+                                                 ] as const
+                                             ).map((tab) => (
+                                                 <button
+                                                     key={tab.id}
+                                                     type="button"
+                                                     onClick={() => setCarteraTab(tab.id)}
+                                                     className={`shrink-0 min-h-[38px] sm:min-h-0 px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                                                         carteraTab === tab.id
+                                                             ? 'bg-[#f8faf8] text-[#080a09] font-semibold'
+                                                             : 'text-[var(--pv2-muted)] hover:text-[var(--pv2-ink-strong)]'
+                                                     }`}
+                                                 >
+                                                     {tab.label}
+                                                 </button>
+                                             ))}
                                              <button
-                                                 key={tab.id}
                                                  type="button"
-                                                 onClick={() => setCarteraTab(tab.id)}
-                                                 className={`shrink-0 min-h-[38px] sm:min-h-0 px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
-                                                     carteraTab === tab.id
-                                                         ? 'bg-[#f8faf8] text-[#080a09] font-semibold'
-                                                         : 'text-[var(--pv2-muted)] hover:text-[var(--pv2-ink-strong)]'
-                                                 }`}
+                                                 onClick={() => navigateRoute('deep-ar')}
+                                                 className="lg:hidden shrink-0 min-h-[38px] px-2.5 py-1.5 rounded-md text-xs font-medium text-[var(--pv2-accent)] hover:text-[var(--pv2-ink-strong)] cursor-pointer"
                                              >
-                                                 {tab.label}
+                                                 Deep Argentina
                                              </button>
-                                         ))}
+                                         </div>
+                                         <button
+                                             type="button"
+                                             onClick={() => {
+                                                 setCsvFeedback(null)
+                                                 setCsvModalOpen(true)
+                                             }}
+                                             className="lg:hidden min-h-[44px] px-3 rounded-lg border border-[var(--pv2-line-strong)] bg-white/[0.03] text-xs font-medium text-[var(--pv2-ink-strong)] inline-flex items-center gap-1.5 cursor-pointer"
+                                         >
+                                             <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+                                             CSV
+                                         </button>
                                      </div>
                                  </div>
 
                                  {carteraTab === 'posiciones' && (
                                      <div className="space-y-5">
-                                         <div className="pv2-no-scrollbar flex items-center gap-1.5 overflow-x-auto flex-nowrap sm:flex-wrap pb-0.5">
-                                             {(['ALL', 'CEDEAR', 'BOND', 'CRYPTO', 'FIAT'] as const).map((cls) => (
-                                                 <button
-                                                     key={cls}
-                                                     type="button"
-                                                     onClick={() => setClassFilter(cls)}
-                                                     className={`shrink-0 min-h-[38px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
-                                                         classFilter === cls
-                                                             ? 'bg-[#f8faf8] text-[#080a09] border-[#f8faf8] font-semibold'
-                                                             : 'bg-white/[0.03] border-[var(--pv2-line)] text-[var(--pv2-muted)] hover:text-[var(--pv2-ink-strong)]'
-                                                     }`}
-                                                 >
-                                                     {cls === 'ALL' ? 'Todas' : CLASS_LABELS[cls]}
-                                                 </button>
-                                             ))}
+                                         <div className="flex flex-wrap items-center justify-between gap-2.5">
+                                             <div className="flex flex-wrap items-center gap-1.5">
+                                                 {(['ALL', 'CEDEAR', 'BOND', 'CRYPTO', 'FIAT'] as const).map((cls) => (
+                                                     <button
+                                                         key={cls}
+                                                         type="button"
+                                                         onClick={() => {
+                                                             setClassFilter(cls)
+                                                             setPosPage(1)
+                                                         }}
+                                                         className={`shrink-0 min-h-[38px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+                                                             classFilter === cls
+                                                                 ? 'bg-[#f8faf8] text-[#080a09] border-[#f8faf8] font-semibold'
+                                                                 : 'bg-white/[0.03] border-[var(--pv2-line)] text-[var(--pv2-muted)] hover:text-[var(--pv2-ink-strong)]'
+                                                         }`}
+                                                     >
+                                                         {cls === 'ALL' ? 'Todas' : CLASS_LABELS[cls]}
+                                                     </button>
+                                                 ))}
+                                             </div>
+                                             {portfolio.rows.length > 8 && (
+                                                 <div className="relative w-full sm:w-56">
+                                                     <Search className="w-3.5 h-3.5 text-[var(--pv2-faint)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+                                                     <input
+                                                         type="search"
+                                                         value={posQuery}
+                                                         onChange={(e) => {
+                                                             setPosQuery(e.target.value)
+                                                             setPosPage(1)
+                                                         }}
+                                                         aria-label="Filtrar posiciones por ticker o broker"
+                                                         placeholder="Filtrar ticker o broker…"
+                                                         className="w-full min-h-[38px] sm:min-h-0 pl-8 pr-3 py-1.5 rounded-lg bg-black/40 border border-[var(--pv2-line)] text-xs text-[var(--pv2-ink-strong)] placeholder:text-[var(--pv2-faint)] focus:outline-none focus:border-[var(--pv2-accent)]"
+                                                     />
+                                                 </div>
+                                             )}
                                          </div>
 
+                                         {filteredSortedPositions.length === 0 ? (
+                                             <div className="pv2-dash-panel p-8 text-center space-y-3">
+                                                 <p className="text-sm font-medium text-[var(--pv2-ink-strong)]">
+                                                     {portfolio.rows.length === 0
+                                                         ? 'Todavía no hay posiciones en tu cartera'
+                                                         : 'Ninguna posición coincide con el filtro actual'}
+                                                 </p>
+                                                 <p className="text-xs text-[var(--pv2-muted)] max-w-md mx-auto">
+                                                     {portfolio.rows.length === 0
+                                                         ? 'Registrá una compra manual o importá el CSV de IOL, Balanz, PPI o Binance.'
+                                                         : 'Limpiá la búsqueda o cambiá de clase de activo para ver todo tu portafolio.'}
+                                                 </p>
+                                                 <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                                                     {portfolio.rows.length === 0 ? (
+                                                         <button
+                                                             type="button"
+                                                             onClick={() => setOpModalOpen(true)}
+                                                             className="pv2-btn-white px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer"
+                                                         >
+                                                             Registrar primera operación
+                                                         </button>
+                                                     ) : (
+                                                         <button
+                                                             type="button"
+                                                             onClick={() => {
+                                                                 setClassFilter('ALL')
+                                                                 setPosQuery('')
+                                                                 setPosPage(1)
+                                                             }}
+                                                             className="pv2-btn-secondary px-4 py-2 rounded-lg text-xs font-medium cursor-pointer"
+                                                         >
+                                                             Limpiar filtros
+                                                         </button>
+                                                     )}
+                                                 </div>
+                                             </div>
+                                         ) : (
+                                             <>
                                          {/* Controles de orden + tarjetas móviles nativas sin overflow horizontal */}
                                          <div className="md:hidden space-y-2.5">
                                              <div className="flex items-center justify-between gap-2 text-xs">
@@ -1859,14 +2188,14 @@ export default function DashMockV2() {
                                                          >
                                                              {opt.label}
                                                              {sortBy === opt.key && (
-                                                                 <span className="text-[10px]">{sortDesc ? '↓' : '↑'}</span>
+                                                                 <span className="text-[0.6875rem]">{sortDesc ? '↓' : '↑'}</span>
                                                              )}
                                                          </button>
                                                      ))}
                                                  </div>
                                              </div>
 
-                                             {filteredSortedPositions.map((pos) => (
+                                             {paginatedPositions.map((pos) => (
                                                  <div key={pos.symbol} className="pv2-dash-panel p-4 space-y-3">
                                                      <button
                                                          type="button"
@@ -1876,21 +2205,27 @@ export default function DashMockV2() {
                                                          <div className="flex items-center gap-2.5 min-w-0">
                                                              <AssetLogo symbol={pos.symbol} type={pos.logoType} className="w-8 h-8 shrink-0" />
                                                              <div className="min-w-0">
-                                                                 <div className="flex items-center gap-1.5">
-                                                                     <span className="pv2-mono text-sm font-semibold text-[var(--pv2-ink-strong)]">
+                                                                 <div className="flex items-center gap-1.5 min-w-0">
+                                                                     <span
+                                                                         title={pos.symbol}
+                                                                         className="pv2-mono text-sm font-semibold text-[var(--pv2-ink-strong)] whitespace-nowrap max-w-[110px] truncate"
+                                                                     >
                                                                          {pos.symbol}
                                                                      </span>
-                                                                     <span className="pv2-mono text-[10px] px-1.5 py-0.5 rounded bg-white/[0.05] text-[var(--pv2-muted)] truncate max-w-[110px]">
+                                                                     <span
+                                                                         title={pos.broker}
+                                                                         className="pv2-mono text-[0.6875rem] px-1.5 py-0.5 rounded bg-white/[0.05] text-[var(--pv2-muted)] truncate max-w-[96px]"
+                                                                     >
                                                                          {pos.broker}
                                                                      </span>
                                                                  </div>
-                                                                 <p className="text-[11px] text-[var(--pv2-muted)] truncate">
+                                                                 <p title={pos.name} className="text-[11px] text-[var(--pv2-muted)] truncate">
                                                                      {pos.name}
                                                                  </p>
                                                              </div>
                                                          </div>
                                                          <div className="text-right shrink-0">
-                                                             <p className="pv2-sensitive pv2-mono text-sm font-semibold text-[var(--pv2-ink-strong)]">
+                                                             <p className="pv2-sensitive pv2-mono text-sm font-semibold text-[var(--pv2-ink-strong)] whitespace-nowrap">
                                                                  {fmtMoney(pos.valueUsd)}
                                                              </p>
                                                              <span
@@ -1925,16 +2260,16 @@ export default function DashMockV2() {
                                              ))}
                                          </div>
 
-                                         <div className="hidden md:block pv2-dash-panel p-0">
+                                         <div className="hidden md:block pv2-dash-panel p-0 overflow-hidden">
                                     <div className="overflow-x-auto">
                                         <table className="w-full text-left border-collapse">
                                             <thead>
                                                 <tr className="border-b border-[var(--pv2-line)] text-xs text-[var(--pv2-faint)]">
-                                                    <th className="py-3.5 px-5 font-medium">Activo</th>
-                                                    <th className="py-3.5 px-4 font-medium">Broker</th>
-                                                    <th className="py-3.5 px-4 font-medium text-right">Cantidad</th>
-                                                    <th className="py-3.5 px-4 font-medium text-right">Precio USD</th>
-                                                    <th className="py-3.5 px-4 font-medium text-right">
+                                                    <th className="py-3.5 px-4 font-medium">Activo</th>
+                                                    <th className="py-3.5 px-3 font-medium">Broker</th>
+                                                    <th className="py-3.5 px-3 font-medium text-right whitespace-nowrap">Cantidad</th>
+                                                    <th className="py-3.5 px-3 font-medium text-right whitespace-nowrap">Precio USD</th>
+                                                    <th className="py-3.5 px-3 font-medium text-right whitespace-nowrap">
                                                         <button
                                                             type="button"
                                                             onClick={() => toggleSort('valueUsd')}
@@ -1943,7 +2278,7 @@ export default function DashMockV2() {
                                                             Valor <ArrowUpDown className="w-3 h-3" />
                                                         </button>
                                                     </th>
-                                                    <th className="py-3.5 px-4 font-medium text-right">
+                                                    <th className="py-3.5 px-3 font-medium text-right whitespace-nowrap">
                                                         <button
                                                             type="button"
                                                             onClick={() => toggleSort('weightPct')}
@@ -1952,7 +2287,7 @@ export default function DashMockV2() {
                                                             Peso <ArrowUpDown className="w-3 h-3" />
                                                         </button>
                                                     </th>
-                                                    <th className="py-3.5 px-4 font-medium text-right">
+                                                    <th className="py-3.5 px-3 font-medium text-right whitespace-nowrap">
                                                         <button
                                                             type="button"
                                                             onClick={() => toggleSort('plPct')}
@@ -1961,44 +2296,53 @@ export default function DashMockV2() {
                                                             Retorno <ArrowUpDown className="w-3 h-3" />
                                                         </button>
                                                     </th>
-                                                    <th className="py-3.5 px-5 font-medium text-right">Tesis</th>
+                                                    <th className="py-3.5 px-4 font-medium text-right whitespace-nowrap">Tesis</th>
                                                 </tr>
                                             </thead>
                                             <tbody className="divide-y divide-[var(--pv2-line-soft)] text-xs sm:text-sm">
-                                                {filteredSortedPositions.map((pos) => (
+                                                {paginatedPositions.map((pos) => (
                                                     <tr key={pos.symbol} className="hover:bg-white/[0.025] transition-colors">
-                                                        <td className="py-3.5 px-5">
-                                                            <div className="flex items-center gap-3">
+                                                        <td className="py-3.5 px-4 max-w-[230px]">
+                                                            <div className="flex items-center gap-2.5 min-w-0">
                                                                 <AssetLogo symbol={pos.symbol} type={pos.logoType} className="w-7 h-7 shrink-0" />
-                                                                <div>
-                                                                    <p className="pv2-mono text-xs font-semibold text-[var(--pv2-ink-strong)]">
+                                                                <div className="min-w-0">
+                                                                    <p
+                                                                        title={pos.symbol}
+                                                                        className="pv2-mono text-xs font-semibold text-[var(--pv2-ink-strong)] whitespace-nowrap truncate max-w-[165px]"
+                                                                    >
                                                                         {pos.symbol}
                                                                     </p>
-                                                                    <p className="text-[11px] text-[var(--pv2-muted)]">{pos.name}</p>
+                                                                    <p title={pos.name} className="text-[11px] text-[var(--pv2-muted)] truncate max-w-[180px]">
+                                                                        {pos.name}
+                                                                    </p>
                                                                 </div>
                                                             </div>
                                                         </td>
-                                                        <td className="py-3.5 px-4 text-xs text-[var(--pv2-muted)]">{pos.broker}</td>
-                                                        <td className="py-3.5 px-4 text-right pv2-mono text-[var(--pv2-ink)]">
+                                                        <td className="py-3.5 px-3 text-xs text-[var(--pv2-muted)] max-w-[155px]">
+                                                            <span title={pos.broker} className="block truncate">
+                                                                {pos.broker}
+                                                            </span>
+                                                        </td>
+                                                        <td className="py-3.5 px-3 text-right pv2-mono text-[var(--pv2-ink)] whitespace-nowrap">
                                                             <span className="pv2-sensitive">{fmtQty(pos.quantity)}</span>
                                                         </td>
-                                                        <td className="py-3.5 px-4 text-right pv2-mono text-[var(--pv2-muted)]">
+                                                        <td className="py-3.5 px-3 text-right pv2-mono text-[var(--pv2-muted)] whitespace-nowrap">
                                                             <span className="pv2-sensitive">{fmtUnitPrice(pos.effectivePriceUsd)}</span>
                                                         </td>
-                                                        <td className="py-3.5 px-4 text-right pv2-mono font-semibold text-[var(--pv2-ink-strong)]">
+                                                        <td className="py-3.5 px-3 text-right pv2-mono font-semibold text-[var(--pv2-ink-strong)] whitespace-nowrap">
                                                             <span className="pv2-sensitive">{fmtMoney(pos.valueUsd)}</span>
                                                         </td>
-                                                        <td className="py-3.5 px-4 text-right pv2-mono text-[var(--pv2-muted)]">
+                                                        <td className="py-3.5 px-3 text-right pv2-mono text-[var(--pv2-muted)] whitespace-nowrap">
                                                             {pos.weightPct.toFixed(1)}%
                                                         </td>
                                                         <td
-                                                            className={`py-3.5 px-4 text-right pv2-mono font-semibold ${
+                                                            className={`py-3.5 px-3 text-right pv2-mono font-semibold whitespace-nowrap ${
                                                                 pos.plPct >= 0 ? 'text-[var(--pv2-positive)]' : 'text-[var(--pv2-negative)]'
                                                             }`}
                                                         >
                                                             {formatSignedPct(pos.plPct)}
                                                         </td>
-                                                        <td className="py-3.5 px-5 text-right">
+                                                        <td className="py-3.5 px-4 text-right whitespace-nowrap">
                                                             {pos.thesisId ? (
                                                                 <button
                                                                     type="button"
@@ -2018,11 +2362,42 @@ export default function DashMockV2() {
                                     </div>
                                 </div>
 
+                                {totalPosPages > 1 && (
+                                    <div className="flex flex-wrap items-center justify-between gap-3 px-1 text-xs text-[var(--pv2-muted)]">
+                                        <span className="pv2-mono">
+                                            Mostrando {(safePosPage - 1) * TABLE_PAGE_SIZE + 1}–{Math.min(safePosPage * TABLE_PAGE_SIZE, filteredSortedPositions.length)} de {filteredSortedPositions.length.toLocaleString('es-AR')}
+                                        </span>
+                                        <div className="inline-flex items-center gap-2">
+                                            <button
+                                                type="button"
+                                                disabled={safePosPage <= 1}
+                                                onClick={() => setPosPage((p) => Math.max(1, p - 1))}
+                                                className="min-h-[38px] sm:min-h-0 px-3 py-1.5 rounded-lg border border-[var(--pv2-line)] bg-white/[0.03] text-[var(--pv2-ink-strong)] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                                            >
+                                                Anterior
+                                            </button>
+                                            <span className="pv2-mono">
+                                                Pág. {safePosPage} / {totalPosPages}
+                                            </span>
+                                            <button
+                                                type="button"
+                                                disabled={safePosPage >= totalPosPages}
+                                                onClick={() => setPosPage((p) => Math.min(totalPosPages, p + 1))}
+                                                className="min-h-[38px] sm:min-h-0 px-3 py-1.5 rounded-lg border border-[var(--pv2-line)] bg-white/[0.03] text-[var(--pv2-ink-strong)] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                                            >
+                                                Siguiente
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
+                                             </>
+                                         )}
+
                                 <div className="pv2-dash-panel p-4 sm:p-6 space-y-4">
                                     <div className="flex flex-wrap items-center justify-between gap-2">
                                         <div>
                                             <h2 className="pv2-heading text-base text-[var(--pv2-ink-strong)]">
-                                                Bonos Soberanos (Paridad y TIR estimada)
+                                                Bonos soberanos (paridad y TIR estimada)
                                             </h2>
                                             <p className="text-xs text-[var(--pv2-muted)] mt-0.5">
                                                 Cálculo en vivo sobre amortización residual
@@ -2105,9 +2480,11 @@ export default function DashMockV2() {
                                     <div className="space-y-5">
                                         <div className="flex flex-wrap items-center justify-between gap-4">
                                             <p className="text-sm text-[var(--pv2-muted)]">
-                                                {txSummary.total} operaciones registradas, {txSummary.pct}% con tesis documentada ({txSummary.withThesis}/{txSummary.total}) en {txSummary.brokers} brokers.
+                                                {txSummary.total === 0
+                                                    ? 'Sin operaciones registradas todavía.'
+                                                    : `${txSummary.total.toLocaleString('es-AR')} ${txSummary.total === 1 ? 'operación registrada' : 'operaciones registradas'}, ${txSummary.pct}% con tesis documentada (${txSummary.withThesis}/${txSummary.total}) en ${txSummary.brokers.toLocaleString('es-AR')} ${txSummary.brokers === 1 ? 'broker' : 'brokers'}.`}
                                             </p>
-                                            <div className="pv2-no-scrollbar flex items-center gap-1.5 overflow-x-auto flex-nowrap sm:flex-wrap max-w-full pb-0.5">
+                                            <div className="flex flex-wrap items-center gap-1.5 max-w-full">
                                                 {(
                                                     [
                                                         { id: 'ALL', label: 'Todas' },
@@ -2120,7 +2497,10 @@ export default function DashMockV2() {
                                                     <button
                                                         key={f.id}
                                                         type="button"
-                                                        onClick={() => setTxFilter(f.id)}
+                                                        onClick={() => {
+                                                            setTxFilter(f.id)
+                                                            setTxPage(1)
+                                                        }}
                                                         className={`shrink-0 min-h-[38px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
                                                             txFilter === f.id
                                                                 ? 'bg-[#f8faf8] text-[#080a09] border-[#f8faf8] font-semibold'
@@ -2133,8 +2513,23 @@ export default function DashMockV2() {
                                             </div>
                                         </div>
 
+                                        {filteredTransactions.length === 0 ? (
+                                            <div className="pv2-dash-panel p-8 text-center space-y-3">
+                                                <p className="text-sm font-medium text-[var(--pv2-ink-strong)]">
+                                                    No hay operaciones registradas para esta selección
+                                                </p>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setOpModalOpen(true)}
+                                                    className="pv2-btn-white px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer"
+                                                >
+                                                    Registrar operación
+                                                </button>
+                                            </div>
+                                        ) : (
+                                            <>
                                         <div className="md:hidden space-y-2.5">
-                                            {filteredTransactions.map((tx) => {
+                                            {paginatedTransactions.map((tx) => {
                                                 const notionalUsd = new Decimal(tx.unitPriceUsd)
                                                     .times(tx.quantity)
                                                     .toDecimalPlaces(2)
@@ -2145,12 +2540,15 @@ export default function DashMockV2() {
                                                             <div className="flex items-center gap-2.5 min-w-0">
                                                                 <AssetLogo symbol={tx.symbol} type={tx.logoType} className="w-7 h-7 shrink-0" />
                                                                 <div className="min-w-0">
-                                                                    <div className="flex items-center gap-2">
-                                                                        <span className="pv2-mono text-xs font-semibold text-[var(--pv2-ink-strong)]">
+                                                                    <div className="flex items-center gap-2 min-w-0">
+                                                                        <span
+                                                                            title={tx.symbol}
+                                                                            className="pv2-mono text-xs font-semibold text-[var(--pv2-ink-strong)] whitespace-nowrap max-w-[110px] truncate"
+                                                                        >
                                                                             {tx.symbol}
                                                                         </span>
                                                                         <span
-                                                                            className={`pv2-mono text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                                                                            className={`pv2-mono text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full shrink-0 ${
                                                                                 tx.type === 'COMPRA'
                                                                                     ? 'bg-[var(--pv2-positive-soft)] text-[var(--pv2-positive)]'
                                                                                     : 'bg-[var(--pv2-negative-soft)] text-[var(--pv2-negative)]'
@@ -2159,13 +2557,13 @@ export default function DashMockV2() {
                                                                             {tx.type}
                                                                         </span>
                                                                     </div>
-                                                                    <p className="pv2-mono text-[11px] text-[var(--pv2-muted)] mt-0.5 truncate">
+                                                                    <p title={tx.broker} className="pv2-mono text-[11px] text-[var(--pv2-muted)] mt-0.5 truncate">
                                                                         {tx.date}, {tx.broker}
                                                                     </p>
                                                                 </div>
                                                             </div>
                                                             <div className="text-right shrink-0">
-                                                                <p className="pv2-sensitive pv2-mono text-sm font-semibold text-[var(--pv2-ink-strong)]">
+                                                                <p className="pv2-sensitive pv2-mono text-sm font-semibold text-[var(--pv2-ink-strong)] whitespace-nowrap">
                                                                     {fmtMoney(notionalUsd)}
                                                                 </p>
                                                                 <span
@@ -2186,41 +2584,44 @@ export default function DashMockV2() {
                                             })}
                                         </div>
 
-                                        <div className="hidden md:block pv2-dash-panel p-0">
+                                        <div className="hidden md:block pv2-dash-panel p-0 overflow-hidden">
                                     <div className="overflow-x-auto">
                                         <table className="w-full text-left border-collapse">
                                             <thead>
                                                 <tr className="border-b border-[var(--pv2-line)] text-xs text-[var(--pv2-faint)]">
-                                                    <th className="py-3.5 px-5 font-medium">Fecha</th>
+                                                    <th className="py-3.5 px-4 font-medium whitespace-nowrap">Fecha</th>
                                                     <th className="py-3.5 px-4 font-medium">Activo</th>
-                                                    <th className="py-3.5 px-4 font-medium">Tipo</th>
-                                                    <th className="py-3.5 px-4 font-medium">Origen</th>
-                                                    <th className="py-3.5 px-4 font-medium text-right">Cantidad</th>
-                                                    <th className="py-3.5 px-4 font-medium text-right">Precio USD</th>
-                                                    <th className="py-3.5 px-4 font-medium text-right">Monto</th>
-                                                    <th className="py-3.5 px-5 font-medium text-right">Auditoría</th>
+                                                    <th className="py-3.5 px-3 font-medium whitespace-nowrap">Tipo</th>
+                                                    <th className="py-3.5 px-3 font-medium">Origen</th>
+                                                    <th className="py-3.5 px-3 font-medium text-right whitespace-nowrap">Cantidad</th>
+                                                    <th className="py-3.5 px-3 font-medium text-right whitespace-nowrap">Precio USD</th>
+                                                    <th className="py-3.5 px-3 font-medium text-right whitespace-nowrap">Monto</th>
+                                                    <th className="py-3.5 px-4 font-medium text-right whitespace-nowrap">Auditoría</th>
                                                 </tr>
                                             </thead>
                                             <tbody className="divide-y divide-[var(--pv2-line-soft)] text-xs sm:text-sm">
-                                                {filteredTransactions.map((tx) => {
+                                                {paginatedTransactions.map((tx) => {
                                                     const notionalUsd = new Decimal(tx.unitPriceUsd)
                                                         .times(tx.quantity)
                                                         .toDecimalPlaces(2)
                                                         .toNumber()
                                                     return (
                                                         <tr key={tx.id} className="hover:bg-white/[0.025] transition-colors">
-                                                            <td className="py-3.5 px-5 pv2-mono text-xs text-[var(--pv2-muted)]">
+                                                            <td className="py-3.5 px-4 pv2-mono text-xs text-[var(--pv2-muted)] whitespace-nowrap">
                                                                 {tx.date}
                                                             </td>
-                                                            <td className="py-3.5 px-4">
-                                                                <div className="flex items-center gap-2.5">
+                                                            <td className="py-3.5 px-4 max-w-[190px]">
+                                                                <div className="flex items-center gap-2.5 min-w-0">
                                                                     <AssetLogo symbol={tx.symbol} type={tx.logoType} className="w-6 h-6 shrink-0" />
-                                                                    <span className="pv2-mono text-xs font-semibold text-[var(--pv2-ink-strong)]">
+                                                                    <span
+                                                                        title={tx.symbol}
+                                                                        className="pv2-mono text-xs font-semibold text-[var(--pv2-ink-strong)] whitespace-nowrap truncate"
+                                                                    >
                                                                         {tx.symbol}
                                                                     </span>
                                                                 </div>
                                                             </td>
-                                                            <td className="py-3.5 px-4">
+                                                            <td className="py-3.5 px-3 whitespace-nowrap">
                                                                 <span
                                                                     className={`pv2-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
                                                                         tx.type === 'COMPRA'
@@ -2231,19 +2632,19 @@ export default function DashMockV2() {
                                                                     {tx.type}
                                                                 </span>
                                                             </td>
-                                                            <td className="py-3.5 px-4 text-xs text-[var(--pv2-muted)]">
-                                                                {tx.broker}
+                                                            <td className="py-3.5 px-3 text-xs text-[var(--pv2-muted)] max-w-[165px]">
+                                                                <span title={tx.broker} className="block truncate">{tx.broker}</span>
                                                             </td>
-                                                            <td className="py-3.5 px-4 text-right pv2-mono text-[var(--pv2-ink)]">
+                                                            <td className="py-3.5 px-3 text-right pv2-mono text-[var(--pv2-ink)] whitespace-nowrap">
                                                                 <span className="pv2-sensitive">{fmtQty(tx.quantity)}</span>
                                                             </td>
-                                                            <td className="py-3.5 px-4 text-right pv2-mono text-[var(--pv2-muted)]">
+                                                            <td className="py-3.5 px-3 text-right pv2-mono text-[var(--pv2-muted)] whitespace-nowrap">
                                                                 <span className="pv2-sensitive">{fmtUnitPrice(tx.unitPriceUsd)}</span>
                                                             </td>
-                                                            <td className="py-3.5 px-4 text-right pv2-mono font-semibold text-[var(--pv2-ink-strong)]">
+                                                            <td className="py-3.5 px-3 text-right pv2-mono font-semibold text-[var(--pv2-ink-strong)] whitespace-nowrap">
                                                                 <span className="pv2-sensitive">{fmtMoney(notionalUsd)}</span>
                                                             </td>
-                                                            <td className="py-3.5 px-5 text-right">
+                                                            <td className="py-3.5 px-4 text-right whitespace-nowrap">
                                                                 {tx.hasThesis ? (
                                                                     <span className="text-[11px] font-medium text-[var(--pv2-positive)]">
                                                                         Con tesis
@@ -2261,31 +2662,69 @@ export default function DashMockV2() {
                                         </table>
                                     </div>
                                 </div>
+
+                                {totalTxPages > 1 && (
+                                    <div className="flex flex-wrap items-center justify-between gap-3 px-1 text-xs text-[var(--pv2-muted)]">
+                                        <span className="pv2-mono">
+                                            Mostrando {(safeTxPage - 1) * TABLE_PAGE_SIZE + 1}–{Math.min(safeTxPage * TABLE_PAGE_SIZE, filteredTransactions.length)} de {filteredTransactions.length.toLocaleString('es-AR')}
+                                        </span>
+                                        <div className="inline-flex items-center gap-2">
+                                            <button
+                                                type="button"
+                                                disabled={safeTxPage <= 1}
+                                                onClick={() => setTxPage((p) => Math.max(1, p - 1))}
+                                                className="min-h-[38px] sm:min-h-0 px-3 py-1.5 rounded-lg border border-[var(--pv2-line)] bg-white/[0.03] text-[var(--pv2-ink-strong)] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                                            >
+                                                Anterior
+                                            </button>
+                                            <span className="pv2-mono">
+                                                Pág. {safeTxPage} / {totalTxPages}
+                                            </span>
+                                            <button
+                                                type="button"
+                                                disabled={safeTxPage >= totalTxPages}
+                                                onClick={() => setTxPage((p) => Math.min(totalTxPages, p + 1))}
+                                                className="min-h-[38px] sm:min-h-0 px-3 py-1.5 rounded-lg border border-[var(--pv2-line)] bg-white/[0.03] text-[var(--pv2-ink-strong)] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                                            >
+                                                Siguiente
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
+                                            </>
+                                        )}
                                     </div>
                                 )}
 
                                 {carteraTab === 'heatmap' && (
                                     <div className="space-y-5">
-                                        <div className="pv2-no-scrollbar flex items-center gap-1.5 overflow-x-auto flex-nowrap sm:flex-wrap pb-0.5">
-                                            {(['ALL', 'CEDEAR', 'BOND', 'CRYPTO'] as const).map((cls) => (
-                                                <button
-                                                    key={cls}
-                                                    type="button"
-                                                    onClick={() => setHeatmapFilter(cls)}
-                                                    className={`shrink-0 min-h-[38px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
-                                                        heatmapFilter === cls
-                                                            ? 'bg-[#f8faf8] text-[#080a09] border-[#f8faf8] font-semibold'
-                                                            : 'bg-white/[0.03] border-[var(--pv2-line)] text-[var(--pv2-muted)] hover:text-[var(--pv2-ink-strong)]'
-                                                    }`}
-                                                >
-                                                    {cls === 'ALL' ? 'Toda la cartera' : CLASS_LABELS[cls]}
-                                                </button>
-                                            ))}
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                            <div className="flex flex-wrap items-center gap-1.5">
+                                                {(['ALL', 'CEDEAR', 'BOND', 'CRYPTO'] as const).map((cls) => (
+                                                    <button
+                                                        key={cls}
+                                                        type="button"
+                                                        onClick={() => setHeatmapFilter(cls)}
+                                                        className={`shrink-0 min-h-[38px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+                                                            heatmapFilter === cls
+                                                                ? 'bg-[#f8faf8] text-[#080a09] border-[#f8faf8] font-semibold'
+                                                                : 'bg-white/[0.03] border-[var(--pv2-line)] text-[var(--pv2-muted)] hover:text-[var(--pv2-ink-strong)]'
+                                                        }`}
+                                                    >
+                                                        {cls === 'ALL' ? 'Toda la cartera' : CLASS_LABELS[cls]}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                            {heatmapPositions.length > 24 && (
+                                                <span className="pv2-mono text-xs text-[var(--pv2-muted)]">
+                                                    Mostrando los 24 principales de {heatmapPositions.length.toLocaleString('es-AR')}
+                                                </span>
+                                            )}
                                         </div>
 
                                         <div className="pv2-dash-panel p-4 sm:p-6">
                                             <PortfolioHeatmapGrid
-                                                rows={heatmapPositions}
+                                                rows={visibleHeatmapPositions}
                                                 fmtMoney={(v) => fmtMoney(v)}
                                                 onSelectThesis={openThesisForAsset}
                                             />
@@ -2307,8 +2746,10 @@ export default function DashMockV2() {
                                                             </div>
                                                             <div className="h-2 rounded-full bg-white/[0.06] overflow-hidden">
                                                                 <div
-                                                                    style={{ width: `${Math.min(100, item.pct)}%` }}
-                                                                    className="h-full rounded-full bg-[var(--pv2-accent)] transition-[width] duration-300"
+                                                                    style={{
+                                                                        transform: `scaleX(${Math.min(100, Math.max(0, item.pct)) / 100})`,
+                                                                    }}
+                                                                    className="w-full h-full origin-left rounded-full bg-[var(--pv2-accent)] transition-transform duration-200 ease-[var(--pv2-ease-out)]"
                                                                 />
                                                             </div>
                                                         </div>
@@ -2339,13 +2780,13 @@ export default function DashMockV2() {
                                                         <div className="flex justify-between text-xs">
                                                             <span className="text-[var(--pv2-ink)]">Liquidez en pesos argentinos (FCI T+0)</span>
                                                             <span className="pv2-mono font-semibold text-[var(--pv2-warning)]">
-                                                                {new Decimal(100).minus(usdSharePct).toDecimalPlaces(1).toNumber().toLocaleString('es-AR')}%
+                                                                {arsSharePct.toLocaleString('es-AR')}%
                                                             </span>
                                                         </div>
                                                         <div className="h-2.5 rounded-full bg-white/[0.06] overflow-hidden">
                                                             <div
-                                                                style={{ width: `${Math.max(0, 100 - usdSharePct)}%` }}
-                                                                className="h-full rounded-full bg-amber-400"
+                                                                style={{ transform: `scaleX(${Math.max(0, arsSharePct) / 100})` }}
+                                                                className="w-full h-full origin-left rounded-full bg-amber-400 transition-transform duration-200 ease-[var(--pv2-ease-out)]"
                                                             />
                                                         </div>
                                                     </div>
@@ -2365,13 +2806,31 @@ export default function DashMockV2() {
                            ═══════════════════════════════════════════════════════════════════ */}
                         {route === 'deep-ar' && (
                             <div className="space-y-6">
-                                <div>
-                                    <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--pv2-ink-strong)]">
-                                        Deep Argentina
-                                    </h1>
-                                    <p className="text-sm text-[var(--pv2-muted)] mt-0.5">
-                                        Brecha cambiaria, arbitraje implícito de CEDEARs y calendario de dividendos.
-                                    </p>
+                                <div className="flex flex-wrap items-end justify-between gap-4">
+                                    <div>
+                                        <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--pv2-ink-strong)]">
+                                            Deep Argentina
+                                        </h1>
+                                        <p className="text-sm text-[var(--pv2-muted)] mt-0.5">
+                                            Brecha cambiaria, arbitraje implícito de CEDEARs y calendario de dividendos.
+                                        </p>
+                                    </div>
+                                    <div className="lg:hidden inline-flex rounded-lg bg-black/45 p-0.5 border border-[var(--pv2-line)]">
+                                        <button
+                                            type="button"
+                                            onClick={() => navigateRoute('cartera')}
+                                            className="min-h-[38px] px-3 py-1.5 rounded-md text-xs font-medium text-[var(--pv2-muted)] hover:text-[var(--pv2-ink-strong)] cursor-pointer"
+                                        >
+                                            Cartera y bonos
+                                        </button>
+                                        <button
+                                            type="button"
+                                            aria-current="page"
+                                            className="min-h-[38px] px-3 py-1.5 rounded-md text-xs font-semibold bg-[#f8faf8] text-[#080a09] cursor-pointer"
+                                        >
+                                            Deep Argentina
+                                        </button>
+                                    </div>
                                 </div>
 
                                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -2390,7 +2849,11 @@ export default function DashMockV2() {
                                                 Brecha actual: 13,1%
                                             </span>
                                         </div>
-                                        <div className="h-[250px] w-full min-w-0">
+                                        <figure
+                                            role="img"
+                                            aria-label="Evolución de brecha cambiaria en los últimos 12 meses entre Dólar Oficial, MEP y CCL; brecha actual 13,1%"
+                                            className="h-[250px] w-full min-w-0"
+                                        >
                                             <ResponsiveContainer width="100%" height="100%">
                                                 <ComposedChart data={DEMO_GAP_HISTORY} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                                                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={CHART_STYLE.grid} />
@@ -2411,7 +2874,7 @@ export default function DashMockV2() {
                                                     <Line type="monotone" dataKey="oficial" name="Oficial ($)" stroke="#7e8882" strokeWidth={1.4} strokeDasharray="4 4" dot={false} />
                                                 </ComposedChart>
                                             </ResponsiveContainer>
-                                        </div>
+                                        </figure>
                                     </div>
 
                                     {/* Calculadora de arbitraje CEDEARs */}
@@ -2551,15 +3014,33 @@ export default function DashMockV2() {
                                             Métricas cuantitativas, backtesting comparado, radar patrimonial y pruebas de estrés.
                                         </p>
                                     </div>
-                                    {simActive && (
-                                        <button
-                                            type="button"
-                                            onClick={resetShocks}
-                                            className="px-3.5 py-1.5 rounded-lg border border-[var(--pv2-line-strong)] bg-white/[0.03] hover:bg-white/[0.07] text-xs font-medium cursor-pointer"
-                                        >
-                                            Restablecer escenario base
-                                        </button>
-                                    )}
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <div className="lg:hidden inline-flex rounded-lg bg-black/45 p-0.5 border border-[var(--pv2-line)]">
+                                            <button
+                                                type="button"
+                                                aria-current="page"
+                                                className="min-h-[38px] px-3 py-1.5 rounded-md text-xs font-semibold bg-[#f8faf8] text-[#080a09] cursor-pointer"
+                                            >
+                                                Riesgo y simulador
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => navigateRoute('diagnostico')}
+                                                className="min-h-[38px] px-3 py-1.5 rounded-md text-xs font-medium text-[var(--pv2-muted)] hover:text-[var(--pv2-ink-strong)] cursor-pointer"
+                                            >
+                                                Diagnóstico y fugas
+                                            </button>
+                                        </div>
+                                        {simActive && (
+                                            <button
+                                                type="button"
+                                                onClick={resetShocks}
+                                                className="px-3.5 py-1.5 rounded-lg border border-[var(--pv2-line-strong)] bg-white/[0.03] hover:bg-white/[0.07] text-xs font-medium cursor-pointer"
+                                            >
+                                                Restablecer escenario base
+                                            </button>
+                                        )}
+                                    </div>
                                 </div>
 
                                 <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
@@ -2625,7 +3106,11 @@ export default function DashMockV2() {
                                             </div>
                                         </div>
 
-                                        <div className="h-[260px] w-full min-w-0">
+                                        <figure
+                                            role="img"
+                                            aria-label="Backtesting comparado a 1 año de rendimiento acumulado porcentual de la cartera frente a S&P 500 y Bitcoin"
+                                            className="h-[260px] w-full min-w-0"
+                                        >
                                             <ResponsiveContainer width="100%" height="100%">
                                                 <LineChart data={DEMO_BACKTEST_1Y} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                                                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={CHART_STYLE.grid} />
@@ -2642,7 +3127,7 @@ export default function DashMockV2() {
                                                         }}
                                                         formatter={(value: unknown, name: unknown) => [`${value}%`, String(name)]}
                                                     />
-                                                    <Line type="monotone" dataKey="portfolio" name="Tu cartera" stroke={CHART_STYLE.stroke} strokeWidth={2.4} dot={false} />
+                                                    <Line type="monotone" dataKey="portfolio" name="Cartera" stroke={CHART_STYLE.stroke} strokeWidth={2.4} dot={false} />
                                                     {showSpyBench && (
                                                         <Line type="monotone" dataKey="spy" name="S&P 500" stroke={CHART_STYLE.muted} strokeWidth={1.6} strokeDasharray="4 4" dot={false} />
                                                     )}
@@ -2651,7 +3136,7 @@ export default function DashMockV2() {
                                                     )}
                                                 </LineChart>
                                             </ResponsiveContainer>
-                                        </div>
+                                        </figure>
                                     </div>
 
                                     {/* Simulador macro interactivo */}
@@ -2729,15 +3214,19 @@ export default function DashMockV2() {
                                                             <div className="relative h-11 sm:h-5 flex items-center">
                                                                 <div className="w-full h-2 sm:h-1.5 rounded-full bg-white/10 overflow-hidden">
                                                                     <div
-                                                                        style={{ width: `${pct}%` }}
-                                                                        className={`h-full rounded-full transition-[width,background-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${barColor}`}
+                                                                        style={{ transform: `scaleX(${pct / 100})` }}
+                                                                        className={`w-full h-full origin-left rounded-full transition-[transform,background-color] duration-200 ease-[var(--pv2-ease-out)] ${barColor}`}
                                                                     />
                                                                 </div>
-                                                                <span
+                                                                <div
                                                                     aria-hidden="true"
-                                                                    style={{ left: `${pct}%` }}
-                                                                    className={`pointer-events-none absolute -translate-x-1/2 w-6 h-6 sm:w-4 sm:h-4 rounded-full bg-[#f8faf8] border-2 shadow-sm transition-[left,transform,border-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/dslider:scale-110 ${ringColor}`}
-                                                                />
+                                                                    style={{ transform: `translate3d(${pct}%, 0, 0)` }}
+                                                                    className="pointer-events-none absolute inset-0 flex items-center transition-transform duration-200 ease-[var(--pv2-ease-out)]"
+                                                                >
+                                                                    <span
+                                                                        className={`-translate-x-1/2 w-6 h-6 sm:w-4 sm:h-4 rounded-full bg-[#f8faf8] border-2 shadow-sm transition-[transform,border-color] duration-150 ease-[var(--pv2-ease-out)] [@media(hover:hover)_and_(pointer:fine)]:group-hover/dslider:scale-110 ${ringColor}`}
+                                                                    />
+                                                                </div>
                                                                 <input
                                                                     type="range"
                                                                     min={ctrl.min}
@@ -2837,7 +3326,10 @@ export default function DashMockV2() {
                                                 <button
                                                     key={st.id}
                                                     type="button"
-                                                    onClick={() => setThesisFilter(st.id)}
+                                                    onClick={() => {
+                                                        setThesisFilter(st.id)
+                                                        setThesisPage(1)
+                                                    }}
                                                     className={`shrink-0 min-h-[38px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
                                                         thesisFilter === st.id
                                                             ? 'bg-[#f8faf8] text-[#080a09] border-[#f8faf8] font-semibold'
@@ -2849,31 +3341,68 @@ export default function DashMockV2() {
                                             ))}
                                         </div>
 
+                                        {filteredTheses.length === 0 ? (
+                                            <div className="pv2-dash-panel p-8 text-center space-y-3">
+                                                <p className="text-sm font-medium text-[var(--pv2-ink-strong)]">
+                                                    {theses.length === 0
+                                                        ? 'Todavía no documentaste tesis en esta cartera'
+                                                        : 'No hay tesis bajo este filtro de estado'}
+                                                </p>
+                                                <p className="text-xs text-[var(--pv2-muted)] max-w-md mx-auto">
+                                                    {theses.length === 0
+                                                        ? 'Cada compra con tesis registra tu hipótesis y las condiciones objetivas de salida.'
+                                                        : 'Cambiá a "Todas" para revisar el historial completo de hipótesis.'}
+                                                </p>
+                                                <div className="flex justify-center pt-1">
+                                                    {theses.length === 0 ? (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setOpModalOpen(true)}
+                                                            className="pv2-btn-white px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer"
+                                                        >
+                                                            Registrar primera tesis
+                                                        </button>
+                                                    ) : (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setThesisFilter('ALL')}
+                                                            className="pv2-btn-secondary px-4 py-2 rounded-lg text-xs font-medium cursor-pointer"
+                                                        >
+                                                            Mostrar todas
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        ) : (
+                                        <>
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                                            {filteredTheses.map((th) => {
+                                            {paginatedTheses.map((th) => {
                                                 const isHl = highlightedThesisId === th.id
+                                                const visibleTags = th.tags.slice(0, 6)
+                                                const extraTags = Math.max(0, th.tags.length - visibleTags.length)
                                                 return (
                                                     <div
                                                         key={th.id}
-                                                        className={`pv2-dash-panel p-6 flex flex-col justify-between space-y-5 ${
-                                                            isHl ? 'border-[var(--pv2-accent)]' : ''
+                                                        id={`thesis-card-${th.id}`}
+                                                        className={`pv2-dash-panel p-6 flex flex-col justify-between space-y-5 min-w-0 transition-colors ${
+                                                            isHl ? 'border-[var(--pv2-accent)] ring-1 ring-[var(--pv2-accent)]/40' : ''
                                                         }`}
                                                     >
-                                                <div className="space-y-4">
+                                                <div className="space-y-4 min-w-0">
                                                     <div className="flex items-start justify-between gap-3">
-                                                        <div className="flex items-center gap-3">
+                                                        <div className="flex items-center gap-3 min-w-0">
                                                             <AssetLogo symbol={th.symbol} type={th.logoType} className="w-9 h-9 shrink-0" />
-                                                            <div>
-                                                                <p className="text-sm font-semibold text-[var(--pv2-ink-strong)]">
+                                                            <div className="min-w-0">
+                                                                <p className="text-sm font-semibold text-[var(--pv2-ink-strong)] [overflow-wrap:anywhere]">
                                                                     {th.assetName}
                                                                 </p>
-                                                                <p className="pv2-mono text-xs text-[var(--pv2-muted)]">
+                                                                <p className="pv2-mono text-xs text-[var(--pv2-muted)] [overflow-wrap:anywhere]">
                                                                     {th.reg}, {th.operation} ({th.date})
                                                                 </p>
                                                             </div>
                                                         </div>
                                                         <span
-                                                            className={`pv2-mono text-base font-semibold ${
+                                                            className={`pv2-mono text-base font-semibold shrink-0 whitespace-nowrap ${
                                                                 th.pnlPct >= 0 ? 'text-[var(--pv2-positive)]' : 'text-[var(--pv2-negative)]'
                                                             }`}
                                                         >
@@ -2881,26 +3410,34 @@ export default function DashMockV2() {
                                                         </span>
                                                     </div>
 
-                                                    <blockquote className="text-sm sm:text-base text-[var(--pv2-ink)] leading-relaxed py-0.5">
+                                                    <blockquote className="text-sm sm:text-base text-[var(--pv2-ink)] leading-relaxed py-0.5 [overflow-wrap:anywhere]">
                                                         “{th.quote}”
                                                     </blockquote>
 
-                                                    <p className="text-xs sm:text-sm text-[var(--pv2-muted)]">
-                                                        <strong className="text-[var(--pv2-ink-strong)]">Auditoría: </strong>
-                                                        {th.auditNote}
-                                                    </p>
+                                                    {th.auditNote.trim().length > 0 && (
+                                                        <p className="text-xs sm:text-sm text-[var(--pv2-muted)] [overflow-wrap:anywhere]">
+                                                            <strong className="text-[var(--pv2-ink-strong)]">Auditoría: </strong>
+                                                            {th.auditNote}
+                                                        </p>
+                                                    )}
                                                 </div>
 
                                                 <div className="pt-4 border-t border-[var(--pv2-line)] flex flex-wrap items-center justify-between gap-2">
-                                                    <div className="flex flex-wrap gap-1.5">
-                                                        {th.tags.map((tag) => (
+                                                    <div className="flex flex-wrap gap-1.5 min-w-0">
+                                                        {visibleTags.map((tag) => (
                                                             <span
                                                                 key={tag}
-                                                                className="text-[11px] px-2 py-0.5 rounded bg-white/[0.04] border border-white/[0.08] text-[var(--pv2-muted)]"
+                                                                title={tag}
+                                                                className="text-[11px] px-2 py-0.5 rounded bg-white/[0.04] border border-white/[0.08] text-[var(--pv2-muted)] max-w-[180px] truncate"
                                                             >
                                                                 {tag}
                                                             </span>
                                                         ))}
+                                                        {extraTags > 0 && (
+                                                            <span className="pv2-mono text-[11px] px-2 py-0.5 rounded bg-white/[0.06] text-[var(--pv2-ink)]">
+                                                                +{extraTags}
+                                                            </span>
+                                                        )}
                                                     </div>
                                                     <div className="inline-flex rounded-lg bg-black/45 p-0.5 border border-[var(--pv2-line)]">
                                                         {(
@@ -2933,6 +3470,37 @@ export default function DashMockV2() {
                                         )
                                     })}
                                         </div>
+
+                                        {totalThesisPages > 1 && (
+                                            <div className="flex flex-wrap items-center justify-between gap-3 px-1 text-xs text-[var(--pv2-muted)]">
+                                                <span className="pv2-mono">
+                                                    Mostrando {(safeThesisPage - 1) * THESIS_PAGE_SIZE + 1}–{Math.min(safeThesisPage * THESIS_PAGE_SIZE, filteredTheses.length)} de {filteredTheses.length.toLocaleString('es-AR')}
+                                                </span>
+                                                <div className="inline-flex items-center gap-2">
+                                                    <button
+                                                        type="button"
+                                                        disabled={safeThesisPage <= 1}
+                                                        onClick={() => setThesisPage((p) => Math.max(1, p - 1))}
+                                                        className="min-h-[38px] sm:min-h-0 px-3 py-1.5 rounded-lg border border-[var(--pv2-line)] bg-white/[0.03] text-[var(--pv2-ink-strong)] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                                                    >
+                                                        Anterior
+                                                    </button>
+                                                    <span className="pv2-mono">
+                                                        Pág. {safeThesisPage} / {totalThesisPages}
+                                                    </span>
+                                                    <button
+                                                        type="button"
+                                                        disabled={safeThesisPage >= totalThesisPages}
+                                                        onClick={() => setThesisPage((p) => Math.min(totalThesisPages, p + 1))}
+                                                        className="min-h-[38px] sm:min-h-0 px-3 py-1.5 rounded-lg border border-[var(--pv2-line)] bg-white/[0.03] text-[var(--pv2-ink-strong)] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                                                    >
+                                                        Siguiente
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        )}
+                                        </>
+                                        )}
                                     </div>
                                 )}
 
@@ -2998,7 +3566,15 @@ export default function DashMockV2() {
                                             {fmtMoney(tradingMetrics.netPnlUsd, true)} neto
                                         </span>
                                     </div>
-                                    <div className="h-[210px] w-full min-w-0">
+                                    <figure
+                                        role="img"
+                                        aria-label={
+                                            privacyMode
+                                                ? `Curva acumulada de operaciones cerradas, win rate ${tradingMetrics.winRate}%`
+                                                : `Curva acumulada de operaciones cerradas: ${fmtMoney(tradingMetrics.netPnlUsd, true)} netos, win rate ${tradingMetrics.winRate}%`
+                                        }
+                                        className="h-[210px] w-full min-w-0"
+                                    >
                                         <ResponsiveContainer width="100%" height="100%">
                                             <AreaChart data={DEMO_TRADING_TRADES} margin={{ top: 8, right: 12, left: 12, bottom: 0 }}>
                                                 <defs>
@@ -3032,7 +3608,7 @@ export default function DashMockV2() {
                                                 <Area type="monotone" dataKey="equityAfterUsd" stroke="#34d399" strokeWidth={2.2} fill="url(#tradingEquityGrad)" isAnimationActive={false} />
                                             </AreaChart>
                                         </ResponsiveContainer>
-                                    </div>
+                                    </figure>
                                 </div>
 
                                 <div className="md:hidden space-y-2.5">
@@ -3046,7 +3622,7 @@ export default function DashMockV2() {
                                                             <span className="pv2-mono text-xs font-semibold text-[var(--pv2-ink-strong)]">
                                                                 {tr.symbol}
                                                             </span>
-                                                            <span className="pv2-mono text-[10.5px] text-[var(--pv2-muted)]">
+                                                            <span className="pv2-mono text-[0.6875rem] text-[var(--pv2-muted)]">
                                                                 {tr.side}
                                                             </span>
                                                         </div>
@@ -3156,13 +3732,31 @@ export default function DashMockV2() {
                            ═══════════════════════════════════════════════════════════════════ */}
                         {route === 'diagnostico' && (
                             <div className="space-y-6">
-                                <div>
-                                    <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--pv2-ink-strong)]">
-                                        Diagnóstico y fugas de capital
-                                    </h1>
-                                    <p className="text-sm text-[var(--pv2-muted)] mt-0.5">
-                                        Proyección de interés compuesto, gastos evitables y seguimiento de metas.
-                                    </p>
+                                <div className="flex flex-wrap items-end justify-between gap-4">
+                                    <div>
+                                        <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--pv2-ink-strong)]">
+                                            Diagnóstico y fugas de capital
+                                        </h1>
+                                        <p className="text-sm text-[var(--pv2-muted)] mt-0.5">
+                                            Proyección de interés compuesto, gastos evitables y seguimiento de metas.
+                                        </p>
+                                    </div>
+                                    <div className="lg:hidden inline-flex rounded-lg bg-black/45 p-0.5 border border-[var(--pv2-line)]">
+                                        <button
+                                            type="button"
+                                            onClick={() => navigateRoute('riesgo')}
+                                            className="min-h-[38px] px-3 py-1.5 rounded-md text-xs font-medium text-[var(--pv2-muted)] hover:text-[var(--pv2-ink-strong)] cursor-pointer"
+                                        >
+                                            Riesgo y simulador
+                                        </button>
+                                        <button
+                                            type="button"
+                                            aria-current="page"
+                                            className="min-h-[38px] px-3 py-1.5 rounded-md text-xs font-semibold bg-[#f8faf8] text-[#080a09] cursor-pointer"
+                                        >
+                                            Diagnóstico y fugas
+                                        </button>
+                                    </div>
                                 </div>
 
                                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -3237,9 +3831,17 @@ export default function DashMockV2() {
                                             </div>
                                         </div>
 
-                                        <div className="h-[220px] w-full min-w-0 overflow-hidden">
+                                        <figure
+                                            role="img"
+                                            aria-label={
+                                                privacyMode
+                                                    ? `Proyección de riqueza compuesta al ${annualRate}% anual durante ${horizonYears} años`
+                                                    : `Proyección de riqueza compuesta al ${annualRate}% anual durante ${horizonYears} años: ${currency === 'USD' ? 'US$ ' : '$ '}${finalProjection.toLocaleString('es-AR')}`
+                                            }
+                                            className="h-[220px] w-full min-w-0 overflow-hidden"
+                                        >
                                             <ResponsiveContainer width="100%" height="100%">
-                                                <AreaChart data={projectionSeries} margin={{ top: 8, right: 12, left: 12, bottom: 0 }}>
+                                                <AreaChart data={projectionSeries} margin={{ top: 8, right: 26, left: 16, bottom: 0 }}>
                                                     <defs>
                                                         <linearGradient id="projGrad" x1="0" y1="0" x2="0" y2="1">
                                                             <stop offset="0%" stopColor="#22c55e" stopOpacity={0.28} />
@@ -3263,7 +3865,7 @@ export default function DashMockV2() {
                                                     <Area type="monotone" dataKey="total" name="Patrimonio proyectado" stroke="#34d399" strokeWidth={2.2} fill="url(#projGrad)" />
                                                 </AreaChart>
                                             </ResponsiveContainer>
-                                        </div>
+                                        </figure>
                                     </div>
 
                                     {/* Leak Finder interactivo */}
@@ -3278,8 +3880,8 @@ export default function DashMockV2() {
                                                         Activá o sumá fugas mensuales para medir su costo compuesto a 10 años (10% anual).
                                                     </p>
                                                 </div>
-                                                <span className="pv2-mono text-xs font-semibold text-[var(--pv2-warning)] shrink-0">
-                                                    US$ {leakTotals.monthlyUsd}/mes
+                                                <span className="pv2-mono text-xs font-semibold text-[var(--pv2-warning)] shrink-0 whitespace-nowrap">
+                                                    US$ {leakTotals.monthlyUsd.toLocaleString('es-AR')}/mes
                                                 </span>
                                             </div>
 
@@ -3312,8 +3914,8 @@ export default function DashMockV2() {
                                                             <p className="text-xs font-medium truncate">{l.desc}</p>
                                                             <p className="text-[11px] text-[var(--pv2-muted)]">{l.level}</p>
                                                         </div>
-                                                        <span className="pv2-mono text-xs font-semibold shrink-0">
-                                                            US$ {l.monthlyUsd}
+                                                        <span className="pv2-mono text-xs font-semibold shrink-0 whitespace-nowrap">
+                                                            US$ {l.monthlyUsd.toLocaleString('es-AR')}
                                                         </span>
                                                     </button>
                                                 ))}
@@ -3396,6 +3998,7 @@ export default function DashMockV2() {
                             <DashMockNewsView
                                 portfolioSymbols={portfolio.rows.map((r) => r.symbol)}
                                 theses={theses}
+                                articles={newsArticles}
                                 onOpenThesis={openThesisForAsset}
                             />
                         )}
@@ -3404,21 +4007,22 @@ export default function DashMockV2() {
                 </main>
             </div>
 
-            {/* Barra inferior fija estilo app nativa (solo < lg) */}
+            {/* Barra inferior fija estilo app nativa (solo < lg): 5 pestañas directas sin Más y con único acento activo */}
             <nav
                 aria-label="Navegación móvil del dashboard"
-                className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#090c0b]/95 backdrop-blur-xl border-t border-[var(--pv2-line)] pv2-safe-bottom-nav"
+                className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#090c0b]/92 backdrop-blur-xl backdrop-saturate-150 border-t border-[var(--pv2-line)] pv2-safe-bottom-nav"
             >
                 <div className="grid grid-cols-5 h-16">
                     {(
                         [
-                            { id: 'resumen' as const, label: 'Resumen', icon: Home },
-                            { id: 'cartera' as const, label: 'Cartera', icon: Briefcase },
-                            { id: 'riesgo' as const, label: 'Riesgo', icon: ShieldAlert },
-                            { id: 'gobernanza' as const, label: 'Tesis', icon: BookOpen },
+                            { id: 'resumen' as const, label: 'Resumen', icon: Home, match: ['resumen'] },
+                            { id: 'cartera' as const, label: 'Cartera', icon: Briefcase, match: ['cartera', 'deep-ar'] },
+                            { id: 'riesgo' as const, label: 'Riesgo', icon: ShieldAlert, match: ['riesgo', 'diagnostico'] },
+                            { id: 'gobernanza' as const, label: 'Tesis', icon: BookOpen, match: ['gobernanza'] },
+                            { id: 'noticias' as const, label: 'Noticias', icon: Newspaper, match: ['noticias'] },
                         ] as const
                     ).map((item) => {
-                        const active = route === item.id && !mobileMoreOpen
+                        const active = (item.match as readonly string[]).includes(route)
                         const Icon = item.icon
                         return (
                             <button
@@ -3426,7 +4030,7 @@ export default function DashMockV2() {
                                 type="button"
                                 onClick={() => navigateRoute(item.id)}
                                 aria-current={active ? 'page' : undefined}
-                                className={`relative flex flex-col items-center justify-center gap-1 text-[10.5px] transition-colors cursor-pointer ${
+                                className={`relative flex flex-col items-center justify-center gap-1 text-xs transition-colors cursor-pointer ${
                                     active ? 'text-[var(--pv2-ink-strong)] font-semibold' : 'text-[var(--pv2-muted)]'
                                 }`}
                             >
@@ -3445,171 +4049,8 @@ export default function DashMockV2() {
                             </button>
                         )
                     })}
-
-                    {(() => {
-                        const isMoreActive =
-                            mobileMoreOpen ||
-                            route === 'deep-ar' ||
-                            route === 'noticias' ||
-                            route === 'diagnostico'
-                        return (
-                            <button
-                                type="button"
-                                onClick={() => setMobileMoreOpen((v) => !v)}
-                                aria-expanded={mobileMoreOpen}
-                                aria-label="Más herramientas y vistas"
-                                className={`relative flex flex-col items-center justify-center gap-1 text-[10.5px] transition-colors cursor-pointer ${
-                                    isMoreActive ? 'text-[var(--pv2-ink-strong)] font-semibold' : 'text-[var(--pv2-muted)]'
-                                }`}
-                            >
-                                {isMoreActive && (
-                                    <span
-                                        aria-hidden="true"
-                                        className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[2px] rounded-full bg-[var(--pv2-champagne)]"
-                                    />
-                                )}
-                                <LayoutGrid
-                                    className={`w-[18px] h-[18px] ${isMoreActive ? 'text-[var(--pv2-champagne)]' : ''}`}
-                                    strokeWidth={isMoreActive ? 2.1 : 1.7}
-                                    aria-hidden="true"
-                                />
-                                <span>Más</span>
-                            </button>
-                        )
-                    })()}
                 </div>
             </nav>
-
-            {/* Bottom Sheet móvil: Más vistas, acciones y portada */}
-            {mobileMoreOpen && (
-                <div
-                    role="dialog"
-                    aria-modal="true"
-                    aria-label="Más herramientas y vistas"
-                    className="lg:hidden pv2-modal-backdrop fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end"
-                    onClick={() => setMobileMoreOpen(false)}
-                >
-                    <div
-                        onClick={(e) => e.stopPropagation()}
-                        className="pv2-sheet-panel w-full rounded-t-[24px] border-t border-white/[0.12] bg-[#0b0e0d] p-5 space-y-5 max-h-[85dvh] overflow-y-auto pv2-safe-bottom"
-                    >
-                        <div aria-hidden="true" className="w-10 h-1 rounded-full bg-white/20 mx-auto -mt-1" />
-
-                        <div className="flex items-center justify-between gap-2">
-                            <h2 className="pv2-heading text-base text-[var(--pv2-ink-strong)]">
-                                Más herramientas y vistas
-                            </h2>
-                            <button
-                                type="button"
-                                onClick={() => setMobileMoreOpen(false)}
-                                aria-label="Cerrar menú"
-                                className="w-10 h-10 rounded-full bg-white/[0.06] text-[var(--pv2-muted)] flex items-center justify-center cursor-pointer"
-                            >
-                                <X className="w-4 h-4" />
-                            </button>
-                        </div>
-
-                        <div className="space-y-2">
-                            {(
-                                [
-                                    {
-                                        id: 'deep-ar' as const,
-                                        title: 'Deep Argentina',
-                                        desc: 'Brecha MEP/CCL, arbitraje CEDEARs y dividendos',
-                                        icon: TrendingUp,
-                                    },
-                                    {
-                                        id: 'noticias' as const,
-                                        title: 'Noticias de mercado',
-                                        desc: 'Titulares filtrados por tus activos y tesis',
-                                        icon: Newspaper,
-                                    },
-                                    {
-                                        id: 'diagnostico' as const,
-                                        title: 'Diagnóstico y fugas',
-                                        desc: 'Interés compuesto, Leak Finder y metas',
-                                        icon: Activity,
-                                    },
-                                ] as const
-                            ).map((item) => {
-                                const Icon = item.icon
-                                const isSel = route === item.id
-                                return (
-                                    <button
-                                        key={item.id}
-                                        type="button"
-                                        onClick={() => navigateRoute(item.id)}
-                                        className={`pv2-dash-well w-full min-h-[56px] p-3.5 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${
-                                            isSel ? 'border-[var(--pv2-accent)] bg-[var(--pv2-accent-soft)]' : ''
-                                        }`}
-                                    >
-                                        <div className="flex items-center gap-3 min-w-0">
-                                            <span className="w-9 h-9 rounded-lg bg-white/[0.04] border border-white/[0.08] flex items-center justify-center shrink-0">
-                                                <Icon
-                                                    className={`w-4 h-4 ${isSel ? 'text-[var(--pv2-accent)]' : 'text-[var(--pv2-champagne)]'}`}
-                                                    aria-hidden="true"
-                                                />
-                                            </span>
-                                            <div className="min-w-0">
-                                                <p className="text-sm font-medium text-[var(--pv2-ink-strong)]">
-                                                    {item.title}
-                                                </p>
-                                                <p className="text-xs text-[var(--pv2-muted)] truncate">
-                                                    {item.desc}
-                                                </p>
-                                            </div>
-                                        </div>
-                                    </button>
-                                )
-                            })}
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-[var(--pv2-line)]">
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    setMobileMoreOpen(false)
-                                    setCsvFeedback(null)
-                                    setCsvModalOpen(true)
-                                }}
-                                className="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--pv2-line-strong)] bg-white/[0.03] text-xs font-medium text-[var(--pv2-ink-strong)] inline-flex items-center justify-center gap-2 cursor-pointer"
-                            >
-                                <Upload className="w-3.5 h-3.5" aria-hidden="true" />
-                                Importar CSV
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    setMobileMoreOpen(false)
-                                    setOpError(null)
-                                    setOpModalOpen(true)
-                                }}
-                                className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#f8faf8] text-[#080a09] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
-                            >
-                                <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-                                Registrar orden
-                            </button>
-                        </div>
-
-                        <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--pv2-line)] text-xs">
-                            <PreviewLink
-                                href="/preview-v2"
-                                onClick={() => setMobileMoreOpen(false)}
-                                className="py-2 text-[var(--pv2-muted)] hover:text-[var(--pv2-ink-strong)]"
-                            >
-                                Volver a la portada
-                            </PreviewLink>
-                            <PreviewLink
-                                href="/auth"
-                                onClick={() => setMobileMoreOpen(false)}
-                                className="py-2 font-semibold text-[var(--pv2-accent)]"
-                            >
-                                Crear tu cuenta
-                            </PreviewLink>
-                        </div>
-                    </div>
-                </div>
-            )}
 
             {/* Drawer lateral cinético / Bottom Sheet en celular: Inspector de activo y tesis */}
             {inspectedSymbol && (() => {
@@ -3693,19 +4134,19 @@ export default function DashMockV2() {
 
                                     <div className="grid grid-cols-3 gap-2 pt-2 border-t border-white/[0.06] text-xs">
                                         <div>
-                                            <p className="text-[10px] text-[var(--pv2-faint)]">Tenencia</p>
+                                            <p className="text-[0.6875rem] text-[var(--pv2-faint)]">Tenencia</p>
                                             <p className="pv2-sensitive pv2-mono font-medium text-[var(--pv2-ink-strong)] mt-0.5">
                                                 {fmtQty(inspectedPos.quantity)}
                                             </p>
                                         </div>
                                         <div>
-                                            <p className="text-[10px] text-[var(--pv2-faint)]">Precio</p>
+                                            <p className="text-[0.6875rem] text-[var(--pv2-faint)]">Precio</p>
                                             <p className="pv2-sensitive pv2-mono font-medium text-[var(--pv2-ink-strong)] mt-0.5">
                                                 {fmtUnitPrice(inspectedPos.effectivePriceUsd)}
                                             </p>
                                         </div>
                                         <div>
-                                            <p className="text-[10px] text-[var(--pv2-faint)]">Peso</p>
+                                            <p className="text-[0.6875rem] text-[var(--pv2-faint)]">Peso</p>
                                             <p className="pv2-mono font-medium text-[var(--pv2-champagne)] mt-0.5">
                                                 {inspectedPos.weightPct.toFixed(1)}%
                                             </p>
@@ -3720,7 +4161,7 @@ export default function DashMockV2() {
                                                 Tesis vinculada ({linkedThesis.reg})
                                             </span>
                                             <span
-                                                className={`text-[10.5px] font-semibold px-2 py-0.5 rounded ${
+                                                className={`text-[0.6875rem] font-semibold px-2 py-0.5 rounded ${
                                                     linkedThesis.status === 'INVALIDADA'
                                                         ? 'bg-[var(--pv2-negative-soft)] text-[var(--pv2-negative)]'
                                                         : linkedThesis.status === 'EN_REVISION'
@@ -3791,26 +4232,228 @@ export default function DashMockV2() {
                 )
             })()}
 
-            {/* Command Palette cinética (⌘K / Ctrl+K) */}
+            {/* Command Palette inteligente (Ctrl+K en Windows/Linux, ⌘K en Mac) */}
             {cmdOpen && (() => {
-                const q = cmdQuery.trim().toLowerCase()
-                const matchedViews = ALL_NAV_ITEMS.filter(
-                    (it) => !q || it.label.toLowerCase().includes(q) || it.shortLabel.toLowerCase().includes(q),
+                const tokens = tokenizeQuery(cmdQuery)
+                const phraseNorm = normalizeSearch(cmdQuery).trim()
+
+                const thesisMatches = theses
+                    .map((th) => {
+                        const haystack = [
+                            th.symbol,
+                            th.assetName,
+                            th.reg,
+                            th.operation,
+                            th.quote,
+                            th.auditNote,
+                            th.tags.join(' '),
+                            th.status,
+                            th.date,
+                        ].join(' ')
+                        if (!matchesAllTokens(haystack, tokens)) return null
+                        let score = 0
+                        if (phraseNorm) {
+                            if (normalizeSearch(th.quote).includes(phraseNorm)) score += 6
+                            if (normalizeSearch(th.auditNote).includes(phraseNorm)) score += 5
+                            if (normalizeSearch(th.assetName).includes(phraseNorm)) score += 4
+                            if (normalizeSearch(th.symbol).includes(phraseNorm)) score += 4
+                        }
+                        const quoteSnippet =
+                            extractHighlightSnippet(th.quote, cmdQuery, tokens) ??
+                            extractHighlightSnippet(th.auditNote, cmdQuery, tokens) ??
+                            extractHighlightSnippet(th.operation, cmdQuery, tokens)
+                        const snippet = quoteSnippet ?? {
+                            prefix: '',
+                            match: '',
+                            suffix: th.quote.length > 105 ? `${th.quote.slice(0, 105)}…` : th.quote,
+                        }
+                        return { th, score, snippet }
+                    })
+                    .filter((x): x is NonNullable<typeof x> => x !== null)
+                    .sort((a, b) => b.score - a.score)
+
+                const matchedTheses = thesisMatches.slice(0, phraseNorm ? 8 : 3)
+
+                const matchedAssets = portfolio.rows
+                    .filter((r) => matchesAllTokens(`${r.symbol} ${r.name} ${r.broker} ${CLASS_LABELS[r.assetClass]}`, tokens))
+                    .slice(0, 5)
+
+                const matchedNews = phraseNorm
+                    ? newsArticles
+                          .filter((a) =>
+                              matchesAllTokens(
+                                  `${a.title} ${a.summary} ${a.publisher} ${a.relatedTickers.join(' ')} ${a.impactNote}`,
+                                  tokens,
+                              ),
+                          )
+                          .slice(0, 3)
+                    : []
+
+                const matchedViews = ALL_NAV_ITEMS.filter((it) =>
+                    matchesAllTokens(`${it.label} ${it.shortLabel}`, tokens),
                 )
-                const matchedAssets = portfolio.rows.filter(
-                    (r) => !q || r.symbol.toLowerCase().includes(q) || r.name.toLowerCase().includes(q) || r.broker.toLowerCase().includes(q),
+
+                const quickActions = [
+                    {
+                        id: 'act-privacy',
+                        label: privacyMode ? 'Desactivar Modo privacidad' : 'Activar Modo privacidad',
+                        keywords: 'privacidad blur ocultar montos ojo',
+                        badge: 'Blur',
+                        run: () => {
+                            setPrivacyMode((v) => !v)
+                            setCmdOpen(false)
+                        },
+                    },
+                    {
+                        id: 'act-csv',
+                        label: 'Importar CSV de broker',
+                        keywords: 'csv importar broker balanz iol ppi binance',
+                        badge: 'CSV',
+                        run: () => {
+                            setCmdOpen(false)
+                            setCsvFeedback(null)
+                            setCsvModalOpen(true)
+                        },
+                    },
+                    {
+                        id: 'act-op',
+                        label: 'Registrar nueva operación con tesis',
+                        keywords: 'nueva operacion compra venta registrar tesis',
+                        badge: 'Operar',
+                        run: () => {
+                            setCmdOpen(false)
+                            setOpError(null)
+                            setOpModalOpen(true)
+                        },
+                    },
+                    {
+                        id: 'act-currency',
+                        label: `Cambiar unidad a ${currency === 'USD' ? 'ARS MEP' : 'USD'}`,
+                        keywords: 'divisa moneda dolar ars mep usd',
+                        badge: currency === 'USD' ? 'ARS' : 'USD',
+                        run: () => {
+                            setCurrency((c) => (c === 'USD' ? 'ARS' : 'USD'))
+                            setCmdOpen(false)
+                        },
+                    },
+                ].filter((act) => matchesAllTokens(`${act.label} ${act.keywords}`, tokens))
+
+                const flatActions: Array<() => void> = []
+                if (phraseNorm) {
+                    matchedTheses.forEach(({ th }) =>
+                        flatActions.push(() => {
+                            setCmdOpen(false)
+                            openThesisForAsset(th.id)
+                        }),
+                    )
+                }
+                matchedAssets.forEach((pos) =>
+                    flatActions.push(() => {
+                        setCmdOpen(false)
+                        setInspectedSymbol(pos.symbol)
+                    }),
                 )
+                if (!phraseNorm) {
+                    matchedTheses.forEach(({ th }) =>
+                        flatActions.push(() => {
+                            setCmdOpen(false)
+                            openThesisForAsset(th.id)
+                        }),
+                    )
+                }
+                matchedNews.forEach(() =>
+                    flatActions.push(() => {
+                        setCmdOpen(false)
+                        navigateRoute('noticias')
+                    }),
+                )
+                matchedViews.forEach((item) =>
+                    flatActions.push(() => {
+                        setCmdOpen(false)
+                        navigateRoute(item.id)
+                    }),
+                )
+                quickActions.forEach((act) => flatActions.push(act.run))
+
+                const safeActiveIdx = flatActions.length > 0 ? Math.min(cmdActiveIdx, flatActions.length - 1) : 0
+                let cursorIdx = 0
+
+                const renderThesesGroup = () =>
+                    matchedTheses.length > 0 && (
+                        <div>
+                            <p className="text-xs font-medium text-[var(--pv2-faint)] px-2.5 py-1">
+                                Tesis y bitácora
+                            </p>
+                            <div className="space-y-0.5">
+                                {matchedTheses.map(({ th, snippet }) => {
+                                    const itemIndex = cursorIdx++
+                                    const active = itemIndex === safeActiveIdx
+                                    return (
+                                        <button
+                                            key={th.id}
+                                            type="button"
+                                            onMouseEnter={() => setCmdActiveIdx(itemIndex)}
+                                            onClick={() => {
+                                                setCmdOpen(false)
+                                                openThesisForAsset(th.id)
+                                            }}
+                                            className={`w-full min-h-[48px] px-2.5 py-2 rounded-lg text-left space-y-1 transition-colors cursor-pointer ${
+                                                active ? 'bg-white/[0.08]' : 'hover:bg-white/[0.05]'
+                                            }`}
+                                        >
+                                            <div className="flex items-center justify-between gap-2">
+                                                <span className="flex items-center gap-2 min-w-0">
+                                                    <AssetLogo symbol={th.symbol} type={th.logoType} className="w-5 h-5 shrink-0" />
+                                                    <span className="pv2-mono text-xs font-semibold text-[var(--pv2-ink-strong)] truncate max-w-[140px]">
+                                                        {th.symbol}
+                                                    </span>
+                                                    <span className="pv2-mono text-[0.6875rem] text-[var(--pv2-faint)] truncate">
+                                                        {th.reg}
+                                                    </span>
+                                                </span>
+                                                <span
+                                                    className={`text-[0.6875rem] font-semibold px-2 py-0.5 rounded shrink-0 ${
+                                                        th.status === 'INVALIDADA'
+                                                            ? 'bg-[var(--pv2-negative-soft)] text-[var(--pv2-negative)]'
+                                                            : th.status === 'EN_REVISION'
+                                                              ? 'bg-[var(--pv2-warning-soft)] text-[var(--pv2-warning)]'
+                                                              : 'bg-[var(--pv2-positive-soft)] text-[var(--pv2-positive)]'
+                                                    }`}
+                                                >
+                                                    {th.status === 'INVALIDADA'
+                                                        ? 'Invalidada'
+                                                        : th.status === 'EN_REVISION'
+                                                          ? 'En revisión'
+                                                          : 'Activa'}
+                                                </span>
+                                            </div>
+                                            <p className="text-xs text-[var(--pv2-muted)] leading-snug line-clamp-2 [overflow-wrap:anywhere]">
+                                                {snippet.prefix}
+                                                {snippet.match && (
+                                                    <mark className="bg-[var(--pv2-accent-soft)] text-[var(--pv2-accent)] px-0.5 rounded font-medium">
+                                                        {snippet.match}
+                                                    </mark>
+                                                )}
+                                                {snippet.suffix}
+                                            </p>
+                                        </button>
+                                    )
+                                })}
+                            </div>
+                        </div>
+                    )
+
                 return (
                     <div
                         role="dialog"
                         aria-modal="true"
                         aria-label="Paleta de comandos PRAGMA"
-                        className="pv2-modal-backdrop fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-start justify-center pt-3 sm:pt-[12vh] p-3 sm:p-4"
+                        className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-start justify-center pt-3 sm:pt-[11vh] p-3 sm:p-4"
                         onClick={() => setCmdOpen(false)}
                     >
                         <div
                             onClick={(e) => e.stopPropagation()}
-                            className="pv2-modal-sheet pv2-dash-panel bg-[#0e1210] w-full max-w-lg overflow-hidden shadow-2xl"
+                            className="pv2-dash-panel bg-[#0e1210] w-full max-w-xl overflow-hidden shadow-2xl"
                         >
                             <div className="flex items-center gap-2.5 px-4 py-3 border-b border-[var(--pv2-line)]">
                                 <Search className="w-4 h-4 text-[var(--pv2-muted)] shrink-0" aria-hidden="true" />
@@ -3818,55 +4461,116 @@ export default function DashMockV2() {
                                     type="text"
                                     autoFocus
                                     value={cmdQuery}
-                                    onChange={(e) => setCmdQuery(e.target.value)}
-                                    aria-label="Buscar activo, vista o acción"
-                                    placeholder="Buscar activo (SPY, AL30, BTC), vista o acción…"
+                                    onChange={(e) => {
+                                        setCmdQuery(e.target.value)
+                                        setCmdActiveIdx(0)
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'ArrowDown' && flatActions.length > 0) {
+                                            e.preventDefault()
+                                            setCmdActiveIdx((prev) => (prev + 1) % flatActions.length)
+                                        } else if (e.key === 'ArrowUp' && flatActions.length > 0) {
+                                            e.preventDefault()
+                                            setCmdActiveIdx((prev) => (prev - 1 + flatActions.length) % flatActions.length)
+                                        } else if (e.key === 'Enter' && flatActions[safeActiveIdx]) {
+                                            e.preventDefault()
+                                            flatActions[safeActiveIdx]()
+                                        }
+                                    }}
+                                    aria-label="Buscar activo, texto dentro de tesis, vista o acción"
+                                    placeholder="Buscar activo, texto dentro de tus tesis, vista o acción…"
                                     className="flex-1 bg-transparent text-base sm:text-sm text-[var(--pv2-ink-strong)] placeholder:text-[var(--pv2-faint)] focus:outline-none"
                                 />
-                                <kbd className="hidden sm:inline pv2-mono text-[10px] px-1.5 py-0.5 rounded bg-white/[0.06] text-[var(--pv2-faint)]">
+                                <kbd className="hidden sm:inline pv2-mono text-[0.6875rem] px-1.5 py-0.5 rounded bg-white/[0.06] text-[var(--pv2-faint)]">
                                     ESC
                                 </kbd>
                                 <button
                                     type="button"
                                     onClick={() => setCmdOpen(false)}
                                     aria-label="Cerrar buscador"
-                                    className="sm:hidden w-9 h-9 rounded-lg bg-white/[0.06] text-[var(--pv2-muted)] flex items-center justify-center shrink-0 cursor-pointer"
+                                    className="sm:hidden w-11 h-11 rounded-xl bg-white/[0.06] text-[var(--pv2-muted)] flex items-center justify-center shrink-0 cursor-pointer"
                                 >
                                     <X className="w-4 h-4" />
                                 </button>
                             </div>
 
                             <div className="max-h-[62dvh] sm:max-h-[54vh] overflow-y-auto p-2 space-y-3">
+                                {phraseNorm && renderThesesGroup()}
+
                                 {matchedAssets.length > 0 && (
                                     <div>
                                         <p className="text-xs font-medium text-[var(--pv2-faint)] px-2.5 py-1">
                                             Activos en cartera
                                         </p>
                                         <div className="space-y-0.5">
-                                            {matchedAssets.slice(0, 5).map((pos) => (
-                                                <button
-                                                    key={pos.symbol}
-                                                    type="button"
-                                                    onClick={() => {
-                                                        setCmdOpen(false)
-                                                        setInspectedSymbol(pos.symbol)
-                                                    }}
-                                                    className="w-full min-h-[44px] px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 text-left hover:bg-white/[0.06] transition-colors cursor-pointer"
-                                                >
-                                                    <span className="flex items-center gap-2.5 min-w-0">
-                                                        <AssetLogo symbol={pos.symbol} type={pos.logoType} className="w-5 h-5 shrink-0" />
-                                                        <span className="pv2-mono text-xs font-semibold text-[var(--pv2-ink-strong)]">
-                                                            {pos.symbol}
+                                            {matchedAssets.map((pos) => {
+                                                const itemIndex = cursorIdx++
+                                                const active = itemIndex === safeActiveIdx
+                                                return (
+                                                    <button
+                                                        key={pos.symbol}
+                                                        type="button"
+                                                        onMouseEnter={() => setCmdActiveIdx(itemIndex)}
+                                                        onClick={() => {
+                                                            setCmdOpen(false)
+                                                            setInspectedSymbol(pos.symbol)
+                                                        }}
+                                                        className={`w-full min-h-[44px] px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 text-left transition-colors cursor-pointer ${
+                                                            active ? 'bg-white/[0.08]' : 'hover:bg-white/[0.05]'
+                                                        }`}
+                                                    >
+                                                        <span className="flex items-center gap-2.5 min-w-0">
+                                                            <AssetLogo symbol={pos.symbol} type={pos.logoType} className="w-5 h-5 shrink-0" />
+                                                            <span className="pv2-mono text-xs font-semibold text-[var(--pv2-ink-strong)] shrink-0">
+                                                                {pos.symbol}
+                                                            </span>
+                                                            <span className="text-xs text-[var(--pv2-muted)] truncate">
+                                                                {pos.name}
+                                                            </span>
                                                         </span>
-                                                        <span className="text-xs text-[var(--pv2-muted)] truncate">
-                                                            {pos.name}
+                                                        <span className="pv2-sensitive pv2-mono text-xs text-[var(--pv2-ink)] shrink-0">
+                                                            {fmtMoney(pos.valueUsd)}
                                                         </span>
-                                                    </span>
-                                                    <span className="pv2-sensitive pv2-mono text-xs text-[var(--pv2-ink)] shrink-0">
-                                                        {fmtMoney(pos.valueUsd)}
-                                                    </span>
-                                                </button>
-                                            ))}
+                                                    </button>
+                                                )
+                                            })}
+                                        </div>
+                                    </div>
+                                )}
+
+                                {!phraseNorm && renderThesesGroup()}
+
+                                {matchedNews.length > 0 && (
+                                    <div>
+                                        <p className="text-xs font-medium text-[var(--pv2-faint)] px-2.5 py-1">
+                                            Noticias vinculadas
+                                        </p>
+                                        <div className="space-y-0.5">
+                                            {matchedNews.map((art) => {
+                                                const itemIndex = cursorIdx++
+                                                const active = itemIndex === safeActiveIdx
+                                                return (
+                                                    <button
+                                                        key={art.id}
+                                                        type="button"
+                                                        onMouseEnter={() => setCmdActiveIdx(itemIndex)}
+                                                        onClick={() => {
+                                                            setCmdOpen(false)
+                                                            navigateRoute('noticias')
+                                                        }}
+                                                        className={`w-full min-h-[44px] px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 text-left transition-colors cursor-pointer ${
+                                                            active ? 'bg-white/[0.08]' : 'hover:bg-white/[0.05]'
+                                                        }`}
+                                                    >
+                                                        <span className="text-xs text-[var(--pv2-ink-strong)] truncate">
+                                                            {art.title}
+                                                        </span>
+                                                        <span className="text-[11px] text-[var(--pv2-faint)] shrink-0">
+                                                            Ver
+                                                        </span>
+                                                    </button>
+                                                )
+                                            })}
                                         </div>
                                     </div>
                                 )}
@@ -3879,15 +4583,20 @@ export default function DashMockV2() {
                                         <div className="space-y-0.5">
                                             {matchedViews.map((item) => {
                                                 const Icon = item.icon
+                                                const itemIndex = cursorIdx++
+                                                const active = itemIndex === safeActiveIdx
                                                 return (
                                                     <button
                                                         key={item.id}
                                                         type="button"
+                                                        onMouseEnter={() => setCmdActiveIdx(itemIndex)}
                                                         onClick={() => {
                                                             setCmdOpen(false)
                                                             navigateRoute(item.id)
                                                         }}
-                                                        className="w-full min-h-[44px] px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 text-left hover:bg-white/[0.06] transition-colors cursor-pointer"
+                                                        className={`w-full min-h-[44px] px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 text-left transition-colors cursor-pointer ${
+                                                            active ? 'bg-white/[0.08]' : 'hover:bg-white/[0.05]'
+                                                        }`}
                                                     >
                                                         <span className="flex items-center gap-2.5">
                                                             <Icon className="w-3.5 h-3.5 text-[var(--pv2-muted)]" aria-hidden="true" />
@@ -3903,35 +4612,59 @@ export default function DashMockV2() {
                                     </div>
                                 )}
 
-                                <div>
-                                    <p className="text-xs font-medium text-[var(--pv2-faint)] px-2.5 py-1">
-                                        Acciones rápidas
-                                    </p>
-                                    <div className="space-y-0.5">
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                setPrivacyMode((v) => !v)
-                                                setCmdOpen(false)
-                                            }}
-                                            className="w-full min-h-[44px] px-2.5 py-2 rounded-lg flex items-center justify-between text-xs text-[var(--pv2-ink)] hover:bg-white/[0.06] transition-colors cursor-pointer"
-                                        >
-                                            <span>{privacyMode ? 'Desactivar Modo Privacidad' : 'Activar Modo Privacidad'}</span>
-                                            <span className="text-[11px] text-[var(--pv2-faint)]">Blur</span>
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                setCurrency((c) => (c === 'USD' ? 'ARS' : 'USD'))
-                                                setCmdOpen(false)
-                                            }}
-                                            className="w-full min-h-[44px] px-2.5 py-2 rounded-lg flex items-center justify-between text-xs text-[var(--pv2-ink)] hover:bg-white/[0.06] transition-colors cursor-pointer"
-                                        >
-                                            <span>Cambiar unidad a {currency === 'USD' ? 'ARS MEP' : 'USD'}</span>
-                                            <span className="pv2-mono text-[11px] text-[var(--pv2-faint)]">{currency === 'USD' ? 'ARS' : 'USD'}</span>
-                                        </button>
+                                {quickActions.length > 0 && (
+                                    <div>
+                                        <p className="text-xs font-medium text-[var(--pv2-faint)] px-2.5 py-1">
+                                            Acciones rápidas
+                                        </p>
+                                        <div className="space-y-0.5">
+                                            {quickActions.map((act) => {
+                                                const itemIndex = cursorIdx++
+                                                const active = itemIndex === safeActiveIdx
+                                                return (
+                                                    <button
+                                                        key={act.id}
+                                                        type="button"
+                                                        onMouseEnter={() => setCmdActiveIdx(itemIndex)}
+                                                        onClick={act.run}
+                                                        className={`w-full min-h-[44px] px-2.5 py-2 rounded-lg flex items-center justify-between text-xs text-[var(--pv2-ink)] transition-colors cursor-pointer ${
+                                                            active ? 'bg-white/[0.08]' : 'hover:bg-white/[0.05]'
+                                                        }`}
+                                                    >
+                                                        <span>{act.label}</span>
+                                                        <span className="pv2-mono text-[11px] text-[var(--pv2-faint)]">{act.badge}</span>
+                                                    </button>
+                                                )
+                                            })}
+                                        </div>
                                     </div>
-                                </div>
+                                )}
+
+                                {flatActions.length === 0 && (
+                                    <div className="py-8 text-center space-y-1">
+                                        <p className="text-xs font-medium text-[var(--pv2-ink-strong)]">
+                                            Sin coincidencias para “{cmdQuery.trim()}”
+                                        </p>
+                                        <p className="text-xs text-[var(--pv2-muted)]">
+                                            Probá buscar por ticker, texto dentro de una tesis, vista o acción rápida.
+                                        </p>
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className="hidden sm:flex items-center justify-between px-4 py-2 border-t border-[var(--pv2-line)] bg-black/40 text-[11px] text-[var(--pv2-faint)]">
+                                <span className="flex items-center gap-2">
+                                    <span>Atajo:</span>
+                                    <kbd className="pv2-mono px-1.5 py-0.5 rounded bg-white/[0.06] text-[var(--pv2-muted)]">Ctrl K</kbd>
+                                    <span>/</span>
+                                    <kbd className="pv2-mono px-1.5 py-0.5 rounded bg-white/[0.06] text-[var(--pv2-muted)]">⌘K</kbd>
+                                </span>
+                                <span className="flex items-center gap-2">
+                                    <kbd className="pv2-mono px-1.5 py-0.5 rounded bg-white/[0.06] text-[var(--pv2-muted)]">↑↓</kbd>
+                                    <span>Navegar</span>
+                                    <kbd className="pv2-mono px-1.5 py-0.5 rounded bg-white/[0.06] text-[var(--pv2-muted)]">Enter</kbd>
+                                    <span>Abrir</span>
+                                </span>
                             </div>
                         </div>
                     </div>
@@ -4130,6 +4863,42 @@ export default function DashMockV2() {
                             </p>
                         )}
                     </div>
+                </div>
+            )}
+
+            {process.env.NODE_ENV !== 'production' && (
+                <div
+                    role="group"
+                    aria-label="Dataset de prueba visual"
+                    style={{ fontFamily: 'system-ui, -apple-system, sans-serif' }}
+                    className="fixed bottom-[72px] lg:bottom-3 left-1/2 -translate-x-1/2 z-40 inline-flex items-center gap-0.5 rounded-full bg-neutral-900/95 border border-neutral-700 p-1 shadow-lg max-w-[calc(100vw-16px)] overflow-x-auto pv2-no-scrollbar"
+                >
+                    {(
+                        [
+                            { id: 'demo', label: 'Demo data' },
+                            { id: 'worst', label: 'Worst case' },
+                            { id: 'empty', label: 'Vacío' },
+                            { id: 'one', label: '1' },
+                            { id: 'huge', label: '1.000' },
+                        ] as const
+                    ).map((opt) => {
+                        const active = stressMode === opt.id
+                        return (
+                            <button
+                                key={opt.id}
+                                type="button"
+                                onClick={() => applyStressMode(opt.id)}
+                                aria-pressed={active}
+                                className={`px-2.5 py-1 rounded-full text-[11px] font-medium whitespace-nowrap cursor-pointer ${
+                                    active
+                                        ? 'bg-white text-neutral-950 font-semibold'
+                                        : 'text-neutral-300 hover:text-white'
+                                }`}
+                            >
+                                {opt.label}
+                            </button>
+                        )
+                    })}
                 </div>
             )}
         </div>

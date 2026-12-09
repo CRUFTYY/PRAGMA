@@ -131,21 +131,26 @@ flowchart LR
 ### Repository Structure
 
 ```text
-src/
-├── app/
-│   ├── (marketing)/        # Public landing, open simulator, pricing, blog, FAQ
-│   ├── auth/               # Authentication flows (Supabase Auth + Google OAuth)
-│   ├── dashboard/          # Protected workspace: positions, transactions, portfolios,
-│   │                       # analysis, analytics, audit, bonds, exposure, heatmap,
-│   │                       # leak-finder, diagnostic, news
-│   ├── admin/              # Internal operations panel (plans, users, payments)
-│   └── api/                # Route handlers: market, analytics, search, alerts,
-│                           # notifications, export-diagnostic, checkout, webhooks, cron
-├── components/             # UI primitives, financial charts, dashboard widgets, layouts
-├── context/                # Price contexts (LivePrices, Rates, Settings) & simulation state
-├── hooks/                  # Portfolio metrics and data hooks
-├── lib/                    # Pure financial engine, market clients, parsers, Zod schemas
-└── types/                  # Shared TypeScript definitions
+├── assets/                 # Mockups, capture archive (captures/archive/) and market samples
+├── docs/                   # Organized documentation (PRD, metrics, guides/, audits/, history/)
+├── e2e/                    # Playwright E2E, performance & accessibility specs
+├── prisma/                 # Database schema & Prisma config
+├── public/                 # Static imagery, textures, SVGs and brand assets
+├── scripts/                # Maintenance CLIs, SQL helpers (sql/) and diagnostics/
+└── src/
+    ├── app/
+    │   ├── (marketing)/    # Public landing, open simulator, pricing, blog, FAQ, legal
+    │   ├── auth/           # Authentication flows (Supabase Auth + Google OAuth)
+    │   ├── dashboard/      # Protected workspace (positions, audit, bonds, heatmap, diagnostic, news)
+    │   ├── dashmock/       # Legacy interactive demo workspace
+    │   ├── preview-v2/     # Editorial Obsidian landing & upgraded interactive /preview-v2/dashmock
+    │   ├── admin/          # Internal operations panel (plans, users, payments)
+    │   └── api/            # Route handlers: market, analytics, search, alerts, export, webhooks, cron
+    ├── components/         # UI primitives, financial charts, widgets, preview-v2 suite and layouts
+    ├── context/            # Price contexts (LivePrices, Rates, Settings) & simulation state
+    ├── hooks/              # Portfolio metrics and data hooks
+    ├── lib/                # Pure financial engine, market clients, parsers, Zod schemas
+    └── types/              # Shared TypeScript definitions
 ```
 
 ---
@@ -217,6 +222,7 @@ For bug reports or formula discrepancies, open an Issue referencing the relevant
 
 ## 9. Technical Documentation
 
+- [Documentation Index](./docs/README.md)
 - [Product Requirements Document (PRD)](./docs/PRD.md)
 - [Financial Metrics Methodology](./docs/METRICS_GUIDE.md)
 - [Data Sources & Refresh Cadence](./docs/fuentes_de_datos.md)
@@ -353,21 +359,26 @@ flowchart LR
 ### Estructura del Repositorio
 
 ```text
-src/
-├── app/
-│   ├── (marketing)/        # Landing pública, simulador abierto, pricing, blog y FAQ
-│   ├── auth/               # Flujos de autenticación (Supabase Auth + Google OAuth)
-│   ├── dashboard/          # Espacio protegido: posiciones, transacciones, portafolios,
-│   │                       # análisis, analítica, auditoría, bonos, exposición,
-│   │                       # mapa de calor, leak-finder, diagnóstico y noticias
-│   ├── admin/              # Panel operativo interno (planes, usuarios, pagos)
-│   └── api/                # Route handlers: mercado, analytics, búsqueda, alertas,
-│                           # notificaciones, exportación, checkout, webhooks y cron
-├── components/             # Primitivos de UI, gráficos financieros, widgets y layouts
-├── context/                # Contextos de precios (LivePrices, Rates, Settings) y simulación
-├── hooks/                  # Hooks de métricas y estado de portafolio
-├── lib/                    # Motor financiero puro, clientes de mercado, parsers y Zod
-└── types/                  # Definiciones TypeScript compartidas
+├── assets/                 # Mockups, archivo de capturas (captures/archive/) y datos de muestra
+├── docs/                   # Documentación ordenada (PRD, métricas, guides/, audits/, history/)
+├── e2e/                    # Pruebas E2E, presupuesto de rendimiento y accesibilidad en Playwright
+├── prisma/                 # Esquema de base de datos y configuración Prisma
+├── public/                 # Activos estáticos, imágenes editoriales y SVG de marca
+├── scripts/                # Scripts de soporte, utilidades SQL (sql/) y diagnósticos (diagnostics/)
+└── src/
+    ├── app/
+    │   ├── (marketing)/    # Landing pública, simulador abierto, pricing, blog, FAQ y legales
+    │   ├── auth/           # Flujos de autenticación (Supabase Auth + Google OAuth)
+    │   ├── dashboard/      # Espacio protegido: posiciones, auditoría, bonos, exposición y noticias
+    │   ├── dashmock/       # Demo interactiva previa
+    │   ├── preview-v2/     # Rediseño editorial obsidiana y demo mejorada /preview-v2/dashmock
+    │   ├── admin/          # Panel operativo interno (planes, usuarios, pagos)
+    │   └── api/            # Route handlers: mercado, analytics, búsqueda, alertas, exportación y cron
+    ├── components/         # Primitivos de UI, gráficos financieros, widgets y suite preview-v2
+    ├── context/            # Contextos de precios (LivePrices, Rates, Settings) y simulación
+    ├── hooks/              # Hooks de métricas y estado de portafolio
+    ├── lib/                # Motor financiero puro, clientes de mercado, parsers y Zod
+    └── types/              # Definiciones TypeScript compartidas
 ```
 
 ---
@@ -439,6 +450,7 @@ Ante inconsistencias en cálculos o errores de comportamiento, abrí un Issue in
 
 ## 9. Documentación Técnica
 
+- [Índice de Documentación](./docs/README.md)
 - [Product Requirements Document (PRD)](./docs/PRD.md)
 - [Guía de Métricas Financieras](./docs/METRICS_GUIDE.md)
 - [Fuentes de Datos y Frecuencia de Actualización](./docs/fuentes_de_datos.md)

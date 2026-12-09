@@ -17,6 +17,10 @@ const CLASS_TONAL_COLORS: Record<DemoAssetClass, string[]> = {
     FIAT: ['#5d6662', '#474f4c', '#747d79'],
 }
 
+const OTHER_SEGMENT_COLOR = '#4b5550'
+const LEGEND_PAGE_SIZE = 10
+const MAX_DONUT_SLICES = 8
+
 function getSegmentColor(row: ValuedDemoPosition, classIndex: number): string {
     const palette = CLASS_TONAL_COLORS[row.assetClass] ?? ['#64748b']
     return palette[classIndex % palette.length]
@@ -220,31 +224,74 @@ export function AllocationRingSculptural({
     onViewHeatmap,
 }: AllocationRingSculpturalProps) {
     const [hoveredSymbol, setHoveredSymbol] = useState<string | null>(null)
+    const [legendPage, setLegendPage] = useState(1)
 
-    const segments = useMemo(() => {
-        const radius = 56
-        const circumference = 2 * Math.PI * radius
+    const sortedRows = useMemo(
+        () => [...rows].sort((a, b) => b.weightPct - a.weightPct || b.valueUsd - a.valueUsd),
+        [rows],
+    )
+
+    const colorBySymbol = useMemo(() => {
         const classCounters: Record<DemoAssetClass, number> = {
             CEDEAR: 0,
             BOND: 0,
             CRYPTO: 0,
             FIAT: 0,
         }
-
-        const raw = rows.map((row) => {
+        const map = new Map<string, string>()
+        sortedRows.forEach((row) => {
             const idx = classCounters[row.assetClass]
             classCounters[row.assetClass] = idx + 1
-            return {
-                row,
-                color: getSegmentColor(row, idx),
-            }
+            map.set(row.symbol, getSegmentColor(row, idx))
         })
+        return map
+    }, [sortedRows])
 
-        const totalPct = rows.reduce((acc, r) => acc + r.weightPct, 0) || 100
+    const segments = useMemo(() => {
+        const radius = 56
+        const circumference = 2 * Math.PI * radius
+        const hasOtherBucket = sortedRows.length > MAX_DONUT_SLICES + 1
+        const topSliceRows = hasOtherBucket ? sortedRows.slice(0, MAX_DONUT_SLICES) : sortedRows
+        const otherRows = hasOtherBucket ? sortedRows.slice(MAX_DONUT_SLICES) : []
+
+        const raw: Array<{
+            key: string
+            symbol: string
+            weightPct: number
+            valueUsd: number
+            color: string
+            isOther: boolean
+        }> = topSliceRows.map((row) => ({
+            key: row.symbol,
+            symbol: row.symbol,
+            weightPct: row.weightPct,
+            valueUsd: row.valueUsd,
+            color: colorBySymbol.get(row.symbol) ?? '#8a948e',
+            isOther: false,
+        }))
+
+        if (otherRows.length > 0) {
+            const otherWeight = otherRows.reduce((acc, r) => acc + r.weightPct, 0)
+            const otherUsd = otherRows.reduce((acc, r) => acc + r.valueUsd, 0)
+            raw.push({
+                key: '__OTHER__',
+                symbol: `Otros (${otherRows.length.toLocaleString('es-AR')})`,
+                weightPct: Number(otherWeight.toFixed(1)),
+                valueUsd: otherUsd,
+                color: OTHER_SEGMENT_COLOR,
+                isOther: true,
+            })
+        }
+
+        const totalPct = raw.reduce((acc, r) => acc + r.weightPct, 0) || 100
         return raw.reduce<
             Array<{
-                row: ValuedDemoPosition
+                key: string
+                symbol: string
+                weightPct: number
+                valueUsd: number
                 color: string
+                isOther: boolean
                 dashArray: string
                 dashOffset: number
             }>
@@ -253,9 +300,9 @@ export function AllocationRingSculptural({
                 acc.length === 0
                     ? 0
                     : acc[acc.length - 1].dashOffset -
-                      (acc[acc.length - 1].row.weightPct / totalPct) * circumference
-            const len = (entry.row.weightPct / totalPct) * circumference
-            const visibleLen = Math.max(0, len - 2.2)
+                      (acc[acc.length - 1].weightPct / totalPct) * circumference
+            const len = (entry.weightPct / totalPct) * circumference
+            const visibleLen = Math.max(len > 0 ? 1.2 : 0, len - 2.2)
             acc.push({
                 ...entry,
                 dashArray: `${visibleLen.toFixed(2)} ${circumference.toFixed(2)}`,
@@ -263,12 +310,33 @@ export function AllocationRingSculptural({
             })
             return acc
         }, [])
-    }, [rows])
+    }, [sortedRows, colorBySymbol])
 
-    const focusedRow = rows.find((r) => r.symbol === hoveredSymbol) ?? null
+    const totalLegendPages = Math.max(1, Math.ceil(sortedRows.length / LEGEND_PAGE_SIZE))
+    const safeLegendPage = Math.min(legendPage, totalLegendPages)
+    const paginatedLegendRows = useMemo(
+        () =>
+            sortedRows.slice(
+                (safeLegendPage - 1) * LEGEND_PAGE_SIZE,
+                safeLegendPage * LEGEND_PAGE_SIZE,
+            ),
+        [sortedRows, safeLegendPage],
+    )
+
+    const focusedRow =
+        hoveredSymbol === '__OTHER__'
+            ? segments.find((s) => s.key === '__OTHER__') ?? null
+            : sortedRows.find((r) => r.symbol === hoveredSymbol) ?? null
+
+    const topSymbolsSet = useMemo(() => {
+        const hasOther = sortedRows.length > MAX_DONUT_SLICES + 1
+        return new Set(
+            (hasOther ? sortedRows.slice(0, MAX_DONUT_SLICES) : sortedRows).map((r) => r.symbol),
+        )
+    }, [sortedRows])
 
     return (
-        <div className="flex flex-col h-full gap-5">
+        <div className="flex flex-col h-full gap-4">
             <div className="flex items-start justify-between gap-3">
                 <div>
                     <h2 className="pv2-heading text-base text-[var(--pv2-ink-strong)]">
@@ -289,8 +357,8 @@ export function AllocationRingSculptural({
                 )}
             </div>
 
-            <div className="my-auto grid grid-cols-1 sm:grid-cols-12 gap-5 items-center">
-                <div className="sm:col-span-5 flex items-center justify-center relative">
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-start">
+                <div className="sm:col-span-5 flex items-center justify-center relative self-start">
                     <svg
                         viewBox="0 0 180 180"
                         aria-hidden="true"
@@ -320,24 +388,28 @@ export function AllocationRingSculptural({
                             strokeWidth="10.5"
                         />
                         {segments.map((seg) => {
-                            const isDimmed = hoveredSymbol !== null && hoveredSymbol !== seg.row.symbol
+                            const isFocused =
+                                hoveredSymbol !== null &&
+                                (hoveredSymbol === seg.key ||
+                                    (seg.isOther && !topSymbolsSet.has(hoveredSymbol)))
+                            const isDimmed = hoveredSymbol !== null && !isFocused
                             return (
                                 <circle
-                                    key={seg.row.symbol}
+                                    key={seg.key}
                                     cx="74"
                                     cy="74"
                                     r="56"
                                     fill="none"
                                     stroke={seg.color}
-                                    strokeWidth={hoveredSymbol === seg.row.symbol ? '12.5' : '10'}
+                                    strokeWidth={isFocused ? '12.5' : '10'}
                                     strokeDasharray={seg.dashArray}
                                     strokeDashoffset={seg.dashOffset}
                                     strokeLinecap="round"
                                     opacity={isDimmed ? 0.25 : 1}
-                                    onMouseEnter={() => setHoveredSymbol(seg.row.symbol)}
+                                    onMouseEnter={() => setHoveredSymbol(seg.key)}
                                     onMouseLeave={() => setHoveredSymbol(null)}
                                     onClick={() =>
-                                        setHoveredSymbol((prev) => (prev === seg.row.symbol ? null : seg.row.symbol))
+                                        setHoveredSymbol((prev) => (prev === seg.key ? null : seg.key))
                                     }
                                     className="cursor-pointer transition-[opacity,stroke-width] duration-200"
                                 />
@@ -348,66 +420,127 @@ export function AllocationRingSculptural({
                     <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-6">
                         {focusedRow ? (
                             <>
-                                <span className="pv2-mono text-xs font-semibold text-[var(--pv2-ink-strong)]">
+                                <span className="pv2-mono text-xs font-semibold text-[var(--pv2-ink-strong)] max-w-[110px] truncate">
                                     {focusedRow.symbol}
                                 </span>
                                 <span className="pv2-mono text-sm font-semibold text-[var(--pv2-positive)]">
                                     {focusedRow.weightPct.toLocaleString('es-AR')}%
                                 </span>
-                                <span className="pv2-sensitive pv2-mono text-[10px] text-[var(--pv2-muted)]">
+                                <span className="pv2-sensitive pv2-mono text-[0.6875rem] text-[var(--pv2-muted)]">
                                     {fmtMoney(focusedRow.valueUsd)}
+                                </span>
+                            </>
+                        ) : rows.length === 0 ? (
+                            <>
+                                <span className="pv2-mono text-xl font-semibold text-[var(--pv2-ink-strong)]">
+                                    0
+                                </span>
+                                <span className="text-[0.6875rem] text-[var(--pv2-muted)] leading-tight">
+                                    activos
                                 </span>
                             </>
                         ) : (
                             <>
                                 <span className="pv2-mono text-xl font-semibold text-[var(--pv2-ink-strong)]">
-                                    {rows.length}
+                                    {rows.length.toLocaleString('es-AR')}
                                 </span>
-                                <span className="text-[10.5px] text-[var(--pv2-muted)] leading-tight">
-                                    activos
+                                <span className="text-[0.6875rem] text-[var(--pv2-muted)] leading-tight">
+                                    {rows.length === 1 ? 'activo' : 'activos'}
                                 </span>
                             </>
                         )}
                     </div>
                 </div>
 
-                <div className="sm:col-span-7 grid grid-cols-2 gap-1.5">
-                    {segments.map((seg, idx) => {
-                        const active = hoveredSymbol === seg.row.symbol
-                        const isOddLast = idx === segments.length - 1 && segments.length % 2 === 1
-                        return (
-                            <button
-                                key={seg.row.symbol}
-                                type="button"
-                                onMouseEnter={() => setHoveredSymbol(seg.row.symbol)}
-                                onMouseLeave={() => setHoveredSymbol(null)}
-                                onClick={() =>
-                                    setHoveredSymbol((prev) => (prev === seg.row.symbol ? null : seg.row.symbol))
-                                }
-                                className={`min-h-[42px] sm:min-h-0 flex items-center justify-between gap-2 px-2.5 py-2.5 sm:py-2 rounded-xl border text-left transition-colors cursor-pointer ${
-                                    isOddLast ? 'col-span-2 sm:col-span-1' : ''
-                                } ${
-                                    active
-                                        ? 'bg-white/[0.08] border-white/20'
-                                        : 'bg-white/[0.025] border-white/[0.05] hover:bg-white/[0.05] hover:border-white/[0.12]'
-                                }`}
-                            >
-                                <span className="flex items-center gap-2 min-w-0">
-                                    <span
-                                        className="w-2 h-2 rounded-full shrink-0"
-                                        style={{ backgroundColor: seg.color }}
-                                    />
-                                    <span className="pv2-mono text-xs font-semibold text-[var(--pv2-ink-strong)] truncate">
-                                        {seg.row.symbol}
+                {rows.length === 0 ? (
+                    <div className="sm:col-span-7 flex flex-col items-start justify-center rounded-xl border border-dashed border-[var(--pv2-line)] bg-white/[0.02] p-4 space-y-1">
+                        <p className="text-xs font-medium text-[var(--pv2-ink-strong)]">Sin posiciones cargadas</p>
+                        <p className="text-xs text-[var(--pv2-muted)]">
+                            Agregá una operación o importá un CSV para ver el peso por instrumento.
+                        </p>
+                    </div>
+                ) : (
+                    <div className="sm:col-span-7 space-y-2.5 min-w-0">
+                        <div className="grid grid-cols-2 gap-1.5">
+                            {paginatedLegendRows.map((row, idx) => {
+                                const active = hoveredSymbol === row.symbol
+                                const isOddLast =
+                                    idx === paginatedLegendRows.length - 1 &&
+                                    paginatedLegendRows.length % 2 === 1
+                                const segColor = colorBySymbol.get(row.symbol) ?? '#8a948e'
+                                return (
+                                    <button
+                                        key={row.symbol}
+                                        type="button"
+                                        onMouseEnter={() => setHoveredSymbol(row.symbol)}
+                                        onMouseLeave={() => setHoveredSymbol(null)}
+                                        onClick={() =>
+                                            setHoveredSymbol((prev) =>
+                                                prev === row.symbol ? null : row.symbol,
+                                            )
+                                        }
+                                        className={`min-h-[42px] sm:min-h-0 flex items-center justify-between gap-2 px-2.5 py-2.5 sm:py-2 rounded-xl border text-left transition-colors cursor-pointer ${
+                                            isOddLast ? 'col-span-2 sm:col-span-1' : ''
+                                        } ${
+                                            active
+                                                ? 'bg-white/[0.08] border-white/20'
+                                                : 'bg-white/[0.025] border-white/[0.05] hover:bg-white/[0.05] hover:border-white/[0.12]'
+                                        }`}
+                                    >
+                                        <span className="flex items-center gap-2 min-w-0">
+                                            <span
+                                                className="w-2 h-2 rounded-full shrink-0"
+                                                style={{ backgroundColor: segColor }}
+                                            />
+                                            <span
+                                                title={row.symbol}
+                                                className="pv2-mono text-xs font-semibold text-[var(--pv2-ink-strong)] truncate"
+                                            >
+                                                {row.symbol}
+                                            </span>
+                                        </span>
+                                        <span className="pv2-mono text-[11px] text-[var(--pv2-muted)] shrink-0">
+                                            {row.weightPct.toFixed(1)}%
+                                        </span>
+                                    </button>
+                                )
+                            })}
+                        </div>
+
+                        {totalLegendPages > 1 && (
+                            <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[var(--pv2-line-soft)] text-[11px] text-[var(--pv2-muted)]">
+                                <span className="pv2-mono">
+                                    Mostrando {(safeLegendPage - 1) * LEGEND_PAGE_SIZE + 1}–
+                                    {Math.min(safeLegendPage * LEGEND_PAGE_SIZE, sortedRows.length)} de{' '}
+                                    {sortedRows.length.toLocaleString('es-AR')}
+                                </span>
+                                <div className="inline-flex items-center gap-1.5">
+                                    <button
+                                        type="button"
+                                        disabled={safeLegendPage <= 1}
+                                        onClick={() => setLegendPage((p) => Math.max(1, p - 1))}
+                                        className="min-h-[38px] sm:min-h-0 px-2.5 py-1 rounded-md border border-[var(--pv2-line)] bg-white/[0.03] text-[var(--pv2-ink-strong)] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                                    >
+                                        Anterior
+                                    </button>
+                                    <span className="pv2-mono px-1">
+                                        {safeLegendPage}/{totalLegendPages}
                                     </span>
-                                </span>
-                                <span className="pv2-mono text-[11px] text-[var(--pv2-muted)] shrink-0">
-                                    {seg.row.weightPct.toFixed(1)}%
-                                </span>
-                            </button>
-                        )
-                    })}
-                </div>
+                                    <button
+                                        type="button"
+                                        disabled={safeLegendPage >= totalLegendPages}
+                                        onClick={() =>
+                                            setLegendPage((p) => Math.min(totalLegendPages, p + 1))
+                                        }
+                                        className="min-h-[38px] sm:min-h-0 px-2.5 py-1 rounded-md border border-[var(--pv2-line)] bg-white/[0.03] text-[var(--pv2-ink-strong)] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                                    >
+                                        Siguiente
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                )}
             </div>
         </div>
     )
@@ -424,6 +557,19 @@ export function PortfolioHeatmapGrid({
     fmtMoney,
     onSelectThesis,
 }: PortfolioHeatmapGridProps) {
+    if (rows.length === 0) {
+        return (
+            <div className="pv2-dash-panel p-8 text-center space-y-1.5">
+                <p className="text-sm font-medium text-[var(--pv2-ink-strong)]">
+                    Todavía no hay activos para mapear
+                </p>
+                <p className="text-xs text-[var(--pv2-muted)]">
+                    Cuando registres posiciones o cambies el filtro de clase, vas a ver el peso y rendimiento relativo acá.
+                </p>
+            </div>
+        )
+    }
+
     return (
         <div className="grid grid-cols-2 md:grid-cols-6 gap-3 auto-rows-[minmax(112px,auto)]">
             {rows.map((pos, idx) => {
@@ -454,10 +600,15 @@ export function PortfolioHeatmapGrid({
                             <div className="flex items-center gap-2 min-w-0">
                                 <AssetLogo symbol={pos.symbol} type={pos.logoType} className="w-7 h-7 shrink-0" />
                                 <div className="min-w-0">
-                                    <p className="pv2-mono text-sm font-semibold text-[var(--pv2-ink-strong)] truncate">
+                                    <p
+                                        title={pos.symbol}
+                                        className="pv2-mono text-sm font-semibold text-[var(--pv2-ink-strong)] truncate"
+                                    >
                                         {pos.symbol}
                                     </p>
-                                    <p className="text-[11px] text-[var(--pv2-muted)] truncate">{pos.broker}</p>
+                                    <p title={pos.broker} className="text-[11px] text-[var(--pv2-muted)] truncate">
+                                        {pos.broker}
+                                    </p>
                                 </div>
                             </div>
                             <span className="pv2-mono text-xs font-semibold px-2 py-0.5 rounded-full bg-black/40 border border-white/10 text-[var(--pv2-ink-strong)] shrink-0">
