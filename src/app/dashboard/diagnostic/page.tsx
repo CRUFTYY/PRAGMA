@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase-server'
 import prisma from '@/lib/prisma'
 import { redirect } from 'next/navigation'
 import { DiagnosticView } from '@/components/dashboard/diagnostic/diagnostic-components'
+import { DashboardSectionTabs } from '@/components/dashboard/dashboard-section-tabs'
 
 export const metadata = { title: 'Diagnóstico Financiero | PRAGMA.investments' }
 
@@ -43,7 +44,18 @@ export default async function DiagnosticPage() {
     const safeWallets = JSON.parse(JSON.stringify(diagnosticWallets ?? []))
 
     return (
-        <div className="w-full mx-auto max-w-[var(--content-max-width)] fade-in">
+        <div className="w-full space-y-6">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--pv2-ink-strong)]">
+                        Diagnóstico Financiero
+                    </h1>
+                    <p className="text-sm text-[var(--pv2-muted)] mt-0.5">
+                        Flujo mensual, billeteras operativas y capacidad real de ahorro.
+                    </p>
+                </div>
+                <DashboardSectionTabs group="diagnostico" />
+            </div>
             <DiagnosticView expenses={safeExpenses} initialProducts={safeProducts} initialWallets={safeWallets} initialSyncEnabled={profile?.diagnostic_sync ?? false} />
         </div>
     )

@@ -57,11 +57,14 @@ export default async function DashboardLayout({
     const [transactionsRes, profileRes, portfoliosRes] = await Promise.allSettled([
         supabase.from('transactions').select('*'),
         supabase.from('profiles').select('*').eq('id', user.id).single(),
-        supabase.from('portfolios').select('id').eq('user_id', user.id)
+        supabase.from('portfolios').select('id, name').eq('user_id', user.id)
     ])
 
     const transactions = transactionsRes.status === 'fulfilled' && transactionsRes.value?.data ? transactionsRes.value.data : []
     const portfolios = portfoliosRes.status === 'fulfilled' && portfoliosRes.value?.data ? portfoliosRes.value.data : []
+    const activePortfolioName = activePortfolioId
+        ? portfolios.find((p: { id: string; name?: string }) => p.id === activePortfolioId)?.name ?? 'Patrimonio personal'
+        : 'Todas las cuentas'
     const hasPortfolios = portfolios.length > 0
     const hasTransactions = transactions.length > 0
     // Usar DEFAULT_RATES para el SSR inicial — el PriceProvider actualiza las tasas reales en el cliente.
@@ -134,11 +137,19 @@ export default async function DashboardLayout({
         >
             <OrdersCountProvider>
             <DashboardShell>
-                {/* Navigation (Desktop Sidebar + Mobile Header/Menu) */}
-                <DashboardNav userEmail={user?.email} activePortfolioId={activePortfolioId} isPro={profile?.is_pro} isAdmin={isAdminEmail(user?.email)} />
+                {/* Navigation (Desktop Sidebar + Mobile Bottom Bar + Account Sheet) */}
+                <DashboardNav
+                    userEmail={user?.email}
+                    activePortfolioId={activePortfolioId}
+                    activePortfolioName={activePortfolioName}
+                    transactions={transactions}
+                    hiddenClasses={initialHiddenClasses}
+                    isPro={profile?.is_pro}
+                    isAdmin={isAdminEmail(user?.email)}
+                />
 
                 {/* Main Content */}
-                <main className="flex flex-col flex-1 min-w-0 w-full overflow-x-hidden relative">
+                <main className="flex flex-col flex-1 min-w-0 w-full overflow-x-hidden relative pb-20 lg:pb-0">
                     <TopHeader initialActiveId={activePortfolioId} initialAssetClass={activeAssetClass} initialHiddenClasses={initialHiddenClasses} profile={profile} />
                     <OfflineBanner />
                     {!profile?.is_pro && <UpgradeBanner />}
@@ -159,12 +170,14 @@ export default async function DashboardLayout({
                     <AlertManager />
                     <OrdersWatcher />
                     {/* min-h: el footer arranca fuera de pantalla y no salta cuando cargan los widgets (CLS) */}
-                    <div id="tour-welcome" className="flex-1 min-h-[100svh] p-4 md:p-[var(--space-8)] space-y-[var(--space-8)]">
-                        <div className="max-w-[var(--content-max-width)] mx-auto">
+                    <div id="tour-welcome" className="flex-1 min-h-[100svh] px-4 sm:px-6 lg:px-8 py-5 sm:py-7">
+                        <div className="max-w-[1440px] mx-auto space-y-6">
                             {children}
                         </div>
                     </div>
-                    <Footer />
+                    <div className="border-t border-[var(--pv2-line)] bg-[var(--pv2-bg)]">
+                        <Footer />
+                    </div>
                 </main>
             </DashboardShell>
             </OrdersCountProvider>

@@ -5,6 +5,7 @@ import { cookies } from 'next/headers'
 import { ExposureDashboard } from '@/components/dashboard/exposure/exposure-dashboard'
 import { EmptyState } from '@/components/shared/empty-state'
 import { Wallet } from 'lucide-react'
+import { DashboardSectionTabs } from '@/components/dashboard/dashboard-section-tabs'
 export default async function ExposurePage() {
     const supabase = await createClient()
     const cookieStore = await cookies()
@@ -107,19 +108,22 @@ export default async function ExposurePage() {
     })
 
     return (
-        <div className="space-y-8">
-            <div className="flex flex-col gap-1">
-                <h1 className="text-3xl font-bold tracking-tight text-white flex items-center gap-3">
-                    Análisis de Exposición
-                    {validPortfolioId && (
-                        <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20">
-                            {portfolioName}
-                        </span>
-                    )}
-                </h1>
-                <p className="text-zinc-500 text-sm">
-                    Visualiza cómo se distribuye tu capital por divisas y sectores industriales.
-                </p>
+        <div className="space-y-6">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+                <div className="flex flex-col gap-1">
+                    <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--pv2-ink-strong)] flex items-center gap-3">
+                        Análisis de Exposición
+                        {validPortfolioId && (
+                            <span className="text-xs pv2-mono font-medium px-2.5 py-0.5 rounded-full bg-[var(--pv2-accent-soft)] text-[var(--pv2-accent)] border border-[var(--pv2-accent-border)]">
+                                {portfolioName}
+                            </span>
+                        )}
+                    </h1>
+                    <p className="text-[var(--pv2-muted)] text-sm">
+                        Visualiza cómo se distribuye tu capital por divisas y sectores industriales.
+                    </p>
+                </div>
+                <DashboardSectionTabs group="cartera" />
             </div>
 
             {serializedPositions.length === 0 ? (

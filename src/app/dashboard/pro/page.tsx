@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { checkIsPro } from '@/lib/pricing'
 import prisma from '@/lib/prisma'
 import { ProDashboardClient } from '@/components/dashboard/pro/pro-dashboard-client'
+import { DashboardSectionTabs } from '@/components/dashboard/dashboard-section-tabs'
 
 export const metadata = {
     title: 'PRO Hub — PRAGMA.investments',
@@ -30,5 +31,20 @@ export default async function ProDashboardPage() {
 
     const goals = goalsData || []
 
-    return <ProDashboardClient goals={goals} userId={user.id} />
+    return (
+        <div className="space-y-6">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--pv2-ink-strong)]">
+                        Centro PRO
+                    </h1>
+                    <p className="text-sm text-[var(--pv2-muted)] mt-0.5">
+                        Objetivos financieros, calculadora What-If y alertas avanzadas de mercado.
+                    </p>
+                </div>
+                <DashboardSectionTabs group="diagnostico" />
+            </div>
+            <ProDashboardClient goals={goals} userId={user.id} />
+        </div>
+    )
 }

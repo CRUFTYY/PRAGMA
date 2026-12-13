@@ -7,6 +7,7 @@ import { PositionCard } from '@/components/dashboard/positions/position-card'
 import { PortfolioFilter } from '@/components/dashboard/positions/portfolio-filter'
 import { HistoryList } from '@/components/dashboard/positions/history-list'
 import { HistoricalPositionsList } from '@/components/dashboard/positions/historical-positions-list'
+import { DashboardSectionTabs } from '@/components/dashboard/dashboard-section-tabs'
 
 export default async function PositionsPage() {
     const supabase = await createClient()
@@ -117,15 +118,23 @@ export default async function PositionsPage() {
     const historicalPositions = serializedPositions.filter(p => p.quantity === 0).sort((a,b) => b.realizedPL! - a.realizedPL!)
 
     return (
-        <div className="p-4 md:p-8 max-w-7xl mx-auto flex flex-col gap-12">
-            
+        <div className="space-y-6">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--pv2-ink-strong)]">
+                        Cartera y Posiciones
+                    </h1>
+                    <p className="text-sm text-[var(--pv2-muted)] mt-0.5">
+                        Tus inversiones en curso e historial consolidado de operaciones.
+                    </p>
+                </div>
+                <DashboardSectionTabs group="cartera" />
+            </div>
+
             {/* INLINE PORTFOLIO SELECTOR */}
             <PortfolioFilter allPortfolios={allPortfolios} validPortfolioId={validPortfolioId} />
 
             <div>
-                <h1 className="text-3xl font-black tracking-tighter text-white mb-2">Posiciones Activas</h1>
-                <p className="text-sm text-zinc-400 mb-8">Tus inversiones en curso, donde actualmente estás expuesto a resultados del mercado.</p>
-                
                 {activePositions.length === 0 ? (
                     <div className="p-8 border border-white/5 border-dashed rounded-2xl text-center">
                         <p className="text-zinc-500 text-sm">No tienes posiciones activas.</p>

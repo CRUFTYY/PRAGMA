@@ -35,17 +35,26 @@ export default async function DashboardPage() {
         return <EmptyPortfolioState />
     }
 
-    // Paralelizar transacciones + portfolio name — fetchExchangeRates ya tiene cache
-    // globalThis y es instantáneo; si es cache miss usa DEFAULT_RATES para no bloquear.
+    // Paralelizar transacciones + portfolio name + últimas tesis + tasas de cambio.
     let query = supabase.from('transactions').select('*')
     if (validPortfolioId) query = query.eq('portfolio_id', validPortfolioId)
 
-    const [txResult, portResult, ratesResult] = await Promise.allSettled([
+    let thesesQuery = supabase
+        .from('investment_theses')
+        .select('id, strategy, horizon, conviction, thesis_notes, created_at, transactions!inner(asset_symbol, asset_type, portfolio_id)')
+        .order('created_at', { ascending: false })
+        .limit(6)
+    if (validPortfolioId) {
+        thesesQuery = thesesQuery.eq('transactions.portfolio_id', validPortfolioId)
+    }
+
+    const [txResult, portResult, ratesResult, thesesResult] = await Promise.allSettled([
         query,
         validPortfolioId
             ? supabase.from('portfolios').select('name').eq('id', validPortfolioId).single()
             : Promise.resolve(null),
         fetchExchangeRates(),
+        thesesQuery,
     ])
 
     const transactions = txResult.status === 'fulfilled' ? txResult.value.data ?? [] : []
@@ -53,6 +62,20 @@ export default async function DashboardPage() {
         ? (portResult.value as any).data.name
         : 'Global'
     const initialRates = ratesResult.status === 'fulfilled' ? ratesResult.value : { ...DEFAULT_RATES }
+    const rawTheses = thesesResult.status === 'fulfilled' ? thesesResult.value.data ?? [] : []
+    const recentTheses = rawTheses.map((row: any) => {
+        const tx = Array.isArray(row.transactions) ? row.transactions[0] : row.transactions
+        return {
+            id: String(row.id),
+            symbol: String(tx?.asset_symbol || 'ACTIVO'),
+            assetType: String(tx?.asset_type || 'STOCK'),
+            strategy: String(row.strategy || 'Estrategia'),
+            horizon: String(row.horizon || 'Mediano plazo'),
+            conviction: Number(row.conviction || 3),
+            notes: String(row.thesis_notes || ''),
+            createdAt: String(row.created_at || ''),
+        }
+    })
 
     // Initial Server-Side Calculation
     const positions = processPortfolio(transactions || [], initialRates)
@@ -77,6 +100,7 @@ export default async function DashboardPage() {
                     portfolioName={portfolioName}
                     portfolioId={validPortfolioId}
                     isPro={isPro}
+                    recentTheses={recentTheses}
                 />
                 <SimulatorPanel initialPositions={serializedPositions} />
             </div>

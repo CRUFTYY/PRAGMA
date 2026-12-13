@@ -1,9 +1,9 @@
-import { Suspense } from 'react';
-import { ScrollText, TrendingUp, DollarSign, Wallet } from 'lucide-react';
+import { ScrollText } from 'lucide-react';
 import { calculateParity, estimateTIR } from '@/lib/bonds';
 import { ARGENTINE_SOVEREIGN_BONDS } from '@/lib/bonds_data';
 import { BondMetadata } from '@/lib/types';
 import { getCurrentPrice } from '@/lib/market';
+import { DashboardSectionTabs } from '@/components/dashboard/dashboard-section-tabs';
 
 interface BondRowProps {
     bond: BondMetadata;
@@ -81,57 +81,48 @@ export default async function BondsPage() {
         : 58.4; // Fallback to a realistic default if no data
 
     return (
-        <div className="p-8 space-y-8">
-            <div className="flex flex-col gap-2">
-                <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-                        <ScrollText className="w-6 h-6 text-emerald-400" />
-                    </div>
-                    <div>
-                        <h1 className="text-3xl font-bold tracking-tight text-white italic">Monitor de Bonos</h1>
-                        <p className="text-zinc-500 text-sm">Rendimientos, paridades y flujos de fondos en tiempo real.</p>
-                    </div>
+        <div className="space-y-6">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--pv2-ink-strong)]">
+                        Monitor de Bonos Soberanos
+                    </h1>
+                    <p className="text-sm text-[var(--pv2-muted)] mt-0.5">
+                        Rendimientos (TIR), paridades y cronograma de pagos en tiempo real.
+                    </p>
+                </div>
+                <DashboardSectionTabs group="cartera" />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="pv2-dash-panel p-5 relative overflow-hidden">
+                    <p className="text-[11px] pv2-mono uppercase tracking-[0.12em] text-[var(--pv2-faint)] mb-1.5">Oportunidad TIR</p>
+                    <h3 className="text-2xl pv2-mono font-semibold text-[var(--pv2-ink-strong)]">{bestBond?.bond.symbol || 'AL30D'}</h3>
+                    <p className="text-sm pv2-mono text-[var(--pv2-positive)] mt-2 font-medium">+{bestBond?.tir.toFixed(1) || '42.5'}% Yield Est.</p>
+                </div>
+                <div className="pv2-dash-panel p-5 relative overflow-hidden">
+                    <p className="text-[11px] pv2-mono uppercase tracking-[0.12em] text-[var(--pv2-faint)] mb-1.5">Paridad Promedio</p>
+                    <h3 className="text-2xl pv2-mono font-semibold text-[var(--pv2-ink-strong)]">{avgParity.toFixed(2)}%</h3>
+                    <p className="text-xs text-[var(--pv2-muted)] mt-2">Renta fija argentina</p>
+                </div>
+                <div className="pv2-dash-panel p-5 relative overflow-hidden">
+                    <p className="text-[11px] pv2-mono uppercase tracking-[0.12em] text-[var(--pv2-faint)] mb-1.5">Próximo Cupón</p>
+                    <h3 className="text-2xl pv2-mono font-semibold text-[var(--pv2-ink-strong)]">{bestBond?.bond.nextPaymentDate || 'Semestral'}</h3>
+                    <p className="text-xs text-[var(--pv2-muted)] mt-2">Bonos Globales y Bonares</p>
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="p-6 rounded-2xl bg-surface border border-white/5 shadow-2xl relative overflow-hidden group">
-                    <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                        <TrendingUp className="w-12 h-12" />
-                    </div>
-                    <p className="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-1">Oportunidad TIR</p>
-                    <h3 className="text-2xl font-black text-white">{bestBond?.bond.symbol || 'AL30D'}</h3>
-                    <p className="text-sm text-emerald-400 mt-2 font-medium">+{bestBond?.tir.toFixed(1) || '42.5'}% Yield Est.</p>
-                </div>
-                <div className="p-6 rounded-2xl bg-surface border border-white/5 shadow-2xl relative overflow-hidden group">
-                    <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                        <DollarSign className="w-12 h-12" />
-                    </div>
-                    <p className="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-1">Paridad Promedio</p>
-                    <h3 className="text-2xl font-black text-white">{avgParity.toFixed(2)}%</h3>
-                    <p className="text-sm text-zinc-500 mt-2 font-medium">Riesgo Soberano</p>
-                </div>
-                <div className="p-6 rounded-2xl bg-surface border border-white/5 shadow-2xl relative overflow-hidden group">
-                    <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                        <Wallet className="w-12 h-12" />
-                    </div>
-                    <p className="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-1">Próximo Cupón</p>
-                    <h3 className="text-2xl font-black text-white">09 Jul 2026</h3>
-                    <p className="text-sm text-zinc-500 mt-2 font-medium">Bonos Globales/Hard</p>
-                </div>
-            </div>
-
-            <div className="rounded-3xl border border-white/5 bg-surface shadow-2xl overflow-hidden backdrop-blur-xl">
+            <div className="pv2-dash-panel overflow-hidden">
                 <div className="scroll-fade-x">
                     <table className="w-full text-left border-collapse">
                         <thead>
-                            <tr className="border-b border-white/5 bg-white/[0.01]">
-                                <th className="py-4 px-6 text-micro font-black uppercase tracking-widest text-zinc-500">Activo</th>
-                                <th className="py-4 px-6 text-micro font-black uppercase tracking-widest text-zinc-500 text-right">Precio</th>
-                                <th className="py-4 px-6 text-micro font-black uppercase tracking-widest text-zinc-500 text-right">TIR (%)</th>
-                                <th className="py-4 px-6 text-micro font-black uppercase tracking-widest text-zinc-500 text-right">Paridad</th>
-                                <th className="py-4 px-6 text-micro font-black uppercase tracking-widest text-zinc-500 text-center">Próximo Pago</th>
-                                <th className="py-4 px-6 text-micro font-black uppercase tracking-widest text-zinc-500 text-right">Vencimiento</th>
+                            <tr className="border-b border-[var(--pv2-line)] bg-white/[0.02]">
+                                <th className="py-3.5 px-6 text-[11px] pv2-mono font-medium uppercase tracking-wider text-[var(--pv2-faint)]">Activo</th>
+                                <th className="py-3.5 px-6 text-[11px] pv2-mono font-medium uppercase tracking-wider text-[var(--pv2-faint)] text-right">Precio</th>
+                                <th className="py-3.5 px-6 text-[11px] pv2-mono font-medium uppercase tracking-wider text-[var(--pv2-faint)] text-right">TIR (%)</th>
+                                <th className="py-3.5 px-6 text-[11px] pv2-mono font-medium uppercase tracking-wider text-[var(--pv2-faint)] text-right">Paridad</th>
+                                <th className="py-3.5 px-6 text-[11px] pv2-mono font-medium uppercase tracking-wider text-[var(--pv2-faint)] text-center">Próximo Pago</th>
+                                <th className="py-3.5 px-6 text-[11px] pv2-mono font-medium uppercase tracking-wider text-[var(--pv2-faint)] text-right">Vencimiento</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -143,14 +134,14 @@ export default async function BondsPage() {
                 </div>
             </div>
 
-            <div className="p-6 rounded-2xl bg-info-500/5 border border-info-500/10 flex items-start gap-4">
-                <div className="p-2 rounded-lg bg-info-500/10 text-info-400">
-                    <ScrollText className="w-5 h-5" />
+            <div className="pv2-dash-well p-5 flex items-start gap-4">
+                <div className="p-2 rounded-lg bg-[var(--pv2-accent-soft)] border border-[var(--pv2-accent-border)] text-[var(--pv2-accent)] shrink-0">
+                    <ScrollText className="w-4 h-4" />
                 </div>
                 <div className="space-y-1">
-                    <h4 className="text-sm font-bold text-white">Metodología de Cálculo</h4>
-                    <p className="text-xs text-zinc-500 leading-relaxed">
-                        Los rendimientos (TIR) mostrados son estimaciones basadas en el cronograma de cupones y amortización vigente para cada instrumento. 
+                    <h4 className="text-sm font-semibold text-[var(--pv2-ink-strong)]">Metodología de Cálculo</h4>
+                    <p className="text-xs text-[var(--pv2-muted)] leading-relaxed">
+                        Los rendimientos (TIR) mostrados son estimaciones basadas en el cronograma de cupones y amortización vigente para cada instrumento.
                         La paridad se calcula sobre el valor residual actual de bono. Datos provistos por Yahoo Finance con 15 min de retraso.
                     </p>
                 </div>

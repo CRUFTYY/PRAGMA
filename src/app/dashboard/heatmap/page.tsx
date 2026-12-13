@@ -5,6 +5,7 @@ import { getBulkPrices } from '@/lib/prices'
 import { HeatmapView } from '@/components/dashboard/heatmap-view'
 import { EmptyState } from '@/components/shared/empty-state'
 import { LayoutGrid } from 'lucide-react'
+import { DashboardSectionTabs } from '@/components/dashboard/dashboard-section-tabs'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 
@@ -85,7 +86,19 @@ export default async function HeatmapPage() {
         .sort((a, b) => b.value - a.value)
 
     return (
-        <div className="max-w-[1400px] mx-auto p-4 md:p-8">
+        <div className="space-y-6">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--pv2-ink-strong)]">
+                        Mapa de Calor
+                    </h1>
+                    <p className="text-sm text-[var(--pv2-muted)] mt-0.5">
+                        Concentración proporcional y rendimiento de tus posiciones abiertas.
+                    </p>
+                </div>
+                <DashboardSectionTabs group="cartera" />
+            </div>
+
             {heatmapAssets.length === 0 ? (
                 <EmptyState
                     icon={LayoutGrid}

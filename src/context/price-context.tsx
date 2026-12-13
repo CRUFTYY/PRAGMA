@@ -37,6 +37,8 @@ type SettingsContextType = {
     isConnected: boolean
     privacyMode: boolean
     togglePrivacyMode: () => void
+    displayCurrency: 'USD' | 'ARS'
+    setDisplayCurrency: (currency: 'USD' | 'ARS') => void
     refreshInterval: number
     setRefreshInterval: (interval: number) => void
     preferredFx: string
@@ -49,6 +51,8 @@ const SettingsContext = createContext<SettingsContextType>({
     isConnected: false,
     privacyMode: false,
     togglePrivacyMode: () => { },
+    displayCurrency: 'USD',
+    setDisplayCurrency: () => { },
     refreshInterval: 15,
     setRefreshInterval: () => { },
     preferredFx: 'mep',
@@ -103,17 +107,31 @@ export function PriceProvider({ children, initialPrices, initialRates, symbols, 
     const [dolarRates, setDolarRates] = useState<Record<string, DolarRate>>({})
     const [isConnected, setIsConnected] = useState(false)
     const [privacyMode, setPrivacyMode] = useState(initialPrivacyMode)
+    const [displayCurrency, setDisplayCurrencyState] = useState<'USD' | 'ARS'>('USD')
     const [refreshInterval, setRefreshInterval] = useState(15) // Default 15s for free users
     const [preferredFx, setPreferredFxState] = useState(initialPreferredFx)
     const socketRef = useRef<WebSocket | null>(null)
     const symbolsKey = useMemo(() => symbols.join(','), [symbols])
 
-    // Load initial interval from localStorage
+    // Load initial interval and display currency from localStorage
     useEffect(() => {
         const savedInterval = localStorage.getItem('pragma_refresh_interval')
         if (savedInterval) setRefreshInterval(Number(savedInterval))
+        const savedCurrency = localStorage.getItem('pragma_currency')
+        if (savedCurrency === 'ARS' || savedCurrency === 'USD') {
+            setDisplayCurrencyState(savedCurrency)
+        }
         // Migrate legacy localStorage preferred_fx to DB value (one-time cleanup)
         localStorage.removeItem('pragma_preferred_fx')
+    }, [])
+
+    const setDisplayCurrency = useCallback((val: 'USD' | 'ARS') => {
+        setDisplayCurrencyState(val)
+        try {
+            localStorage.setItem('pragma_currency', val)
+        } catch {
+            // noop
+        }
     }, [])
 
     const handleSetRefreshInterval = useCallback((val: number) => {
@@ -245,7 +263,7 @@ export function PriceProvider({ children, initialPrices, initialRates, symbols, 
     // ─── MEMOIZED VALUES (one per context) ────────────────────
     const livePricesValue = useMemo(() => ({ prices, extendedPrices }), [prices, extendedPrices])
     const ratesValue = useMemo(() => ({ exchangeRates, dolarRates }), [exchangeRates, dolarRates])
-    const settingsValue = useMemo(() => ({ isConnected, privacyMode, togglePrivacyMode, refreshInterval, setRefreshInterval: handleSetRefreshInterval, preferredFx, setPreferredFx: handleSetPreferredFx }), [isConnected, privacyMode, togglePrivacyMode, refreshInterval, handleSetRefreshInterval, preferredFx, handleSetPreferredFx])
+    const settingsValue = useMemo(() => ({ isConnected, privacyMode, togglePrivacyMode, displayCurrency, setDisplayCurrency, refreshInterval, setRefreshInterval: handleSetRefreshInterval, preferredFx, setPreferredFx: handleSetPreferredFx }), [isConnected, privacyMode, togglePrivacyMode, displayCurrency, setDisplayCurrency, refreshInterval, handleSetRefreshInterval, preferredFx, handleSetPreferredFx])
 
     return (
         <SettingsContext.Provider value={settingsValue}>

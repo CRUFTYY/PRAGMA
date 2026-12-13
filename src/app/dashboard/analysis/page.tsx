@@ -52,16 +52,18 @@ export default async function AnalysisPage() {
     )
 
     return (
-        <div className="space-y-8">
+        <div className="space-y-6">
             <div>
-                <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-white flex items-center gap-3">
+                <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--pv2-ink-strong)] flex items-center gap-3">
                     Deep Argentina
-                    <span className="px-2 py-0.5 rounded text-micro bg-sky-500/20 text-sky-400 border border-sky-500/30 font-mono uppercase tracking-widest">PRO</span>
+                    <span className="px-2 py-0.5 rounded-md text-[11px] bg-[var(--pv2-accent-soft)] text-[var(--pv2-accent)] border border-[var(--pv2-accent-border)] pv2-mono uppercase tracking-widest">PRO</span>
                 </h1>
-                <p className="text-zinc-500 mt-1 text-sm">Herramientas avanzadas de arbitraje y localización de mercado.</p>
+                <p className="text-[var(--pv2-muted)] mt-0.5 text-sm">
+                    Herramientas avanzadas de arbitraje CEDEAR, brecha cambiaria y cobertura inflacionaria.
+                </p>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 xl:grid-cols-5 gap-8">
+            <div className="grid grid-cols-1 lg:grid-cols-3 xl:grid-cols-5 gap-6">
                 {/* Main Analysis Column */}
                 <div className="lg:col-span-2 xl:col-span-3 space-y-8">
                     <div id="tour-deep-gap"><GapHistoryChart /></div>

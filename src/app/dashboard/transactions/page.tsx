@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase-server'
 import { TransactionsList } from '@/components/dashboard/transactions-list'
+import { DashboardSectionTabs } from '@/components/dashboard/dashboard-section-tabs'
 
 export default async function TransactionsPage() {
     const supabase = await createClient()
@@ -20,10 +21,17 @@ export default async function TransactionsPage() {
         .order('name')
 
     return (
-        <div className="space-y-8">
-            <div>
-                <h1 className="text-3xl font-bold text-white">Historial de Transacciones</h1>
-                <p className="text-zinc-500 mt-1">Registro completo de movimientos de capital.</p>
+        <div className="space-y-6">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--pv2-ink-strong)]">
+                        Historial de Transacciones
+                    </h1>
+                    <p className="text-sm text-[var(--pv2-muted)] mt-0.5">
+                        Registro completo de movimientos de capital, compras, ventas e ingresos.
+                    </p>
+                </div>
+                <DashboardSectionTabs group="cartera" />
             </div>
 
             <TransactionsList transactions={transactions || []} portfolios={portfolios || []} />

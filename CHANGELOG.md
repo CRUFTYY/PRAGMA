@@ -12,6 +12,109 @@ Cada versión tiene un tag `vX.Y.Z` en GitHub y un Release con estas mismas nota
 
 ## [Sin publicar]
 
+## [2.1.0] - 2026-12-13
+
+Paridad arquitectónica y visual completa del **Dashboard en Producción (`/dashboard/*`) con Obsidian Editorial (`/dashmock`)**. Reconstruye integralmente el cockpit operativo de usuarios autenticados combinando la interfaz de `DashMockV2` con datos reales de Supabase (PostgreSQL + RLS), cotizaciones de dólar e instrumentos en vivo (`PriceProvider` + `/api/market/*`), cálculo determinista en precisión financiera (`decimal.js`) y todas las confirmaciones, exportaciones, alertas y controles de producción.
+
+### Arquitectura de Datos Reales vs. Presentación Obsidian Editorial
+
+```mermaid
+flowchart TD
+    subgraph AuthData["Capa Autenticada (Supabase + RLS + SSR)"]
+        DBPort["portfolios & transactions"]
+        DBTheses["investment_theses & assets"]
+        DBNotif["notifications & profiles"]
+    end
+
+    subgraph Engine["Motor Financiero y Contexto Reactivo"]
+        PriceCtx["SettingsContext (displayCurrency · privacyMode · preferredFx)<br/>LivePricesContext · RatesContext (Dólar Oficial/MEP/CCL/Blue)"]
+        Metrics["usePortfolioMetrics (double-pass: stable charts + live KPIs)<br/>usePortfolioVariations (1D · 7D · 30D)"]
+        Presenter["src/lib/dashboard-presenter.ts (decimal.js)<br/>buildClassBreakdown · toSculpturalRingRows · computeCompositeHealth<br/>normalizeSearch · tokenizeQuery · extractHighlightSnippet"]
+    end
+
+    subgraph Cockpit["Obsidian Editorial /dashboard/*"]
+        Shell["DashboardNav (Sidebar 240px/68px + Bottom Bar móvil + Drawer)<br/>TopHeader (Dólar en vivo · Selector Portafolio · USD/ARS · Export PDF/CSV/JSON)"]
+        Cmd["DashboardCommandPalette (Ctrl/⌘ + K)<br/>Tesis Supabase · Activos · 13 Vistas · Acciones rápidas"]
+        Hero["DashboardLiveView (/dashboard)<br/>Stage Hero + Curva vs S&P 500 (/api/analytics/benchmark)<br/>PragmaMetallicCard · AllocationRingSculptural · Salud · Noticias"]
+        Tabs["DashboardSectionTabs<br/>Cartera (Posiciones · Bonos · Mapa · Exposición · Ops)<br/>Gobernanza (Bitácora Tesis · Trading)<br/>Diagnóstico (Diagnóstico · Fugas · PRO)"]
+    end
+
+    DBPort --> Metrics
+    DBTheses --> Hero
+    DBTheses --> Cmd
+    DBNotif --> Shell
+    PriceCtx --> Metrics
+    Metrics --> Presenter
+    Presenter --> Hero
+    Presenter --> Shell
+    Shell --> Cmd
+    Hero --> Tabs
+```
+
+### Flujo de Búsqueda Inteligente (`Ctrl+K` / `⌘K`), Moneda Global y Exportaciones
+
+```mermaid
+sequenceDiagram
+    actor U as Usuario Autenticado
+    participant H as TopHeader (Desktop & Mobile)
+    participant C as SettingsContext (localStorage)
+    participant P as DashboardCommandPalette
+    participant S as Supabase RLS + /api/news
+
+    U->>H: Pulsa Ctrl+K / ⌘K o botón Buscar
+    H->>P: Abre paleta modal
+    P->>S: Lazy-load de investment_theses & transactions (RLS)
+    U->>P: Escribe frase libre (ej. "tesis extensa")
+    P-->>U: Coincidencia insensible a tildes con extractHighlightSnippet()
+    U->>P: Selecciona tesis o activo
+    P-->>U: Navega a /dashboard/audit?q=... o /dashboard/positions?symbol=...
+
+    U->>H: Cambia switch USD / ARS
+    H->>C: setDisplayCurrency('ARS' | 'USD')
+    C-->>H: Actualiza totales de dropdown y TopHeader
+    C-->>U: Recalcula Hero Net Worth, Curva S&P 500, Tarjeta Metálica y Anillo
+```
+
+### Matriz de Paridad Funcional (Producción v1/v2.0 -> Obsidian v2.1.0)
+
+| Módulo / Funcionalidad | Origen Producción | Implementación en `v2.1.0` | Estado |
+|---|---|---|---|
+| Selección de portafolio + visibilidad por clase | `TopHeader` dropdown (`portfolios`, `setHiddenClasses`) | Popover unificado en `header` accesible en desktop y móvil (`< lg`) | Preservado 100% |
+| Moneda global (`USD` / `ARS`) | Estado local en `DashboardLiveView` | `SettingsContext.displayCurrency` compartido entre Header, Sidebar y Resumen | Mejorado |
+| Buscador global inteligente (`Ctrl+K` / `⌘K`) | N/A en producción (sólo en `/dashmock`) | `DashboardCommandPalette` conectado a Supabase `investment_theses` y `transactions` | Agregado |
+| Resumen patrimonial + Tarjeta Metálica | `NetWorthHero` + `DashboardGrid` legado | `DashboardLiveView` (`.pv2-dash-stage`, `NumberFlow`, `PragmaMetallicCard`, `AllocationRingSculptural`) | Reconstruido |
+| Comparativa histórica vs. S&P 500 | Widget aislado | Gráfico `ComposedChart` (`7D/30D/90D/1A`) alimentado por `/api/analytics/benchmark` | Reconstruido |
+| Simulador macroeconómico (`SimulatorPanel`) | Botón en sidebar + panel | Toggle directo en cabecera de Resumen (`Simular escenario`) + sincronización en vivo | Preservado 100% |
+| Exportación PDF, CSV y JSON | Menú en `TopHeader` + `PdfReportTemplate` | `#pdf-report-payload` oculto + dropdown Obsidian `Exportar` (`Reporte PDF`, `CSV`, `JSON`) | Preservado 100% |
+| Noticias de mercado del portafolio | Sólo `/dashboard/news/[uuid]` o widget | Ruta completa `/dashboard/news` (`DashboardNewsClient`) + tira viva en Resumen vía `/api/news` | Agregado |
+| Bitácora de Tesis y Auditoría | `/dashboard/audit` con tabla legada `assets` | Consulta unificada a `investment_theses` + fallback `assets`, `?q=` URL prefill y búsqueda en vivo | Mejorado |
+| Tour guiado, Onboarding y Confirmaciones | `#tour-*`, `NewUserOnboarding`, `'ELIMINAR'` | Todos los `#tour-*` anclados dinámicamente al viewport visible + modales intactos | Preservado 100% |
+
+### Agregado
+- `src/lib/dashboard-presenter.ts`: módulo puro con `Decimal.js` para buckets de clase (`CEDEAR`, `BOND`, `CRYPTO`, `FIAT`), `normalizeClassBucket`, `toLogoKind`, `fmtDashboardMoney`, `fmtSignedPct`, `buildClassBreakdown`, `toSculpturalRingRows`, `computeCompositeHealth` y utilidades de búsqueda insensible a diacríticos (`normalizeSearch`, `tokenizeQuery`, `matchesAllTokens`, `extractHighlightSnippet`).
+- `src/components/dashboard/dashboard-command-palette.tsx`: buscador modal inteligente (`Ctrl+K` en Windows/Linux, `⌘K` en macOS) que consulta por demanda `investment_theses` y `transactions` bajo RLS, resaltando fragmentos coincidentes dentro de notas de tesis, activos en tenencia, las 13 subrutas del dashboard y acciones directas (`Registrar operación`, `Privacidad`, `USD/ARS`, `Configuración`).
+- `src/components/dashboard/dashboard-section-tabs.tsx`: barra de subnavegación contextual Obsidian Editorial para agrupar `cartera` (`Posiciones`, `Bonos AR`, `Mapa de calor`, `Exposición`, `Operaciones`), `gobernanza` (`Bitácora de Tesis`, `Diario de Trading`) y `diagnostico` (`Diagnóstico integral`, `Detector de Fugas`, `Centro PRO`).
+- `src/app/dashboard/news/page.tsx` y `src/components/dashboard/news/dashboard-news-client.tsx`: índice completo de Noticias de Mercado en `/dashboard/news`, con filtros automáticos por símbolos activos de la cartera del usuario, pestaña `Mercado Global`, buscador por ticker y enlace directo desde etiquetas hacia la bitácora (`/dashboard/audit?q=...`).
+
+### Cambiado
+- `src/context/price-context.tsx`: incorporación de `displayCurrency` (`'USD' | 'ARS'`) y `setDisplayCurrency` en `SettingsContext`, persistidos en `localStorage` (`pragma_currency`) para mantener coherencia de moneda en toda la sesión.
+- `src/app/dashboard/layout.tsx`: ampliación del contenedor principal (`max-w-[1440px] px-4 sm:px-6 lg:px-8`), margen inferior móvil (`pb-20 lg:pb-0`) para despejar la barra fija de 5 accesos, envío de nombre activo de portafolio y transacciones a `DashboardNav` y pie de página integrado sobre superficie Obsidian Editorial (`var(--pv2-bg)`).
+- `src/components/dashboard/dashboard-nav.tsx`: rediseño fiel al sidebar de `DashMockV2` (`w-[240px]` expandido / `w-[68px]` colapsado), tarjeta compacta de patrimonio vivo + barra segmentada por clase con soporte `pv2-sensitive`, barra inferior fija de 5 pestañas en móvil y hoja deslizante (`open-mobile-account-drawer`) con vistas secundarias, `DolarTicker`, configuración y cierre de sesión.
+- `src/components/dashboard/top-header.tsx`: reemplazo de la barra legada por el encabezado operativo de dos variantes de `DashMockV2` (compacto táctil `< lg` y barra desktop `h-14` `>= lg`), incorporando tira viva de dólar (`Oficial`, `MEP`, `CCL`, `Blue`), selector de portafolio + toggles de visibilidad de clases unificados para ambos viewports, botón de búsqueda `Ctrl/⌘K`, switch `USD/ARS`, privacidad, notificaciones con contador no leído, exportación `PDF/CSV/JSON`, configuración y `+ Registrar operación` (anclando `#tour-add-transaction` sin duplicidad en el DOM al botón visible).
+- `src/app/dashboard/page.tsx` y `src/components/dashboard/dashboard-live-view.tsx`: reemplazo completo del resumen heredado por la composición Obsidian Editorial de 3 bandas: Hero Stage (`NumberFlow` + ROI + variaciones `24H/7D/30D` + barra interactiva + 4 KPIs + gráfico vs. `S&P 500` real desde `/api/analytics/benchmark` + `PragmaMetallicCard`), Principales Posiciones (`Visual/Tabla` con sparklines y `AssetLogo`) + `AllocationRingSculptural`, y banda inferior con Dial de Salud Patrimonial (`Radar`), spotlight de `investment_theses` reales y titulares vivos desde `/api/news`.
+- `src/app/dashboard/audit/page.tsx`: migración desde la consulta aislada a `assets` hacia unión completa con `investment_theses` + `transactions` (preservando lectura retrocompatible de `assets`), prefiltrado por `?q=` envuelto en `<Suspense>`, búsqueda por tokens y tarjetas Obsidian Editorial.
+- `src/app/dashboard/positions/page.tsx`, `bonds/page.tsx`, `heatmap/page.tsx`, `exposure/page.tsx`, `transactions/page.tsx`, `analysis/page.tsx`, `analytics/page.tsx`, `trading/page.tsx`, `diagnostic/page.tsx`, `leak-finder/page.tsx` y `pro/page.tsx`: unificación de cabeceras, superficies `.pv2-dash-panel` / `.pv2-dash-stage`, tipografía tabular `pv2-mono` y navegación transversal con `DashboardSectionTabs`, conservando intactos todos los calculadores, gráficos, formularios, importadores CSV y guardas PRO.
+- `package.json`, `package-lock.json` y `graphify-out/`: actualización a versión semántica `2.1.0` y refresco AST del grafo de conocimiento (`graphify update .`).
+
+### Corregido
+- Disponibilidad del selector de portafolios y toggles de visibilidad por clase en dispositivos móviles (`< lg`), extrayendo el popover compartido fuera del contenedor `hidden lg:flex` en `TopHeader` y unificando la detección de clic externo entre disparadores móvil y escritorio.
+- Colisión de identificadores duplicados `#tour-add-transaction` en `TopHeader` al tener variantes móvil y desktop separadas, garantizando un único nodo activo en el DOM según viewport para `OnboardingTour`.
+- Lectura de parámetro `?q=` en `/dashboard/audit` protegida con `<Suspense>` para compatibilidad total de prerender y navegación cliente desde la Paleta de Comandos y Noticias.
+- Consistencia de precisión monetaria en `dashboard-presenter.ts` al tipar acumuladores con `InstanceType<typeof Decimal>` y alinear las filas del anillo escultural (`ValuedDemoPosition`: `effectivePriceUsd`, `plUsd`, `plPct`).
+
+### Eliminado
+- Limpieza de dependencias legadas en la cabecera de producción (`LimelightNav`, `Briefcase`, `switchAssetClass`, `useRouter` sin uso) y de importaciones redundantes (`Suspense`, íconos huérfanos en `bonds/page.tsx`), además de la remoción del resumen antiguo basado en `NetWorthHero` + `DashboardGrid` como vista principal de `/dashboard`.
+
 ## [2.0.0] - 2026-12-13
 
 Gran migración arquitectónica y visual a producción (**Obsidian Editorial v2.0.0**). Promueve el sistema editorial de `/preview-v2` y `/preview-v2/dashmock` como identidad única en la portada (`/`), la demo interactiva (`/dashmock/*`), todo el bloque público (`(marketing)/*`), el acceso (`/auth`) y el dashboard protegido en producción (`/dashboard/*`), preservando al 100% la lógica financiera determinista con `decimal.js`, la paridad funcional completa de usuario y las cotizaciones vivas del mercado argentino.
@@ -191,7 +294,8 @@ Primera versión con número. Reúne el producto tal como estaba en producción.
 - Sistema legal completo: 11 documentos en `/legal`, aviso de cookies con consentimiento real, aceptación explícita de los términos, formularios con número de caso y eliminación de cuenta íntegra.
 - Suite end-to-end y de accesibilidad con Playwright, y CI en GitHub Actions.
 
-[Sin publicar]: https://github.com/CRUFTYY/PRAGMA/compare/v2.0.0...HEAD
+[Sin publicar]: https://github.com/CRUFTYY/PRAGMA/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/CRUFTYY/PRAGMA/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/CRUFTYY/PRAGMA/compare/v1.1.0...v2.0.0
 [1.1.0]: https://github.com/CRUFTYY/PRAGMA/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/CRUFTYY/PRAGMA/releases/tag/v1.0.0
