@@ -1,5 +1,5 @@
 import { ImageResponse } from 'next/og'
-import { comparativas } from './page'
+import { comparativas } from '@/lib/comparativas-data'
 
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'

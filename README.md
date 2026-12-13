@@ -139,17 +139,18 @@ flowchart LR
 ├── scripts/                # Maintenance CLIs, SQL helpers (sql/) and diagnostics/
 └── src/
     ├── app/
-    │   ├── (marketing)/    # Public landing, open simulator, pricing, blog, FAQ, legal
+    │   ├── page.tsx        # Production Obsidian Editorial landing (live Argentine market + PushDownDrawer)
+    │   ├── (marketing)/    # MarketingShell routes: simulator, pricing, blog, FAQ, comparativas, tools, legal
     │   ├── auth/           # Authentication flows (Supabase Auth + Google OAuth)
-    │   ├── dashboard/      # Protected workspace (positions, audit, bonds, heatmap, diagnostic, news)
-    │   ├── dashmock/       # Legacy interactive demo workspace
-    │   ├── preview-v2/     # Editorial Obsidian landing & upgraded interactive /preview-v2/dashmock
+    │   ├── dashboard/      # Protected Obsidian Editorial cockpit (positions, audit, bonds, heatmap, news)
+    │   ├── dashmock/       # Upgraded DashMockV2 interactive demo with live Argentine FX & 13 sub-routes
+    │   ├── preview-v2/     # Legacy preview routes redirecting to production / and /dashmock
     │   ├── admin/          # Internal operations panel (plans, users, payments)
     │   └── api/            # Route handlers: market, analytics, search, alerts, export, webhooks, cron
-    ├── components/         # UI primitives, financial charts, widgets, preview-v2 suite and layouts
+    ├── components/         # UI primitives, Recharts charts, widgets, dashboard & editorial landing suite
     ├── context/            # Price contexts (LivePrices, Rates, Settings) & simulation state
     ├── hooks/              # Portfolio metrics and data hooks
-    ├── lib/                # Pure financial engine, market clients, parsers, Zod schemas
+    ├── lib/                # Pure financial engine, live landing market cache, blog/comparativas data, parsers, Zod
     └── types/              # Shared TypeScript definitions
 ```
 
@@ -368,17 +369,18 @@ flowchart LR
 ├── scripts/                # Scripts de soporte, utilidades SQL (sql/) y diagnósticos (diagnostics/)
 └── src/
     ├── app/
-    │   ├── (marketing)/    # Landing pública, simulador abierto, pricing, blog, FAQ y legales
+    │   ├── page.tsx        # Portada Obsidian Editorial en producción (mercado argentino vivo + PushDownDrawer)
+    │   ├── (marketing)/    # Rutas MarketingShell: simulador, pricing, blog, FAQ, comparativas, herramientas, legales
     │   ├── auth/           # Flujos de autenticación (Supabase Auth + Google OAuth)
-    │   ├── dashboard/      # Espacio protegido: posiciones, auditoría, bonos, exposición y noticias
-    │   ├── dashmock/       # Demo interactiva previa
-    │   ├── preview-v2/     # Rediseño editorial obsidiana y demo mejorada /preview-v2/dashmock
+    │   ├── dashboard/      # Espacio protegido Obsidian Editorial: posiciones, auditoría, bonos, exposición y noticias
+    │   ├── dashmock/       # Demo interactiva v2 (DashMockV2) con dólar en vivo y 13 subrutas
+    │   ├── preview-v2/     # Redirecciones heredadas a / y /dashmock
     │   ├── admin/          # Panel operativo interno (planes, usuarios, pagos)
     │   └── api/            # Route handlers: mercado, analytics, búsqueda, alertas, exportación y cron
-    ├── components/         # Primitivos de UI, gráficos financieros, widgets y suite preview-v2
+    ├── components/         # Primitivos de UI, gráficos Recharts, widgets, dashboard y suite editorial
     ├── context/            # Contextos de precios (LivePrices, Rates, Settings) y simulación
     ├── hooks/              # Hooks de métricas y estado de portafolio
-    ├── lib/                # Motor financiero puro, clientes de mercado, parsers y Zod
+    ├── lib/                # Motor financiero puro, caché vivo de portada, datos de blog/comparativas, parsers y Zod
     └── types/              # Definiciones TypeScript compartidas
 ```
 

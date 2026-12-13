@@ -1,22 +1,15 @@
-import { DashboardLiveView } from '@/components/dashboard/dashboard-live-view'
-import { SimulationProvider } from '@/context/simulation-context'
-import { SimulatorPanel } from '@/components/dashboard/simulator-panel'
-import { MOCK_POSITIONS, getMockTransactions } from './_data'
+import { renderDashMockRoute } from './_render-dashmock'
 
-export default function DashmockPage() {
-    const mockTransactions = getMockTransactions()
+export const metadata = {
+    title: 'Demo interactiva — Dashboard Patrimonial',
+    description:
+        'Explorá la demo interactiva de PRAGMA con cartera mixta en USD y dólares en vivo, bonos soberanos, bitácora de tesis y simulador macro sin registro.',
+}
 
-    return (
-        <SimulationProvider>
-            <div className="relative">
-                <DashboardLiveView
-                    initialPositions={MOCK_POSITIONS as any}
-                    transactions={mockTransactions as any}
-                    portfolioName="Portafolio Principal"
-                    isPro
-                />
-                <SimulatorPanel initialPositions={MOCK_POSITIONS as any} />
-            </div>
-        </SimulationProvider>
-    )
+interface DashmockPageProps {
+    searchParams?: Promise<{ data?: string }>
+}
+
+export default async function DashmockPage({ searchParams }: DashmockPageProps) {
+    return renderDashMockRoute({ initialRoute: 'resumen', searchParams })
 }

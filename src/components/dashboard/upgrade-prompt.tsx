@@ -50,24 +50,24 @@ export function UpgradeBanner() {
           transition={{ duration: 0.25, ease: "easeOut" }}
           className="overflow-hidden"
         >
-          <div className="flex items-center justify-between gap-3 px-4 py-2.5 bg-emerald-950/60 border-b border-emerald-500/20 text-sm">
-            <div className="flex items-center gap-2 text-emerald-300 flex-1 min-w-0">
-              <Zap className="w-3.5 h-3.5 flex-shrink-0 fill-emerald-400 text-emerald-400" />
+          <div className="flex items-center justify-between gap-3 px-4 py-2.5 bg-[#0d120f] border-b border-[var(--pv2-line)] text-sm">
+            <div className="flex items-center gap-2 text-[var(--pv2-ink)] flex-1 min-w-0">
+              <Zap className="w-3.5 h-3.5 flex-shrink-0 text-[var(--pv2-accent)]" />
               <span className="truncate text-xs">
-                <span className="font-semibold text-emerald-200">PRAGMA PRO</span>
+                <span className="font-semibold text-[var(--pv2-ink-strong)]">PRAGMA PRO</span>
                 {" · "}Desbloqueá cotizaciones en tiempo real, alertas ilimitadas y simulaciones avanzadas.
               </span>
             </div>
             <div className="flex items-center gap-2 flex-shrink-0">
               <Link
                 href="/pricing"
-                className="text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-500 px-3 py-1 rounded-full transition-colors whitespace-nowrap"
+                className="pv2-btn-white text-xs font-semibold px-3 py-1 rounded-full transition-colors whitespace-nowrap"
               >
                 Ver planes
               </Link>
               <button
                 onClick={dismiss}
-                className="touch-target text-zinc-500 hover:text-zinc-300 transition-colors p-0.5 rounded"
+                className="touch-target text-[var(--pv2-muted)] hover:text-[var(--pv2-ink-strong)] transition-colors p-0.5 rounded"
                 aria-label="Cerrar"
               >
                 <X className="w-3.5 h-3.5" />

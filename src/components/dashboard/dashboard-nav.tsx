@@ -112,22 +112,22 @@ function NavContent({ isCollapsed, isDrawer = false, onNavigate, navGroups, path
     const itemLayout = isCollapsed ? 'justify-center px-0' : 'gap-2.5 px-3 text-sm font-medium'
 
     return (
-        <div className={`flex flex-col h-full bg-app border-r border-white/[0.08] overflow-hidden ${isCollapsed ? 'w-16' : isDrawer ? 'w-full' : 'w-64'}`}>
+        <div className={`flex flex-col h-full bg-[#090c0b] border-r border-[var(--pv2-line)] overflow-hidden ${isCollapsed ? 'w-16' : isDrawer ? 'w-full' : 'w-64'}`}>
             {/* Header */}
             <div className={`pt-4 pb-1 ${isCollapsed ? 'px-2' : 'px-5'} ${isDrawer ? 'pt-[max(1rem,env(safe-area-inset-top))]' : ''}`}>
                 <div className="flex items-center justify-between mb-0.5">
                     <Link href="/" onClick={onNavigate} className={`flex items-center gap-3 shrink-0 rounded-md group/logo ${isCollapsed ? 'mx-auto' : ''}`} aria-label="PRAGMA.investments — inicio">
                         <img src="/logo.svg" alt="" width={28} height={28} className="w-7 h-7 pointer-events-none select-none shrink-0" draggable={false} />
                         {!isCollapsed && (
-                            <span className="text-base font-bold tracking-tighter text-white flex items-baseline gap-0.5 whitespace-nowrap group-hover/logo:opacity-80 transition-opacity">
-                                PRAGMA<span className="text-xs lowercase text-zinc-400 font-medium tracking-normal">.investments</span>
+                            <span className="text-[15px] font-semibold tracking-tight text-[var(--pv2-ink-strong)] flex items-baseline gap-0.5 whitespace-nowrap group-hover/logo:opacity-80 transition-opacity">
+                                PRAGMA<span className="text-xs lowercase text-[var(--pv2-muted)] font-normal tracking-normal">.investments</span>
                             </span>
                         )}
                     </Link>
 
                     {isDrawer ? (
                         <DialogPrimitive.Close
-                            className="flex items-center justify-center w-11 h-11 -mr-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition-colors"
+                            className="flex items-center justify-center w-11 h-11 -mr-2 rounded-lg text-[var(--pv2-muted)] hover:text-[var(--pv2-ink-strong)] hover:bg-white/10 transition-colors"
                             aria-label="Cerrar menú"
                         >
                             <X className="w-5 h-5" />
@@ -135,7 +135,7 @@ function NavContent({ isCollapsed, isDrawer = false, onNavigate, navGroups, path
                     ) : (
                         <button
                             onClick={onToggleCollapse}
-                            className={`touch-target flex items-center justify-center rounded-md text-zinc-400 hover:text-white hover:bg-white/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 shrink-0 ${isCollapsed ? 'w-8 h-8 mt-2 mx-auto' : 'w-8 h-8'}`}
+                            className={`touch-target flex items-center justify-center rounded-md text-[var(--pv2-muted)] hover:text-[var(--pv2-ink-strong)] hover:bg-white/[0.06] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 shrink-0 ${isCollapsed ? 'w-8 h-8 mt-2 mx-auto' : 'w-8 h-8'}`}
                             aria-label={isCollapsed ? 'Expandir panel' : 'Contraer panel'}
                             aria-expanded={!isCollapsed}
                             title={isCollapsed ? 'Expandir panel' : 'Contraer panel'}
@@ -145,7 +145,7 @@ function NavContent({ isCollapsed, isDrawer = false, onNavigate, navGroups, path
                     )}
                 </div>
                 {!isCollapsed && (
-                    <p className="text-micro text-zinc-500 uppercase tracking-widest pl-10 mt-1">Capital Governance</p>
+                    <p className="text-[10px] pv2-mono text-[var(--pv2-faint)] uppercase tracking-[0.14em] pl-10 mt-1">Gobernanza de capital</p>
                 )}
             </div>
 
@@ -250,12 +250,12 @@ function NavContent({ isCollapsed, isDrawer = false, onNavigate, navGroups, path
                         href="/pricing"
                         onClick={onNavigate}
                         aria-label={isCollapsed ? `Pasar a PRO desde USD ${priceMonthlyUsd} por mes` : undefined}
-                        className={`flex items-center rounded-lg bg-emerald-950/50 border border-emerald-500/20 hover:border-emerald-500/40 hover:bg-emerald-950/70 transition-colors ${rowHeight} ${isCollapsed ? 'justify-center p-2' : 'gap-2 px-3 py-2'}`}
+                        className={`flex items-center rounded-lg bg-[#0e1712] border border-[rgba(22,193,114,0.28)] hover:border-[rgba(22,193,114,0.48)] transition-colors ${rowHeight} ${isCollapsed ? 'justify-center p-2' : 'gap-2 px-3 py-2'}`}
                     >
-                        <Crown className={`${isCollapsed ? 'w-4 h-4' : 'w-3.5 h-3.5'} text-emerald-400 shrink-0`} aria-hidden="true" />
+                        <Crown className={`${isCollapsed ? 'w-4 h-4' : 'w-3.5 h-3.5'} text-[#34d399] shrink-0`} aria-hidden="true" />
                         {!isCollapsed && (
-                            <span className="text-micro font-semibold text-emerald-300 leading-tight">
-                                Pasar a PRO · desde USD {priceMonthlyUsd}/mes
+                            <span className="text-micro font-medium text-[#d1fae5] leading-tight">
+                                Pasar a PRO · USD {priceMonthlyUsd}/mes
                             </span>
                         )}
                     </Link>
@@ -264,10 +264,10 @@ function NavContent({ isCollapsed, isDrawer = false, onNavigate, navGroups, path
             )}
 
             {/* Bottom section */}
-            <div className={`border-t border-white/5 ${isCollapsed ? 'p-1.5 space-y-1.5' : 'p-3 space-y-2'} ${isDrawer ? 'pb-[max(0.75rem,env(safe-area-inset-bottom))]' : ''}`}>
+            <div className={`border-t border-[var(--pv2-line)] ${isCollapsed ? 'p-1.5 space-y-1.5' : 'p-3 space-y-2'} ${isDrawer ? 'pb-[max(0.75rem,env(safe-area-inset-bottom))]' : ''}`}>
                 {!isCollapsed && (
                     <div className="px-1">
-                        <h3 className="text-micro uppercase tracking-widest text-zinc-400 font-bold mb-1.5">Mercado argentino</h3>
+                        <h3 className="text-[10px] pv2-mono uppercase tracking-[0.14em] text-[var(--pv2-faint)] mb-1.5">Mercado argentino</h3>
                         <DolarTicker />
                     </div>
                 )}
@@ -339,15 +339,15 @@ export function DashboardNav({ userEmail, isPro, isAdmin }: DashboardNavProps) {
 
             {/* Mobile header + drawer (Radix Dialog: focus trap, Escape, focus return, scroll lock) */}
             <DialogPrimitive.Root open={isOpen} onOpenChange={setIsOpen}>
-                <header className="md:hidden flex items-center justify-between px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] bg-app border-b border-white/5 sticky top-0 z-40">
+                <header className="md:hidden flex items-center justify-between px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] bg-[#080a09]/95 backdrop-blur-md border-b border-[var(--pv2-line)] sticky top-0 z-40">
                     <Link href="/" className="flex items-center gap-3 rounded-md hover:opacity-80 transition-opacity" aria-label="PRAGMA.investments — inicio">
                         <img src="/logo.svg" alt="" width={32} height={32} className="w-8 h-8 pointer-events-none select-none" draggable={false} />
-                        <span className="text-base font-bold text-white/90 leading-tight uppercase tracking-tighter flex items-baseline gap-0.5 whitespace-nowrap">
-                            PRAGMA<span className="text-xs lowercase text-zinc-400 font-medium">.investments</span>
+                        <span className="text-base font-semibold text-[var(--pv2-ink-strong)] leading-tight tracking-tight flex items-baseline gap-0.5 whitespace-nowrap">
+                            PRAGMA<span className="text-xs lowercase text-[var(--pv2-muted)] font-normal">.investments</span>
                         </span>
                     </Link>
                     <DialogPrimitive.Trigger
-                        className="min-w-11 min-h-11 flex items-center justify-center text-zinc-300 hover:text-white transition-colors border border-[var(--btn-border-default)] rounded-lg bg-[var(--btn-bg-default)] hover:bg-[var(--btn-bg-hover)] hover:border-[var(--btn-border-hover)] focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] active:scale-95"
+                        className="min-w-11 min-h-11 flex items-center justify-center text-[var(--pv2-ink)] hover:text-[var(--pv2-ink-strong)] transition-colors border border-[var(--pv2-line-strong)] rounded-lg bg-white/[0.03] hover:bg-white/[0.06] focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] active:scale-95"
                         aria-label="Abrir menú"
                     >
                         <Menu className="w-6 h-6" aria-hidden="true" />

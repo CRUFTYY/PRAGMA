@@ -1,6 +1,6 @@
 ﻿import { Metadata } from 'next'
 import Link from 'next/link'
-import { comparativas as comparativasData } from './[slug]/page'
+import { comparativas as comparativasData } from '@/lib/comparativas-data'
 import { AmbientGlow } from '@/components/ui/ambient-glow'
 
 export const metadata: Metadata = {

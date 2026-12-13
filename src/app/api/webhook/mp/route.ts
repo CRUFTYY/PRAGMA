@@ -13,14 +13,16 @@ function maskId(id: string): string { return id ? `${id.slice(0, 8)}…` : 'N/A'
 // Cliente administrativo: usa service_role key si está disponible (bypasea RLS),
 // si no cae en ANON key con advertencia. Configurar SUPABASE_SERVICE_ROLE_KEY
 // en Supabase Dashboard → Settings → API → service_role para hardening máximo.
-const supabaseAdminKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    console.warn('[Webhook MP] SUPABASE_SERVICE_ROLE_KEY no configurada. Usando ANON key — asegurate de que RLS permita updates en profiles desde este contexto.')
+function getSupabaseAdmin() {
+    const supabaseAdminKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+    if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
+        console.warn('[Webhook MP] SUPABASE_SERVICE_ROLE_KEY no configurada. Usando ANON key — asegurate de que RLS permita updates en profiles desde este contexto.')
+    }
+    return createClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        supabaseAdminKey
+    )
 }
-const supabaseAdmin = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    supabaseAdminKey
-)
 
 const client = new MercadoPagoConfig({ accessToken: process.env.MERCADOPAGO_ACCESS_TOKEN || '' })
 
@@ -136,7 +138,7 @@ export async function POST(req: Request) {
                     expiresAt.setMonth(expiresAt.getMonth() + subscriptionFrequencyMonths)
                     console.log(`Webhook: PRO expires +${subscriptionFrequencyMonths}m → ${expiresAt.toISOString()}`)
 
-                    const { error: updateError } = await supabaseAdmin
+                    const { error: updateError } = await getSupabaseAdmin()
                         .from('profiles')
                         .update({
                             is_pro: true,
@@ -195,7 +197,7 @@ export async function POST(req: Request) {
                     return new NextResponse('OK', { status: 200 })
                 }
 
-                const { error: updateError } = await supabaseAdmin
+                const { error: updateError } = await getSupabaseAdmin()
                     .from('profiles')
                     .update({ is_pro: true })
                     .eq('id', userId)

@@ -2,12 +2,10 @@ import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { cache } from 'react'
 
-export const createClient = cache(async () => {
-    const cookieStore = await cookies()
-
+function buildServerClient(supabaseUrl: string, supabaseAnonKey: string, cookieStore: Awaited<ReturnType<typeof cookies>>) {
     return createServerClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL!,
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+        supabaseUrl,
+        supabaseAnonKey,
         {
             global: {
                 fetch: (url, options) => {
@@ -36,4 +34,21 @@ export const createClient = cache(async () => {
             },
         }
     )
+}
+
+export const createClient = cache(async () => {
+    const cookieStore = await cookies()
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+
+    if (supabaseUrl && supabaseAnonKey) {
+        return buildServerClient(supabaseUrl, supabaseAnonKey, cookieStore)
+    }
+
+    // Fail-closed sin throw en build/preview local cuando faltan variables Supabase.
+    return {
+        auth: {
+            getUser: async () => ({ data: { user: null }, error: null }),
+        },
+    } as unknown as ReturnType<typeof buildServerClient>
 })

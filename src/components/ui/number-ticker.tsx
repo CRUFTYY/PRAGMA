@@ -127,7 +127,15 @@ export function NumberTicker({ value, currency, isPrivacy, decimals = 0, classNa
     }, [formatted, hasHydrated, isPrivacy, updateDisplay])
 
     if (isPrivacy) {
-        return <span className={className}>••••••</span>
+        return (
+            <span
+                aria-label="Valor oculto por modo privacidad"
+                className={`inline-block blur-[6px] opacity-65 select-none pointer-events-none transition-[filter,opacity] duration-200 ${className || ''}`}
+                style={{ fontVariantNumeric: 'tabular-nums' }}
+            >
+                <span aria-hidden="true">{formatted}</span>
+            </span>
+        )
     }
 
     if (!hasHydrated || displayChars.length === 0) {

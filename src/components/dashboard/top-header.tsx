@@ -3,6 +3,7 @@
 import { createClient } from '@/lib/supabase'
 import { useEffect, useState, useRef, useMemo, useCallback } from 'react'
 import { Plus, ChevronDown, Check, Briefcase, Eye, EyeOff, Bell, Download, Settings, FileSpreadsheet, FileJson, FileText, Wallet, Loader2 } from 'lucide-react'
+import { PrivacyMask } from '@/components/ui/privacy-mask'
 import { LimelightNav } from '@/components/ui/limelight-nav'
 import Link from 'next/link'
 import { Database } from '@/lib/database.types'
@@ -286,8 +287,6 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, in
     const activePortfolioName = activeId ? portfolios.find(p => p.id === activeId)?.name || 'Cargando…' : 'Todas las cuentas'
 
     const formatValue = useCallback((val: number) => {
-        if (privacyMode) return '••••••'
-        // Format with compact notation for cleaner display
         const absVal = Math.max(0, val)
         return new Intl.NumberFormat('en-US', {
             style: 'currency',
@@ -295,34 +294,38 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, in
             minimumFractionDigits: absVal >= 1000 ? 0 : 2,
             maximumFractionDigits: absVal >= 1000 ? 0 : 2,
         }).format(absVal)
-    }, [privacyMode])
+    }, [])
 
     // Total across all portfolios
     const globalTotal = useMemo(() => {
         return Object.values(portfolioTotals).reduce((sum, v) => sum + v, 0)
     }, [portfolioTotals])
 
+    const mepVenta = dolarRates?.bolsa?.venta ?? dolarRates?.mep?.venta
+    const cclVenta = dolarRates?.contadoconliqui?.venta ?? dolarRates?.ccl?.venta
+    const blueVenta = dolarRates?.blue?.venta
+
     return (
         <>
-            <div className="sticky top-0 z-40 bg-[var(--app-bg)]/80 backdrop-blur-lg border-b border-white/[0.04] px-4 md:px-8 py-3 w-full flex items-center justify-between">
+            <div className="sticky top-0 z-40 bg-[#080a09]/88 backdrop-blur-lg border-b border-[var(--pv2-line)] px-4 md:px-8 py-3 w-full flex items-center justify-between gap-4">
                 {/* Left: Portfolio Dropdown */}
                 <div className="relative" ref={dropdownRef}>
                     <button 
                         onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                         aria-expanded={isDropdownOpen}
                         aria-haspopup="true"
-                        className="flex items-center gap-2.5 px-3 py-1.5 min-h-[44px] focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] rounded-lg hover:bg-white/[0.02] transition-colors border border-transparent hover:border-white/5 active:scale-[0.98]"
+                        className="flex items-center gap-2.5 px-3 py-1.5 min-h-[44px] focus-visible:outline-none focus-visible:shadow-[var(--btn-focus-ring)] rounded-lg hover:bg-white/[0.03] transition-colors border border-transparent hover:border-[var(--pv2-line)] active:scale-[0.98]"
                     >
-                        <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0 border border-emerald-500/20">
+                        <div className="w-8 h-8 rounded-lg bg-[#0e1712] text-[#34d399] flex items-center justify-center shrink-0 border border-[rgba(22,193,114,0.24)]">
                             <Wallet className="w-4 h-4" />
                         </div>
                         <div className="flex flex-col items-start gap-0.5 min-w-0 max-w-[150px] md:max-w-xs">
-                            <span className="text-sm font-bold text-white tracking-tight truncate w-full flex items-center gap-1.5">
+                            <span className="text-sm font-semibold text-[var(--pv2-ink-strong)] tracking-tight truncate w-full flex items-center gap-1.5">
                                 {activePortfolioName}
-                                <ChevronDown className={`w-3.5 h-3.5 text-zinc-500 shrink-0 transition-transform duration-200 ${isDropdownOpen ? 'rotate-180' : ''}`} />
+                                <ChevronDown className={`w-3.5 h-3.5 text-[var(--pv2-muted)] shrink-0 transition-transform duration-200 ${isDropdownOpen ? 'rotate-180' : ''}`} />
                             </span>
                             {assetClass && (
-                                <span className="text-micro uppercase font-bold text-zinc-500 tracking-wider">Filtrado: {assetClass}</span>
+                                <span className="text-[10px] pv2-mono uppercase text-[var(--pv2-faint)] tracking-wider">Filtrado: {assetClass}</span>
                             )}
                         </div>
                     </button>
@@ -334,11 +337,11 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, in
                                 animate={{ opacity: 1, y: 0, scale: 1 }}
                                 exit={{ opacity: 0, y: 8, scale: 0.96 }}
                                 transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                                className="absolute left-0 top-[calc(100%+8px)] w-72 bg-surface border border-white/[0.08] rounded-2xl shadow-[0_24px_80px_-12px_rgba(0,0,0,0.8)] overflow-hidden z-50 flex flex-col"
+                                className="absolute left-0 top-[calc(100%+8px)] w-72 bg-[#101312] border border-[var(--pv2-line-strong)] rounded-2xl shadow-[0_24px_80px_-12px_rgba(0,0,0,0.85)] overflow-hidden z-50 flex flex-col"
                             >
                                 {/* ── SELECT PORTFOLIO ─────────────────── */}
                                 <div className="px-4 pt-4 pb-1">
-                                    <h4 className="text-micro font-bold uppercase tracking-[0.15em] text-zinc-500">Seleccionar portafolio</h4>
+                                    <h4 className="text-[10px] pv2-mono uppercase tracking-[0.15em] text-[var(--pv2-faint)]">Seleccionar portafolio</h4>
                                 </div>
 
                                 <div className="px-2 pb-2 space-y-0.5">
@@ -349,15 +352,15 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, in
                                         whileTap={{ scale: 0.97 }}
                                         className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl transition duration-150 group ${!activeId ? 'bg-white/[0.05]' : 'hover:bg-white/[0.03]'}`}
                                     >
-                                        <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition duration-200 ${!activeId ? 'border-emerald-500 bg-emerald-500' : 'border-zinc-700 group-hover:border-zinc-500'}`}>
-                                            {!activeId && <Check className="w-3 h-3 text-black" strokeWidth={3} />}
+                                        <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition duration-200 ${!activeId ? 'border-[#16c172] bg-[#16c172]' : 'border-zinc-700 group-hover:border-zinc-500'}`}>
+                                            {!activeId && <Check className="w-3 h-3 text-[#080a09]" strokeWidth={3} />}
                                         </div>
                                         <div className="flex flex-col items-start min-w-0 flex-1">
-                                            <span className={`text-sm font-semibold text-left transition-colors ${!activeId ? 'text-white' : 'text-zinc-300 group-hover:text-white'}`}>
+                                            <span className={`text-sm font-semibold text-left transition-colors ${!activeId ? 'text-[var(--pv2-ink-strong)]' : 'text-[var(--pv2-ink)] group-hover:text-[var(--pv2-ink-strong)]'}`}>
                                                 Todas las cuentas
                                             </span>
-                                            <span className={`text-xs font-mono transition-colors ${!activeId ? 'text-emerald-400/80' : 'text-zinc-500 group-hover:text-zinc-400'}`}>
-                                                {formatValue(globalTotal)}
+                                            <span className={`text-xs pv2-mono tabular-nums transition-colors ${!activeId ? 'text-[#34d399]' : 'text-[var(--pv2-muted)]'}`}>
+                                                <PrivacyMask value={formatValue(globalTotal)} />
                                             </span>
                                         </div>
                                     </m.button>
@@ -373,15 +376,15 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, in
                                                 whileTap={{ scale: 0.97 }}
                                                 className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl transition duration-150 group ${isActive ? 'bg-white/[0.05]' : 'hover:bg-white/[0.03]'}`}
                                             >
-                                                <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition duration-200 ${isActive ? 'border-emerald-500 bg-emerald-500' : 'border-zinc-700 group-hover:border-zinc-500'}`}>
-                                                    {isActive && <Check className="w-3 h-3 text-black" strokeWidth={3} />}
+                                                <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition duration-200 ${isActive ? 'border-[#16c172] bg-[#16c172]' : 'border-zinc-700 group-hover:border-zinc-500'}`}>
+                                                    {isActive && <Check className="w-3 h-3 text-[#080a09]" strokeWidth={3} />}
                                                 </div>
                                                 <div className="flex flex-col items-start min-w-0 flex-1">
-                                                    <span className={`text-sm font-semibold truncate w-full text-left transition-colors ${isActive ? 'text-white' : 'text-zinc-300 group-hover:text-white'}`}>
+                                                    <span className={`text-sm font-semibold truncate w-full text-left transition-colors ${isActive ? 'text-[var(--pv2-ink-strong)]' : 'text-[var(--pv2-ink)] group-hover:text-[var(--pv2-ink-strong)]'}`}>
                                                         {p.name}
                                                     </span>
-                                                    <span className={`text-xs font-mono transition-colors ${isActive ? 'text-emerald-400/80' : 'text-zinc-500 group-hover:text-zinc-400'}`}>
-                                                        {formatValue(total)}
+                                                    <span className={`text-xs pv2-mono tabular-nums transition-colors ${isActive ? 'text-[#34d399]' : 'text-[var(--pv2-muted)]'}`}>
+                                                        <PrivacyMask value={formatValue(total)} />
                                                     </span>
                                                 </div>
                                             </m.button>
@@ -428,6 +431,15 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, in
                         )}
                     </AnimatePresence>
                 </div>
+
+                {/* Center: Live Argentine Dollar Strip */}
+                {(mepVenta || cclVenta || blueVenta) && (
+                    <div className="hidden xl:flex items-center gap-4 text-[11px] pv2-mono text-[var(--pv2-faint)] tabular-nums">
+                        {mepVenta ? <span>MEP <strong className="text-[var(--pv2-ink)] font-medium">${Math.round(mepVenta).toLocaleString('es-AR')}</strong></span> : null}
+                        {cclVenta ? <span>CCL <strong className="text-[var(--pv2-ink)] font-medium">${Math.round(cclVenta).toLocaleString('es-AR')}</strong></span> : null}
+                        {blueVenta ? <span>Blue <strong className="text-[var(--pv2-ink)] font-medium">${Math.round(blueVenta).toLocaleString('es-AR')}</strong></span> : null}
+                    </div>
+                )}
 
                 {/* Right: Actions */}
                 <div className="flex items-center md:gap-3 relative">
@@ -587,7 +599,7 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, in
                         id="tour-add-transaction"
                         onClick={() => setIsModalOpen(true)}
                         aria-label="Nueva operación"
-                        className="flex items-center gap-2 bg-white text-black px-3 md:px-4 min-h-11 min-w-11 justify-center rounded-lg font-bold text-xs md:text-sm hover:bg-zinc-200 active:scale-[0.98] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+                        className="flex items-center gap-2 bg-[#f8faf8] text-[#080a09] px-3.5 md:px-4 min-h-11 min-w-11 justify-center rounded-full font-semibold text-xs md:text-sm hover:bg-[#e7ece9] active:scale-[0.98] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                     >
                         <Plus className="w-4 h-4 md:w-5 md:h-5" aria-hidden="true" />
                         <span className="hidden sm:inline">Operación</span>

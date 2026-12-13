@@ -69,7 +69,7 @@ import {
 } from './demo-data'
 import { getDashStressDataset, type DemoStressMode } from './demo-stress-data'
 
-type DashRoute =
+export type DashRoute =
     | 'resumen'
     | 'cartera'
     | 'deep-ar'
@@ -258,11 +258,19 @@ const CHART_STYLE = {
 
 interface DashMockV2Props {
     initialStressMode?: DemoStressMode
+    initialRoute?: DashRoute
+    liveDolarRates?: ReadonlyArray<{ name: string; sell: number }>
+    isLiveRates?: boolean
 }
 
-export default function DashMockV2({ initialStressMode = 'demo' }: DashMockV2Props) {
+export default function DashMockV2({
+    initialStressMode = 'demo',
+    initialRoute = 'resumen',
+    liveDolarRates,
+    isLiveRates = false,
+}: DashMockV2Props) {
     const initialDataset = useMemo(() => getDashStressDataset(initialStressMode), [initialStressMode])
-    const [route, setRoute] = useState<DashRoute>('resumen')
+    const [route, setRoute] = useState<DashRoute>(initialRoute)
     const [carteraTab, setCarteraTab] = useState<'posiciones' | 'heatmap' | 'historial'>('posiciones')
     const [holdingsView, setHoldingsView] = useState<'visual' | 'table'>('visual')
     const [hoveredClass, setHoveredClass] = useState<DemoAssetClass | null>(null)
@@ -419,17 +427,24 @@ export default function DashMockV2({ initialStressMode = 'demo' }: DashMockV2Pro
     const [opError, setOpError] = useState<string | null>(null)
 
     const simActive = shockCedears !== 0 || shockBonds !== 0 || shockCrypto !== 0 || shockMepDeval !== 0
-
-    const portfolio = useMemo(
-        () =>
-            computeDemoPortfolio(positions, {
-                cedearsPct: shockCedears,
-                bondsPct: shockBonds,
-                cryptoPct: shockCrypto,
-                mepDevalPct: shockMepDeval,
-            }),
-        [positions, shockCedears, shockBonds, shockCrypto, shockMepDeval],
+    const activeDolarRates = useMemo(
+        () => (liveDolarRates && liveDolarRates.length > 0 ? liveDolarRates : DEMO_DOLAR_RATES),
+        [liveDolarRates],
     )
+    const baseMepRate = activeDolarRates.find((d) => d.name === 'MEP')?.sell ?? 1185
+    const baseCclRate = activeDolarRates.find((d) => d.name === 'CCL')?.sell ?? 1212
+
+    const portfolio = useMemo(() => {
+        const res = computeDemoPortfolio(positions, {
+            cedearsPct: shockCedears,
+            bondsPct: shockBonds,
+            cryptoPct: shockCrypto,
+            mepDevalPct: shockMepDeval,
+        })
+        const mepMultiplier = new Decimal(1).plus(new Decimal(shockMepDeval).div(100))
+        const effectiveMepRate = new Decimal(baseMepRate).times(mepMultiplier).toDecimalPlaces(0).toNumber()
+        return { ...res, effectiveMepRate }
+    }, [positions, shockCedears, shockBonds, shockCrypto, shockMepDeval, baseMepRate])
 
     const convert = useCallback(
         (usd: number) =>
@@ -612,7 +627,7 @@ export default function DashMockV2({ initialStressMode = 'demo' }: DashMockV2Pro
         DEMO_CEDEAR_ARBITRAGE.find((c) => c.symbol === selectedArbitrageSymbol) ?? DEMO_CEDEAR_ARBITRAGE[0]
 
     const arbitrageCalc = useMemo(() => {
-        const refCcl = new Decimal(DEMO_DOLAR_RATES.find((d) => d.name === 'CCL')?.sell ?? 1212)
+        const refCcl = new Decimal(baseCclRate)
         const impliedCcl = new Decimal(customArsPrice)
             .times(selectedCedear.ratio)
             .div(selectedCedear.underlyingUsd)
@@ -622,7 +637,7 @@ export default function DashMockV2({ initialStressMode = 'demo' }: DashMockV2Pro
             impliedCcl: impliedCcl.toDecimalPlaces(1).toNumber(),
             spreadPct: spreadPct.toDecimalPlaces(2).toNumber(),
         }
-    }, [customArsPrice, selectedCedear])
+    }, [customArsPrice, selectedCedear, baseCclRate])
 
     const totalAnnualDividendsUsd = useMemo(
         () =>
@@ -908,7 +923,7 @@ export default function DashMockV2({ initialStressMode = 'demo' }: DashMockV2Pro
                                     : 'h-16 px-5 items-center justify-between'
                             }`}
                         >
-                            <PreviewLink href="/preview-v2" className="flex items-center gap-2.5 overflow-hidden">
+                            <PreviewLink href="/" className="flex items-center gap-2.5 overflow-hidden">
                                 <Image
                                     src="/logo.svg"
                                     alt=""
@@ -1039,7 +1054,7 @@ export default function DashMockV2({ initialStressMode = 'demo' }: DashMockV2Pro
 
                             <div className="pt-2 border-t border-[var(--pv2-line)] flex items-center justify-between gap-2">
                                 <PreviewLink
-                                    href="/preview-v2"
+                                    href="/"
                                     className="text-xs text-[var(--pv2-muted)] hover:text-[var(--pv2-ink-strong)] transition-colors"
                                 >
                                     Volver a la portada
@@ -1060,7 +1075,7 @@ export default function DashMockV2({ initialStressMode = 'demo' }: DashMockV2Pro
                         <div className="lg:hidden h-16 px-2.5 flex items-center justify-between gap-1.5">
                             <div className="flex items-center gap-1.5 min-w-0 flex-1">
                                 <PreviewLink
-                                    href="/preview-v2"
+                                    href="/"
                                     aria-label="Volver a portada PRAGMA"
                                     className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 hover:bg-white/[0.04] transition-colors"
                                 >
@@ -1161,16 +1176,16 @@ export default function DashMockV2({ initialStressMode = 'demo' }: DashMockV2Pro
                         <div className="hidden lg:flex px-7 lg:px-8 py-3 flex-wrap items-center justify-between gap-3">
                             <div className="flex items-center gap-3 min-w-0">
                                 <div className="hidden xl:flex items-center gap-4 text-xs">
-                                    {DEMO_DOLAR_RATES.slice(0, 4).map((r) => (
+                                    {activeDolarRates.slice(0, 4).map((r) => (
                                         <span key={r.name} className="text-[var(--pv2-muted)]">
                                             {r.name}{' '}
                                             <strong className="pv2-mono font-semibold text-[var(--pv2-ink-strong)]">
-                                                ${r.sell.toLocaleString('es-AR')}
+                                                ${Math.round(r.sell).toLocaleString('es-AR')}
                                             </strong>
                                         </span>
                                     ))}
                                     <span className="text-[11px] text-[var(--pv2-faint)]">
-                                        Ref. demo
+                                        {isLiveRates ? 'Dólar en vivo' : 'Ref. demo'}
                                     </span>
                                 </div>
                                 <div className="xl:hidden text-xs text-[var(--pv2-muted)] truncate">
@@ -1180,7 +1195,7 @@ export default function DashMockV2({ initialStressMode = 'demo' }: DashMockV2Pro
                                     </strong>
                                     {' / CCL '}
                                     <strong className="pv2-mono text-[var(--pv2-ink-strong)]">
-                                        $1.212
+                                        ${Math.round(baseCclRate).toLocaleString('es-AR')}
                                     </strong>
                                 </div>
                                 {simActive && (

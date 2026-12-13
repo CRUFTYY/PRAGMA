@@ -1,6 +1,6 @@
 import { MetadataRoute } from 'next'
-import { posts } from './(marketing)/blog/[slug]/page'
-import { comparativas } from './(marketing)/comparativas/[slug]/page'
+import { posts } from '@/lib/blog-posts'
+import { comparativas } from '@/lib/comparativas-data'
 import { LEGAL_DOCS } from '@/lib/legal/registry'
 
 export default function sitemap(): MetadataRoute.Sitemap {

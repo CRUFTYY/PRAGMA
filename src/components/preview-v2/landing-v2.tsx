@@ -1,11 +1,11 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import Image from 'next/image'
 import Decimal from 'decimal.js'
 import NumberFlow from '@number-flow/react'
 import { AnimatePresence, m, useReducedMotion, useScroll, useTransform } from 'framer-motion'
-import { Check, Eye, EyeOff, Lock, Menu, Plus, X } from 'lucide-react'
+import { Check, Eye, EyeOff, Lock, Plus } from 'lucide-react'
 import {
     Area,
     CartesianGrid,
@@ -28,8 +28,10 @@ import { ArtcraftRulerRail, type RulerChapter } from './artcraft-ruler-rail'
 import { CinematicArtCurtain } from './cinematic-art-curtain'
 import { PreviewLink } from './page-transition'
 import { PragmaMetallicCard } from './pragma-metallic-card'
+import { PushDownDrawer } from './push-down-drawer'
 import { smoothScrollToId } from './smooth-scroll'
 import { SpotlightCard } from './spotlight-card'
+import type { LiveLandingMarketData } from '@/lib/live-landing-market'
 import {
     DEMO_BACKTEST_1Y,
     DEMO_DOLAR_RATES,
@@ -48,6 +50,8 @@ interface LandingV2Props {
         priceQuarterlyUsd: number
         quarterlyDiscountPct: number
     }
+    liveMarket?: LiveLandingMarketData
+    footer?: ReactNode
 }
 
 type HeroRange = '1M' | '3M' | '1A'
@@ -276,13 +280,17 @@ function ScenarioRangeBar({
     )
 }
 
-export default function LandingV2({ pricing }: LandingV2Props) {
+export default function LandingV2({ pricing, liveMarket, footer }: LandingV2Props) {
     const pageRef = useRef<HTMLDivElement>(null)
     const heroSectionRef = useRef<HTMLElement>(null)
     const horizonCtaRef = useRef<HTMLDivElement>(null)
     const topProgressRef = useRef<HTMLDivElement>(null)
     const splitDriftLeftRef = useRef<HTMLDivElement>(null)
     const splitDriftRightRef = useRef<HTMLDivElement>(null)
+    const headerRef = useRef<HTMLElement>(null)
+    const menuButtonRef = useRef<HTMLButtonElement>(null)
+    const drawerPanelRef = useRef<HTMLDivElement>(null)
+    const closeTimerRef = useRef<number | null>(null)
 
     const shouldReduceMotion = useReducedMotion()
 
@@ -299,21 +307,122 @@ export default function LandingV2({ pricing }: LandingV2Props) {
 
     const [isQuarterly, setIsQuarterly] = useState(true)
     const [openFaq, setOpenFaq] = useState<number | null>(null)
-    const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+    const [menuOpen, setMenuOpen] = useState(false)
+    const [drawerRendered, setDrawerRendered] = useState(false)
+    const [drawerExpanded, setDrawerExpanded] = useState(false)
+    const [drawerTopOffset, setDrawerTopOffset] = useState(100)
+    const [drawerHeight, setDrawerHeight] = useState(0)
+
+    const syncHeaderBottom = useCallback(() => {
+        const rect = headerRef.current?.getBoundingClientRect()
+        if (!rect) return
+        setDrawerTopOffset(Math.max(0, Math.round(rect.bottom)))
+    }, [])
+
+    const closeMenu = useCallback(
+        (opts?: { restoreFocus?: boolean }) => {
+            setMenuOpen(false)
+            setDrawerExpanded(false)
+            if (closeTimerRef.current !== null) {
+                window.clearTimeout(closeTimerRef.current)
+            }
+            const isLite =
+                shouldReduceMotion || document.documentElement.dataset.perf === 'lite'
+            closeTimerRef.current = window.setTimeout(
+                () => {
+                    closeTimerRef.current = null
+                    setDrawerRendered(false)
+                },
+                isLite ? 220 : 480,
+            )
+            if (opts?.restoreFocus) {
+                window.requestAnimationFrame(() => {
+                    menuButtonRef.current?.focus({ preventScroll: true })
+                })
+            }
+        },
+        [shouldReduceMotion],
+    )
+
+    const openMenu = useCallback(() => {
+        if (closeTimerRef.current !== null) {
+            window.clearTimeout(closeTimerRef.current)
+            closeTimerRef.current = null
+        }
+        syncHeaderBottom()
+        setDrawerRendered(true)
+        setMenuOpen(true)
+    }, [syncHeaderBottom])
+
+    const toggleMenu = useCallback(() => {
+        if (menuOpen) {
+            closeMenu({ restoreFocus: true })
+        } else {
+            openMenu()
+        }
+    }, [menuOpen, closeMenu, openMenu])
+
+    const handleDrawerNavigateSection = useCallback(
+        (sectionId: string) => {
+            closeMenu({ restoreFocus: false })
+            smoothScrollToId(sectionId)
+        },
+        [closeMenu],
+    )
+
+    useLayoutEffect(() => {
+        if (!drawerRendered) return
+        const panel = drawerPanelRef.current
+        if (!panel) return
+
+        const measure = () => {
+            const nextH = panel.offsetHeight
+            if (nextH > 0) setDrawerHeight(nextH)
+            syncHeaderBottom()
+        }
+        measure()
+
+        if (typeof ResizeObserver === 'undefined') return
+        const ro = new ResizeObserver(measure)
+        ro.observe(panel)
+        return () => ro.disconnect()
+    }, [drawerRendered, syncHeaderBottom])
 
     useEffect(() => {
-        if (!mobileMenuOpen) return
-        const prevOverflow = document.body.style.overflow
-        document.body.style.overflow = 'hidden'
+        if (!menuOpen || !drawerRendered) return
+        const raf = window.requestAnimationFrame(() => {
+            setDrawerExpanded(true)
+        })
         const onKeyDown = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') setMobileMenuOpen(false)
+            if (e.key === 'Escape') closeMenu({ restoreFocus: true })
+        }
+        let scrollRaf = 0
+        const onScrollOrResize = () => {
+            if (scrollRaf) return
+            scrollRaf = window.requestAnimationFrame(() => {
+                scrollRaf = 0
+                syncHeaderBottom()
+            })
         }
         window.addEventListener('keydown', onKeyDown)
+        window.addEventListener('scroll', onScrollOrResize, { passive: true })
+        window.addEventListener('resize', onScrollOrResize, { passive: true })
         return () => {
-            document.body.style.overflow = prevOverflow
+            window.cancelAnimationFrame(raf)
+            if (scrollRaf) window.cancelAnimationFrame(scrollRaf)
             window.removeEventListener('keydown', onKeyDown)
+            window.removeEventListener('scroll', onScrollOrResize)
+            window.removeEventListener('resize', onScrollOrResize)
         }
-    }, [mobileMenuOpen])
+    }, [menuOpen, drawerRendered, closeMenu, syncHeaderBottom])
+
+    useEffect(() => {
+        return () => {
+            if (closeTimerRef.current !== null) {
+                window.clearTimeout(closeTimerRef.current)
+            }
+        }
+    }, [])
 
     // Scroll choreography: Parallax hero backdrop + 3D portfolio card un-tilt
     const { scrollYProgress: heroScrollProgress } = useScroll({
@@ -353,13 +462,33 @@ export default function LandingV2({ pricing }: LandingV2Props) {
         [shockCedears, shockBonds, shockCrypto, shockMepDeval],
     )
 
+    const liveMepRate = liveMarket?.mepRate ?? DEMO_MEP_RATE
+    const liveCriptoRate = liveMarket?.criptoRate ?? liveMepRate
+    const liveDolarRates = liveMarket?.dolarRates ?? DEMO_DOLAR_RATES
+
+    const tickerItems = useMemo(() => {
+        if (!liveMarket) return TICKER_ITEMS
+        return [
+            { label: 'DÓLAR MEP', value: `$${liveMarket.mepRate.toLocaleString('es-AR')}`, tone: 'neutral' as const },
+            { label: 'DÓLAR CCL', value: `$${liveMarket.cclRate.toLocaleString('es-AR')}`, tone: 'neutral' as const },
+            { label: 'DÓLAR BLUE', value: `$${liveMarket.blueRate.toLocaleString('es-AR')}`, tone: 'neutral' as const },
+            { label: 'AL30D', value: `US$ ${liveMarket.quotes.al30d.toFixed(2).replace('.', ',')}`, tone: 'pos' as const },
+            { label: 'GD30D', value: `US$ ${liveMarket.quotes.gd30d.toFixed(2).replace('.', ',')}`, tone: 'pos' as const },
+            { label: 'SPY (CEDEAR)', value: `US$ ${liveMarket.quotes.spy.toLocaleString('es-AR')}`, tone: 'pos' as const },
+            { label: 'BTC / USD', value: `US$ ${liveMarket.quotes.btc.toLocaleString('es-AR')}`, tone: 'pos' as const },
+            { label: 'NVDA (CEDEAR)', value: `US$ ${liveMarket.quotes.nvda.toLocaleString('es-AR')}`, tone: 'neutral' as const },
+        ]
+    }, [liveMarket])
+
     const stressDelta = useMemo(() => {
         const diff = new Decimal(stressedPortfolio.netWorthUsd).minus(basePortfolio.netWorthUsd)
         const pct = basePortfolio.netWorthUsd > 0
             ? diff.div(basePortfolio.netWorthUsd).times(100).toDecimalPlaces(1).toNumber()
             : 0
+        const mepMult = new Decimal(1).plus(new Decimal(shockMepDeval).div(100))
+        const effectiveMep = new Decimal(liveMepRate).times(mepMult)
         const projectedArs = new Decimal(stressedPortfolio.netWorthUsd)
-            .times(stressedPortfolio.effectiveMepRate)
+            .times(effectiveMep)
             .toDecimalPlaces(0)
             .toNumber()
         return {
@@ -367,7 +496,7 @@ export default function LandingV2({ pricing }: LandingV2Props) {
             deltaPct: pct,
             projectedArs,
         }
-    }, [basePortfolio.netWorthUsd, stressedPortfolio.netWorthUsd, stressedPortfolio.effectiveMepRate])
+    }, [basePortfolio.netWorthUsd, stressedPortfolio.netWorthUsd, shockMepDeval, liveMepRate])
 
     const heroStressedPortfolio = useMemo(
         () =>
@@ -381,7 +510,9 @@ export default function LandingV2({ pricing }: LandingV2Props) {
     )
 
     const activeHeroPortfolio = heroStressOn ? heroStressedPortfolio : basePortfolio
-    const activeHeroMepRate = heroStressOn ? activeHeroPortfolio.effectiveMepRate : DEMO_MEP_RATE
+    const activeHeroMepRate = heroStressOn
+        ? new Decimal(liveMepRate).times(1.3).toDecimalPlaces(0).toNumber()
+        : liveMepRate
 
     const heroAmount = useMemo(
         () =>
@@ -424,7 +555,13 @@ export default function LandingV2({ pricing }: LandingV2Props) {
     const bondRows = useMemo(
         () =>
             ARGENTINE_SOVEREIGN_BONDS.map((bond) => {
-                const price = MOCK_BOND_PRICES[bond.symbol] ?? 58.0
+                const livePrice =
+                    bond.symbol === 'AL30'
+                        ? liveMarket?.quotes.al30d
+                        : bond.symbol === 'GD30'
+                          ? liveMarket?.quotes.gd30d
+                          : undefined
+                const price = livePrice ?? MOCK_BOND_PRICES[bond.symbol] ?? 58.0
                 return {
                     symbol: bond.symbol,
                     law: bond.law === 'NY' ? 'Ley NY' : 'Ley AR',
@@ -433,7 +570,7 @@ export default function LandingV2({ pricing }: LandingV2Props) {
                     tir: estimateTIR(price, bond),
                 }
             }),
-        [],
+        [liveMarket],
     )
 
     const leakProjection10Y = useMemo(() => {
@@ -471,8 +608,8 @@ export default function LandingV2({ pricing }: LandingV2Props) {
 
     const proArsEstimate = useMemo(() => {
         const totalUsd = isQuarterly ? pricing.priceQuarterlyUsd : pricing.priceMonthlyUsd
-        return new Decimal(totalUsd).times(DEMO_MEP_RATE).toDecimalPlaces(0).toNumber()
-    }, [isQuarterly, pricing.priceMonthlyUsd, pricing.priceQuarterlyUsd])
+        return new Decimal(totalUsd).times(liveCriptoRate).toDecimalPlaces(0).toNumber()
+    }, [isQuarterly, pricing.priceMonthlyUsd, pricing.priceQuarterlyUsd, liveCriptoRate])
 
     const applyScenarioPreset = (target: { s: number; b: number; c: number; m: number }) => {
         setShockCedears(target.s)
@@ -542,7 +679,7 @@ export default function LandingV2({ pricing }: LandingV2Props) {
                 </div>
                 <div className="flex-1 overflow-hidden">
                     <div className="pv2-ticker-track items-center gap-8 px-6">
-                        {[...TICKER_ITEMS, ...TICKER_ITEMS].map((item, idx) => (
+                        {[...tickerItems, ...tickerItems].map((item, idx) => (
                             <span key={`${item.label}-${idx}`} className="inline-flex items-center gap-2 whitespace-nowrap">
                                 <span className="text-[11px] font-medium text-[var(--pv2-faint)]">{item.label}</span>
                                 <span
@@ -563,14 +700,14 @@ export default function LandingV2({ pricing }: LandingV2Props) {
             </div>
 
             {/* Header flotante de cristal ahumado */}
-            <header className="sticky top-0 z-30 h-16 bg-[#080a09]/82 backdrop-blur-xl backdrop-saturate-150 border-b border-[var(--pv2-line)] relative">
+            <header ref={headerRef} className="sticky top-0 z-40 h-16 bg-[#080a09]/88 backdrop-blur-xl backdrop-saturate-150 border-b border-[var(--pv2-line)] relative">
                 <div
                     ref={topProgressRef}
                     style={{ transform: 'scaleX(0)', transformOrigin: '0% 50%' }}
                     className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-[var(--pv2-accent)] will-change-transform pointer-events-none"
                 />
                 <div className="max-w-[1160px] mx-auto h-full px-3.5 sm:px-8 flex items-center justify-between gap-2 sm:gap-4">
-                    <PreviewLink href="/preview-v2" className="flex items-center gap-2 sm:gap-2.5 shrink-0 group">
+                    <PreviewLink href="/" className="flex items-center gap-2 sm:gap-2.5 shrink-0 group">
                         <Image
                             src="/logo.svg"
                             alt=""
@@ -610,7 +747,7 @@ export default function LandingV2({ pricing }: LandingV2Props) {
 
                     <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
                         <PreviewLink
-                            href="/preview-v2/dashmock"
+                            href="/dashmock"
                             className="text-xs font-medium hidden sm:inline-flex items-center px-3.5 py-2 rounded-full whitespace-nowrap text-[var(--pv2-muted)] hover:text-[var(--pv2-ink-strong)] hover:bg-white/[0.06] transition-[color,background-color,transform] duration-200 active:scale-[0.97]"
                         >
                             Demo
@@ -622,140 +759,69 @@ export default function LandingV2({ pricing }: LandingV2Props) {
                             Crear cuenta
                         </PreviewLink>
                         <button
+                            ref={menuButtonRef}
                             type="button"
-                            onClick={() => setMobileMenuOpen((v) => !v)}
-                            aria-expanded={mobileMenuOpen}
-                            aria-controls="pv2-mobile-menu"
-                            aria-label={mobileMenuOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'}
-                            className="lg:hidden w-11 h-11 rounded-full border border-[var(--pv2-line-strong)] bg-white/[0.04] hover:bg-white/[0.08] text-[var(--pv2-ink-strong)] inline-flex items-center justify-center shrink-0 cursor-pointer"
+                            onClick={toggleMenu}
+                            aria-expanded={menuOpen}
+                            aria-controls="pv2-push-drawer"
+                            aria-label={menuOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'}
+                            className={`min-h-[40px] sm:min-h-0 px-3.5 py-2 rounded-full border text-xs font-medium inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer transition-[background-color,border-color,color,transform] duration-200 active:scale-[0.97] text-[var(--pv2-ink-strong)] ${
+                                menuOpen
+                                    ? 'border-white/[0.26] bg-white/[0.1] hover:bg-white/[0.14]'
+                                    : 'border-white/[0.14] bg-white/[0.04] hover:bg-white/[0.09] hover:border-white/[0.22]'
+                            }`}
                         >
-                            {mobileMenuOpen ? <X className="w-4 h-4" aria-hidden="true" /> : <Menu className="w-4 h-4" aria-hidden="true" />}
+                            <span>{menuOpen ? 'Cerrar' : 'Menú'}</span>
+                            <span aria-hidden="true" className="relative w-3 h-3 inline-flex items-center justify-center shrink-0">
+                                <span
+                                    className={`absolute w-3 h-[1.5px] rounded-full bg-current transition-transform duration-200 ease-[var(--pv2-ease-out)] ${
+                                        menuOpen ? 'translate-y-0 rotate-45' : '-translate-y-[2.5px]'
+                                    }`}
+                                />
+                                <span
+                                    className={`absolute w-3 h-[1.5px] rounded-full bg-current transition-transform duration-200 ease-[var(--pv2-ease-out)] ${
+                                        menuOpen ? 'translate-y-0 -rotate-45' : 'translate-y-[2.5px]'
+                                    }`}
+                                />
+                            </span>
                         </button>
                     </div>
                 </div>
             </header>
 
-            {mobileMenuOpen && (
-                <div
-                    id="pv2-mobile-menu"
-                    role="dialog"
-                    aria-modal="true"
-                    aria-label="Navegación móvil"
-                    className="lg:hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex justify-end"
-                    onClick={() => setMobileMenuOpen(false)}
-                >
-                    <div
-                        onClick={(e) => e.stopPropagation()}
-                        className="pv2-drawer-panel w-full max-w-[380px] h-[100dvh] bg-[#090c0b] border-l border-[var(--pv2-line-strong)] shadow-2xl flex flex-col justify-between overflow-hidden"
-                    >
-                        <div className="h-16 px-4 border-b border-[var(--pv2-line)] flex items-center justify-between gap-3 shrink-0">
-                            <div className="flex items-center gap-2.5 min-w-0">
-                                <span className="w-8 h-8 rounded-lg border border-white/[0.08] bg-white/[0.03] flex items-center justify-center shrink-0">
-                                    <Image src="/logo.svg" alt="" width={18} height={18} className="w-[18px] h-[18px] rounded-sm" />
-                                </span>
-                                <span className="text-sm font-semibold tracking-tight text-[var(--pv2-ink-strong)] truncate">
-                                    PRAGMA<span className="text-[var(--pv2-muted)] font-normal">.investments</span>
-                                </span>
-                            </div>
-                            <button
-                                type="button"
-                                onClick={() => setMobileMenuOpen(false)}
-                                aria-label="Cerrar menú de navegación"
-                                className="w-11 h-11 rounded-full border border-[var(--pv2-line-strong)] bg-white/[0.05] hover:bg-white/[0.1] text-[var(--pv2-ink-strong)] inline-flex items-center justify-center shrink-0 cursor-pointer transition-colors"
-                            >
-                                <X className="w-4 h-4" aria-hidden="true" />
-                            </button>
-                        </div>
+            <PushDownDrawer
+                open={menuOpen}
+                expanded={drawerExpanded}
+                rendered={drawerRendered}
+                topOffset={drawerTopOffset}
+                panelRef={drawerPanelRef}
+                onClose={closeMenu}
+                onNavigateSection={handleDrawerNavigateSection}
+                dolarRates={liveDolarRates}
+            />
 
-                        <div className="flex-1 overflow-y-auto px-5 py-5 space-y-6">
-                            <nav aria-label="Secciones en celular" className="divide-y divide-[var(--pv2-line-soft)]">
-                                {[
-                                    { id: 'sistema', label: 'Blueprint en 4 capas', hint: 'Consolidación, tesis, shock y auditoría' },
-                                    { id: 'plataforma', label: 'Plataforma y Bonos', hint: 'Valuación MEP / CCL y soberanos AL30 / GD30' },
-                                    { id: 'gobernanza', label: 'Bitácora & Simulador', hint: 'Registro de decisiones y escenarios de estrés' },
-                                    { id: 'herramientas', label: 'Privacidad & Calculadoras', hint: 'Modo blur óptico y calculadoras abiertas' },
-                                    { id: 'planes', label: 'Planes y FAQ', hint: 'Gratis, PRO y respuestas clave' },
-                                ].map((item) => (
-                                    <a
-                                        key={item.id}
-                                        href={`#${item.id}`}
-                                        onClick={(e) => {
-                                            e.preventDefault()
-                                            setMobileMenuOpen(false)
-                                            smoothScrollToId(item.id)
-                                        }}
-                                        className="group min-h-[60px] py-3.5 px-2 -mx-2 rounded-xl flex items-center justify-between gap-4 hover:bg-white/[0.04] transition-colors"
-                                    >
-                                        <div className="min-w-0 space-y-0.5">
-                                            <span className="block pv2-editorial text-[21px] leading-tight text-[var(--pv2-ink-strong)] group-hover:text-[var(--pv2-accent)] transition-colors">
-                                                {item.label}
-                                            </span>
-                                            <span className="block text-xs text-[var(--pv2-muted)] leading-snug">
-                                                {item.hint}
-                                            </span>
-                                        </div>
-                                        <span className="w-1.5 h-1.5 rounded-full bg-white/15 group-hover:bg-[var(--pv2-accent)] shrink-0 transition-colors" aria-hidden="true" />
-                                    </a>
-                                ))}
-                            </nav>
-
-                            {/* Referencias cambiarias compactas */}
-                            <div className="rounded-xl border border-[var(--pv2-line)] bg-white/[0.02] grid grid-cols-3 divide-x divide-[var(--pv2-line)]">
-                                {DEMO_DOLAR_RATES.slice(1, 4).map((rate) => (
-                                    <div key={rate.name} className="px-3 py-2.5 text-center">
-                                        <p className="text-[11px] text-[var(--pv2-muted)]">{rate.name}</p>
-                                        <p className="pv2-mono text-xs font-semibold text-[var(--pv2-ink-strong)] mt-0.5">
-                                            ${rate.sell.toLocaleString('es-AR')}
-                                        </p>
-                                    </div>
-                                ))}
-                            </div>
-
-                            {/* Accesos directos secundarios con transición global PageTransitionProvider */}
-                            <div className="grid grid-cols-2 gap-2">
-                                {[
-                                    { href: '/herramientas', label: 'Calculadoras' },
-                                    { href: '/faq', label: 'Preguntas frecuentes' },
-                                    { href: '/contact', label: 'Contacto' },
-                                    { href: '/legal', label: 'Legales' },
-                                ].map((sub) => (
-                                    <PreviewLink
-                                        key={sub.href}
-                                        href={sub.href}
-                                        onClick={() => setMobileMenuOpen(false)}
-                                        className="min-h-[42px] px-3 py-2 rounded-xl border border-[var(--pv2-line)] bg-white/[0.02] hover:bg-white/[0.06] text-xs font-medium text-[var(--pv2-ink)] inline-flex items-center justify-center transition-colors"
-                                    >
-                                        {sub.label}
-                                    </PreviewLink>
-                                ))}
-                            </div>
-                        </div>
-
-                        <div className="px-5 pt-4 pb-5 border-t border-[var(--pv2-line)] bg-[#080a09] space-y-2.5 shrink-0 pv2-safe-bottom">
-                            <div className="grid grid-cols-1 gap-2">
-                                <PreviewLink
-                                    href="/preview-v2/dashmock"
-                                    onClick={() => setMobileMenuOpen(false)}
-                                    className="pv2-btn-white text-xs font-semibold rounded-full min-h-[48px] px-5 py-3 inline-flex items-center justify-center"
-                                >
-                                    Explorar demo en vivo
-                                </PreviewLink>
-                                <PreviewLink
-                                    href="/auth"
-                                    onClick={() => setMobileMenuOpen(false)}
-                                    className="pv2-btn-glass text-xs font-semibold rounded-full min-h-[48px] px-5 py-3 inline-flex items-center justify-center"
-                                >
-                                    Crear cuenta gratis
-                                </PreviewLink>
-                            </div>
-                            <p className="text-[11px] text-center text-[var(--pv2-faint)]">
-                                Sin custodia ni claves de broker
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            )}
-
+            <div
+                inert={menuOpen || undefined}
+                onTransitionEnd={(e) => {
+                    if (!menuOpen && e.target === e.currentTarget && e.propertyName === 'transform') {
+                        if (closeTimerRef.current !== null) {
+                            window.clearTimeout(closeTimerRef.current)
+                            closeTimerRef.current = null
+                        }
+                        setDrawerRendered(false)
+                    }
+                }}
+                style={
+                    drawerRendered
+                        ? {
+                              transform: drawerExpanded
+                                  ? `translate3d(0, ${drawerHeight}px, 0)`
+                                  : 'translate3d(0, 0, 0)',
+                          }
+                        : undefined
+                }
+                className="pv2-push-stage relative z-10 bg-[var(--pv2-bg)]"
+            >
             <main>
                 {/* ═══════════════════════════════════════════════════════════════════
                     1. HERO EDITORIAL CON CORDILLERA OBSIDIANA Y CARTERA 3D INCLINADA
@@ -838,7 +904,7 @@ export default function LandingV2({ pricing }: LandingV2Props) {
                                     Crear cuenta gratis
                                 </PreviewLink>
                                 <PreviewLink
-                                    href="/preview-v2/dashmock"
+                                    href="/dashmock"
                                     className="pv2-btn-glass text-xs sm:text-[13px] font-semibold rounded-full w-full sm:w-auto min-h-[46px] px-7 py-3.5 inline-flex items-center justify-center"
                                 >
                                     Explorar demo en vivo
@@ -1326,7 +1392,7 @@ export default function LandingV2({ pricing }: LandingV2Props) {
                                         Mercado local y global, bajo una sola unidad de cuenta.
                                     </h3>
                                     <div className="flex flex-wrap gap-2">
-                                        {DEMO_DOLAR_RATES.map((rate) => (
+                                        {liveDolarRates.map((rate) => (
                                             <span
                                                 key={rate.name}
                                                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#080a09]/88 border border-white/15 text-xs"
@@ -2188,60 +2254,62 @@ export default function LandingV2({ pricing }: LandingV2Props) {
                                 </div>
 
                                 {/* Plan PRO */}
-                                <div className="flex">
-                                    <div className="w-full pv2-panel-pro pv2-metallic-sheen pv2-panel-interactive p-5 sm:p-6 flex flex-col justify-between">
-                                        <div>
-                                            <div className="flex items-center justify-between gap-2">
-                                                <h3 className="text-base font-semibold text-[var(--pv2-ink-strong)]">PRO</h3>
-                                                <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[var(--pv2-accent-soft)] border border-[var(--pv2-accent-border)] text-[var(--pv2-accent)]">
-                                                    Recomendado
-                                                </span>
-                                            </div>
-                                            <p className="text-xs text-[var(--pv2-muted)] mt-1">
-                                                Motor completo de riesgo, Deep Argentina y reportes PDF.
-                                            </p>
-
-                                            <div className="mt-4 pb-4 border-b border-[var(--pv2-line)]">
-                                                <div className="pv2-mono text-3xl font-semibold text-[var(--pv2-ink-strong)] flex items-baseline gap-1">
-                                                    <span>US$</span>
-                                                    <NumberFlow
-                                                        value={proDisplayedPrice}
-                                                        format={{ minimumFractionDigits: isQuarterly ? 2 : 0, maximumFractionDigits: 2 }}
-                                                    />
-                                                    <span className="text-xs font-normal text-[var(--pv2-muted)]">/ mes</span>
+                                <div className="flex md:-my-3 md:z-10">
+                                    <div className="w-full pv2-pro-frame flex">
+                                        <div className="w-full pv2-panel-pro pv2-metallic-sheen p-6 sm:p-7 flex flex-col justify-between">
+                                            <div className="relative z-10">
+                                                <div className="flex items-center justify-between gap-2">
+                                                    <h3 className="pv2-editorial text-[26px] leading-none text-[var(--pv2-ink-strong)]">PRO</h3>
+                                                    <span className="text-[11px] font-semibold tracking-[-0.01em] px-3 py-1 rounded-full bg-[var(--pv2-accent)] text-[var(--pv2-accent-ink)]">
+                                                        Recomendado
+                                                    </span>
                                                 </div>
-                                                <p className="pv2-mono text-[11px] text-[var(--pv2-positive)] font-medium mt-1">
-                                                    {isQuarterly
-                                                        ? `US$ ${pricing.priceQuarterlyUsd} cada 3 meses (≈ $${proArsEstimate.toLocaleString('es-AR')} ARS)`
-                                                        : `US$ ${pricing.priceMonthlyUsd} por mes (≈ $${proArsEstimate.toLocaleString('es-AR')} ARS)`}
+                                                <p className="text-xs text-[var(--pv2-muted)] mt-2">
+                                                    Motor completo de riesgo, Deep Argentina y reportes PDF.
                                                 </p>
-                                                <p className="text-[11px] text-[var(--pv2-faint)] mt-0.5">
-                                                    En pesos vía Mercado Pago, sin dólar tarjeta.
-                                                </p>
+
+                                                <div className="mt-5 pb-4 border-b border-white/[0.12]">
+                                                    <div className="pv2-mono text-[36px] sm:text-[40px] leading-none font-semibold text-white flex items-baseline gap-1.5">
+                                                        <span>US$</span>
+                                                        <NumberFlow
+                                                            value={proDisplayedPrice}
+                                                            format={{ minimumFractionDigits: isQuarterly ? 2 : 0, maximumFractionDigits: 2 }}
+                                                        />
+                                                        <span className="text-xs font-normal text-[var(--pv2-muted)]">/ mes</span>
+                                                    </div>
+                                                    <p className="pv2-mono text-[11px] text-[var(--pv2-positive)] font-medium mt-2">
+                                                        {isQuarterly
+                                                            ? `US$ ${pricing.priceQuarterlyUsd} cada 3 meses (≈ $${proArsEstimate.toLocaleString('es-AR')} ARS)`
+                                                            : `US$ ${pricing.priceMonthlyUsd} por mes (≈ $${proArsEstimate.toLocaleString('es-AR')} ARS)`}
+                                                    </p>
+                                                    <p className="text-[11px] text-[var(--pv2-faint)] mt-0.5">
+                                                        En pesos vía Mercado Pago, sin dólar tarjeta.
+                                                    </p>
+                                                </div>
+
+                                                <ul className="mt-4 space-y-2.5 text-xs text-[var(--pv2-ink-strong)]">
+                                                    {[
+                                                        'Portafolios ilimitados con actualización cada 3s',
+                                                        'Sharpe, Alpha, Beta, Drawdown y Radar',
+                                                        'Simulador macro y Deep Argentina',
+                                                        'Leak Finder y calendario de dividendos',
+                                                        'Alertas ilimitadas por email y exportación PDF',
+                                                    ].map((item) => (
+                                                        <li key={item} className="flex items-start gap-2">
+                                                            <Check className="w-3.5 h-3.5 text-[var(--pv2-accent)] shrink-0 mt-0.5" aria-hidden="true" />
+                                                            <span>{item}</span>
+                                                        </li>
+                                                    ))}
+                                                </ul>
                                             </div>
 
-                                            <ul className="mt-4 space-y-2 text-xs text-[var(--pv2-ink)]">
-                                                {[
-                                                    'Portafolios ilimitados con actualización cada 3s',
-                                                    'Sharpe, Alpha, Beta, Drawdown y Radar',
-                                                    'Simulador macro y Deep Argentina',
-                                                    'Leak Finder y calendario de dividendos',
-                                                    'Alertas ilimitadas por email y exportación PDF',
-                                                ].map((item) => (
-                                                    <li key={item} className="flex items-start gap-2">
-                                                        <Check className="w-3.5 h-3.5 text-[var(--pv2-accent)] shrink-0 mt-0.5" aria-hidden="true" />
-                                                        <span>{item}</span>
-                                                    </li>
-                                                ))}
-                                            </ul>
+                                            <PreviewLink
+                                                href="/auth?plan=pro"
+                                                className="relative z-10 pv2-btn-white text-xs rounded-full w-full min-h-[46px] py-3 text-center font-semibold mt-6 inline-flex items-center justify-center"
+                                            >
+                                                Activar PRO
+                                            </PreviewLink>
                                         </div>
-
-                                        <PreviewLink
-                                            href="/auth?plan=pro"
-                                            className="pv2-btn-white text-xs rounded-full w-full min-h-[44px] py-3 sm:py-2.5 text-center font-semibold mt-5 inline-flex items-center justify-center"
-                                        >
-                                            Activar PRO
-                                        </PreviewLink>
                                     </div>
                                 </div>
 
@@ -2393,7 +2461,7 @@ export default function LandingV2({ pricing }: LandingV2Props) {
                                         Crear cuenta gratis
                                     </PreviewLink>
                                     <PreviewLink
-                                        href="/preview-v2/dashmock"
+                                        href="/dashmock"
                                         className="pv2-btn-glass text-xs sm:text-[13px] font-semibold rounded-full w-full sm:w-auto min-h-[46px] px-7 py-3.5 inline-flex items-center justify-center"
                                     >
                                         Abrir dashboard demo
@@ -2404,6 +2472,12 @@ export default function LandingV2({ pricing }: LandingV2Props) {
                     </div>
                 </section>
             </main>
+            {footer && (
+                <div className="bg-[var(--pv2-bg)] border-t border-[var(--pv2-line)]">
+                    {footer}
+                </div>
+            )}
+            </div>
         </div>
     )
 }

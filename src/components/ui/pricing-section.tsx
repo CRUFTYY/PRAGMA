@@ -2,21 +2,16 @@
 
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { CheckoutLegalNote } from '@/components/legal/checkout-legal-note'
-import dynamic from "next/dynamic"
-import { usePerfLite } from "@/hooks/use-perf-lite"
 import { TimelineContent } from "@/components/ui/timeline-animation"
 import { VerticalCutReveal } from "@/components/ui/vertical-cut-reveal"
 import { cn } from "@/lib/utils"
 import NumberFlow from "@number-flow/react"
-import { m, AnimatePresence, useReducedMotion } from "framer-motion"
+import { m, AnimatePresence } from "framer-motion"
 import { stagger, transitions } from "@/lib/motion"
 import { useRef, useState, useEffect } from "react"
-import { Check, Zap, Building2, Sparkles as SparklesIcon, Loader2, ChevronDown, ShieldCheck, X } from "lucide-react"
+import { Check, Zap, Building2, Layers, Loader2, ChevronDown, ShieldCheck } from "lucide-react"
 import Link from "next/link"
 import { usePricing } from "@/hooks/use-pricing"
-
-// Particle canvas is code-split and only mounted on GPU-capable devices
-const Sparkles = dynamic(() => import("@/components/ui/sparkles").then(m => m.Sparkles), { ssr: false })
 
 
 const PricingSwitch = ({ onSwitch, discountPct }: { onSwitch: (value: string) => void; discountPct: number }) => {
@@ -29,19 +24,19 @@ const PricingSwitch = ({ onSwitch, discountPct }: { onSwitch: (value: string) =>
 
   return (
     <div className="flex justify-center">
-      <div className="relative z-10 mx-auto flex w-fit rounded-full bg-surface border border-white/10 p-1">
+      <div className="relative z-10 mx-auto flex w-fit rounded-full bg-[#0d100f] border border-[var(--pv2-line-strong)] p-1">
         <button
           onClick={() => handleSwitch("0")}
           aria-pressed={selected === "0"}
           className={cn(
-            "relative z-10 w-fit h-11 sm:h-9 rounded-full sm:px-6 px-4 sm:py-2 py-1 text-sm font-medium transition-colors",
-            selected === "0" ? "text-white" : "text-zinc-400"
+            "relative z-10 w-fit h-11 sm:h-9 rounded-full sm:px-6 px-4 sm:py-2 py-1 text-sm font-medium transition-colors cursor-pointer",
+            selected === "0" ? "text-[#080a09]" : "text-[var(--pv2-muted)] hover:text-[var(--pv2-ink-strong)]"
           )}
         >
           {selected === "0" && (
             <m.span
               layoutId="pricing-switch"
-              className="absolute inset-0 rounded-full border border-emerald-500/60 bg-gradient-to-t from-emerald-700 to-emerald-600"
+              className="absolute inset-0 rounded-full bg-[#f8faf8]"
               transition={transitions.spring}
             />
           )}
@@ -52,20 +47,25 @@ const PricingSwitch = ({ onSwitch, discountPct }: { onSwitch: (value: string) =>
           onClick={() => handleSwitch("1")}
           aria-pressed={selected === "1"}
           className={cn(
-            "relative z-10 w-fit h-11 sm:h-9 flex-shrink-0 rounded-full sm:px-6 px-4 sm:py-2 py-1 text-sm font-medium transition-colors",
-            selected === "1" ? "text-white" : "text-zinc-400"
+            "relative z-10 w-fit h-11 sm:h-9 flex-shrink-0 rounded-full sm:px-6 px-4 sm:py-2 py-1 text-sm font-medium transition-colors cursor-pointer",
+            selected === "1" ? "text-[#080a09]" : "text-[var(--pv2-muted)] hover:text-[var(--pv2-ink-strong)]"
           )}
         >
           {selected === "1" && (
             <m.span
               layoutId="pricing-switch"
-              className="absolute inset-0 rounded-full border border-emerald-500/60 bg-gradient-to-t from-emerald-700 to-emerald-600"
+              className="absolute inset-0 rounded-full bg-[#f8faf8]"
               transition={transitions.spring}
             />
           )}
           <span className="relative flex items-center gap-2">
             Trimestral
-            <span className="text-micro bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-1.5 py-0.5 rounded-full font-bold tracking-wide">
+            <span className={cn(
+              "text-[10px] pv2-mono px-2 py-0.5 rounded-full font-semibold tracking-wide",
+              selected === "1"
+                ? "bg-[#0e1712] text-[#34d399]"
+                : "bg-[#0e1712] text-[#34d399] border border-[rgba(22,193,114,0.3)]"
+            )}>
               −{discountPct}%
             </span>
           </span>
@@ -113,16 +113,16 @@ const FAQ_ITEMS = [
 function FaqItem({ q, a }: { q: string; a: string }) {
   const [open, setOpen] = useState(false)
   return (
-    <div className="border-b border-white/[0.08] last:border-0">
+    <div className="border-b border-[var(--pv2-line)] last:border-0">
       <button
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        className="w-full flex items-center justify-between gap-4 py-4 min-h-11 text-left group"
+        className="w-full flex items-center justify-between gap-4 py-4 min-h-11 text-left group cursor-pointer"
       >
-        <span className="text-sm font-medium text-zinc-300 group-hover:text-white transition-colors">{q}</span>
+        <span className="text-sm font-medium text-[var(--pv2-ink)] group-hover:text-[var(--pv2-ink-strong)] transition-colors">{q}</span>
         <ChevronDown
           className={cn(
-            "w-4 h-4 text-zinc-500 flex-shrink-0 transition-transform duration-200",
+            "w-4 h-4 text-[var(--pv2-faint)] flex-shrink-0 transition-transform duration-200",
             open && "rotate-180"
           )}
         />
@@ -136,7 +136,7 @@ function FaqItem({ q, a }: { q: string; a: string }) {
             transition={{ duration: 0.22, ease: "easeInOut" }}
             className="overflow-hidden"
           >
-            <p className="text-sm text-zinc-500 leading-relaxed pb-4">{a}</p>
+            <p className="text-sm text-[var(--pv2-muted)] leading-relaxed pb-4">{a}</p>
           </m.div>
         )}
       </AnimatePresence>
@@ -178,9 +178,6 @@ export default function PricingSection({
     error?: string
   } | null>(null)
   const sectionRef = useRef<HTMLDivElement>(null)
-  const perfLite = usePerfLite()
-  const reducedMotion = useReducedMotion()
-  const showParticles = !perfLite && !reducedMotion
 
   // Leer código de invitación desde la base de datos
   useEffect(() => {
@@ -218,7 +215,7 @@ export default function PricingSection({
       buttonText: "Comenzar gratis",
       buttonVariant: "outline" as const,
       href: "/auth",
-      icon: SparklesIcon,
+      icon: Layers,
       includes: [
         "Incluye:",
         "3 portafolios de activos",
@@ -333,40 +330,16 @@ export default function PricingSection({
   return (
     <section
       id="planes"
-      className="relative min-h-auto mx-auto bg-app overflow-x-hidden py-24 px-6 border-t border-white/5"
+      className="relative min-h-auto mx-auto bg-[var(--pv2-bg)] text-[var(--pv2-ink)] overflow-x-hidden py-24 sm:py-28 px-4 sm:px-6 border-t border-[var(--pv2-line)]"
       ref={sectionRef}
     >
-      {/* Sparkles background */}
-      <div className="absolute top-0 left-0 right-0 h-80 overflow-hidden [mask-image:radial-gradient(60%_60%,white,transparent)]">
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff08_1px,transparent_1px),linear-gradient(to_bottom,#ffffff05_1px,transparent_1px)] bg-[size:60px_70px]" />
-        {showParticles && <Sparkles
-          density={180}
-          direction="bottom"
-          speed={0.6}
-          color="#10b981"
-          opacity={0.5}
-          className="absolute inset-x-0 bottom-0 h-full w-full [mask-image:radial-gradient(55%_55%,white,transparent_80%)]"
-        />}
-      </div>
-
-      {/* Ambient emerald glow */}
-      <div
-        className="absolute top-0 left-[20%] right-[20%] w-[60%] h-80 z-0 pointer-events-none"
-        style={{
-          backgroundImage: "radial-gradient(circle at center, #10b981 0%, transparent 65%)",
-          opacity: 0.08,
-          mixBlendMode: "screen",
-        }}
-      />
-
       {/* Header */}
       <article className="text-center mb-14 max-w-2xl mx-auto space-y-5 relative z-10">
-        <div className="inline-flex items-center gap-2 text-emerald-400 text-xs font-bold uppercase tracking-widest mb-2">
-          <Zap className="w-3.5 h-3.5" />
-          <span>Planes PRAGMA</span>
-        </div>
+        <p className="text-[11px] pv2-mono uppercase tracking-[0.14em] text-[var(--pv2-faint)]">
+          Planes PRAGMA
+        </p>
 
-        <Heading className="text-4xl md:text-5xl font-black tracking-[-0.03em] text-white">
+        <Heading className="pv2-editorial text-4xl md:text-5xl text-[var(--pv2-ink-strong)] tracking-[-0.025em] leading-[1.08]">
           <VerticalCutReveal
             splitBy="words"
             staggerDuration={0.04}
@@ -383,7 +356,7 @@ export default function PricingSection({
           as="p"
           animationNum={0}
           customVariants={revealVariants}
-          className="text-zinc-400 text-base leading-relaxed"
+          className="text-[var(--pv2-muted)] text-base leading-relaxed"
         >
           Desde el inversor individual hasta la gestora institucional. Sin cuentas bancarias conectadas, sin comprometer tu privacidad.
         </TimelineContent>
@@ -406,7 +379,7 @@ export default function PricingSection({
               customVariants={revealVariants}
               className="pt-6 max-w-md mx-auto w-full flex justify-center"
             >
-              <Loader2 className="w-5 h-5 text-zinc-500 animate-spin" />
+              <Loader2 className="w-5 h-5 text-[var(--pv2-muted)] animate-spin" />
             </TimelineContent>
           ) : codeValidation?.valid ? (
             <TimelineContent
@@ -415,13 +388,13 @@ export default function PricingSection({
               customVariants={revealVariants}
               className="pt-6 max-w-md mx-auto w-full"
             >
-              <div className="p-3 rounded-lg flex items-start gap-2 text-sm bg-emerald-500/10 border border-emerald-500/30">
-                <Check className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
+              <div className="p-3 rounded-lg flex items-start gap-2 text-sm bg-[#0e1712] border border-[rgba(22,193,114,0.3)]">
+                <Check className="w-4 h-4 text-[#34d399] flex-shrink-0 mt-0.5" />
                 <div className="text-left">
-                  <p className="font-semibold text-emerald-400">
+                  <p className="font-semibold text-[#d1fae5]">
                     ¡Referido aplicado! {codeValidation.discountPct}% de descuento
                   </p>
-                  <p className="text-emerald-300/70 text-xs">Se aplicará por {codeValidation.validityMonths} meses en tu suscripción</p>
+                  <p className="text-[#a7f3d0]/80 text-xs">Se aplicará por {codeValidation.validityMonths} meses en tu suscripción</p>
                 </div>
               </div>
             </TimelineContent>
@@ -430,9 +403,153 @@ export default function PricingSection({
       </article>
 
       {/* Cards */}
-      <div className="grid md:grid-cols-3 max-w-5xl gap-5 mx-auto relative z-10">
+      <div className="grid md:grid-cols-3 max-w-5xl gap-5 mx-auto relative z-10 items-stretch">
         {plans.map((plan, index) => {
           const Icon = plan.icon
+          const cardBody = (
+            <Card
+              className={cn(
+                "relative text-[var(--pv2-ink-strong)] h-full flex flex-col",
+                plan.popular
+                  ? "pv2-panel-pro border-0 z-20"
+                  : "pv2-panel z-10"
+              )}
+            >
+              {plan.popular && (
+                <div className="absolute top-5 right-5 z-30">
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#16c172] text-[#051a0f] text-[10px] pv2-mono font-semibold uppercase tracking-[0.06em]">
+                    Recomendado
+                  </span>
+                </div>
+              )}
+
+              <CardHeader className="text-left pb-4">
+                <div className="flex items-center gap-2.5 mb-3">
+                  <div className={cn(
+                    "w-8 h-8 rounded-lg flex items-center justify-center border",
+                    plan.popular
+                      ? "bg-[#0e1712] border-[rgba(22,193,114,0.28)] text-[#34d399]"
+                      : "bg-white/[0.03] border-[var(--pv2-line)] text-[var(--pv2-muted)]"
+                  )}>
+                    <Icon className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-semibold leading-none text-[var(--pv2-ink-strong)]">{plan.name}</h3>
+                    <p className="text-xs text-[var(--pv2-muted)] mt-1">{plan.tagline}</p>
+                  </div>
+                </div>
+
+                <div className="flex items-baseline gap-1 min-h-[48px]">
+                  {plan.popular ? (
+                    <>
+                      <span className="text-[var(--pv2-muted)] text-xl font-medium mr-0.5 pv2-mono">USD</span>
+                      <NumberFlow
+                        value={isQuarterly ? priceQuarterlyUsd : priceMonthlyUsd}
+                        className="text-3xl font-semibold text-[var(--pv2-ink-strong)] pv2-mono tabular-nums"
+                      />
+                      <span className="text-[var(--pv2-muted)] text-sm ml-0.5">
+                        /{isQuarterly ? "trimestre" : "mes"}
+                      </span>
+                    </>
+                  ) : plan.price === null ? (
+                    <span className="text-3xl font-semibold text-[var(--pv2-ink-strong)]">A consultar</span>
+                  ) : (
+                    <span className="text-3xl font-semibold text-[var(--pv2-ink-strong)]">Gratis</span>
+                  )}
+                </div>
+
+                {plan.popular && criptoRate && (
+                  <p className="text-[11px] pv2-mono text-[var(--pv2-muted)] -mt-1 tabular-nums">
+                    ≈ ARS {Math.round((isQuarterly ? priceQuarterlyUsd : priceMonthlyUsd) * criptoRate).toLocaleString('es-AR')}
+                    {isQuarterly ? "/trimestre" : "/mes"} al dólar cripto
+                  </p>
+                )}
+
+                {plan.popular && isQuarterly && (
+                  <p className="text-[11px] pv2-mono text-[#34d399]">
+                    Equivale a USD {(priceQuarterlyUsd / 3).toFixed(2)}/mes · Ahorrás {quarterlyDiscountPct}% vs mensual
+                  </p>
+                )}
+              </CardHeader>
+
+              <CardContent className="pt-0 flex flex-col flex-1">
+                {/* Botón contextual según plan y estado de sesión */}
+                {plan.popular ? (
+                  isPro ? (
+                    <div className="w-full mb-6 px-4 py-3 text-sm font-semibold rounded-full text-center border border-[rgba(22,193,114,0.35)] text-[#34d399] bg-[#0e1712] flex items-center justify-center gap-2 cursor-default">
+                      <Check className="w-4 h-4" />
+                      Ya sos PRO
+                    </div>
+                  ) : (
+                    <button
+                      onClick={handleProClick}
+                      disabled={checkoutLoading}
+                      className="pv2-btn-white w-full mb-6 px-4 py-3 text-sm font-semibold rounded-full text-center transition duration-200 flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
+                    >
+                      {checkoutLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : isLoggedIn ? 'Activar PRO' : 'Comenzar con PRO'}
+                    </button>
+                  )
+                ) : plan.name === 'Gratis' ? (
+                  <Link
+                    href={isLoggedIn ? '/dashboard' : '/auth'}
+                    className="w-full mb-6 px-4 py-3 text-sm font-medium rounded-full text-center transition duration-200 block bg-white/[0.04] border border-[var(--pv2-line-strong)] text-[var(--pv2-ink-strong)] hover:bg-white/[0.08] active:scale-[0.98]"
+                  >
+                    {isLoggedIn ? 'Ir al Dashboard' : 'Comenzar gratis'}
+                  </Link>
+                ) : (
+                  <Link
+                    href={plan.href}
+                    className="w-full mb-6 px-4 py-3 text-sm font-medium rounded-full text-center transition duration-200 block bg-white/[0.04] border border-[var(--pv2-line-strong)] text-[var(--pv2-ink-strong)] hover:bg-white/[0.08] active:scale-[0.98]"
+                  >
+                    {plan.buttonText}
+                  </Link>
+                )}
+
+                {/* Trust badge MP */}
+                {plan.popular && !isPro && (
+                  <div className="flex items-center justify-center gap-1.5 mb-4 -mt-3">
+                    <ShieldCheck className="w-3.5 h-3.5 text-[var(--pv2-faint)]" />
+                    <span className="text-[11px] text-[var(--pv2-muted)] font-medium">Pagos seguros con Mercado Pago</span>
+                  </div>
+                )}
+
+                {plan.popular && !isPro && <CheckoutLegalNote className="mb-4 -mt-1" />}
+
+                {/* Error de checkout */}
+                {plan.popular && checkoutError && (
+                  <p className="text-xs text-[#f87171] mb-4 -mt-3 leading-relaxed">{checkoutError}</p>
+                )}
+
+                <div className="space-y-2.5 pt-4 border-t border-[var(--pv2-line)] flex-1">
+                  <h4 className={cn(
+                    "font-semibold text-[11px] pv2-mono uppercase tracking-[0.1em] mb-3",
+                    plan.popular ? "text-[#34d399]" : "text-[var(--pv2-faint)]"
+                  )}>
+                    {plan.includes[0]}
+                  </h4>
+                  <ul className="space-y-2.5">
+                    {plan.includes.slice(1).map((feature, featureIndex) => (
+                      <li
+                        key={featureIndex}
+                        className="flex items-center gap-2.5"
+                      >
+                        <span className={cn(
+                          "w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0",
+                          plan.popular
+                            ? "bg-[#0e1712] text-[#34d399]"
+                            : "bg-white/[0.05] text-[var(--pv2-faint)]"
+                        )}>
+                          <Check className="w-2.5 h-2.5" strokeWidth={3} />
+                        </span>
+                        <span className="text-sm text-[var(--pv2-muted)] leading-tight">{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </CardContent>
+            </Card>
+          )
+
           return (
             <TimelineContent
               key={plan.name}
@@ -445,148 +562,7 @@ export default function PricingSection({
                 transition={transitions.spring}
                 className="h-full"
               >
-                <Card
-                  className={cn(
-                    "relative text-white h-full flex flex-col",
-                    plan.popular
-                      ? "border-emerald-500/40 bg-gradient-to-b from-emerald-950/40 via-[#0a0f0b] to-[#050505] shadow-[0px_-8px_120px_-20px_rgba(16,185,129,0.25)] z-20"
-                      : "border-white/[0.08] bg-gradient-to-b from-white/[0.03] to-[#050505] z-10"
-                  )}
-                >
-                  {plan.popular && (
-                    <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-30">
-                      <span className="inline-flex items-center gap-1.5 bg-emerald-500 text-black text-micro font-bold uppercase tracking-widest px-3 py-1 rounded-full">
-                        <Zap className="w-2.5 h-2.5 fill-white" />
-                        Más popular
-                      </span>
-                    </div>
-                  )}
-
-                  <CardHeader className="text-left pb-4">
-                    <div className="flex items-center gap-2.5 mb-3">
-                      <div className={cn(
-                        "w-8 h-8 rounded-lg flex items-center justify-center border",
-                        plan.popular
-                          ? "bg-emerald-500/15 border-emerald-500/30 text-emerald-400"
-                          : "bg-white/5 border-white/10 text-zinc-400"
-                      )}>
-                        <Icon className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <h3 className="text-lg font-bold leading-none">{plan.name}</h3>
-                        <p className="text-xs text-zinc-500 mt-0.5">{plan.tagline}</p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-baseline gap-1 min-h-[48px]">
-                      {plan.popular ? (
-                        <>
-                          <span className="text-zinc-400 text-xl font-medium mr-0.5">USD</span>
-                          <NumberFlow
-                            value={isQuarterly ? priceQuarterlyUsd : priceMonthlyUsd}
-                            className="text-3xl font-bold text-white"
-                          />
-                          <span className="text-zinc-500 text-sm ml-0.5">
-                            /{isQuarterly ? "trimestre" : "mes"}
-                          </span>
-                        </>
-                      ) : plan.price === null ? (
-                        <span className="text-3xl font-bold text-zinc-300">A consultar</span>
-                      ) : (
-                        <span className="text-3xl font-bold text-zinc-300">Gratis</span>
-                      )}
-                    </div>
-
-                    {plan.popular && criptoRate && (
-                      <p className="text-micro text-zinc-500 font-medium -mt-1">
-                        ≈ ARS {Math.round((isQuarterly ? priceQuarterlyUsd : priceMonthlyUsd) * criptoRate).toLocaleString('es-AR')}
-                        {isQuarterly ? "/trimestre" : "/mes"} al dólar cripto
-                      </p>
-                    )}
-
-                    {plan.popular && isQuarterly && (
-                      <p className="text-micro text-emerald-400/80 font-medium">
-                        Equivale a USD {(priceQuarterlyUsd / 3).toFixed(2)}/mes · Ahorrás {quarterlyDiscountPct}% vs mensual
-                      </p>
-                    )}
-                  </CardHeader>
-
-                  <CardContent className="pt-0 flex flex-col flex-1">
-                    {/* Botón contextual según plan y estado de sesión */}
-                    {plan.popular ? (
-                      isPro ? (
-                        <div className="w-full mb-6 px-4 py-3 text-sm font-semibold rounded-xl text-center border border-emerald-500/30 text-emerald-400 bg-emerald-500/10 flex items-center justify-center gap-2 cursor-default">
-                          <Check className="w-4 h-4" />
-                          Ya sos PRO
-                        </div>
-                      ) : (
-                        <button
-                          onClick={handleProClick}
-                          disabled={checkoutLoading}
-                          className="w-full mb-6 px-4 py-3 text-sm font-semibold rounded-xl text-center transition duration-200 flex items-center justify-center gap-2 bg-gradient-to-b from-emerald-500 to-emerald-700 shadow-[0_4px_20px_rgba(16,185,129,0.35)] border border-emerald-500/50 text-white hover:shadow-[0_4px_28px_rgba(16,185,129,0.5)] hover:from-emerald-400 hover:to-emerald-600 active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
-                        >
-                          {checkoutLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : isLoggedIn ? 'Activar PRO' : 'Comenzar con PRO'}
-                        </button>
-                      )
-                    ) : plan.name === 'Gratis' ? (
-                      <Link
-                        href={isLoggedIn ? '/dashboard' : '/auth'}
-                        className="w-full mb-6 px-4 py-3 text-sm font-semibold rounded-xl text-center transition duration-200 block bg-white/5 border border-white/10 text-zinc-300 hover:bg-white/10 hover:border-white/20 hover:text-white active:scale-95"
-                      >
-                        {isLoggedIn ? 'Ir al Dashboard' : 'Comenzar gratis'}
-                      </Link>
-                    ) : (
-                      <Link
-                        href={plan.href}
-                        className="w-full mb-6 px-4 py-3 text-sm font-semibold rounded-xl text-center transition duration-200 block bg-white/5 border border-white/10 text-zinc-300 hover:bg-white/10 hover:border-white/20 hover:text-white active:scale-95"
-                      >
-                        {plan.buttonText}
-                      </Link>
-                    )}
-
-                    {/* Trust badge MP */}
-                    {plan.popular && !isPro && (
-                      <div className="flex items-center justify-center gap-1.5 mb-4 -mt-3">
-                        <ShieldCheck className="w-3 h-3 text-zinc-500" />
-                        <span className="text-micro text-zinc-500 font-medium">Pagos seguros con Mercado Pago</span>
-                      </div>
-                    )}
-
-                    {plan.popular && !isPro && <CheckoutLegalNote className="mb-4 -mt-1" />}
-
-                    {/* Error de checkout */}
-                    {plan.popular && checkoutError && (
-                      <p className="text-xs text-red-400 mb-4 -mt-3 leading-relaxed">{checkoutError}</p>
-                    )}
-
-                    <div className="space-y-2.5 pt-4 border-t border-white/[0.08] flex-1">
-                      <h4 className={cn(
-                        "font-semibold text-xs uppercase tracking-wider mb-3",
-                        plan.popular ? "text-emerald-400" : "text-zinc-400"
-                      )}>
-                        {plan.includes[0]}
-                      </h4>
-                      <ul className="space-y-2">
-                        {plan.includes.slice(1).map((feature, featureIndex) => (
-                          <li
-                            key={featureIndex}
-                            className="flex items-center gap-2.5"
-                          >
-                            <span className={cn(
-                              "w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0",
-                              plan.popular
-                                ? "bg-emerald-500/15 text-emerald-400"
-                                : "bg-white/5 text-zinc-500"
-                            )}>
-                              <Check className="w-2.5 h-2.5" strokeWidth={3} />
-                            </span>
-                            <span className="text-sm text-zinc-400 leading-tight">{feature}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </CardContent>
-                </Card>
+                {plan.popular ? <div className="pv2-pro-frame h-full">{cardBody}</div> : cardBody}
               </m.div>
             </TimelineContent>
           )
@@ -594,7 +570,7 @@ export default function PricingSection({
       </div>
 
       {/* Fine print */}
-      <p className="text-center text-xs text-zinc-500 mt-8 relative z-10">
+      <p className="text-center text-xs text-[var(--pv2-muted)] mt-8 relative z-10 leading-relaxed">
         Precios en USD. El cobro se procesa en ARS al tipo de cambio del día vía Mercado Pago.
         <br />
         Podés cancelar la renovación automática en cualquier momento desde Configuración. Sin penalidades.
@@ -602,9 +578,9 @@ export default function PricingSection({
 
       {/* FAQ */}
       <div className="relative z-10 max-w-2xl mx-auto mt-20">
-        <h3 className="text-center text-xl font-bold text-white mb-2">Preguntas frecuentes</h3>
-        <p className="text-center text-sm text-zinc-500 mb-8">Todo lo que necesitás saber antes de suscribirte.</p>
-        <div className="rounded-2xl bg-zinc-900/40 border border-white/5 px-6 py-2">
+        <h3 className="pv2-editorial text-center text-2xl text-[var(--pv2-ink-strong)] mb-2">Preguntas frecuentes</h3>
+        <p className="text-center text-sm text-[var(--pv2-muted)] mb-8">Todo lo que necesitás saber antes de suscribirte.</p>
+        <div className="pv2-panel px-6 py-2">
           {FAQ_ITEMS.map((item) => (
             <FaqItem key={item.q} q={item.q} a={item.a} />
           ))}

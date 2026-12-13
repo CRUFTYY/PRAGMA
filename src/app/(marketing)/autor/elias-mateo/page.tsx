@@ -1,6 +1,6 @@
 ﻿import { Metadata } from 'next'
 import Link from 'next/link'
-import { posts } from '../../blog/[slug]/page'
+import { posts } from '@/lib/blog-posts'
 
 export const metadata: Metadata = {
     title: 'Elías Mateo — Fundador de PRAGMA.investments',

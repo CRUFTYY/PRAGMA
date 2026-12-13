@@ -1,8 +1,5 @@
-import { TradingJournalView } from '@/components/dashboard/trading/trading-journal-view'
-import { MOCK_TRADING_DEMO } from '../_mock-trading'
+import { renderDashMockRoute } from '../_render-dashmock'
 
-export const metadata = { title: 'Diario de Trading · PRAGMA' }
-
-export default function MockTradingPage() {
-    return <TradingJournalView demo={MOCK_TRADING_DEMO} />
+export default async function MockTradingPage({ searchParams }: { searchParams?: Promise<{ data?: string }> }) {
+    return renderDashMockRoute({ initialRoute: 'gobernanza', searchParams })
 }

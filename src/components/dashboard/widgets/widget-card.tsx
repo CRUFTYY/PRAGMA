@@ -45,21 +45,20 @@ export function WidgetCard({
 
 
     const cardClassName = cn(
-        "group relative flex flex-col h-full bg-[var(--widget-bg)] border border-[var(--widget-border)] rounded-[var(--widget-radius)] overflow-hidden transition duration-[var(--transition-base)] select-none shadow-[var(--widget-shadow)] backdrop-blur-sm",
-        isDraggable && "hover:border-[var(--widget-border-hover)] hover:shadow-[var(--widget-shadow-hover)] hover:bg-[var(--widget-bg-hover)] hover:-translate-y-0.5",
-        !isDraggable && "hover:border-[var(--widget-border-hover)] hover:shadow-[var(--widget-shadow-hover)]",
+        "group relative flex flex-col h-full pv2-dash-panel overflow-hidden transition-[border-color,transform] duration-200 select-none",
+        isDraggable && "hover:border-[var(--pv2-line-strong)] hover:-translate-y-0.5",
+        !isDraggable && "hover:border-[var(--pv2-line-strong)]",
         className
     )
 
     const layoutContent = (
         <>
             {/* Header */}
-            <div className="flex items-center justify-between gap-3 p-4 border-b border-[var(--widget-border)] bg-[var(--widget-header-bg)]">
-                <div className="flex items-center gap-2 min-w-0">
-                    <div className="w-1.5 h-1.5 rounded-full bg-emerald-500/50 shrink-0"></div>
+            <div className="flex items-center justify-between gap-3 px-4 py-3.5 border-b border-[var(--pv2-line)] bg-white/[0.02]">
+                <div className="flex items-center gap-2.5 min-w-0">
                     <div className="flex flex-col min-w-0">
-                        <h2 className="text-sm font-bold text-white uppercase tracking-wider truncate">{title}</h2>
-                        {subtitle && <span className="text-micro text-zinc-500 font-mono mt-0.5">{subtitle}</span>}
+                        <h2 className="text-sm font-semibold text-[var(--pv2-ink-strong)] tracking-[-0.01em] truncate">{title}</h2>
+                        {subtitle && <span className="pv2-mono text-micro text-[var(--pv2-faint)] mt-0.5">{subtitle}</span>}
                     </div>
                 </div>
 

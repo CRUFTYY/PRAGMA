@@ -1,6 +1,6 @@
 ﻿import { Metadata } from 'next'
 import Link from 'next/link'
-import { posts } from './[slug]/page'
+import { posts } from '@/lib/blog-posts'
 import { AmbientGlow } from '@/components/ui/ambient-glow'
 
 export const metadata: Metadata = {

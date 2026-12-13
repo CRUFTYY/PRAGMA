@@ -17,15 +17,15 @@ export function PrivacyMask({ value, className = '', blur = true }: PrivacyMaskP
 
     if (blur) {
         return (
-            <span className={`privacy-hidden-value filter blur-sm select-none transition duration-300 ${className}`}>
+            <span className={`privacy-hidden-value filter blur-[5px] opacity-65 select-none transition-opacity duration-200 ${className}`}>
                 {value}
             </span>
         )
     }
 
     return (
-        <span className={`font-mono tracking-widest select-none ${className}`}>
-            ****
+        <span className={`privacy-hidden-value filter blur-[4px] opacity-60 select-none ${className}`}>
+            {value}
         </span>
     )
 }

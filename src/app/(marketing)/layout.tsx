@@ -1,19 +1,18 @@
 
 import Footer from '@/components/footer'
-import { LandingNav } from '@/components/landing/landing-nav'
+import { MarketingShell } from '@/components/landing/marketing-shell'
+import { fetchLiveLandingMarket } from '@/lib/live-landing-market'
 
-export default function MarketingLayout({
+export default async function MarketingLayout({
     children,
 }: {
     children: React.ReactNode
 }) {
+    const liveMarket = await fetchLiveLandingMarket()
+
     return (
-        <div className="flex flex-col min-h-screen bg-app">
-            <LandingNav />
-            <main className="flex-grow overflow-x-clip">
-                {children}
-            </main>
-            <Footer />
-        </div>
+        <MarketingShell dolarRates={liveMarket.dolarRates} footer={<Footer />}>
+            {children}
+        </MarketingShell>
     )
 }

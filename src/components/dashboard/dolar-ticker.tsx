@@ -3,16 +3,18 @@
 import { memo } from 'react'
 import { useRates } from '@/context/price-context'
 
-// ✅ Extracted outside component — stable identity, no remounting
-function RateItem({ label, value, color }: { label: string, value: number, color: string }) {
+// Extracted outside component — stable identity, no remounting
+function RateItem({ label, value, dotClass }: { label: string; value: number; dotClass: string }) {
     return (
-        <div className="flex flex-col items-center gap-0.5 flex-1">
+        <div className="flex flex-col items-center gap-0.5 flex-1 min-w-0">
             <div className="flex items-center gap-1">
-                <div className={`w-1.5 h-1.5 rounded-full shrink-0 ${color}`}></div>
-                <span className="text-micro uppercase font-bold text-[var(--text-tertiary)]">{label}</span>
+                <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full shrink-0 ${dotClass}`} />
+                <span className="text-[11px] uppercase font-medium tracking-[0.06em] text-[var(--pv2-faint)]">
+                    {label}
+                </span>
             </div>
-            <span className="text-micro font-mono font-bold text-white">
-                ${Math.floor(value)}
+            <span className="pv2-mono text-xs font-semibold text-[var(--pv2-ink-strong)] tabular-nums">
+                ${Math.round(value).toLocaleString('es-AR')}
             </span>
         </div>
     )
@@ -25,40 +27,40 @@ export const DolarTicker = memo(function DolarTicker() {
         return (
             <div className="flex gap-1 animate-pulse w-full">
                 {[...Array(4)].map((_, i) => (
-                    <div key={i} className="h-8 flex-1 bg-[var(--widget-bg)] border border-[var(--widget-border)] rounded"></div>
+                    <div key={i} className="h-9 flex-1 pv2-dash-well" />
                 ))}
             </div>
         )
     }
 
     return (
-        <div className="flex gap-1 animate-in fade-in duration-700 w-full px-1 py-1 rounded bg-[var(--widget-bg)] border border-[var(--widget-border)]">
+        <div className="flex gap-1 w-full px-1.5 py-2 pv2-dash-well">
             {dolarRates.blue && (
                 <RateItem
                     label="Blue"
                     value={dolarRates.blue.venta}
-                    color="bg-blue-500 shadow-[0_0_6px_rgba(59,130,246,0.5)]"
+                    dotClass="bg-[#60a5fa]"
                 />
             )}
             {dolarRates.bolsa && (
                 <RateItem
                     label="MEP"
                     value={dolarRates.bolsa.venta}
-                    color="bg-emerald-500"
+                    dotClass="bg-[var(--pv2-accent)]"
                 />
             )}
             {dolarRates.contadoconliqui && (
                 <RateItem
                     label="CCL"
                     value={dolarRates.contadoconliqui.venta}
-                    color="bg-purple-500"
+                    dotClass="bg-[var(--pv2-champagne)]"
                 />
             )}
             {dolarRates.cripto && (
                 <RateItem
                     label="Cripto"
                     value={dolarRates.cripto.venta}
-                    color="bg-orange-500"
+                    dotClass="bg-amber-400"
                 />
             )}
         </div>

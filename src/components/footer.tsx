@@ -20,17 +20,17 @@ const EXTRA_LINKS: Record<string, { href: string; label: string }[]> = {
     ],
 }
 
-const linkCls = 'inline-flex items-center min-h-9 text-sm text-zinc-400 hover:text-white transition-colors duration-150'
+const linkCls = 'inline-flex items-center min-h-9 text-sm text-[var(--pv2-muted)] hover:text-[var(--pv2-ink-strong)] transition-colors duration-150'
 
 export default function Footer() {
     const groups = groupedLegalDocs((d) => d.footer)
 
     return (
-        <footer className="w-full bg-app relative pb-safe border-t border-white/[0.06]">
+        <footer className="w-full bg-[var(--pv2-bg)] relative pb-safe border-t border-[var(--pv2-line)]">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-12 pb-8">
                 <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4">
                     <nav aria-labelledby="footer-site">
-                        <h2 id="footer-site" className="text-xs font-semibold text-zinc-200">{SITE_NAME}</h2>
+                        <h2 id="footer-site" className="text-xs font-semibold text-[var(--pv2-ink-strong)] tracking-wide">{SITE_NAME}</h2>
                         <ul className="mt-3 space-y-0.5">
                             {SITE_LINKS.map((l) => (
                                 <li key={l.href}><Link href={l.href} className={linkCls}>{l.label}</Link></li>
@@ -40,13 +40,13 @@ export default function Footer() {
 
                     {groups.map((g) => (
                         <nav key={g.id} aria-labelledby={`footer-${g.id}`}>
-                            <h2 id={`footer-${g.id}`} className="text-xs font-semibold text-zinc-200">{g.label}</h2>
+                            <h2 id={`footer-${g.id}`} className="text-xs font-semibold text-[var(--pv2-ink-strong)] tracking-wide">{g.label}</h2>
                             <ul className="mt-3 space-y-0.5">
                                 {g.docs.map((d) => (
                                     <li key={d.slug}><Link href={`/legal/${d.slug}`} className={linkCls}>{d.title}</Link></li>
                                 ))}
                                 {EXTRA_LINKS[g.id]?.map((l) => (
-                                    <li key={l.href}><Link href={l.href} className={`${linkCls} text-zinc-200 underline underline-offset-4 decoration-white/30`}>{l.label}</Link></li>
+                                    <li key={l.href}><Link href={l.href} className={`${linkCls} text-[var(--pv2-ink)] underline underline-offset-4 decoration-white/30`}>{l.label}</Link></li>
                                 ))}
                                 {g.id === 'base' && (
                                     <>
@@ -59,12 +59,12 @@ export default function Footer() {
                     ))}
                 </div>
 
-                <div className="mt-12 border-t border-white/[0.06] pt-6 space-y-3 text-xs leading-relaxed text-zinc-400">
+                <div className="mt-12 border-t border-[var(--pv2-line)] pt-6 space-y-3 text-xs leading-relaxed text-[var(--pv2-muted)]">
                     <p className="max-w-[80ch]">
                         {SITE_NAME} es una herramienta de análisis y registro. No brinda asesoramiento financiero, impositivo ni legal, y nada de lo que muestra es una recomendación de compra o venta.{' '}
-                        <Link href="/legal/terminos#descargo" className="text-zinc-300 underline underline-offset-4 hover:text-white">Leer el descargo</Link>
+                        <Link href="/legal/terminos#descargo" className="text-[var(--pv2-ink)] underline underline-offset-4 hover:text-[var(--pv2-ink-strong)]">Leer el descargo</Link>
                     </p>
-                    <p>© {new Date().getFullYear()} {LEGAL_OWNER} · {SITE_NAME} · Todos los derechos reservados</p>
+                    <p className="pv2-mono text-[11px] text-[var(--pv2-faint)]">© {new Date().getFullYear()} {LEGAL_OWNER} · {SITE_NAME} · Todos los derechos reservados</p>
                 </div>
             </div>
         </footer>
