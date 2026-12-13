@@ -1,0 +1,73 @@
+name: "Reporte de error (Bug)"
+description: Reportar un fallo funcional, visual o de cálculo dentro de PRAGMA.investments.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por ayudar a mejorar PRAGMA.investments. Completá la mayor cantidad de detalles posible para poder reproducir y corregir el problema.
+        **Nota:** Si encontraste una vulnerabilidad de seguridad, no uses este formulario público; reportala en `https://pragma.investments/legal/seguridad`.
+
+  - type: dropdown
+    id: module
+    attributes:
+      label: Área o ruta afectada
+      description: ¿En qué módulo ocurre el error?
+      options:
+        - "Landing pública (/)"
+        - "Demo interactiva (/dashmock)"
+        - "Dashboard — Resumen (/dashboard)"
+        - "Dashboard — Cartera / Bonos / Exposición / Operaciones"
+        - "Dashboard — Deep Argentina (/dashboard/analysis)"
+        - "Dashboard — Riesgo y Simulador (/dashboard/analytics)"
+        - "Dashboard — Bitácora de Tesis y Trading (/dashboard/audit, /trading)"
+        - "Dashboard — Noticias (/dashboard/news)"
+        - "Dashboard — Diagnóstico y Fugas (/dashboard/diagnostic, /leak-finder)"
+        - "Precios / Checkout / Auth (/pricing, /auth)"
+        - "Otro"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Descripción del error
+      description: Explicá qué pasó con claridad.
+      placeholder: Ej. Al cambiar entre USD y ARS en mobile...
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducir
+      description: ¿Cómo llegamos exactamente al problema?
+      value: |
+        1. Ir a '...'
+        2. Hacer clic en '...'
+        3. Observar el error
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Comportamiento esperado vs. observado
+      description: ¿Qué debería haber ocurrido en su lugar?
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Dispositivo, navegador y viewport
+      placeholder: "Ej. iPhone 15 Safari / Windows 11 Chrome 131 (1440x900)"
+    validations:
+      required: false
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Capturas o logs de consola (opcional)
+      description: Pegá capturas arrastrando imágenes aquí o errores relevantes (quitá cualquier token o dato personal).

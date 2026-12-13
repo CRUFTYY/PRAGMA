@@ -6,7 +6,7 @@
 
 **Systemic Capital Governance & Quantitative Portfolio Analysis**
 
-[pragma.investments](https://pragma.investments) · [Changelog](./CHANGELOG.md) · [Documentation](./docs/PRD.md)
+[pragma.investments](https://pragma.investments) · [Changelog](./CHANGELOG.md) · [Documentation](./docs/PRD.md) · [License](./LICENSE) · [Contributing](./CONTRIBUTING.md)
 
 **[English](#english)** | **[Español](#español)**
 
@@ -203,13 +203,13 @@ Market data ingestion (`src/lib/market.ts`) uses a prioritized multi-source casc
 
 ## 8. Source Code, Auditing & Modifications
 
-PRAGMA.investments is published as open source so users, engineers, and reviewers can inspect how financial metrics are computed, how market feeds are normalized, and how user data is isolated.
+PRAGMA.investments is published as **source-available proprietary software (All Rights Reserved — not open source)** so users, engineers, and reviewers can inspect how financial metrics are computed, how market feeds are normalized, and how user data is isolated. Copying, pasting, cloning for external use, redistributing, self-hosting, or commercially exploiting any part of the codebase is strictly prohibited; see [LICENSE](./LICENSE).
 
-This repository is intended as the public source reference for the platform rather than a self-hosted distribution. To use the application with managed database infrastructure, live market feeds, and scheduled alerts, visit **[https://pragma.investments](https://pragma.investments)**.
+This repository is intended solely as a read-only public source reference and contribution channel for the platform rather than a self-hosted or free distribution. To use the application with managed database infrastructure, live market feeds, and scheduled alerts, visit **[https://pragma.investments](https://pragma.investments)**.
 
 ### Reporting Issues & Proposing Modifications
 
-Contributions, formula audits, bug reports, and targeted modifications are welcome through GitHub Issues and Pull Requests. When proposing changes to the codebase, please observe the following technical constraints:
+Contributions, formula audits, bug reports, and targeted modifications are welcome through GitHub Issues and Pull Requests under the terms of [CONTRIBUTING.md](./CONTRIBUTING.md) and our [Code of Conduct](./CODE_OF_CONDUCT.md). When proposing changes to the codebase, please observe the following technical constraints:
 
 - **Financial accuracy:** Any modification touching monetary values, PnL, bond cash flows, CEDEAR parity, or FX conversions must use `decimal.js`.
 - **Data access & security:** Database queries must respect Supabase RLS boundaries, validate inputs with Zod, and route all external market requests through server-side handlers rather than the browser.
@@ -228,8 +228,11 @@ For bug reports or formula discrepancies, open an Issue referencing the relevant
 - [Product Brief](./docs/PRODUCT.md)
 - [Financial Metrics Methodology](./docs/METRICS_GUIDE.md)
 - [Data Sources & Refresh Cadence](./docs/fuentes_de_datos.md)
-- [Project Roadmap](./docs/ROADMAP.md)
+- [Roadmap](./docs/ROADMAP.md)
 - [Changelog](./CHANGELOG.md)
+- [Proprietary License (All Rights Reserved)](./LICENSE)
+- [Contributing Guidelines](./CONTRIBUTING.md)
+- [Code of Conduct](./CODE_OF_CONDUCT.md)
 
 ---
 
@@ -433,13 +436,13 @@ La ingesta de cotizaciones (`src/lib/market.ts`) implementa una cascada prioriza
 
 ## 8. Código Fuente, Auditoría y Modificaciones
 
-El código fuente de PRAGMA.investments es público para que usuarios, desarrolladores y auditores puedan verificar cómo se calculan las métricas financieras, cómo se normalizan las cotizaciones y cómo se resguarda el aislamiento de datos.
+El código fuente de PRAGMA.investments se publica bajo modalidad **Source-Available propietario (Todos los Derechos Reservados — no es software open source)** para que usuarios, desarrolladores y auditores puedan verificar cómo se calculan las métricas financieras, cómo se normalizan las cotizaciones y cómo se resguarda el aislamiento de datos. Queda estrictamente prohibida toda copia, copy-paste, distribución (con o sin fines de lucro), réplica o uso comercial fuera de la plataforma oficial; consultá [LICENSE](./LICENSE).
 
-Este repositorio funciona como referencia pública del código fuente de la plataforma y no está orientado a instalaciones autogestionadas. Para utilizar la aplicación con infraestructura administrada, cotizaciones en vivo y alertas programadas, accedé directamente a **[https://pragma.investments](https://pragma.investments)**.
+Este repositorio funciona exclusivamente como referencia pública de solo lectura y canal de reporte oficial, y no está autorizado para despliegues autogestionados ni uso comercial por terceros. Para utilizar la aplicación con infraestructura administrada, cotizaciones en vivo y alertas programadas, accedé directamente a **[https://pragma.investments](https://pragma.investments)**.
 
 ### Reporte de Problemas y Propuestas de Modificación
 
-Se reciben auditorías de fórmulas, reportes de errores y propuestas de modificación mediante GitHub Issues y Pull Requests. Toda modificación sobre el código fuente debe respetar las siguientes reglas técnicas:
+Se reciben auditorías de fórmulas, reportes de errores y propuestas de modificación mediante GitHub Issues y Pull Requests bajo los términos de [CONTRIBUTING.md](./CONTRIBUTING.md) y el [Código de Conducta](./CODE_OF_CONDUCT.md). Toda modificación sobre el código fuente debe respetar las siguientes reglas técnicas:
 
 - **Precisión financiera:** Cualquier cambio que involucre montos, PnL, flujos de bonos, paridad de CEDEARs o conversiones de divisas debe implementarse con `decimal.js`.
 - **Acceso a datos y seguridad:** Las consultas deben respetar las políticas de RLS de Supabase, validar entradas con Zod y canalizar toda consulta a proveedores externos a través de Route Handlers del servidor.
@@ -460,6 +463,9 @@ Ante inconsistencias en cálculos o errores de comportamiento, abrí un Issue in
 - [Fuentes de Datos y Frecuencia de Actualización](./docs/fuentes_de_datos.md)
 - [Roadmap del Proyecto](./docs/ROADMAP.md)
 - [Changelog](./CHANGELOG.md)
+- [Licencia Propietaria (Todos los Derechos Reservados)](./LICENSE)
+- [Guía de Contribución](./CONTRIBUTING.md)
+- [Código de Conducta](./CODE_OF_CONDUCT.md)
 
 ---
 

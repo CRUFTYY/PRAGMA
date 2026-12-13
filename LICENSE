@@ -1,0 +1,108 @@
+PRAGMA.investments — PROPRIETARY SOURCE-AVAILABLE LICENSE (ALL RIGHTS RESERVED)
+================================================================================
+
+Copyright (c) 2026 Elías Mateo (CRUFTY) — PRAGMA.investments
+República Argentina · https://pragma.investments · help.pragma@gmail.com
+
+ALL RIGHTS RESERVED. NO OPEN-SOURCE LICENSE IS GRANTED.
+
+--------------------------------------------------------------------------------
+ENGLISH
+--------------------------------------------------------------------------------
+
+1. EXCLUSIVE OWNERSHIP
+This software, including all source code, financial engines, calculation
+formulas, user interface components, design systems, animations, visual assets,
+documentation, databases schemas, and branding (collectively, the "Software"),
+is the exclusive intellectual property of Elías Mateo (CRUFTY) ("Copyright
+Holder"). PRAGMA.investments and its marks belong solely to the Copyright Holder.
+
+2. NO FREE DISTRIBUTION & NO COMMERCIAL USE BY THIRD PARTIES
+Whether this repository is private or made publicly visible on GitHub or any
+other platform, the Software is NOT open source and is NOT licensed under any
+free or open-source license. Except as expressly permitted in Section 4:
+- NO RIGHT is granted to copy, copy-paste, clone for external use, mirror,
+  fork for independent operation, redistribute, publish, sublicense, sell,
+  rent, lease, or transfer any portion of the Software, whether for commercial
+  gain or free of charge.
+- NO RIGHT is granted to replicate, imitate, reverse-engineer for reproduction,
+  self-host, deploy, white-label, wrap as a service, or incorporate any code
+  snippet, component, or algorithm from the Software into another project,
+  product, or commercial offering.
+- ONLY the Copyright Holder is authorized to operate, commercialize, monetize,
+  or generate revenue from the Software and the PRAGMA.investments service.
+
+3. UNAUTHORIZED OR UNLAWFUL ACQUISITION
+Any access to, possession of, extraction, scraping, leak, breach, or acquisition
+of the Software by unauthorized or unlawful means grants ZERO license or rights
+of any kind. Any use, reproduction, distribution, or commercial exploitation
+arising from unauthorized acquisition constitutes willful copyright infringement
+and misappropriation of trade secrets / proprietary software, subject to civil
+and criminal remedies under Argentine Law No. 11.723 (Régimen Legal de la
+Propiedad Intelectual), the Berne Convention for the Protection of Literary and
+Artistic Works, and applicable international intellectual property treaties.
+
+4. LIMITED READ-ONLY INSPECTION PERMISSION
+Solely while this repository is intentionally made visible by the Copyright
+Holder on its official GitHub repository (https://github.com/CRUFTYY/PRAGMA),
+you may view the source code strictly for:
+  a) Inspecting financial calculations, formulas, and security architecture for
+     personal verification of the live PRAGMA.investments service; and
+  b) Preparing and submitting bug reports, formula audits, or Pull Requests back
+     to the official PRAGMA.investments repository (subject to CONTRIBUTING.md).
+
+This read-only viewing permission does NOT grant any right to copy, paste,
+extract, compile for deployment, redistribute, or reuse any part of the Software
+in any external project, whether personal, academic, or commercial.
+
+5. CONTRIBUTIONS
+By submitting any Pull Request, Issue, patch, or suggestion to this repository,
+you agree to the terms in CONTRIBUTING.md and irrevocably assign / grant to the
+Copyright Holder exclusive, perpetual, worldwide, royalty-free rights to use,
+modify, integrate, distribute, and commercially monetize your contribution as
+part of PRAGMA.investments, without obligation or compensation and without
+granting you any license to the Software.
+
+6. DISCLAIMER OF WARRANTY & LIMITATION OF LIABILITY
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO MERCHANTABILITY, FITNESS FOR A PARTICULAR
+PURPOSE, FINANCIAL ACCURACY, OR NON-INFRINGEMENT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY ARISING
+FROM ANY ACCESS TO OR INSPECTION OF THE SOFTWARE.
+
+--------------------------------------------------------------------------------
+ESPAÑOL
+--------------------------------------------------------------------------------
+
+1. TITULARIDAD EXCLUSIVA
+Este software —incluyendo todo su código fuente, motor financiero, fórmulas de
+cálculo, interfaz y sistema de diseño, animaciones, recursos visuales, esquemas,
+documentación y marca (en conjunto, el "Software")— es propiedad intelectual
+exclusiva de Elías Mateo (CRUFTY) (el "Titular").
+
+2. PROHIBICIÓN DE DISTRIBUCIÓN, COPIA, RÉPLICA Y USO COMERCIAL
+Incluso si este repositorio es o se vuelve públicamente visible en GitHub o en
+cualquier otra plataforma, este Software NO es de código abierto (open source) ni
+de libre distribución. Salvo la inspección de solo lectura indicada en el punto 4:
+- QUEDA ESTRICTAMENTE PROHIBIDO copiar, hacer copy-paste, clonar para uso propio
+  o de terceros, distribuir (con o sin fines de lucro), publicar, replicar,
+  desplegar por cuenta propia (self-host), modificar para proyectos externos,
+  sublicenciar, vender o crear obras derivadas a partir de cualquier parte del
+  Software.
+- QUEDA ESTRICTAMENTE PROHIBIDO utilizar total o parcialmente este programa o su
+  código para lucrar, comercializar, prestar servicios similares o competir.
+  ÚNICAMENTE el Titular está autorizado a explotar económicamente PRAGMA.investments.
+
+3. ADQUISICIÓN NO AUTORIZADA O ILEGAL
+La obtención, descarga, extracción o acceso al código fuente por medios no
+autorizados o ilícitos (filtraciones, scraping indebido o acceso sin permiso) NO
+otorga licencia ni derecho alguno y constituye una violación directa de los
+derechos de propiedad intelectual perseguible conforme a la Ley N.º 11.723 de la
+República Argentina, el Convenio de Berna y los tratados internacionales vigentes.
+
+4. PERMISO LIMITADO DE INSPECCIÓN EN SOLO LECTURA
+Únicamente mientras el Titular mantenga visible de forma oficial el repositorio en
+https://github.com/CRUFTYY/PRAGMA, se autoriza exclusivamente la lectura del
+código para auditar sus fórmulas financieras, verificar su transparencia técnica y
+enviar reportes de errores o Pull Requests al repositorio oficial (conforme a
+CONTRIBUTING.md), sin derecho alguno de copia, reutilización ni redistribución.
