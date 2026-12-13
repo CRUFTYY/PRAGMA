@@ -9,7 +9,7 @@ import NumberFlow from "@number-flow/react"
 import { m, AnimatePresence } from "framer-motion"
 import { stagger, transitions } from "@/lib/motion"
 import { useRef, useState, useEffect } from "react"
-import { Check, Zap, Building2, Layers, Loader2, ChevronDown, ShieldCheck } from "lucide-react"
+import { Check, Loader2, ChevronDown, ShieldCheck } from "lucide-react"
 import Link from "next/link"
 import { usePricing } from "@/hooks/use-pricing"
 
@@ -215,7 +215,6 @@ export default function PricingSection({
       buttonText: "Comenzar gratis",
       buttonVariant: "outline" as const,
       href: "/auth",
-      icon: Layers,
       includes: [
         "Incluye:",
         "3 portafolios de activos",
@@ -233,7 +232,6 @@ export default function PricingSection({
       buttonVariant: "default" as const,
       popular: true,
       href: "/auth?plan=pro",
-      icon: Zap,
       includes: [
         "Todo de Gratis, más:",
         "Portafolios ilimitados",
@@ -253,7 +251,6 @@ export default function PricingSection({
       buttonText: "Contactar",
       buttonVariant: "outline" as const,
       href: "/contact",
-      icon: Building2,
       includes: [
         "Todo de PRO, más:",
         "Gestión multi-cliente",
@@ -405,7 +402,6 @@ export default function PricingSection({
       {/* Cards */}
       <div className="grid md:grid-cols-3 max-w-5xl gap-5 mx-auto relative z-10 items-stretch">
         {plans.map((plan, index) => {
-          const Icon = plan.icon
           const cardBody = (
             <Card
               className={cn(
@@ -424,19 +420,9 @@ export default function PricingSection({
               )}
 
               <CardHeader className="text-left pb-4">
-                <div className="flex items-center gap-2.5 mb-3">
-                  <div className={cn(
-                    "w-8 h-8 rounded-lg flex items-center justify-center border",
-                    plan.popular
-                      ? "bg-[#0e1712] border-[rgba(22,193,114,0.28)] text-[#34d399]"
-                      : "bg-white/[0.03] border-[var(--pv2-line)] text-[var(--pv2-muted)]"
-                  )}>
-                    <Icon className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-semibold leading-none text-[var(--pv2-ink-strong)]">{plan.name}</h3>
-                    <p className="text-xs text-[var(--pv2-muted)] mt-1">{plan.tagline}</p>
-                  </div>
+                <div className="mb-3">
+                  <h3 className="text-lg font-semibold leading-none text-[var(--pv2-ink-strong)]">{plan.name}</h3>
+                  <p className="text-xs text-[var(--pv2-muted)] mt-1">{plan.tagline}</p>
                 </div>
 
                 <div className="flex items-baseline gap-1 min-h-[48px]">
