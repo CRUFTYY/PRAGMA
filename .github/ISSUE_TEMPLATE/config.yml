@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Reportar vulnerabilidad de seguridad (Canal privado)
+  - name: "Report a Security Vulnerability (Private) / Reportar vulnerabilidad de seguridad (Canal privado)"
     url: https://pragma.investments/legal/seguridad
-    about: Nunca publiques fallas de seguridad, RLS o credenciales en un Issue público.
-  - name: Soporte de cuenta, suscripción PRO y contacto legal
+    about: "Never disclose security flaws, RLS bugs, or secrets in public Issues. / Nunca publiques fallas de seguridad o credenciales en Issues públicos."
+  - name: "Account Support, PRO & Legal Inquiries / Soporte de cuenta, suscripción PRO y contacto legal"
     url: https://pragma.investments/contact
-    about: Consultas sobre tu cuenta, pagos o derechos ARCO.
+    about: "Questions about your account, payments, or ARCO data rights. / Consultas sobre tu cuenta, pagos o derechos ARCO."

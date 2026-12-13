@@ -1,16 +1,16 @@
 ---
-name: "Sugerencia o mejora"
-about: "Proponer una nueva métrica, flujo de análisis o mejora de experiencia de usuario."
-title: "[Mejora]: "
+name: "Feature Request / Sugerencia o mejora"
+about: "Propose a new metric, analysis workflow, or UX improvement. / Proponer una nueva métrica, flujo o mejora de UX."
+title: "[Enhancement / Mejora]: "
 labels: ["enhancement"]
 assignees: []
 ---
 
-### Necesidad o problema que resuelve
-<!-- ¿Qué limitación actual querés resolver o qué flujo falta para analizar tu portafolio? -->
+### Problem or Need / Necesidad o problema que resuelve
+<!-- What current limitation or workflow gap would this solve? / ¿Qué limitación actual querés resolver o qué flujo falta para analizar tu portafolio? -->
 
-### Solución propuesta
-<!-- Describí cómo te gustaría que funcione o se visualice dentro de PRAGMA. -->
+### Proposed Solution / Solución propuesta
+<!-- Describe how it should work and look inside PRAGMA. / Describí cómo te gustaría que funcione o se visualice dentro de PRAGMA. -->
 
-### Módulo relacionado
-<!-- Ej.: Cartera y Posiciones, Bonos AR, Simulador Macro, Bitácora de Tesis, Importadores CSV, Móvil / Accesibilidad -->
+### Related Module / Módulo relacionado
+<!-- e.g. Portfolio & Positions, Sovereign Bonds / Deep AR, Risk & Simulator, Thesis Audit / Trading Journal, CSV Imports / Exports, Mobile / A11y -->

@@ -1,29 +1,29 @@
 ---
-name: "Reporte de error (Bug)"
-about: "Reportar un fallo funcional, visual o de cálculo dentro de PRAGMA.investments."
+name: "Bug Report / Reporte de error"
+about: "Report a functional, visual, or calculation bug in PRAGMA.investments. / Reportar un fallo funcional, visual o de cálculo."
 title: "[Bug]: "
 labels: ["bug"]
 assignees: []
 ---
 
-Gracias por ayudar a mejorar PRAGMA.investments.
-**Nota de seguridad:** Si encontraste una vulnerabilidad, fuga de datos o falla de aislamiento (RLS), **no uses este formulario público**; reportala en `https://pragma.investments/legal/seguridad`.
+> **English / Español** — Please fill in as many details as possible. / Completá la mayor cantidad de detalles posible.  
+> **Security notice / Seguridad:** Never report security vulnerabilities or RLS bypasses here; use `https://pragma.investments/legal/seguridad`.
 
-### Área o ruta afectada
-<!-- Ej.: Landing (/), Demo (/dashmock), Resumen (/dashboard), Cartera, Bonos, Deep AR, Riesgo, Bitácora, Noticias, Diagnóstico -->
+### Affected Area or Route / Área o ruta afectada
+<!-- e.g. Landing (/), Demo (/dashmock), Dashboard (/dashboard), Positions, Bonds, Deep AR, Analytics, Audit, News, Pricing, Auth -->
 
-### Descripción del error
-<!-- Explicá qué pasó con claridad. -->
+### Bug Description / Descripción del error
+<!-- Clearly explain what happened. / Explicá qué pasó con claridad. -->
 
-### Pasos para reproducir
-1. Ir a `'...'`
-2. Hacer clic en `'...'`
-3. Observar el error
+### Steps to Reproduce / Pasos para reproducir
+1. Go to / Ir a `'...'`
+2. Click on / Hacer clic en `'...'`
+3. Observe error / Observar el error
 
-### Comportamiento esperado vs. observado
-- **Esperado:**
-- **Observado:**
+### Expected vs. Actual Behavior / Comportamiento esperado vs. observado
+- **Expected / Esperado:**
+- **Observed / Observado:**
 
-### Dispositivo, navegador y evidencia (opcional)
-- **Entorno:** <!-- Ej. iPhone 15 Safari / Windows 11 Chrome 131 -->
-- **Capturas o logs relevantes (sin tokens ni datos personales):**
+### Environment & Evidence (Optional) / Entorno y evidencia (Opcional)
+- **Device, Browser & Viewport / Dispositivo, navegador y tamaño:** <!-- e.g. iPhone 15 Safari / Windows 11 Chrome 131 -->
+- **Screenshots or console errors (remove any tokens/PII) / Capturas o logs (sin tokens ni datos personales):**
