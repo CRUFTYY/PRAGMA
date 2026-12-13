@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from 'react'
 import Image from 'next/image'
 import { RotateCw, ShieldCheck } from 'lucide-react'
+import { getHealthTone } from '@/lib/dashboard-presenter'
 
 export interface MetallicCardSegment {
     label: string
@@ -44,6 +45,7 @@ export function PragmaMetallicCard({
     className = '',
 }: PragmaMetallicCardProps) {
     const [flipped, setFlipped] = useState(false)
+    const healthTone = getHealthTone(healthScore)
 
     return (
         <div
@@ -122,7 +124,13 @@ export function PragmaMetallicCard({
                                 >
                                     {netWorthDisplay}
                                 </div>
-                                <span className="inline-flex items-center gap-1.5 pv2-mono text-[11px] font-medium px-2 py-0.5 rounded-md border border-white/[0.1] bg-black/50 text-[var(--pv2-ink-strong)]">
+                                <span
+                                    className={`inline-flex items-center gap-1.5 pv2-mono text-[11px] font-medium px-2 py-0.5 rounded-md border bg-black/50 ${
+                                        roiPositive
+                                            ? 'border-emerald-500/25 text-[var(--pv2-positive)]'
+                                            : 'border-red-500/30 text-[var(--pv2-negative)]'
+                                    }`}
+                                >
                                     <span
                                         aria-hidden="true"
                                         className={`w-1.5 h-1.5 rounded-full ${
@@ -158,7 +166,7 @@ export function PragmaMetallicCard({
                                 </span>
                                 <span>
                                     <span className="text-[var(--pv2-faint)]">Salud </span>
-                                    <strong className="pv2-mono font-semibold text-[var(--pv2-champagne)]">
+                                    <strong className={`pv2-mono font-semibold ${healthTone.textClass}`}>
                                         {healthScore.toLocaleString('es-AR')}
                                     </strong>
                                 </span>
@@ -220,7 +228,7 @@ export function PragmaMetallicCard({
                             </div>
                             <div className={`${compact ? 'p-2' : 'p-2.5'} rounded-lg bg-black/55 border border-white/[0.08] min-w-0`}>
                                 <p className="text-[0.6875rem] text-[var(--pv2-faint)] truncate">Salud patrimonial</p>
-                                <p className={`pv2-mono ${compact ? 'text-[0.6875rem]' : 'text-xs'} font-semibold text-[var(--pv2-champagne)] mt-0.5 whitespace-nowrap`}>
+                                <p className={`pv2-mono ${compact ? 'text-[0.6875rem]' : 'text-xs'} font-semibold ${healthTone.textClass} mt-0.5 whitespace-nowrap`}>
                                     {healthScore.toLocaleString('es-AR')} / 100
                                 </p>
                             </div>

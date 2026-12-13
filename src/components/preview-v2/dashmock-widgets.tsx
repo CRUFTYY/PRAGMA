@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import { AssetLogo } from '@/components/ui/asset-logo'
+import { getHealthTone } from '@/lib/dashboard-presenter'
 import {
     DEMO_RADAR_DATA,
     DEMO_RADAR_INSIGHTS,
@@ -96,6 +97,8 @@ export function CoherenceRadarSculptural({ compositeScore, axes }: CoherenceRada
 
     const focused = activeAxes.find((d) => d.subject === activeAxis) ?? activeAxes[0]
     const insight = DEMO_RADAR_INSIGHTS[focused.subject] ?? LIVE_AXIS_HINTS[focused.subject] ?? ''
+    const healthTone = getHealthTone(compositeScore)
+    const focusedTone = getHealthTone(focused.A)
 
     return (
         <div className="flex flex-col justify-between h-full space-y-4">
@@ -105,14 +108,19 @@ export function CoherenceRadarSculptural({ compositeScore, axes }: CoherenceRada
                         Radar de Salud Patrimonial
                     </h2>
                     <p className="text-xs text-[var(--pv2-muted)] mt-0.5">
-                        Equilibrio general en seis dimensiones
+                        Equilibrio general en {activeAxes.length} dimensiones
                     </p>
                 </div>
-                <div className="text-right shrink-0">
-                    <span className="pv2-mono text-xl font-semibold text-[var(--pv2-positive)]">
-                        {compositeScore.toLocaleString('es-AR')}
+                <div className="text-right shrink-0 flex flex-col items-end gap-1">
+                    <div>
+                        <span className={`pv2-mono text-xl font-semibold ${healthTone.textClass}`}>
+                            {compositeScore.toLocaleString('es-AR')}
+                        </span>
+                        <span className="pv2-mono text-xs text-[var(--pv2-faint)]"> / 100</span>
+                    </div>
+                    <span className={`pv2-mono text-[10px] font-semibold px-2 py-0.5 rounded ${healthTone.softClass}`}>
+                        {healthTone.label}
                     </span>
-                    <span className="pv2-mono text-xs text-[var(--pv2-faint)]"> / 100</span>
                 </div>
             </div>
 
@@ -142,7 +150,7 @@ export function CoherenceRadarSculptural({ compositeScore, axes }: CoherenceRada
                                 y1={geometry.cy}
                                 x2={v.outerX}
                                 y2={v.outerY}
-                                stroke={isSel ? 'rgba(52, 211, 153, 0.55)' : 'rgba(255,255,255,0.08)'}
+                                stroke={isSel ? healthTone.spoke : 'rgba(255,255,255,0.08)'}
                                 strokeWidth={isSel ? '1.4' : '0.8'}
                             />
                         )
@@ -150,13 +158,14 @@ export function CoherenceRadarSculptural({ compositeScore, axes }: CoherenceRada
 
                     <polygon
                         points={geometry.scorePolygon}
-                        fill="rgba(52, 211, 153, 0.14)"
-                        stroke="#34d399"
+                        fill={healthTone.fill}
+                        stroke={healthTone.hex}
                         strokeWidth="1.6"
                     />
 
                     {geometry.vertices.map((v) => {
                         const isSel = v.subject === focused.subject
+                        const vTone = getHealthTone(v.A)
                         const anchor =
                             v.labelX < geometry.cx - 12
                                 ? 'end'
@@ -175,7 +184,7 @@ export function CoherenceRadarSculptural({ compositeScore, axes }: CoherenceRada
                                     cx={v.x}
                                     cy={v.y}
                                     r={isSel ? '5.2' : '3.4'}
-                                    fill={isSel ? '#f8faf8' : '#34d399'}
+                                    fill={isSel ? '#f8faf8' : vTone.hex}
                                     stroke="#080a09"
                                     strokeWidth="1.5"
                                 />
@@ -222,7 +231,7 @@ export function CoherenceRadarSculptural({ compositeScore, axes }: CoherenceRada
                         <span className="sm:hidden text-xs font-medium text-[var(--pv2-ink-strong)]">
                             {focused.subject}
                         </span>
-                        <span className="pv2-mono text-xs font-semibold text-[var(--pv2-positive)]">
+                        <span className={`pv2-mono text-xs font-semibold ${focusedTone.textClass}`}>
                             {focused.A}/100
                         </span>
                     </div>

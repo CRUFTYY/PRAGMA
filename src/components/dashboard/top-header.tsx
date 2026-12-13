@@ -9,7 +9,7 @@ import {
 import { PrivacyMask } from '@/components/ui/privacy-mask'
 import Link from 'next/link'
 import { Database } from '@/lib/database.types'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { switchPortfolio, setHiddenClasses } from '@/app/actions'
 import { m, AnimatePresence } from 'framer-motion'
 import { useSettings, useLivePrices, useRates } from '@/context/price-context'
@@ -17,7 +17,6 @@ import { processPortfolio, serializePositions } from '@/lib/finance'
 import { sileo as toast } from 'sileo'
 import dynamic from 'next/dynamic'
 const QuickAddModal = dynamic(() => import('@/components/dashboard/transactions/quick-add-modal').then(m => m.QuickAddModal), { ssr: false })
-const GlobalSettingsModal = dynamic(() => import('@/components/dashboard/settings-modal').then(m => m.GlobalSettingsModal), { ssr: false })
 const DashboardCommandPalette = dynamic(() => import('@/components/dashboard/dashboard-command-palette').then(m => m.DashboardCommandPalette), { ssr: false })
 import { fetchExportData, downloadJSON, downloadCSV } from '@/lib/data-management'
 import { fmtDashboardMoney } from '@/lib/dashboard-presenter'
@@ -35,6 +34,7 @@ const ROUTE_SHORT_LABELS: Array<{ prefix: string; label: string }> = [
     { prefix: '/dashboard/news', label: 'Noticias' },
     { prefix: '/dashboard/diagnostic', label: 'Diagnóstico' },
     { prefix: '/dashboard/leak-finder', label: 'Fugas' },
+    { prefix: '/dashboard/settings', label: 'Configuración' },
     { prefix: '/dashboard/pro', label: 'Centro PRO' },
 ]
 
@@ -81,7 +81,6 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, in
     const [isDropdownOpen, setIsDropdownOpen] = useState(false)
     const [isNotifOpen, setIsNotifOpen] = useState(false)
     const [isModalOpen, setIsModalOpen] = useState(false)
-    const [isSettingsOpen, setIsSettingsOpen] = useState(false)
     const [isExportOpen, setIsExportOpen] = useState(false)
     const [isExportingPDF, setIsExportingPDF] = useState(false)
     const [cmdOpen, setCmdOpen] = useState(false)
@@ -119,6 +118,7 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, in
     const { exchangeRates, dolarRates } = useRates()
     const supabase = createClient()
     const pathname = usePathname()
+    const router = useRouter()
     const dropdownRef = useRef<HTMLDivElement>(null)
     const desktopDropdownBtnRef = useRef<HTMLButtonElement>(null)
     const mobileDropdownBtnRef = useRef<HTMLButtonElement>(null)
@@ -189,7 +189,7 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, in
         const onMqChange = (ev: MediaQueryListEvent) => setIsDesktopViewport(ev.matches)
         mq.addEventListener('change', onMqChange)
 
-        const openSettings = () => setIsSettingsOpen(true)
+        const openSettings = () => router.push('/dashboard/settings')
         const openQuickAdd = () => setIsModalOpen(true)
         const openSearch = () => setCmdOpen(true)
         const onKeyDown = (e: KeyboardEvent) => {
@@ -209,7 +209,7 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, in
             window.removeEventListener('open-command-palette', openSearch)
             document.removeEventListener('keydown', onKeyDown)
         }
-    }, [])
+    }, [router])
 
     // Fetch de notificaciones al montar
     useEffect(() => {
@@ -716,15 +716,19 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, in
                             </AnimatePresence>
                         </div>
 
-                        <button
-                            type="button"
-                            onClick={() => setIsSettingsOpen(true)}
+                        <Link
+                            href="/dashboard/settings"
                             aria-label="Configuración"
                             title="Configuración de cuenta y suscripción"
-                            className="inline-flex w-8 h-8 items-center justify-center rounded-lg border border-[var(--pv2-line)] bg-white/[0.03] text-[var(--pv2-muted)] hover:text-[var(--pv2-ink-strong)] transition-colors cursor-pointer"
+                            aria-current={pathname?.startsWith('/dashboard/settings') ? 'page' : undefined}
+                            className={`inline-flex w-8 h-8 items-center justify-center rounded-lg border transition-colors ${
+                                pathname?.startsWith('/dashboard/settings')
+                                    ? 'bg-white/[0.1] border-white/20 text-[var(--pv2-accent)]'
+                                    : 'border-[var(--pv2-line)] bg-white/[0.03] text-[var(--pv2-muted)] hover:text-[var(--pv2-ink-strong)]'
+                            }`}
                         >
                             <Settings className="w-3.5 h-3.5" aria-hidden="true" />
-                        </button>
+                        </Link>
 
                         <button
                             id={isDesktopViewport ? 'tour-add-transaction' : undefined}
@@ -848,19 +852,12 @@ export function TopHeader({ initialActiveId = null, initialAssetClass = null, in
                 activePortfolioId={activeId}
             />
 
-            {/* Global Settings Modal */}
-            <GlobalSettingsModal
-                isOpen={isSettingsOpen}
-                onClose={() => setIsSettingsOpen(false)}
-                profile={profile}
-            />
-
             {/* Intelligent Command Palette (Ctrl+K / ⌘K) */}
             <DashboardCommandPalette
                 open={cmdOpen}
                 onClose={() => setCmdOpen(false)}
                 onOpenQuickAdd={() => setIsModalOpen(true)}
-                onOpenSettings={() => setIsSettingsOpen(true)}
+                onOpenSettings={() => router.push('/dashboard/settings')}
                 isPro={Boolean(profile?.is_pro)}
             />
         </>

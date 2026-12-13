@@ -43,6 +43,7 @@ import { MOCK_BOND_PRICES } from '@/app/dashmock/_mock-views'
 import { calculateParity, estimateTIR } from '@/lib/bonds'
 import { ARGENTINE_SOVEREIGN_BONDS } from '@/lib/bonds_data'
 import { calculateCompoundInterest } from '@/lib/simulation-engine'
+import { getHealthTone, getPerformanceTone } from '@/lib/dashboard-presenter'
 import { PreviewLink } from './page-transition'
 import { PragmaMetallicCard } from './pragma-metallic-card'
 import {
@@ -728,6 +729,16 @@ export default function DashMockV2({
         const sum = DEMO_RADAR_DATA.reduce((acc, d) => acc + d.A, 0)
         return Math.round((sum / DEMO_RADAR_DATA.length) * 10) / 10
     }, [portfolio.rows.length])
+    const healthTone = getHealthTone(radarScore)
+    const heroDelta =
+        heroSeries.length >= 2
+            ? heroSeries[heroSeries.length - 1].cartera - heroSeries[0].cartera
+            : portfolio.globalPlUsd
+    const heroPositive = heroDelta > 0 ? true : heroDelta < 0 ? false : portfolio.globalRoiPct >= 0
+    const heroTone = getPerformanceTone(heroPositive)
+    const backtestLastReturn =
+        DEMO_BACKTEST_1Y.length > 0 ? DEMO_BACKTEST_1Y[DEMO_BACKTEST_1Y.length - 1].portfolio : 0
+    const backtestTone = getPerformanceTone(backtestLastReturn >= 0)
 
     const toggleSort = (key: SortKey) => {
         if (sortBy === key) {
@@ -1504,7 +1515,11 @@ export default function DashMockV2({
                                                         <p className="text-[11px] text-[var(--pv2-muted)] whitespace-nowrap">Mejor activo</p>
                                                         <p
                                                             title={bestPosition ? `${bestPosition.symbol} ${formatSignedPct(bestPosition.plPct)}` : undefined}
-                                                            className="pv2-mono text-sm font-semibold text-[var(--pv2-positive)] truncate"
+                                                            className={`pv2-mono text-sm font-semibold truncate ${
+                                                                bestPosition && bestPosition.plPct < 0
+                                                                    ? 'text-[var(--pv2-negative)]'
+                                                                    : 'text-[var(--pv2-positive)]'
+                                                            }`}
                                                         >
                                                             {bestPosition ? `${bestPosition.symbol} ${formatSignedPct(bestPosition.plPct)}` : '—'}
                                                         </p>
@@ -1520,7 +1535,7 @@ export default function DashMockV2({
                                             <div className="flex flex-wrap items-center justify-between gap-2">
                                                 <div className="flex items-center gap-5 text-xs text-[var(--pv2-muted)]">
                                                     <span className="flex items-center gap-2">
-                                                        <span className="w-3 h-0.5 bg-[var(--pv2-accent)]" /> Cartera
+                                                        <span className={`w-3 h-0.5 ${heroTone.legendClass}`} /> Cartera
                                                     </span>
                                                     <span className="flex items-center gap-2">
                                                         <span className="w-3 h-0.5 bg-[var(--pv2-chart-muted)]" /> S&amp;P 500
@@ -1560,8 +1575,8 @@ export default function DashMockV2({
                                                     <ComposedChart data={heroSeries} margin={{ top: 10, right: 6, left: 0, bottom: 0 }}>
                                                         <defs>
                                                             <linearGradient id="dashHeroGrad" x1="0" y1="0" x2="0" y2="1">
-                                                                <stop offset="0%" stopColor={CHART_STYLE.fillTop} stopOpacity={0.2} />
-                                                                <stop offset="100%" stopColor={CHART_STYLE.fillTop} stopOpacity={0} />
+                                                                <stop offset="0%" stopColor={heroTone.fillTop} stopOpacity={0.22} />
+                                                                <stop offset="100%" stopColor={heroTone.fillTop} stopOpacity={0} />
                                                             </linearGradient>
                                                         </defs>
                                                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={CHART_STYLE.grid} />
@@ -1622,7 +1637,7 @@ export default function DashMockV2({
                                                             type="monotone"
                                                             dataKey="cartera"
                                                             name="Cartera"
-                                                            stroke={CHART_STYLE.stroke}
+                                                            stroke={heroTone.stroke}
                                                             strokeWidth={2}
                                                             fill="url(#dashHeroGrad)"
                                                         />
@@ -1917,14 +1932,18 @@ export default function DashMockV2({
                                                         cy="30"
                                                         r="24"
                                                         fill="none"
-                                                        stroke="var(--pv2-accent)"
+                                                        stroke={portfolio.rows.length > 0 ? healthTone.hex : 'rgba(255,255,255,0.18)'}
                                                         strokeWidth="4"
                                                         strokeLinecap="round"
                                                         className="pv2-svg-draw"
                                                         strokeDasharray={`${((radarScore / 100) * 150.8).toFixed(1)} 150.8`}
                                                     />
                                                 </svg>
-                                                <span className="absolute pv2-mono text-xs font-semibold text-[var(--pv2-ink-strong)]">
+                                                <span
+                                                    className={`absolute pv2-mono text-xs font-semibold ${
+                                                        portfolio.rows.length > 0 ? healthTone.textClass : 'text-[var(--pv2-ink-strong)]'
+                                                    }`}
+                                                >
                                                     {portfolio.rows.length > 0 ? radarScore.toFixed(0) : '—'}
                                                 </span>
                                             </div>
@@ -1933,8 +1952,15 @@ export default function DashMockV2({
                                                     <span className="text-xs font-semibold text-[var(--pv2-ink-strong)]">
                                                         Salud patrimonial
                                                     </span>
-                                                    <span className="pv2-mono text-[11px] font-semibold text-[var(--pv2-champagne)]">
-                                                        {portfolio.rows.length > 0 ? 'Ver radar' : 'Sin datos'}
+                                                    <span className="inline-flex items-center gap-1.5 shrink-0">
+                                                        {portfolio.rows.length > 0 && (
+                                                            <span className={`pv2-mono text-[10px] font-semibold px-1.5 py-0.5 rounded ${healthTone.softClass}`}>
+                                                                {healthTone.label}
+                                                            </span>
+                                                        )}
+                                                        <span className="pv2-mono text-[11px] font-semibold text-[var(--pv2-champagne)]">
+                                                            {portfolio.rows.length > 0 ? 'Ver radar' : 'Sin datos'}
+                                                        </span>
                                                     </span>
                                                 </div>
                                                 <div className="grid grid-cols-2 sm:grid-cols-6 gap-x-4 gap-y-2 sm:gap-1.5">
@@ -1946,7 +1972,7 @@ export default function DashMockV2({
                                                                         width: portfolio.rows.length > 0 ? `${d.A}%` : '0%',
                                                                         animationDelay: `${idx * 50}ms`,
                                                                     }}
-                                                                    className="pv2-bar-grow-x h-full rounded-full bg-[var(--pv2-accent)]"
+                                                                    className={`pv2-bar-grow-x h-full rounded-full ${getHealthTone(d.A).bgClass}`}
                                                                 />
                                                             </div>
                                                             <span className="block truncate text-[0.6875rem] text-[var(--pv2-muted)] sm:text-[var(--pv2-faint)]">
@@ -3159,7 +3185,8 @@ export default function DashMockV2({
                                                         }}
                                                         formatter={(value: unknown, name: unknown) => [`${value}%`, String(name)]}
                                                     />
-                                                    <Line type="monotone" dataKey="portfolio" name="Cartera" stroke={CHART_STYLE.stroke} strokeWidth={2.4} dot={false} />
+                                                    <ReferenceLine y={0} stroke="rgba(255,255,255,0.16)" strokeDasharray="3 4" />
+                                                    <Line type="monotone" dataKey="portfolio" name="Cartera" stroke={backtestTone.stroke} strokeWidth={2.4} dot={false} />
                                                     {showSpyBench && (
                                                         <Line type="monotone" dataKey="spy" name="S&P 500" stroke={CHART_STYLE.muted} strokeWidth={1.6} strokeDasharray="4 4" dot={false} />
                                                     )}

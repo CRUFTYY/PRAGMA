@@ -31,6 +31,8 @@ import {
     computeCompositeHealth,
     fmtDashboardMoney,
     fmtSignedPct,
+    getHealthTone,
+    getPerformanceTone,
     normalizeClassBucket,
     toLogoKind,
     toSculpturalRingRows,
@@ -310,6 +312,7 @@ export function DashboardLiveView({
         () => computeCompositeHealth(stableRadarData),
         [stableRadarData],
     )
+    const healthTone = getHealthTone(radarScore)
 
     const topPositions = useMemo(() => {
         const total = ringRows.reduce((acc, r) => acc + r.valueUsd, 0) || 1
@@ -387,6 +390,13 @@ export function DashboardLiveView({
         },
         [currency],
     )
+
+    const heroDelta =
+        heroSeries.length >= 2
+            ? heroSeries[heroSeries.length - 1].cartera - heroSeries[0].cartera
+            : unrealizedPlNum
+    const heroPositive = heroDelta > 0 ? true : heroDelta < 0 ? false : globalROI >= 0
+    const heroTone = getPerformanceTone(heroPositive)
 
     const variationSummary = useMemo(() => {
         const parts: string[] = []
@@ -641,7 +651,11 @@ export function DashboardLiveView({
                                     <p className="text-[11px] text-[var(--pv2-muted)] whitespace-nowrap">Mejor activo</p>
                                     <p
                                         title={bestPosition ? `${bestPosition.symbol} ${fmtSignedPct(bestPosition.unrealizedPLPercent)}` : undefined}
-                                        className="pv2-mono text-sm font-semibold text-[var(--pv2-positive)] truncate"
+                                        className={`pv2-mono text-sm font-semibold truncate ${
+                                            bestPosition && bestPosition.unrealizedPLPercent < 0
+                                                ? 'text-[var(--pv2-negative)]'
+                                                : 'text-[var(--pv2-positive)]'
+                                        }`}
                                     >
                                         {bestPosition ? `${bestPosition.symbol} ${fmtSignedPct(bestPosition.unrealizedPLPercent)}` : '—'}
                                     </p>
@@ -662,7 +676,7 @@ export function DashboardLiveView({
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <div className="flex items-center gap-5 text-xs text-[var(--pv2-muted)]">
                                 <span className="flex items-center gap-2">
-                                    <span className="w-3 h-0.5 bg-[var(--pv2-accent)]" /> Cartera
+                                    <span className={`w-3 h-0.5 ${heroTone.legendClass}`} /> Cartera
                                 </span>
                                 <span className="flex items-center gap-2">
                                     <span className="w-3 h-0.5 bg-[var(--pv2-chart-muted)]" /> S&amp;P 500
@@ -703,8 +717,8 @@ export function DashboardLiveView({
                                 <ComposedChart data={heroSeries} margin={{ top: 10, right: 6, left: 0, bottom: 0 }}>
                                     <defs>
                                         <linearGradient id="dashLiveHeroGrad" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="0%" stopColor={CHART_STYLE.fillTop} stopOpacity={0.2} />
-                                            <stop offset="100%" stopColor={CHART_STYLE.fillTop} stopOpacity={0} />
+                                            <stop offset="0%" stopColor={heroTone.fillTop} stopOpacity={0.22} />
+                                            <stop offset="100%" stopColor={heroTone.fillTop} stopOpacity={0} />
                                         </linearGradient>
                                     </defs>
                                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={CHART_STYLE.grid} />
@@ -767,7 +781,7 @@ export function DashboardLiveView({
                                         type="monotone"
                                         dataKey="cartera"
                                         name="Cartera"
-                                        stroke={CHART_STYLE.stroke}
+                                        stroke={heroTone.stroke}
                                         strokeWidth={2}
                                         fill="url(#dashLiveHeroGrad)"
                                     />
@@ -1044,14 +1058,18 @@ export function DashboardLiveView({
                                     cy="30"
                                     r="24"
                                     fill="none"
-                                    stroke="var(--pv2-accent)"
+                                    stroke={valuedPositions.length > 0 ? healthTone.hex : 'rgba(255,255,255,0.18)'}
                                     strokeWidth="4"
                                     strokeLinecap="round"
                                     className="pv2-svg-draw"
                                     strokeDasharray={`${((radarScore / 100) * 150.8).toFixed(1)} 150.8`}
                                 />
                             </svg>
-                            <span className="absolute pv2-mono text-xs font-semibold text-[var(--pv2-ink-strong)]">
+                            <span
+                                className={`absolute pv2-mono text-xs font-semibold ${
+                                    valuedPositions.length > 0 ? healthTone.textClass : 'text-[var(--pv2-ink-strong)]'
+                                }`}
+                            >
                                 {valuedPositions.length > 0 ? radarScore.toFixed(0) : '—'}
                             </span>
                         </div>
@@ -1060,8 +1078,15 @@ export function DashboardLiveView({
                                 <span className="text-xs font-semibold text-[var(--pv2-ink-strong)]">
                                     Salud patrimonial
                                 </span>
-                                <span className="pv2-mono text-[11px] font-semibold text-[var(--pv2-champagne)]">
-                                    {valuedPositions.length > 0 ? 'Ver radar' : 'Sin datos'}
+                                <span className="inline-flex items-center gap-1.5 shrink-0">
+                                    {valuedPositions.length > 0 && (
+                                        <span className={`pv2-mono text-[10px] font-semibold px-1.5 py-0.5 rounded ${healthTone.softClass}`}>
+                                            {healthTone.label}
+                                        </span>
+                                    )}
+                                    <span className="pv2-mono text-[11px] font-semibold text-[var(--pv2-champagne)]">
+                                        {valuedPositions.length > 0 ? 'Ver radar' : 'Sin datos'}
+                                    </span>
                                 </span>
                             </div>
                             <div className="grid grid-cols-2 sm:grid-cols-5 gap-x-3 gap-y-2 sm:gap-1.5">
@@ -1073,7 +1098,7 @@ export function DashboardLiveView({
                                                     width: valuedPositions.length > 0 ? `${d.A}%` : '0%',
                                                     animationDelay: `${idx * 50}ms`,
                                                 }}
-                                                className="pv2-bar-grow-x h-full rounded-full bg-[var(--pv2-accent)]"
+                                                className={`pv2-bar-grow-x h-full rounded-full ${getHealthTone(d.A).bgClass}`}
                                             />
                                         </div>
                                         <span className="block truncate text-[0.6875rem] text-[var(--pv2-muted)] sm:text-[var(--pv2-faint)]">

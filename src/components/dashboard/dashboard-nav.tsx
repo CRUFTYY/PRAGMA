@@ -354,18 +354,34 @@ export function DashboardNav({
                                 </Link>
                             )}
 
-                            <button
+                            <Link
                                 id="tour-nav-settings"
-                                type="button"
-                                onClick={() => window.dispatchEvent(new Event('open-settings-modal'))}
+                                href="/dashboard/settings"
+                                aria-current={pathname.startsWith('/dashboard/settings') ? 'page' : undefined}
                                 title={collapsed ? 'Configuración' : undefined}
-                                className={`group relative w-full flex items-center rounded-xl text-left transition-[color,background-color] duration-150 cursor-pointer ${
+                                className={`group relative w-full flex items-center rounded-xl text-left transition-[color,background-color,border-color] duration-150 ${
                                     collapsed ? 'justify-center h-9 px-0' : 'gap-2.5 px-3 py-2'
-                                } text-[var(--pv2-muted)] hover:text-[var(--pv2-ink-strong)] hover:bg-white/[0.04]`}
+                                } ${
+                                    pathname.startsWith('/dashboard/settings')
+                                        ? 'bg-white/[0.075] border border-white/[0.1] text-[var(--pv2-ink-strong)] font-medium'
+                                        : 'border border-transparent text-[var(--pv2-muted)] hover:text-[var(--pv2-ink-strong)] hover:bg-white/[0.04]'
+                                }`}
                             >
-                                <Settings className="w-4 h-4 shrink-0" strokeWidth={1.7} aria-hidden="true" />
+                                <Settings
+                                    className={`w-4 h-4 shrink-0 ${pathname.startsWith('/dashboard/settings') ? 'text-[var(--pv2-accent)]' : ''}`}
+                                    strokeWidth={pathname.startsWith('/dashboard/settings') ? 2 : 1.7}
+                                    aria-hidden="true"
+                                />
                                 {!collapsed && <span className="text-[13px] truncate">Configuración</span>}
-                            </button>
+                                {collapsed && (
+                                    <span
+                                        role="tooltip"
+                                        className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-3 px-2.5 py-1.5 rounded-lg bg-[#161a18] border border-white/15 text-[#f8faf8] text-xs font-medium whitespace-nowrap opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 z-50 shadow-xl"
+                                    >
+                                        Configuración
+                                    </span>
+                                )}
+                            </Link>
                         </div>
                     </nav>
                 </div>
@@ -556,17 +572,14 @@ export function DashboardNav({
                                     </Link>
                                 )}
 
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setMobileDrawerOpen(false)
-                                        window.dispatchEvent(new Event('open-settings-modal'))
-                                    }}
-                                    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-[var(--pv2-ink)] hover:bg-white/[0.05] text-left cursor-pointer"
+                                <Link
+                                    href="/dashboard/settings"
+                                    onClick={() => setMobileDrawerOpen(false)}
+                                    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-[var(--pv2-ink)] hover:bg-white/[0.05] text-left"
                                 >
                                     <Settings className="w-4 h-4 text-[var(--pv2-muted)]" aria-hidden="true" />
-                                    <span>Configuración, export y datos</span>
-                                </button>
+                                    <span>Configuración</span>
+                                </Link>
 
                                 <button
                                     type="button"

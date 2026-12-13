@@ -68,6 +68,63 @@ export function fmtSignedPct(val: number): string {
     return `${sign}${safe.toFixed(1).replace('.', ',')}%`
 }
 
+export function getPerformanceTone(isPositive: boolean) {
+    if (isPositive) {
+        return {
+            stroke: '#34d399',
+            fillTop: '#22c55e',
+            legendClass: 'bg-[var(--pv2-positive)]',
+            textClass: 'text-[var(--pv2-positive)]',
+            softClass: 'bg-[var(--pv2-positive-soft)] text-[var(--pv2-positive)]',
+        }
+    }
+    return {
+        stroke: '#f87171',
+        fillTop: '#ef4444',
+        legendClass: 'bg-[var(--pv2-negative)]',
+        textClass: 'text-[var(--pv2-negative)]',
+        softClass: 'bg-[var(--pv2-negative-soft)] text-[var(--pv2-negative)]',
+    }
+}
+
+export function getHealthTone(score: number) {
+    const safe = Number.isFinite(score) ? score : 0
+    if (safe >= 70) {
+        return {
+            tier: 'healthy' as const,
+            label: 'Sólida',
+            hex: '#34d399',
+            fill: 'rgba(52, 211, 153, 0.14)',
+            spoke: 'rgba(52, 211, 153, 0.55)',
+            textClass: 'text-[var(--pv2-positive)]',
+            bgClass: 'bg-[var(--pv2-positive)]',
+            softClass: 'bg-[var(--pv2-positive-soft)] text-[var(--pv2-positive)]',
+        }
+    }
+    if (safe >= 45) {
+        return {
+            tier: 'warning' as const,
+            label: 'Atención',
+            hex: '#fbbf24',
+            fill: 'rgba(251, 191, 36, 0.14)',
+            spoke: 'rgba(251, 191, 36, 0.55)',
+            textClass: 'text-[var(--pv2-warning)]',
+            bgClass: 'bg-[var(--pv2-warning)]',
+            softClass: 'bg-[var(--pv2-warning-soft)] text-[var(--pv2-warning)]',
+        }
+    }
+    return {
+        tier: 'critical' as const,
+        label: 'Crítica',
+        hex: '#f87171',
+        fill: 'rgba(248, 113, 113, 0.15)',
+        spoke: 'rgba(248, 113, 113, 0.55)',
+        textClass: 'text-[var(--pv2-negative)]',
+        bgClass: 'bg-[var(--pv2-negative)]',
+        softClass: 'bg-[var(--pv2-negative-soft)] text-[var(--pv2-negative)]',
+    }
+}
+
 export interface ClassBreakdownItem {
     cls: DemoAssetClass
     label: string

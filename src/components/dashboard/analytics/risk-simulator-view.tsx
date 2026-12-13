@@ -10,6 +10,7 @@ import {
     CartesianGrid,
     Line,
     LineChart,
+    ReferenceLine,
     ResponsiveContainer,
     Tooltip,
     XAxis,
@@ -24,6 +25,7 @@ import {
     computeCompositeHealth,
     fmtDashboardMoney,
     fmtSignedPct,
+    getPerformanceTone,
     normalizeClassBucket,
 } from '@/lib/dashboard-presenter'
 
@@ -241,31 +243,65 @@ export function RiskSimulatorView({
     const metrics = effectiveBenchmark?.metrics
     const excessAlpha =
         metrics ? metrics.portfolio.totalReturn - metrics.benchmark.totalReturn : null
+    const backtestLastReturn =
+        backtestChart.length > 0 ? backtestChart[backtestChart.length - 1].portfolio : 0
+    const backtestTone = getPerformanceTone(backtestLastReturn >= 0)
 
     const kpiCards = [
         {
             label: 'Sharpe Ratio',
             val: metrics ? metrics.portfolio.sharpe.toFixed(2).replace('.', ',') : '—',
+            toneClass: !metrics
+                ? 'text-[var(--pv2-ink-strong)]'
+                : metrics.portfolio.sharpe >= 1
+                  ? 'text-[var(--pv2-positive)]'
+                  : metrics.portfolio.sharpe >= 0
+                    ? 'text-[var(--pv2-warning)]'
+                    : 'text-[var(--pv2-negative)]',
             hint: 'Retorno ajustado por volatilidad asumida sobre tus principales activos.',
         },
         {
             label: 'Exceso vs. S&P 500',
             val: excessAlpha !== null ? fmtSignedPct(excessAlpha) : '—',
+            toneClass: excessAlpha === null
+                ? 'text-[var(--pv2-ink-strong)]'
+                : excessAlpha >= 0
+                  ? 'text-[var(--pv2-positive)]'
+                  : 'text-[var(--pv2-negative)]',
             hint: 'Diferencia de rendimiento acumulado a 1 año frente al índice S&P 500.',
         },
         {
             label: 'Retorno 1A (Top 3)',
             val: metrics ? fmtSignedPct(metrics.portfolio.totalReturn) : '—',
+            toneClass: !metrics
+                ? 'text-[var(--pv2-ink-strong)]'
+                : metrics.portfolio.totalReturn >= 0
+                  ? 'text-[var(--pv2-positive)]'
+                  : 'text-[var(--pv2-negative)]',
             hint: 'Evolución acumulada a 1 año ponderada por tus principales posiciones cotizantes.',
         },
         {
             label: 'Max Drawdown',
             val: metrics ? `-${Math.abs(metrics.portfolio.maxDrawdown).toFixed(1).replace('.', ',')}%` : '—',
+            toneClass: !metrics
+                ? 'text-[var(--pv2-ink-strong)]'
+                : Math.abs(metrics.portfolio.maxDrawdown) >= 20
+                  ? 'text-[var(--pv2-negative)]'
+                  : Math.abs(metrics.portfolio.maxDrawdown) >= 10
+                    ? 'text-[var(--pv2-warning)]'
+                    : 'text-[var(--pv2-ink-strong)]',
             hint: 'Máxima caída histórica desde un máximo hasta el valle subsiguiente.',
         },
         {
             label: 'Volatilidad anual',
             val: metrics ? `${metrics.portfolio.volatility.toFixed(1).replace('.', ',')}%` : '—',
+            toneClass: !metrics
+                ? 'text-[var(--pv2-ink-strong)]'
+                : metrics.portfolio.volatility >= 30
+                  ? 'text-[var(--pv2-negative)]'
+                  : metrics.portfolio.volatility >= 18
+                    ? 'text-[var(--pv2-warning)]'
+                    : 'text-[var(--pv2-ink-strong)]',
             hint: 'Desviación estándar anualizada estimada en base al último año.',
         },
     ]
@@ -304,7 +340,7 @@ export function RiskSimulatorView({
                             {kpi.label}
                             <InfoHint text={kpi.hint} />
                         </p>
-                        <p className="pv2-mono text-xl font-semibold text-[var(--pv2-ink-strong)]">
+                        <p className={`pv2-mono text-xl font-semibold ${kpi.toneClass}`}>
                             {kpi.val}
                         </p>
                     </div>
@@ -379,7 +415,8 @@ export function RiskSimulatorView({
                                         }}
                                         formatter={(value: unknown, name: unknown) => [`${value}%`, String(name)]}
                                     />
-                                    <Line type="monotone" dataKey="portfolio" name="Cartera" stroke={CHART_STYLE.stroke} strokeWidth={2.4} dot={false} />
+                                    <ReferenceLine y={0} stroke="rgba(255,255,255,0.16)" strokeDasharray="3 4" />
+                                    <Line type="monotone" dataKey="portfolio" name="Cartera" stroke={backtestTone.stroke} strokeWidth={2.4} dot={false} />
                                     {showSpyBench && (
                                         <Line type="monotone" dataKey="spy" name="S&P 500" stroke={CHART_STYLE.muted} strokeWidth={1.6} strokeDasharray="4 4" dot={false} />
                                     )}
@@ -444,7 +481,15 @@ export function RiskSimulatorView({
                                 <div key={ctrl.label} className="space-y-1">
                                     <div className="flex justify-between text-xs">
                                         <span className="text-[var(--pv2-ink)]">{ctrl.label}</span>
-                                        <span className="pv2-mono font-semibold text-[var(--pv2-ink-strong)]">
+                                        <span
+                                            className={`pv2-mono font-semibold ${
+                                                ctrl.val > 0
+                                                    ? 'text-[var(--pv2-positive)]'
+                                                    : ctrl.val < 0
+                                                      ? 'text-[var(--pv2-negative)]'
+                                                      : 'text-[var(--pv2-ink-strong)]'
+                                            }`}
+                                        >
                                             {ctrl.val > 0 ? `+${ctrl.val}%` : `${ctrl.val}%`}
                                         </span>
                                     </div>

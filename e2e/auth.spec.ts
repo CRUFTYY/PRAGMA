@@ -56,16 +56,15 @@ test.describe('dashboard con cuenta', () => {
         await expect(page).toHaveURL(/\/dashboard/)
     })
 
-    test('Configuración abre la ventana de ajustes y cierra con Escape', async ({ page, isMobile }) => {
+    test('Configuración abre la pestaña dedicada /dashboard/settings', async ({ page, isMobile }) => {
         await page.goto('/dashboard')
-        if (isMobile) await page.getByRole('button', { name: 'Abrir menú' }).click()
-        await page.getByRole('button', { name: 'Configuración' }).click()
-        await expect(page.getByRole('dialog')).toBeVisible()
-        await page.keyboard.press('Escape')
-        await expect(page.getByRole('dialog')).toBeHidden()
+        if (isMobile) await page.getByRole('button', { name: 'Abrir menú de cuenta y herramientas' }).click()
+        await page.getByRole('link', { name: 'Configuración' }).click()
+        await expect(page).toHaveURL(/\/dashboard\/settings$/)
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText('Configuración de tu cuenta')
     })
 
-    for (const route of ['/dashboard/positions', '/dashboard/transactions', '/dashboard/heatmap', '/dashboard/exposure', '/dashboard/analytics']) {
+    for (const route of ['/dashboard/positions', '/dashboard/transactions', '/dashboard/heatmap', '/dashboard/exposure', '/dashboard/analytics', '/dashboard/settings']) {
         test(`${route} carga sin error`, async ({ page }) => {
             const response = await page.goto(route)
             expect(response?.status()).toBeLessThan(400)

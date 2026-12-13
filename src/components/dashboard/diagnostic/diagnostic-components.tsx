@@ -641,7 +641,13 @@ export function DiagnosticView({
                 </div>
                 <div className="pv2-dash-panel p-5 space-y-1">
                     <p className="text-xs text-[var(--pv2-muted)]">Tasa de ahorro</p>
-                    <p className={`pv2-mono text-2xl font-semibold ${metrics.savingsRate >= 20 ? 'text-[var(--pv2-positive)]' : 'text-[var(--pv2-champagne)]'}`}>
+                    <p className={`pv2-mono text-2xl font-semibold ${
+                        metrics.savingsRate < 0
+                            ? 'text-[var(--pv2-negative)]'
+                            : metrics.savingsRate >= 20
+                              ? 'text-[var(--pv2-positive)]'
+                              : 'text-[var(--pv2-warning)]'
+                    }`}>
                         {metrics.savingsRate.toFixed(1).replace('.', ',')}%
                     </p>
                 </div>

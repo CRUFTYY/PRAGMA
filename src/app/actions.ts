@@ -251,6 +251,30 @@ export async function updateRiskProfile(riskProfile: string) {
 
     if (error) throw new Error("Failed to update risk profile")
     revalidatePath('/dashboard')
+    revalidatePath('/dashboard/settings')
+}
+
+export async function updateProfileDisplayName(fullName: string) {
+    const trimmed = fullName.trim()
+    if (trimmed.length < 1 || trimmed.length > 80) {
+        throw new Error('Ingresá un nombre entre 1 y 80 caracteres')
+    }
+
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) throw new Error('Unauthorized')
+
+    await prisma.profiles.update({
+        where: { id: user.id },
+        data: {
+            full_name: trimmed,
+            updated_at: new Date(),
+        },
+    })
+
+    revalidatePath('/dashboard')
+    revalidatePath('/dashboard/settings')
+    return { fullName: trimmed }
 }
 
 export async function toggleBackup(enabled: boolean) {

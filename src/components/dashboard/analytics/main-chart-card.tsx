@@ -263,7 +263,11 @@ export function MainChartCard({ symbol, initialData, averageCost }: { symbol: st
                                         initial={{ opacity: 0, x: -10 }}
                                         animate={{ opacity: 1, x: 0 }}
                                         exit={{ opacity: 0, x: -10 }}
-                                        className="absolute bg-emerald-400 text-black text-[12px] md:text-[15px] font-black font-mono px-1 md:px-2 py-0.5 rounded-md shadow-[0_0_15px_rgba(52,211,153,0.6)] whitespace-nowrap z-50 left-0"
+                                        className={`absolute text-black text-[12px] md:text-[15px] font-black font-mono px-1 md:px-2 py-0.5 rounded-md whitespace-nowrap z-50 left-0 ${
+                                            isPositive
+                                                ? 'bg-emerald-400 shadow-[0_0_15px_rgba(52,211,153,0.6)]'
+                                                : 'bg-red-400 shadow-[0_0_15px_rgba(248,113,113,0.6)]'
+                                        }`}
                                         style={{ top: `${y}px`, transform: 'translateY(-50%)' }}
                                     >
                                         {formatCurrency(p)}
