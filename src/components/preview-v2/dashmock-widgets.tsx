@@ -26,18 +26,37 @@ function getSegmentColor(row: ValuedDemoPosition, classIndex: number): string {
     return palette[classIndex % palette.length]
 }
 
-interface CoherenceRadarSculpturalProps {
-    compositeScore: number
+interface RadarAxisPoint {
+    subject: string
+    A: number
+    fullMark: number
 }
 
-export function CoherenceRadarSculptural({ compositeScore }: CoherenceRadarSculpturalProps) {
-    const [activeAxis, setActiveAxis] = useState<string>(DEMO_RADAR_DATA[0].subject)
+interface CoherenceRadarSculpturalProps {
+    compositeScore: number
+    axes?: ReadonlyArray<RadarAxisPoint>
+}
+
+const LIVE_AXIS_HINTS: Record<string, string> = {
+    Liquidez: 'Colchón en liquidez USD/FIAT óptimo entre 5% y 20% para aprovechar oportunidades sin frenar rendimiento.',
+    Diversificación: 'Balance entre tipos de activo (acciones, bonos, cripto), cantidad de posiciones y baja concentración individual.',
+    'Control Riesgo': 'Contención de exposición extrema en renta variable o cripto volátil frente al patrimonio consolidado.',
+    'Motor Crecimiento': 'Participación de activos productivos con potencial de apreciación compuesta a mediano y largo plazo.',
+    Rentabilidad: 'Eficiencia neta del capital invertido evaluada sobre rendimiento no realizado frente al costo base.',
+}
+
+export function CoherenceRadarSculptural({ compositeScore, axes }: CoherenceRadarSculpturalProps) {
+    const activeAxes = useMemo(
+        () => (axes && axes.length >= 3 ? axes : DEMO_RADAR_DATA),
+        [axes],
+    )
+    const [activeAxis, setActiveAxis] = useState<string>(activeAxes[0]?.subject ?? 'Liquidez')
 
     const geometry = useMemo(() => {
         const cx = 180
         const cy = 122
         const maxR = 72
-        const count = DEMO_RADAR_DATA.length
+        const count = activeAxes.length
 
         const pointAt = (idx: number, ratio: number) => {
             const angle = (Math.PI * 2 * idx) / count - Math.PI / 2
@@ -49,14 +68,16 @@ export function CoherenceRadarSculptural({ compositeScore }: CoherenceRadarSculp
         }
 
         const rings = [0.25, 0.5, 0.75, 1].map((ratio) =>
-            DEMO_RADAR_DATA.map((_, i) => {
+            activeAxes.map((_, i) => {
                 const pt = pointAt(i, ratio)
                 return `${pt.x},${pt.y}`
             }).join(' '),
         )
 
-        const vertices = DEMO_RADAR_DATA.map((d, i) => {
-            const pt = pointAt(i, d.A / d.fullMark)
+        const vertices = activeAxes.map((d, i) => {
+            const safeMark = d.fullMark > 0 ? d.fullMark : 100
+            const ratio = Math.max(0, Math.min(1, d.A / safeMark))
+            const pt = pointAt(i, ratio)
             const outer = pointAt(i, 1)
             const labelPos = pointAt(i, 1.24)
             return {
@@ -71,10 +92,10 @@ export function CoherenceRadarSculptural({ compositeScore }: CoherenceRadarSculp
 
         const scorePolygon = vertices.map((v) => `${v.x},${v.y}`).join(' ')
         return { cx, cy, rings, vertices, scorePolygon }
-    }, [])
+    }, [activeAxes])
 
-    const focused = DEMO_RADAR_DATA.find((d) => d.subject === activeAxis) ?? DEMO_RADAR_DATA[0]
-    const insight = DEMO_RADAR_INSIGHTS[focused.subject] ?? ''
+    const focused = activeAxes.find((d) => d.subject === activeAxis) ?? activeAxes[0]
+    const insight = DEMO_RADAR_INSIGHTS[focused.subject] ?? LIVE_AXIS_HINTS[focused.subject] ?? ''
 
     return (
         <div className="flex flex-col justify-between h-full space-y-4">
@@ -179,7 +200,7 @@ export function CoherenceRadarSculptural({ compositeScore }: CoherenceRadarSculp
             <div className="border-t border-[var(--pv2-line)] pt-3.5 space-y-2.5">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-2">
                     <div className="grid grid-cols-3 sm:flex sm:flex-wrap gap-1.5 sm:gap-1">
-                        {DEMO_RADAR_DATA.map((axis) => {
+                        {activeAxes.map((axis) => {
                             const isSel = axis.subject === focused.subject
                             return (
                                 <button

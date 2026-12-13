@@ -18,63 +18,55 @@ interface OnboardingTourProps {
 // Ordered logically to dictate the "Next" button flow if the user doesn't click.
 // ─────────────────────────────────────────────────────────────────────────────
 const OMNI_REGISTRY = [
-    // 1. Welcome / Creation
-    { id: 'tour-welcome', title: 'Bienvenido', description: 'Este es tu espacio de inversion patrimonial.' },
-    { id: 'tour-create-portfolio-btn', title: 'Crea tu Portafolio', description: 'El primer paso es crear un contenedor para tus inversiones. Haz clic aqui.', side: 'top', align: 'center' },
-    
-    // 2. Core Dashboard
-    { id: 'tour-net-worth', title: 'Patrimonio en Tiempo Real', description: 'Tu valor total actualizado al segundo. Clickea el badge de moneda para alternar USD/ARS.', side: 'bottom', align: 'start' },
-    { id: 'tour-add-transaction', title: 'Nueva Operacion', description: 'Haz clic aqui para cargar compras, ventas o dividendos.', side: 'bottom' },
-    
-    // 3. Modal Flow (Dynamic)
-    { id: 'tour-quick-add-btn', title: 'Carga Rapida', description: 'Selecciona Carga Rapida para ingresar activo, cantidad y precio facilmente.', side: 'top' },
-    { id: 'tour-advanced-add-btn', title: 'Vista Completa Avanzada', description: 'Formulario completo para registrar tesis y adjuntar documentos.', side: 'top' },
-    { id: 'tour-asset-search', title: 'Busqueda de Activo', description: 'Escribe el ticker (ej: AAPL, BTC) y seleccionalo de la lista.', side: 'bottom', align: 'start' },
-    { id: 'tour-transaction-type', title: 'Tipo de Operacion', description: 'Elige si es una Compra o una Venta.', side: 'top' },
-    { id: 'tour-quantity-price', title: 'Cantidad y Precio', description: 'Ingresa las unidades. Si dejas el precio vacio, usaremos el valor actual de mercado.', side: 'top' },
-    { id: 'tour-add-transaction-submit', title: 'Confirmar', description: 'Haz clic en el boton para guardar y ejecutar la operacion.', side: 'top' },
+    // 1. Bienvenida y primer portafolio
+    { id: 'tour-welcome', title: 'Bienvenido a PRAGMA', description: 'Tu cockpit patrimonial en USD y ARS con cálculo determinista y cero custodia de fondos.' },
+    { id: 'tour-create-portfolio-btn', title: 'Creá tu primer portafolio', description: 'Armá tu primera cuenta (ej. Comitente, Cripto o Retiro) para empezar a registrar movimientos.', side: 'top', align: 'center' },
 
-    { id: 'tour-full-form-portfolio', title: 'Portafolio Destino', description: 'Selecciona en que portafolio se registrara la operacion.', side: 'top' },
-    { id: 'tour-full-form-asset', title: 'Buscador Inteligente', description: 'Encuentra el activo usando nuestra busqueda avanzada.', side: 'bottom', align: 'start' },
-    { id: 'tour-full-form-submit', title: 'Ejecutar Transaccion', description: 'Revisa el costo total y guarda tu tesis de inversion.', side: 'top' },
+    // 2. Resumen Principal Obsidian Editorial
+    { id: 'tour-net-worth', title: 'Patrimonio Consolidado', description: 'Tu valor neto valuado al segundo junto al rendimiento histórico vs. S&P 500 y tu tarjeta resumen interactiva.', side: 'bottom', align: 'start' },
+    { id: 'tour-add-transaction', title: 'Registrar Operación', description: 'Cargá compras, ventas, liquidez o importá planillas CSV desde este botón o usando Ctrl+K / ⌘K.', side: 'bottom' },
 
-    // 5. Widgets & Analysis
-    { id: 'tour-allocation-chart', title: 'Distribucion de Capital', description: 'Observa como esta diversificado tu dinero.', side: 'right' },
-    { id: 'tour-coherence-radar', title: 'Radar de Coherencia', description: 'Tu portafolio evaluado en 5 dimensiones clave.', side: 'left' },
-    { id: 'tour-asset-breakdown', title: 'Desglose de Activos', description: 'El detalle de cada posicion con su P&L y ROI.', side: 'top' },
-    { id: 'tour-analysis-section', title: 'Suite de Analisis', description: 'Rendimiento, Proyeccion de Riqueza, Stress Test y Alertas.', side: 'top' },
-    { id: 'tour-tab-benchmark', title: 'Rendimiento (Benchmark)', description: 'Compara tu portafolio contra la inflacion y el mercado.', side: 'top' },
-    { id: 'tour-tab-projection', title: 'Proyeccion de Riqueza', description: 'Simula el crecimiento de tu capital a futuro basandote en tu tasa actual.', side: 'top' },
-    { id: 'tour-tab-stress', title: 'Stress Test', description: 'Evalua como reaccionaria tu portafolio ante caidas del mercado.', side: 'top' },
-    { id: 'tour-tab-leaks', title: 'Leak Finder', description: 'Descubre comisiones y gastos ocultos que drenan tu rentabilidad.', side: 'top' },
-    { id: 'tour-tab-alerts', title: 'Alertas', description: 'Configura notificaciones de precio para no perder oportunidades.', side: 'top' },
-    { id: 'tour-tab-portfolios', title: 'Portafolios', description: 'Administra tus diferentes cuentas y estrategias por separado.', side: 'top' },
-    { id: 'tour-tab-allocator', title: 'Proyector Liquidez', description: 'Planifica tus flujos de caja y liquidez disponible.', side: 'top' },
+    // 3. Flujo de Carga (Modal dinámico)
+    { id: 'tour-quick-add-btn', title: 'Carga Rápida', description: 'Ingresá ticker, cantidad y precio en segundos sin salir del tablero.', side: 'top' },
+    { id: 'tour-advanced-add-btn', title: 'Operación Completa con Tesis', description: 'Documentá estrategia, horizonte, convicción y nota de respaldo para auditar tus decisiones.', side: 'top' },
+    { id: 'tour-asset-search', title: 'Buscador de Activos', description: 'Escribí cualquier ticker (AAPL, AL30D, BTC, SPY) para vincular precios en tiempo real.', side: 'bottom', align: 'start' },
+    { id: 'tour-transaction-type', title: 'Tipo de Movimiento', description: 'Elegí compra, venta, dividendo o aporte de liquidez en USD o ARS.', side: 'top' },
+    { id: 'tour-quantity-price', title: 'Unidades y Precio', description: 'Si dejás el precio vacío al cargar una operación al día, tomamos la cotización vigente del mercado.', side: 'top' },
+    { id: 'tour-add-transaction-submit', title: 'Guardar en Tu Portafolio', description: 'Confirmá para recalcular métricas, exposición cambiaria y radar patrimonial al instante.', side: 'top' },
 
-    { id: 'tour-simulator-trigger', title: 'Simulador What If', description: 'Proyecta escenarios y mira como impactarian en tu capital.', side: 'left' },
-    { id: 'tour-sim-panel', title: 'Panel de Simulacion', description: 'Ajusta cotizaciones de mercado y activos especificos para ver el impacto en tu balance total al instante.', side: 'left' },
-    
-    // Deep Argentina Page
-    { id: 'tour-nav-markets', title: 'Deep Argentina', description: 'Analisis del mercado local, dolar y bonos.', side: 'right' },
-    { id: 'tour-deep-gap', title: 'Brecha Cambiaria', description: 'Historial del Gap MEP/CCL vs Oficial.', side: 'top' },
-    { id: 'tour-deep-inflation', title: 'Inflacion vs Dolar', description: 'Compara si le estas ganando a la devaluacion real.', side: 'top' },
-    { id: 'tour-deep-arbitrage', title: 'Calculadora de Arbitraje', description: 'Encuentra oportunidades de rulo entre CEDEARs y moneda local.', side: 'left' },
-    { id: 'tour-deep-dividends', title: 'Proyector de Dividendos', description: 'Calendario de cobros estimados para tu renta pasiva.', side: 'left' },
+    { id: 'tour-full-form-portfolio', title: 'Portafolio Destino', description: 'Elegí en qué cuenta se registra la operación.', side: 'top' },
+    { id: 'tour-full-form-asset', title: 'Buscador Inteligente', description: 'Encontrá acciones, CEDEARs, bonos soberanos o criptoactivos.', side: 'bottom', align: 'start' },
+    { id: 'tour-full-form-submit', title: 'Ejecutar Operación', description: 'Revisá el total valuado y guardá tu operación junto con su tesis.', side: 'top' },
 
-    { id: 'tour-news-feed', title: 'Noticias', description: 'Mantente al dia con las ultimas novedades.', side: 'top' },
+    // 4. Widgets y Subsecciones de Análisis
+    { id: 'tour-allocation-chart', title: 'Distribución de Cartera', description: 'Pasá el cursor o tocá cualquier segmento para inspeccionar peso por activo y entrar al mapa de calor.', side: 'left' },
+    { id: 'tour-coherence-radar', title: 'Salud Patrimonial', description: 'Tu equilibrio medido en 5 ejes (liquidez, diversificación, riesgo, crecimiento y rentabilidad). Tocá para abrir Riesgo y Simulador.', side: 'top' },
+    { id: 'tour-news-feed', title: 'Noticias de Tu Cartera', description: 'Titulares filtrados por tus símbolos. Al tocar una nota se abre el lector editorial de PRAGMA con traductor al español y ajuste tipográfico.', side: 'top' },
 
-    // 5. Diagnostic Mode
-    { id: 'tour-hero-capital', title: 'Capital Activo', description: 'Resumen global de tu salud financiera.', side: 'bottom' },
-    { id: 'tour-calendar', title: 'Calendario de Eventos', description: 'Vencimientos y cobros proximos.', side: 'bottom' },
-    { id: 'tour-static-products', title: 'Renta Fija', description: 'Tus productos de tasa estatica.', side: 'top' },
-    { id: 'tour-wallets', title: 'Billeteras', description: 'Liquidez inmediata disponible.', side: 'top' },
-    { id: 'tour-manual-box', title: 'Caja Manual', description: 'Ajustes y cargas fuera de mercado.', side: 'top' },
-    { id: 'tour-dynamic-lab', title: 'Laboratorio Dinamico', description: 'Experimentacion de portafolio.', side: 'top' },
-    { id: 'tour-sankey', title: 'Flujo de Dinero', description: 'Visualizacion de entradas y salidas de capital.', side: 'top' },
-    { id: 'tour-bitacora', title: 'Bitacora de Decisiones', description: 'Registro historico de tus movimientos.', side: 'top' },
+    // 5. Navegación lateral por módulo
+    { id: 'tour-nav-positions', title: 'Cartera, Bonos y Exposición', description: 'Posiciones activas e históricas, monitor de bonos AR (TIR/paridad), mapa de calor, exposición cambiaria y carga masiva.', side: 'right' },
+    { id: 'tour-nav-markets', title: 'Deep Argentina', description: 'Brecha cambiaria histórica, inflación UVA vs. dólar, arbitraje implícito de CEDEARs y calendario de dividendos.', side: 'right' },
+    { id: 'tour-nav-analytics', title: 'Riesgo y Simulador', description: 'Sharpe, drawdown, backtesting vs. S&P 500 / BTC, simulador de shocks macro y terminal por activo.', side: 'right' },
+    { id: 'tour-nav-audit', title: 'Tesis y Diario de Trading', description: 'Auditá si seguís cumpliendo las razones por las que compraste cada activo y revisá tu disciplina.', side: 'right' },
+    { id: 'tour-nav-news', title: 'Lector de Noticias', description: 'Feed completo con fuentes verificadas, filtro por ticker y lector interno con traducción EN → ES.', side: 'right' },
+    { id: 'tour-nav-diagnostic', title: 'Diagnóstico Financiero', description: 'Ordenado en 4 pestañas claras: Flujo y Calendario, Movimientos, Billeteras Operativas y Actividad Comercial.', side: 'right' },
+    { id: 'tour-nav-leaks', title: 'Detector de Fugas', description: 'Simulá cuánto capital compuesto sacrificarías en gastos recurrentes evitables a 5, 10 y 20 años.', side: 'right' },
 
-    // 6. Wrap up
-    { id: 'tour-restart-button', title: 'Tour Completo', description: 'Ya conoces el sistema. Reinicia este tour cuando lo necesites.', side: 'top' }
+    // 6. Deep AR / Riesgo / Diagnóstico anclajes internos
+    { id: 'tour-deep-gap', title: 'Brecha Cambiaria', description: 'Seguí Oficial, MEP, CCL y Blue para decidir cuándo dolarizar o arbitrar.', side: 'top' },
+    { id: 'tour-deep-arbitrage', title: 'Arbitraje CEDEARs', description: 'Calculá el CCL implícito de cualquier CEDEAR frente al dólar mercado.', side: 'left' },
+    { id: 'tour-deep-inflation', title: 'Inflación UVA vs. Dólar', description: 'Compará base 100 qué rindió más en poder adquisitivo durante el período.', side: 'top' },
+    { id: 'tour-deep-dividends', title: 'Renta por Dividendos', description: 'Estimación anual TTM sobre tus acciones y CEDEARs pagadores.', side: 'left' },
+
+    { id: 'tour-hero-capital', title: 'Capital Libre del Período', description: 'Excedente neto entre ingresos y egresos con opción de barrerlo a tu liquidez del portafolio.', side: 'bottom' },
+    { id: 'tour-sankey', title: 'Flujo Mensual y Prioridades', description: 'Ingresos, egresos y peso de gastos Vitales, Estratégicos, Flexibles y Eliminables.', side: 'top' },
+    { id: 'tour-calendar', title: 'Calendario Diario', description: 'Hacé clic en cualquier día para revisar sus ingresos y gastos.', side: 'top' },
+    { id: 'tour-bitacora', title: 'Registro de Movimientos', description: 'Cargá gastos o ingresos y editalos o filtralos desde un solo listado.', side: 'top' },
+    { id: 'tour-wallets', title: 'Billeteras Operativas', description: 'Cuentas en ARS o USD cuyo saldo neto se calcula en tiempo real.', side: 'top' },
+    { id: 'tour-static-products', title: 'Actividad Comercial', description: 'Cargá productos propios para imputar ventas en 1 clic a tu flujo.', side: 'top' },
+
+    // 7. Cierre
+    { id: 'tour-restart-button', title: 'Recorrido Completo', description: 'Cuando quieras volver a repasar la interfaz, podés reiniciar este tutorial desde acá.', side: 'top' },
 ];
 
 // Utility: Check if an element is actually visible to the user

@@ -24,7 +24,6 @@ const SECTION_TABS: Record<DashboardSectionGroup, SectionTab[]> = {
     ],
     diagnostico: [
         { href: '/dashboard/diagnostic', label: 'Diagnóstico integral' },
-        { href: '/dashboard/leak-finder', label: 'Detector de Fugas' },
         { href: '/dashboard/pro', label: 'Centro PRO' },
     ],
 }

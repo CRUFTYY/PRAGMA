@@ -63,17 +63,21 @@ export default async function AnalysisPage() {
                 </p>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 xl:grid-cols-5 gap-6">
-                {/* Main Analysis Column */}
-                <div className="lg:col-span-2 xl:col-span-3 space-y-8">
-                    <div id="tour-deep-gap"><GapHistoryChart /></div>
-                    <div id="tour-deep-inflation"><InflationVsDollarChart /></div>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <div id="tour-deep-gap" className="lg:col-span-7">
+                    <GapHistoryChart />
                 </div>
+                <div id="tour-deep-arbitrage" className="lg:col-span-5">
+                    <ArbitrageCalculator />
+                </div>
+            </div>
 
-                {/* Sidebar Column */}
-                <div className="xl:col-span-2 space-y-8">
-                    <div id="tour-deep-arbitrage"><ArbitrageCalculator /></div>
-                    <div id="tour-deep-dividends"><DividendCard assets={dividendAssets} /></div>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <div id="tour-deep-inflation" className="lg:col-span-7">
+                    <InflationVsDollarChart />
+                </div>
+                <div id="tour-deep-dividends" className="lg:col-span-5">
+                    <DividendCard assets={dividendAssets} />
                 </div>
             </div>
         </div>

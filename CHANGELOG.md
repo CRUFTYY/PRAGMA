@@ -12,6 +12,80 @@ Cada versión tiene un tag `vX.Y.Z` en GitHub y un Release con estas mismas nota
 
 ## [Sin publicar]
 
+## [2.2.0] - 2026-12-13
+
+Reconstrucción nativa integral de las secciones operativas restantes (**Deep Argentina**, **Riesgo y Simulador**, **Noticias + Lector Editorial EN→ES**, **Diagnóstico Financiero**, **Detector de Fugas independiente**, **Tutorial Guiado** y **Consola de Administración `/admin/*`**), eliminando por completo las vistas heredadas tipo copy-paste y unificando cada pantalla bajo los principios, gráficos, precisión (`decimal.js`) y sistema **Obsidian Editorial**.
+
+### Arquitectura Unificada de Módulos Reconstruidos
+
+```mermaid
+flowchart TD
+    Root["Obsidian Editorial Design System<br/>#080a09 · #101312 · pv2-dash-panel · CHART_STYLE · Lora / Inter / IBM Plex Mono"]
+
+    Root --> Deep["Deep Argentina (/dashboard/analysis)<br/>GapHistoryChart · ArbitrageCalculator · InflationVsDollarChart (UVA) · DividendCard"]
+    Root --> Risk["Riesgo y Simulador (/dashboard/analytics)<br/>AnalyticsWorkspaceTabs -> RiskSimulatorView + Terminal por Activo"]
+    Root --> News["Noticias y Lector (/dashboard/news -> /dashboard/news/[uuid])<br/>DashboardNewsClient + ArticlePageClient (EN->ES · Serif/Sans/Mono · A-/A+)"]
+    Root --> Diag["Diagnóstico Integral (/dashboard/diagnostic)<br/>DiagnosticView 4 Tabs: Flujo/Calendario · Movimientos · Billeteras · Comercio"]
+    Root --> Leaks["Detector de Fugas (/dashboard/leak-finder)<br/>Ítem dedicado en Sidebar · AreaChart Compuesto 20a · Presets y Toggles"]
+    Root --> Tour["Tutorial Guiado (OnboardingTour)<br/>tour-styles.css Obsidian + OMNI_REGISTRY voseo actualizado"]
+    Root --> Admin["Consola Admin (/admin/*)<br/>Layout Obsidian · KPIs · Charts · Users · Payments · Pricing · Invitations"]
+```
+
+### Flujo de Lectura Editorial, Traducción y Personalización Tipográfica
+
+```mermaid
+sequenceDiagram
+    actor U as Usuario
+    participant H as Resumen / Noticias (/dashboard/news)
+    participant R as Lector PRAGMA (/dashboard/news/[uuid])
+    participant A as /api/news/article & /api/news/translate
+
+    U->>H: Clic en titular (Reseña principal, grilla o tira en Resumen)
+    H->>R: Navegación interna vía Next Link (PageTransitionProvider)
+    R->>A: GET /api/news/article?url=...
+    A-->>R: HTML sanitizado (DOMParser) + autor + fecha + descripción
+    U->>R: Ajusta tipografía (Serif / Sans / Mono) y tamaño (A- / A+)
+    U->>R: Pulsa "Traducir ES"
+    R->>A: POST /api/news/translate (title, description, content)
+    A-->>R: Contenido traducido al español manteniendo estructura HTML
+```
+
+### Matriz de Rediseño Desde Cero (Legacy Copy-Paste -> Nativo Obsidian `v2.2.0`)
+
+| Sección | Estado Previo (`v2.1.0`) | Reconstrucción Nativa (`v2.2.0`) | Archivo Principal |
+|---|---|---|---|
+| Noticias & Lector | Tarjetas básicas que abrían enlace externo directo a Yahoo | Feed editorial con nota destacada, fuentes `Verificadas`, y apertura directa en **Lector PRAGMA** (`/dashboard/news/[uuid]`) con **Traductor EN → ES**, tamaño `A-/A+` y selector **`Serif / Sans / Mono`** | `src/components/dashboard/news/dashboard-news-client.tsx` · `article-page-client.tsx` |
+| Deep Argentina | Tarjetas legacy oscuras (`zinc-900`) copiadas de v1 | `GapHistoryChart` (Oficial/MEP/CCL/Blue), `ArbitrageCalculator` (chips populares + 250+ ratios `CEDEARS` con `Decimal.js`), `InflationVsDollarChart` (UVA vs Blue vs Oficial base 100) y `DividendCard` en estandarizado `CHART_STYLE` | `src/components/dashboard/gap-history-chart.tsx` · `arbitrage-calculator.tsx` · `inflation-vs-dollar-chart.tsx` |
+| Riesgo y Simulador | Terminales per-ticker legacy sin vista agregada de estrés/riesgo | `AnalyticsWorkspaceTabs` con modo **Riesgo y Simulador** (`Sharpe`, `Exceso vs S&P 500`, `Max Drawdown`, `Volatilidad`, Backtesting 1A vs SPY/BTC, **Simulador macro sobre posiciones reales**, `CoherenceRadarSculptural` en 5 ejes, Proyección compuesta) + **Terminal por Activo** | `src/components/dashboard/analytics/risk-simulator-view.tsx` · `dashmock-widgets.tsx` |
+| Diagnóstico Financiero | Componente monolítico de ~1.900 líneas saturado de widgets simultáneos | Reconstruido desde cero (~550 líneas) en **4 KPIs** + barra de período/moneda/Auto-Sync/Barrido + **4 pestañas progresivas** (`Resumen y Flujo`, `Movimientos`, `Billeteras`, `Actividad Comercial`) | `src/components/dashboard/diagnostic/diagnostic-components.tsx` |
+| Detector de Fugas | Mezclado bajo Diagnóstico | Separado con ruta dedicada en Sidebar (`Detector de Fugas`, `tour-nav-leaks`), **gráfico compuesto a 20 años (`AreaChart`)**, toggles por gasto y presets rápidos | `src/app/dashboard/leak-finder/page.tsx` · `dashboard-nav.tsx` |
+| Tutorial Guiado | Estilos neón con puntos verdes parpadeantes y descripciones antiguas | Tema puro Obsidian (`#101312`, botón blanco `#f8faf8`, serif `Lora`) y `OMNI_REGISTRY` actualizado en voseo sobre cada vista real | `src/components/dashboard/tour-styles.css` · `onboarding-tour.tsx` |
+| Consola Admin (`/admin/*`) | Tarjetas `zinc-900` / `bg-slate-900` heredadas de v1 con `backdrop-blur-3xl` e `<img>` | Sidebar Obsidian de `240px`, `<Image />`, `pv2-dash-panel`, gráficos (`UserGrowthChart`, `RevenueChart`, `ActivityAverageChart`) y tablas uniformes en `/admin`, `users`, `payments`, `pricing`, `invitations` | `src/app/admin/layout.tsx` · `src/app/admin/*.tsx` |
+
+### Agregado
+- `src/components/dashboard/analytics/risk-simulator-view.tsx` y `analytics-workspace-tabs.tsx`: vista integral de Riesgo Cuantitativo y Simulador Macro de estrés sobre posiciones reales (`decimal.js` + `/api/analytics/benchmark` + `calculateCompoundInterest`), alternable con `Terminal por Activo`.
+- Acceso dedicado al **Detector de Fugas** en el menú principal (`tour-nav-leaks` dentro de `DashboardNav`), junto con gráfico de costo de oportunidad compuesto a 20 años, presets rápidos y casillas activar/desactivar por fuga en `src/app/dashboard/leak-finder/page.tsx`.
+- Selector de familia tipográfica (**Serif / Sans / Mono**) persistido en `localStorage` (`pragma_reader_font`) y escala extendida hasta `xl` en el lector integrado `src/app/dashboard/news/[uuid]/article-page-client.tsx`.
+- Soporte de ejes dinámicos (`axes` prop + hints por dimensión) en `CoherenceRadarSculptural` (`src/components/preview-v2/dashmock-widgets.tsx`) manteniendo compatibilidad total con `/dashmock`.
+
+### Cambiado
+- `src/components/dashboard/news/dashboard-news-client.tsx` y `dashboard-live-view.tsx`: reemplazo de enlaces externos directos hacia Yahoo por navegación interna a PRAGMA Article Reader (`/dashboard/news/[uuid]?src=...`) con nota editorial destacada, filtro de fuentes `Verificadas` y miniaturas optimizadas.
+- `src/app/dashboard/news/[uuid]/article-page-client.tsx`: migración completa a estética Obsidian Editorial conservando `/api/news/article`, sanitización HTML, barra de progreso de lectura, copiado de enlace y traducción en vivo **EN → ES** (`/api/news/translate`).
+- `src/components/dashboard/gap-history-chart.tsx`, `arbitrage-calculator.tsx`, `inflation-vs-dollar-chart.tsx`, `dividend-card.tsx` y `src/app/dashboard/analysis/page.tsx`: reconstrucción nativa completa con `CHART_STYLE`, grillas de 12 columnas, selectores de período (`90D`/`180D`/`1A`), cálculo implícito con `Decimal.js` sobre el padrón completo de `CEDEARS` y tasas en vivo.
+- `src/components/dashboard/diagnostic/diagnostic-components.tsx`: reescritura limpia desde cero organizando los 10 server actions existentes (`addExpense`, `updateExpense`, `deleteExpense`, `sweepToLiquidity`, `addCommercialProduct`, `updateCommercialProduct`, `deleteCommercialProduct`, `addDiagnosticWallet`, `deleteDiagnosticWallet`, `setDiagnosticSyncPref`) y descarga Excel en 4 pestañas claras sin sobrecarga visual.
+- `src/components/dashboard/tour-styles.css` y `onboarding-tour.tsx`: actualización visual Obsidian del tour de bienvenida y sincronización de anclajes reales (`#tour-coherence-radar`, `#tour-nav-leaks`, etc.).
+- `src/app/admin/layout.tsx`, `src/components/admin/admin-nav.tsx`, `src/app/admin/page.tsx`, `users/page.tsx`, `payments/page.tsx`, `pricing/page.tsx`, `invitations/page.tsx`, `user-growth-chart.tsx`, `revenue-chart.tsx` y `activity-chart.tsx`: unificación completa del panel administrativo sobre tokens Obsidian Editorial sin alterar guardas `ADMIN_EMAIL` ni consultas Prisma.
+
+### Corregido
+- Eliminación de enlaces rotos fuera de PRAGMA en el flujo de Noticias (restaurando acceso directo al visor editorial con traductor integrado desde Resumen y `/dashboard/news`).
+- Eliminación de sincronizaciones `setState` dentro de `useEffect` en `RiskSimulatorView` y `ArbitrageCalculator`, alcanzando **0 errores y 0 advertencias ESLint** en los 20 archivos nuevos/reconstruidos.
+- Reemplazo de etiquetas `<img>` planas por `<Image />` de Next.js en `src/app/admin/layout.tsx` y remoción de indicadores parpadeantes (`animate-pulse`) en `tour-styles.css` y `/admin/users`.
+
+### Eliminado
+- Layout monolítico sobrecargado previo de `DiagnosticView` (reemplazado por arquitectura modular de 4 pestañas con revelación progresiva).
+- Tarjetas y estilos heredados `bg-slate-900` / `bg-zinc-900` / gradientes neón en `/admin/*`, Deep Argentina (`src/components/dashboard/*`) y `tour-styles.css`.
+- Tab redundante de *Detector de fugas* dentro de `DashboardSectionTabs` (`diagnostico`) al promoverse como sección propia en `DashboardNav`.
+
 ## [2.1.0] - 2026-12-13
 
 Paridad arquitectónica y visual completa del **Dashboard en Producción (`/dashboard/*`) con Obsidian Editorial (`/dashmock`)**. Reconstruye integralmente el cockpit operativo de usuarios autenticados combinando la interfaz de `DashMockV2` con datos reales de Supabase (PostgreSQL + RLS), cotizaciones de dólar e instrumentos en vivo (`PriceProvider` + `/api/market/*`), cálculo determinista en precisión financiera (`decimal.js`) y todas las confirmaciones, exportaciones, alertas y controles de producción.
@@ -294,7 +368,8 @@ Primera versión con número. Reúne el producto tal como estaba en producción.
 - Sistema legal completo: 11 documentos en `/legal`, aviso de cookies con consentimiento real, aceptación explícita de los términos, formularios con número de caso y eliminación de cuenta íntegra.
 - Suite end-to-end y de accesibilidad con Playwright, y CI en GitHub Actions.
 
-[Sin publicar]: https://github.com/CRUFTYY/PRAGMA/compare/v2.1.0...HEAD
+[Sin publicar]: https://github.com/CRUFTYY/PRAGMA/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/CRUFTYY/PRAGMA/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/CRUFTYY/PRAGMA/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/CRUFTYY/PRAGMA/compare/v1.1.0...v2.0.0
 [1.1.0]: https://github.com/CRUFTYY/PRAGMA/compare/v1.0.0...v1.1.0

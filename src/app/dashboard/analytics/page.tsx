@@ -12,6 +12,8 @@ import { getLiveQuotes } from '@/lib/market'
 import { cookies } from 'next/headers'
 import { EmptyState } from '@/components/shared/empty-state'
 import { LineChart } from 'lucide-react'
+import { AnalyticsWorkspaceTabs } from '@/components/dashboard/analytics/analytics-workspace-tabs'
+import { RiskSimulatorView } from '@/components/dashboard/analytics/risk-simulator-view'
 
 export default async function AnalyticsPage(props: { searchParams: Promise<{ symbol?: string }> }) {
     const searchParams = await props.searchParams;
@@ -113,73 +115,81 @@ export default async function AnalyticsPage(props: { searchParams: Promise<{ sym
     }).sort((a, b) => Math.abs(b.currentValue) - Math.abs(a.currentValue));
 
 
+    const hiddenClassesRaw = cookieStore.get('pragma_hidden_classes')?.value
+    const hiddenClasses = hiddenClassesRaw ? hiddenClassesRaw.split(',').filter(Boolean) : []
+    const hasExplicitSymbol = Boolean(searchParams.symbol)
+
     return (
-        // Negative margin matching Obsidian DashboardLayout padding (px-4 sm:px-6 lg:px-8 py-5 sm:py-7)
-        <div className="-mx-4 sm:-mx-6 lg:-mx-8 -my-5 sm:-my-7 flex h-[calc(100vh-3.5rem)] overflow-hidden bg-[var(--pv2-bg)]">
-            {/* LEFT SIDEBAR: Position Navigator */}
-            <aside className="w-72 xl:w-80 h-full hidden lg:flex flex-col border-r border-[var(--pv2-line)] bg-[#0b0e0d] flex-shrink-0">
-                <PositionNavigator positions={navigatorPositions} currentSymbol={symbol} />
-            </aside>
+        <AnalyticsWorkspaceTabs
+            initialTab={hasExplicitSymbol ? 'terminal' : 'riesgo'}
+            riskContent={
+                <RiskSimulatorView
+                    transactions={(allTxs as EnrichedTransaction[]) || []}
+                    initialPositions={serializedPositions}
+                    hiddenClasses={hiddenClasses}
+                />
+            }
+            terminalContent={
+                <div className="rounded-2xl border border-[var(--pv2-line)] flex flex-col lg:flex-row min-h-[75vh] overflow-hidden bg-[var(--pv2-bg)]">
+                    {/* LEFT SIDEBAR: Position Navigator */}
+                    <aside className="w-72 xl:w-80 hidden lg:flex flex-col border-r border-[var(--pv2-line)] bg-[#0b0e0d] flex-shrink-0">
+                        <PositionNavigator positions={navigatorPositions} currentSymbol={symbol} />
+                    </aside>
 
-            {/* MAIN CONTENT — flex column so toolbar can be sticky at bottom */}
-            <main className="flex-1 h-full flex flex-col overflow-hidden relative">
-                {/* Scrollable content area */}
-                <div className="flex-1 overflow-y-auto">
-                    <div className="max-w-6xl mx-auto px-5 lg:px-8 py-6 lg:py-8">
-                        {/* DIGITAL HEADER */}
-                        <AnalyticsHeader 
-                            symbol={symbol} 
-                            meta={meta} 
-                            assetType={currentPosition?.type}
-                        />
-
-                        {serializedPositions.length === 0 && !searchParams.symbol ? (
-                            <EmptyState
-                                icon={LineChart}
-                                title="Sin Datos Analíticos"
-                                description="No hay activos en tu portafolio para analizar. Busca un símbolo en la terminal o registra una transacción."
-                                actionLabel="Registrar Operación"
-                                actionHref="/dashboard/transactions"
-                                className="mt-8"
-                            />
-                        ) : (
-                            <>
-                                {/* INTELLIGENCE GRID */}
-                                <UnifiedStatsGrid 
-                                    position={currentPosition} 
-                                    livePrice={effectiveLivePrice} 
+                    {/* MAIN CONTENT */}
+                    <main className="flex-1 flex flex-col overflow-hidden relative">
+                        <div className="flex-1 overflow-y-auto">
+                            <div className="px-5 lg:px-8 py-6">
+                                <AnalyticsHeader
+                                    symbol={symbol}
                                     meta={meta}
+                                    assetType={currentPosition?.type}
                                 />
 
-                                {/* CHART + HISTORY */}
-                                <div className="grid grid-cols-1 xl:grid-cols-3 gap-5 mt-8">
-                                    <div className="xl:col-span-2">
-                                        <MainChartCard 
-                                            symbol={symbol} 
-                                            initialData={initialData} 
-                                            averageCost={currentPosition?.averageCost} 
+                                {serializedPositions.length === 0 && !searchParams.symbol ? (
+                                    <EmptyState
+                                        icon={LineChart}
+                                        title="Sin Datos Analíticos"
+                                        description="No hay activos en tu portafolio para analizar. Busca un símbolo en la terminal o registra una transacción."
+                                        actionLabel="Registrar Operación"
+                                        actionHref="/dashboard/transactions"
+                                        className="mt-8"
+                                    />
+                                ) : (
+                                    <>
+                                        <UnifiedStatsGrid
+                                            position={currentPosition}
+                                            livePrice={effectiveLivePrice}
+                                            meta={meta}
                                         />
-                                    </div>
-                                    <div className="xl:col-span-1">
-                                        <TransactionHistory transactions={symbolTxs} />
-                                    </div>
-                                </div>
-                            </>
-                        )}
-                    </div>
-                </div>
 
-                {/* STICKY OPERATION TOOLBAR — always visible */}
-                <div className="flex-shrink-0 border-t border-[var(--pv2-line)] bg-[#0b0e0d]/95 backdrop-blur-md px-5 lg:px-8">
-                    <div className="max-w-6xl mx-auto">
-                        <OperationToolbar 
-                            symbol={symbol} 
-                            position={currentPosition} 
-                            portfolioId={workingPortfolioId} 
-                        />
-                    </div>
+                                        <div className="grid grid-cols-1 xl:grid-cols-3 gap-5 mt-8">
+                                            <div className="xl:col-span-2">
+                                                <MainChartCard
+                                                    symbol={symbol}
+                                                    initialData={initialData}
+                                                    averageCost={currentPosition?.averageCost}
+                                                />
+                                            </div>
+                                            <div className="xl:col-span-1">
+                                                <TransactionHistory transactions={symbolTxs} />
+                                            </div>
+                                        </div>
+                                    </>
+                                )}
+                            </div>
+                        </div>
+
+                        <div className="flex-shrink-0 border-t border-[var(--pv2-line)] bg-[#0b0e0d]/95 backdrop-blur-md px-5 lg:px-8">
+                            <OperationToolbar
+                                symbol={symbol}
+                                position={currentPosition}
+                                portfolioId={workingPortfolioId}
+                            />
+                        </div>
+                    </main>
                 </div>
-            </main>
-        </div>
+            }
+        />
     );
 }

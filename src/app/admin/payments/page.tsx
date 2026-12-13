@@ -1,14 +1,15 @@
 import { getPayments } from '../queries'
-import { Search, Filter, CreditCard, Clock, CheckCircle2, XCircle, ChevronUp, ChevronDown } from 'lucide-react'
+import { ChevronDown, ChevronUp, Search } from 'lucide-react'
 import Link from 'next/link'
-import { AdminAnimations } from '../components/admin-animations'
 
 export const dynamic = 'force-dynamic'
 
+type PaymentSearchParams = { s?: 'PAID' | 'PENDING'; sort?: string; order?: 'asc' | 'desc'; q?: string }
+
 export default async function AdminPaymentsPage({
-    searchParams
+    searchParams,
 }: {
-    searchParams: Promise<{ s?: 'PAID' | 'PENDING', sort?: string, order?: 'asc' | 'desc', q?: string }>
+    searchParams: Promise<PaymentSearchParams>
 }) {
     const sp = await searchParams
     const status = sp.s
@@ -18,111 +19,119 @@ export default async function AdminPaymentsPage({
     const payments = await getPayments(status, sortBy, order, query)
 
     const tabs = [
-        { name: 'TODOS', value: undefined },
-        { name: 'PENDIENTES', value: 'PENDING' },
-        { name: 'PAGADOS', value: 'PAID' },
-    ]
+        { name: 'Todos', value: undefined },
+        { name: 'Pendientes', value: 'PENDING' },
+        { name: 'Pagados', value: 'PAID' },
+    ] as const
 
     return (
-        <div className="space-y-8">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="space-y-6">
+            <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-black text-white tracking-tight mb-2">Registro de Pagos</h1>
-                    <p className="text-zinc-500 text-sm">Historial completo de suscripciones y transacciones.</p>
+                    <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--pv2-ink-strong)]">
+                        Registro de Pagos
+                    </h1>
+                    <p className="text-sm text-[var(--pv2-muted)] mt-0.5">
+                        Historial completo de suscripciones y transacciones procesadas.
+                    </p>
                 </div>
 
-                <form className="relative group w-full md:w-80">
-                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500 group-focus-within:text-info-400 transition-colors" />
+                <form action="/admin/payments" className="relative w-full sm:w-80">
+                    <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--pv2-faint)]" aria-hidden="true" />
                     <input
                         name="q"
                         defaultValue={query}
                         placeholder="Buscar por usuario o referencia…"
-                        className="w-full bg-zinc-900/50 border border-white/5 rounded-2xl py-3 pl-12 pr-4 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-info-500/20 focus:border-info-500/40 transition font-medium"
+                        className="w-full h-10 bg-[#101312] border border-[var(--pv2-line-strong)] rounded-xl pl-10 pr-4 text-xs sm:text-sm text-[var(--pv2-ink-strong)] placeholder:text-[var(--pv2-faint)] focus:outline-none focus:border-[var(--pv2-accent)]"
                     />
                 </form>
             </div>
 
-            {/* Filter Tabs */}
-            <div className="flex border-b border-white/5 gap-8 overflow-x-auto no-scrollbar">
-                {tabs.map((tab) => (
-                    <a
-                        key={tab.name}
-                        href={tab.value ? `/admin/payments?s=${tab.value}` : '/admin/payments'}
-                        className={`pb-4 text-micro font-black uppercase tracking-[0.2em] transition relative ${(status === tab.value)
-                            ? 'text-white'
-                            : 'text-zinc-500 hover:text-zinc-400'
+            <div className="inline-flex rounded-xl bg-[#101312] p-1 border border-[var(--pv2-line)]">
+                {tabs.map((tab) => {
+                    const isActive = status === tab.value
+                    return (
+                        <Link
+                            key={tab.name}
+                            href={tab.value ? `/admin/payments?s=${tab.value}` : '/admin/payments'}
+                            className={`px-3.5 py-1.5 rounded-lg text-xs transition-colors ${
+                                isActive
+                                    ? 'bg-[#f8faf8] text-[#080a09] font-semibold'
+                                    : 'text-[var(--pv2-muted)] hover:text-[var(--pv2-ink-strong)]'
                             }`}
-                    >
-                        {tab.name}
-                        {(status === tab.value) && (
-                            <div className="absolute bottom-0 left-0 w-full h-0.5 bg-emerald-400 rounded-full" />
-                        )}
-                    </a>
-                ))}
+                        >
+                            {tab.name}
+                        </Link>
+                    )
+                })}
             </div>
 
-            <div className="bg-zinc-950/40 border border-white/5 rounded-3xl overflow-hidden backdrop-blur-md">
+            <div className="pv2-dash-panel overflow-hidden">
                 <div className="scroll-fade-x">
-                    <table className="w-full text-left">
+                    <table className="w-full text-left border-collapse">
                         <thead>
-                            <tr className="border-b border-white/5 bg-white/[0.02]">
+                            <tr className="border-b border-[var(--pv2-line)] bg-white/[0.02]">
                                 <SortHeader field="date" label="Fecha" searchParams={sp} sortBy={sortBy} order={order} />
                                 <SortHeader field="user" label="Usuario" searchParams={sp} sortBy={sortBy} order={order} />
                                 <SortHeader field="status" label="Estado" searchParams={sp} sortBy={sortBy} order={order} />
                                 <SortHeader field="amount" label="Monto" searchParams={sp} sortBy={sortBy} order={order} />
-                                <SortHeader field="method" label="Billetera / Método" searchParams={sp} sortBy={sortBy} order={order} />
-                                <th className="px-6 py-5 text-micro font-black uppercase tracking-widest text-zinc-500 text-right">Referencia</th>
+                                <SortHeader field="method" label="Método" searchParams={sp} sortBy={sortBy} order={order} />
+                                <th className="px-5 py-4 text-[11px] pv2-mono font-medium uppercase tracking-wider text-[var(--pv2-faint)] text-right">
+                                    Referencia
+                                </th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-white/5">
+                        <tbody className="divide-y divide-[var(--pv2-line-soft)]">
                             {payments.length === 0 ? (
                                 <tr>
-                                    <td colSpan={6} className="px-6 py-20 text-center text-zinc-500 text-sm italic">
+                                    <td colSpan={6} className="px-5 py-14 text-center text-[var(--pv2-muted)] text-xs">
                                         No se encontraron registros de pagos.
                                     </td>
                                 </tr>
                             ) : (
-                                payments.map((payment: any) => (
-                                    <tr key={payment.id} className="group hover:bg-white/[0.01] transition-colors">
-                                        <td className="px-6 py-5">
-                                            <span className="text-xs text-zinc-400 font-medium">
-                                                {new Date(payment.created_at).toLocaleDateString('es-AR')}
-                                            </span>
+                                payments.map((payment: {
+                                    id: string
+                                    created_at: string | Date
+                                    user_id: string
+                                    status: string
+                                    amount: number
+                                    currency: string
+                                    method: string
+                                    external_id?: string | null
+                                    profile?: { full_name?: string | null; email?: string | null } | null
+                                }) => (
+                                    <tr key={payment.id} className="hover:bg-white/[0.02] transition-colors">
+                                        <td className="px-5 py-4 pv2-mono text-xs text-[var(--pv2-muted)]">
+                                            {new Date(payment.created_at).toLocaleDateString('es-AR')}
                                         </td>
-                                        <td className="px-6 py-5">
-                                            <div className="flex flex-col">
-                                                <span className="text-sm font-bold text-white leading-none mb-1 group-hover:text-info-300 transition-colors uppercase tracking-tight">
-                                                    {payment.profile?.full_name || `Usuario ${payment.user_id.slice(0, 8)}`}
-                                                </span>
-                                                <span className="text-micro text-zinc-500 font-medium tracking-tight">
-                                                    {payment.profile?.email || payment.user_id}
-                                                </span>
-                                            </div>
+                                        <td className="px-5 py-4">
+                                            <p className="text-sm font-medium text-[var(--pv2-ink-strong)]">
+                                                {payment.profile?.full_name || `Usuario ${payment.user_id.slice(0, 8)}`}
+                                            </p>
+                                            <p className="text-xs text-[var(--pv2-muted)]">
+                                                {payment.profile?.email || payment.user_id}
+                                            </p>
                                         </td>
-                                        <td className="px-6 py-5">
+                                        <td className="px-5 py-4">
                                             {payment.status === 'PAID' ? (
-                                                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-micro font-black uppercase tracking-widest text-emerald-500">
+                                                <span className="pv2-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[var(--pv2-positive-soft)] text-[var(--pv2-positive)]">
                                                     PAGADO
                                                 </span>
                                             ) : (
-                                                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-500/10 border border-amber-500/20 text-micro font-black uppercase tracking-widest text-amber-500">
+                                                <span className="pv2-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[var(--pv2-warning-soft)] text-[var(--pv2-warning)]">
                                                     PENDIENTE
                                                 </span>
                                             )}
                                         </td>
-                                        <td className="px-6 py-5">
-                                            <span className="text-sm font-black text-white tracking-widest">
-                                                {payment.amount.toLocaleString()} {payment.currency}
-                                            </span>
+                                        <td className="px-5 py-4 pv2-mono text-sm font-semibold text-[var(--pv2-ink-strong)]">
+                                            {payment.amount.toLocaleString('es-AR')} {payment.currency}
                                         </td>
-                                        <td className="px-6 py-5">
-                                            <span className="text-xs text-zinc-500 font-medium">
-                                                {payment.method}
-                                            </span>
+                                        <td className="px-5 py-4 text-xs text-[var(--pv2-muted)]">
+                                            {payment.method}
                                         </td>
-                                        <td className="px-6 py-5 text-right">
-                                            <span className="text-micro font-mono text-zinc-500 bg-white/5 py-1 px-2 rounded-md">
-                                                {payment.external_id || '---'}
+                                        <td className="px-5 py-4 text-right">
+                                            <span className="pv2-mono text-[11px] text-[var(--pv2-faint)] bg-white/[0.04] px-2 py-1 rounded-md">
+                                                {payment.external_id || '—'}
                                             </span>
                                         </td>
                                     </tr>
@@ -132,28 +141,41 @@ export default async function AdminPaymentsPage({
                     </table>
                 </div>
             </div>
-
-            <AdminAnimations selector="tr.group" animation={{ y: 20, opacity: 0, duration: 0.6, stagger: 0.05, ease: 'power2.out' }} />
         </div>
     )
 }
 
-function SortHeader({ field, label, searchParams, sortBy, order }: any) {
-    const toggleOrder = (f: string) => (sortBy === f && order === 'asc' ? 'desc' : 'asc')
+function SortHeader({
+    field,
+    label,
+    searchParams,
+    sortBy,
+    order,
+}: {
+    field: string
+    label: string
+    searchParams: PaymentSearchParams
+    sortBy: string
+    order: 'asc' | 'desc'
+}) {
+    const params = new URLSearchParams()
+    if (searchParams.s) params.set('s', searchParams.s)
+    if (searchParams.q) params.set('q', searchParams.q)
+    params.set('sort', field)
+    params.set('order', sortBy === field && order === 'asc' ? 'desc' : 'asc')
 
     return (
-        <th className="px-6 py-5 text-micro font-black uppercase tracking-widest text-zinc-500 group">
+        <th className="px-5 py-4 text-[11px] pv2-mono font-medium uppercase tracking-wider text-[var(--pv2-faint)]">
             <Link
-                href={`/admin/payments?${new URLSearchParams({ ...searchParams, sort: field, order: toggleOrder(field) }).toString()}`}
-                className="flex items-center gap-2 hover:text-white transition-colors"
+                href={`/admin/payments?${params.toString()}`}
+                className="inline-flex items-center gap-1.5 hover:text-[var(--pv2-ink-strong)] transition-colors"
             >
-                {label}
-                <div className="flex flex-col">
-                    <ChevronUp className={`w-2.5 h-2.5 -mb-1 ${sortBy === field && order === 'asc' ? 'text-info-400' : 'text-zinc-500'}`} />
-                    <ChevronDown className={`w-2.5 h-2.5 ${sortBy === field && order === 'desc' ? 'text-info-400' : 'text-zinc-500'}`} />
-                </div>
+                <span>{label}</span>
+                <span className="flex flex-col">
+                    <ChevronUp className={`w-2.5 h-2.5 -mb-1 ${sortBy === field && order === 'asc' ? 'text-[var(--pv2-accent)]' : 'text-[var(--pv2-faint)]'}`} />
+                    <ChevronDown className={`w-2.5 h-2.5 ${sortBy === field && order === 'desc' ? 'text-[var(--pv2-accent)]' : 'text-[var(--pv2-faint)]'}`} />
+                </span>
             </Link>
         </th>
     )
 }
-

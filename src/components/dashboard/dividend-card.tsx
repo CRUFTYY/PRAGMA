@@ -1,4 +1,5 @@
-import { ArrowUpRight, DollarSign } from 'lucide-react'
+import Decimal from 'decimal.js'
+import { AssetLogo } from '@/components/ui/asset-logo'
 import { cleanSymbol } from '@/lib/utils'
 
 type DividendAsset = {
@@ -13,64 +14,76 @@ interface DividendCardProps {
 }
 
 export function DividendCard({ assets }: DividendCardProps) {
-    // Calculate total annual income
-    const totalIncome = assets.reduce((sum, asset) => sum + (asset.quantity * asset.dividendPerShare), 0)
-
-    // Sort by total payout to find top payers
-    const topPayers = [...assets]
-        .filter(a => a.dividendPerShare > 0)
-        .map(a => ({ ...a, totalPayout: a.quantity * a.dividendPerShare }))
+    const payers = assets
+        .filter((a) => a.dividendPerShare > 0)
+        .map((a) => {
+            const totalDec = new Decimal(a.quantity).times(a.dividendPerShare)
+            return {
+                ...a,
+                totalPayout: totalDec.toDecimalPlaces(2).toNumber(),
+            }
+        })
         .sort((a, b) => b.totalPayout - a.totalPayout)
-        .slice(0, 3)
+
+    const totalIncome = payers
+        .reduce((sum, a) => sum.plus(a.totalPayout), new Decimal(0))
+        .toDecimalPlaces(2)
+        .toNumber()
 
     return (
-        <div className="p-6 rounded-3xl border border-white/5 bg-zinc-900/50 space-y-6">
-            <div className="flex items-center justify-between">
+        <div className="pv2-dash-panel p-4 sm:p-6 space-y-5 h-full flex flex-col justify-between">
+            <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                    <h3 className="text-sm font-medium text-zinc-400 uppercase tracking-wider">Ingreso Pasivo Estimado</h3>
-                    <p className="text-xs text-zinc-500 mt-1">Base Anual (TTM)</p>
+                    <h2 className="pv2-heading text-base text-[var(--pv2-ink-strong)]">
+                        Calendario estimado de dividendos
+                    </h2>
+                    <p className="text-xs text-[var(--pv2-muted)] mt-0.5">
+                        Flujo anual proyectado sobre tus CEDEARs y acciones pagadoras (TTM).
+                    </p>
                 </div>
-                <div className="p-3 bg-emerald-500/10 rounded-xl">
-                    <DollarSign className="w-5 h-5 text-emerald-400" />
-                </div>
+                <span className="pv2-sensitive pv2-mono text-sm font-semibold text-[var(--pv2-positive)] shrink-0">
+                    US$ {totalIncome.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} / año
+                </span>
             </div>
 
-            <div>
-                <div className="text-3xl font-bold text-emerald-400 font-mono tracking-tight">
-                    ${totalIncome.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            {payers.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-[var(--pv2-line)] bg-white/[0.02] p-8 text-center my-auto space-y-1.5">
+                    <p className="text-sm font-medium text-[var(--pv2-ink-strong)]">
+                        Sin tenencias pagadoras de dividendos detectadas
+                    </p>
+                    <p className="text-xs text-[var(--pv2-muted)]">
+                        Al sumar acciones o CEDEARs distribuidores (SPY, KO, AAPL, MSFT) verás acá sus cobros estimados.
+                    </p>
                 </div>
-                <p className="text-xs text-zinc-500 mt-2">
-                    Proyección anual basada en dividendos declarados recientemente.
-                </p>
-            </div>
-
-            {topPayers.length > 0 && (
-                <div className="space-y-3 pt-4 border-t border-white/5">
-                    <p className="text-xs font-bold text-zinc-500 uppercase tracking-widest">Top Payers</p>
-                    {topPayers.map(asset => (
-                        <div key={asset.symbol} className="flex items-center justify-between text-sm">
-                            <div className="flex flex-col">
-                                <span className="font-bold text-white">{cleanSymbol(asset.symbol)}</span>
-                                {asset.nextPaymentDate && (
-                                    <span className="text-micro text-zinc-500">Prox: {asset.nextPaymentDate}</span>
-                                )}
-                            </div>
-                            <div className="flex flex-col items-end">
-                                <div className="flex items-center gap-2">
-                                    <span className="text-zinc-400 text-xs">{asset.quantity.toFixed(2)} acc.</span>
-                                    <span className="text-emerald-400 font-mono font-bold">
-                                        +${asset.totalPayout.toFixed(2)}
+            ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {payers.slice(0, 6).map((asset) => {
+                        const sym = cleanSymbol(asset.symbol)
+                        return (
+                            <div
+                                key={asset.symbol}
+                                className="pv2-dash-well p-4 space-y-2"
+                            >
+                                <div className="flex items-center justify-between gap-2">
+                                    <div className="flex items-center gap-2 min-w-0">
+                                        <AssetLogo symbol={sym} type="STOCK" className="w-6 h-6 shrink-0" />
+                                        <span className="pv2-mono text-xs font-semibold text-[var(--pv2-ink-strong)] truncate">
+                                            {sym}
+                                        </span>
+                                    </div>
+                                    <span className="pv2-mono text-[11px] text-[var(--pv2-muted)] shrink-0">
+                                        {asset.quantity.toLocaleString('es-AR', { maximumFractionDigits: 2 })} acc.
                                     </span>
                                 </div>
+                                <p className="pv2-sensitive pv2-mono text-base font-semibold text-[var(--pv2-positive)]">
+                                    +US$ {asset.totalPayout.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                </p>
+                                <p className="text-[11px] text-[var(--pv2-muted)]">
+                                    {asset.nextPaymentDate ? `Próx. est.: ${asset.nextPaymentDate}` : 'Distribución periódica TTM'}
+                                </p>
                             </div>
-                        </div>
-                    ))}
-                </div>
-            )}
-
-            {topPayers.length === 0 && (
-                <div className="pt-4 border-t border-white/5 text-center py-4">
-                    <p className="text-xs text-zinc-500 italic">No se detectaron activos con dividendos.</p>
+                        )
+                    })}
                 </div>
             )}
         </div>

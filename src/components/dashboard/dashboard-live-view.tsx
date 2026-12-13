@@ -61,7 +61,19 @@ interface LiveNewsArticle {
     publisher: string
     link: string
     providerPublishTime: number
+    thumbnail?: string | null
     relatedTickers?: string[]
+}
+
+function buildNewsReaderHref(art: LiveNewsArticle): string {
+    const params = new URLSearchParams({
+        src: art.link,
+        pub: art.publisher || 'PRAGMA News',
+        ts: String(art.providerPublishTime || Math.floor(Date.now() / 1000)),
+        t: art.title,
+    })
+    if (art.thumbnail) params.set('thumb', art.thumbnail)
+    return `/dashboard/news/${encodeURIComponent(art.uuid || 'article')}?${params.toString()}`
 }
 
 interface DashboardLiveViewProps {
@@ -1020,6 +1032,7 @@ export function DashboardLiveView({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
                 <div className="pv2-dash-panel lg:col-span-5 p-4 sm:p-6 flex flex-col justify-between space-y-4">
                     <Link
+                        id="tour-coherence-radar"
                         href="/dashboard/analytics"
                         className="pv2-dash-well group w-full p-3.5 flex items-center gap-4 text-left [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 hover:border-white/[0.15] transition-[transform,border-color] duration-150 ease-[var(--pv2-ease-out)]"
                     >
@@ -1186,11 +1199,9 @@ export function DashboardLiveView({
                     ) : (
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                             {newsArticles.map((art) => (
-                                <a
+                                <Link
                                     key={art.uuid}
-                                    href={art.link}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
+                                    href={buildNewsReaderHref(art)}
                                     className="pv2-dash-well group p-3 flex flex-col justify-between gap-2 hover:border-white/[0.16] transition-colors"
                                 >
                                     <div className="flex items-center justify-between gap-2 text-[11px]">
@@ -1200,7 +1211,7 @@ export function DashboardLiveView({
                                             {formatRelativeAgo(art.providerPublishTime)}
                                         </span>
                                     </div>
-                                    <p className="text-xs font-medium text-[var(--pv2-ink-strong)] group-hover:text-white leading-snug line-clamp-2">
+                                    <p className="text-xs font-medium text-[var(--pv2-ink-strong)] group-hover:text-[var(--pv2-accent)] leading-snug line-clamp-2 transition-colors">
                                         {art.title}
                                     </p>
                                     {art.relatedTickers && art.relatedTickers.length > 0 && (
@@ -1212,7 +1223,7 @@ export function DashboardLiveView({
                                             ))}
                                         </div>
                                     )}
-                                </a>
+                                </Link>
                             ))}
                         </div>
                     )}

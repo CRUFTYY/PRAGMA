@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase-server'
 import { redirect } from 'next/navigation'
+import Image from 'next/image'
 import Footer from '@/components/footer'
 import { AdminNav, AdminMobileNav } from '@/components/admin/admin-nav'
 import { ADMIN_EMAIL } from '@/lib/admin'
@@ -9,7 +10,6 @@ export const dynamic = 'force-dynamic'
 export const metadata = {
     robots: { index: false, follow: false },
 }
-
 
 export default async function AdminLayout({
     children,
@@ -26,39 +26,48 @@ export default async function AdminLayout({
     }
 
     return (
-        <div id="admin-root">
-            <div className="min-h-screen bg-[var(--app-bg)] flex flex-col md:grid md:grid-cols-[280px_1fr]">
-                {/* Admin Sidebar */}
-                <aside className="hidden md:flex flex-col border-r border-white/10 bg-black/40 backdrop-blur-3xl p-6 h-screen sticky top-0 overflow-y-auto">
-                    <div className="flex items-center gap-3 mb-10">
-                        <img src="/logo.svg" alt="PRAGMA.investments" className="w-8 h-8 pointer-events-none select-none flex-shrink-0" />
-                        <div className="min-w-0">
-                            <p className="text-white font-black tracking-tighter text-base uppercase leading-tight truncate">PRAGMA.investments</p>
-                            <p className="text-[var(--nav-text-active)] text-micro font-bold tracking-widest opacity-80 uppercase">ADMIN</p>
+        <div id="admin-root" className="min-h-screen bg-[var(--pv2-bg)] text-[var(--pv2-ink)]">
+            <div className="min-h-screen flex flex-col lg:flex-row">
+                {/* Obsidian Editorial Admin Sidebar */}
+                <aside className="hidden lg:flex w-[240px] shrink-0 flex-col justify-between bg-[#090c0b] border-r border-[var(--pv2-line)] sticky top-0 h-screen overflow-y-auto px-3 py-4">
+                    <div>
+                        <div className="flex items-center gap-2.5 px-3 pb-4 border-b border-[var(--pv2-line)] mb-4">
+                            <span className="w-8 h-8 rounded-lg border border-white/[0.08] bg-white/[0.03] flex items-center justify-center shrink-0">
+                                <Image src="/logo.svg" alt="PRAGMA" width={18} height={18} className="w-[18px] h-[18px]" />
+                            </span>
+                            <div className="min-w-0">
+                                <p className="text-sm font-semibold text-[var(--pv2-ink-strong)] tracking-tight leading-tight truncate">
+                                    PRAGMA
+                                </p>
+                                <p className="pv2-mono text-[10px] uppercase tracking-[0.14em] text-[var(--pv2-accent)]">
+                                    Consola Admin
+                                </p>
+                            </div>
                         </div>
-                    </div>
 
-                    <AdminNav userEmail={user?.email || 'Admin'} />
+                        <AdminNav userEmail={user.email || 'Admin'} />
+                    </div>
                 </aside>
 
                 {/* Mobile Header */}
-                <header className="md:hidden flex items-center justify-between p-4 border-b border-white/10 bg-black/40 backdrop-blur-xl">
-                    <div className="flex items-center gap-2">
-                        <img src="/logo.svg" alt="PRAGMA.investments" className="w-6 h-6" />
-                        <span className="text-white font-black tracking-tighter text-base uppercase">
-                            PRAGMA.investments{' '}
-                            <span className="text-[var(--nav-text-active)] text-micro font-bold tracking-widest">ADMIN</span>
+                <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between gap-3 px-4 py-3 border-b border-[var(--pv2-line)] bg-[#080a09]/92 backdrop-blur-xl">
+                    <div className="flex items-center gap-2 shrink-0">
+                        <Image src="/logo.svg" alt="PRAGMA" width={20} height={20} className="w-5 h-5" />
+                        <span className="text-sm font-semibold text-[var(--pv2-ink-strong)] tracking-tight">
+                            PRAGMA <span className="pv2-mono text-[10px] uppercase text-[var(--pv2-accent)]">ADMIN</span>
                         </span>
                     </div>
                     <AdminMobileNav />
                 </header>
 
                 {/* Main Content Area */}
-                <main className="flex-1 overflow-x-hidden flex flex-col min-h-screen">
-                    <div className="flex-1 max-w-7xl mx-auto p-4 md:p-8 lg:p-12 space-y-8 w-full">
+                <main className="flex-1 min-w-0 flex flex-col min-h-screen">
+                    <div className="flex-1 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8 w-full">
                         {children}
                     </div>
-                    <Footer />
+                    <div className="border-t border-[var(--pv2-line)] bg-[var(--pv2-bg)]">
+                        <Footer />
+                    </div>
                 </main>
             </div>
         </div>

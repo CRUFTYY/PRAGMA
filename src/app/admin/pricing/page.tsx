@@ -1,79 +1,78 @@
 import { PricingForm } from './pricing-form'
-import { Card } from '@/components/ui/card'
-import { Globe, Mail, Info } from 'lucide-react'
+import { Globe, Info, Mail } from 'lucide-react'
 import { TemplateEditor } from './template-editor'
 import { getPricingSettings } from '../queries'
 
 export const dynamic = 'force-dynamic'
 
 export default async function AdminPricingPage() {
-    const { priceMonthly, quarterlyDiscount, emailTemplate } = await getPricingSettings();
+    const { priceMonthly, quarterlyDiscount, emailTemplate } = await getPricingSettings()
 
     return (
-        <div className="space-y-10 max-w-4xl">
+        <div className="space-y-7 max-w-5xl">
             <div>
-                <h1 className="text-3xl font-black text-white tracking-tight mb-2">Configuración de Suscripción</h1>
-                <p className="text-zinc-500 text-sm">Administra el modelo de negocio y comunica cambios de precio.</p>
+                <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--pv2-ink-strong)]">
+                    Configuración de Suscripción
+                </h1>
+                <p className="text-sm text-[var(--pv2-muted)] mt-0.5">
+                    Administrá tarifas PRO, descuentos trimestrales y avisos automáticos por correo.
+                </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <div className="md:col-span-2 space-y-6">
-                    <div className="p-8 rounded-3xl bg-zinc-900/40 border border-white/5 backdrop-blur-md">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div className="lg:col-span-7 space-y-5">
+                    <div className="pv2-dash-panel p-6">
                         <PricingForm priceMonthly={priceMonthly} quarterlyDiscount={quarterlyDiscount} />
                     </div>
 
-                    <div className="p-8 rounded-3xl bg-zinc-900/10 border border-dashed border-white/10">
-                        <div className="flex gap-4 items-start">
-                            <Info className="w-5 h-5 text-zinc-500 flex-shrink-0 mt-0.5" />
-                            <div className="space-y-3">
-                                <h4 className="text-sm font-bold text-zinc-300">¿Cómo funciona la conversión?</h4>
-                                <p className="text-xs text-zinc-500 leading-relaxed">
-                                    PRAGMA.investments utiliza una lógica de 2 capas:
-                                </p>
-                                <ul className="space-y-2">
-                                    <li className="flex items-center gap-2 text-micro text-zinc-400 font-medium">
-                                        <div className="w-1 h-1 rounded-full bg-info-500" />
-                                        Se multiplica el <strong>Precio USD</strong> definido arriba.
-                                    </li>
-                                    <li className="flex items-center gap-2 text-micro text-zinc-400 font-medium">
-                                        <div className="w-1 h-1 rounded-full bg-info-500" />
-                                        Se usa la cotización del <strong>Dólar Cripto</strong> del momento.
-                                    </li>
-                                    <li className="flex items-center gap-2 text-micro text-zinc-400 font-medium">
-                                        <div className="w-1 h-1 rounded-full bg-info-500" />
-                                        El monto final en ARS se envía a Mercado Pago.
-                                    </li>
-                                </ul>
-                            </div>
+                    <div className="pv2-dash-well p-5 flex gap-3.5 items-start">
+                        <Info className="w-4 h-4 text-[var(--pv2-accent)] shrink-0 mt-0.5" aria-hidden="true" />
+                        <div className="space-y-2">
+                            <h2 className="text-sm font-semibold text-[var(--pv2-ink-strong)]">
+                                Conversión dinámica USD → ARS
+                            </h2>
+                            <ul className="space-y-1.5 text-xs text-[var(--pv2-muted)]">
+                                <li>• Se toma el precio base mensual en <strong className="text-[var(--pv2-ink-strong)]">USD</strong> definido arriba.</li>
+                                <li>• Se aplica el <strong className="text-[var(--pv2-ink-strong)]">Dólar Cripto</strong> vigente en servidor para evitar desfasajes.</li>
+                                <li>• El monto liquidado en pesos se envía directo al checkout de Mercado Pago.</li>
+                            </ul>
                         </div>
                     </div>
                 </div>
 
-                <div className="space-y-6">
-                    <div className="p-6 rounded-3xl bg-info-600/10 border border-info-500/20">
-                        <div className="p-2 rounded-xl bg-info-500/20 w-fit mb-4">
-                            <Mail className="w-5 h-5 text-info-400" />
+                <div className="lg:col-span-5 space-y-5">
+                    <div className="pv2-dash-panel p-6 space-y-4">
+                        <div className="flex items-center gap-2.5">
+                            <div className="p-2 rounded-lg bg-[var(--pv2-accent-soft)] border border-[var(--pv2-accent-border)] text-[var(--pv2-accent)]">
+                                <Mail className="w-4 h-4" aria-hidden="true" />
+                            </div>
+                            <h2 className="text-sm font-semibold text-[var(--pv2-ink-strong)]">
+                                Plantilla de Email
+                            </h2>
                         </div>
-                        <h3 className="text-sm font-bold text-white mb-2">Previsualización de Email</h3>
-                        <p className="text-micro text-zinc-500 leading-relaxed mb-4 italic">
-                            "Hola! Te escribimos para contarte que hemos actualizado el precio de PRAGMA.investments PRO a ${priceMonthly} USD/mes…"
+                        <p className="text-xs text-[var(--pv2-muted)] leading-relaxed italic">
+                            &ldquo;Hola! Actualizamos el plan PRAGMA PRO a ${priceMonthly} USD/mes…&rdquo;
                         </p>
                         <TemplateEditor initialTemplate={emailTemplate} />
                     </div>
 
-                    <div className="p-6 rounded-3xl bg-zinc-900/40 border border-white/5">
-                        <div className="p-2 rounded-xl bg-zinc-800 w-fit mb-4">
-                            <Globe className="w-5 h-5 text-zinc-400" />
-                        </div>
-                        <h3 className="text-sm font-bold text-white mb-2">Estado de Nodo</h3>
-                        <div className="space-y-3">
-                            <div className="flex justify-between items-center">
-                                <span className="text-micro text-zinc-500 font-medium uppercase tracking-widest">Servidor</span>
-                                <span className="text-micro text-emerald-400 font-bold uppercase tracking-widest">Operativo</span>
+                    <div className="pv2-dash-panel p-6 space-y-3">
+                        <div className="flex items-center gap-2.5">
+                            <div className="p-2 rounded-lg bg-white/[0.04] border border-[var(--pv2-line)] text-[var(--pv2-muted)]">
+                                <Globe className="w-4 h-4" aria-hidden="true" />
                             </div>
-                            <div className="flex justify-between items-center">
-                                <span className="text-micro text-zinc-500 font-medium uppercase tracking-widest">Mail Node</span>
-                                <span className="text-micro text-emerald-400 font-bold uppercase tracking-widest">Activo</span>
+                            <h2 className="text-sm font-semibold text-[var(--pv2-ink-strong)]">
+                                Estado de Facturación
+                            </h2>
+                        </div>
+                        <div className="space-y-2 pt-1 text-xs">
+                            <div className="flex justify-between">
+                                <span className="text-[var(--pv2-muted)]">Tarifa mensual activa</span>
+                                <span className="pv2-mono font-semibold text-[var(--pv2-ink-strong)]">US$ {priceMonthly}</span>
+                            </div>
+                            <div className="flex justify-between">
+                                <span className="text-[var(--pv2-muted)]">Descuento trimestral</span>
+                                <span className="pv2-mono font-semibold text-[var(--pv2-positive)]">{quarterlyDiscount}%</span>
                             </div>
                         </div>
                     </div>

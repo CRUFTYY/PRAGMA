@@ -20,6 +20,7 @@ import {
     Settings,
     Shield,
     ShieldAlert,
+    TrendingDown,
     TrendingUp,
     X,
 } from 'lucide-react'
@@ -120,7 +121,15 @@ const ANALISIS_ITEMS: PreviewNavItem[] = [
         shortLabel: 'Diagnóstico',
         href: '/dashboard/diagnostic',
         icon: Activity,
-        match: (p) => p.startsWith('/dashboard/diagnostic') || p.startsWith('/dashboard/leak-finder'),
+        match: (p) => p.startsWith('/dashboard/diagnostic'),
+    },
+    {
+        id: 'tour-nav-leaks',
+        label: 'Detector de Fugas',
+        shortLabel: 'Fugas',
+        href: '/dashboard/leak-finder',
+        icon: TrendingDown,
+        match: (p) => p.startsWith('/dashboard/leak-finder'),
     },
 ]
 

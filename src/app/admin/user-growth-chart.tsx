@@ -1,71 +1,53 @@
-"use client"
+'use client'
 
 import {
-    AreaChart,
     Area,
+    AreaChart,
+    CartesianGrid,
+    ResponsiveContainer,
+    Tooltip,
     XAxis,
     YAxis,
-    CartesianGrid,
-    Tooltip,
-    ResponsiveContainer,
-} from "recharts"
+} from 'recharts'
 
 interface Props {
     data: { week: string; usuarios: number }[]
 }
 
 export function UserGrowthChart({ data }: Props) {
-    if (data.every(d => d.usuarios === 0)) {
+    if (data.every((d) => d.usuarios === 0)) {
         return (
-            <div className="flex-1 flex items-center justify-center border border-dashed border-white/10 rounded-2xl bg-white/5">
-                <span className="text-zinc-500 font-medium text-sm italic">Sin datos de registros aún</span>
+            <div className="flex-1 flex items-center justify-center border border-dashed border-[var(--pv2-line)] rounded-xl bg-white/[0.02]">
+                <span className="text-[var(--pv2-muted)] text-xs">Sin datos de registros aún</span>
             </div>
         )
     }
 
     return (
-        <div className="flex-1">
+        <div className="flex-1 min-h-[240px]">
             <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={data} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
+                <AreaChart data={data} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
                     <defs>
-                        <linearGradient id="gradUsuarios" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#22c55e" stopOpacity={0.3} />
-                            <stop offset="95%" stopColor="#22c55e" stopOpacity={0} />
+                        <linearGradient id="adminGradUsuarios" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="5%" stopColor="#34d399" stopOpacity={0.28} />
+                            <stop offset="95%" stopColor="#34d399" stopOpacity={0} />
                         </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#ffffff08" />
-                    <XAxis
-                        dataKey="week"
-                        tick={{ fill: "#52525b", fontSize: 11 }}
-                        axisLine={false}
-                        tickLine={false}
-                    />
-                    <YAxis
-                        tick={{ fill: "#52525b", fontSize: 11 }}
-                        axisLine={false}
-                        tickLine={false}
-                        allowDecimals={false}
-                    />
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.06)" />
+                    <XAxis dataKey="week" tick={{ fill: '#9aa39d', fontSize: 11 }} axisLine={false} tickLine={false} />
+                    <YAxis tick={{ fill: '#9aa39d', fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
                     <Tooltip
                         contentStyle={{
-                            background: "#18181b",
-                            border: "1px solid #27272a",
-                            borderRadius: "12px",
-                            color: "#fff",
-                            fontSize: "12px",
+                            backgroundColor: '#101312',
+                            borderColor: 'rgba(255,255,255,0.16)',
+                            borderRadius: 10,
+                            fontFamily: 'var(--pv2-font-mono)',
+                            fontSize: 12,
+                            color: '#f8faf8',
                         }}
-                        formatter={(value) => [(value as number) ?? 0, "Usuarios"]}
-                        labelStyle={{ color: "#71717a" }}
+                        formatter={(value) => [(value as number) ?? 0, 'Usuarios']}
                     />
-                    <Area
-                        type="monotone"
-                        dataKey="usuarios"
-                        stroke="#22c55e"
-                        strokeWidth={2}
-                        fill="url(#gradUsuarios)"
-                        dot={false}
-                        activeDot={{ r: 4, fill: "#22c55e" }}
-                    />
+                    <Area type="monotone" dataKey="usuarios" stroke="#34d399" strokeWidth={2} fill="url(#adminGradUsuarios)" />
                 </AreaChart>
             </ResponsiveContainer>
         </div>

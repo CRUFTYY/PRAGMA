@@ -1,15 +1,29 @@
-import { getAdminMetrics, getUserGrowthData, getRevenueHistoryData, getActivityAverageData, getUserActivityDetail } from './queries'
-import { Card } from '@/components/ui/card'
-import { Users, DollarSign, TrendingUp, Star, ArrowUpRight, Activity, Palette, Search, BarChart2 } from 'lucide-react'
+import {
+    getAdminMetrics,
+    getUserGrowthData,
+    getRevenueHistoryData,
+    getActivityAverageData,
+    getUserActivityDetail,
+} from './queries'
+import {
+    Activity,
+    ArrowUpRight,
+    BarChart2,
+    DollarSign,
+    Palette,
+    Search,
+    Star,
+    TrendingUp,
+    type LucideIcon,
+} from 'lucide-react'
 import Link from 'next/link'
 import { UserGrowthChart } from './user-growth-chart'
 import { RevenueChart } from './revenue-chart'
 import { ActivityAverageChart, UserActivityChart } from './activity-chart'
-import { AdminAnimations } from './components/admin-animations'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 
 export default async function AdminDashboardPage({
-    searchParams
+    searchParams,
 }: {
     searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }) {
@@ -27,21 +41,16 @@ export default async function AdminDashboardPage({
     interface MetricCard {
         name: string
         value: string | number
-        icon: any
-        color: string
-        bg: string
-        border: string
+        icon: LucideIcon
+        accentClass: string
         subValue?: string
     }
 
-    // Convert revenue map to card items
     const revenueCards: MetricCard[] = Object.entries(metrics.revenue).map(([currency, amount]) => ({
         name: `Ganancias (${currency})`,
-        value: `${currency === 'ARS' ? '$' : currency + ' '}${amount.toLocaleString()}`,
+        value: `${currency === 'ARS' ? '$' : `${currency} `}${amount.toLocaleString('es-AR')}`,
         icon: TrendingUp,
-        color: currency === 'ARS' ? 'text-info-400' : 'text-emerald-400',
-        bg: currency === 'ARS' ? 'bg-info-500/10' : 'bg-emerald-500/10',
-        border: currency === 'ARS' ? 'border-info-500/20' : 'border-emerald-500/20'
+        accentClass: currency === 'ARS' ? 'text-[var(--pv2-champagne)]' : 'text-[var(--pv2-positive)]',
     }))
 
     const cards: MetricCard[] = [
@@ -49,189 +58,196 @@ export default async function AdminDashboardPage({
             name: 'Usuarios Activos (15m)',
             value: metrics.activeUsers,
             icon: Activity,
-            color: 'text-emerald-400',
-            bg: 'bg-emerald-500/10',
-            border: 'border-emerald-500/20'
+            accentClass: 'text-[var(--pv2-positive)]',
         },
         ...revenueCards,
         {
             name: 'Ventas Totales',
             value: metrics.totalSales,
             icon: DollarSign,
-            color: 'text-blue-400',
-            bg: 'bg-blue-500/10',
-            border: 'border-blue-500/20'
+            accentClass: 'text-[var(--pv2-ink-strong)]',
         },
         {
             name: 'Premium / Total',
             value: `${metrics.proCount} / ${metrics.totalUsers}`,
             icon: Star,
-            subValue: `${metrics.premiumRatio.toFixed(1)}% ratio`,
-            color: 'text-amber-400',
-            bg: 'bg-amber-500/10',
-            border: 'border-amber-500/20'
+            subValue: `${metrics.premiumRatio.toFixed(1)}% conversión`,
+            accentClass: 'text-[var(--pv2-champagne)]',
         },
     ]
 
     return (
-        <div className="space-y-10">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="space-y-7">
+            <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-black text-white tracking-tight mb-2">Panel Ejecutivo</h1>
-                    <p className="text-zinc-500 text-sm">Resumen en tiempo real del estado de PRAGMA.investments.</p>
+                    <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--pv2-ink-strong)]">
+                        Panel Ejecutivo
+                    </h1>
+                    <p className="text-sm text-[var(--pv2-muted)] mt-0.5">
+                        Métricas operativas en tiempo real de PRAGMA.investments.
+                    </p>
                 </div>
+
                 <Link
                     href="/admin/brand"
-                    className="flex items-center gap-2 px-6 py-3 rounded-2xl bg-emerald-400/10 border border-emerald-400/20 text-emerald-400 text-sm font-bold hover:bg-emerald-400/20 transition group"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[var(--pv2-line-strong)] bg-white/[0.03] hover:bg-white/[0.08] text-xs font-medium text-[var(--pv2-ink-strong)] transition-colors"
                 >
-                    <Palette className="w-4 h-4 group-hover:rotate-12 transition-transform" />
-                    Manual de Marca
+                    <Palette className="w-3.5 h-3.5 text-[var(--pv2-accent)]" aria-hidden="true" />
+                    <span>Manual de Marca</span>
                 </Link>
             </div>
 
             {/* Quick Metrics */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {cards.map((card) => (
-                    <div
-                        key={card.name}
-                        className={`admin-metric-card p-6 rounded-2xl bg-zinc-900/40 backdrop-blur-md border ${card.border} hover:bg-zinc-900/60 transition group`}
-                    >
-                        <div className="flex justify-between items-start mb-4">
-                            <div className={`p-2 rounded-xl ${card.bg}`}>
-                                <card.icon className={`w-5 h-5 ${card.color}`} />
-                            </div>
-                            <span className="text-micro text-zinc-500 font-bold uppercase tracking-widest">Live</span>
+                    <div key={card.name} className="pv2-dash-panel p-5 space-y-2.5">
+                        <div className="flex items-center justify-between">
+                            <span className="text-xs text-[var(--pv2-muted)]">{card.name}</span>
+                            <card.icon className={`w-4 h-4 ${card.accentClass}`} aria-hidden="true" />
                         </div>
-                        <h3 className="text-zinc-400 text-xs font-medium mb-1">{card.name}</h3>
                         <div className="flex items-baseline gap-2">
-                            <p className="text-2xl font-black text-white">{card.value}</p>
-                            {card.subValue && <span className="text-micro text-zinc-500 font-bold">{card.subValue}</span>}
+                            <p className={`pv2-mono text-2xl font-semibold ${card.accentClass}`}>
+                                {card.value}
+                            </p>
+                            {card.subValue && (
+                                <span className="pv2-mono text-[11px] text-[var(--pv2-faint)]">
+                                    {card.subValue}
+                                </span>
+                            )}
                         </div>
                     </div>
                 ))}
             </div>
 
             {/* Growth Charts Section */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="admin-chart-card p-8 rounded-3xl bg-zinc-900/20 border border-white/5 backdrop-blur-sm min-h-[400px] flex flex-col">
-                    <div className="flex justify-between items-center mb-10">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <div className="pv2-dash-panel p-5 sm:p-6 min-h-[360px] flex flex-col justify-between space-y-5">
+                    <div className="flex items-start justify-between gap-2">
                         <div>
-                            <h3 className="text-lg font-bold text-white">Crecimiento de Registros</h3>
-                            <p className="text-xs text-zinc-500 mt-1">Nuevos usuarios por semana</p>
+                            <h2 className="pv2-heading text-base text-[var(--pv2-ink-strong)]">
+                                Crecimiento de Registros
+                            </h2>
+                            <p className="text-xs text-[var(--pv2-muted)] mt-0.5">Nuevos usuarios por semana</p>
                         </div>
-                        <div className={`px-3 py-1 rounded-full text-micro font-bold tracking-widest uppercase flex items-center gap-1 ${
-                            userGrowth.growthPct >= 0
-                                ? 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-400'
-                                : 'bg-red-500/10 border border-red-500/20 text-red-400'
-                        }`}>
-                            <TrendingUp className="w-3 h-3" />
-                            {userGrowth.growthPct >= 0 ? '+' : ''}{userGrowth.growthPct}%
-                        </div>
+                        <span
+                            className={`pv2-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 ${
+                                userGrowth.growthPct >= 0
+                                    ? 'bg-[var(--pv2-positive-soft)] text-[var(--pv2-positive)]'
+                                    : 'bg-[var(--pv2-negative-soft)] text-[var(--pv2-negative)]'
+                            }`}
+                        >
+                            <TrendingUp className="w-3 h-3" aria-hidden="true" />
+                            {userGrowth.growthPct >= 0 ? '+' : ''}
+                            {userGrowth.growthPct}%
+                        </span>
                     </div>
                     <UserGrowthChart data={userGrowth.data} />
                 </div>
 
-                <div className="admin-chart-card p-8 rounded-3xl bg-zinc-900/20 border border-white/5 backdrop-blur-sm min-h-[400px] flex flex-col">
-                    <div className="flex justify-between items-center mb-10">
+                <div className="pv2-dash-panel p-5 sm:p-6 min-h-[360px] flex flex-col justify-between space-y-5">
+                    <div className="flex items-start justify-between gap-2">
                         <div>
-                            <h3 className="text-lg font-bold text-white">Ganancias Netas</h3>
-                            <p className="text-xs text-zinc-500 mt-1">Evolución de ingresos recurrentes</p>
+                            <h2 className="pv2-heading text-base text-[var(--pv2-ink-strong)]">
+                                Ganancias Netas
+                            </h2>
+                            <p className="text-xs text-[var(--pv2-muted)] mt-0.5">Evolución semanal por moneda</p>
                         </div>
-                        <div className={`px-3 py-1 rounded-full text-micro font-bold tracking-widest uppercase flex items-center gap-1 ${
-                            revenueHistory.isRecord
-                                ? 'bg-info-500/10 border border-info-500/20 text-info-400'
-                                : 'bg-zinc-800 border border-zinc-700 text-zinc-400'
-                        }`}>
-                            <ArrowUpRight className="w-3 h-3" />
+                        <span
+                            className={`pv2-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 ${
+                                revenueHistory.isRecord
+                                    ? 'bg-[var(--pv2-positive-soft)] text-[var(--pv2-positive)]'
+                                    : 'bg-white/[0.05] text-[var(--pv2-muted)] border border-[var(--pv2-line)]'
+                            }`}
+                        >
+                            <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
                             {revenueHistory.isRecord ? 'Máximo histórico' : 'Últimas 12 sem.'}
-                        </div>
+                        </span>
                     </div>
                     <RevenueChart data={revenueHistory.data} />
                 </div>
             </div>
 
             {/* Activity Section */}
-            <div className="space-y-6 admin-activity-section">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="space-y-4">
+                <div className="flex flex-wrap items-end justify-between gap-4">
                     <div>
-                        <h2 className="text-xl font-black text-white tracking-tight">Actividad de Usuarios</h2>
-                        <p className="text-zinc-500 text-xs mt-1">
-                            {activityData.totalEntries.toLocaleString()} entradas registradas en las últimas 12 semanas
+                        <h2 className="pv2-heading text-lg text-[var(--pv2-ink-strong)]">
+                            Actividad de Usuarios
+                        </h2>
+                        <p className="text-xs text-[var(--pv2-muted)] mt-0.5">
+                            {activityData.totalEntries.toLocaleString('es-AR')} entradas registradas en las últimas 12 semanas
                         </p>
                     </div>
-                    <form action="/admin" className="relative group w-full md:w-80">
-                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500 group-focus-within:text-violet-400 transition-colors" />
+                    <form action="/admin" className="relative w-full sm:w-80">
+                        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--pv2-faint)]" aria-hidden="true" />
                         <input
                             name="uq"
                             defaultValue={userQuery}
                             placeholder="Buscar actividad de un usuario…"
-                            className="w-full bg-zinc-900/50 border border-white/5 rounded-2xl py-3 pl-12 pr-4 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500/40 transition"
+                            className="w-full h-10 bg-[#101312] border border-[var(--pv2-line-strong)] rounded-xl pl-10 pr-4 text-xs sm:text-sm text-[var(--pv2-ink-strong)] placeholder:text-[var(--pv2-faint)] focus:outline-none focus:border-[var(--pv2-accent)]"
                         />
                     </form>
                 </div>
 
-                {/* User Activity Result */}
                 {userQuery && (
-                    <div className="admin-chart-card rounded-3xl bg-zinc-900/20 border border-white/5 backdrop-blur-sm overflow-hidden">
+                    <div className="pv2-dash-panel overflow-hidden">
                         {userActivity ? (
-                            <>
-                                <div className="flex items-center gap-4 p-8 pb-0">
-                                    <Avatar className="h-10 w-10 border border-white/10">
+                            <div className="p-5 sm:p-6 space-y-5">
+                                <div className="flex items-center gap-4">
+                                    <Avatar className="h-10 w-10 border border-[var(--pv2-line-strong)]">
                                         <AvatarImage src={userActivity.user.avatar_url || ''} />
-                                        <AvatarFallback className="bg-zinc-900 text-zinc-400 text-sm">
+                                        <AvatarFallback className="bg-black/60 text-[var(--pv2-ink)] text-sm">
                                             {userActivity.user.name?.[0]?.toUpperCase() || 'U'}
                                         </AvatarFallback>
                                     </Avatar>
                                     <div className="flex-1 min-w-0">
-                                        <p className="text-white font-bold truncate">{userActivity.user.name}</p>
-                                        <p className="text-zinc-500 text-xs truncate">{userActivity.user.email}</p>
+                                        <p className="text-sm font-semibold text-[var(--pv2-ink-strong)] truncate">{userActivity.user.name}</p>
+                                        <p className="text-xs text-[var(--pv2-muted)] truncate">{userActivity.user.email}</p>
                                     </div>
                                     <div className="text-right shrink-0">
-                                        <p className="text-2xl font-black text-cyan-300 tabular-nums">{userActivity.user.totalEntries}</p>
-                                        <p className="text-micro text-zinc-500 font-bold uppercase tracking-widest">entradas totales</p>
+                                        <p className="pv2-mono text-xl font-semibold text-[var(--pv2-accent)]">{userActivity.user.totalEntries}</p>
+                                        <p className="pv2-mono text-[10px] text-[var(--pv2-faint)] uppercase">entradas totales</p>
                                     </div>
                                     {userActivity.user.lastSeen && (
                                         <div className="text-right shrink-0 hidden md:block">
-                                            <p className="text-sm font-bold text-white">
+                                            <p className="pv2-mono text-sm font-semibold text-[var(--pv2-ink-strong)]">
                                                 {new Date(userActivity.user.lastSeen).toLocaleDateString('es-AR')}
                                             </p>
-                                            <p className="text-micro text-zinc-500 font-bold uppercase tracking-widest">última vez</p>
+                                            <p className="pv2-mono text-[10px] text-[var(--pv2-faint)] uppercase">última vez</p>
                                         </div>
                                     )}
                                 </div>
-                                <div className="p-8 pt-6 h-52">
+                                <div className="h-52">
                                     <UserActivityChart data={userActivity.weeklyData} />
                                 </div>
-                            </>
+                            </div>
                         ) : (
-                            <div className="flex items-center justify-center gap-3 p-12 text-zinc-500">
-                                <Search className="w-5 h-5" />
-                                <span className="text-sm font-medium">No se encontró ningún usuario para &ldquo;{userQuery}&rdquo;</span>
+                            <div className="flex items-center justify-center gap-2 p-10 text-[var(--pv2-muted)]">
+                                <Search className="w-4 h-4" aria-hidden="true" />
+                                <span className="text-xs">No se encontró ningún usuario para &ldquo;{userQuery}&rdquo;</span>
                             </div>
                         )}
                     </div>
                 )}
 
-                {/* Global Average Chart */}
-                <div className="admin-chart-card p-8 rounded-3xl bg-zinc-900/20 border border-white/5 backdrop-blur-sm min-h-[380px] flex flex-col">
-                    <div className="flex justify-between items-center mb-10">
+                <div className="pv2-dash-panel p-5 sm:p-6 min-h-[320px] flex flex-col justify-between space-y-5">
+                    <div className="flex items-start justify-between gap-2">
                         <div>
-                            <h3 className="text-lg font-bold text-white">Promedio de Entradas por Usuario</h3>
-                            <p className="text-xs text-zinc-500 mt-1">Entradas por usuario activo — últimas 12 semanas</p>
+                            <h3 className="pv2-heading text-base text-[var(--pv2-ink-strong)]">
+                                Promedio de Entradas por Usuario
+                            </h3>
+                            <p className="text-xs text-[var(--pv2-muted)] mt-0.5">
+                                Entradas por usuario activo — últimas 12 semanas
+                            </p>
                         </div>
-                        <div className="px-3 py-1 rounded-full text-micro font-bold tracking-widest uppercase flex items-center gap-1 bg-violet-500/10 border border-violet-500/20 text-violet-400">
-                            <BarChart2 className="w-3 h-3" />
+                        <span className="pv2-mono text-[11px] px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 bg-white/[0.05] border border-[var(--pv2-line)] text-[var(--pv2-champagne)]">
+                            <BarChart2 className="w-3 h-3" aria-hidden="true" />
                             Promedio
-                        </div>
+                        </span>
                     </div>
-                    <div className="flex-1">
-                        <ActivityAverageChart data={activityData.data} />
-                    </div>
+                    <ActivityAverageChart data={activityData.data} />
                 </div>
             </div>
-
-            <AdminAnimations selector=".admin-metric-card" animation={{ y: 30, opacity: 0, duration: 0.8, stagger: 0.1, ease: 'power3.out' }} />
-            <AdminAnimations selector=".admin-chart-card" animation={{ scale: 0.95, opacity: 0, duration: 1, stagger: 0.2, delay: 0.4, ease: 'power2.out' }} />
         </div>
     )
 }

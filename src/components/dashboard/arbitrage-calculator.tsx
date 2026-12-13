@@ -1,266 +1,237 @@
 'use client'
 
-import { useState, useMemo } from 'react'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { ArrowRightLeft, TrendingUp, AlertTriangle, Check, ChevronsUpDown, Info, Edit2 } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import Decimal from 'decimal.js'
+import { Check, ChevronsUpDown } from 'lucide-react'
 import { usePrices } from '@/context/price-context'
-import { formatCurrency } from '@/lib/finance'
 import { CEDEARS } from '@/lib/cedears'
-import {
-    Command,
-    CommandEmpty,
-    CommandGroup,
-    CommandInput,
-    CommandItem,
-    CommandList,
-} from "@/components/ui/command"
-import {
-    Popover,
-    PopoverContent,
-    PopoverTrigger,
-} from "@/components/ui/popover"
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger,
-} from "@/components/ui/tooltip"
-import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
+
+const QUICK_TICKERS = ['SPY', 'AAPL', 'MELI', 'NVDA', 'KO', 'MSFT']
 
 export function ArbitrageCalculator() {
-    const { dolarRates } = usePrices()
-    const [open, setOpen] = useState(false)
-    const [selectedTicker, setSelectedTicker] = useState<string>('')
+    const { prices, dolarRates } = usePrices()
+    const [selectedTicker, setSelectedTicker] = useState<string>('SPY')
+    const [conversionRatio, setConversionRatio] = useState<string>('20')
     const [localPrice, setLocalPrice] = useState<string>('')
-    const [conversionRatio, setConversionRatio] = useState<string>('1')
     const [usaPrice, setUsaPrice] = useState<string>('')
-    const [isManualRatio, setIsManualRatio] = useState(false)
+    const [dropdownOpen, setDropdownOpen] = useState(false)
+    const [tickerFilter, setTickerFilter] = useState('')
 
-    const handleSelect = (ticker: string) => {
-        const cedear = CEDEARS.find(c => c.ticker === ticker)
+    const refCcl = dolarRates?.contadoconliqui?.venta || dolarRates?.bolsa?.venta || 1210
+
+    const selectTicker = (ticker: string) => {
+        const entry = CEDEARS.find((c) => c.ticker === ticker)
         setSelectedTicker(ticker)
-        if (cedear) {
-            setConversionRatio(cedear.ratio.toString())
-            setIsManualRatio(false)
+        if (entry) {
+            setConversionRatio(String(entry.ratio))
         }
-        setOpen(false)
+        const liveUsa = prices[ticker] || 0
+        if (liveUsa > 0) {
+            setUsaPrice(liveUsa.toFixed(2))
+            const approxLocal = entry ? (liveUsa * refCcl) / entry.ratio : liveUsa * refCcl
+            setLocalPrice(Math.round(approxLocal).toString())
+        }
+        setDropdownOpen(false)
+        setTickerFilter('')
     }
 
-    const result = useMemo(() => {
-        const local = parseFloat(localPrice)
-        const ratio = parseFloat(conversionRatio)
-        const usa = parseFloat(usaPrice)
+    const liveSelectedUsd = prices[selectedTicker] || 0
+    const effectiveUsaPrice = usaPrice || (liveSelectedUsd > 0 ? liveSelectedUsd.toFixed(2) : '')
+    const effectiveLocalPrice =
+        localPrice ||
+        (liveSelectedUsd > 0
+            ? Math.round((liveSelectedUsd * refCcl) / (Number(conversionRatio) || 1)).toString()
+            : '')
 
-        if (!local || !ratio || !usa) return null
+    const filteredCedears = useMemo(() => {
+        const q = tickerFilter.trim().toUpperCase()
+        if (!q) return CEDEARS.slice(0, 40)
+        return CEDEARS.filter(
+            (c) => c.ticker.toUpperCase().includes(q) || c.name.toUpperCase().includes(q),
+        ).slice(0, 40)
+    }, [tickerFilter])
 
-        const impliedRate = (local * ratio) / usa
-        const mep = dolarRates?.bolsa?.venta || 0
-        const ccl = dolarRates?.contadoconliqui?.venta || 0
+    const calc = useMemo(() => {
+        try {
+            const local = new Decimal(effectiveLocalPrice || 0)
+            const ratio = new Decimal(conversionRatio || 0)
+            const usa = new Decimal(effectiveUsaPrice || 0)
+            if (local.lte(0) || ratio.lte(0) || usa.lte(0)) return null
 
-        const gap = ccl ? ((impliedRate - ccl) / ccl) * 100 : 0
+            const impliedCcl = local.times(ratio).div(usa)
+            const cclDec = new Decimal(refCcl > 0 ? refCcl : 1)
+            const spreadPct = impliedCcl.minus(cclDec).div(cclDec).times(100)
 
-        return { impliedRate, gap, mep, ccl }
-    }, [localPrice, conversionRatio, usaPrice, dolarRates])
+            return {
+                impliedCcl: impliedCcl.toDecimalPlaces(2).toNumber(),
+                spreadPct: spreadPct.toDecimalPlaces(2).toNumber(),
+                refCcl,
+            }
+        } catch {
+            return null
+        }
+    }, [effectiveLocalPrice, conversionRatio, effectiveUsaPrice, refCcl])
+
+    const activeEntry = CEDEARS.find((c) => c.ticker === selectedTicker)
 
     return (
-        <Card className="bg-zinc-900 border-zinc-800">
-            <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-xl">
-                    <ArrowRightLeft className="w-5 h-5 text-emerald-500" />
-                    Calculadora de Arbitraje
-                </CardTitle>
-                <CardDescription>
-                    Descubrí si estás comprando dólares "baratos" o "caros" al operar CEDEARs.
-                </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-                <div className="grid grid-cols-1 gap-6">
-                    {/* Top Section: Inputs */}
-                    <div className="space-y-4">
-                        <div className="space-y-2 flex flex-col">
-                            <Label>Activo (CEDEAR)</Label>
-                            <Popover open={open} onOpenChange={setOpen}>
-                                <PopoverTrigger asChild>
-                                    <Button
-                                        variant="outline"
-                                        role="combobox"
-                                        aria-expanded={open}
-                                        className="w-full justify-between bg-black/50 border-zinc-800 text-zinc-300 hover:bg-zinc-900 hover:text-white"
-                                    >
-                                        {selectedTicker
-                                            ? CEDEARS.find((c) => c.ticker === selectedTicker)?.ticker + " - " + CEDEARS.find((c) => c.ticker === selectedTicker)?.name
-                                            : "Selecciona un activo o busca…"}
-                                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                                    </Button>
-                                </PopoverTrigger>
-                                <PopoverContent className="w-[300px] p-0 bg-zinc-950 border-zinc-800">
-                                    <Command className="bg-transparent">
-                                        <CommandInput placeholder="Buscar CEDEAR…" className="text-white" />
-                                        <CommandList>
-                                            <CommandEmpty>No encontrado.</CommandEmpty>
-                                            <CommandGroup>
-                                                {CEDEARS.map((cedear) => (
-                                                    <CommandItem
-                                                        key={cedear.ticker}
-                                                        value={cedear.ticker}
-                                                        onSelect={() => handleSelect(cedear.ticker)}
-                                                        className="text-zinc-300 aria-selected:bg-zinc-800 aria-selected:text-white"
-                                                    >
-                                                        <Check
-                                                            className={cn(
-                                                                "mr-2 h-4 w-4",
-                                                                selectedTicker === cedear.ticker ? "opacity-100" : "opacity-0"
-                                                            )}
-                                                        />
-                                                        {cedear.ticker} <span className="ml-2 text-xs text-zinc-500 truncate">{cedear.name}</span>
-                                                    </CommandItem>
-                                                ))}
-                                            </CommandGroup>
-                                        </CommandList>
-                                    </Command>
-                                </PopoverContent>
-                            </Popover>
-                        </div>
-
-                        {/* Ratio Logic: Hide if automatic, show badge with edit */}
-                        <div className="space-y-2">
-                            <div className="flex items-center justify-between">
-                                <Label className="flex items-center gap-2">
-                                    Ratio de Conversión
-                                    <TooltipProvider>
-                                        <Tooltip delayDuration={300}>
-                                            <TooltipTrigger>
-                                                <Info className="w-3 h-3 text-zinc-500 cursor-help" />
-                                            </TooltipTrigger>
-                                            <TooltipContent className="bg-zinc-800 border-zinc-700 text-zinc-300 max-w-[200px]">
-                                                <p>Cuántos CEDEARs equivalen a 1 acción real en EE.UU.</p>
-                                                <p className="mt-1 text-xs opacity-70">Ej: Apple es 10:1. Necesitas 10 CEDEARs para tener 1 acción.</p>
-                                            </TooltipContent>
-                                        </Tooltip>
-                                    </TooltipProvider>
-                                </Label>
-                                {!isManualRatio && selectedTicker && (
-                                    <button
-                                        onClick={() => setIsManualRatio(true)}
-                                        className="text-micro text-emerald-400 hover:text-emerald-300 flex items-center gap-1 transition-colors"
-                                    >
-                                        <Edit2 className="w-3 h-3" /> Editar
-                                    </button>
-                                )}
-                            </div>
-
-                            {!isManualRatio && selectedTicker ? (
-                                <div className="h-10 px-3 py-2 rounded-md border border-zinc-800 bg-black/30 flex items-center justify-between text-sm text-zinc-400 cursor-not-allowed opacity-80">
-                                    <span>{conversionRatio}:1 (Automático)</span>
-                                    <Check className="w-4 h-4 text-emerald-500" />
-                                </div>
-                            ) : (
-                                <Input
-                                    type="number"
-                                    placeholder="Ej: 10"
-                                    value={conversionRatio}
-                                    onChange={(e) => {
-                                        setConversionRatio(e.target.value)
-                                        setIsManualRatio(true)
-                                    }}
-                                    className="bg-black/50 border-zinc-800 text-zinc-300"
-                                />
-                            )}
-                            {!selectedTicker && !isManualRatio && (
-                                <p className="text-micro text-zinc-500">Se completará automáticamente al elegir un activo.</p>
-                            )}
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-4">
-                            <div className="space-y-2">
-                                <Label>Precio en Pesos (ARS)</Label>
-                                <Input
-                                    type="number"
-                                    placeholder="Precio Local"
-                                    value={localPrice}
-                                    onChange={(e) => setLocalPrice(e.target.value)}
-                                    className="bg-black/50 border-zinc-800"
-                                />
-                            </div>
-                            <div className="space-y-2">
-                                <Label>Precio en Dólares (USA)</Label>
-                                <Input
-                                    type="number"
-                                    placeholder="Precio USA"
-                                    value={usaPrice}
-                                    onChange={(e) => setUsaPrice(e.target.value)}
-                                    className="bg-black/50 border-zinc-800"
-                                />
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Right Column: Visualization */}
-                    <div className="flex flex-col justify-center">
-                        {!result ? (
-                            <div className="h-full flex flex-col items-center justify-center p-6 border border-dashed border-zinc-800 rounded-xl text-center text-zinc-500 bg-white/[0.02] min-h-[200px]">
-                                <ArrowRightLeft className="w-8 h-8 opacity-20 mb-3" />
-                                <p className="text-sm">Ingresá los precios para analizar.</p>
-                            </div>
-                        ) : (
-                            <div className="p-6 rounded-xl bg-black/40 border border-zinc-800 space-y-6 animate-in fade-in duration-500">
-                                <div>
-                                    <p className="text-sm text-zinc-400 mb-1 font-medium">Tu Dólar de Compra (Implícito)</p>
-                                    <div className="flex flex-col gap-2">
-                                        <span className={`text-2xl lg:text-3xl font-bold font-mono tracking-tight whitespace-nowrap overflow-hidden text-ellipsis ${result.gap < 0 ? 'text-emerald-400' : 'text-red-400'}`}>
-                                            ${formatCurrency(result.impliedRate, 'ARS').replace('$', '')}
-                                        </span>
-                                        <div className="flex">
-                                            <span className={`text-xs font-bold px-3 py-1 rounded-full border ${result.gap < 0
-                                                ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
-                                                : 'bg-red-500/10 text-red-400 border-red-500/20'
-                                                }`}>
-                                                {result.gap > 0 ? '+' : ''}{result.gap.toFixed(2)}% vs CCL
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="space-y-3 pt-4 border-t border-white/5">
-                                    <div className="flex justify-between items-center text-sm">
-                                        <span className="text-zinc-500">Dólar CCL (Referencia)</span>
-                                        <span className="text-zinc-300 font-mono">${result.ccl.toFixed(2)}</span>
-                                    </div>
-                                    <div className="flex justify-between items-center text-sm">
-                                        <span className="text-zinc-500">Dólar MEP</span>
-                                        <span className="text-zinc-300 font-mono">${result.mep.toFixed(2)}</span>
-                                    </div>
-                                </div>
-
-                                <div className={`p-4 rounded-lg flex gap-3 text-sm ${result.gap < -1.5
-                                    ? 'bg-emerald-950/30 text-emerald-300 border border-emerald-900/50'
-                                    : result.gap > 1.5
-                                        ? 'bg-red-950/30 text-red-300 border border-red-900/50'
-                                        : 'bg-zinc-900 text-zinc-400 border border-zinc-800'
-                                    }`}>
-                                    {result.gap < -1.5 ? <TrendingUp className="w-5 h-5 shrink-0" /> : result.gap > 1.5 ? <AlertTriangle className="w-5 h-5 shrink-0" /> : <div className="w-5" />}
-                                    <div>
-                                        <p className="font-bold mb-1">
-                                            {result.gap < -1.5 ? 'Oportunidad de Arbitraje' : result.gap > 1.5 ? 'Sobreprecio Detectado' : 'Precio de Mercado'}
-                                        </p>
-                                        <p className="opacity-90 leading-relaxed text-xs">
-                                            {result.gap < -1.5
-                                                ? `Estás comprando dólares baratos a $${result.impliedRate.toFixed(0)}.`
-                                                : result.gap > 1.5
-                                                    ? `Estás pagando caros los dólares ($${result.impliedRate.toFixed(0)}).`
-                                                    : 'Precio alineado.'
-                                            }
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                        )}
+        <div className="pv2-dash-panel p-4 sm:p-6 flex flex-col justify-between space-y-5 h-full">
+            <div className="space-y-4">
+                <div className="flex items-start justify-between gap-2">
+                    <div>
+                        <h2 className="pv2-heading text-base text-[var(--pv2-ink-strong)]">
+                            Arbitraje CEDEARs (CCL implícito)
+                        </h2>
+                        <p className="text-xs text-[var(--pv2-muted)] mt-0.5">
+                            Elegí un CEDEAR y compará su cotización local frente al dólar implícito CCL.
+                        </p>
                     </div>
                 </div>
-            </CardContent>
-        </Card>
+
+                {/* Chips rápidos estilo DashMock */}
+                <div className="flex flex-wrap gap-1.5">
+                    {QUICK_TICKERS.map((sym) => {
+                        const entry = CEDEARS.find((c) => c.ticker === sym)
+                        const isSel = selectedTicker === sym
+                        return (
+                            <button
+                                key={sym}
+                                type="button"
+                                onClick={() => selectTicker(sym)}
+                                className={`px-2.5 py-1 rounded-lg pv2-mono text-xs border transition-colors cursor-pointer ${
+                                    isSel
+                                        ? 'bg-[#f8faf8] text-[#080a09] border-[#f8faf8] font-semibold'
+                                        : 'bg-black/40 border-[var(--pv2-line)] text-[var(--pv2-muted)] hover:text-[var(--pv2-ink-strong)]'
+                                }`}
+                            >
+                                {sym} {entry ? `(${entry.ratio}:1)` : ''}
+                            </button>
+                        )
+                    })}
+                </div>
+
+                {/* Selector completo de los 250+ CEDEARs */}
+                <div className="relative">
+                    <button
+                        type="button"
+                        onClick={() => setDropdownOpen((v) => !v)}
+                        aria-expanded={dropdownOpen}
+                        className="w-full h-10 px-3.5 rounded-xl bg-black/40 border border-[var(--pv2-line)] hover:border-[var(--pv2-line-strong)] flex items-center justify-between text-xs text-[var(--pv2-ink-strong)] cursor-pointer transition-colors"
+                    >
+                        <span className="truncate">
+                            <span className="pv2-mono font-semibold">{selectedTicker}</span>
+                            {activeEntry ? ` · ${activeEntry.name} (${conversionRatio}:1)` : ''}
+                        </span>
+                        <ChevronsUpDown className="w-3.5 h-3.5 text-[var(--pv2-muted)] shrink-0" aria-hidden="true" />
+                    </button>
+
+                    {dropdownOpen && (
+                        <div className="absolute left-0 right-0 top-[calc(100%+6px)] z-30 rounded-xl bg-[#101312] border border-[var(--pv2-line-strong)] shadow-2xl p-2 space-y-2">
+                            <input
+                                type="text"
+                                value={tickerFilter}
+                                onChange={(e) => setTickerFilter(e.target.value)}
+                                placeholder="Filtrar ticker o empresa…"
+                                autoFocus
+                                className="w-full h-9 px-3 rounded-lg bg-black/50 border border-[var(--pv2-line)] text-xs text-[var(--pv2-ink-strong)] placeholder:text-[var(--pv2-faint)] outline-none focus:border-[var(--pv2-accent)]"
+                            />
+                            <div className="max-h-48 overflow-y-auto divide-y divide-[var(--pv2-line-soft)]">
+                                {filteredCedears.map((c) => (
+                                    <button
+                                        key={c.ticker}
+                                        type="button"
+                                        onClick={() => selectTicker(c.ticker)}
+                                        className="w-full flex items-center justify-between px-3 py-2 text-xs hover:bg-white/[0.04] text-left cursor-pointer"
+                                    >
+                                        <span className="truncate text-[var(--pv2-ink-strong)]">
+                                            <strong className="pv2-mono">{c.ticker}</strong>{' '}
+                                            <span className="text-[var(--pv2-muted)]">{c.name}</span>
+                                        </span>
+                                        <span className="inline-flex items-center gap-1.5 pv2-mono text-[11px] text-[var(--pv2-faint)] shrink-0">
+                                            {c.ratio}:1
+                                            {selectedTicker === c.ticker && <Check className="w-3.5 h-3.5 text-[var(--pv2-accent)]" />}
+                                        </span>
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </div>
+
+                {/* Campos Subyacente NYSE, Precio Local ARS y Ratio */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div className="p-3 rounded-xl bg-black/35 border border-[var(--pv2-line)]">
+                        <label htmlFor="arb-usa-price" className="block text-[11px] font-medium text-[var(--pv2-faint)]">
+                            Subyacente NYSE (USD)
+                        </label>
+                        <input
+                            id="arb-usa-price"
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            value={effectiveUsaPrice}
+                            onChange={(e) => setUsaPrice(e.target.value)}
+                            placeholder="Ej: 560.00"
+                            className="w-full bg-transparent pv2-mono text-base font-semibold text-[var(--pv2-ink-strong)] focus:outline-none mt-0.5"
+                        />
+                    </div>
+                    <div className="p-3 rounded-xl bg-black/35 border border-[var(--pv2-line)]">
+                        <label htmlFor="arb-local-price" className="block text-[11px] font-medium text-[var(--pv2-faint)]">
+                            Precio local BYMA (ARS)
+                        </label>
+                        <input
+                            id="arb-local-price"
+                            type="number"
+                            step="10"
+                            min="0"
+                            value={effectiveLocalPrice}
+                            onChange={(e) => setLocalPrice(e.target.value)}
+                            placeholder="Ej: 33900"
+                            className="w-full bg-transparent pv2-mono text-base font-semibold text-[var(--pv2-ink-strong)] focus:outline-none mt-0.5"
+                        />
+                    </div>
+                    <div className="p-3 rounded-xl bg-black/35 border border-[var(--pv2-line)]">
+                        <label htmlFor="arb-ratio" className="block text-[11px] font-medium text-[var(--pv2-faint)]">
+                            Ratio conversión
+                        </label>
+                        <input
+                            id="arb-ratio"
+                            type="number"
+                            step="1"
+                            min="1"
+                            value={conversionRatio}
+                            onChange={(e) => setConversionRatio(e.target.value)}
+                            className="w-full bg-transparent pv2-mono text-base font-semibold text-[var(--pv2-ink-strong)] focus:outline-none mt-0.5"
+                        />
+                    </div>
+                </div>
+            </div>
+
+            {/* Resultado CCL Implícito */}
+            <div className="p-4 rounded-xl bg-black/45 border border-[var(--pv2-line)] flex items-center justify-between gap-4">
+                <div>
+                    <p className="text-[11px] font-medium text-[var(--pv2-faint)]">CCL implícito del CEDEAR</p>
+                    <p className="pv2-mono text-2xl font-semibold text-[var(--pv2-ink-strong)] mt-0.5">
+                        {calc ? `$${calc.impliedCcl.toLocaleString('es-AR')}` : 'Completá precios'}
+                    </p>
+                    <p className="text-[11px] text-[var(--pv2-muted)] mt-0.5">
+                        vs. CCL mercado ${Math.round(refCcl).toLocaleString('es-AR')}
+                    </p>
+                </div>
+
+                {calc && (
+                    <span
+                        className={`pv2-mono text-xs font-semibold px-3 py-1 rounded-full shrink-0 ${
+                            calc.spreadPct <= 0
+                                ? 'bg-[var(--pv2-positive-soft)] text-[var(--pv2-positive)]'
+                                : 'bg-[var(--pv2-warning-soft)] text-[var(--pv2-warning)]'
+                        }`}
+                    >
+                        {calc.spreadPct <= 0 ? 'Descuento ' : 'Prima +'}
+                        {Math.abs(calc.spreadPct).toFixed(2)}%
+                    </span>
+                )}
+            </div>
+        </div>
     )
 }
