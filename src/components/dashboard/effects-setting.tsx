@@ -1,6 +1,6 @@
 'use client'
 
-import { Sparkles } from 'lucide-react'
+import { SlidersHorizontal } from 'lucide-react'
 import { setPerfPreference, usePerfLite, usePerfPreference, type PerfPreference } from '@/hooks/use-perf-lite'
 
 const OPTIONS: { value: PerfPreference; label: string }[] = [
@@ -19,10 +19,10 @@ export function EffectsSetting() {
     const lite = usePerfLite()
 
     return (
-        <div className="bg-white/[0.02] border border-white/5 rounded-2xl p-5">
+        <div className="bg-white/[0.02] border border-[var(--pv2-line)] rounded-2xl p-5">
             <div className="flex items-center gap-4 mb-4">
-                <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-zinc-300 flex-shrink-0">
-                    <Sparkles className="w-5 h-5" aria-hidden="true" />
+                <div className="w-10 h-10 rounded-xl bg-white/[0.04] border border-[var(--pv2-line)] flex items-center justify-center text-[var(--pv2-ink)] flex-shrink-0">
+                    <SlidersHorizontal className="w-5 h-5" aria-hidden="true" />
                 </div>
                 <div className="flex-1 min-w-0">
                     <h4 id="effects-setting-label" className="font-bold text-white">Efectos visuales</h4>

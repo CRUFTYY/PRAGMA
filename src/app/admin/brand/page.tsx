@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Check, Copy, Palette, Type, Grid3x3, Layers, Sparkles, ClipboardList } from 'lucide-react';
+import { Check, Copy, Palette, Type, Grid3x3, Layers, ClipboardList } from 'lucide-react';
 
 // ─── Copy All ─────────────────────────────────────────────────────────────────
 
@@ -11,9 +11,9 @@ function buildFullTokens(): string {
    ════════════════════════════════════════ */
 
 /* ── COLORES PRIMARIOS ─────────────────── */
---color-pragma-green:    #22C55E;   /* rgb(34, 197, 94)    — CTAs, acentos, badges */
---color-app-bg:          #050505;   /* rgb(5, 5, 5)         — Fondo base */
---color-surface:         #0A0A0A;   /* rgb(10, 10, 10)      — Sidebar, cards */
+--color-pragma-green:    #16C172;   /* rgb(22, 193, 114)   — Acentos editoriales, badges */
+--color-app-bg:          #080A09;   /* rgb(8, 10, 9)       — Fondo Obsidian Editorial */
+--color-surface:         #101312;   /* rgb(16, 19, 18)     — Superficie tarjetas y paneles */
 
 /* ── UI / ESCALA ZINC ──────────────────── */
 --color-zinc-900:        #18181B;   /* rgb(24, 24, 27)      — Cards, inputs */
@@ -36,7 +36,8 @@ function buildFullTokens(): string {
 --gradient-accent:   linear-gradient(to right, #34D399, #3B82F6);
 
 /* ── TIPOGRAFÍA ────────────────────────── */
---font-sans:         'Hanken Grotesk', system-ui, sans-serif;
+--font-editorial:    'Lora', Georgia, serif;
+--font-sans:         'Inter', system-ui, sans-serif;
 --font-mono:         'IBM Plex Mono', ui-monospace, monospace;
 --text-min:          11px;  /* piso de legibilidad */
 --text-display:      font-size: 72px; font-weight: 900; letter-spacing: -0.05em;
@@ -184,9 +185,9 @@ function TokenRow({ label, value, preview }: {
 // ─── Data ─────────────────────────────────────────────────────────────────────
 
 const COLORS_PRIMARY = [
-    { name: 'Pragma Green', hex: '#22C55E', rgb: '34, 197, 94', usage: 'Acción principal, CTAs, acentos, badges activos' },
-    { name: 'Pure Black', hex: '#050505', rgb: '5, 5, 5', usage: 'Fondo de app, base de toda la UI' },
-    { name: 'Surface Dark', hex: '#0A0A0A', rgb: '10, 10, 10', usage: 'Sidebar, cards, paneles secundarios' },
+    { name: 'Pragma Green', hex: '#16C172', rgb: '22, 193, 114', usage: 'Acento principal, insignias PRO, retornos positivos' },
+    { name: 'Obsidian Base', hex: '#080A09', rgb: '8, 10, 9', usage: 'Fondo base de la app (Obsidian Editorial)' },
+    { name: 'Surface Dark', hex: '#101312', rgb: '16, 19, 18', usage: 'Sidebar, etapas, tarjetas y paneles' },
 ];
 
 const COLORS_UI = [
@@ -263,7 +264,7 @@ export default function BrandPage() {
 
             {/* Logo */}
             <section id="logo">
-                <SectionHeader icon={Sparkles} title="Logo & Wordmark" description="Isotipo oficial. Fondo siempre oscuro (#050505 o #0A0A0A)." />
+                <SectionHeader icon={Layers} title="Logo & Wordmark" description="Isotipo oficial. Fondo siempre obsidiana (#080A09 o #101312)." />
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <div className="rounded-2xl border border-white/5 bg-app p-10 flex flex-col items-center justify-center gap-6">
                         <img src="/logo.svg" alt="PRAGMA.investments" className="w-20 h-20" />
@@ -334,16 +335,18 @@ export default function BrandPage() {
 
             {/* Typography */}
             <section id="typography">
-                <SectionHeader icon={Type} title="Tipografía" description="Fuente única: Inter. Copia el CSS de cada nivel." />
+                <SectionHeader icon={Type} title="Tipografía" description="Editorial serif (Lora), UI (Inter) y datos tabulares (IBM Plex Mono)." />
 
                 <div className="rounded-2xl border border-white/5 bg-zinc-900/40 p-6 mb-6">
                     <div className="flex items-center justify-between mb-2">
-                        <p className="text-xs font-bold text-zinc-500 uppercase tracking-widest">Familia</p>
+                        <p className="text-xs font-bold text-zinc-500 uppercase tracking-widest">Familias Obsidian Editorial</p>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                        <CopyButton value="Hanken Grotesk" label="Hanken Grotesk" />
-                        <CopyButton value="font-family: 'Hanken Grotesk', system-ui, sans-serif;" label="CSS font-family" />
-                        <CopyButton value="https://fonts.google.com/specimen/Hanken+Grotesk" label="Google Fonts URL" />
+                        <CopyButton value="Lora" label="Lora (Editorial)" />
+                        <CopyButton value="Inter" label="Inter (UI Sans)" />
+                        <CopyButton value="IBM Plex Mono" label="IBM Plex Mono (Data)" />
+                        <CopyButton value="font-family: var(--font-pv2-editorial), Georgia, serif;" label="CSS Editorial" />
+                        <CopyButton value="font-family: var(--font-pv2-sans), system-ui, sans-serif;" label="CSS Sans" />
                     </div>
                 </div>
 

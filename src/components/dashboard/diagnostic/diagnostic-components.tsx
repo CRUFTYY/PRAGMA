@@ -1083,7 +1083,13 @@ export function DiagnosticView({ expenses: initialExpenses, initialProducts = []
                     </div>
                     {contextFilter && (
                         <p className="relative z-10 mt-2 text-xs text-zinc-500">
-                            Gastos <span className="text-info-400 font-semibold">{contextFilter}</span>: {viewCurrency === 'USD' ? 'US$' : 'AR$'} {privacyMode ? '••••' : totalGastos.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+                            Gastos <span className="text-info-400 font-semibold">{contextFilter}</span>:{' '}
+                            <span
+                                aria-label={privacyMode ? 'Gastos ocultos por modo privacidad' : undefined}
+                                className={privacyMode ? 'inline-block blur-[5px] opacity-65 select-none tabular-nums' : 'tabular-nums'}
+                            >
+                                {viewCurrency === 'USD' ? 'US$' : 'AR$'} {totalGastos.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+                            </span>
                         </p>
                     )}
                 </div>

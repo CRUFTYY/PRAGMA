@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useRef } from 'react'
-import { Lock, Sparkles } from 'lucide-react'
+import { Lock, Crown } from 'lucide-react'
 import { m, AnimatePresence } from 'framer-motion'
 import { transitions } from '@/lib/motion'
 import { UpgradeModal } from './upgrade-modal'
@@ -88,9 +88,9 @@ export function ProFeatureGate({
                     {/* Label */}
                     <div className="text-center px-4">
                         <p className="text-sm font-black text-white tracking-wide">{featureLabel}</p>
-                        <div className="inline-flex items-center gap-1.5 mt-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/30 backdrop-blur-sm">
-                            <Sparkles className="w-3 h-3 text-emerald-400" />
-                            <span className="text-micro font-bold text-emerald-300 uppercase tracking-widest">Solo PRO</span>
+                        <div className="inline-flex items-center gap-1.5 mt-1.5 px-3 py-1 rounded-full bg-[#0e1712] border border-[rgba(22,193,114,0.3)]">
+                            <Crown className="w-3 h-3 text-[#34d399]" />
+                            <span className="text-micro font-bold text-[#d1fae5] uppercase tracking-widest">Solo PRO</span>
                         </div>
                     </div>
 

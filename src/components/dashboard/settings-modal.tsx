@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import { CheckoutLegalNote } from '@/components/legal/checkout-legal-note'
 import {
-    X, Shield, Activity, Sparkles, CheckCircle2, RefreshCw, XCircle, Trash2,
+    X, Shield, Activity, Crown, CheckCircle2, RefreshCw, XCircle, Trash2,
     CheckSquare, Download, Loader2, Eye, EyeOff, AlertTriangle, Building2,
     DollarSign, TrendingUp, Scale, Zap, Archive, CreditCard, Clock, FileText
 } from 'lucide-react'
@@ -18,7 +18,6 @@ import { useSettings } from '@/context/price-context'
 import { fetchExportData, downloadJSON, downloadCSV } from '@/lib/data-management'
 import { checkImportDuplicates, syncImportedTransactions } from '@/app/import-actions'
 import { useDialogA11y } from '@/hooks/use-dialog-a11y'
-import { AmbientGlow } from '@/components/ui/ambient-glow'
 
 interface SettingsModalProps {
     isOpen: boolean
@@ -439,7 +438,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
 
                     {[
                         { id: 'general', label: 'Ajustes Generales', icon: Shield, active: 'bg-zinc-800 text-white border-white/5', inactive: 'text-zinc-400 hover:text-white hover:bg-white/5' },
-                        { id: 'subscription', label: 'Suscripción PRO', icon: Sparkles, active: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20', inactive: 'text-zinc-400 hover:text-white hover:bg-white/5' },
+                        { id: 'subscription', label: 'Suscripción PRO', icon: Crown, active: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20', inactive: 'text-zinc-400 hover:text-white hover:bg-white/5' },
                         { id: 'data', label: 'Gestión de Datos', icon: Download, active: 'bg-sky-500/10 text-sky-400 shadow-[0_0_15px_rgba(14,165,233,0.1)] border-sky-500/20', inactive: 'text-zinc-400 hover:text-white hover:bg-white/5' },
                     ].map(({ id, label, icon: Icon, active, inactive }) => (
                         <button key={id} onClick={() => setActiveTab(id as Tab)}
@@ -611,8 +610,7 @@ export function GlobalSettingsModal({ isOpen, onClose, profile }: SettingsModalP
 
                                 {!profile?.is_pro ? (
                                     <div className="bg-surface border border-emerald-500/20 rounded-3xl p-8 relative overflow-hidden">
-                                        <AmbientGlow placement="top-right" size={240} />
-                                        <Sparkles className="w-8 h-8 text-emerald-400 mb-6" />
+                                        <Crown className="w-8 h-8 text-emerald-400 mb-6" />
                                         <h4 className="text-xl font-bold text-white mb-2">Pásate a PRAGMA.investments PRO</h4>
                                         <ul className="space-y-3 text-sm text-zinc-300 mb-8 list-none">
                                             <li className="flex gap-2 items-center"><CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" /> Alertas de precio en tiempo real</li>

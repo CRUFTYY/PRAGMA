@@ -30,16 +30,6 @@ interface AmbientGlowProps {
  * que repinten áreas grandes, así que no hace falta ocultarla en modo ligero.
  * El contenedor padre necesita `relative`; el layout de marketing recorta el desborde (overflow-x-clip).
  */
-export function AmbientGlow({ tone = 'brand', placement = 'top-right', size = 640, className }: AmbientGlowProps) {
-    return (
-        <div
-            aria-hidden="true"
-            className={cn('absolute pointer-events-none rounded-full', PLACEMENTS[placement], className)}
-            style={{
-                width: size,
-                height: size,
-                background: `radial-gradient(closest-side, ${TONES[tone]}, transparent)`,
-            }}
-        />
-    )
+export function AmbientGlow(_props: AmbientGlowProps) {
+    return null
 }

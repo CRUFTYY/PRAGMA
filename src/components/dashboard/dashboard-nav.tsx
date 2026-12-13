@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useState } from 'react'
-import { Home, History, Menu, X, TrendingUp, RefreshCw, Settings, Shield, Crown, PieChart, ScrollText, BarChart2, LayoutGrid, Briefcase, Activity, BookOpen, ChevronsLeft, ChevronsRight, ChartCandlestick, Sparkles } from 'lucide-react'
+import { Home, History, Menu, X, TrendingUp, RefreshCw, Settings, Shield, Crown, PieChart, ScrollText, BarChart2, LayoutGrid, Briefcase, Activity, BookOpen, ChevronsLeft, ChevronsRight, ChartCandlestick } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import * as DialogPrimitive from '@radix-ui/react-dialog'
@@ -56,7 +56,7 @@ function buildNavGroups(basePath: string, isPro?: boolean): NavGroup[] {
                 { label: 'Diagnóstico', href: `${basePath}/diagnostic`, icon: Activity, id: 'tour-nav-diagnostic' },
                 { label: 'Bitácora', href: `${basePath}/audit`, icon: BookOpen, id: 'tour-nav-audit' },
                 { label: 'Diario de trading', href: `${basePath}/trading`, icon: ChartCandlestick, id: 'tour-nav-trading' },
-                { label: 'PRO Hub', href: isPro ? `${basePath}/pro` : `/pricing`, icon: Sparkles, id: 'tour-nav-pro', isProItem: true },
+                { label: 'PRO Hub', href: isPro ? `${basePath}/pro` : `/pricing`, icon: Crown, id: 'tour-nav-pro', isProItem: true },
             ]
         },
         {

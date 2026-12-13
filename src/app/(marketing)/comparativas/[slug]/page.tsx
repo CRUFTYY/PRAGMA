@@ -107,7 +107,7 @@ export default async function ComparativaPage({ params }: Props) {
     }
 
     return (
-        <div className="min-h-screen bg-black text-white pt-24 pb-16 px-6 relative selection:bg-blue-500/30">
+        <div className="min-h-screen bg-[var(--pv2-bg)] text-white pt-24 pb-16 px-6 relative selection:bg-blue-500/30">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
             <AmbientGlow placement={colors.glow === 'left-1/4' ? 'top-left' : 'top-right'} size={600} />

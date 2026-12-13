@@ -56,8 +56,7 @@ function daysRemaining(targetDate: string): number {
     return Math.ceil((end.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
 }
 
-function formatAmt(val: number | string, priv: boolean): string {
-    if (priv) return '••••••'
+function formatAmt(val: number | string): string {
     const num = Number(val)
     if (isNaN(num)) return '$0'
     return `$${num.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`
@@ -223,8 +222,18 @@ function GoalItem({ goal, currentValueUSD, onDelete, privacyMode }: {
             {/* Progress bar */}
             <div className="mb-3">
                 <div className="flex justify-between text-micro text-zinc-500 font-mono mb-1.5">
-                    <span>{formatAmt(currentValueUSD, privacyMode)}</span>
-                    <span className="font-bold text-zinc-300">{formatAmt(goal.target_amount, privacyMode)}</span>
+                    <span
+                        aria-label={privacyMode ? 'Monto oculto por modo privacidad' : undefined}
+                        className={privacyMode ? 'inline-block blur-[5px] opacity-65 select-none' : undefined}
+                    >
+                        {formatAmt(currentValueUSD)}
+                    </span>
+                    <span
+                        aria-label={privacyMode ? 'Meta oculta por modo privacidad' : undefined}
+                        className={cn('font-bold text-zinc-300', privacyMode && 'inline-block blur-[5px] opacity-65 select-none')}
+                    >
+                        {formatAmt(goal.target_amount)}
+                    </span>
                 </div>
                 <div className="h-1.5 bg-zinc-800 rounded-full overflow-hidden">
                     <m.div

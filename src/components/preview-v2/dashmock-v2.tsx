@@ -18,6 +18,7 @@ import {
     PanelLeftOpen,
     Plus,
     Search,
+    Settings,
     ShieldAlert,
     TrendingUp,
     Upload,
@@ -1036,6 +1037,7 @@ export default function DashMockV2({
                                     {fmtMoney(portfolio.netWorthUsd)}
                                 </p>
                                 <div
+                                    role="img"
                                     className="h-1.5 rounded-full overflow-hidden flex gap-0.5 bg-white/[0.05]"
                                     aria-label="Composición resumida por clase de activo"
                                 >
@@ -1057,7 +1059,13 @@ export default function DashMockV2({
                                     href="/"
                                     className="text-xs text-[var(--pv2-muted)] hover:text-[var(--pv2-ink-strong)] transition-colors"
                                 >
-                                    Volver a la portada
+                                    Portada
+                                </PreviewLink>
+                                <PreviewLink
+                                    href="/dashmock/settings"
+                                    className="text-xs text-[var(--pv2-muted)] hover:text-[var(--pv2-ink-strong)] transition-colors"
+                                >
+                                    Configuración
                                 </PreviewLink>
                                 <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-white/[0.06] text-[var(--pv2-ink)] shrink-0">
                                     Demo
@@ -1138,10 +1146,19 @@ export default function DashMockV2({
                                     }}
                                     aria-label="Abrir buscador rápido (Ctrl+K o ⌘K)"
                                     title="Buscar activos, tesis, noticias o vistas (Ctrl+K / ⌘K)"
-                                    className="inline-flex w-11 h-11 items-center justify-center rounded-xl border border-[var(--pv2-line-strong)] bg-white/[0.03] text-[var(--pv2-muted)] cursor-pointer"
+                                    className="inline-flex w-10 h-11 items-center justify-center rounded-xl border border-[var(--pv2-line-strong)] bg-white/[0.03] text-[var(--pv2-muted)] cursor-pointer"
                                 >
                                     <Search className="w-4 h-4" aria-hidden="true" />
                                 </button>
+
+                                <PreviewLink
+                                    href="/dashmock/settings"
+                                    aria-label="Configuración"
+                                    title="Configuración"
+                                    className="inline-flex w-10 h-11 items-center justify-center rounded-xl border border-[var(--pv2-line-strong)] bg-white/[0.03] text-[var(--pv2-muted)] hover:text-[var(--pv2-ink-strong)] transition-colors"
+                                >
+                                    <Settings className="w-4 h-4" aria-hidden="true" />
+                                </PreviewLink>
 
                                 <button
                                     type="button"

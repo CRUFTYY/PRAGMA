@@ -4,7 +4,7 @@ import { useState, useCallback, useEffect } from 'react'
 import { m } from 'framer-motion'
 import { stagger, transitions } from '@/lib/motion'
 import type { Transition } from 'framer-motion'
-import { Sparkles, Target, Calculator, Bell } from 'lucide-react'
+import { Crown, Target, Calculator, Bell } from 'lucide-react'
 import { GoalTrackingCard, type Goal } from './goal-tracking-card'
 import { WhatIfCalculator } from './what-if-calculator'
 import { usePrices } from '@/context/price-context'
@@ -74,8 +74,8 @@ export function ProDashboardClient({ goals: initialGoals, userId, demo }: ProDas
         <div className="space-y-8 pb-16">
             {/* Header */}
             <m.div {...fadeIn} transition={{ ...BASE_TRANSITION }} className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
-                    <Sparkles className="w-6 h-6 text-emerald-400" />
+                <div className="w-12 h-12 rounded-2xl bg-[#0e1712] border border-[rgba(22,193,114,0.28)] flex items-center justify-center">
+                    <Crown className="w-6 h-6 text-[#34d399]" />
                 </div>
                 <div>
                     <h1 className="text-2xl font-black text-white tracking-tight">PRO Hub</h1>

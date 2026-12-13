@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { CheckoutLegalNote } from '@/components/legal/checkout-legal-note'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
-import { Check, Sparkles, Shield, HelpCircle, ArrowRight } from 'lucide-react'
+import { Check, Crown, Shield, HelpCircle, ArrowRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
 import { useRouter } from 'next/navigation'
@@ -63,18 +63,14 @@ export function UpgradeModal({ open, onOpenChange }: UpgradeModalProps) {
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-w-2xl bg-zinc-950/95 backdrop-blur-2xl border border-zinc-800/80 text-white rounded-2xl overflow-hidden p-0 sm:max-w-2xl">
-                
-                {/* Glowing Aura Effect */}
-                <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-emerald-500/10 via-transparent to-transparent z-0" />
-
+            <DialogContent className="max-w-2xl bg-[#0d100f] border border-[var(--pv2-line-strong)] text-white rounded-2xl overflow-hidden p-0 sm:max-w-2xl">
                 <div className="relative z-10 grid grid-cols-1 md:grid-cols-5 h-full">
                     
                     {/* Left: Benefits breakdown */}
-                    <div className="md:col-span-3 p-6 border-b md:border-b-0 md:border-r border-zinc-800/60 flex flex-col justify-between">
+                    <div className="md:col-span-3 p-6 border-b md:border-b-0 md:border-r border-[var(--pv2-line)] flex flex-col justify-between">
                         <div>
-                            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-micro font-bold uppercase tracking-wider mb-4 animate-pulse">
-                                <Sparkles className="w-3.5 h-3.5" />
+                            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0e1712] border border-[rgba(22,193,114,0.3)] text-[#34d399] text-micro font-bold uppercase tracking-wider mb-4">
+                                <Crown className="w-3.5 h-3.5" />
                                 Desbloquea PRAGMA PRO
                             </div>
                             <DialogHeader>

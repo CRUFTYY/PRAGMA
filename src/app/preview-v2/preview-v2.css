@@ -1047,6 +1047,25 @@
   animation: pv2ViewEnter 180ms var(--pv2-ease-out) both;
 }
 
+[data-perf='lite'] .pv2-ticker-track,
+[data-perf='lite'] .pv2-dial-spin,
+[data-perf='lite'] .pv2-dial-spin-reverse,
+[data-perf='lite'] .pv2-svg-draw,
+[data-perf='lite'] .pv2-bar-grow-x,
+[data-perf='lite'] .pv2-bar-grow-y,
+[data-perf='lite'] .pv2-hero-settle,
+[data-perf='lite'] .pv2-headline-glide,
+[data-perf='lite'] .pv2-curtain-bar {
+  animation: none !important;
+}
+
+[data-perf='lite'] .pv2-root [class*='backdrop-blur'],
+[data-perf='lite'] .pv2-btn-glass,
+[data-perf='lite'] .pv2-ruler-backdrop {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
 /* Preferencias del sistema: Reducir transparencia y Aumentar contraste */
 @media (prefers-reduced-transparency: reduce) {
   .pv2-root .pv2-btn-glass,

@@ -8,7 +8,7 @@ export default function Typography() {
       <section>
         <div className="flex items-center gap-3 mb-10">
           <Type className="w-6 h-6 text-emerald-400" />
-          <h3 className="text-2xl font-bold">Fuente principal: Hanken Grotesk</h3>
+          <h3 className="text-2xl font-bold">Sistema Tipográfico: Lora · Inter · IBM Plex Mono</h3>
         </div>
 
         <div className="p-10 rounded-[40px] bg-surface border border-white/5 relative overflow-hidden group">
@@ -29,7 +29,7 @@ export default function Typography() {
           </div>
         </div>
         <p className="mt-6 text-sm text-zinc-500 leading-relaxed max-w-2xl">
-          Hanken Grotesk es una grotesca de rasgos firmes con cifras tabulares y pesos de 100 a 900: sostiene titulares en Black y textos largos en Regular sin perder legibilidad. Se usa para todo el texto, botones y navegación. Las cifras, tickers y mediciones usan IBM Plex Mono. El tamaño mínimo de texto en toda la interfaz es 11px.
+          Obsidian Editorial combina Lora en titulares editoriales de alta jerarquía, Inter en navegación, formularios y texto de interfaz, e IBM Plex Mono con cifras tabulares para cotizaciones, pesos y métricas financieras.
         </p>
       </section>
 
@@ -40,7 +40,7 @@ export default function Typography() {
           <div className="flex flex-col md:flex-row gap-6 md:items-end">
             <div className="flex-1">
               <h1 className="text-7xl font-bold tracking-tighter">H1 Display</h1>
-              <p className="text-xs font-mono text-zinc-500 mt-2">Hanken Grotesk Bold / 72px / -0.05em tracking</p>
+              <p className="text-xs font-mono text-zinc-500 mt-2">Lora Editorial / 72px / -0.025em tracking</p>
             </div>
             <ArrowDownRight className="w-8 h-8 text-emerald-400 hidden md:block" />
           </div>
@@ -48,7 +48,7 @@ export default function Typography() {
           <div className="flex flex-col md:flex-row gap-6 md:items-end">
             <div className="flex-1">
               <h2 className="text-5xl font-bold tracking-tight">H2 Headline Title</h2>
-              <p className="text-xs font-mono text-zinc-500 mt-2">Hanken Grotesk Bold / 48px / -0.02em tracking</p>
+              <p className="text-xs font-mono text-zinc-500 mt-2">Inter / Lora Bold / 48px / -0.02em tracking</p>
             </div>
             <ArrowDownRight className="w-8 h-8 text-emerald-400 hidden md:block" />
           </div>
@@ -56,7 +56,7 @@ export default function Typography() {
           <div className="flex flex-col md:flex-row gap-6 md:items-end">
             <div className="flex-1">
               <h3 className="text-2xl font-bold">H3 Section Subtitle</h3>
-              <p className="text-xs font-mono text-zinc-500 mt-2">Hanken Grotesk Bold / 24px</p>
+              <p className="text-xs font-mono text-zinc-500 mt-2">Inter SemiBold / 24px</p>
             </div>
             <ArrowDownRight className="w-8 h-8 text-emerald-400 hidden md:block" />
           </div>

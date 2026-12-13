@@ -226,7 +226,7 @@ export default async function BlogPost({ params }: Props) {
     const accentClasses = ACCENT_CLASSES[accent]
 
     return (
-        <div className={`min-h-screen bg-black text-white pt-24 pb-16 px-6 relative ${accentClasses.selection}`}>
+        <div className={`min-h-screen bg-[var(--pv2-bg)] text-white pt-24 pb-16 px-6 relative ${accentClasses.selection}`}>
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
             {faqSchema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />}
