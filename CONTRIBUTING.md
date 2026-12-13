@@ -9,9 +9,9 @@
 
 ## Cómo podés participar
 
-1. **Reportar bugs o regresiones visuales** usando la plantilla [Bug Report](.github/ISSUE_TEMPLATE/bug_report.yml).
-2. **Auditar fórmulas financieras o cotizaciones** en `src/lib/` usando la plantilla [Auditoría de Fórmulas](.github/ISSUE_TEMPLATE/formula_audit.yml).
-3. **Proponer mejoras concretas de UX o capacidades** usando [Sugerencia / Mejora](.github/ISSUE_TEMPLATE/feature_request.yml).
+1. **Reportar bugs o regresiones visuales** usando la plantilla [Bug Report](.github/ISSUE_TEMPLATE/bug_report.md).
+2. **Auditar fórmulas financieras o cotizaciones** en `src/lib/` usando la plantilla [Auditoría de Fórmulas](.github/ISSUE_TEMPLATE/formula_audit.md).
+3. **Proponer mejoras concretas de UX o capacidades** usando [Sugerencia / Mejora](.github/ISSUE_TEMPLATE/feature_request.md).
 4. **Enviar correcciones mediante Pull Request**, siguiendo la [plantilla de PR](.github/PULL_REQUEST_TEMPLATE.md).
 
 ### Seguridad y datos sensibles
