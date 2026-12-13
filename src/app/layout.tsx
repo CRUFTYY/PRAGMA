@@ -11,8 +11,8 @@ import Providers from '@/components/providers'
 import ReferralTracker from '@/components/referral-tracker'
 
 // Editorial display face: Lora · UI face: Inter · Data face: IBM Plex Mono.
-const editorialFont = Lora({ subsets: ['latin'], weight: ['400', '500', '600'], style: ['normal'], display: 'swap', variable: '--font-pv2-editorial' })
-const sans = Inter({ subsets: ['latin'], weight: ['400', '500', '600', '700'], display: 'swap', variable: '--font-pv2-sans' })
+const editorialFont = Lora({ subsets: ['latin'], style: ['normal'], display: 'swap', variable: '--font-pv2-editorial' })
+const sans = Inter({ subsets: ['latin'], display: 'swap', variable: '--font-pv2-sans' })
 const mono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500', '600', '700'], display: 'swap', variable: '--font-pv2-mono' })
 
 // Runs before first paint and sets <html data-perf="lite|full">.
