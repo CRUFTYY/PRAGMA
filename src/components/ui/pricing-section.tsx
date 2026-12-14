@@ -549,7 +549,12 @@ export default function PricingSection({
               Sin custodia · Cancelás cuando quieras
             </span>
           </div>
-          <div className="overflow-x-auto">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="Comparativa de capacidades"
+            className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--pv2-accent)]"
+          >
             <table className="w-full text-left border-collapse text-xs sm:text-sm">
               <thead>
                 <tr className="border-b border-[var(--pv2-line)] text-[11px] pv2-mono uppercase tracking-wider text-[var(--pv2-faint)]">
