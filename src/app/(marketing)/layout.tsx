@@ -11,7 +11,11 @@ export default async function MarketingLayout({
     const liveMarket = await fetchLiveLandingMarket()
 
     return (
-        <MarketingShell dolarRates={liveMarket.dolarRates} footer={<Footer />}>
+        <MarketingShell
+            dolarRates={liveMarket.dolarRates}
+            isLiveRates={liveMarket.isLive}
+            footer={<Footer />}
+        >
             {children}
         </MarketingShell>
     )

@@ -126,7 +126,7 @@ export async function fetchDolarRates(): Promise<Record<string, DolarRate>> {
         const timeoutId = setTimeout(() => controller.abort(), 3500);
 
         const response = await fetch(DOLAR_API_URL, {
-            cache: 'no-store',
+            next: { revalidate: 300 },
             signal: controller.signal
         })
         clearTimeout(timeoutId);
@@ -153,11 +153,10 @@ export async function fetchDolarRates(): Promise<Record<string, DolarRate>> {
         return rates
     } catch (error) {
         console.error('Error fetching dolar rates:', error)
-        // Retornar fallback razonable para no bloquear la UI
-        return {
-            blue: { moneda: 'USD', casa: 'blue', nombre: 'Blue', compra: 1180, venta: 1200, fechaActualizacion: new Date().toISOString() },
-            bolsa: { moneda: 'USD', casa: 'bolsa', nombre: 'MEP', compra: 1150, venta: 1160, fechaActualizacion: new Date().toISOString() }
-        } as Record<string, DolarRate>
+        if (cached?.data && Object.keys(cached.data).length > 0) {
+            return cached.data
+        }
+        return {}
     }
 }
 

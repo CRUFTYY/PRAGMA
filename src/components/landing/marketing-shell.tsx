@@ -13,10 +13,12 @@ import { usePathname } from 'next/navigation'
 import { useReducedMotion } from 'framer-motion'
 import type { User } from '@supabase/supabase-js'
 import { PushDownDrawer } from '@/components/preview-v2/push-down-drawer'
+import { useLiveDolarRates } from '@/hooks/use-live-dolar-rates'
 
 interface MarketingShellProps {
     children: ReactNode
     dolarRates?: ReadonlyArray<{ name: string; sell: number }>
+    isLiveRates?: boolean
     footer: ReactNode
 }
 
@@ -28,10 +30,19 @@ const TOP_LINKS = [
     { href: '/contact', label: 'Contacto' },
 ] as const
 
-export function MarketingShell({ children, dolarRates, footer }: MarketingShellProps) {
+export function MarketingShell({
+    children,
+    dolarRates,
+    isLiveRates = false,
+    footer,
+}: MarketingShellProps) {
     const pathname = usePathname()
     const shouldReduceMotion = useReducedMotion()
     const [user, setUser] = useState<User | null | undefined>(undefined)
+    const { rates: liveDolarRates, isLive: liveRatesReady } = useLiveDolarRates(
+        dolarRates,
+        isLiveRates,
+    )
 
     const [menuOpen, setMenuOpen] = useState(false)
     const [drawerRendered, setDrawerRendered] = useState(false)
@@ -277,7 +288,8 @@ export function MarketingShell({ children, dolarRates, footer }: MarketingShellP
                 topOffset={drawerTopOffset}
                 panelRef={drawerPanelRef}
                 onClose={closeMenu}
-                dolarRates={dolarRates}
+                dolarRates={liveDolarRates ?? undefined}
+                isLiveRates={liveRatesReady}
             />
 
             <div

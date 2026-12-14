@@ -46,6 +46,7 @@ import { calculateCompoundInterest } from '@/lib/simulation-engine'
 import { getHealthTone, getPerformanceTone } from '@/lib/dashboard-presenter'
 import { PreviewLink } from './page-transition'
 import { PragmaMetallicCard } from './pragma-metallic-card'
+import { useLiveDolarRates } from '@/hooks/use-live-dolar-rates'
 import {
     AllocationRingSculptural,
     CoherenceRadarSculptural,
@@ -429,9 +430,19 @@ export default function DashMockV2({
     const [opError, setOpError] = useState<string | null>(null)
 
     const simActive = shockCedears !== 0 || shockBonds !== 0 || shockCrypto !== 0 || shockMepDeval !== 0
+    const { rates: fetchedDolarRates, isLive: clientLiveRates } = useLiveDolarRates(
+        liveDolarRates,
+        isLiveRates,
+    )
+    const effectiveLiveRates = clientLiveRates || isLiveRates
     const activeDolarRates = useMemo(
-        () => (liveDolarRates && liveDolarRates.length > 0 ? liveDolarRates : DEMO_DOLAR_RATES),
-        [liveDolarRates],
+        () =>
+            fetchedDolarRates && fetchedDolarRates.length > 0
+                ? fetchedDolarRates
+                : liveDolarRates && liveDolarRates.length > 0
+                  ? liveDolarRates
+                  : DEMO_DOLAR_RATES,
+        [fetchedDolarRates, liveDolarRates],
     )
     const baseMepRate = activeDolarRates.find((d) => d.name === 'MEP')?.sell ?? 1185
     const baseCclRate = activeDolarRates.find((d) => d.name === 'CCL')?.sell ?? 1212
@@ -1213,7 +1224,7 @@ export default function DashMockV2({
                                         </span>
                                     ))}
                                     <span className="text-[11px] text-[var(--pv2-faint)]">
-                                        {isLiveRates ? 'Dólar en vivo' : 'Ref. demo'}
+                                        {effectiveLiveRates ? 'Dólar en vivo' : 'Ref. demo'}
                                     </span>
                                 </div>
                                 <div className="xl:hidden text-xs text-[var(--pv2-muted)] truncate">

@@ -2,7 +2,7 @@
 
 import { useEffect, type RefObject } from 'react'
 import { PreviewLink } from './page-transition'
-import { DEMO_DOLAR_RATES } from './demo-data'
+import { useLiveDolarRates } from '@/hooks/use-live-dolar-rates'
 
 export interface PushDrawerSectionLink {
     id: string
@@ -36,8 +36,11 @@ interface PushDownDrawerProps {
     onNavigateSection?: (sectionId: string) => void
     mode?: 'landing' | 'subpage'
     dolarRates?: ReadonlyArray<{ name: string; sell: number }>
+    isLiveRates?: boolean
     showRightRailOffset?: boolean
 }
+
+const DISPLAY_RATE_NAMES = ['MEP', 'CCL', 'Blue'] as const
 
 /**
  * Push-down navigation drawer para PRAGMA:
@@ -54,8 +57,15 @@ export function PushDownDrawer({
     onNavigateSection,
     mode = 'landing',
     dolarRates,
+    isLiveRates = false,
     showRightRailOffset = true,
 }: PushDownDrawerProps) {
+    const { rates: liveRates, isLive: ratesReady } = useLiveDolarRates(
+        dolarRates,
+        isLiveRates,
+        open || rendered,
+    )
+
     useEffect(() => {
         if (!open) return
         const raf = window.requestAnimationFrame(() => {
@@ -67,9 +77,10 @@ export function PushDownDrawer({
     if (!rendered) return null
 
     const visible = open && expanded
-    const sourceRates = dolarRates && dolarRates.length > 0 ? dolarRates : DEMO_DOLAR_RATES
-    const rates = sourceRates.filter((r) => r.name === 'MEP' || r.name === 'CCL' || r.name === 'Blue')
-    const displayRates = rates.length === 3 ? rates : sourceRates.slice(1, 4)
+    const displayRates = DISPLAY_RATE_NAMES.map((label) => ({
+        name: label,
+        sell: ratesReady ? (liveRates?.find((r) => r.name === label)?.sell ?? null) : null,
+    }))
     const rightOffsetCls = showRightRailOffset ? 'lg:right-[60px]' : ''
 
     return (
@@ -172,12 +183,17 @@ export function PushDownDrawer({
                             </div>
 
                             <div className="space-y-1.5 md:space-y-2.5">
-                                <div className="border-t border-b border-[var(--pv2-line)] grid grid-cols-3 divide-x divide-[var(--pv2-line)] py-2">
+                                <div
+                                    aria-busy={!ratesReady ? 'true' : undefined}
+                                    className="border-t border-b border-[var(--pv2-line)] grid grid-cols-3 divide-x divide-[var(--pv2-line)] py-2"
+                                >
                                     {displayRates.map((rate) => (
                                         <div key={rate.name} className="px-2 first:pl-0 last:pr-0">
                                             <p className="text-[11px] text-[var(--pv2-faint)]">{rate.name}</p>
-                                            <p className="pv2-mono text-xs font-semibold text-[var(--pv2-ink-strong)] mt-0.5">
-                                                ${Math.round(rate.sell).toLocaleString('es-AR')}
+                                            <p className="pv2-mono text-xs font-semibold text-[var(--pv2-ink-strong)] mt-0.5 tabular-nums">
+                                                {rate.sell !== null
+                                                    ? `$${Math.round(rate.sell).toLocaleString('es-AR')}`
+                                                    : '—'}
                                             </p>
                                         </div>
                                     ))}

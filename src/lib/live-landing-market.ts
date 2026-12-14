@@ -90,6 +90,13 @@ export async function fetchLiveLandingMarket(): Promise<LiveLandingMarketData> {
         const al30d = rawAl30 > 2 && rawAl30 < 200 ? rawAl30 : FALLBACK_DATA.quotes.al30d
         const gd30d = rawGd30 > 2 && rawGd30 < 200 ? rawGd30 : FALLBACK_DATA.quotes.gd30d
 
+        const hasLiveDolars = Boolean(
+            dolars.oficial?.venta &&
+                dolars.bolsa?.venta &&
+                dolars.contadoconliqui?.venta &&
+                dolars.blue?.venta,
+        )
+
         const data: LiveLandingMarketData = {
             dolarRates: [
                 { name: 'Oficial', sell: oficial },
@@ -110,11 +117,13 @@ export async function fetchLiveLandingMarket(): Promise<LiveLandingMarketData> {
                 al30d,
                 gd30d,
             },
-            isLive: Object.keys(dolars).length > 0,
+            isLive: hasLiveDolars,
             updatedAt: Date.now(),
         }
 
-        globalThis.__pragmaLandingMarketCache = { data, ts: Date.now() }
+        if (hasLiveDolars) {
+            globalThis.__pragmaLandingMarketCache = { data, ts: Date.now() }
+        }
         return data
     })()
 

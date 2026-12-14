@@ -31,6 +31,7 @@ import { PragmaMetallicCard } from './pragma-metallic-card'
 import { PushDownDrawer } from './push-down-drawer'
 import { smoothScrollToId } from './smooth-scroll'
 import { SpotlightCard } from './spotlight-card'
+import { useLiveDolarRates } from '@/hooks/use-live-dolar-rates'
 import type { LiveLandingMarketData } from '@/lib/live-landing-market'
 import {
     DEMO_BACKTEST_1Y,
@@ -462,23 +463,41 @@ export default function LandingV2({ pricing, liveMarket, footer }: LandingV2Prop
         [shockCedears, shockBonds, shockCrypto, shockMepDeval],
     )
 
-    const liveMepRate = liveMarket?.mepRate ?? DEMO_MEP_RATE
-    const liveCriptoRate = liveMarket?.criptoRate ?? liveMepRate
-    const liveDolarRates = liveMarket?.dolarRates ?? DEMO_DOLAR_RATES
+    const { rates: syncedDolarRates, isLive: hasSyncedDolarRates } = useLiveDolarRates(
+        liveMarket?.dolarRates,
+        liveMarket?.isLive ?? false,
+    )
+    const liveDolarRates = syncedDolarRates ?? liveMarket?.dolarRates ?? DEMO_DOLAR_RATES
+    const liveMepRate =
+        syncedDolarRates?.find((r) => r.name === 'MEP')?.sell ??
+        liveMarket?.mepRate ??
+        DEMO_MEP_RATE
+    const liveCclRate =
+        syncedDolarRates?.find((r) => r.name === 'CCL')?.sell ??
+        liveMarket?.cclRate ??
+        1212
+    const liveBlueRate =
+        syncedDolarRates?.find((r) => r.name === 'Blue')?.sell ??
+        liveMarket?.blueRate ??
+        1230
+    const liveCriptoRate =
+        syncedDolarRates?.find((r) => r.name === 'Cripto')?.sell ??
+        liveMarket?.criptoRate ??
+        liveMepRate
 
     const tickerItems = useMemo(() => {
-        if (!liveMarket) return TICKER_ITEMS
+        if (!liveMarket && !syncedDolarRates) return TICKER_ITEMS
         return [
-            { label: 'DÓLAR MEP', value: `$${liveMarket.mepRate.toLocaleString('es-AR')}`, tone: 'neutral' as const },
-            { label: 'DÓLAR CCL', value: `$${liveMarket.cclRate.toLocaleString('es-AR')}`, tone: 'neutral' as const },
-            { label: 'DÓLAR BLUE', value: `$${liveMarket.blueRate.toLocaleString('es-AR')}`, tone: 'neutral' as const },
-            { label: 'AL30D', value: `US$ ${liveMarket.quotes.al30d.toFixed(2).replace('.', ',')}`, tone: 'pos' as const },
-            { label: 'GD30D', value: `US$ ${liveMarket.quotes.gd30d.toFixed(2).replace('.', ',')}`, tone: 'pos' as const },
-            { label: 'SPY (CEDEAR)', value: `US$ ${liveMarket.quotes.spy.toLocaleString('es-AR')}`, tone: 'pos' as const },
-            { label: 'BTC / USD', value: `US$ ${liveMarket.quotes.btc.toLocaleString('es-AR')}`, tone: 'pos' as const },
-            { label: 'NVDA (CEDEAR)', value: `US$ ${liveMarket.quotes.nvda.toLocaleString('es-AR')}`, tone: 'neutral' as const },
+            { label: 'DÓLAR MEP', value: `$${liveMepRate.toLocaleString('es-AR')}`, tone: 'neutral' as const },
+            { label: 'DÓLAR CCL', value: `$${liveCclRate.toLocaleString('es-AR')}`, tone: 'neutral' as const },
+            { label: 'DÓLAR BLUE', value: `$${liveBlueRate.toLocaleString('es-AR')}`, tone: 'neutral' as const },
+            { label: 'AL30D', value: `US$ ${(liveMarket?.quotes.al30d ?? 58.4).toFixed(2).replace('.', ',')}`, tone: 'pos' as const },
+            { label: 'GD30D', value: `US$ ${(liveMarket?.quotes.gd30d ?? 60.1).toFixed(2).replace('.', ',')}`, tone: 'pos' as const },
+            { label: 'SPY (CEDEAR)', value: `US$ ${(liveMarket?.quotes.spy ?? 560).toLocaleString('es-AR')}`, tone: 'pos' as const },
+            { label: 'BTC / USD', value: `US$ ${(liveMarket?.quotes.btc ?? 95000).toLocaleString('es-AR')}`, tone: 'pos' as const },
+            { label: 'NVDA (CEDEAR)', value: `US$ ${(liveMarket?.quotes.nvda ?? 135).toLocaleString('es-AR')}`, tone: 'neutral' as const },
         ]
-    }, [liveMarket])
+    }, [liveMarket, syncedDolarRates, liveMepRate, liveCclRate, liveBlueRate])
 
     const stressDelta = useMemo(() => {
         const diff = new Decimal(stressedPortfolio.netWorthUsd).minus(basePortfolio.netWorthUsd)
@@ -798,6 +817,7 @@ export default function LandingV2({ pricing, liveMarket, footer }: LandingV2Prop
                 onClose={closeMenu}
                 onNavigateSection={handleDrawerNavigateSection}
                 dolarRates={liveDolarRates}
+                isLiveRates={hasSyncedDolarRates}
             />
 
             <div
