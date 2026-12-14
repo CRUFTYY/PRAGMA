@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { extractCryptoBase } from '@/lib/exchanges'
 
+const CRYPTO_EXCHANGE_PREFIX = /^(BINANCE|BYBIT|COINBASE|KRAKEN|OKX|OKEX|BINGX|BITSTAMP|KUCOIN|BITGET|GATE|MEXC|HUOBI|HTX):/i
+const CRYPTO_PAIR_SUFFIX = /(USDT|USDC|FDUSD|BUSD|TUSD|-USD|\/USD|-USDT|\/USDT|\sUSDT|\sUSDC)$/i
+
 /**
  * Proxy route to fetch asset logos server-side (no CORS restrictions).
  * Returns the image binary so the client can convert to dataURL for html-to-image.
@@ -10,39 +13,45 @@ import { extractCryptoBase } from '@/lib/exchanges'
  */
 export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url)
-    const symbol = (searchParams.get('symbol') || '').toUpperCase().trim()
-    const type   = (searchParams.get('type')   || 'STOCK').toUpperCase().trim()
+    const rawSymbol = (searchParams.get('symbol') || '').toUpperCase().trim()
+    const rawType = (searchParams.get('type') || 'STOCK').toUpperCase().trim()
 
-    if (!symbol || !/^[A-Z0-9.:]{1,20}$/.test(symbol)) {
+    if (!rawSymbol || !/^[A-Z0-9.:/_ -]{1,32}$/.test(rawSymbol)) {
         return new NextResponse(null, { status: 400 })
     }
 
-    // Clean crypto symbol using centralised extractor (handles all exchanges)
-    const cleanCrypto = extractCryptoBase(symbol)  // e.g. "paxg", "btc", "gold"
+    const isCrypto =
+        rawType === 'CRYPTO' ||
+        CRYPTO_EXCHANGE_PREFIX.test(rawSymbol) ||
+        CRYPTO_PAIR_SUFFIX.test(rawSymbol)
 
-    const candidateUrls: string[] = type === 'CRYPTO'
+    const cleanCrypto = extractCryptoBase(rawSymbol)
+    const cleanStock = rawSymbol
+        .replace(/^(NYSE|NASDAQ|AMEX|BCBA|BYMA|ARCA|BATS):/, '')
+        .replace(/\.(BA|US|AR|MX|SA)$/, '')
+
+    const candidateUrls: string[] = isCrypto
         ? [
-            `https://assets.coincap.io/assets/icons/${cleanCrypto}@2x.png`,
-            `https://raw.githubusercontent.com/spothq/cryptocurrency-icons/master/128/color/${cleanCrypto}.png`,
-        ]
+              `https://assets.coincap.io/assets/icons/${cleanCrypto}@2x.png`,
+              `https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/128/color/${cleanCrypto}.png`,
+              `https://raw.githubusercontent.com/spothq/cryptocurrency-icons/master/128/color/${cleanCrypto}.png`,
+          ]
         : [
-            `https://assets.parqet.com/logos/symbol/${symbol}?format=png`,
-            `https://storage.googleapis.com/iex/api/logos/${symbol}.png`,
-            `https://logo.clearbit.com/${symbol.toLowerCase()}.com`,
-        ]
+              `https://assets.parqet.com/logos/symbol/${encodeURIComponent(cleanStock)}?format=png`,
+              `https://financialmodelingprep.com/image-stock/${encodeURIComponent(cleanStock)}.png`,
+              `https://storage.googleapis.com/iex/api/logos/${encodeURIComponent(cleanStock)}.png`,
+          ]
 
     for (const url of candidateUrls) {
         try {
             const res = await fetch(url, {
                 headers: { 'User-Agent': 'PRAGMA.investments/1.0' },
-                // 4s timeout
                 signal: AbortSignal.timeout(4000),
             })
 
             if (!res.ok) continue
 
             const contentType = res.headers.get('Content-Type') || 'image/png'
-            // Reject non-image responses (e.g. HTML error pages)
             if (!contentType.startsWith('image/')) continue
 
             const buffer = await res.arrayBuffer()
@@ -56,7 +65,7 @@ export async function GET(req: NextRequest) {
                 },
             })
         } catch {
-            // Try next URL
+            // Try next candidate URL
         }
     }
 

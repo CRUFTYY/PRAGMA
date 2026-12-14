@@ -3,7 +3,6 @@
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { CheckoutLegalNote } from '@/components/legal/checkout-legal-note'
 import { TimelineContent } from "@/components/ui/timeline-animation"
-import { VerticalCutReveal } from "@/components/ui/vertical-cut-reveal"
 import { cn } from "@/lib/utils"
 import NumberFlow from "@number-flow/react"
 import { m, AnimatePresence } from "framer-motion"
@@ -332,40 +331,17 @@ export default function PricingSection({
     >
       {/* Header */}
       <article className="text-center mb-14 max-w-2xl mx-auto space-y-5 relative z-10">
-        <p className="text-[11px] pv2-mono uppercase tracking-[0.14em] text-[var(--pv2-faint)]">
-          Planes PRAGMA
-        </p>
-
         <Heading className="pv2-editorial text-4xl md:text-5xl text-[var(--pv2-ink-strong)] tracking-[-0.025em] leading-[1.08]">
-          <VerticalCutReveal
-            splitBy="words"
-            staggerDuration={0.04}
-            staggerFrom="first"
-            reverse={true}
-            containerClassName="justify-center flex-wrap"
-            transition={transitions.spring}
-          >
-            Gobernanza financiera para todos.
-          </VerticalCutReveal>
+          Gobernanza financiera para todos.
         </Heading>
 
-        <TimelineContent
-          as="p"
-          animationNum={0}
-          customVariants={revealVariants}
-          className="text-[var(--pv2-muted)] text-base leading-relaxed"
-        >
+        <p className="text-[var(--pv2-muted)] text-base leading-relaxed">
           Desde el inversor individual hasta la gestora institucional. Sin cuentas bancarias conectadas, sin comprometer tu privacidad.
-        </TimelineContent>
+        </p>
 
-        <TimelineContent
-          as="div"
-          animationNum={1}
-          customVariants={revealVariants}
-          className="pt-2"
-        >
+        <div className="pt-2">
           <PricingSwitch onSwitch={togglePricingPeriod} discountPct={quarterlyDiscountPct} />
-        </TimelineContent>
+        </div>
 
         {/* Invitación Code Section (Automático) */}
         <AnimatePresence>
@@ -421,7 +397,7 @@ export default function PricingSection({
 
               <CardHeader className="text-left pb-4">
                 <div className="mb-3">
-                  <h3 className="text-lg font-semibold leading-none text-[var(--pv2-ink-strong)]">{plan.name}</h3>
+                  <h2 className="text-lg font-semibold leading-none text-[var(--pv2-ink-strong)]">{plan.name}</h2>
                   <p className="text-xs text-[var(--pv2-muted)] mt-1">{plan.tagline}</p>
                 </div>
 
@@ -507,12 +483,12 @@ export default function PricingSection({
                 )}
 
                 <div className="space-y-2.5 pt-4 border-t border-[var(--pv2-line)] flex-1">
-                  <h4 className={cn(
+                  <p className={cn(
                     "font-semibold text-[11px] pv2-mono uppercase tracking-[0.1em] mb-3",
                     plan.popular ? "text-[#34d399]" : "text-[var(--pv2-faint)]"
                   )}>
                     {plan.includes[0]}
-                  </h4>
+                  </p>
                   <ul className="space-y-2.5">
                     {plan.includes.slice(1).map((feature, featureIndex) => (
                       <li
@@ -562,9 +538,53 @@ export default function PricingSection({
         Podés cancelar la renovación automática en cualquier momento desde Configuración. Sin penalidades.
       </p>
 
+      {/* Matriz comparativa Obsidian */}
+      <div className="relative z-10 max-w-5xl mx-auto mt-16">
+        <div className="pv2-dash-panel overflow-hidden">
+          <div className="px-6 py-4 border-b border-[var(--pv2-line)] flex flex-wrap items-center justify-between gap-2">
+            <h2 className="pv2-editorial text-xl text-[var(--pv2-ink-strong)]">
+              Comparativa de capacidades
+            </h2>
+            <span className="pv2-mono text-[11px] text-[var(--pv2-faint)]">
+              Sin custodia · Cancelás cuando quieras
+            </span>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr className="border-b border-[var(--pv2-line)] text-[11px] pv2-mono uppercase tracking-wider text-[var(--pv2-faint)]">
+                  <th className="py-3 px-6 font-medium">Capacidad</th>
+                  <th className="py-3 px-4 font-medium text-center">Gratis</th>
+                  <th className="py-3 px-4 font-medium text-center text-[var(--pv2-positive)]">PRO</th>
+                  <th className="py-3 px-6 font-medium text-center">Institucional</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--pv2-line-soft)]">
+                {[
+                  { feat: 'Portafolios y posiciones', free: 'Hasta 10 activos', pro: 'Ilimitados', inst: 'Multi-cliente' },
+                  { feat: 'Actualización de cotizaciones', free: 'Cada 60 seg', pro: 'Configurable (3s – 60s)', inst: 'Dedicada + API' },
+                  { feat: 'Bitácora de Tesis y Auditoría', free: 'Incluida', pro: 'Completa + filtros', inst: 'Completa + equipos' },
+                  { feat: 'Deep Argentina (Brecha, UVA, CEDEARs)', free: 'Incluido', pro: 'Incluido + alertas', inst: 'Incluido' },
+                  { feat: 'Simulador Macro y Backtest 1A', free: 'Básico', pro: 'Completo ilimitado', inst: 'Personalizado' },
+                  { feat: 'Exportación CSV / JSON / Excel (.xlsx)', free: 'CSV y JSON', pro: 'CSV, JSON, PDF y Excel', inst: 'Reportes institucionales' },
+                  { feat: 'Backup mensual automático por email', free: '—', pro: 'Incluido', inst: 'Incluido' },
+                ].map((row) => (
+                  <tr key={row.feat} className="hover:bg-white/[0.02]">
+                    <td className="py-3 px-6 text-[var(--pv2-ink-strong)] font-medium">{row.feat}</td>
+                    <td className="py-3 px-4 text-center text-[var(--pv2-muted)]">{row.free}</td>
+                    <td className="py-3 px-4 text-center pv2-mono text-xs text-[var(--pv2-positive)] font-semibold">{row.pro}</td>
+                    <td className="py-3 px-6 text-center text-[var(--pv2-muted)]">{row.inst}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
       {/* FAQ */}
       <div className="relative z-10 max-w-2xl mx-auto mt-20">
-        <h3 className="pv2-editorial text-center text-2xl text-[var(--pv2-ink-strong)] mb-2">Preguntas frecuentes</h3>
+        <h2 className="pv2-editorial text-center text-2xl text-[var(--pv2-ink-strong)] mb-2">Preguntas frecuentes</h2>
         <p className="text-center text-sm text-[var(--pv2-muted)] mb-8">Todo lo que necesitás saber antes de suscribirte.</p>
         <div className="pv2-panel px-6 py-2">
           {FAQ_ITEMS.map((item) => (

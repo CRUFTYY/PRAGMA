@@ -1,22 +1,28 @@
 ﻿import { Metadata } from 'next'
-import Link from 'next/link'
 import { posts } from '@/lib/blog-posts'
-import { AmbientGlow } from '@/components/ui/ambient-glow'
+import { BlogIndexClient, type BlogIndexEntry } from '@/components/marketing/blog-index-client'
 
 export const metadata: Metadata = {
     title: 'Blog — Gobernanza de Capital e Inteligencia Narrativa | PRAGMA.investments',
-    description: 'Artículos expertos sobre gobernanza de capital, auditoría de portafolio, estrategias de inversión sistemática y cómo tomar el control analítico de tu patrimonio en Argentina.',
+    description:
+        'Artículos expertos sobre gobernanza de capital, auditoría de portafolio, estrategias de inversión sistemática y cómo tomar el control analítico de tu patrimonio en Argentina.',
     alternates: {
         canonical: '/blog',
     },
     keywords: [
-        'blog finanzas argentina', 'gobernanza de capital artículos', 'tracker de portafolio guía',
-        'inversiones argentina educación', 'auditoría portafolio', 'educación financiera argentina',
-        'inteligencia narrativa inversiones', 'gestión patrimonial blog',
+        'blog finanzas argentina',
+        'gobernanza de capital artículos',
+        'tracker de portafolio guía',
+        'inversiones argentina educación',
+        'auditoría portafolio',
+        'educación financiera argentina',
+        'inteligencia narrativa inversiones',
+        'gestión patrimonial blog',
     ],
     openGraph: {
         title: 'Blog — Gobernanza de Capital e Inteligencia Narrativa',
-        description: 'Análisis profundo sobre inversión sistemática, gestión de riesgo y gobernanza de capital para el inversor moderno.',
+        description:
+            'Análisis profundo sobre inversión sistemática, gestión de riesgo y gobernanza de capital para el inversor moderno.',
         url: '/blog',
     },
 }
@@ -58,42 +64,49 @@ const breadcrumbSchema = {
     ],
 }
 
+function estimateReadingTime(blocks: (typeof posts)[string]['blocks']): string {
+    const words = blocks.reduce((acc, b) => {
+        if ('text' in b) return acc + b.text.split(/\s+/).length
+        if ('html' in b) return acc + b.html.replace(/<[^>]+>/g, ' ').split(/\s+/).length
+        if ('body' in b) return acc + b.body.split(/\s+/).length
+        if ('items' in b && Array.isArray(b.items)) {
+            return acc + b.items.reduce((s, it) => s + (typeof it === 'string' ? it.split(/\s+/).length : (it.q + ' ' + it.a).split(/\s+/).length), 0)
+        }
+        return acc + 12
+    }, 0)
+    const mins = Math.max(3, Math.round(words / 190))
+    return `${mins} min`
+}
+
 export default function BlogIndex() {
+    const entries: BlogIndexEntry[] = sortedPosts.map(([slug, p]) => ({
+        slug,
+        title: p.title,
+        description: p.description,
+        date: p.date,
+        dateISO: p.dateISO,
+        category: p.category,
+        readingTime: estimateReadingTime(p.blocks),
+        keywords: p.keywords,
+    }))
+
     return (
-        <div className="min-h-screen text-white pt-24 pb-16 px-6 relative">
+        <div className="min-h-screen bg-[var(--pv2-bg)] text-[var(--pv2-ink)] pt-28 pb-24 px-5 sm:px-8">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(blogSchema) }} />
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
-            <AmbientGlow placement="top-right" size={600} />
-            <div className="max-w-4xl mx-auto relative z-10">
-                <div className="text-center mb-16">
-                    <h1 className="text-4xl md:text-5xl font-black tracking-tight mb-4">Gobernanza Patrimonial</h1>
-                    <p className="text-zinc-400 text-lg max-w-2xl mx-auto">
-                        Análisis profundo sobre inteligencia narrativa, gestión del riesgo y metodologías cuantitativas para el inversor moderno.
-                    </p>
-                </div>
 
-                <div className="space-y-6">
-                    {sortedPosts.map(([slug, post]) => (
-                        <Link href={`/blog/${slug}`} key={slug} className="block group">
-                            <article className="border border-zinc-800 rounded-2xl bg-zinc-950/50 p-6 md:p-8 hover:bg-zinc-900/50 hover:border-emerald-500/30 transition duration-300">
-                                <div className="flex items-center gap-4 text-sm text-zinc-500 mb-4">
-                                    <span className="text-emerald-400 font-medium">{post.category}</span>
-                                    <span>•</span>
-                                    <time dateTime={post.dateISO}>{post.date}</time>
-                                </div>
-                                <h2 className="text-2xl font-bold text-zinc-100 group-hover:text-white mb-3 transition-colors">{post.title}</h2>
-                                <p className="text-zinc-400 leading-relaxed max-w-3xl">
-                                    {post.description}
-                                </p>
-                                <div className="mt-6 flex items-center text-sm font-medium text-emerald-400 group-hover:text-emerald-300">
-                                    Leer artículo completo <span className="ml-2 transition-transform group-hover:translate-x-1">→</span>
-                                </div>
-                            </article>
-                        </Link>
-                    ))}
-                </div>
+            <div className="max-w-6xl mx-auto space-y-12">
+                <header className="max-w-3xl space-y-4">
+                    <h1 className="pv2-editorial text-4xl sm:text-5xl text-[var(--pv2-ink-strong)] tracking-[-0.025em] leading-[1.06]">
+                        Archivo de Gobernanza Patrimonial
+                    </h1>
+                    <p className="text-base text-[var(--pv2-muted)] leading-relaxed">
+                        Ensayos técnicos sobre métricas de riesgo, bonos soberanos argentinos, arbitraje de CEDEARs y disciplina operativa sin sesgos emocionales.
+                    </p>
+                </header>
+
+                <BlogIndexClient posts={entries} />
             </div>
         </div>
     )
 }
-

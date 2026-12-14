@@ -1,401 +1,414 @@
-'use client';
+'use client'
 
-import React, { useState } from 'react';
-import { Check, Copy, Palette, Type, Grid3x3, Layers, ClipboardList } from 'lucide-react';
+import { useState } from 'react'
+import Image from 'next/image'
+import { Check, Copy } from 'lucide-react'
 
-// ─── Copy All ─────────────────────────────────────────────────────────────────
+const FULL_CSS_TOKENS = `/* ═══════════════════════════════════════════════════════════════════
+   PRAGMA.investments — Sistema de Diseño "Obsidian Editorial" (--pv2-*)
+   Fuente de verdad: src/app/preview-v2/preview-v2.css
+   ═══════════════════════════════════════════════════════════════════ */
 
-function buildFullTokens(): string {
-    return `/* ════════════════════════════════════════
-   PRAGMA.investments — Design System Tokens
-   ════════════════════════════════════════ */
+/* ── SUPERFICIES OBSIDIANA ────────────────────────────────────────── */
+--pv2-bg:              #080a09;   /* Lienzo base arquitectónico */
+--pv2-bg-sunken:       #050706;   /* Fondos hundidos / pozos de control */
+--pv2-bg-panel:        #101312;   /* Superficie estándar de panel (.pv2-dash-panel) */
+--pv2-bg-raised:       #161a18;   /* Tooltips, popovers, dropdowns */
+--pv2-bg-hover:        #1d2220;   /* Estado hover en controles y filas */
 
-/* ── COLORES PRIMARIOS ─────────────────── */
---color-pragma-green:    #16C172;   /* rgb(22, 193, 114)   — Acentos editoriales, badges */
---color-app-bg:          #080A09;   /* rgb(8, 10, 9)       — Fondo Obsidian Editorial */
---color-surface:         #101312;   /* rgb(16, 19, 18)     — Superficie tarjetas y paneles */
+/* ── TINTA CALIBRADA (WCAG AA/AAA) ────────────────────────────────── */
+--pv2-ink-strong:      #f8faf8;   /* Títulos, montos principales, énfasis */
+--pv2-ink:             #e4e8e5;   /* Texto principal de lectura y tablas */
+--pv2-muted:           #9aa39d;   /* Subtítulos, descripciones, ejes de gráfico */
+--pv2-faint:           #919c96;   /* Metadatos secundarios (>= 6.1:1 sobre #161a18) */
 
-/* ── UI / ESCALA ZINC ──────────────────── */
---color-zinc-900:        #18181B;   /* rgb(24, 24, 27)      — Cards, inputs */
---color-zinc-800:        #27272A;   /* rgb(39, 39, 42)      — Bordes de cards */
---color-zinc-700:        #3F3F46;   /* rgb(63, 63, 70)      — Bordes hover */
---color-zinc-500:        #85858F;   /* oklch(62% .016 286)  — Texto secundario (AA ≥4.5:1) */
---color-zinc-400:        #A1A1AA;   /* rgb(161, 161, 170)   — Iconos inactivos */
---color-white:           #FFFFFF;   /* rgb(255, 255, 255)   — Texto principal */
+/* ── LÍNEAS ESTRUCTURALES 1PX ─────────────────────────────────────── */
+--pv2-line:            rgba(255, 255, 255, 0.08);
+--pv2-line-soft:       rgba(255, 255, 255, 0.05);
+--pv2-line-strong:     rgba(255, 255, 255, 0.16);
 
-/* ── SEMÁNTICOS / ESTADO ───────────────── */
---color-positive:        #34D399;   /* Ganancia, éxito */
---color-negative:        #F87171;   /* Pérdida, error */
---color-warning:         #F59E0B;   /* Alertas de precio */
---color-info-400:        #38BDF8;   /* info-* (sky): notas, ayudas, datos ARS */
---color-sim-500:         #3B82F6;   /* sim-* (blue): modo simulación */
---color-premium:         #FBBF24;   /* Premium, badges PRO */
+/* ── IDENTIDAD Y ACENTO EDITORIAL ─────────────────────────────────── */
+--pv2-accent:          #22c55e;   /* Verde PRAGMA calibrado (interacción activa) */
+--pv2-champagne:       #d6be92;   /* Acento relojero para bonos, etiquetas y jerarquía */
+--pv2-champagne-soft:  rgba(214, 190, 146, 0.13);
 
-/* ── DEGRADADOS ────────────────────────── */
---gradient-subtle:   linear-gradient(to right, #050505, rgba(52,211,153,0.2));
---gradient-accent:   linear-gradient(to right, #34D399, #3B82F6);
+/* ── POLARIDAD SEMÁNTICA (DATOS Y SALUD) ──────────────────────────── */
+--pv2-positive:        #4ade80;   /* Ganancia >= 0 / Salud sólida (>= 70) */
+--pv2-positive-soft:   rgba(34, 197, 94, 0.14);
+--pv2-warning:         #fbbf24;   /* Atención / Salud media (45–69) / Simulador */
+--pv2-warning-soft:    rgba(251, 191, 36, 0.14);
+--pv2-negative:        #f87171;   /* Pérdida < 0 / Salud crítica (< 45) / Riesgo */
+--pv2-negative-soft:   rgba(248, 113, 113, 0.14);
 
-/* ── TIPOGRAFÍA ────────────────────────── */
---font-editorial:    'Lora', Georgia, serif;
---font-sans:         'Inter', system-ui, sans-serif;
---font-mono:         'IBM Plex Mono', ui-monospace, monospace;
---text-min:          11px;  /* piso de legibilidad */
---text-display:      font-size: 72px; font-weight: 900; letter-spacing: -0.05em;
---text-h1:           font-size: 48px; font-weight: 700; letter-spacing: -0.03em;
---text-h2:           font-size: 36px; font-weight: 700; letter-spacing: -0.02em;
---text-h3:           font-size: 24px; font-weight: 700;
---text-body:         font-size: 16px; font-weight: 400; line-height: 1.6;
---text-small:        font-size: 14px; font-weight: 500;
---text-caption:      font-size: 12px; font-family: monospace; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+/* ── TIPOGRAFÍA TRI-VOZ (FUENTES VARIABLES GOOGLE) ────────────────── */
+--pv2-font-editorial:  var(--font-pv2-editorial), Georgia, serif;   /* Lora */
+--pv2-font-sans:       var(--font-pv2-sans), Helvetica, sans-serif; /* Inter */
+--pv2-font-mono:       var(--font-pv2-mono), ui-monospace, monospace; /* IBM Plex Mono */
+`
 
-/* ── ESPACIADO ─────────────────────────── */
---space-xs:    4px;
---space-sm:    8px;
---space-md:    16px;
---space-lg:    24px;
---space-xl:    32px;
---space-2xl:   48px;
+const COLOR_GROUPS = [
+    {
+        title: 'Superficies Obsidiana',
+        purpose: 'Construyen profundidad por contraste de valor (4 niveles) y bordes de 1px, sin recurrir a sombras neón ni blur decorativo.',
+        swatches: [
+            { token: '--pv2-bg', hex: '#080a09', role: 'Fondo raíz de toda la aplicación' },
+            { token: '--pv2-bg-panel', hex: '#101312', role: 'Paneles y contenedores de primer nivel' },
+            { token: '--pv2-bg-raised', hex: '#161a18', role: 'Menús, tooltips y elementos elevados' },
+            { token: '--pv2-bg-hover', hex: '#1d2220', role: 'Feedback táctil en hover' },
+        ],
+    },
+    {
+        title: 'Tinta y Acentos Editoriales',
+        purpose: 'Jerarquía de lectura serena con contraste AA/AAA verificado en pruebas automáticas (axe-core).',
+        swatches: [
+            { token: '--pv2-ink-strong', hex: '#f8faf8', role: 'Titulares, cifras clave y CTA primario' },
+            { token: '--pv2-ink', hex: '#e4e8e5', role: 'Cuerpo de texto y celdas de tabla' },
+            { token: '--pv2-muted', hex: '#9aa39d', role: 'Descripciones y ejes de gráficos' },
+            { token: '--pv2-champagne', hex: '#d6be92', role: 'Bonos soberanos, acento editorial y categorías' },
+        ],
+    },
+    {
+        title: 'Polaridad Semántica Obligatoria',
+        purpose: 'El color comunica estado financiero real, nunca adorno. Si una curva cae o la salud es crítica, debe ir en rojo.',
+        swatches: [
+            { token: '--pv2-positive', hex: '#4ade80', role: 'Retorno positivo (≥ 0%) y Salud Sólida (≥ 70)' },
+            { token: '--pv2-warning', hex: '#fbbf24', role: 'Salud en Atención (45–69), drawdown medio y alertas' },
+            { token: '--pv2-negative', hex: '#f87171', role: 'Pérdida (< 0%), Salud Crítica (< 45) y zona de peligro' },
+            { token: '--pv2-accent', hex: '#22c55e', role: 'Estados activos de navegación y switches' },
+        ],
+    },
+]
 
-/* ── BORDER RADIUS ─────────────────────── */
---radius-sm:   8px;    /* Inputs, tags, badges */
---radius-md:   12px;   /* Botones, cards compactas */
---radius-lg:   16px;   /* Cards principales */
---radius-xl:   24px;   /* Paneles, modales */
---radius-2xl:  40px;   /* Hero cards, showcases */
---radius-full: 9999px; /* Avatares, pills */
+const SURFACE_MODES = [
+    {
+        mode: 'Operate',
+        routes: '/dashboard/*, /dashboard/settings, /admin/*',
+        objective: 'Completar tareas financieras rápido y sin fricción.',
+        rules: 'Escaneabilidad inmediata, tablas con números tabulares alineados, estados de carga/vacío claros, cero animaciones que bloqueen clics.',
+    },
+    {
+        mode: 'Persuade',
+        routes: '/, /pricing, /herramientas, /contact',
+        objective: 'Que el inversor entienda el valor de la gobernanza sin humo ni promesas.',
+        rules: 'Titulares en Lora con presencia editorial, datos reales del dólar en vivo, contraste neto entre plan Gratis y PRO, CTA blanco sólido (#f8faf8).',
+    },
+    {
+        mode: 'Read',
+        routes: '/blog/*, /dashboard/news/[uuid], /manifiesto, /legal/*',
+        objective: 'Lectura sostenida de ensayos, noticias y documentación legal.',
+        rules: 'Ancho de línea cómodo (65–75ch), selector de tipografía y tamaño en el lector interno de noticias, pausas visuales claras por encabezados.',
+    },
+]
 
-/* ── EFECTOS ───────────────────────────── */
---blur-xl:         backdrop-filter: blur(24px);    /* Header, sidebar */
---blur-3xl:        backdrop-filter: blur(64px);    /* Modales, overlays */
---glow-card:       box-shadow: 0 0 40px rgba(34,197,94,0.08);
---border-subtle:   border: 1px solid rgba(255,255,255,0.05);
---border-medium:   border: 1px solid rgba(255,255,255,0.10);
---overlay-dark:    background: rgba(0,0,0,0.4); backdrop-filter: blur(24px);
---gradient-glow:   background: radial-gradient(circle, rgba(34,197,94,0.05), transparent 70%);
-`;
-}
+const FORBIDDEN_PATTERNS = [
+    {
+        rule: 'Curvas o salud siempre en verde',
+        why: 'Engaña al inversor. Si la cartera cae en el período elegido o el Radar de Salud baja de 45, el sistema DEBE virar a rojo (#f87171) y a ámbar (#fbbf24) entre 45 y 69.',
+    },
+    {
+        rule: 'Puntitos titilantes (animate-ping) y brillos neón',
+        why: 'Ruido visual típico de plantillas genéricas de IA. Distrae de los números reales y degrada la estética institucional.',
+    },
+    {
+        rule: 'Tarjetas anidadas dentro de tarjetas',
+        why: 'Genera cajas redundantes y rompe la densidad informativa. Dentro de un .pv2-dash-panel se usan divisores 1px (divide-y / border-t) o grillas limpias.',
+    },
+    {
+        rule: 'Iconos genéricos en cajas de colores repetitivas',
+        why: 'Evitamos rayos, chispas, cohetes o grillas idénticas de ícono + título + párrafo. Cuando el texto o la sigla del activo alcanza, se omite el ícono.',
+    },
+    {
+        rule: 'Eyebrows repetitivos y texto con gradiente',
+        why: 'El título en Lora o Inter carga su propio peso jerárquico sin necesidad de una etiqueta en mayúsculas arriba ni degradados decorativos.',
+    },
+    {
+        rule: 'Aritmética nativa JS en dinero o exposición',
+        why: 'Todo cálculo patrimonial, ROI, brecha cambiaria o arbitraje de CEDEARs debe resolverse con decimal.js para evitar errores de punto flotante.',
+    },
+]
 
-function CopyAllButton() {
-    const [copied, setCopied] = useState(false);
-    const copy = () => {
-        navigator.clipboard.writeText(buildFullTokens());
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2500);
-    };
+export default function AdminDesignSystemPage() {
+    const [copiedKey, setCopiedKey] = useState<string | null>(null)
+
+    const copyText = (key: string, value: string) => {
+        navigator.clipboard.writeText(value)
+        setCopiedKey(key)
+        setTimeout(() => setCopiedKey(null), 2000)
+    }
+
     return (
-        <button
-            onClick={copy}
-            className={`flex items-center gap-2.5 px-5 py-3 rounded-xl font-semibold text-sm transition border ${
-                copied
-                    ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400'
-                    : 'bg-white/5 border-white/10 text-zinc-300 hover:bg-white/10 hover:border-white/20 hover:text-white'
-            }`}
-        >
-            {copied ? <Check className="w-4 h-4" /> : <ClipboardList className="w-4 h-4" />}
-            {copied ? 'Todos los tokens copiados' : 'Copiar todos los tokens'}
-        </button>
-    );
-}
+        <div className="space-y-8 pb-10">
+            {/* Encabezado principal */}
+            <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--pv2-line)] pb-6">
+                <div className="space-y-1.5 max-w-3xl">
+                    <h1 className="pv2-editorial text-3xl sm:text-4xl text-[var(--pv2-ink-strong)]">
+                        Sistema de Diseño · Obsidian Editorial
+                    </h1>
+                    <p className="text-sm text-[var(--pv2-muted)] leading-relaxed">
+                        Especificación oficial de PRAGMA.investments: principios visuales, por qué elegimos esta arquitectura, reglas de polaridad semántica, tipografía, componentes y límites estrictos para todo el producto.
+                    </p>
+                </div>
 
-// ─── Copy Button ──────────────────────────────────────────────────────────────
+                <button
+                    type="button"
+                    onClick={() => copyText('all-tokens', FULL_CSS_TOKENS)}
+                    className="pv2-btn-white px-4 py-2.5 rounded-xl text-xs font-semibold inline-flex items-center gap-2 cursor-pointer shrink-0"
+                >
+                    {copiedKey === 'all-tokens' ? (
+                        <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                    ) : (
+                        <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                    )}
+                    <span>{copiedKey === 'all-tokens' ? 'Tokens CSS copiados' : 'Copiar tokens CSS'}</span>
+                </button>
+            </header>
 
-function CopyButton({ value, label }: { value: string; label?: string }) {
-    const [copied, setCopied] = useState(false);
-    const copy = () => {
-        navigator.clipboard.writeText(value);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 1800);
-    };
-    return (
-        <button
-            onClick={copy}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-mono text-zinc-400 hover:text-white transition group"
-        >
-            {copied
-                ? <Check className="w-3 h-3 text-emerald-400" />
-                : <Copy className="w-3 h-3 group-hover:text-zinc-200" />}
-            <span className={copied ? 'text-emerald-400' : ''}>{copied ? 'Copiado' : (label ?? value)}</span>
-        </button>
-    );
-}
+            {/* 1. Filosofía y Objetivo */}
+            <section className="pv2-dash-stage p-6 sm:p-7 space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                        <span className="w-10 h-10 rounded-xl bg-black/50 border border-[var(--pv2-line-strong)] flex items-center justify-center shrink-0">
+                            <Image src="/logo.svg" alt="PRAGMA" width={22} height={22} className="w-5 h-5" />
+                        </span>
+                        <div>
+                            <h2 className="pv2-heading text-lg text-[var(--pv2-ink-strong)]">
+                                1. Propósito y tesis visual
+                            </h2>
+                            <p className="text-xs text-[var(--pv2-muted)]">
+                                Por qué PRAGMA se ve como una mesa de análisis editorial y no como una app cripto fosforescente.
+                            </p>
+                        </div>
+                    </div>
+                    <span className="pv2-mono text-[11px] px-2.5 py-1 rounded-md bg-white/[0.05] border border-[var(--pv2-line)] text-[var(--pv2-champagne)]">
+                        v2.2 · Obsidian Editorial
+                    </span>
+                </div>
 
-// ─── Section Header ───────────────────────────────────────────────────────────
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-2 border-t border-[var(--pv2-line)] text-sm">
+                    <div className="space-y-1.5">
+                        <h3 className="font-semibold text-[var(--pv2-ink-strong)]">Claridad antes que espectáculo</h3>
+                        <p className="text-xs text-[var(--pv2-muted)] leading-relaxed">
+                            Un inversor entra a PRAGMA para auditar decisiones reales con su patrimonio. El lienzo oscuro obsidiana (<code className="pv2-mono text-[var(--pv2-ink)]">#080a09</code>) reduce fatiga visual y deja que las cifras, fechas y tesis dominen la escena sin ruido.
+                        </p>
+                    </div>
+                    <div className="space-y-1.5">
+                        <h3 className="font-semibold text-[var(--pv2-ink-strong)]">Honestidad semántica</h3>
+                        <p className="text-xs text-[var(--pv2-muted)] leading-relaxed">
+                            El color solo señala dirección o riesgo real. Una cartera en pérdida o una salud patrimonial por debajo de 45 puntos se muestra en rojo; nunca disfrazamos una mala métrica con verde corporativo.
+                        </p>
+                    </div>
+                    <div className="space-y-1.5">
+                        <h3 className="font-semibold text-[var(--pv2-ink-strong)]">Fluidez sin aceleración gráfica</h3>
+                        <p className="text-xs text-[var(--pv2-muted)] leading-relaxed">
+                            El sistema funciona igual de nítido en computadoras sin GPU dedicada mediante el detector automático <code className="pv2-mono text-[var(--pv2-ink)]">data-perf=&quot;lite&quot;</code>, porque su jerarquía nace de tipografía y líneas de 1px, no de blur costoso.
+                        </p>
+                    </div>
+                </div>
+            </section>
 
-function SectionHeader({ icon: Icon, title, description }: {
-    icon: React.ElementType;
-    title: string;
-    description?: string;
-}) {
-    return (
-        <div className="flex items-start gap-4 mb-8">
-            <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 mt-0.5">
-                <Icon className="w-5 h-5 text-emerald-400" />
-            </div>
-            <div>
-                <h2 className="text-2xl font-bold text-white">{title}</h2>
-                {description && <p className="text-sm text-zinc-500 mt-1">{description}</p>}
-            </div>
-        </div>
-    );
-}
+            {/* 2. Contextos de uso (Modos de superficie) */}
+            <section className="pv2-dash-panel overflow-hidden">
+                <div className="px-6 py-4 border-b border-[var(--pv2-line)]">
+                    <h2 className="pv2-heading text-base text-[var(--pv2-ink-strong)]">
+                        2. En qué contexto se aplica cada modo
+                    </h2>
+                    <p className="text-xs text-[var(--pv2-muted)] mt-0.5">
+                        Un mismo sistema de tokens se adapta según lo que el usuario necesita lograr en cada pantalla.
+                    </p>
+                </div>
+                <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr className="border-b border-[var(--pv2-line)] text-[11px] pv2-mono uppercase tracking-wider text-[var(--pv2-faint)]">
+                                <th className="py-3 px-6 font-medium">Modo</th>
+                                <th className="py-3 px-4 font-medium">Rutas donde rige</th>
+                                <th className="py-3 px-4 font-medium">Objetivo</th>
+                                <th className="py-3 px-6 font-medium">Criterio de diseño</th>
+                            </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[var(--pv2-line-soft)]">
+                            {SURFACE_MODES.map((m) => (
+                                <tr key={m.mode}>
+                                    <td className="py-3.5 px-6 pv2-mono font-semibold text-[var(--pv2-champagne)] whitespace-nowrap">
+                                        {m.mode}
+                                    </td>
+                                    <td className="py-3.5 px-4 pv2-mono text-[11px] text-[var(--pv2-ink)]">
+                                        {m.routes}
+                                    </td>
+                                    <td className="py-3.5 px-4 text-[var(--pv2-ink-strong)] font-medium">
+                                        {m.objective}
+                                    </td>
+                                    <td className="py-3.5 px-6 text-[var(--pv2-muted)] leading-relaxed">
+                                        {m.rules}
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
 
-// ─── Color Card ───────────────────────────────────────────────────────────────
-
-function ColorCard({ name, hex, rgb, usage }: {
-    name: string;
-    hex: string;
-    rgb: string;
-    usage: string;
-}) {
-    return (
-        <div className="rounded-2xl border border-white/5 bg-zinc-900/40 overflow-hidden">
-            <div className="h-24 w-full" style={{ backgroundColor: hex }} />
-            <div className="p-4 space-y-3">
+            {/* 3. Paleta y Polaridad */}
+            <section className="space-y-4">
                 <div>
-                    <p className="text-sm font-bold text-white">{name}</p>
-                    <p className="text-xs text-zinc-500 mt-0.5">{usage}</p>
+                    <h2 className="pv2-heading text-base text-[var(--pv2-ink-strong)]">
+                        3. Tokens de color y reglas de polaridad
+                    </h2>
+                    <p className="text-xs text-[var(--pv2-muted)] mt-0.5">
+                        Tocá cualquier muestra para copiar su variable CSS. Helpers obligatorios en{' '}
+                        <code className="pv2-mono text-[var(--pv2-ink)]">src/lib/dashboard-presenter.ts</code>:{' '}
+                        <code className="pv2-mono text-[var(--pv2-ink)]">getPerformanceTone()</code> y{' '}
+                        <code className="pv2-mono text-[var(--pv2-ink)]">getHealthTone()</code>.
+                    </p>
                 </div>
-                <div className="flex flex-wrap gap-2">
-                    <CopyButton value={hex} />
-                    <CopyButton value={`rgb(${rgb})`} label={`RGB`} />
+
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    {COLOR_GROUPS.map((group) => (
+                        <div key={group.title} className="pv2-dash-panel p-5 space-y-4">
+                            <div>
+                                <h3 className="text-sm font-semibold text-[var(--pv2-ink-strong)]">{group.title}</h3>
+                                <p className="text-xs text-[var(--pv2-muted)] mt-1 leading-relaxed">{group.purpose}</p>
+                            </div>
+                            <div className="space-y-2">
+                                {group.swatches.map((s) => {
+                                    const copied = copiedKey === s.token
+                                    return (
+                                        <button
+                                            key={s.token}
+                                            type="button"
+                                            onClick={() => copyText(s.token, `var(${s.token})`)}
+                                            className="w-full pv2-dash-well p-2.5 flex items-center gap-3 text-left hover:border-white/20 transition-colors cursor-pointer"
+                                        >
+                                            <span
+                                                className="w-8 h-8 rounded-lg border border-white/15 shrink-0"
+                                                style={{ backgroundColor: s.hex }}
+                                                aria-hidden="true"
+                                            />
+                                            <div className="min-w-0 flex-1">
+                                                <div className="flex items-center justify-between gap-2">
+                                                    <span className="pv2-mono text-xs font-semibold text-[var(--pv2-ink-strong)] truncate">
+                                                        {s.token}
+                                                    </span>
+                                                    <span className="pv2-mono text-[10px] text-[var(--pv2-faint)] shrink-0">
+                                                        {copied ? 'Copiado' : s.hex}
+                                                    </span>
+                                                </div>
+                                                <p className="text-[11px] text-[var(--pv2-muted)] truncate mt-0.5">
+                                                    {s.role}
+                                                </p>
+                                            </div>
+                                        </button>
+                                    )
+                                })}
+                            </div>
+                        </div>
+                    ))}
                 </div>
-            </div>
-        </div>
-    );
-}
+            </section>
 
-// ─── Token Row ────────────────────────────────────────────────────────────────
-
-function TokenRow({ label, value, preview }: {
-    label: string;
-    value: string;
-    preview?: React.ReactNode;
-}) {
-    return (
-        <div className="flex items-center justify-between py-3 border-b border-white/5 last:border-0">
-            <div className="flex items-center gap-4">
-                {preview && <div className="w-10 flex-shrink-0">{preview}</div>}
-                <span className="text-sm text-zinc-300">{label}</span>
-            </div>
-            <CopyButton value={value} />
-        </div>
-    );
-}
-
-// ─── Data ─────────────────────────────────────────────────────────────────────
-
-const COLORS_PRIMARY = [
-    { name: 'Pragma Green', hex: '#16C172', rgb: '22, 193, 114', usage: 'Acento principal, insignias PRO, retornos positivos' },
-    { name: 'Obsidian Base', hex: '#080A09', rgb: '8, 10, 9', usage: 'Fondo base de la app (Obsidian Editorial)' },
-    { name: 'Surface Dark', hex: '#101312', rgb: '16, 19, 18', usage: 'Sidebar, etapas, tarjetas y paneles' },
-];
-
-const COLORS_UI = [
-    { name: 'Zinc 900', hex: '#18181B', rgb: '24, 24, 27', usage: 'Cards, fondos de input, contenedores' },
-    { name: 'Zinc 800', hex: '#27272A', rgb: '39, 39, 42', usage: 'Bordes de cards, divisores' },
-    { name: 'Zinc 700', hex: '#3F3F46', rgb: '63, 63, 70', usage: 'Bordes hover, separadores visibles' },
-    { name: 'Zinc 500', hex: '#71717A', rgb: '113, 113, 122', usage: 'Texto secundario, placeholders, labels' },
-    { name: 'Zinc 400', hex: '#A1A1AA', rgb: '161, 161, 170', usage: 'Texto de apoyo, iconos inactivos' },
-    { name: 'Pure White', hex: '#FFFFFF', rgb: '255, 255, 255', usage: 'Texto principal en fondos oscuros' },
-];
-
-const COLORS_SEMANTIC = [
-    { name: 'Positive / Ganancia', hex: '#22C55E', rgb: '34, 197, 94', usage: 'P&L positivo, rendimientos, éxito' },
-    { name: 'Negative / Pérdida', hex: '#EF4444', rgb: '239, 68, 68', usage: 'P&L negativo, alertas críticas, error' },
-    { name: 'Warning', hex: '#F59E0B', rgb: '245, 158, 11', usage: 'Alertas de precio, advertencias' },
-    { name: 'Info / Indigo', hex: '#6366F1', rgb: '99, 102, 241', usage: 'Datos ARS, métricas de ingresos' },
-    { name: 'Blue', hex: '#3B82F6', rgb: '59, 130, 246', usage: 'Datos USD, links, acciones secundarias' },
-    { name: 'Amber', hex: '#F59E0B', rgb: '245, 158, 11', usage: 'Usuarios Premium, ratios, badges especiales' },
-];
-
-const TYPOGRAPHY_SCALE = [
-    { label: 'Display / 72px / Black', value: 'font-size: 72px; font-weight: 900; letter-spacing: -0.05em;', preview: <span className="text-2xl font-black text-white leading-none">Aa</span> },
-    { label: 'H1 / 48px / Bold', value: 'font-size: 48px; font-weight: 700; letter-spacing: -0.03em;', preview: <span className="text-xl font-bold text-white leading-none">Aa</span> },
-    { label: 'H2 / 36px / Bold', value: 'font-size: 36px; font-weight: 700; letter-spacing: -0.02em;', preview: <span className="text-lg font-bold text-white leading-none">Aa</span> },
-    { label: 'H3 / 24px / Bold', value: 'font-size: 24px; font-weight: 700;', preview: <span className="text-base font-bold text-white leading-none">Aa</span> },
-    { label: 'Body / 16px / Regular', value: 'font-size: 16px; font-weight: 400; line-height: 1.6;', preview: <span className="text-sm text-white leading-none">Aa</span> },
-    { label: 'Small / 14px / Medium', value: 'font-size: 14px; font-weight: 500;', preview: <span className="text-xs font-medium text-white leading-none">Aa</span> },
-    { label: 'Caption / 12px / Mono', value: 'font-size: 12px; font-family: monospace; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;', preview: <span className="text-micro font-mono font-bold text-white leading-none">Aa</span> },
-];
-
-const SPACING = [
-    { label: 'XS — 4px', value: '4px', preview: <div className="w-full h-1 bg-emerald-400/60 rounded-full" /> },
-    { label: 'SM — 8px', value: '8px', preview: <div className="w-full h-2 bg-emerald-400/60 rounded-full" /> },
-    { label: 'MD — 16px', value: '16px', preview: <div className="w-full h-4 bg-emerald-400/60 rounded-full" /> },
-    { label: 'LG — 24px', value: '24px', preview: <div className="w-full h-5 bg-emerald-400/40 rounded-full" /> },
-    { label: 'XL — 32px', value: '32px', preview: <div className="w-full h-5 bg-emerald-400/30 rounded-full" /> },
-    { label: '2XL — 48px', value: '48px', preview: <div className="w-full h-5 bg-emerald-400/20 rounded-full" /> },
-];
-
-const RADII = [
-    { label: 'SM — Inputs, tags, badges', value: 'border-radius: 8px;', preview: <div className="w-8 h-8 bg-zinc-700 border border-white/20" style={{ borderRadius: 8 }} /> },
-    { label: 'MD — Botones, cards compactas', value: 'border-radius: 12px;', preview: <div className="w-8 h-8 bg-zinc-700 border border-white/20" style={{ borderRadius: 12 }} /> },
-    { label: 'LG — Cards principales', value: 'border-radius: 16px;', preview: <div className="w-8 h-8 bg-zinc-700 border border-white/20" style={{ borderRadius: 16 }} /> },
-    { label: 'XL — Paneles, modales', value: 'border-radius: 24px;', preview: <div className="w-8 h-8 bg-zinc-700 border border-white/20" style={{ borderRadius: 24 }} /> },
-    { label: '2XL — Hero cards, showcases', value: 'border-radius: 40px;', preview: <div className="w-8 h-8 bg-zinc-700 border border-white/20" style={{ borderRadius: 40 }} /> },
-    { label: 'Full — Avatares, pills', value: 'border-radius: 9999px;', preview: <div className="w-8 h-8 bg-zinc-700 border border-white/20 rounded-full" /> },
-];
-
-const EFFECTS = [
-    { label: 'Backdrop Blur XL — Header, sidebar', value: 'backdrop-filter: blur(24px);' },
-    { label: 'Backdrop Blur 3XL — Modales, overlays', value: 'backdrop-filter: blur(64px);' },
-    { label: 'Card Glow — Emerald accent hover', value: 'box-shadow: 0 0 40px rgba(34,197,94,0.08);' },
-    { label: 'Border Subtle', value: 'border: 1px solid rgba(255,255,255,0.05);' },
-    { label: 'Border Medium', value: 'border: 1px solid rgba(255,255,255,0.1);' },
-    { label: 'Overlay Dark', value: 'background: rgba(0,0,0,0.4); backdrop-filter: blur(24px);' },
-    { label: 'Gradient Glow BG', value: 'background: radial-gradient(circle, rgba(34,197,94,0.05), transparent 70%);' },
-];
-
-// ─── Page ─────────────────────────────────────────────────────────────────────
-
-export default function BrandPage() {
-    return (
-        <div className="max-w-5xl space-y-20 pb-20">
-
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+            {/* 4. Tipografía Tri-Voz */}
+            <section className="pv2-dash-panel p-6 space-y-5">
                 <div>
-                    <h1 className="text-4xl font-black tracking-tight text-white">Design System</h1>
-                    <p className="text-zinc-500 mt-2 text-sm">Valores de diseño reales de PRAGMA.investments. Todo es copiable.</p>
-                    <div className="h-0.5 w-16 bg-emerald-500 rounded-full mt-4" />
+                    <h2 className="pv2-heading text-base text-[var(--pv2-ink-strong)]">
+                        4. Sistema tipográfico tri-voz
+                    </h2>
+                    <p className="text-xs text-[var(--pv2-muted)] mt-0.5">
+                        Cargado como fuentes variables oficiales en <code className="pv2-mono text-[var(--pv2-ink)]">src/app/layout.tsx</code> (licencia SIL Open Font License, sin riesgo legal).
+                    </p>
                 </div>
-                <CopyAllButton />
-            </div>
 
-            {/* Logo */}
-            <section id="logo">
-                <SectionHeader icon={Layers} title="Logo & Wordmark" description="Isotipo oficial. Fondo siempre obsidiana (#080A09 o #101312)." />
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    <div className="rounded-2xl border border-white/5 bg-app p-10 flex flex-col items-center justify-center gap-6">
-                        <img src="/logo.svg" alt="PRAGMA.investments" className="w-20 h-20" />
-                        <span className="text-micro font-mono text-zinc-500 uppercase tracking-widest">Dark Background</span>
-                    </div>
-                    <div className="rounded-2xl border border-white/10 bg-white p-10 flex flex-col items-center justify-center gap-6">
-                        <img src="/logo.svg" alt="PRAGMA.investments" className="w-20 h-20 invert" />
-                        <span className="text-micro font-mono text-zinc-400 uppercase tracking-widest">Light Background</span>
-                    </div>
-                </div>
-                <div className="mt-6 p-5 rounded-2xl border border-white/5 bg-zinc-900/40 space-y-3">
-                    <p className="text-xs text-zinc-500 uppercase tracking-widest font-bold">Wordmark</p>
-                    <div className="flex flex-wrap gap-2">
-                        <CopyButton value="PRAGMA.investments" label="PRAGMA.investments" />
-                        <CopyButton value="PRAGMA" label="Solo PRAGMA" />
-                        <CopyButton value="/logo.svg" label="Ruta SVG" />
-                    </div>
-                </div>
-            </section>
-
-            {/* Colors — Primary */}
-            <section id="colors">
-                <SectionHeader icon={Palette} title="Colores" description="Paletas usadas en producción. HEX y RGB copiables por color." />
-
-                <div className="space-y-10">
-                    <div>
-                        <p className="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-4">Primarios</p>
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                            {COLORS_PRIMARY.map(c => <ColorCard key={c.hex} {...c} />)}
-                        </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-2 border-t border-[var(--pv2-line)]">
+                    <div className="space-y-2">
+                        <span className="pv2-mono text-[11px] text-[var(--pv2-champagne)]">Lora · .pv2-editorial</span>
+                        <p className="pv2-editorial text-2xl text-[var(--pv2-ink-strong)] leading-snug">
+                            Gobernanza de capital auditada.
+                        </p>
+                        <p className="text-xs text-[var(--pv2-muted)] leading-relaxed">
+                            Reservada para titulares de páginas editoriales, artículos, manifiesto y encabezados principales de sección. Nunca en botones ni etiquetas chicas.
+                        </p>
                     </div>
 
-                    <div>
-                        <p className="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-4">UI / Escala de Zinc</p>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                            {COLORS_UI.map(c => <ColorCard key={c.hex} {...c} />)}
-                        </div>
+                    <div className="space-y-2">
+                        <span className="pv2-mono text-[11px] text-[var(--pv2-ink)]">Inter · font-sans</span>
+                        <p className="text-lg font-semibold text-[var(--pv2-ink-strong)] leading-snug">
+                            Interfaz operativa, navegación y formularios.
+                        </p>
+                        <p className="text-xs text-[var(--pv2-muted)] leading-relaxed">
+                            Voz neutral de alta legibilidad para menús, párrafos, filtros, descripciones y alertas. Piso mínimo de legibilidad: 11px en etiquetas secundarias, 14–16px en cuerpo.
+                        </p>
                     </div>
 
-                    <div>
-                        <p className="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-4">Semánticos / Estado</p>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                            {COLORS_SEMANTIC.map((c, i) => <ColorCard key={i} {...c} />)}
-                        </div>
-                    </div>
-
-                    <div>
-                        <p className="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-4">Degradados</p>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div className="rounded-2xl border border-white/5 overflow-hidden">
-                                <div className="h-20 bg-gradient-to-r from-[#050505] to-emerald-400/20" />
-                                <div className="p-4 flex items-center justify-between">
-                                    <span className="text-xs text-zinc-500">Black → Pragma /20</span>
-                                    <CopyButton value="linear-gradient(to right, #050505, rgba(34,197,94,0.2))" label="CSS" />
-                                </div>
-                            </div>
-                            <div className="rounded-2xl border border-white/5 overflow-hidden">
-                                <div className="h-20 bg-gradient-to-r from-emerald-400 to-[#3b82f6]" />
-                                <div className="p-4 flex items-center justify-between">
-                                    <span className="text-xs text-zinc-500">Pragma Green → Blue</span>
-                                    <CopyButton value="linear-gradient(to right, #22C55E, #3B82F6)" label="CSS" />
-                                </div>
-                            </div>
-                        </div>
+                    <div className="space-y-2">
+                        <span className="pv2-mono text-[11px] text-[var(--pv2-positive)]">IBM Plex Mono · .pv2-mono</span>
+                        <p className="pv2-mono text-2xl font-semibold text-[var(--pv2-ink-strong)] tabular-nums">
+                            US$ 28.500 · +5,4%
+                        </p>
+                        <p className="text-xs text-[var(--pv2-muted)] leading-relaxed">
+                            Exclusiva para datos, tickers, precios, porcentajes, fechas y códigos. Siempre acompañada de <code className="pv2-mono">tabular-nums</code> para alinear columnas.
+                        </p>
                     </div>
                 </div>
             </section>
 
-            {/* Typography */}
-            <section id="typography">
-                <SectionHeader icon={Type} title="Tipografía" description="Editorial serif (Lora), UI (Inter) y datos tabulares (IBM Plex Mono)." />
+            {/* 5. Componentes, Logos, Privacidad y Transiciones */}
+            <section className="pv2-dash-panel p-6 space-y-4">
+                <h2 className="pv2-heading text-base text-[var(--pv2-ink-strong)]">
+                    5. Reglas de implementación técnica y componentes
+                </h2>
 
-                <div className="rounded-2xl border border-white/5 bg-zinc-900/40 p-6 mb-6">
-                    <div className="flex items-center justify-between mb-2">
-                        <p className="text-xs font-bold text-zinc-500 uppercase tracking-widest">Familias Obsidian Editorial</p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                    <div className="pv2-dash-well p-4 space-y-1.5">
+                        <p className="font-semibold text-[var(--pv2-ink-strong)]">Contenedores canónicos</p>
+                        <p className="text-[var(--pv2-muted)] leading-relaxed">
+                            <code className="pv2-mono text-[var(--pv2-ink)]">.pv2-dash-stage</code> para escenarios principales (patrimonio, destacado de blog o plan PRO);{' '}
+                            <code className="pv2-mono text-[var(--pv2-ink)]">.pv2-dash-panel</code> para módulos estándar;{' '}
+                            <code className="pv2-mono text-[var(--pv2-ink)]">.pv2-dash-well</code> para controles internos y filas accionables.
+                        </p>
                     </div>
-                    <div className="flex flex-wrap gap-2">
-                        <CopyButton value="Lora" label="Lora (Editorial)" />
-                        <CopyButton value="Inter" label="Inter (UI Sans)" />
-                        <CopyButton value="IBM Plex Mono" label="IBM Plex Mono (Data)" />
-                        <CopyButton value="font-family: var(--font-pv2-editorial), Georgia, serif;" label="CSS Editorial" />
-                        <CopyButton value="font-family: var(--font-pv2-sans), system-ui, sans-serif;" label="CSS Sans" />
+
+                    <div className="pv2-dash-well p-4 space-y-1.5">
+                        <p className="font-semibold text-[var(--pv2-ink-strong)]">Resolución universal de logos (&lt;AssetLogo /&gt;)</p>
+                        <p className="text-[var(--pv2-muted)] leading-relaxed">
+                            Todos los módulos deben renderizar activos vía <code className="pv2-mono text-[var(--pv2-ink)]">AssetLogo</code> (y <code className="pv2-mono text-[var(--pv2-ink)]">/api/asset-logo</code> para capturas PNG). Normaliza pares de cualquier exchange (<code className="pv2-mono">BINANCE:BTCUSDT</code> → <code className="pv2-mono">btc</code>), sufijos <code className="pv2-mono">.BA</code> y bonos soberanos.
+                        </p>
+                    </div>
+
+                    <div className="pv2-dash-well p-4 space-y-1.5">
+                        <p className="font-semibold text-[var(--pv2-ink-strong)]">Modo Privacidad y Transiciones</p>
+                        <p className="text-[var(--pv2-muted)] leading-relaxed">
+                            Todo monto monetario debe usar <code className="pv2-mono text-[var(--pv2-ink)]">pv2-sensitive</code> o <code className="pv2-mono text-[var(--pv2-ink)]">&lt;PrivacyMask /&gt;</code> (atajo <code className="pv2-mono">Alt+P</code>). Toda navegación interna debe usar <code className="pv2-mono">&lt;Link&gt;</code> o <code className="pv2-mono">usePageTransition().navigate()</code> para disparar la cortina global.
+                        </p>
+                    </div>
+
+                    <div className="pv2-dash-well p-4 space-y-1.5">
+                        <p className="font-semibold text-[var(--pv2-ink-strong)]">Identidad de Marca y Logos</p>
+                        <p className="text-[var(--pv2-muted)] leading-relaxed">
+                            El isotipo oficial vive en <code className="pv2-mono text-[var(--pv2-ink)]">/logo.svg</code> y se renderiza siempre con <code className="pv2-mono">next/image</code>. No se imprime la marca &quot;PRAGMA&quot; como relleno repetido dentro de cada tarjeta de activo.
+                        </p>
                     </div>
                 </div>
+            </section>
 
-                <div className="rounded-2xl border border-white/5 bg-zinc-900/40 divide-y divide-white/5">
-                    {TYPOGRAPHY_SCALE.map((t, i) => (
-                        <div key={i} className="flex items-center justify-between px-5 py-4">
-                            <div className="flex items-center gap-5">
-                                <div className="w-10">{t.preview}</div>
-                                <span className="text-sm text-zinc-400">{t.label}</span>
-                            </div>
-                            <CopyButton value={t.value} label="CSS" />
+            {/* 6. Anti-patrones prohibidos */}
+            <section className="rounded-2xl border border-red-500/25 bg-red-950/10 p-6 space-y-4">
+                <div>
+                    <h2 className="pv2-heading text-base text-[var(--pv2-negative)]">
+                        6. Qué está explícitamente prohibido en PRAGMA
+                    </h2>
+                    <p className="text-xs text-[var(--pv2-muted)] mt-0.5">
+                        Cualquier PR o componente nuevo que incluya alguno de estos patrones debe corregirse antes de pasar a producción.
+                    </p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs">
+                    {FORBIDDEN_PATTERNS.map((item) => (
+                        <div key={item.rule} className="rounded-xl border border-white/[0.07] bg-black/35 p-4 space-y-1">
+                            <p className="font-semibold text-[var(--pv2-ink-strong)]">{item.rule}</p>
+                            <p className="text-[var(--pv2-muted)] leading-relaxed">{item.why}</p>
                         </div>
                     ))}
                 </div>
             </section>
-
-            {/* Spacing */}
-            <section id="spacing">
-                <SectionHeader icon={Grid3x3} title="Espaciado" description="Escala base de 4px. Copia el valor en px." />
-                <div className="rounded-2xl border border-white/5 bg-zinc-900/40 divide-y divide-white/5 px-5">
-                    {SPACING.map((s, i) => (
-                        <TokenRow key={i} label={s.label} value={s.value} preview={s.preview} />
-                    ))}
-                </div>
-            </section>
-
-            {/* Border Radius */}
-            <section id="radius">
-                <SectionHeader icon={Grid3x3} title="Border Radius" description="Escala de redondeo usada en todos los componentes." />
-                <div className="rounded-2xl border border-white/5 bg-zinc-900/40 divide-y divide-white/5 px-5">
-                    {RADII.map((r, i) => (
-                        <TokenRow key={i} label={r.label} value={r.value} preview={r.preview} />
-                    ))}
-                </div>
-            </section>
-
-            {/* Effects */}
-            <section id="effects">
-                <SectionHeader icon={Layers} title="Efectos & Tokens" description="Blur, sombras, bordes y overlays usados en la UI." />
-                <div className="rounded-2xl border border-white/5 bg-zinc-900/40 divide-y divide-white/5 px-5">
-                    {EFFECTS.map((e, i) => (
-                        <div key={i} className="flex items-center justify-between py-3">
-                            <span className="text-sm text-zinc-300">{e.label}</span>
-                            <CopyButton value={e.value} label="CSS" />
-                        </div>
-                    ))}
-                </div>
-            </section>
-
         </div>
-    );
+    )
 }

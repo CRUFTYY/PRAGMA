@@ -98,13 +98,19 @@ export const EXCHANGE_LIST = Object.values(EXCHANGES)
  *   BINGX:NCCOGOLD2USD-USDT → gold
  */
 export function extractCryptoBase(symbol: string): string {
-    let s = symbol.toUpperCase()
+    let s = symbol.trim().toUpperCase()
 
-    // Strip any known exchange prefix (BINANCE:, COINBASE:, BINGX:, etc.)
-    s = s.replace(/^[A-Z0-9]+:/, '')
+    // Strip any known exchange prefix (BINANCE:, COINBASE:, BINGX:, BYBIT:, OKX:, etc.)
+    s = s.replace(/^[A-Z0-9_-]+:/, '')
+
+    // Strip perpetual/futures suffixes (.P, -PERP, -SWAP, _UMCBL, PERP)
+    s = s.replace(/(\.P|-PERP|-SWAP|_UMCBL|_PERP|PERP)$/i, '')
+
+    // Normalize separators: spaces, slashes, underscores → hyphen
+    s = s.replace(/[\s/_]+/g, '-')
 
     // Kraken: XBT → BTC
-    s = s.replace(/^XBT(?=-|$|USDT|USD|EUR|BTC)/, 'BTC')
+    s = s.replace(/^XBT(?=-|$|USDT|USDC|USD|EUR|BTC)/, 'BTC')
 
     // BingX NCCO futures: NCCOGOLD2USD-USDT → GOLD
     if (s.startsWith('NCCO') || s.startsWith('NCFX')) {
@@ -116,7 +122,6 @@ export function extractCryptoBase(symbol: string): string {
             .replace(/^1/, '')
             .replace(/^724/, '')
             .replace(/^7241/, '')
-        // Normalise common aliases
         const aliases: Record<string, string> = {
             'NATURALGASE': 'gas', 'NATURALGAS': 'gas', 'NATGAS': 'gas',
             'OILBRENT': 'brent', 'OILWTI': 'wti', 'OIL': 'oil',
@@ -126,11 +131,14 @@ export function extractCryptoBase(symbol: string): string {
         return (aliases[s] ?? s).toLowerCase()
     }
 
-    // Strip hyphenated quote suffix: BTC-USD → BTC, PAXG-USDT → PAXG
+    // Strip hyphenated quote suffix: BTC-USD → BTC, PAXG-USDT → PAXG, BTC-USDT → BTC
     if (s.includes('-')) s = s.split('-')[0]
 
-    // Strip concatenated quote suffixes: BTCUSDT → BTC, BTCUSD → BTC
-    const quotes = ['USDT', 'USDC', 'BUSD', 'TUSD', 'USD', 'EUR', 'GBP', 'BTC', 'ETH', 'BNB']
+    // Strip 1000x meme futures prefix (1000PEPE → PEPE, 1000SHIB → SHIB)
+    s = s.replace(/^1000(?=[A-Z]{3,})/, '')
+
+    // Strip concatenated quote suffixes: BTCUSDT → BTC, ETHUSDC → ETH, BTCUSD → BTC
+    const quotes = ['USDT', 'USDC', 'FDUSD', 'BUSD', 'TUSD', 'DAI', 'USD', 'EUR', 'GBP', 'ARS', 'BRL', 'BTC', 'ETH', 'BNB']
     for (const q of quotes) {
         if (s.endsWith(q) && s.length > q.length) {
             s = s.slice(0, s.length - q.length)

@@ -1,7 +1,6 @@
 ﻿import { Metadata } from 'next'
 import Link from 'next/link'
-import { Calculator, GitCompare, TrendingUp, RefreshCw } from 'lucide-react'
-import { AmbientGlow } from '@/components/ui/ambient-glow'
+import { ArrowUpRight } from 'lucide-react'
 
 export const metadata: Metadata = {
     title: 'Herramientas Financieras Gratuitas — Calculadoras de Riesgo | PRAGMA.investments',
@@ -10,9 +9,12 @@ export const metadata: Metadata = {
         canonical: '/herramientas',
     },
     keywords: [
-        'calculadora de riesgo de inversión gratis', 'simulador de portafolio gratis',
-        'herramientas financieras gratuitas argentina', 'análisis cuantitativo inversiones',
-        'calculadora maximum drawdown', 'herramientas tracker portafolio',
+        'calculadora de riesgo de inversión gratis',
+        'simulador de portafolio gratis',
+        'herramientas financieras gratuitas argentina',
+        'análisis cuantitativo inversiones',
+        'calculadora maximum drawdown',
+        'herramientas tracker portafolio',
     ],
     openGraph: {
         title: 'Herramientas Financieras Gratuitas — PRAGMA.investments',
@@ -21,32 +23,40 @@ export const metadata: Metadata = {
     },
 }
 
-const herramientas = [
+const HERRAMIENTAS = [
     {
-        title: 'Calculadora de Riesgo de Portafolio',
         slug: 'calculadora-riesgo-portafolio',
-        description: 'Medí la volatilidad sistémica y el Maximum Drawdown potencial de tus inversiones actuales antes de que el mercado colapse.',
-        icon: <Calculator className="w-6 h-6" />,
+        category: 'Riesgo sistémico',
+        title: 'Calculadora de Riesgo de Portafolio',
+        description:
+            'Medí la volatilidad anualizada, concentración por clase y el Maximum Drawdown potencial de tu cartera antes de que el mercado corrija.',
+        outputLabel: 'Volatilidad · Drawdown · Concentración',
     },
     {
-        title: 'Calculadora de Arbitraje CEDEARs',
         slug: 'calculadora-arbitraje-cedears',
-        description: 'Compará el precio ARS de un CEDEAR con su precio teórico calculado desde el subyacente en USD y el CCL. Detectá primas y descuentos de forma instantánea.',
-        icon: <GitCompare className="w-6 h-6" />,
+        category: 'Mercado argentino',
+        title: 'Calculadora de Arbitraje CEDEARs',
+        description:
+            'Compará el precio en pesos de cualquier CEDEAR contra su valor teórico derivado del subyacente en Wall Street y el CCL vigente.',
+        outputLabel: 'CCL implícito · Prima / Descuento',
     },
     {
-        title: 'Calculadora de Tipo de Cambio Implícito',
         slug: 'calculadora-tipo-cambio-implicito',
-        description: 'Calculá el CCL implícito de cualquier activo con cotización dual (bonos, CEDEARs, cripto) y comparalo contra el MEP, CCL, Blue y Oficial.',
-        icon: <TrendingUp className="w-6 h-6" />,
+        category: 'Dólar y brechas',
+        title: 'Calculadora de Tipo de Cambio Implícito',
+        description:
+            'Obtené el dólar implícito de bonos, CEDEARs o activos con cotización dual y contrastalo contra MEP, CCL, Blue y Oficial.',
+        outputLabel: 'TC implícito · Brecha vs. MEP / CCL',
     },
     {
-        title: 'Calculadora de Rebalanceo de Portafolio',
         slug: 'calculadora-rebalanceo-portafolio',
-        description: 'Ingresá los valores actuales y tu allocación objetivo. Obtené los montos exactos de compra y venta para volver al equilibrio de tu estrategia.',
-        icon: <RefreshCw className="w-6 h-6" />,
+        category: 'Asignación de capital',
+        title: 'Calculadora de Rebalanceo de Portafolio',
+        description:
+            'Ingresá tus tenencias actuales y los pesos objetivo de tu estrategia para obtener los montos exactos de compra y venta.',
+        outputLabel: 'Órdenes exactas · Desvío por activo',
     },
-]
+] as const
 
 const toolsListSchema = {
     '@context': 'https://schema.org',
@@ -54,36 +64,13 @@ const toolsListSchema = {
     name: 'Herramientas Financieras Gratuitas — PRAGMA.investments',
     url: 'https://pragma.investments/herramientas',
     description: 'Calculadoras de riesgo y simuladores de portafolio gratuitos para inversores.',
-    hasPart: [
-        {
-            '@type': 'WebApplication',
-            name: 'Calculadora de Riesgo de Portafolio',
-            url: 'https://pragma.investments/herramientas/calculadora-riesgo-portafolio',
-            applicationCategory: 'FinanceApplication',
-            offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-        },
-        {
-            '@type': 'WebApplication',
-            name: 'Calculadora de Arbitraje CEDEARs',
-            url: 'https://pragma.investments/herramientas/calculadora-arbitraje-cedears',
-            applicationCategory: 'FinanceApplication',
-            offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-        },
-        {
-            '@type': 'WebApplication',
-            name: 'Calculadora de Tipo de Cambio Implícito',
-            url: 'https://pragma.investments/herramientas/calculadora-tipo-cambio-implicito',
-            applicationCategory: 'FinanceApplication',
-            offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-        },
-        {
-            '@type': 'WebApplication',
-            name: 'Calculadora de Rebalanceo de Portafolio',
-            url: 'https://pragma.investments/herramientas/calculadora-rebalanceo-portafolio',
-            applicationCategory: 'FinanceApplication',
-            offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-        },
-    ],
+    hasPart: HERRAMIENTAS.map((t) => ({
+        '@type': 'WebApplication',
+        name: t.title,
+        url: `https://pragma.investments/herramientas/${t.slug}`,
+        applicationCategory: 'FinanceApplication',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    })),
 }
 
 const breadcrumbSchema = {
@@ -97,45 +84,95 @@ const breadcrumbSchema = {
 
 export default function HerramientasIndex() {
     return (
-        <div className="min-h-screen text-white pt-24 pb-16 px-6 relative">
+        <div className="min-h-screen bg-[var(--pv2-bg)] text-[var(--pv2-ink)] pt-28 pb-24 px-5 sm:px-8">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(toolsListSchema) }} />
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
-            <AmbientGlow placement="top-right" size={600} />
-            <div className="max-w-4xl mx-auto relative z-10">
-                <div className="text-center mb-16">
-                    <h1 className="text-4xl md:text-5xl font-black tracking-tight mb-4">Herramientas Abiertas</h1>
-                    <p className="text-zinc-400 text-lg max-w-2xl mx-auto">
-                        Utiliza nuestros motores de cálculo de forma gratuita. Audita tus decisiones financieras sin necesidad de crear una cuenta.
-                    </p>
-                </div>
 
-                <p className="text-center text-zinc-500 text-sm mb-10 -mt-8">
-                    ¿Querés entender la teoría antes de usar la calculadora? Leé{' '}
-                    <Link href="/blog/como-calcular-maximum-drawdown" className="text-orange-400 hover:text-orange-300 underline underline-offset-2">
-                        qué es el Maximum Drawdown y cómo calcularlo
-                    </Link>.
-                </p>
+            <div className="max-w-5xl mx-auto space-y-14">
+                {/* Masthead editorial */}
+                <header className="border-b border-[var(--pv2-line)] pb-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+                    <div className="max-w-2xl space-y-4">
+                        <h1 className="pv2-editorial text-4xl sm:text-5xl text-[var(--pv2-ink-strong)] tracking-[-0.025em] leading-[1.06]">
+                            Herramientas cuantitativas abiertas
+                        </h1>
+                        <p className="text-base text-[var(--pv2-muted)] leading-relaxed">
+                            Motores de cálculo deterministas con precisión decimal para auditar arbitrajes, brechas cambiarias, riesgo y rebalanceo sin crear cuenta.
+                        </p>
+                    </div>
+                    <div className="text-xs text-[var(--pv2-muted)] lg:text-right shrink-0 space-y-1">
+                        <p className="pv2-mono text-[var(--pv2-champagne)]">4 calculadoras · Sin registro</p>
+                        <p>
+                            Guía recomendada:{' '}
+                            <Link
+                                href="/blog/como-calcular-maximum-drawdown"
+                                className="text-[var(--pv2-ink-strong)] hover:text-[var(--pv2-accent)] underline underline-offset-4 transition-colors"
+                            >
+                                cómo calcular el Maximum Drawdown
+                            </Link>
+                        </p>
+                    </div>
+                </header>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {herramientas.map((tool) => (
-                        <Link href={`/herramientas/${tool.slug}`} key={tool.slug} className="block group">
-                            <article className="h-full border border-zinc-800 rounded-2xl bg-zinc-950/50 p-6 hover:bg-zinc-900/50 hover:border-orange-500/30 transition duration-300 flex flex-col">
-                                <div className="w-12 h-12 rounded-xl bg-orange-500/10 border border-orange-500/20 flex items-center justify-center text-orange-500 mb-6 group-hover:scale-110 transition-transform">
-                                    {tool.icon}
+                {/* Grilla arquitectónica 2×2 */}
+                <section aria-label="Listado de calculadoras" className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    {HERRAMIENTAS.map((tool) => (
+                        <Link
+                            href={`/herramientas/${tool.slug}`}
+                            key={tool.slug}
+                            className="pv2-dash-panel group p-6 sm:p-7 flex flex-col justify-between gap-8 hover:border-white/[0.18] transition-colors"
+                        >
+                            <div className="space-y-4">
+                                <div className="flex items-center justify-between gap-3">
+                                    <span className="pv2-mono text-[11px] uppercase tracking-[0.12em] text-[var(--pv2-champagne)]">
+                                        {tool.category}
+                                    </span>
+                                    <ArrowUpRight
+                                        className="w-4 h-4 text-[var(--pv2-faint)] group-hover:text-[var(--pv2-ink-strong)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
+                                        aria-hidden="true"
+                                    />
                                 </div>
-                                <h2 className="text-xl font-bold text-zinc-100 group-hover:text-white mb-3">{tool.title}</h2>
-                                <p className="text-zinc-400 text-sm leading-relaxed flex-1">
+
+                                <h2 className="pv2-editorial text-2xl text-[var(--pv2-ink-strong)] leading-snug">
+                                    {tool.title}
+                                </h2>
+
+                                <p className="text-sm text-[var(--pv2-muted)] leading-relaxed">
                                     {tool.description}
                                 </p>
-                                <div className="mt-6 flex items-center text-sm font-medium text-orange-400 group-hover:text-orange-300">
-                                    Abrir herramienta <span className="ml-2 transition-transform group-hover:translate-x-1">→</span>
-                                </div>
-                            </article>
+                            </div>
+
+                            <div className="pt-4 border-t border-[var(--pv2-line)] flex items-center justify-between gap-3 text-xs">
+                                <span className="pv2-mono text-[11px] text-[var(--pv2-faint)] truncate">
+                                    {tool.outputLabel}
+                                </span>
+                                <span className="font-medium text-[var(--pv2-accent)] shrink-0">
+                                    Abrir
+                                </span>
+                            </div>
                         </Link>
                     ))}
-                </div>
+                </section>
+
+                {/* Cierre hacia demo / plataforma completa */}
+                <aside className="pv2-dash-stage p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                    <div className="space-y-1.5 max-w-xl">
+                        <h2 className="pv2-heading text-lg text-[var(--pv2-ink-strong)]">
+                            ¿Preferís auditar tu cartera completa en un solo panel?
+                        </h2>
+                        <p className="text-sm text-[var(--pv2-muted)]">
+                            Consolidá CEDEARs, bonos soberanos, cripto y liquidez con precios en vivo y bitácora de tesis obligatoria.
+                        </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-3 shrink-0">
+                        <Link href="/dashmock" className="pv2-btn-secondary px-4 py-2.5 rounded-xl text-xs font-semibold">
+                            Probar demo
+                        </Link>
+                        <Link href="/auth" className="pv2-btn-white px-4 py-2.5 rounded-xl text-xs font-semibold">
+                            Crear cuenta gratis
+                        </Link>
+                    </div>
+                </aside>
             </div>
         </div>
     )
 }
-
