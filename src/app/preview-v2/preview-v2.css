@@ -1047,6 +1047,142 @@
   animation: pv2ViewEnter 180ms var(--pv2-ease-out) both;
 }
 
+/* ═══════════════════════════════════════════════════════════════════
+   SCROLL-DRIVEN CSS ANIMATIONS (compositor nativo, estilo tailwind-animations)
+   Escrubing físico vinculado al scroll/viewport sin librerías extra.
+   En navegadores sin soporte o con data-perf="lite", queda estático y visible.
+   ═══════════════════════════════════════════════════════════════════ */
+@keyframes pv2SdProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes pv2SdParallax {
+  from {
+    transform: translate3d(0, -6%, 0) scale(1.1);
+  }
+  to {
+    transform: translate3d(0, 6%, 0) scale(1.03);
+  }
+}
+
+@keyframes pv2SdCurtainFrame {
+  from {
+    clip-path: inset(4% 0 0 0 round 22px);
+    transform: translate3d(0, 18px, 0) scale(0.97);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 22px);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes pv2SdHeadline {
+  from {
+    opacity: 0.78;
+    transform: translate3d(0, 20px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes pv2SdCardRise {
+  from {
+    transform: translate3d(0, 24px, 0) scale(0.982);
+  }
+  to {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes pv2SdSvgScrub {
+  from {
+    stroke-dashoffset: 320;
+    opacity: 0.45;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes pv2SdBarScrub {
+  from {
+    transform: scaleX(0.15);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    :root:not([data-perf='lite']) .pv2-sd-progress {
+      transform-origin: 0% 50%;
+      animation: pv2SdProgress linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    :root:not([data-perf='lite']) .pv2-sd-parallax {
+      animation: pv2SdParallax linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+
+    :root:not([data-perf='lite']) .pv2-sd-curtain-frame {
+      animation: pv2SdCurtainFrame linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+
+    :root:not([data-perf='lite']) .pv2-sd-headline {
+      animation: pv2SdHeadline linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 26%;
+    }
+
+    :root:not([data-perf='lite']) .pv2-sd-card-rise {
+      animation: pv2SdCardRise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 26%;
+    }
+
+    :root:not([data-perf='lite']) .pv2-sd-stagger-1 {
+      animation-range: entry 0% cover 24%;
+    }
+
+    :root:not([data-perf='lite']) .pv2-sd-stagger-2 {
+      animation-range: entry 6% cover 30%;
+    }
+
+    :root:not([data-perf='lite']) .pv2-sd-stagger-3 {
+      animation-range: entry 12% cover 36%;
+    }
+
+    :root:not([data-perf='lite']) .pv2-sd-svg-scrub {
+      stroke-dasharray: 320;
+      animation: pv2SdSvgScrub linear both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 42%;
+    }
+
+    :root:not([data-perf='lite']) .pv2-sd-bar-scrub {
+      transform-origin: left center;
+      animation: pv2SdBarScrub linear both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 42%;
+    }
+  }
+}
+
 [data-perf='lite'] .pv2-ticker-track,
 [data-perf='lite'] .pv2-dial-spin,
 [data-perf='lite'] .pv2-dial-spin-reverse,
@@ -1055,7 +1191,14 @@
 [data-perf='lite'] .pv2-bar-grow-y,
 [data-perf='lite'] .pv2-hero-settle,
 [data-perf='lite'] .pv2-headline-glide,
-[data-perf='lite'] .pv2-curtain-bar {
+[data-perf='lite'] .pv2-curtain-bar,
+[data-perf='lite'] .pv2-sd-progress,
+[data-perf='lite'] .pv2-sd-parallax,
+[data-perf='lite'] .pv2-sd-curtain-frame,
+[data-perf='lite'] .pv2-sd-headline,
+[data-perf='lite'] .pv2-sd-card-rise,
+[data-perf='lite'] .pv2-sd-svg-scrub,
+[data-perf='lite'] .pv2-sd-bar-scrub {
   animation: none !important;
 }
 
