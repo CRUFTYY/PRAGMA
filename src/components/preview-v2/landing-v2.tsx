@@ -799,21 +799,26 @@ export default function LandingV2({ pricing, liveMarket, footer }: LandingV2Prop
                             aria-expanded={menuOpen}
                             aria-controls="pv2-push-drawer"
                             aria-label={menuOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'}
-                            className={`min-h-[40px] sm:min-h-0 px-3.5 py-2 rounded-full border text-xs font-medium inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer transition-[background-color,border-color,color,transform] duration-200 active:scale-[0.97] text-[var(--pv2-ink-strong)] ${
+                            className={`min-h-[40px] sm:min-h-0 px-3.5 py-2 rounded-full border text-xs font-medium inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer transition-[background-color,border-color,color,transform] duration-150 ease-[var(--pv2-ease-out)] active:scale-[0.96] text-[var(--pv2-ink-strong)] ${
                                 menuOpen
-                                    ? 'border-white/[0.26] bg-white/[0.1] hover:bg-white/[0.14]'
+                                    ? 'border-[var(--pv2-champagne-border)] bg-[var(--pv2-champagne-soft)] hover:bg-[rgba(214,190,146,0.18)]'
                                     : 'border-white/[0.14] bg-white/[0.04] hover:bg-white/[0.09] hover:border-white/[0.22]'
                             }`}
                         >
-                            <span>{menuOpen ? 'Cerrar' : 'Menú'}</span>
+                            <span aria-hidden="true" className="pv2-menu-label-viewport">
+                                <span data-open={menuOpen ? 'true' : 'false'} className="pv2-menu-label-stack">
+                                    <span className="h-[1.25em] leading-[1.25em] inline-flex items-center justify-center">Menú</span>
+                                    <span className="h-[1.25em] leading-[1.25em] inline-flex items-center justify-center">Cerrar</span>
+                                </span>
+                            </span>
                             <span aria-hidden="true" className="relative w-3 h-3 inline-flex items-center justify-center shrink-0">
                                 <span
-                                    className={`absolute w-3 h-[1.5px] rounded-full bg-current transition-transform duration-200 ease-[var(--pv2-ease-out)] ${
+                                    className={`absolute w-3 h-[1.5px] rounded-full bg-current transition-transform duration-[240ms] ease-[var(--pv2-ease-back)] ${
                                         menuOpen ? 'translate-y-0 rotate-45' : '-translate-y-[2.5px]'
                                     }`}
                                 />
                                 <span
-                                    className={`absolute w-3 h-[1.5px] rounded-full bg-current transition-transform duration-200 ease-[var(--pv2-ease-out)] ${
+                                    className={`absolute w-3 h-[1.5px] rounded-full bg-current transition-transform duration-[240ms] ease-[var(--pv2-ease-back)] ${
                                         menuOpen ? 'translate-y-0 -rotate-45' : 'translate-y-[2.5px]'
                                     }`}
                                 />
@@ -837,6 +842,8 @@ export default function LandingV2({ pricing, liveMarket, footer }: LandingV2Prop
 
             <div
                 inert={menuOpen || undefined}
+                data-push-active={drawerRendered ? 'true' : undefined}
+                data-pushed={drawerRendered && drawerExpanded ? 'true' : 'false'}
                 onTransitionEnd={(e) => {
                     if (!menuOpen && e.target === e.currentTarget && e.propertyName === 'transform') {
                         if (closeTimerRef.current !== null) {
@@ -848,11 +855,9 @@ export default function LandingV2({ pricing, liveMarket, footer }: LandingV2Prop
                 }}
                 style={
                     drawerRendered
-                        ? {
-                              transform: drawerExpanded
-                                  ? `translate3d(0, ${drawerHeight}px, 0)`
-                                  : 'translate3d(0, 0, 0)',
-                          }
+                        ? ({
+                              '--pv2-push-y': `${drawerHeight}px`,
+                          } as React.CSSProperties)
                         : undefined
                 }
                 className="pv2-push-stage relative z-10 bg-[var(--pv2-bg)]"
