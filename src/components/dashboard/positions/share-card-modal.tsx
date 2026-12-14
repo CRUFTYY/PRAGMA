@@ -5,12 +5,19 @@ import { m, AnimatePresence } from 'framer-motion'
 import { transitions } from '@/lib/motion'
 import { X, Loader2, Check, Download, Copy } from 'lucide-react'
 import { SerializedAssetPosition } from '@/lib/finance'
-import { ShareCard, CardVariant, computePositionShareMetrics } from './share-card'
+import {
+    ShareCard,
+    CardVariant,
+    CardTheme,
+    SHARE_CARD_THEMES,
+    computePositionShareMetrics,
+} from './share-card'
 import { cleanSymbol } from '@/lib/utils'
 import { useDialogA11y } from '@/hooks/use-dialog-a11y'
 
 const CARD_W = 520
 const CARD_H = 340
+const THEME_STORAGE_KEY = 'pragma_share_card_theme'
 
 const VARIANT_OPTIONS: Array<{ id: CardVariant; label: string; hint: string }> = [
     {
@@ -29,6 +36,89 @@ const VARIANT_OPTIONS: Array<{ id: CardVariant; label: string; hint: string }> =
         hint: 'Incluye resultado nominal en dólares, precios y apalancamiento.',
     },
 ]
+
+let fontEmbedCssPromise: Promise<string> | null = null
+
+async function blobToDataUrl(blob: Blob): Promise<string> {
+    return new Promise<string>((resolve) => {
+        const reader = new FileReader()
+        reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '')
+        reader.onerror = () => resolve('')
+        reader.readAsDataURL(blob)
+    })
+}
+
+async function getSameOriginFontEmbedCSS(): Promise<string> {
+    if (typeof window === 'undefined') return ''
+    if (fontEmbedCssPromise) return fontEmbedCssPromise
+
+    fontEmbedCssPromise = (async () => {
+        try {
+            if (document.fonts?.ready) await document.fonts.ready
+
+            const fontRules: string[] = []
+            const urlMap = new Map<string, string>()
+
+            for (const sheet of Array.from(document.styleSheets)) {
+                let rules: CSSRuleList
+                try {
+                    rules = sheet.cssRules
+                } catch {
+                    continue
+                }
+                for (const rule of Array.from(rules)) {
+                    if (rule.type !== CSSRule.FONT_FACE_RULE) continue
+                    const cssText = rule.cssText
+                    if (!cssText.includes('/_next/static/media/') && !cssText.includes(window.location.origin)) {
+                        continue
+                    }
+                    fontRules.push(cssText)
+                    const matches = cssText.matchAll(/url\(["']?([^"')]+)["']?\)/g)
+                    for (const match of matches) {
+                        const rawUrl = match[1]
+                        if (rawUrl && !rawUrl.startsWith('data:') && !urlMap.has(rawUrl)) {
+                            const absUrl = rawUrl.startsWith('http')
+                                ? rawUrl
+                                : new URL(rawUrl, window.location.origin).toString()
+                            if (absUrl.startsWith(window.location.origin)) {
+                                urlMap.set(rawUrl, absUrl)
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (fontRules.length === 0 || urlMap.size === 0) return ''
+
+            const dataUrls = new Map<string, string>()
+            await Promise.all(
+                Array.from(urlMap.entries()).map(async ([rawUrl, absUrl]) => {
+                    try {
+                        const res = await fetch(absUrl)
+                        if (!res.ok) return
+                        const dataUrl = await blobToDataUrl(await res.blob())
+                        if (dataUrl) dataUrls.set(rawUrl, dataUrl)
+                    } catch {
+                        // Skip individual unreachable font asset
+                    }
+                }),
+            )
+
+            return fontRules
+                .map((ruleText) =>
+                    ruleText.replace(/url\(["']?([^"')]+)["']?\)/g, (full, u: string) => {
+                        const inlined = dataUrls.get(u)
+                        return inlined ? `url("${inlined}")` : full
+                    }),
+                )
+                .join('\n')
+        } catch {
+            return ''
+        }
+    })()
+
+    return fontEmbedCssPromise
+}
 
 function dataUrlToBlob(dataUrl: string): Blob {
     const [header, base64] = dataUrl.split(',')
@@ -52,6 +142,7 @@ interface Props {
 
 export function ShareCardModal({ isOpen, onClose, position, isHistorical, userName }: Props) {
     const [variant, setVariant] = useState<CardVariant>('discreto')
+    const [theme, setTheme] = useState<CardTheme>('cordillera')
     const [showLogo, setShowLogo] = useState(true)
     const [dlState, setDlState] = useState<'idle' | 'loading' | 'done'>('idle')
     const [cpState, setCpState] = useState<'idle' | 'loading' | 'done' | 'error'>('idle')
@@ -59,6 +150,26 @@ export function ShareCardModal({ isOpen, onClose, position, isHistorical, userNa
 
     const captureRef = useRef<HTMLDivElement>(null)
     const previewContainerRef = useRef<HTMLDivElement>(null)
+
+    useEffect(() => {
+        try {
+            const saved = localStorage.getItem(THEME_STORAGE_KEY)
+            if (saved === 'cordillera' || saved === 'cristal' || saved === 'relieve') {
+                setTheme(saved)
+            }
+        } catch {
+            // Storage unavailable
+        }
+    }, [])
+
+    const handleSelectTheme = useCallback((next: CardTheme) => {
+        setTheme(next)
+        try {
+            localStorage.setItem(THEME_STORAGE_KEY, next)
+        } catch {
+            // Ignore storage errors
+        }
+    }, [])
 
     useEffect(() => {
         if (!isOpen) return
@@ -81,17 +192,20 @@ export function ShareCardModal({ isOpen, onClose, position, isHistorical, userNa
         const el = captureRef.current
         if (!el) return null
 
-        const { toPng } = await import('html-to-image')
+        const [{ toPng }, fontEmbedCSS] = await Promise.all([
+            import('html-to-image'),
+            getSameOriginFontEmbedCSS(),
+        ])
         await new Promise((r) => setTimeout(r, 150))
 
         const dataUrl = await toPng(el, {
             pixelRatio: 2,
             cacheBust: true,
             skipAutoScale: true,
-            backgroundColor: '#090c0b',
+            backgroundColor: '#080a09',
             width: CARD_W,
             height: CARD_H,
-            fontEmbedCSS: '',
+            fontEmbedCSS,
         })
         return dataUrlToBlob(dataUrl)
     }, [])
@@ -103,7 +217,7 @@ export function ShareCardModal({ isOpen, onClose, position, isHistorical, userNa
             const blob = await capture()
             if (!blob) throw new Error('capture returned null')
             const sym = cleanSymbol(position.symbol)
-            const name = `pragma_${sym}_${variant}_${Date.now()}.png`
+            const name = `pragma_${sym}_${theme}_${variant}_${Date.now()}.png`
             const url = URL.createObjectURL(blob)
             const a = Object.assign(document.createElement('a'), { href: url, download: name })
             document.body.appendChild(a)
@@ -115,7 +229,7 @@ export function ShareCardModal({ isOpen, onClose, position, isHistorical, userNa
         } catch {
             setDlState('idle')
         }
-    }, [capture, dlState, position.symbol, variant])
+    }, [capture, dlState, position.symbol, theme, variant])
 
     const handleCopy = useCallback(async () => {
         if (cpState === 'loading') return
@@ -150,7 +264,10 @@ export function ShareCardModal({ isOpen, onClose, position, isHistorical, userNa
                 if (blob) {
                     const sym = cleanSymbol(position.symbol)
                     const url = URL.createObjectURL(blob)
-                    const a = Object.assign(document.createElement('a'), { href: url, download: `pragma_${sym}.png` })
+                    const a = Object.assign(document.createElement('a'), {
+                        href: url,
+                        download: `pragma_${sym}_${theme}.png`,
+                    })
                     document.body.appendChild(a)
                     a.click()
                     document.body.removeChild(a)
@@ -172,10 +289,10 @@ export function ShareCardModal({ isOpen, onClose, position, isHistorical, userNa
             }
             window.open(urls[platform], '_blank', 'noopener,noreferrer')
         },
-        [capture, position, isHistorical],
+        [capture, position, isHistorical, theme],
     )
 
-    const sharedCardProps = { position, isHistorical, variant, userName, showLogo }
+    const sharedCardProps = { position, isHistorical, variant, theme, userName, showLogo }
     const dialogRef = useDialogA11y<HTMLDivElement>(isOpen, onClose)
     const activeMeta = VARIANT_OPTIONS.find((opt) => opt.id === variant) ?? VARIANT_OPTIONS[0]
     const previewScale = Math.min(1, previewWidth / CARD_W)
@@ -210,7 +327,7 @@ export function ShareCardModal({ isOpen, onClose, position, isHistorical, userNa
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.95, y: 12 }}
                         transition={transitions.base}
-                        className="fixed inset-0 z-50 flex items-center justify-center p-4"
+                        className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4"
                         onClick={onClose}
                         ref={dialogRef}
                         role="dialog"
@@ -219,7 +336,7 @@ export function ShareCardModal({ isOpen, onClose, position, isHistorical, userNa
                     >
                         <div
                             onClick={(e) => e.stopPropagation()}
-                            className="relative w-full max-w-[530px] bg-[#0d100f] border border-[var(--pv2-line-strong)] rounded-2xl shadow-[0_32px_96px_rgba(0,0,0,0.88)] overflow-hidden p-5 sm:p-6 space-y-5"
+                            className="relative w-full max-w-[540px] max-h-[92vh] overflow-y-auto bg-[#0d100f] border border-[var(--pv2-line-strong)] rounded-2xl shadow-[0_32px_96px_rgba(0,0,0,0.88)] p-4 sm:p-6 space-y-4"
                         >
                             {/* Header */}
                             <div className="flex items-start justify-between gap-3">
@@ -240,7 +357,7 @@ export function ShareCardModal({ isOpen, onClose, position, isHistorical, userNa
                                 </button>
                             </div>
 
-                            {/* Preview escalado adaptable sin recortes */}
+                            {/* Preview escalado adaptable */}
                             <div ref={previewContainerRef} className="w-full flex justify-center">
                                 <div
                                     className="overflow-hidden rounded-[16px] shadow-[0_18px_48px_rgba(0,0,0,0.65)]"
@@ -259,7 +376,56 @@ export function ShareCardModal({ isOpen, onClose, position, isHistorical, userNa
                                 </div>
                             </div>
 
-                            {/* Controles: 3 modos de privacidad + Logo */}
+                            {/* Selector de edición artística */}
+                            <div className="space-y-1.5">
+                                <span className="block text-[11px] font-medium text-[var(--pv2-faint)]">
+                                    Edición visual
+                                </span>
+                                <div className="grid grid-cols-3 gap-2">
+                                    {SHARE_CARD_THEMES.map((item) => {
+                                        const active = theme === item.id
+                                        return (
+                                            <button
+                                                key={item.id}
+                                                id={`share-theme-${item.id}`}
+                                                type="button"
+                                                aria-pressed={active}
+                                                onClick={() => handleSelectTheme(item.id)}
+                                                className={`group flex items-center gap-2.5 p-2 rounded-xl border text-left transition-colors cursor-pointer ${
+                                                    active
+                                                        ? 'border-[var(--pv2-champagne-border)] bg-[var(--pv2-champagne-soft)]'
+                                                        : 'border-[var(--pv2-line)] bg-black/40 hover:border-white/20'
+                                                }`}
+                                            >
+                                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                                <img
+                                                    src={item.previewSrc}
+                                                    alt=""
+                                                    width={34}
+                                                    height={22}
+                                                    className="w-[34px] h-[22px] rounded object-cover shrink-0 border border-white/15"
+                                                />
+                                                <div className="min-w-0">
+                                                    <div
+                                                        className={`text-xs font-semibold truncate ${
+                                                            active
+                                                                ? 'text-[var(--pv2-ink-strong)]'
+                                                                : 'text-[var(--pv2-ink)]'
+                                                        }`}
+                                                    >
+                                                        {item.label}
+                                                    </div>
+                                                    <div className="text-[10px] text-[var(--pv2-faint)] truncate hidden sm:block">
+                                                        {item.subtitle}
+                                                    </div>
+                                                </div>
+                                            </button>
+                                        )
+                                    })}
+                                </div>
+                            </div>
+
+                            {/* Controles: Privacidad + Logo */}
                             <div className="flex flex-wrap items-center justify-between gap-3">
                                 <div className="inline-flex flex-wrap rounded-xl bg-black/50 p-1 border border-[var(--pv2-line)] gap-0.5">
                                     {VARIANT_OPTIONS.map((opt) => (

@@ -5,12 +5,41 @@ import { SerializedAssetPosition, formatCurrency, formatPrice } from '@/lib/fina
 import { cleanSymbol } from '@/lib/utils'
 
 export type CardVariant = 'discreto' | 'roi' | 'ganancia'
+export type CardTheme = 'cordillera' | 'cristal' | 'relieve'
+
+export const SHARE_CARD_THEMES: ReadonlyArray<{
+    id: CardTheme
+    label: string
+    subtitle: string
+    previewSrc: string
+}> = [
+    {
+        id: 'cordillera',
+        label: 'Cordillera',
+        subtitle: 'Eclipse andino anamórfico',
+        previewSrc: '/share-cards/cordillera-pos.jpg',
+    },
+    {
+        id: 'cristal',
+        label: 'Cristal',
+        subtitle: 'Vidrio acanalado y luz líquida',
+        previewSrc: '/share-cards/cristal-pos.jpg',
+    },
+    {
+        id: 'relieve',
+        label: 'Relieve',
+        subtitle: 'Obsidiana esculpida y vetas',
+        previewSrc: '/share-cards/relieve-pos.jpg',
+    },
+]
 
 const QR_URL = 'https://pragma.investments/pricing?ref=PRAGMAUP10'
 const COUPON = 'PRAGMAUP10'
 const W = 520
 const H = 340
-const SANS_STACK = "'Inter', 'Segoe UI', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, sans-serif"
+
+const SANS_STACK = "var(--font-pv2-sans), 'Inter', -apple-system, BlinkMacSystemFont, sans-serif"
+const SERIF_STACK = "var(--font-pv2-editorial), 'Lora', Georgia, serif"
 
 const TYPE_LABELS: Record<string, string> = {
     CRYPTO: 'CRIPTO',
@@ -20,6 +49,8 @@ const TYPE_LABELS: Record<string, string> = {
     FIAT: 'FIAT',
     FUND: 'FONDO',
 }
+
+const dataUrlCache = new Map<string, string>()
 
 export interface ComputedPositionShareMetrics {
     pnl: number
@@ -76,60 +107,42 @@ export function computePositionShareMetrics(
 }
 
 async function fetchAsDataUrl(url: string): Promise<string | null> {
+    const cached = dataUrlCache.get(url)
+    if (cached) return cached
     try {
         const res = await fetch(url)
         if (!res.ok) return null
         const blob = await res.blob()
-        return new Promise<string>((resolve) => {
+        const result = await new Promise<string>((resolve) => {
             const reader = new FileReader()
             reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '')
             reader.onerror = () => resolve('')
             reader.readAsDataURL(blob)
         })
+        if (result) dataUrlCache.set(url, result)
+        return result || null
     } catch {
         return null
     }
 }
 
-function usePragmaLogoDataUrl(): string {
-    const [src, setSrc] = useState('/logo.svg')
-    useEffect(() => {
-        fetch('/logo.svg')
-            .then((r) => r.text())
-            .then((svg) => setSrc('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)))
-            .catch(() => {})
-    }, [])
-    return src
-}
+function useCachedDataUrl(url: string): string | null {
+    const [fetched, setFetched] = useState<{ url: string; data: string } | null>(null)
+    const cached = dataUrlCache.get(url)
 
-function useMetallicTextureDataUrl(): string | null {
-    const [src, setSrc] = useState<string | null>(null)
     useEffect(() => {
+        if (dataUrlCache.has(url)) return
         let alive = true
-        fetchAsDataUrl('/preview-v2/metallic-card-texture.jpg').then((d) => {
-            if (alive && d) setSrc(d)
+        fetchAsDataUrl(url).then((d) => {
+            if (alive && d) setFetched({ url, data: d })
         })
         return () => {
             alive = false
         }
-    }, [])
-    return src
-}
+    }, [url])
 
-function useAssetLogoDataUrl(symbol: string, type: string): string | null {
-    const [src, setSrc] = useState<string | null>(null)
-    useEffect(() => {
-        let alive = true
-        fetchAsDataUrl(`/api/asset-logo?symbol=${encodeURIComponent(symbol)}&type=${encodeURIComponent(type)}`).then(
-            (d) => {
-                if (alive && d) setSrc(d)
-            },
-        )
-        return () => {
-            alive = false
-        }
-    }, [symbol, type])
-    return src
+    if (cached) return cached
+    return fetched && fetched.url === url ? fetched.data : null
 }
 
 function useQR(url: string): string | null {
@@ -141,7 +154,7 @@ function useQR(url: string): string | null {
                 QR.toDataURL(url, {
                     width: 88,
                     margin: 0,
-                    color: { dark: '#eef2ef', light: '#00000000' },
+                    color: { dark: '#edf2ee', light: '#00000000' },
                     errorCorrectionLevel: 'M',
                 }),
             )
@@ -156,88 +169,65 @@ function useQR(url: string): string | null {
     return src
 }
 
-function buildDialArcPath(cx: number, cy: number, r: number, startDeg: number, sweepDeg: number): string {
-    const toRad = (deg: number) => ((deg - 90) * Math.PI) / 180
-    const endDeg = startDeg + sweepDeg
-    const sx = cx + r * Math.cos(toRad(startDeg))
-    const sy = cy + r * Math.sin(toRad(startDeg))
-    const ex = cx + r * Math.cos(toRad(endDeg))
-    const ey = cy + r * Math.sin(toRad(endDeg))
-    const largeArc = sweepDeg > 180 ? 1 : 0
-    return `M ${sx.toFixed(2)} ${sy.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${ex.toFixed(2)} ${ey.toFixed(2)}`
-}
-
 export interface ShareCardProps {
     position: SerializedAssetPosition
     isHistorical: boolean
     variant: CardVariant
+    theme?: CardTheme
     userName: string
     showLogo?: boolean
     noBorderRadius?: boolean
 }
 
 export const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(function ShareCard(
-    { position, isHistorical, variant, userName, showLogo = true, noBorderRadius = false },
+    { position, isHistorical, variant, theme = 'cordillera', userName, showLogo = true, noBorderRadius = false },
     ref,
 ) {
-    const qr = useQR(QR_URL)
-    const pragmaLogo = usePragmaLogoDataUrl()
-    const metallicTexture = useMetallicTextureDataUrl()
-    const assetLogo = useAssetLogoDataUrl(position.symbol, position.type)
-
     const { pnl, pnlPct, isPos, entryPrice, exitOrCurrentPrice, leverage, direction } = useMemo(
         () => computePositionShareMetrics(position, isHistorical),
         [position, isHistorical],
     )
 
-    const stampDate = useMemo(
-        () =>
-            new Intl.DateTimeFormat('es-AR', {
-                day: '2-digit',
-                month: 'short',
-                year: 'numeric',
-            })
-                .format(new Date())
-                .replace(/\./g, '')
-                .toUpperCase(),
-        [],
+    const backdropUrl = `/share-cards/${theme}-${isPos ? 'pos' : 'neg'}.jpg`
+    const backdropDataUrl = useCachedDataUrl(backdropUrl) ?? backdropUrl
+    const pragmaLogo = useCachedDataUrl('/logo.svg') ?? '/logo.svg'
+    const assetLogo = useCachedDataUrl(
+        `/api/asset-logo?symbol=${encodeURIComponent(position.symbol)}&type=${encodeURIComponent(position.type)}`,
     )
+    const qr = useQR(QR_URL)
 
     const typeLabel = TYPE_LABELS[position.type] || position.type
     const symbol = cleanSymbol(position.symbol)
 
-    // Paleta calibrada Obsidian Titanium
     const accent = isPos ? '#4ade80' : '#f87171'
-    const champagne = '#d6be92'
-    const polarityTint = isPos ? 'rgba(74, 222, 128, 0.10)' : 'rgba(248, 113, 113, 0.10)'
-    const signedPctText = `${isPos ? '+' : ''}${pnlPct.toFixed(2).replace('.', ',')}%`
-    const heroText = variant === 'ganancia' ? `${isPos ? '+' : ''}${formatCurrency(pnl)}` : signedPctText
-    const heroFontSize = heroText.length > 10 ? 42 : heroText.length > 8 ? 48 : 56
+    const metalAccent = isPos ? '#d6be92' : '#d8a39b'
+    const heroInk = isPos ? '#f2f7f4' : '#fde8e8'
+
+    const absPctStr = Math.abs(pnlPct).toFixed(2).replace('.', ',')
+    const pctFull = `${isPos ? '+' : '-'}${absPctStr}%`
+    const absUsdStr = formatCurrency(Math.abs(pnl))
+    const heroFullText = variant === 'ganancia' ? `${isPos ? '+' : '-'}${absUsdStr}` : pctFull
+    const heroFontSize = heroFullText.length > 10 ? 40 : heroFullText.length > 8 ? 48 : 54
 
     const heroEyebrow =
         variant === 'discreto'
-            ? 'RETORNO AUDITADO · SIN MONTOS'
+            ? 'RETORNO AUDITADO · MODO DISCRETO'
             : variant === 'roi'
               ? 'RETORNO PORCENTUAL'
               : isHistorical
                 ? 'RESULTADO REALIZADO'
                 : 'RESULTADO FLOTANTE'
 
-    // Geometría de arco horológico proporcional al retorno (28° a 220°)
-    const arcSweep = Math.min(220, Math.max(28, 28 + Math.min(Math.abs(pnlPct), 150) * 1.28))
-    const activeArcPath = buildDialArcPath(110, 110, 74, -125, arcSweep)
-    const trackArcPath = buildDialArcPath(110, 110, 74, -125, 250)
-
     const metrics: Array<{ label: string; value: string; tone?: string }> =
         variant === 'discreto'
             ? [
                   { label: 'Entrada', value: entryPrice > 0 ? formatPrice(entryPrice) : '—' },
-                  { label: 'Apalancamiento', value: leverage, tone: champagne },
+                  { label: 'Apalancamiento', value: leverage, tone: metalAccent },
                   { label: 'Dirección', value: direction, tone: accent },
               ]
             : variant === 'roi'
               ? [
-                    { label: 'Apalancamiento', value: leverage, tone: champagne },
+                    { label: 'Apalancamiento', value: leverage, tone: metalAccent },
                     { label: 'Dirección', value: direction, tone: accent },
                     { label: 'Estado', value: isHistorical ? 'Cerrada' : 'Activa' },
                 ]
@@ -247,11 +237,28 @@ export const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(function Sha
                         label: isHistorical ? 'Salida' : 'Actual',
                         value: exitOrCurrentPrice > 0 ? formatPrice(exitOrCurrentPrice) : '—',
                     },
-                    { label: 'Apalancamiento', value: leverage, tone: champagne },
+                    { label: 'Apalancamiento', value: leverage, tone: metalAccent },
                 ]
 
     const outerRadius = noBorderRadius ? 0 : 18
-    const innerRadius = noBorderRadius ? 4 : 12
+    const outerBorder =
+        theme === 'cordillera'
+            ? isPos
+                ? '1px solid rgba(214, 190, 146, 0.44)'
+                : '1px solid rgba(216, 130, 130, 0.38)'
+            : theme === 'cristal'
+              ? '1px solid rgba(255, 255, 255, 0.22)'
+              : '1px solid rgba(255, 255, 255, 0.14)'
+
+    const headerBorder =
+        theme === 'relieve' ? '1px solid rgba(255, 255, 255, 0.06)' : '1px solid rgba(255, 255, 255, 0.09)'
+
+    const leftContrastScrim =
+        theme === 'cristal'
+            ? 'linear-gradient(90deg, rgba(6, 9, 8, 0.56) 0%, rgba(6, 9, 8, 0.26) 48%, rgba(6, 9, 8, 0.04) 76%, transparent 100%)'
+            : theme === 'cordillera'
+              ? 'linear-gradient(125deg, rgba(5, 8, 7, 0.42) 0%, rgba(5, 8, 7, 0.16) 45%, transparent 72%)'
+              : 'linear-gradient(90deg, rgba(8, 10, 10, 0.22) 0%, transparent 55%)'
 
     return (
         <div
@@ -259,7 +266,7 @@ export const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(function Sha
             style={{
                 width: W,
                 height: H,
-                backgroundColor: '#090c0b',
+                backgroundColor: '#080a09',
                 borderRadius: outerRadius,
                 overflow: 'hidden',
                 fontFamily: SANS_STACK,
@@ -267,163 +274,79 @@ export const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(function Sha
                 position: 'relative',
                 display: 'flex',
                 flexDirection: 'column',
-                border: '1px solid rgba(214, 190, 146, 0.28)',
-                boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.10)',
+                border: outerBorder,
+                boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.12)',
                 color: '#f8faf8',
                 boxSizing: 'border-box',
             }}
         >
-            {/* Capa 1: Textura real de titanio cepillado inlined */}
-            {metallicTexture && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                    src={metallicTexture}
-                    alt=""
+            {/* Lámina artística de estudio full-bleed */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+                src={backdropDataUrl}
+                alt=""
+                aria-hidden="true"
+                style={{
+                    position: 'absolute',
+                    inset: 0,
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                    objectPosition: 'center',
+                    pointerEvents: 'none',
+                }}
+            />
+
+            {/* Velo direccional sutil solo en el área de lectura izquierda */}
+            <div
+                aria-hidden="true"
+                style={{
+                    position: 'absolute',
+                    inset: 0,
+                    background: leftContrastScrim,
+                    pointerEvents: 'none',
+                }}
+            />
+
+            {/* Destello especular superior-izquierdo solo en Cristal */}
+            {theme === 'cristal' && (
+                <div
                     aria-hidden="true"
                     style={{
                         position: 'absolute',
-                        inset: 0,
-                        width: '100%',
-                        height: '100%',
-                        objectFit: 'cover',
-                        objectPosition: 'center',
-                        opacity: 0.56,
+                        top: 0,
+                        left: 0,
+                        width: 240,
+                        height: 80,
+                        background:
+                            'radial-gradient(ellipse at 14% 0%, rgba(255, 248, 232, 0.22), transparent 68%)',
                         pointerEvents: 'none',
                     }}
                 />
             )}
 
-            {/* Capa 2: Viñeta direccional de estudio + reflejo metálico champagne y polaridad */}
-            <div
-                aria-hidden="true"
-                style={{
-                    position: 'absolute',
-                    inset: 0,
-                    background:
-                        'linear-gradient(135deg, rgba(8,10,9,0.78) 0%, rgba(10,13,12,0.52) 48%, rgba(6,8,7,0.92) 100%)',
-                    pointerEvents: 'none',
-                }}
-            />
-            <div
-                aria-hidden="true"
-                style={{
-                    position: 'absolute',
-                    inset: 0,
-                    background: `radial-gradient(ellipse 80% 60% at 18% 0%, rgba(214,190,146,0.12), transparent 62%), radial-gradient(circle at 86% 42%, ${polarityTint}, transparent 52%)`,
-                    pointerEvents: 'none',
-                }}
-            />
-
-            {/* Capa 3: Marco interior grabado + esquineros horológicos */}
-            <div
-                aria-hidden="true"
-                style={{
-                    position: 'absolute',
-                    inset: 8,
-                    borderRadius: innerRadius,
-                    border: '1px solid rgba(255, 255, 255, 0.06)',
-                    pointerEvents: 'none',
-                }}
-            />
-            <CornerTick top={8} left={8} borderTop borderLeft />
-            <CornerTick top={8} right={8} borderTop borderRight />
-            <CornerTick bottom={8} left={8} borderBottom borderLeft />
-            <CornerTick bottom={8} right={8} borderBottom borderRight />
-
-            {/* Capa 4: Dial horológico derecho de precisión */}
-            <svg
-                aria-hidden="true"
-                width={220}
-                height={220}
-                viewBox="0 0 220 220"
-                style={{
-                    position: 'absolute',
-                    right: -20,
-                    top: 44,
-                    pointerEvents: 'none',
-                }}
-            >
-                <circle cx={110} cy={110} r={92} fill="none" stroke="rgba(214,190,146,0.11)" strokeWidth={1} />
-                <circle cx={110} cy={110} r={54} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth={1} />
-                {Array.from({ length: 24 }).map((_, i) => {
-                    const angle = (i * 15 * Math.PI) / 180
-                    const isMajor = i % 6 === 0
-                    const r1 = isMajor ? 81 : 84
-                    const r2 = 88
-                    return (
-                        <line
-                            key={i}
-                            x1={(110 + r1 * Math.cos(angle)).toFixed(2)}
-                            y1={(110 + r1 * Math.sin(angle)).toFixed(2)}
-                            x2={(110 + r2 * Math.cos(angle)).toFixed(2)}
-                            y2={(110 + r2 * Math.sin(angle)).toFixed(2)}
-                            stroke={isMajor ? 'rgba(214,190,146,0.34)' : 'rgba(255,255,255,0.12)'}
-                            strokeWidth={isMajor ? 1.25 : 0.9}
-                        />
-                    )
-                })}
-                <path
-                    d={trackArcPath}
-                    fill="none"
-                    stroke="rgba(255,255,255,0.09)"
-                    strokeWidth={3}
-                    strokeLinecap="round"
-                />
-                <path
-                    d={activeArcPath}
-                    fill="none"
-                    stroke={accent}
-                    strokeOpacity={0.78}
-                    strokeWidth={3}
-                    strokeLinecap="round"
-                />
-                <text
-                    x={110}
-                    y={104}
-                    textAnchor="middle"
-                    fill="#d6be92"
-                    fontSize={9}
-                    fontWeight={600}
-                    letterSpacing={2}
-                    style={{ fontFamily: SANS_STACK }}
-                >
-                    {direction}
-                </text>
-                <text
-                    x={110}
-                    y={122}
-                    textAnchor="middle"
-                    fill="#eef2ef"
-                    fontSize={16}
-                    fontWeight={600}
-                    style={{ fontFamily: SANS_STACK, fontVariantNumeric: 'tabular-nums' }}
-                >
-                    {leverage}
-                </text>
-            </svg>
-
-            {/* Header editorial */}
+            {/* Header superior */}
             <div
                 style={{
                     position: 'relative',
                     zIndex: 2,
-                    height: 50,
+                    height: 48,
                     flexShrink: 0,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    padding: '4px 26px 0',
-                    borderBottom: '1px solid rgba(255, 255, 255, 0.07)',
+                    padding: '0 22px',
+                    borderBottom: headerBorder,
                 }}
             >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
                     <div
                         style={{
-                            width: 22,
-                            height: 22,
-                            borderRadius: 6,
-                            backgroundColor: 'rgba(8, 10, 9, 0.8)',
-                            border: '1px solid rgba(214, 190, 146, 0.34)',
+                            width: 20,
+                            height: 20,
+                            borderRadius: 5,
+                            backgroundColor: 'rgba(6, 8, 7, 0.88)',
+                            border: '1px solid rgba(255, 255, 255, 0.16)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -439,50 +362,45 @@ export const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(function Sha
                             style={{ display: 'block', borderRadius: 2 }}
                         />
                     </div>
-                    <span
-                        style={{
-                            fontSize: 11,
-                            fontWeight: 600,
-                            letterSpacing: '0.24em',
-                            color: '#f8faf8',
-                        }}
-                    >
-                        PRAGMA
-                    </span>
-                    <span
-                        aria-hidden="true"
-                        style={{
-                            width: 1,
-                            height: 11,
-                            backgroundColor: 'rgba(255, 255, 255, 0.16)',
-                        }}
-                    />
-                    <span
-                        style={{
-                            fontSize: 9.5,
-                            fontWeight: 600,
-                            letterSpacing: '0.16em',
-                            textTransform: 'uppercase',
-                            color: champagne,
-                        }}
-                    >
-                        {isHistorical ? 'POSICIÓN CERRADA' : 'POSICIÓN ACTIVA'}
+                    <span style={{ display: 'inline-flex', alignItems: 'baseline', lineHeight: 1 }}>
+                        <span
+                            style={{
+                                fontSize: 11,
+                                fontWeight: 600,
+                                letterSpacing: '0.26em',
+                                color: '#f8faf8',
+                            }}
+                        >
+                            PRAGMA
+                        </span>
+                        <span
+                            style={{
+                                fontSize: 10,
+                                fontWeight: 400,
+                                letterSpacing: '0.2em',
+                                color: metalAccent,
+                                opacity: 0.9,
+                            }}
+                        >
+                            .INVESTMENTS
+                        </span>
                     </span>
                 </div>
 
                 <span
                     style={{
-                        fontSize: 9.5,
+                        fontSize: 9,
                         fontWeight: 500,
-                        letterSpacing: '0.14em',
-                        color: '#9aa39d',
+                        letterSpacing: '0.2em',
+                        textTransform: 'uppercase',
+                        color: metalAccent,
                     }}
                 >
-                    {stampDate}
+                    {isHistorical ? 'POSICIÓN CERRADA' : 'POSICIÓN ACTIVA'}
                 </span>
             </div>
 
-            {/* Cuerpo principal */}
+            {/* Bloque principal: Activo + Cifra protagonista */}
             <div
                 style={{
                     position: 'relative',
@@ -490,22 +408,22 @@ export const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(function Sha
                     flex: 1,
                     display: 'flex',
                     flexDirection: 'column',
-                    justifyContent: 'space-between',
-                    padding: '16px 26px 15px',
+                    justifyContent: 'center',
+                    padding: theme === 'cordillera' ? '12px 24px 6px' : '16px 24px 10px',
+                    gap: 10,
                 }}
             >
                 {/* Identidad del activo */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, maxWidth: 340 }}>
                     {showLogo && (
                         <div
                             style={{
-                                width: 38,
-                                height: 38,
-                                borderRadius: 10,
+                                width: 32,
+                                height: 32,
+                                borderRadius: 8,
                                 overflow: 'hidden',
-                                backgroundColor: 'rgba(255, 255, 255, 0.06)',
+                                backgroundColor: 'rgba(255, 255, 255, 0.07)',
                                 border: '1px solid rgba(255, 255, 255, 0.16)',
-                                boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.12)',
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
@@ -517,14 +435,14 @@ export const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(function Sha
                                 <img
                                     src={assetLogo}
                                     alt={symbol}
-                                    width={26}
-                                    height={26}
-                                    style={{ objectFit: 'contain', display: 'block', borderRadius: 6 }}
+                                    width={22}
+                                    height={22}
+                                    style={{ objectFit: 'contain', display: 'block', borderRadius: 5 }}
                                 />
                             ) : (
                                 <span
                                     style={{
-                                        fontSize: 11,
+                                        fontSize: 10,
                                         fontWeight: 600,
                                         color: '#eef2ef',
                                         letterSpacing: '0.04em',
@@ -536,307 +454,320 @@ export const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(function Sha
                         </div>
                     )}
 
-                    <div style={{ minWidth: 0 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                            <span
-                                style={{
-                                    fontSize: 22,
-                                    fontWeight: 600,
-                                    letterSpacing: '-0.025em',
-                                    color: '#f8faf8',
-                                    lineHeight: 1.05,
-                                }}
-                            >
-                                {symbol}
-                            </span>
-                            <span
-                                style={{
-                                    fontSize: 9.5,
-                                    fontWeight: 600,
-                                    letterSpacing: '0.12em',
-                                    padding: '3px 7px',
-                                    borderRadius: 5,
-                                    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-                                    border: '1px solid rgba(214, 190, 146, 0.28)',
-                                    color: champagne,
-                                    lineHeight: 1,
-                                }}
-                            >
-                                {direction} · {leverage}
-                            </span>
-                        </div>
+                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 9, minWidth: 0, flexWrap: 'wrap' }}>
                         <span
                             style={{
-                                display: 'block',
-                                marginTop: 4,
+                                fontSize: 21,
+                                fontWeight: 600,
+                                letterSpacing: '-0.025em',
+                                color: '#f8faf8',
+                                lineHeight: 1,
+                            }}
+                        >
+                            {symbol}
+                        </span>
+                        <span
+                            style={{
                                 fontSize: 9.5,
                                 fontWeight: 500,
-                                color: '#9aa39d',
                                 letterSpacing: '0.14em',
+                                color: 'rgba(226, 232, 228, 0.72)',
                                 textTransform: 'uppercase',
                             }}
                         >
-                            {typeLabel}
+                            {typeLabel} · {direction} · {leverage}
                         </span>
                     </div>
                 </div>
 
-                {/* Cifra protagonista */}
-                <div style={{ maxWidth: 345 }}>
+                {/* Cifra protagonista con tipografía óptica tabular */}
+                <div style={{ maxWidth: 350 }}>
                     <div
                         style={{
-                            fontSize: 9,
-                            fontWeight: 600,
-                            letterSpacing: '0.16em',
-                            color: '#9aa39d',
+                            fontSize: 8.5,
+                            fontWeight: 500,
+                            letterSpacing: '0.2em',
+                            color: 'rgba(214, 222, 217, 0.6)',
                             textTransform: 'uppercase',
                             marginBottom: 4,
                         }}
                     >
                         {heroEyebrow}
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
+                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 11 }}>
                         <span
                             style={{
                                 fontSize: heroFontSize,
-                                fontWeight: 600,
-                                color: accent,
+                                fontWeight: 500,
                                 letterSpacing: '-0.045em',
                                 lineHeight: 0.96,
                                 fontVariantNumeric: 'tabular-nums',
+                                fontFeatureSettings: '"tnum" 1, "cv05" 1',
+                                display: 'inline-flex',
+                                alignItems: 'baseline',
                             }}
                         >
-                            {heroText}
+                            <span style={{ color: accent, fontWeight: 400, marginRight: 1 }}>{isPos ? '+' : '-'}</span>
+                            <span style={{ color: heroInk }}>
+                                {variant === 'ganancia' ? absUsdStr : absPctStr}
+                            </span>
+                            {variant !== 'ganancia' && (
+                                <span
+                                    style={{
+                                        color: accent,
+                                        fontWeight: 300,
+                                        fontSize: '0.62em',
+                                        marginLeft: 2,
+                                        opacity: 0.9,
+                                    }}
+                                >
+                                    %
+                                </span>
+                            )}
                         </span>
+
                         {variant === 'ganancia' && (
                             <span
                                 style={{
-                                    fontSize: 13,
-                                    fontWeight: 600,
+                                    fontSize: 12.5,
+                                    fontWeight: 500,
                                     color: accent,
-                                    letterSpacing: '-0.01em',
-                                    padding: '3px 7px',
+                                    letterSpacing: '-0.015em',
+                                    fontVariantNumeric: 'tabular-nums',
+                                    padding: '3px 8px',
                                     borderRadius: 6,
                                     backgroundColor: isPos ? 'rgba(74, 222, 128, 0.12)' : 'rgba(248, 113, 113, 0.12)',
                                     border: `1px solid ${isPos ? 'rgba(74, 222, 128, 0.28)' : 'rgba(248, 113, 113, 0.28)'}`,
                                 }}
                             >
-                                {signedPctText}
+                                {pctFull}
                             </span>
                         )}
                     </div>
                 </div>
-
-                {/* Tira inferior estructurada con separadores hairline */}
-                <div style={{ display: 'flex', alignItems: 'stretch', maxWidth: 372 }}>
-                    {metrics.map((m, idx) => (
-                        <React.Fragment key={m.label}>
-                            {idx > 0 && (
-                                <div
-                                    aria-hidden="true"
-                                    style={{
-                                        width: 1,
-                                        backgroundColor: 'rgba(255, 255, 255, 0.10)',
-                                        margin: '2px 18px',
-                                    }}
-                                />
-                            )}
-                            <MetricCell label={m.label} value={m.value} valueColor={m.tone} />
-                        </React.Fragment>
-                    ))}
-                </div>
             </div>
 
-            {/* Footer anodizado */}
-            <div
-                style={{
-                    position: 'relative',
-                    zIndex: 2,
-                    height: 64,
-                    flexShrink: 0,
-                    backgroundColor: 'rgba(5, 7, 6, 0.74)',
-                    borderTop: '1px solid rgba(214, 190, 146, 0.18)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '0 26px 4px',
-                }}
-            >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <div
-                        style={{
-                            width: 28,
-                            height: 28,
-                            borderRadius: 7,
-                            backgroundColor: 'rgba(214, 190, 146, 0.08)',
-                            border: '1px solid rgba(214, 190, 146, 0.32)',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontSize: 11,
-                            fontWeight: 600,
-                            color: champagne,
-                            flexShrink: 0,
-                        }}
-                    >
-                        {(userName || 'I').trim().charAt(0).toUpperCase()}
-                    </div>
-                    <div>
-                        <div
-                            style={{
-                                fontSize: 12.5,
-                                fontWeight: 600,
-                                color: '#f8faf8',
-                                lineHeight: 1.2,
-                                letterSpacing: '-0.01em',
-                            }}
-                        >
-                            {userName || 'Inversor'}
-                        </div>
-                        <div
-                            style={{
-                                fontSize: 9.5,
-                                color: '#8e9892',
-                                marginTop: 2,
-                                letterSpacing: '0.04em',
-                            }}
-                        >
-                            pragma.investments · Sin custodia
-                        </div>
-                    </div>
+            {/* Zona inferior: específica por edición (Cordillera bandeja flotante / Cristal banda esmerilada / Relieve abierto) */}
+            {theme === 'cordillera' ? (
+                <div
+                    style={{
+                        position: 'relative',
+                        zIndex: 2,
+                        margin: '0 18px 14px',
+                        borderRadius: 11,
+                        backgroundColor: 'rgba(7, 10, 9, 0.76)',
+                        border: '1px solid rgba(255, 255, 255, 0.11)',
+                        boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.08)',
+                        padding: '10px 16px 9px',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 9,
+                    }}
+                >
+                    <MetricsStrip metrics={metrics} maxWidth={390} />
+                    <div style={{ height: 1, backgroundColor: 'rgba(255, 255, 255, 0.08)' }} />
+                    <FooterContent userName={userName} metalAccent={metalAccent} qr={qr} compact />
                 </div>
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
-                    <div style={{ textAlign: 'right' }}>
-                        <div
-                            style={{
-                                fontSize: 8.5,
-                                color: '#8e9892',
-                                textTransform: 'uppercase',
-                                letterSpacing: '0.14em',
-                            }}
-                        >
-                            Código 10% OFF
-                        </div>
-                        <div
-                            style={{
-                                fontSize: 12.5,
-                                fontWeight: 600,
-                                color: champagne,
-                                letterSpacing: '0.1em',
-                                marginTop: 2,
-                            }}
-                        >
-                            {COUPON}
-                        </div>
+            ) : theme === 'cristal' ? (
+                <div style={{ position: 'relative', zIndex: 2, display: 'flex', flexDirection: 'column' }}>
+                    <div style={{ padding: '0 24px 14px' }}>
+                        <MetricsStrip metrics={metrics} maxWidth={370} />
                     </div>
                     <div
                         style={{
-                            width: 38,
-                            height: 38,
-                            padding: 3,
-                            borderRadius: 7,
-                            backgroundColor: 'rgba(255, 255, 255, 0.04)',
-                            border: '1px solid rgba(214, 190, 146, 0.22)',
+                            height: 58,
+                            backgroundColor: 'rgba(6, 9, 8, 0.72)',
+                            borderTop: '1px solid rgba(255, 255, 255, 0.12)',
+                            padding: '0 22px',
                             display: 'flex',
                             alignItems: 'center',
-                            justifyContent: 'center',
                         }}
                     >
-                        {qr ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img src={qr} alt="QR PRAGMA" width={32} height={32} style={{ display: 'block' }} />
-                        ) : (
-                            <div
-                                style={{
-                                    width: 30,
-                                    height: 30,
-                                    backgroundColor: 'rgba(255,255,255,0.08)',
-                                    borderRadius: 4,
-                                }}
-                            />
-                        )}
+                        <FooterContent userName={userName} metalAccent={metalAccent} qr={qr} />
                     </div>
                 </div>
-            </div>
+            ) : (
+                <div style={{ position: 'relative', zIndex: 2, display: 'flex', flexDirection: 'column' }}>
+                    <div style={{ padding: '0 24px 14px' }}>
+                        <MetricsStrip metrics={metrics} maxWidth={365} />
+                    </div>
+                    <div
+                        style={{
+                            height: 56,
+                            borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+                            padding: '0 22px',
+                            display: 'flex',
+                            alignItems: 'center',
+                        }}
+                    >
+                        <FooterContent userName={userName} metalAccent={metalAccent} qr={qr} />
+                    </div>
+                </div>
+            )}
         </div>
     )
 })
 
-function CornerTick({
-    top,
-    right,
-    bottom,
-    left,
-    borderTop,
-    borderRight,
-    borderBottom,
-    borderLeft,
+function MetricsStrip({
+    metrics,
+    maxWidth,
 }: {
-    top?: number
-    right?: number
-    bottom?: number
-    left?: number
-    borderTop?: boolean
-    borderRight?: boolean
-    borderBottom?: boolean
-    borderLeft?: boolean
+    metrics: Array<{ label: string; value: string; tone?: string }>
+    maxWidth: number
 }) {
-    const stroke = '1.25px solid rgba(214, 190, 146, 0.48)'
     return (
-        <span
-            aria-hidden="true"
-            style={{
-                position: 'absolute',
-                top,
-                right,
-                bottom,
-                left,
-                width: 9,
-                height: 9,
-                borderTop: borderTop ? stroke : undefined,
-                borderRight: borderRight ? stroke : undefined,
-                borderBottom: borderBottom ? stroke : undefined,
-                borderLeft: borderLeft ? stroke : undefined,
-                pointerEvents: 'none',
-            }}
-        />
+        <div style={{ display: 'flex', alignItems: 'stretch', maxWidth }}>
+            {metrics.map((m, idx) => (
+                <React.Fragment key={m.label}>
+                    {idx > 0 && (
+                        <div
+                            aria-hidden="true"
+                            style={{
+                                width: 1,
+                                backgroundColor: 'rgba(255, 255, 255, 0.12)',
+                                margin: '2px 18px',
+                            }}
+                        />
+                    )}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                        <span
+                            style={{
+                                fontSize: 8.5,
+                                fontWeight: 500,
+                                color: 'rgba(212, 220, 215, 0.58)',
+                                letterSpacing: '0.16em',
+                                textTransform: 'uppercase',
+                            }}
+                        >
+                            {m.label}
+                        </span>
+                        <span
+                            style={{
+                                fontSize: 13.5,
+                                fontWeight: 500,
+                                color: m.tone ?? '#f5f7f6',
+                                letterSpacing: '-0.015em',
+                                fontVariantNumeric: 'tabular-nums',
+                                fontFeatureSettings: '"tnum" 1, "cv05" 1',
+                            }}
+                        >
+                            {m.value}
+                        </span>
+                    </div>
+                </React.Fragment>
+            ))}
+        </div>
     )
 }
 
-function MetricCell({
-    label,
-    value,
-    valueColor = '#f8faf8',
+function FooterContent({
+    userName,
+    metalAccent,
+    qr,
+    compact = false,
 }: {
-    label: string
-    value: string
-    valueColor?: string
+    userName: string
+    metalAccent: string
+    qr: string | null
+    compact?: boolean
 }) {
     return (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-            <span
-                style={{
-                    fontSize: 9,
-                    fontWeight: 500,
-                    color: '#8e9892',
-                    letterSpacing: '0.12em',
-                    textTransform: 'uppercase',
-                }}
-            >
-                {label}
-            </span>
-            <span
-                style={{
-                    fontSize: 13.5,
-                    fontWeight: 600,
-                    color: valueColor,
-                    letterSpacing: '-0.015em',
-                    fontVariantNumeric: 'tabular-nums',
-                }}
-            >
-                {value}
-            </span>
+        <div
+            style={{
+                width: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 12,
+            }}
+        >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                <span
+                    style={{
+                        fontSize: 12,
+                        fontWeight: 500,
+                        color: '#f2f5f3',
+                        letterSpacing: '0.02em',
+                        whiteSpace: 'nowrap',
+                    }}
+                >
+                    {userName || 'Inversor'}
+                </span>
+                <span aria-hidden="true" style={{ color: 'rgba(255,255,255,0.28)', fontSize: 11 }}>
+                    ·
+                </span>
+                <span
+                    style={{
+                        fontFamily: SERIF_STACK,
+                        fontSize: 11.5,
+                        fontWeight: 400,
+                        color: metalAccent,
+                        letterSpacing: '0.04em',
+                        whiteSpace: 'nowrap',
+                    }}
+                >
+                    pragma.investments
+                </span>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+                <div style={{ textAlign: 'right' }}>
+                    <div
+                        style={{
+                            fontSize: 7.5,
+                            color: 'rgba(212, 220, 215, 0.56)',
+                            textTransform: 'uppercase',
+                            letterSpacing: '0.18em',
+                        }}
+                    >
+                        Código 10% OFF
+                    </div>
+                    <div
+                        style={{
+                            fontSize: 11,
+                            fontWeight: 500,
+                            color: metalAccent,
+                            letterSpacing: '0.16em',
+                            marginTop: 1,
+                        }}
+                    >
+                        {COUPON}
+                    </div>
+                </div>
+                <div
+                    style={{
+                        width: compact ? 32 : 34,
+                        height: compact ? 32 : 34,
+                        padding: 2,
+                        borderRadius: 6,
+                        backgroundColor: 'rgba(255, 255, 255, 0.04)',
+                        border: '1px solid rgba(255, 255, 255, 0.14)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                    }}
+                >
+                    {qr ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                            src={qr}
+                            alt="QR pragma.investments"
+                            width={compact ? 26 : 28}
+                            height={compact ? 26 : 28}
+                            style={{ display: 'block' }}
+                        />
+                    ) : (
+                        <div
+                            style={{
+                                width: 24,
+                                height: 24,
+                                backgroundColor: 'rgba(255,255,255,0.08)',
+                                borderRadius: 3,
+                            }}
+                        />
+                    )}
+                </div>
+            </div>
         </div>
     )
 }
