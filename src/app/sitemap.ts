@@ -107,7 +107,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
         // ── Author (E-E-A-T signal) ────────────────────────────────────────────
         {
-            url: `${baseUrl}/autor/elias-mateo`,
+            url: `${baseUrl}/autor`,
             lastModified: new Date(),
             changeFrequency: 'monthly',
             priority: 0.7,

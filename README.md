@@ -240,7 +240,7 @@ For bug reports or formula discrepancies, open an Issue referencing the relevant
 
 ## 10. Author
 
-**Elías Mateo · CRUFTY** — [GitHub](https://github.com/cruftyy)
+**CRUFTY** — [GitHub](https://github.com/cruftyy)
 
 > *"The stock market is a device for transferring money from the impatient to the patient."* — Warren Buffett
 
@@ -473,6 +473,6 @@ Ante inconsistencias en cálculos o errores de comportamiento, abrí un Issue in
 
 ## 10. Autor
 
-**Elías Mateo · CRUFTY** — [GitHub](https://github.com/cruftyy)
+**CRUFTY** — [GitHub](https://github.com/cruftyy)
 
 > *"El mercado es un mecanismo para transferir dinero del impaciente al paciente."* — Warren Buffett

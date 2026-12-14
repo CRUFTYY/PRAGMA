@@ -2,7 +2,7 @@
 
 > **Versión:** 2.0
 > **Estado:** En Producción / Evolución Continua
-> **Autor:** Elías Mateo · CRUFTY
+> **Autor:** CRUFTY
 
 ---
 

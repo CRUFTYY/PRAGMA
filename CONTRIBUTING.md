@@ -51,7 +51,7 @@ Any code change must preserve PRAGMA's production guarantees:
 
 ## Contributor License Agreement (IP Grant)
 
-By submitting any Pull Request, patch, or implementable suggestion to `https://github.com/CRUFTYY/PRAGMA`, you represent that your contribution is original and grant **Elías Mateo (CRUFTY)** a perpetual, irrevocable, worldwide, royalty-free right—including exclusive commercial rights—to use, modify, integrate, distribute, and monetize the contribution within **PRAGMA.investments**, without granting you any license, copying right, or redistribution right over the Software.
+By submitting any Pull Request, patch, or implementable suggestion to `https://github.com/CRUFTYY/PRAGMA`, you represent that your contribution is original and grant **CRUFTY** a perpetual, irrevocable, worldwide, royalty-free right—including exclusive commercial rights—to use, modify, integrate, distribute, and monetize the contribution within **PRAGMA.investments**, without granting you any license, copying right, or redistribution right over the Software.
 
 By contributing, you also agree to abide by our [Code of Conduct](./CODE_OF_CONDUCT.md) and [LICENSE](./LICENSE).
 
@@ -104,6 +104,6 @@ Todo cambio propuesto sobre el código debe respetar las garantías de producci�
 
 ## Cesión de derechos sobre contribuciones (CLA)
 
-Al enviar un Pull Request, parche o sugerencia implementable a `https://github.com/CRUFTYY/PRAGMA`, declarás que tu aporte es original y otorgás a **Elías Mateo (CRUFTY)** una licencia perpetua, irrevocable, mundial, exclusiva para explotación comercial y libre de regalías para usar, modificar, integrar y comercializar dicha contribución dentro de **PRAGMA.investments**, sin que ello te confiera licencia ni derecho de copia o redistribución sobre el resto del Software.
+Al enviar un Pull Request, parche o sugerencia implementable a `https://github.com/CRUFTYY/PRAGMA`, declarás que tu aporte es original y otorgás a **CRUFTY** una licencia perpetua, irrevocable, mundial, exclusiva para explotación comercial y libre de regalías para usar, modificar, integrar y comercializar dicha contribución dentro de **PRAGMA.investments**, sin que ello te confiera licencia ni derecho de copia o redistribución sobre el resto del Software.
 
 También aceptás cumplir el [Código de Conducta](./CODE_OF_CONDUCT.md) y los términos de [LICENSE](./LICENSE).

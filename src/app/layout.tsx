@@ -51,8 +51,8 @@ export const metadata: Metadata = {
         'alternativa a delta app', 'tracker cripto argentina', 'gestor de inversiones',
         'calculadora riesgo portafolio', 'simulador escenarios macro',
     ],
-    authors: [{ name: 'Elías Mateo', url: 'https://pragma.investments' }],
-    creator: 'Elías Mateo',
+    authors: [{ name: 'CRUFTY', url: 'https://pragma.investments' }],
+    creator: 'CRUFTY',
     publisher: 'PRAGMA.investments',
     manifest: '/manifest.json',
     icons: {

@@ -1,22 +1,22 @@
-﻿import { Metadata } from 'next'
+import { Metadata } from 'next'
 import Link from 'next/link'
 import { posts } from '@/lib/blog-posts'
 
 export const metadata: Metadata = {
-    title: 'Elías Mateo — Fundador de PRAGMA.investments',
-    description: 'Elías Mateo es inversor individual, fundador de PRAGMA.investments y autor de contenidos sobre gobernanza de capital, análisis de riesgo y mercados financieros en Argentina.',
+    title: 'CRUFTY — Fundador de PRAGMA.investments',
+    description: 'CRUFTY es inversor individual, fundador de PRAGMA.investments y autor de contenidos sobre gobernanza de capital, análisis de riesgo y mercados financieros en Argentina.',
     alternates: {
-        canonical: '/autor/elias-mateo',
+        canonical: '/autor',
     },
     openGraph: {
-        title: 'Elías Mateo — Fundador de PRAGMA.investments',
+        title: 'CRUFTY — Fundador de PRAGMA.investments',
         description: 'Inversor individual, fundador de PRAGMA.investments. Escribe sobre gobernanza de capital, métricas de riesgo y mercados financieros en Argentina.',
-        url: '/autor/elias-mateo',
+        url: '/autor',
         type: 'profile',
     },
     twitter: {
         card: 'summary',
-        title: 'Elías Mateo — Fundador de PRAGMA.investments',
+        title: 'CRUFTY — Fundador de PRAGMA.investments',
         description: 'Inversor individual, fundador de PRAGMA.investments. Escribe sobre gobernanza de capital y mercados financieros.',
     },
 }
@@ -24,9 +24,9 @@ export const metadata: Metadata = {
 const personSchema = {
     '@context': 'https://schema.org',
     '@type': 'Person',
-    '@id': 'https://pragma.investments/autor/elias-mateo',
-    name: 'Elías Mateo',
-    url: 'https://pragma.investments/autor/elias-mateo',
+    '@id': 'https://pragma.investments/autor',
+    name: 'CRUFTY',
+    url: 'https://pragma.investments/autor',
     sameAs: [],
     jobTitle: 'Fundador & Inversor Individual',
     worksFor: {
@@ -56,7 +56,7 @@ const breadcrumbSchema = {
     itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Inicio', item: 'https://pragma.investments' },
         { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://pragma.investments/blog' },
-        { '@type': 'ListItem', position: 3, name: 'Elías Mateo', item: 'https://pragma.investments/autor/elias-mateo' },
+        { '@type': 'ListItem', position: 3, name: 'CRUFTY', item: 'https://pragma.investments/autor' },
     ],
 }
 
@@ -71,7 +71,7 @@ const sortedPosts = Object.entries(posts).sort(
     ([, a], [, b]) => new Date(b.dateISO).getTime() - new Date(a.dateISO).getTime(),
 )
 
-export default function AutorEliasMateoPage() {
+export default function AutorPage() {
     return (
         <>
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }} />
@@ -85,7 +85,7 @@ export default function AutorEliasMateoPage() {
                         <p className="text-xs font-semibold text-violet-400 uppercase tracking-widest mb-6">Autor</p>
 
                         <h1 className="text-4xl font-black text-white mb-4 tracking-tight">
-                            Elías Mateo
+                            CRUFTY
                         </h1>
 
                         <p className="text-zinc-400 text-lg mb-6">
@@ -201,4 +201,3 @@ export default function AutorEliasMateoPage() {
         </>
     )
 }
-

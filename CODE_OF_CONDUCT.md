@@ -37,7 +37,7 @@ This Code of Conduct applies across all spaces of the official repository (`http
 Instances of unacceptable behavior may be reported confidentially to the project maintainer:
 
 - **Compliance contact:** [help.pragma@gmail.com](mailto:help.pragma@gmail.com)
-- **Maintainer:** Elías Mateo (CRUFTY) · PRAGMA.investments
+- **Maintainer:** CRUFTY · PRAGMA.investments
 
 All reports will be reviewed confidentially. The maintainer may close Issues/PRs, remove comments, or block repository access in response to any violation.
 
@@ -80,7 +80,7 @@ Este Código de Conducta aplica a todos los espacios del repositorio oficial (`h
 Las conductas contrarias a este documento pueden reportarse de forma confidencial al responsable del proyecto:
 
 - **Contacto de cumplimiento:** [help.pragma@gmail.com](mailto:help.pragma@gmail.com)
-- **Responsable:** Elías Mateo (CRUFTY) · PRAGMA.investments
+- **Responsable:** CRUFTY · PRAGMA.investments
 
 Todos los reportes serán evaluados de manera confidencial. El responsable del proyecto podrá cerrar Issues/PRs, eliminar comentarios o bloquear el acceso al repositorio ante cualquier incumplimiento.
 

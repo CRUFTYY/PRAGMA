@@ -184,9 +184,9 @@ export default async function BlogPost({ params }: Props) {
         mainEntityOfPage: { '@type': 'WebPage', '@id': url },
         author: {
             '@type': 'Person',
-            '@id': 'https://pragma.investments/autor/elias-mateo',
-            name: 'Elías Mateo',
-            url: 'https://pragma.investments/autor/elias-mateo',
+            '@id': 'https://pragma.investments/autor',
+            name: 'CRUFTY',
+            url: 'https://pragma.investments/autor',
         },
         publisher: {
             '@type': 'Organization',
