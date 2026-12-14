@@ -57,7 +57,10 @@ export const PositionCard = React.memo(function PositionCard({
         : position.unrealizedPLPercent || 0
 
     const currentPrice = isHistorical
-        ? position.averageCost + pnl / (Math.abs(position.quantity) || 1)
+        ? position.exitPrice ??
+          (position.averageCost > 0 && position.quantity !== 0
+              ? position.averageCost + pnl / Math.abs(position.quantity)
+              : 0)
         : position.currentPrice ||
           (position.currentValue && position.quantity
               ? Math.abs(position.currentValue) / Math.abs(position.quantity)
@@ -70,7 +73,9 @@ export const PositionCard = React.memo(function PositionCard({
         : leverage > 1
           ? absTotalCost / leverage
           : absTotalCost
-    const finalOrCurrentValue = isHistorical ? position.totalCost + pnl : position.currentValue || 0
+    const finalOrCurrentValue = isHistorical
+        ? (position.realizedCost || Math.abs(position.totalCost)) + pnl
+        : position.currentValue || 0
 
     const displayTicker = cleanSymbol(position.symbol)
     const typeLabel = ASSET_TYPE_LABELS[position.type] ?? position.type
@@ -171,7 +176,7 @@ export const PositionCard = React.memo(function PositionCard({
                             hideCostBase ? 'blur-sm select-none' : ''
                         }`}
                     >
-                        {formatPrice(position.averageCost)}
+                        {position.averageCost > 0 ? formatPrice(position.averageCost) : '—'}
                     </dd>
                 </div>
 
@@ -180,7 +185,7 @@ export const PositionCard = React.memo(function PositionCard({
                         {isHistorical ? 'Precio salida' : 'Precio actual'}
                     </dt>
                     <dd className="pv2-mono font-semibold text-[var(--pv2-ink-strong)] tabular-nums truncate">
-                        <PrivacyMask value={formatPrice(currentPrice)} />
+                        <PrivacyMask value={currentPrice > 0 ? formatPrice(currentPrice) : '—'} />
                     </dd>
                 </div>
 

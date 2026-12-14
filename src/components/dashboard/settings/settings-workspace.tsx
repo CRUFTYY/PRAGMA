@@ -6,7 +6,6 @@ import {
     Activity,
     AlertTriangle,
     Archive,
-    Bell,
     Briefcase,
     Check,
     CheckCircle2,
@@ -40,12 +39,13 @@ import {
     updateRiskProfile,
 } from '@/app/actions'
 import { checkImportDuplicates, syncImportedTransactions } from '@/app/import-actions'
+import { AssetLogo } from '@/components/ui/asset-logo'
 import { EffectsSetting } from '@/components/dashboard/effects-setting'
 import { CheckoutLegalNote } from '@/components/legal/checkout-legal-note'
 import { LogoutButton } from '@/components/logout-button'
 import { useSettings } from '@/context/price-context'
 import { downloadCSV, downloadJSON, fetchExportData } from '@/lib/data-management'
-import { fmtDashboardMoney, normalizeSearch, tokenizeQuery } from '@/lib/dashboard-presenter'
+import { fmtDashboardMoney, normalizeSearch, tokenizeQuery, toLogoKind } from '@/lib/dashboard-presenter'
 
 export type SettingsSectionId = 'general' | 'billing' | 'data' | 'activity' | 'account'
 
@@ -595,6 +595,9 @@ export function SettingsWorkspace({
             badge: string
             badgeClass: string
             href?: string
+            symbol?: string
+            assetType?: string
+            ledgerCode: string
         }> = []
 
         for (const tx of recentTransactions) {
@@ -616,6 +619,9 @@ export function SettingsWorkspace({
                         ? 'bg-[var(--pv2-warning-soft)] text-[var(--pv2-warning)]'
                         : 'bg-[var(--pv2-positive-soft)] text-[var(--pv2-positive)]',
                 href: `/dashboard/positions?symbol=${encodeURIComponent(tx.symbol)}`,
+                symbol: tx.symbol,
+                assetType: tx.assetType,
+                ledgerCode: tx.type.slice(0, 3),
             })
         }
 
@@ -629,6 +635,7 @@ export function SettingsWorkspace({
                 detail: `Estado: ${st.label}`,
                 badge: st.label,
                 badgeClass: st.cls,
+                ledgerCode: 'PAG',
             })
         }
 
@@ -641,6 +648,7 @@ export function SettingsWorkspace({
                 detail: n.message,
                 badge: n.type === 'ALERT' ? 'Alerta' : 'Sistema',
                 badgeClass: 'bg-white/[0.08] text-[var(--pv2-ink)]',
+                ledgerCode: n.type === 'ALERT' ? 'ALR' : 'SYS',
             })
         }
 
@@ -653,6 +661,7 @@ export function SettingsWorkspace({
                 detail: `${exp.count.toLocaleString('es-AR')} registros descargados`,
                 badge: 'Export',
                 badgeClass: 'bg-white/[0.08] text-[var(--pv2-champagne)]',
+                ledgerCode: (exp.format || 'EXP').toUpperCase().slice(0, 4),
             })
         })
 
@@ -1682,17 +1691,26 @@ export function SettingsWorkspace({
                                         {unifiedActivity.map((entry) => (
                                             <div key={entry.id} className="py-3 flex flex-wrap items-start justify-between gap-3">
                                                 <div className="flex items-start gap-3 min-w-0">
-                                                    <div className="w-7 h-7 rounded-lg bg-white/[0.04] border border-[var(--pv2-line)] flex items-center justify-center shrink-0 mt-0.5">
-                                                        {entry.kind === 'NOTIF' ? (
-                                                            <Bell className="w-3.5 h-3.5 text-[var(--pv2-warning)]" aria-hidden="true" />
-                                                        ) : entry.kind === 'PAY' ? (
-                                                            <CreditCard className="w-3.5 h-3.5 text-[var(--pv2-champagne)]" aria-hidden="true" />
-                                                        ) : entry.kind === 'EXPORT' ? (
-                                                            <Download className="w-3.5 h-3.5 text-[var(--pv2-ink)]" aria-hidden="true" />
-                                                        ) : (
-                                                            <Activity className="w-3.5 h-3.5 text-[var(--pv2-positive)]" aria-hidden="true" />
-                                                        )}
-                                                    </div>
+                                                    {entry.kind === 'TX' && entry.symbol ? (
+                                                        <AssetLogo
+                                                            symbol={entry.symbol}
+                                                            type={toLogoKind(entry.assetType || 'STOCK', entry.symbol)}
+                                                            className="w-8 h-8 shrink-0 mt-0.5"
+                                                        />
+                                                    ) : (
+                                                        <span
+                                                            aria-hidden="true"
+                                                            className={`w-8 h-8 rounded-lg border pv2-mono text-[10px] font-semibold tracking-wider flex items-center justify-center shrink-0 mt-0.5 ${
+                                                                entry.kind === 'PAY'
+                                                                    ? 'bg-[var(--pv2-champagne-soft)] border-[var(--pv2-champagne-border)] text-[var(--pv2-champagne)]'
+                                                                    : entry.kind === 'NOTIF' && entry.ledgerCode === 'ALR'
+                                                                      ? 'bg-[var(--pv2-warning-soft)] border-[var(--pv2-warning)]/30 text-[var(--pv2-warning)]'
+                                                                      : 'bg-white/[0.04] border-[var(--pv2-line)] text-[var(--pv2-ink)]'
+                                                            }`}
+                                                        >
+                                                            {entry.ledgerCode}
+                                                        </span>
+                                                    )}
                                                     <div className="min-w-0">
                                                         <div className="flex items-center gap-2 flex-wrap">
                                                             {entry.href ? (

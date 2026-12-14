@@ -5,6 +5,7 @@ import Decimal from 'decimal.js';
 (Decimal as any).set({ precision: 28, rounding: Decimal.ROUND_HALF_UP });
 
 const D = Decimal;
+type DecimalValue = InstanceType<typeof Decimal>;
 
 export type Transaction = {
     id: string;
@@ -37,6 +38,7 @@ export type SerializedAssetPosition = {
     unrealizedPLPercent?: number;
     realizedPL?: number;
     realizedCost?: number;
+    exitPrice?: number;
     isShort?: boolean;
     leverage?: number;
     liquidationPrice?: number;
@@ -56,6 +58,7 @@ export type AssetPosition = {
     unrealizedPLPercent?: any;
     realizedPL?: any;
     realizedCost?: any;
+    exitPrice?: DecimalValue;
     isShort?: boolean;
     leverage?: number;
     liquidationPrice?: number;
@@ -76,6 +79,7 @@ export function serializePositions(positions: AssetPosition[]): SerializedAssetP
             unrealizedPLPercent: p.unrealizedPLPercent ? p.unrealizedPLPercent.toNumber() : 0,
             realizedPL: p.realizedPL ? p.realizedPL.toNumber() : 0,
             realizedCost: (p as any).realizedCost?.toNumber?.() ?? undefined,
+            exitPrice: p.exitPrice?.toNumber?.() ?? undefined,
             isShort: p.isShort || false,
             leverage: p.leverage || undefined,
             liquidationPrice: p.liquidationPrice || undefined,
@@ -516,7 +520,7 @@ export function processAllPositions(transactions: EnrichedTransaction[], rates: 
         new Date(a.executed_at).getTime() - new Date(b.executed_at).getTime()
     );
 
-    const map = new Map<string, { qty: any, totalCost: any, type: string, realizedPL: any, realizedCost: any, isShort: boolean, leverage?: number, liquidationPrice?: number, addedMargin?: any }>();
+    const map = new Map<string, { qty: any, totalCost: any, type: string, realizedPL: any, realizedCost: any, closedQty: DecimalValue, closedEntryValue: DecimalValue, closedExitValue: DecimalValue, lastClosedIsShort: boolean, isShort: boolean, leverage?: number, liquidationPrice?: number, addedMargin?: any }>();
 
     for (const tx of sortedTx) {
         const type = tx.transaction_type || tx.type;
@@ -534,7 +538,7 @@ export function processAllPositions(transactions: EnrichedTransaction[], rates: 
         const targetType = isLiquid ? 'FIAT' : (tx.asset_type?.toUpperCase() || 'STOCK');
 
         if (!map.has(symbol)) {
-            map.set(symbol, { qty: new D(0), totalCost: new D(0), type: targetType, realizedPL: new D(0), realizedCost: new D(0), isShort: false });
+            map.set(symbol, { qty: new D(0), totalCost: new D(0), type: targetType, realizedPL: new D(0), realizedCost: new D(0), closedQty: new D(0), closedEntryValue: new D(0), closedExitValue: new D(0), lastClosedIsShort: false, isShort: false });
         }
 
         const position = map.get(symbol)!;
@@ -582,7 +586,12 @@ export function processAllPositions(transactions: EnrichedTransaction[], rates: 
             
             if (position.qty.isZero()) position.isShort = false;
 
-            // Track cumulative cost basis of realized portions for % calculation
+            // Track cumulative cost basis and weighted entry/exit metrics of realized portions
+            const absTxQty = txQty.abs();
+            position.closedQty = position.closedQty.plus(absTxQty);
+            position.closedEntryValue = position.closedEntryValue.plus(costRemoved.abs());
+            position.closedExitValue = position.closedExitValue.plus(txValueUSD.abs());
+            position.lastClosedIsShort = isClosingShort;
             position.realizedCost = position.realizedCost.plus(costRemoved.abs());
 
             // SHORT profits when close price < open price (sign is flipped vs long)
@@ -616,8 +625,17 @@ export function processAllPositions(transactions: EnrichedTransaction[], rates: 
         
         const safeQty = pos.qty;
         let safeAvgCost = new D(0);
+        let safeExitPrice: DecimalValue | undefined = undefined;
+        const isClosedWithHistory = safeQty.isZero() && pos.closedQty.gt(0);
+
         if (!safeQty.isZero()) {
             safeAvgCost = pos.totalCost.div(safeQty);
+        } else if (isClosedWithHistory) {
+            safeAvgCost = pos.closedEntryValue.div(pos.closedQty);
+            safeExitPrice = pos.closedExitValue.div(pos.closedQty);
+            if (!safeExitPrice.isFinite()) {
+                safeExitPrice = new D(0);
+            }
         }
         if (!safeAvgCost.isFinite()) {
             safeAvgCost = new D(0);
@@ -631,7 +649,8 @@ export function processAllPositions(transactions: EnrichedTransaction[], rates: 
             averageCost: safeAvgCost,
             realizedPL: pos.realizedPL,
             realizedCost: pos.realizedCost,
-            isShort: pos.isShort,
+            ...(safeExitPrice !== undefined ? { exitPrice: safeExitPrice } : {}),
+            isShort: isClosedWithHistory ? pos.lastClosedIsShort : pos.isShort,
             leverage: pos.leverage,
             liquidationPrice: pos.liquidationPrice,
             addedMargin: pos.addedMargin || undefined,

@@ -1,13 +1,34 @@
 'use client'
 
-import React, { useRef, useState, useCallback } from 'react'
+import React, { useRef, useState, useCallback, useEffect } from 'react'
 import { m, AnimatePresence } from 'framer-motion'
 import { transitions } from '@/lib/motion'
 import { X, Loader2, Check, Download, Copy } from 'lucide-react'
 import { SerializedAssetPosition } from '@/lib/finance'
-import { ShareCard, CardVariant } from './share-card'
+import { ShareCard, CardVariant, computePositionShareMetrics } from './share-card'
 import { cleanSymbol } from '@/lib/utils'
 import { useDialogA11y } from '@/hooks/use-dialog-a11y'
+
+const CARD_W = 520
+const CARD_H = 340
+
+const VARIANT_OPTIONS: Array<{ id: CardVariant; label: string; hint: string }> = [
+    {
+        id: 'discreto',
+        label: 'Sin montos',
+        hint: 'Oculta montos y capital: muestra solo ROI, precio de entrada y apalancamiento.',
+    },
+    {
+        id: 'roi',
+        label: 'Solo ROI',
+        hint: 'Modo minimalista: oculta incluso el precio de entrada.',
+    },
+    {
+        id: 'ganancia',
+        label: 'Con ganancia',
+        hint: 'Incluye resultado nominal en dólares, precios y apalancamiento.',
+    },
+]
 
 function dataUrlToBlob(dataUrl: string): Blob {
     const [header, base64] = dataUrl.split(',')
@@ -30,12 +51,31 @@ interface Props {
 }
 
 export function ShareCardModal({ isOpen, onClose, position, isHistorical, userName }: Props) {
-    const [variant, setVariant] = useState<CardVariant>('roi')
+    const [variant, setVariant] = useState<CardVariant>('discreto')
     const [showLogo, setShowLogo] = useState(true)
     const [dlState, setDlState] = useState<'idle' | 'loading' | 'done'>('idle')
     const [cpState, setCpState] = useState<'idle' | 'loading' | 'done' | 'error'>('idle')
+    const [previewWidth, setPreviewWidth] = useState(460)
 
     const captureRef = useRef<HTMLDivElement>(null)
+    const previewContainerRef = useRef<HTMLDivElement>(null)
+
+    useEffect(() => {
+        if (!isOpen) return
+        const node = previewContainerRef.current
+        if (!node) return
+
+        const updateWidth = () => {
+            const w = node.clientWidth
+            if (w > 0) setPreviewWidth(Math.min(w, CARD_W))
+        }
+        updateWidth()
+
+        if (typeof ResizeObserver === 'undefined') return
+        const obs = new ResizeObserver(updateWidth)
+        obs.observe(node)
+        return () => obs.disconnect()
+    }, [isOpen])
 
     const capture = useCallback(async (): Promise<Blob | null> => {
         const el = captureRef.current
@@ -48,9 +88,9 @@ export function ShareCardModal({ isOpen, onClose, position, isHistorical, userNa
             pixelRatio: 2,
             cacheBust: true,
             skipAutoScale: true,
-            backgroundColor: '#080a09',
-            width: 520,
-            height: 340,
+            backgroundColor: '#090c0b',
+            width: CARD_W,
+            height: CARD_H,
             fontEmbedCSS: '',
         })
         return dataUrlToBlob(dataUrl)
@@ -120,11 +160,9 @@ export function ShareCardModal({ isOpen, onClose, position, isHistorical, userNa
                 // Continue opening share URL
             }
 
-            const pnlPct = position.unrealizedPLPercent || 0
-            const pnl = isHistorical ? position.realizedPL || 0 : position.unrealizedPL || 0
+            const { pnlPct, isPos } = computePositionShareMetrics(position, isHistorical)
             const sym = cleanSymbol(position.symbol)
-            const isPos = pnl >= 0
-            const text = `${sym}: ${isPos ? '+' : ''}${pnlPct.toFixed(2)}% ROI · Gobernando mi capital con PRAGMA.investments`
+            const text = `${sym}: ${isPos ? '+' : ''}${pnlPct.toFixed(2).replace('.', ',')}% ROI · Gobernando mi capital con PRAGMA.investments`
             const refUrl = 'https://pragma.investments/pricing?ref=PRAGMAUP10'
 
             const urls: Record<typeof platform, string> = {
@@ -139,6 +177,9 @@ export function ShareCardModal({ isOpen, onClose, position, isHistorical, userNa
 
     const sharedCardProps = { position, isHistorical, variant, userName, showLogo }
     const dialogRef = useDialogA11y<HTMLDivElement>(isOpen, onClose)
+    const activeMeta = VARIANT_OPTIONS.find((opt) => opt.id === variant) ?? VARIANT_OPTIONS[0]
+    const previewScale = Math.min(1, previewWidth / CARD_W)
+    const scaledHeight = Math.round(CARD_H * previewScale)
 
     return (
         <AnimatePresence>
@@ -178,17 +219,15 @@ export function ShareCardModal({ isOpen, onClose, position, isHistorical, userNa
                     >
                         <div
                             onClick={(e) => e.stopPropagation()}
-                            className="relative w-full max-w-[500px] bg-[#0d100f] border border-[var(--pv2-line-strong)] rounded-2xl shadow-[0_32px_96px_rgba(0,0,0,0.88)] overflow-hidden p-5 sm:p-6 space-y-5"
+                            className="relative w-full max-w-[530px] bg-[#0d100f] border border-[var(--pv2-line-strong)] rounded-2xl shadow-[0_32px_96px_rgba(0,0,0,0.88)] overflow-hidden p-5 sm:p-6 space-y-5"
                         >
                             {/* Header */}
-                            <div className="flex items-center justify-between gap-3">
+                            <div className="flex items-start justify-between gap-3">
                                 <div>
                                     <h2 className="text-base font-semibold text-[var(--pv2-ink-strong)]">
                                         Compartir posición
                                     </h2>
-                                    <p className="text-xs text-[var(--pv2-muted)] mt-0.5">
-                                        Elegí si mostrar rendimiento porcentual o ganancia nominal.
-                                    </p>
+                                    <p className="text-xs text-[var(--pv2-muted)] mt-0.5">{activeMeta.hint}</p>
                                 </div>
                                 <button
                                     id="share-modal-close"
@@ -201,31 +240,41 @@ export function ShareCardModal({ isOpen, onClose, position, isHistorical, userNa
                                 </button>
                             </div>
 
-                            {/* Preview escalado limpio */}
-                            <div className="flex justify-center overflow-hidden">
-                                <div className="w-[437px] max-w-full aspect-[520/340] overflow-hidden rounded-[17px] border border-[var(--pv2-line)]">
-                                    <div style={{ width: 520, height: 340, transform: 'scale(0.84)', transformOrigin: 'top left' }}>
+                            {/* Preview escalado adaptable sin recortes */}
+                            <div ref={previewContainerRef} className="w-full flex justify-center">
+                                <div
+                                    className="overflow-hidden rounded-[16px] shadow-[0_18px_48px_rgba(0,0,0,0.65)]"
+                                    style={{ width: Math.round(CARD_W * previewScale), height: scaledHeight }}
+                                >
+                                    <div
+                                        style={{
+                                            width: CARD_W,
+                                            height: CARD_H,
+                                            transform: `scale(${previewScale})`,
+                                            transformOrigin: 'top left',
+                                        }}
+                                    >
                                         <ShareCard {...sharedCardProps} />
                                     </div>
                                 </div>
                             </div>
 
-                            {/* Controles: Variante + Logo */}
+                            {/* Controles: 3 modos de privacidad + Logo */}
                             <div className="flex flex-wrap items-center justify-between gap-3">
-                                <div className="inline-flex rounded-xl bg-black/50 p-1 border border-[var(--pv2-line)]">
-                                    {(['roi', 'ganancia'] as const).map((v) => (
+                                <div className="inline-flex flex-wrap rounded-xl bg-black/50 p-1 border border-[var(--pv2-line)] gap-0.5">
+                                    {VARIANT_OPTIONS.map((opt) => (
                                         <button
-                                            key={v}
-                                            id={`share-tab-${v}`}
+                                            key={opt.id}
+                                            id={`share-tab-${opt.id}`}
                                             type="button"
-                                            onClick={() => setVariant(v)}
-                                            className={`px-4 py-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
-                                                variant === v
+                                            onClick={() => setVariant(opt.id)}
+                                            className={`px-3 py-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
+                                                variant === opt.id
                                                     ? 'bg-[#f8faf8] text-[#080a09] font-semibold'
                                                     : 'text-[var(--pv2-muted)] hover:text-white font-medium'
                                             }`}
                                         >
-                                            {v === 'roi' ? 'Solo ROI %' : 'Monto + ROI'}
+                                            {opt.label}
                                         </button>
                                     ))}
                                 </div>
