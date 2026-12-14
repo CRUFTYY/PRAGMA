@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
-import { X, ArrowRight, Zap, BookOpen, Clock, Search, Loader2, Check, ChevronLeft, ArrowDown, ArrowUp, TrendingDown, TrendingUp, Plus, Trash2, Layers } from 'lucide-react'
+import { X, ArrowRight, BookOpen, Clock, Search, Loader2, Check, ChevronLeft, ArrowDown, ArrowUp, TrendingDown, TrendingUp, Plus, Trash2, Layers } from 'lucide-react'
 import { m, AnimatePresence } from 'framer-motion'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -344,14 +344,9 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                         >
                             {/* Header */}
                             <div className="flex justify-between items-center mb-6">
-                                <div className="flex items-center gap-3">
-                                    <div className="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center border border-emerald-500/20 shadow-[0_0_15px_rgba(16,185,129,0.15)]">
-                                        <Zap className="w-5 h-5 text-emerald-400" />
-                                    </div>
-                                    <div>
-                                        <h2 className="text-xl font-black text-white tracking-tight leading-none">Nueva operación</h2>
-                                        <p className="text-xs text-zinc-500 font-medium">Carga un activo al instante</p>
-                                    </div>
+                                <div>
+                                    <h2 className="text-xl font-black text-white tracking-tight leading-none">Nueva operación</h2>
+                                    <p className="text-xs text-zinc-500 font-medium mt-1">Carga un activo al instante</p>
                                 </div>
                                 <button aria-label="Cerrar" onClick={onClose} className="p-2 bg-white/5 hover:bg-white/10 rounded-full text-zinc-400 hover:text-white transition-colors">
                                     <X className="w-4 h-4" />
@@ -411,14 +406,9 @@ export function QuickAddModal({ isOpen, onClose, activePortfolioId }: QuickAddMo
                                 >
                                     <ChevronLeft className="w-4 h-4" />
                                 </button>
-                                <div className="flex items-center gap-3 flex-1">
-                                    <div className="w-10 h-10 rounded-xl bg-sky-500/10 flex items-center justify-center border border-sky-500/20 shadow-[0_0_15px_rgba(56,189,248,0.15)]">
-                                        <Zap className="w-5 h-5 text-sky-400" />
-                                    </div>
-                                    <div>
-                                        <h2 className="text-lg font-black text-white tracking-tight leading-none">Carga Rápida</h2>
-                                        <p className="text-micro text-zinc-500 font-medium">Registrá una operación en segundos</p>
-                                    </div>
+                                <div className="flex-1">
+                                    <h2 className="text-lg font-black text-white tracking-tight leading-none">Carga Rápida</h2>
+                                    <p className="text-micro text-zinc-500 font-medium mt-1">Registrá una operación en segundos</p>
                                 </div>
                                 <button aria-label="Cerrar" onClick={onClose} className="p-2 bg-white/5 hover:bg-white/10 rounded-full text-zinc-400 hover:text-white transition-colors">
                                     <X className="w-4 h-4" />

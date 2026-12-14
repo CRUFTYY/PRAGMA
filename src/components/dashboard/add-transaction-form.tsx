@@ -13,7 +13,7 @@ import { transactionSchema } from '@/lib/validations/transaction'
 import { OrderBuilder, draftsToLevels, type DraftOrder } from './positions/order-builder'
 import { createPositionOrdersAction } from '@/app/dashboard/positions/orders-actions'
 import { toast } from 'sonner'
-import { Check, Info, TrendingDown, TrendingUp, Plus, Trash2, Layers, Zap, ChevronDown, ChevronUp, X, AlertTriangle, ChevronsUp, ArrowDownToLine } from 'lucide-react'
+import { Check, Info, TrendingDown, TrendingUp, Plus, Trash2, Layers, ChevronDown, ChevronUp, X, AlertTriangle, ChevronsUp, ArrowDownToLine } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 type Lot = {
@@ -809,7 +809,9 @@ export default function AddTransactionForm({
                                                 : "bg-zinc-800/60 border-zinc-700/50 text-zinc-500 hover:text-zinc-300 hover:border-zinc-600"
                                         )}
                                     >
-                                        <Zap className="w-3.5 h-3.5" />
+                                        <span aria-hidden="true" className="font-mono text-[11px] font-semibold leading-none tabular-nums">
+                                            {useLeverage ? `${leverage}x` : '1x'}
+                                        </span>
                                         Apalancado
                                     </button>
                                 )}
@@ -961,7 +963,9 @@ export default function AddTransactionForm({
                                                         : "bg-zinc-800/40 border-zinc-700/40 text-zinc-500 hover:text-zinc-400"
                                                 )}
                                             >
-                                                <Zap className="w-3.5 h-3.5" />
+                                                <span className="font-mono text-[11px] font-semibold leading-none px-0.5 tabular-nums">
+                                                    {lot.useLeverage ? `${lot.leverage}x` : '1x'}
+                                                </span>
                                             </button>
 
                                             {/* Expand leverage */}

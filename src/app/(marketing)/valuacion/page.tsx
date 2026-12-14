@@ -2,7 +2,7 @@
 
 import { m } from 'framer-motion'
 import { transitions } from '@/lib/motion'
-import { Zap, Globe, Activity, Layers, TrendingUp, DollarSign, BarChart3 } from 'lucide-react'
+import { Globe, Activity, Layers, TrendingUp, DollarSign, BarChart3 } from 'lucide-react'
 import AuthButton from '@/components/auth-button'
 import { AmbientGlow } from '@/components/ui/ambient-glow'
 
@@ -71,7 +71,6 @@ export default function ValuacionPage() {
                     className="text-center mb-20"
                 >
                     <div className="inline-flex items-center gap-2 text-emerald-400 text-xs font-bold uppercase tracking-[0.2em] mb-6">
-                        <Zap className="w-4 h-4" />
                         <span>Motor de Valuación</span>
                     </div>
                     <h1 className="text-4xl md:text-6xl font-black tracking-[-0.03em] mb-6">

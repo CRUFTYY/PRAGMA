@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { m, AnimatePresence } from "framer-motion"
-import { X, Zap } from "lucide-react"
+import { X } from "lucide-react"
 import Link from "next/link"
 
 const DISMISS_KEY = "pragma_upgrade_banner_dismissed"
@@ -52,7 +52,6 @@ export function UpgradeBanner() {
         >
           <div className="flex items-center justify-between gap-3 px-4 py-2.5 bg-[#0d120f] border-b border-[var(--pv2-line)] text-sm">
             <div className="flex items-center gap-2 text-[var(--pv2-ink)] flex-1 min-w-0">
-              <Zap className="w-3.5 h-3.5 flex-shrink-0 text-[var(--pv2-accent)]" />
               <span className="truncate text-xs">
                 <span className="font-semibold text-[var(--pv2-ink-strong)]">PRAGMA PRO</span>
                 {" · "}Desbloqueá cotizaciones en tiempo real, alertas ilimitadas y simulaciones avanzadas.

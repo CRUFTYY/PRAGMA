@@ -5,7 +5,7 @@ import { useState, memo } from 'react'
 import { SerializedAssetPosition } from '@/lib/finance'
 import { WealthProjection } from '@/components/dashboard/simulations/wealth-projection'
 import { StressTest } from '@/components/dashboard/simulations/stress-test'
-import { Zap, Clock, Activity } from 'lucide-react'
+import { Clock, Activity } from 'lucide-react'
 
 interface SimulationPanelProps {
     positions: SerializedAssetPosition[]
@@ -27,10 +27,7 @@ export const SimulationPanel = memo(function SimulationPanel({ positions, netWor
         <div className={containerClass}>
             {!isWidget ? (
                 <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-2">
-                        <Zap className="w-5 h-5 text-purple-400" />
-                        <h2 className="text-xl font-bold text-white">Laboratorio de Simulación</h2>
-                    </div>
+                    <h2 className="text-xl font-bold text-white">Laboratorio de Simulación</h2>
 
                     <div className="flex bg-zinc-900 rounded-lg p-1 border border-zinc-800" role="tablist" aria-label="Tipo de simulación">
                         <button

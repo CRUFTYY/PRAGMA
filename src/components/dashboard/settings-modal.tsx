@@ -5,7 +5,7 @@ import { CheckoutLegalNote } from '@/components/legal/checkout-legal-note'
 import {
     X, Shield, Activity, Crown, CheckCircle2, RefreshCw, XCircle, Trash2,
     CheckSquare, Download, Loader2, Eye, EyeOff, AlertTriangle, Building2,
-    DollarSign, TrendingUp, Scale, Zap, Archive, CreditCard, Clock, FileText
+    DollarSign, TrendingUp, Scale, Archive, CreditCard, Clock, FileText
 } from 'lucide-react'
 import { m, AnimatePresence } from 'framer-motion'
 import { EffectsSetting } from '@/components/dashboard/effects-setting'
@@ -65,7 +65,7 @@ const RISK_OPTIONS = [
         value: 'agresivo',
         label: 'Agresivo',
         desc: 'Máximo retorno, alta tolerancia',
-        icon: Zap,
+        icon: TrendingUp,
         color: 'orange',
         activeClass: 'border-orange-500/50 bg-orange-500/10 text-orange-300',
         dotClass: 'bg-orange-500',
