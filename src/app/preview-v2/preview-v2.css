@@ -1049,8 +1049,8 @@
 
 /* ═══════════════════════════════════════════════════════════════════
    SCROLL-DRIVEN CSS ANIMATIONS (compositor nativo, estilo tailwind-animations)
-   Escrubing físico vinculado al scroll/viewport sin librerías extra.
-   En navegadores sin soporte o con data-perf="lite", queda estático y visible.
+   Coreografía física vinculada al scroll/viewport con animation-timeline y
+   animation-range. Sin dependencias extra ni bloqueo en hilo principal JS.
    ═══════════════════════════════════════════════════════════════════ */
 @keyframes pv2SdProgress {
   from {
@@ -1061,43 +1061,138 @@
   }
 }
 
-@keyframes pv2SdParallax {
+@keyframes pv2SdDialScrub {
   from {
-    transform: translate3d(0, -6%, 0) scale(1.1);
+    transform: rotate(0deg) scale(1);
   }
   to {
-    transform: translate3d(0, 6%, 0) scale(1.03);
+    transform: rotate(32deg) scale(1.12);
   }
 }
 
-@keyframes pv2SdCurtainFrame {
+@keyframes pv2SdCinemaReveal {
   from {
-    clip-path: inset(4% 0 0 0 round 22px);
-    transform: translate3d(0, 18px, 0) scale(0.97);
+    clip-path: inset(10% 5% 10% 5% round 30px);
+    transform: perspective(1400px) rotateX(6deg) translate3d(0, 44px, 0) scale(0.925);
+    filter: brightness(0.76);
   }
   to {
-    clip-path: inset(0 0 0 0 round 22px);
-    transform: translate3d(0, 0, 0) scale(1);
+    clip-path: inset(0% 0% 0% 0% round 24px);
+    transform: perspective(1400px) rotateX(0deg) translate3d(0, 0, 0) scale(1);
+    filter: brightness(1);
   }
 }
 
-@keyframes pv2SdHeadline {
+@keyframes pv2SdParallaxDeep {
   from {
-    opacity: 0.78;
-    transform: translate3d(0, 20px, 0);
+    transform: translate3d(0, -11%, 0) scale(1.28);
   }
   to {
+    transform: translate3d(0, 11%, 0) scale(1.22);
+  }
+}
+
+@keyframes pv2SdMetallicOrbit {
+  from {
+    transform: perspective(1200px) rotateY(-16deg) rotateX(8deg) translate3d(36px, 28px, 0) scale(0.91);
+    opacity: 0.45;
+  }
+  to {
+    transform: perspective(1200px) rotateY(0deg) rotateX(0deg) translate3d(0, 0, 0) scale(1);
     opacity: 1;
-    transform: translate3d(0, 0, 0);
   }
 }
 
-@keyframes pv2SdCardRise {
+@keyframes pv2SdTitleReveal {
   from {
-    transform: translate3d(0, 24px, 0) scale(0.982);
+    clip-path: inset(0 0 38% 0);
+    transform: translate3d(0, 40px, 0) skewY(1.6deg);
+    opacity: 0.3;
+  }
+  to {
+    clip-path: inset(0 0 0% 0);
+    transform: translate3d(0, 0, 0) skewY(0deg);
+    opacity: 1;
+  }
+}
+
+@keyframes pv2SdFromLeft {
+  from {
+    transform: translate3d(-44px, 32px, 0) rotate(-1.4deg) scale(0.94);
+    opacity: 0.35;
+  }
+  to {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes pv2SdFromRight {
+  from {
+    transform: translate3d(44px, 32px, 0) rotate(1.4deg) scale(0.94);
+    opacity: 0.35;
+  }
+  to {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes pv2SdTierLeft {
+  from {
+    transform: perspective(1100px) rotateY(10deg) translate3d(-28px, 46px, 0) scale(0.91);
+    opacity: 0.4;
+  }
+  to {
+    transform: perspective(1100px) rotateY(0deg) translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes pv2SdTierCenter {
+  from {
+    transform: perspective(1100px) rotateX(9deg) translate3d(0, 68px, 0) scale(0.89);
+    opacity: 0.45;
+  }
+  to {
+    transform: perspective(1100px) rotateX(0deg) translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes pv2SdTierRight {
+  from {
+    transform: perspective(1100px) rotateY(-10deg) translate3d(28px, 46px, 0) scale(0.91);
+    opacity: 0.4;
+  }
+  to {
+    transform: perspective(1100px) rotateY(0deg) translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes pv2SdProGlint {
+  from {
+    transform: translate3d(-120%, 0, 0) skewX(-18deg);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.85;
+  }
+  to {
+    transform: translate3d(240%, 0, 0) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+@keyframes pv2SdCalcRise {
+  from {
+    transform: translate3d(0, 42px, 0) scale(0.95);
+    opacity: 0.35;
   }
   to {
     transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
   }
 }
 
@@ -1112,12 +1207,54 @@
   }
 }
 
+@keyframes pv2SdRingScrub {
+  from {
+    stroke-dashoffset: 170;
+    opacity: 0.45;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
 @keyframes pv2SdBarScrub {
   from {
-    transform: scaleX(0.15);
+    transform: scaleX(0.08);
   }
   to {
     transform: scaleX(1);
+  }
+}
+
+@keyframes pv2SdBarYScrub {
+  from {
+    transform: scaleY(0.08);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes pv2SdRuleExpand {
+  from {
+    transform: scaleX(0.08);
+    opacity: 0.3;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes pv2SdFaqRow {
+  from {
+    transform: translate3d(0, 22px, 0);
+    opacity: 0.45;
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
   }
 }
 
@@ -1128,57 +1265,155 @@
       animation: pv2SdProgress linear both;
       animation-timeline: scroll(root);
     }
+
+    :root:not([data-perf='lite']) .pv2-sd-dial-scrub {
+      transform-origin: center;
+      animation: pv2SdDialScrub linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 900px;
+    }
   }
 
   @supports (animation-timeline: view()) {
-    :root:not([data-perf='lite']) .pv2-sd-parallax {
-      animation: pv2SdParallax linear both;
+    :root:not([data-perf='lite']) .pv2-sd-cinema-reveal {
+      animation: pv2SdCinemaReveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 40%;
+    }
+
+    :root:not([data-perf='lite']) .pv2-sd-parallax-deep {
+      animation: pv2SdParallaxDeep linear both;
       animation-timeline: view();
       animation-range: cover 0% cover 100%;
     }
 
-    :root:not([data-perf='lite']) .pv2-sd-curtain-frame {
-      animation: pv2SdCurtainFrame linear both;
+    :root:not([data-perf='lite']) .pv2-sd-metallic-orbit {
+      animation: pv2SdMetallicOrbit linear both;
+      animation-timeline: view();
+      animation-range: entry 4% cover 46%;
+    }
+
+    :root:not([data-perf='lite']) .pv2-sd-title-reveal {
+      animation: pv2SdTitleReveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 32%;
+    }
+
+    :root:not([data-perf='lite']) .pv2-sd-from-left {
+      animation: pv2SdFromLeft linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 36%;
+    }
+
+    :root:not([data-perf='lite']) .pv2-sd-from-right {
+      animation: pv2SdFromRight linear both;
+      animation-timeline: view();
+      animation-range: entry 2% cover 38%;
+    }
+
+    :root:not([data-perf='lite']) .pv2-sd-tier-left {
+      animation: pv2SdTierLeft linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 34%;
+    }
+
+    :root:not([data-perf='lite']) .pv2-sd-tier-center {
+      animation: pv2SdTierCenter linear both;
+      animation-timeline: view();
+      animation-range: entry 4% cover 38%;
+    }
+
+    :root:not([data-perf='lite']) .pv2-sd-tier-right {
+      animation: pv2SdTierRight linear both;
+      animation-timeline: view();
+      animation-range: entry 8% cover 42%;
+    }
+
+    :root:not([data-perf='lite']) .pv2-sd-pro-glint {
+      background: linear-gradient(
+        105deg,
+        transparent 0%,
+        rgba(214, 190, 146, 0.1) 42%,
+        rgba(248, 250, 248, 0.16) 50%,
+        rgba(52, 211, 153, 0.1) 58%,
+        transparent 100%
+      );
+      animation: pv2SdProGlint linear both;
+      animation-timeline: view();
+      animation-range: cover 12% cover 88%;
+    }
+
+    :root:not([data-perf='lite']) .pv2-sd-calc-rise {
+      animation: pv2SdCalcRise linear both;
       animation-timeline: view();
       animation-range: entry 0% cover 30%;
     }
 
-    :root:not([data-perf='lite']) .pv2-sd-headline {
-      animation: pv2SdHeadline linear both;
-      animation-timeline: view();
+    :root:not([data-perf='lite']) .pv2-sd-calc-1 {
       animation-range: entry 0% cover 26%;
     }
 
-    :root:not([data-perf='lite']) .pv2-sd-card-rise {
-      animation: pv2SdCardRise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 26%;
+    :root:not([data-perf='lite']) .pv2-sd-calc-2 {
+      animation-range: entry 5% cover 31%;
     }
 
-    :root:not([data-perf='lite']) .pv2-sd-stagger-1 {
-      animation-range: entry 0% cover 24%;
+    :root:not([data-perf='lite']) .pv2-sd-calc-3 {
+      animation-range: entry 10% cover 36%;
     }
 
-    :root:not([data-perf='lite']) .pv2-sd-stagger-2 {
-      animation-range: entry 6% cover 30%;
-    }
-
-    :root:not([data-perf='lite']) .pv2-sd-stagger-3 {
-      animation-range: entry 12% cover 36%;
+    :root:not([data-perf='lite']) .pv2-sd-calc-4 {
+      animation-range: entry 15% cover 41%;
     }
 
     :root:not([data-perf='lite']) .pv2-sd-svg-scrub {
       stroke-dasharray: 320;
       animation: pv2SdSvgScrub linear both;
       animation-timeline: view();
-      animation-range: entry 5% cover 42%;
+      animation-range: entry 4% cover 44%;
+    }
+
+    :root:not([data-perf='lite']) .pv2-sd-ring-scrub {
+      animation: pv2SdRingScrub linear both;
+      animation-timeline: view();
+      animation-range: entry 4% cover 44%;
     }
 
     :root:not([data-perf='lite']) .pv2-sd-bar-scrub {
       transform-origin: left center;
       animation: pv2SdBarScrub linear both;
       animation-timeline: view();
-      animation-range: entry 5% cover 42%;
+      animation-range: entry 4% cover 42%;
+    }
+
+    :root:not([data-perf='lite']) .pv2-sd-bar-y-scrub {
+      transform-origin: bottom center;
+      animation: pv2SdBarYScrub linear both;
+      animation-timeline: view();
+      animation-range: entry 4% cover 42%;
+    }
+
+    :root:not([data-perf='lite']) .pv2-sd-rule-expand {
+      transform-origin: left center;
+      animation: pv2SdRuleExpand linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 28%;
+    }
+
+    :root:not([data-perf='lite']) .pv2-sd-faq-row {
+      animation: pv2SdFaqRow linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 22%;
+    }
+
+    @media (max-width: 767px) {
+      :root:not([data-perf='lite']) .pv2-sd-from-left,
+      :root:not([data-perf='lite']) .pv2-sd-from-right,
+      :root:not([data-perf='lite']) .pv2-sd-tier-left,
+      :root:not([data-perf='lite']) .pv2-sd-tier-right,
+      :root:not([data-perf='lite']) .pv2-sd-metallic-orbit {
+        animation-name: pv2SdCalcRise;
+        animation-range: entry 0% cover 28%;
+      }
     }
   }
 }
@@ -1193,12 +1428,24 @@
 [data-perf='lite'] .pv2-headline-glide,
 [data-perf='lite'] .pv2-curtain-bar,
 [data-perf='lite'] .pv2-sd-progress,
-[data-perf='lite'] .pv2-sd-parallax,
-[data-perf='lite'] .pv2-sd-curtain-frame,
-[data-perf='lite'] .pv2-sd-headline,
-[data-perf='lite'] .pv2-sd-card-rise,
+[data-perf='lite'] .pv2-sd-dial-scrub,
+[data-perf='lite'] .pv2-sd-cinema-reveal,
+[data-perf='lite'] .pv2-sd-parallax-deep,
+[data-perf='lite'] .pv2-sd-metallic-orbit,
+[data-perf='lite'] .pv2-sd-title-reveal,
+[data-perf='lite'] .pv2-sd-from-left,
+[data-perf='lite'] .pv2-sd-from-right,
+[data-perf='lite'] .pv2-sd-tier-left,
+[data-perf='lite'] .pv2-sd-tier-center,
+[data-perf='lite'] .pv2-sd-tier-right,
+[data-perf='lite'] .pv2-sd-pro-glint,
+[data-perf='lite'] .pv2-sd-calc-rise,
 [data-perf='lite'] .pv2-sd-svg-scrub,
-[data-perf='lite'] .pv2-sd-bar-scrub {
+[data-perf='lite'] .pv2-sd-ring-scrub,
+[data-perf='lite'] .pv2-sd-bar-scrub,
+[data-perf='lite'] .pv2-sd-bar-y-scrub,
+[data-perf='lite'] .pv2-sd-rule-expand,
+[data-perf='lite'] .pv2-sd-faq-row {
   animation: none !important;
 }
 

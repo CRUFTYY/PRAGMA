@@ -646,9 +646,17 @@ export default function LandingV2({ pricing, liveMarket, footer }: LandingV2Prop
             typeof CSS !== 'undefined' &&
             typeof CSS.supports === 'function' &&
             CSS.supports('animation-timeline', 'scroll()')
+        const supportsViewTimeline =
+            typeof CSS !== 'undefined' &&
+            typeof CSS.supports === 'function' &&
+            CSS.supports('animation-timeline', 'view()')
 
         if (!isLite && supportsScrollTimeline && topProgressRef.current) {
             topProgressRef.current.style.transform = ''
+        }
+        if (!isLite && supportsViewTimeline) {
+            if (splitDriftLeftRef.current) splitDriftLeftRef.current.style.transform = ''
+            if (splitDriftRightRef.current) splitDriftRightRef.current.style.transform = ''
         }
 
         let rafId = 0
@@ -661,7 +669,7 @@ export default function LandingV2({ pricing, liveMarket, footer }: LandingV2Prop
                 topProgressRef.current.style.transform = `scaleX(${progress})`
             }
 
-            if (!isLite && window.innerWidth >= 1024) {
+            if (!isLite && !supportsViewTimeline && window.innerWidth >= 1024) {
                 if (splitDriftLeftRef.current) {
                     const r = splitDriftLeftRef.current.getBoundingClientRect()
                     const shift = Math.max(-16, Math.min(16, (r.top - window.innerHeight * 0.48) * 0.04))
@@ -883,7 +891,7 @@ export default function LandingV2({ pricing, liveMarket, footer }: LandingV2Prop
                             <svg
                                 viewBox="0 0 640 320"
                                 aria-hidden="true"
-                                className="pointer-events-none select-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[380px] sm:w-[680px] h-auto opacity-80"
+                                className="pv2-sd-dial-scrub pointer-events-none select-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[380px] sm:w-[680px] h-auto opacity-80"
                             >
                                 <g className="pv2-dial-spin" style={{ transformOrigin: '320px 160px' }}>
                                     <circle
@@ -1307,14 +1315,14 @@ export default function LandingV2({ pricing, liveMarket, footer }: LandingV2Prop
                    ═══════════════════════════════════════════════════════════════════ */}
                 <section className="border-b border-[var(--pv2-line)] bg-[#060807] py-12 sm:py-24">
                     <div className="max-w-[1160px] mx-auto px-4 sm:px-8">
-                        <CinematicArtCurtain className="pv2-sd-curtain-frame rounded-[22px] sm:rounded-[28px] border border-white/[0.1] bg-[#0b0e0d] shadow-[0_32px_70px_-30px_rgba(0,0,0,0.92)]">
+                        <CinematicArtCurtain className="pv2-sd-cinema-reveal rounded-[22px] sm:rounded-[28px] border border-white/[0.1] bg-[#0b0e0d] shadow-[0_32px_70px_-30px_rgba(0,0,0,0.92)]">
                             <div className="relative min-h-[360px] sm:min-h-[490px] flex items-center">
                                 <Image
                                     src="/preview-v2/sculpture-monolith-gold.jpg"
                                     alt="Escultura minimalista en basalto y cristal esmeralda intersectada por luz dorada"
                                     fill
                                     sizes="(max-width: 1160px) 100vw, 1160px"
-                                    className="pv2-art-curtain-media pv2-sd-parallax object-cover object-right opacity-90 pointer-events-none"
+                                    className="pv2-art-curtain-media pv2-sd-parallax-deep object-cover object-right opacity-90 pointer-events-none"
                                 />
                                 <div
                                     aria-hidden="true"
@@ -1327,7 +1335,7 @@ export default function LandingV2({ pricing, liveMarket, footer }: LandingV2Prop
 
                                 <div className="relative z-10 w-full p-5 sm:p-12 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 items-center">
                                     <div className="lg:col-span-7 space-y-4">
-                                        <h2 className="pv2-editorial pv2-sd-headline text-[clamp(2.2rem,4.6vw,4.1rem)] leading-[1.05] text-[var(--pv2-ink-strong)]">
+                                        <h2 className="pv2-editorial pv2-sd-title-reveal text-[clamp(2.2rem,4.6vw,4.1rem)] leading-[1.05] text-[var(--pv2-ink-strong)]">
                                             Medí tu capital entero y auditá cada decisión.
                                         </h2>
                                         <p className="text-sm sm:text-base text-[#c7d0ca] max-w-lg leading-relaxed">
@@ -1335,7 +1343,7 @@ export default function LandingV2({ pricing, liveMarket, footer }: LandingV2Prop
                                         </p>
                                     </div>
 
-                                    <div className="lg:col-span-5">
+                                    <div className="lg:col-span-5 pv2-sd-metallic-orbit">
                                         <PragmaMetallicCard
                                             netWorthDisplay={
                                                 <NumberFlow
@@ -1378,7 +1386,7 @@ export default function LandingV2({ pricing, liveMarket, footer }: LandingV2Prop
                 <section id="plataforma" className="border-b border-[var(--pv2-line)]">
                     <div className="max-w-[1160px] mx-auto px-4 sm:px-8 py-14 sm:py-20 lg:py-28 space-y-10 sm:space-y-12">
                         <div className="max-w-2xl space-y-3">
-                            <h2 className="pv2-editorial pv2-sd-headline text-[clamp(2.2rem,4.5vw,3.6rem)] text-[var(--pv2-ink-strong)]">
+                            <h2 className="pv2-editorial pv2-sd-title-reveal text-[clamp(2.2rem,4.5vw,3.6rem)] text-[var(--pv2-ink-strong)]">
                                 Mirá más allá del saldo total.
                             </h2>
                             <p className="text-base text-[var(--pv2-muted)] leading-relaxed">
@@ -1391,7 +1399,7 @@ export default function LandingV2({ pricing, liveMarket, footer }: LandingV2Prop
                             {/* Tarjeta artística mineral/botánica */}
                             <div
                                 ref={splitDriftLeftRef}
-                                className="lg:col-span-5 relative overflow-hidden rounded-[20px] border border-[var(--pv2-line)] hover:border-white/25 transition-colors duration-200 min-h-[380px] flex flex-col justify-between p-7 sm:p-8 group"
+                                className="lg:col-span-5 pv2-sd-from-left relative overflow-hidden rounded-[20px] border border-[var(--pv2-line)] hover:border-white/25 transition-colors duration-200 min-h-[380px] flex flex-col justify-between p-7 sm:p-8 group"
                             >
                                 <Image
                                     src="/preview-v2/editorial-mineral-emerald.jpg"
@@ -1437,7 +1445,7 @@ export default function LandingV2({ pricing, liveMarket, footer }: LandingV2Prop
                             {/* Monitor de Bonos AR & Deep Argentina */}
                             <div
                                 ref={splitDriftRightRef}
-                                className="lg:col-span-7 flex"
+                                className="lg:col-span-7 flex pv2-sd-from-right"
                             >
                                 <SpotlightCard className="p-6 sm:p-8 flex flex-col justify-between w-full space-y-6">
                                     <div className="space-y-4">
@@ -1523,7 +1531,7 @@ export default function LandingV2({ pricing, liveMarket, footer }: LandingV2Prop
                         {/* Banda editorial abierta de capacidades analíticas (sin tarjetas repetidas ni stats sueltas) */}
                         <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[var(--pv2-line)] border-t border-[var(--pv2-line)] pt-10">
                             {/* 1. Rendimiento vs S&P 500 */}
-                            <div className="py-6 first:pt-0 md:py-1 md:pr-7 flex flex-col justify-between space-y-5">
+                            <div className="pv2-sd-calc-rise pv2-sd-calc-1 py-6 first:pt-0 md:py-1 md:pr-7 flex flex-col justify-between space-y-5">
                                 <div className="space-y-3">
                                     <div className="flex items-center justify-between gap-2">
                                         <h3 className="pv2-heading text-base text-[var(--pv2-ink-strong)]">
@@ -1547,7 +1555,7 @@ export default function LandingV2({ pricing, liveMarket, footer }: LandingV2Prop
                                             fill="none"
                                             stroke="#34d399"
                                             strokeWidth="2.2"
-                                            className="pv2-svg-draw"
+                                            className="pv2-svg-draw pv2-sd-svg-scrub"
                                         />
                                         <circle cx="270" cy="24" r="3.2" fill="#f8faf8" stroke="#34d399" strokeWidth="1.5" />
                                     </svg>
@@ -1558,7 +1566,7 @@ export default function LandingV2({ pricing, liveMarket, footer }: LandingV2Prop
                             </div>
 
                             {/* 2. Salud y concentración */}
-                            <div className="py-6 md:py-1 md:px-7 flex flex-col justify-between space-y-5">
+                            <div className="pv2-sd-calc-rise pv2-sd-calc-2 py-6 md:py-1 md:px-7 flex flex-col justify-between space-y-5">
                                 <div className="space-y-4">
                                     <div className="flex items-center justify-between gap-2">
                                         <h3 className="pv2-heading text-base text-[var(--pv2-ink-strong)]">
@@ -1580,7 +1588,7 @@ export default function LandingV2({ pricing, liveMarket, footer }: LandingV2Prop
                                                     stroke="var(--pv2-accent)"
                                                     strokeWidth="4.5"
                                                     strokeLinecap="round"
-                                                    className="pv2-svg-draw"
+                                                    className="pv2-svg-draw pv2-sd-ring-scrub"
                                                     strokeDasharray="131.8 169.6"
                                                 />
                                             </svg>
@@ -1598,7 +1606,7 @@ export default function LandingV2({ pricing, liveMarket, footer }: LandingV2Prop
                                                     <div className="h-1 rounded-full bg-white/10 overflow-hidden">
                                                         <div
                                                             style={{ width: `${axis.A}%`, animationDelay: `${idx * 70}ms` }}
-                                                            className="pv2-bar-grow-x h-full rounded-full bg-[var(--pv2-accent)]"
+                                                            className={`pv2-bar-grow-x pv2-sd-bar-scrub pv2-sd-calc-${idx + 1} h-full rounded-full bg-[var(--pv2-accent)]`}
                                                         />
                                                     </div>
                                                 </div>
@@ -1612,7 +1620,7 @@ export default function LandingV2({ pricing, liveMarket, footer }: LandingV2Prop
                             </div>
 
                             {/* 3. Fugas de capital a 10 años */}
-                            <div className="py-6 last:pb-0 md:py-1 md:pl-7 flex flex-col justify-between space-y-5">
+                            <div className="pv2-sd-calc-rise pv2-sd-calc-3 py-6 last:pb-0 md:py-1 md:pl-7 flex flex-col justify-between space-y-5">
                                 <div className="space-y-3">
                                     <div className="flex items-baseline justify-between gap-2">
                                         <h3 className="pv2-heading text-base text-[var(--pv2-ink-strong)]">
@@ -1640,7 +1648,7 @@ export default function LandingV2({ pricing, liveMarket, footer }: LandingV2Prop
                                                             animationDelay: `${idx * 80}ms`,
                                                             backgroundColor: idx === 4 ? 'var(--pv2-champagne)' : 'rgba(251, 191, 36, 0.55)',
                                                         }}
-                                                        className="pv2-bar-grow-y w-2.5 rounded-t-sm block"
+                                                        className={`pv2-bar-grow-y pv2-sd-bar-y-scrub pv2-sd-calc-${Math.min(4, idx + 1)} w-2.5 rounded-t-sm block`}
                                                     />
                                                 </div>
                                             ))}
@@ -1660,14 +1668,14 @@ export default function LandingV2({ pricing, liveMarket, footer }: LandingV2Prop
                    ═══════════════════════════════════════════════════════════════════ */}
                 <section id="gobernanza" className="border-b border-[var(--pv2-line)] bg-[var(--pv2-bg-sunken)]">
                     <div className="max-w-[1160px] mx-auto px-4 sm:px-8 py-14 sm:py-20 lg:py-28 space-y-10 sm:space-y-12">
-                        <CinematicArtCurtain className="pv2-sd-curtain-frame rounded-[22px] sm:rounded-[26px] border border-white/[0.1] bg-[#0a0d0c] shadow-[0_28px_60px_-28px_rgba(0,0,0,0.9)]">
+                        <CinematicArtCurtain className="pv2-sd-cinema-reveal rounded-[22px] sm:rounded-[26px] border border-white/[0.1] bg-[#0a0d0c] shadow-[0_28px_60px_-28px_rgba(0,0,0,0.9)]">
                             <div className="relative min-h-[200px] sm:min-h-[280px] flex items-end">
                                 <Image
                                     src="/preview-v2/sculpture-glass-prism.jpg"
                                     alt="Prismas ópticos en cristal esmeralda y obsidiana sobre pizarra oscura"
                                     fill
                                     sizes="(max-width: 1160px) 100vw, 1160px"
-                                    className="pv2-art-curtain-media pv2-sd-parallax object-cover object-right opacity-90 pointer-events-none"
+                                    className="pv2-art-curtain-media pv2-sd-parallax-deep object-cover object-right opacity-90 pointer-events-none"
                                 />
                                 <div
                                     aria-hidden="true"
@@ -1678,7 +1686,7 @@ export default function LandingV2({ pricing, liveMarket, footer }: LandingV2Prop
                                     }}
                                 />
                                 <div className="relative z-10 p-5 sm:p-11 max-w-2xl space-y-3">
-                                    <h2 className="pv2-editorial pv2-sd-headline text-[clamp(2.1rem,4.3vw,3.55rem)] leading-[1.06] text-[var(--pv2-ink-strong)]">
+                                    <h2 className="pv2-editorial pv2-sd-title-reveal text-[clamp(2.1rem,4.3vw,3.55rem)] leading-[1.06] text-[var(--pv2-ink-strong)]">
                                         Documentá por qué entrás y simulá el impacto antes de operar.
                                     </h2>
                                     <p className="text-sm sm:text-base text-[#c7d0ca] leading-relaxed">
@@ -1690,7 +1698,7 @@ export default function LandingV2({ pricing, liveMarket, footer }: LandingV2Prop
 
                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
                             {/* Bitácora de Tesis + Diario de Trading */}
-                            <div className="flex pv2-sd-card-rise pv2-sd-stagger-1">
+                            <div className="flex pv2-sd-from-left">
                                 <SpotlightCard className="w-full p-6 sm:p-8 flex flex-col justify-between space-y-6">
                                     <div className="space-y-5">
                                         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1828,7 +1836,7 @@ export default function LandingV2({ pricing, liveMarket, footer }: LandingV2Prop
                             </div>
 
                             {/* Simulador de Escenarios Macro */}
-                            <div className="flex pv2-sd-card-rise pv2-sd-stagger-2">
+                            <div className="flex pv2-sd-from-right">
                                 <SpotlightCard className="w-full p-6 sm:p-8 flex flex-col justify-between space-y-6">
                                     <div className="space-y-5">
                                         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1994,9 +2002,9 @@ export default function LandingV2({ pricing, liveMarket, footer }: LandingV2Prop
                     <div className="max-w-[1160px] mx-auto px-4 sm:px-8 py-14 sm:py-20 lg:py-24 space-y-12 sm:space-y-16">
                         {/* Bloque Custodia Cero + Demo interactiva de Modo Privacidad */}
                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                            <div className="lg:col-span-6 space-y-6">
+                            <div className="lg:col-span-6 space-y-6 pv2-sd-from-left">
                                 <div className="space-y-3">
-                                    <h2 className="pv2-editorial pv2-sd-headline text-[clamp(2rem,3.8vw,3.1rem)] text-[var(--pv2-ink-strong)]">
+                                    <h2 className="pv2-editorial pv2-sd-title-reveal text-[clamp(2rem,3.8vw,3.1rem)] text-[var(--pv2-ink-strong)]">
                                         Tus claves nunca salen de tu broker.
                                     </h2>
                                     <p className="text-base text-[var(--pv2-muted)] leading-relaxed">
@@ -2018,7 +2026,7 @@ export default function LandingV2({ pricing, liveMarket, footer }: LandingV2Prop
                                 </div>
                             </div>
 
-                            <div className="lg:col-span-6 pv2-sd-card-rise pv2-sd-stagger-2">
+                            <div className="lg:col-span-6 pv2-sd-from-right">
                                 <SpotlightCard className="p-6 sm:p-8 space-y-6">
                                     <div className="flex flex-wrap items-center justify-between gap-3">
                                         <div className="flex items-center gap-2">
@@ -2103,10 +2111,11 @@ export default function LandingV2({ pricing, liveMarket, footer }: LandingV2Prop
                         </div>
 
                         {/* 4 Calculadoras gratuitas sin registro (grilla arquitectónica abierta) */}
-                        <div className="space-y-6 pt-6 border-t border-[var(--pv2-line)]">
+                        <div className="space-y-6 pt-6 relative">
+                            <div aria-hidden="true" className="pv2-sd-rule-expand absolute top-0 inset-x-0 h-px bg-[var(--pv2-line)]" />
                             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                                 <div>
-                                    <h3 className="pv2-editorial text-2xl sm:text-3xl text-[var(--pv2-ink-strong)]">
+                                    <h3 className="pv2-editorial pv2-sd-title-reveal text-2xl sm:text-3xl text-[var(--pv2-ink-strong)]">
                                         Cuatro calculadoras abiertas sin registro.
                                     </h3>
                                 </div>
@@ -2123,7 +2132,7 @@ export default function LandingV2({ pricing, liveMarket, footer }: LandingV2Prop
                                     <PreviewLink
                                         key={calc.slug}
                                         href={`/herramientas/${calc.slug}`}
-                                        className="group p-5 sm:p-6 flex flex-col justify-between space-y-5 hover:bg-white/[0.025] transition-colors"
+                                        className={`pv2-sd-calc-rise pv2-sd-calc-${idx + 1} group p-5 sm:p-6 flex flex-col justify-between space-y-5 hover:bg-white/[0.025] transition-colors`}
                                     >
                                         <div className="space-y-3">
                                             <svg viewBox="0 0 40 22" className="w-10 h-[22px]" aria-hidden="true">
@@ -2149,7 +2158,7 @@ export default function LandingV2({ pricing, liveMarket, footer }: LandingV2Prop
                                                 {idx === 3 && (
                                                     <>
                                                         <circle cx="14" cy="11" r="7" fill="none" stroke="rgba(255,255,255,0.24)" strokeWidth="2.2" />
-                                                        <circle cx="14" cy="11" r="7" fill="none" stroke="#34d399" strokeWidth="2.2" strokeDasharray="28 44" />
+                                                        <circle cx="14" cy="11" r="7" fill="none" stroke="#34d399" strokeWidth="2.2" strokeDasharray="28 44" className="pv2-sd-ring-scrub" />
                                                         <circle cx="28" cy="11" r="4" fill="none" stroke="var(--pv2-champagne)" strokeWidth="1.6" />
                                                     </>
                                                 )}
@@ -2182,7 +2191,7 @@ export default function LandingV2({ pricing, liveMarket, footer }: LandingV2Prop
                         <div className="space-y-6">
                             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                                 <div>
-                                    <h2 className="pv2-editorial pv2-sd-headline text-[clamp(1.9rem,3.4vw,2.75rem)] text-[var(--pv2-ink-strong)]">
+                                    <h2 className="pv2-editorial pv2-sd-title-reveal text-[clamp(1.9rem,3.4vw,2.75rem)] text-[var(--pv2-ink-strong)]">
                                         Tres planes claros, sin letra chica.
                                     </h2>
                                     <p className="text-xs sm:text-sm text-[var(--pv2-muted)] mt-1">
@@ -2234,7 +2243,7 @@ export default function LandingV2({ pricing, liveMarket, footer }: LandingV2Prop
 
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
                                 {/* Plan Gratis */}
-                                <div className="flex pv2-sd-card-rise pv2-sd-stagger-1">
+                                <div className="flex pv2-sd-tier-left">
                                     <div className="w-full pv2-panel pv2-panel-interactive p-5 sm:p-6 flex flex-col justify-between">
                                         <div>
                                             <div className="flex items-center justify-between gap-2">
@@ -2281,9 +2290,13 @@ export default function LandingV2({ pricing, liveMarket, footer }: LandingV2Prop
                                 </div>
 
                                 {/* Plan PRO */}
-                                <div className="flex md:-my-3 md:z-10 pv2-sd-card-rise pv2-sd-stagger-2">
+                                <div className="flex md:-my-3 md:z-10 pv2-sd-tier-center">
                                     <div className="w-full pv2-pro-frame flex">
                                         <div className="w-full pv2-panel-pro pv2-metallic-sheen p-6 sm:p-7 flex flex-col justify-between">
+                                            <span
+                                                aria-hidden="true"
+                                                className="pv2-sd-pro-glint pointer-events-none absolute inset-y-0 -left-1/3 w-2/3 z-[3]"
+                                            />
                                             <div className="relative z-10">
                                                 <div className="flex items-center justify-between gap-2">
                                                     <h3 className="pv2-editorial text-[26px] leading-none text-[var(--pv2-ink-strong)]">PRO</h3>
@@ -2341,7 +2354,7 @@ export default function LandingV2({ pricing, liveMarket, footer }: LandingV2Prop
                                 </div>
 
                                 {/* Plan Enterprise */}
-                                <div className="flex pv2-sd-card-rise pv2-sd-stagger-3">
+                                <div className="flex pv2-sd-tier-right">
                                     <div className="w-full pv2-panel pv2-panel-interactive p-5 sm:p-6 flex flex-col justify-between">
                                         <div>
                                             <div className="flex items-center justify-between gap-2">
@@ -2389,9 +2402,10 @@ export default function LandingV2({ pricing, liveMarket, footer }: LandingV2Prop
                         </div>
 
                         {/* Preguntas frecuentes */}
-                        <div className="pt-12 border-t border-[var(--pv2-line)] grid grid-cols-1 lg:grid-cols-12 gap-8">
+                        <div className="pt-12 relative grid grid-cols-1 lg:grid-cols-12 gap-8">
+                            <div aria-hidden="true" className="pv2-sd-rule-expand absolute top-0 inset-x-0 h-px bg-[var(--pv2-line)]" />
                             <div className="lg:col-span-4 space-y-2">
-                                <h3 className="pv2-heading text-xl text-[var(--pv2-ink-strong)]">
+                                <h3 className="pv2-heading pv2-sd-title-reveal text-xl text-[var(--pv2-ink-strong)]">
                                     Preguntas frecuentes
                                 </h3>
                                 <p className="text-sm text-[var(--pv2-muted)]">
@@ -2402,7 +2416,7 @@ export default function LandingV2({ pricing, liveMarket, footer }: LandingV2Prop
                                 {FAQS.map((faq, idx) => {
                                     const isOpen = openFaq === idx
                                     return (
-                                        <div key={faq.q} className="group/faq">
+                                        <div key={faq.q} className="group/faq pv2-sd-faq-row">
                                             <button
                                                 type="button"
                                                 aria-expanded={isOpen}
@@ -2450,7 +2464,7 @@ export default function LandingV2({ pricing, liveMarket, footer }: LandingV2Prop
                         {/* Cierre artístico con horizonte esmeralda */}
                         <div
                             ref={horizonCtaRef}
-                            className="relative overflow-hidden rounded-[28px] border border-[var(--pv2-line)] px-6 py-16 sm:px-12 sm:py-24 text-center"
+                            className="pv2-sd-cinema-reveal relative overflow-hidden rounded-[28px] border border-[var(--pv2-line)] px-6 py-16 sm:px-12 sm:py-24 text-center"
                         >
                             <m.div
                                 aria-hidden="true"
@@ -2474,7 +2488,7 @@ export default function LandingV2({ pricing, liveMarket, footer }: LandingV2Prop
                             </m.div>
 
                             <div className="relative z-10 max-w-2xl mx-auto space-y-6">
-                                <h2 className="pv2-editorial pv2-sd-headline text-[clamp(2.2rem,5vw,3.9rem)] text-[var(--pv2-ink-strong)]">
+                                <h2 className="pv2-editorial pv2-sd-title-reveal text-[clamp(2.2rem,5vw,3.9rem)] text-[var(--pv2-ink-strong)]">
                                     Dejá de invertir de memoria.
                                 </h2>
                                 <p className="text-sm sm:text-base text-[#c7d0ca] max-w-lg mx-auto leading-relaxed">
